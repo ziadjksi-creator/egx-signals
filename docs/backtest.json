@@ -1,0 +1,544 @@
+{
+ "period": {
+  "start": "2024-03-06",
+  "end": "2026-12-07"
+ },
+ "strategy": {
+  "n": 1633,
+  "win_rate_pct": 45.1,
+  "avg_ret_pct": 0.09,
+  "median_ret_pct": -1.36,
+  "avg_win_pct": 5.667,
+  "avg_loss_pct": -4.497,
+  "profit_factor": 1.04,
+  "avg_days": 6.0
+ },
+ "baseline_every_day": {
+  "n": 22513,
+  "win_rate_pct": 46.5,
+  "avg_ret_pct": 0.177,
+  "median_ret_pct": -0.812,
+  "avg_win_pct": 5.782,
+  "avg_loss_pct": -4.697,
+  "profit_factor": 1.07
+ },
+ "edge_pct_per_trade": -0.087,
+ "edge_t": -0.55,
+ "by_regime": {
+  "bear": {
+   "n": 77,
+   "win_rate_pct": 48.1,
+   "avg_ret_pct": -0.264,
+   "median_ret_pct": -0.541,
+   "avg_win_pct": 5.292,
+   "avg_loss_pct": -5.403,
+   "profit_factor": 0.91
+  },
+  "bull": {
+   "n": 1111,
+   "win_rate_pct": 43.4,
+   "avg_ret_pct": -0.055,
+   "median_ret_pct": -1.867,
+   "avg_win_pct": 5.792,
+   "avg_loss_pct": -4.536,
+   "profit_factor": 0.98
+  },
+  "neutral": {
+   "n": 445,
+   "win_rate_pct": 49.0,
+   "avg_ret_pct": 0.514,
+   "median_ret_pct": -0.2,
+   "avg_win_pct": 5.454,
+   "avg_loss_pct": -4.23,
+   "profit_factor": 1.24
+  }
+ },
+ "per_symbol": {
+  "ARCC.CA": {
+   "n": 44,
+   "win_rate_pct": 50.0,
+   "avg_ret_pct": 1.743,
+   "median_ret_pct": -0.005,
+   "avg_win_pct": 7.762,
+   "avg_loss_pct": -4.275,
+   "profit_factor": 1.82
+  },
+  "ETEL.CA": {
+   "n": 63,
+   "win_rate_pct": 55.6,
+   "avg_ret_pct": 1.517,
+   "median_ret_pct": 2.467,
+   "avg_win_pct": 5.848,
+   "avg_loss_pct": -3.896,
+   "profit_factor": 1.88
+  },
+  "HRHO.CA": {
+   "n": 49,
+   "win_rate_pct": 61.2,
+   "avg_ret_pct": 1.513,
+   "median_ret_pct": 1.982,
+   "avg_win_pct": 4.73,
+   "avg_loss_pct": -3.565,
+   "profit_factor": 2.09
+  },
+  "CCAP.CA": {
+   "n": 44,
+   "win_rate_pct": 54.5,
+   "avg_ret_pct": 1.026,
+   "median_ret_pct": 1.262,
+   "avg_win_pct": 5.553,
+   "avg_loss_pct": -4.407,
+   "profit_factor": 1.51
+  },
+  "ISPH.CA": {
+   "n": 55,
+   "win_rate_pct": 47.3,
+   "avg_ret_pct": 1.0,
+   "median_ret_pct": -1.547,
+   "avg_win_pct": 7.374,
+   "avg_loss_pct": -4.714,
+   "profit_factor": 1.4
+  },
+  "PHDC.CA": {
+   "n": 51,
+   "win_rate_pct": 45.1,
+   "avg_ret_pct": 0.851,
+   "median_ret_pct": -1.658,
+   "avg_win_pct": 7.434,
+   "avg_loss_pct": -4.556,
+   "profit_factor": 1.34
+  },
+  "MASR.CA": {
+   "n": 55,
+   "win_rate_pct": 56.4,
+   "avg_ret_pct": 0.832,
+   "median_ret_pct": 1.099,
+   "avg_win_pct": 4.853,
+   "avg_loss_pct": -4.362,
+   "profit_factor": 1.44
+  },
+  "EGAL.CA": {
+   "n": 65,
+   "win_rate_pct": 52.3,
+   "avg_ret_pct": 0.779,
+   "median_ret_pct": 1.091,
+   "avg_win_pct": 5.813,
+   "avg_loss_pct": -4.741,
+   "profit_factor": 1.34
+  },
+  "RAYA.CA": {
+   "n": 30,
+   "win_rate_pct": 43.3,
+   "avg_ret_pct": 0.755,
+   "median_ret_pct": -3.45,
+   "avg_win_pct": 8.18,
+   "avg_loss_pct": -4.923,
+   "profit_factor": 1.27
+  },
+  "FWRY.CA": {
+   "n": 54,
+   "win_rate_pct": 50.0,
+   "avg_ret_pct": 0.61,
+   "median_ret_pct": -0.198,
+   "avg_win_pct": 5.131,
+   "avg_loss_pct": -3.912,
+   "profit_factor": 1.31
+  },
+  "EGCH.CA": {
+   "n": 45,
+   "win_rate_pct": 40.0,
+   "avg_ret_pct": 0.55,
+   "median_ret_pct": -2.161,
+   "avg_win_pct": 7.249,
+   "avg_loss_pct": -3.916,
+   "profit_factor": 1.23
+  },
+  "EMFD.CA": {
+   "n": 52,
+   "win_rate_pct": 46.2,
+   "avg_ret_pct": 0.321,
+   "median_ret_pct": -1.075,
+   "avg_win_pct": 5.723,
+   "avg_loss_pct": -4.309,
+   "profit_factor": 1.14
+  },
+  "CIEB.CA": {
+   "n": 53,
+   "win_rate_pct": 47.2,
+   "avg_ret_pct": 0.311,
+   "median_ret_pct": -0.91,
+   "avg_win_pct": 4.355,
+   "avg_loss_pct": -3.299,
+   "profit_factor": 1.18
+  },
+  "CNFN.CA": {
+   "n": 29,
+   "win_rate_pct": 44.8,
+   "avg_ret_pct": 0.299,
+   "median_ret_pct": -0.612,
+   "avg_win_pct": 5.551,
+   "avg_loss_pct": -3.969,
+   "profit_factor": 1.14
+  },
+  "TMGH.CA": {
+   "n": 47,
+   "win_rate_pct": 46.8,
+   "avg_ret_pct": 0.258,
+   "median_ret_pct": -0.849,
+   "avg_win_pct": 4.277,
+   "avg_loss_pct": -3.279,
+   "profit_factor": 1.15
+  },
+  "EAST.CA": {
+   "n": 51,
+   "win_rate_pct": 41.2,
+   "avg_ret_pct": -0.02,
+   "median_ret_pct": -3.173,
+   "avg_win_pct": 6.217,
+   "avg_loss_pct": -4.386,
+   "profit_factor": 0.99
+  },
+  "ADIB.CA": {
+   "n": 55,
+   "win_rate_pct": 47.3,
+   "avg_ret_pct": -0.053,
+   "median_ret_pct": -0.371,
+   "avg_win_pct": 6.098,
+   "avg_loss_pct": -5.568,
+   "profit_factor": 0.98
+  },
+  "FAIT.CA": {
+   "n": 54,
+   "win_rate_pct": 44.4,
+   "avg_ret_pct": -0.061,
+   "median_ret_pct": -1.34,
+   "avg_win_pct": 4.641,
+   "avg_loss_pct": -3.823,
+   "profit_factor": 0.97
+  },
+  "ORWE.CA": {
+   "n": 48,
+   "win_rate_pct": 45.8,
+   "avg_ret_pct": -0.077,
+   "median_ret_pct": -1.885,
+   "avg_win_pct": 4.392,
+   "avg_loss_pct": -3.859,
+   "profit_factor": 0.96
+  },
+  "SWDY.CA": {
+   "n": 49,
+   "win_rate_pct": 38.8,
+   "avg_ret_pct": -0.084,
+   "median_ret_pct": -2.817,
+   "avg_win_pct": 5.883,
+   "avg_loss_pct": -3.863,
+   "profit_factor": 0.96
+  },
+  "CLHO.CA": {
+   "n": 53,
+   "win_rate_pct": 39.6,
+   "avg_ret_pct": -0.17,
+   "median_ret_pct": -1.678,
+   "avg_win_pct": 6.233,
+   "avg_loss_pct": -4.371,
+   "profit_factor": 0.94
+  },
+  "ABUK.CA": {
+   "n": 54,
+   "win_rate_pct": 40.7,
+   "avg_ret_pct": -0.181,
+   "median_ret_pct": -3.006,
+   "avg_win_pct": 5.49,
+   "avg_loss_pct": -4.08,
+   "profit_factor": 0.93
+  },
+  "COMI.CA": {
+   "n": 58,
+   "win_rate_pct": 43.1,
+   "avg_ret_pct": -0.229,
+   "median_ret_pct": -1.51,
+   "avg_win_pct": 3.522,
+   "avg_loss_pct": -3.071,
+   "profit_factor": 0.87
+  },
+  "BTFH.CA": {
+   "n": 39,
+   "win_rate_pct": 43.6,
+   "avg_ret_pct": -0.232,
+   "median_ret_pct": -3.161,
+   "avg_win_pct": 5.762,
+   "avg_loss_pct": -4.863,
+   "profit_factor": 0.92
+  },
+  "MFPC.CA": {
+   "n": 43,
+   "win_rate_pct": 48.8,
+   "avg_ret_pct": -0.267,
+   "median_ret_pct": -0.567,
+   "avg_win_pct": 4.768,
+   "avg_loss_pct": -5.074,
+   "profit_factor": 0.9
+  },
+  "JUFO.CA": {
+   "n": 35,
+   "win_rate_pct": 45.7,
+   "avg_ret_pct": -0.281,
+   "median_ret_pct": -2.748,
+   "avg_win_pct": 5.991,
+   "avg_loss_pct": -5.563,
+   "profit_factor": 0.91
+  },
+  "EFID.CA": {
+   "n": 45,
+   "win_rate_pct": 35.6,
+   "avg_ret_pct": -0.511,
+   "median_ret_pct": -3.448,
+   "avg_win_pct": 5.944,
+   "avg_loss_pct": -4.073,
+   "profit_factor": 0.81
+  },
+  "AMOC.CA": {
+   "n": 55,
+   "win_rate_pct": 34.5,
+   "avg_ret_pct": -0.576,
+   "median_ret_pct": -2.138,
+   "avg_win_pct": 4.959,
+   "avg_loss_pct": -3.497,
+   "profit_factor": 0.75
+  },
+  "HELI.CA": {
+   "n": 51,
+   "win_rate_pct": 49.0,
+   "avg_ret_pct": -0.641,
+   "median_ret_pct": -0.2,
+   "avg_win_pct": 5.704,
+   "avg_loss_pct": -6.741,
+   "profit_factor": 0.81
+  },
+  "EFIH.CA": {
+   "n": 52,
+   "win_rate_pct": 40.4,
+   "avg_ret_pct": -0.673,
+   "median_ret_pct": -4.082,
+   "avg_win_pct": 6.698,
+   "avg_loss_pct": -5.666,
+   "profit_factor": 0.8
+  },
+  "GBCO.CA": {
+   "n": 46,
+   "win_rate_pct": 37.0,
+   "avg_ret_pct": -0.786,
+   "median_ret_pct": -4.58,
+   "avg_win_pct": 6.505,
+   "avg_loss_pct": -5.06,
+   "profit_factor": 0.75
+  },
+  "SKPC.CA": {
+   "n": 31,
+   "win_rate_pct": 32.3,
+   "avg_ret_pct": -1.971,
+   "median_ret_pct": -3.377,
+   "avg_win_pct": 4.729,
+   "avg_loss_pct": -5.161,
+   "profit_factor": 0.44
+  },
+  "ALCN.CA": {
+   "n": 43,
+   "win_rate_pct": 32.6,
+   "avg_ret_pct": -2.179,
+   "median_ret_pct": -3.189,
+   "avg_win_pct": 4.815,
+   "avg_loss_pct": -5.556,
+   "profit_factor": 0.42
+  },
+  "OCDI.CA": {
+   "n": 35,
+   "win_rate_pct": 40.0,
+   "avg_ret_pct": -2.361,
+   "median_ret_pct": -3.489,
+   "avg_win_pct": 6.21,
+   "avg_loss_pct": -8.075,
+   "profit_factor": 0.51
+  }
+ },
+ "recent_trades": [
+  {
+   "symbol": "AMOC.CA",
+   "date": "2026-10-29",
+   "score": 60.3,
+   "regime": "bear",
+   "ret": -6.856,
+   "days": 3
+  },
+  {
+   "symbol": "COMI.CA",
+   "date": "2026-11-10",
+   "score": 61.4,
+   "regime": "bear",
+   "ret": -3.423,
+   "days": 6
+  },
+  {
+   "symbol": "ADIB.CA",
+   "date": "2026-11-10",
+   "score": 60.0,
+   "regime": "bear",
+   "ret": -5.625,
+   "days": 4
+  },
+  {
+   "symbol": "EAST.CA",
+   "date": "2026-11-12",
+   "score": 62.5,
+   "regime": "bear",
+   "ret": -6.009,
+   "days": 5
+  },
+  {
+   "symbol": "FAIT.CA",
+   "date": "2026-11-12",
+   "score": 64.1,
+   "regime": "bear",
+   "ret": -5.423,
+   "days": 5
+  },
+  {
+   "symbol": "ETEL.CA",
+   "date": "2026-11-16",
+   "score": 60.5,
+   "regime": "bear",
+   "ret": -6.781,
+   "days": 10
+  },
+  {
+   "symbol": "HRHO.CA",
+   "date": "2026-11-18",
+   "score": 60.7,
+   "regime": "bear",
+   "ret": 4.741,
+   "days": 10
+  },
+  {
+   "symbol": "EFIH.CA",
+   "date": "2026-11-24",
+   "score": 67.6,
+   "regime": "bear",
+   "ret": -6.338,
+   "days": 7
+  },
+  {
+   "symbol": "FAIT.CA",
+   "date": "2026-11-25",
+   "score": 67.1,
+   "regime": "bear",
+   "ret": 7.869,
+   "days": 2
+  },
+  {
+   "symbol": "EFID.CA",
+   "date": "2026-11-26",
+   "score": 61.5,
+   "regime": "bear",
+   "ret": -2.547,
+   "days": 7
+  },
+  {
+   "symbol": "FAIT.CA",
+   "date": "2026-11-29",
+   "score": 65.2,
+   "regime": "bear",
+   "ret": -2.172,
+   "days": 6
+  },
+  {
+   "symbol": "TMGH.CA",
+   "date": "2026-11-30",
+   "score": 60.4,
+   "regime": "bear",
+   "ret": 4.323,
+   "days": 5
+  },
+  {
+   "symbol": "EAST.CA",
+   "date": "2026-11-30",
+   "score": 63.3,
+   "regime": "bear",
+   "ret": -2.017,
+   "days": 5
+  },
+  {
+   "symbol": "FWRY.CA",
+   "date": "2026-11-30",
+   "score": 63.5,
+   "regime": "bear",
+   "ret": 2.578,
+   "days": 5
+  },
+  {
+   "symbol": "SWDY.CA",
+   "date": "2026-12-01",
+   "score": 60.5,
+   "regime": "bear",
+   "ret": -2.817,
+   "days": 4
+  },
+  {
+   "symbol": "CIEB.CA",
+   "date": "2026-12-01",
+   "score": 60.2,
+   "regime": "bear",
+   "ret": 0.565,
+   "days": 4
+  },
+  {
+   "symbol": "ADIB.CA",
+   "date": "2026-12-01",
+   "score": 64.2,
+   "regime": "bear",
+   "ret": -1.849,
+   "days": 4
+  },
+  {
+   "symbol": "EMFD.CA",
+   "date": "2026-12-01",
+   "score": 67.6,
+   "regime": "bear",
+   "ret": -1.354,
+   "days": 4
+  },
+  {
+   "symbol": "ARCC.CA",
+   "date": "2026-12-01",
+   "score": 60.9,
+   "regime": "bear",
+   "ret": -2.066,
+   "days": 4
+  },
+  {
+   "symbol": "HRHO.CA",
+   "date": "2026-12-03",
+   "score": 62.0,
+   "regime": "bear",
+   "ret": 2.047,
+   "days": 2
+  }
+ ],
+ "version": "0.3.0",
+ "generated_at": "2026-12-08T20:49:30Z",
+ "provider": "yahoo",
+ "period_requested": "3y",
+ "index_source": "equal-weight universe",
+ "universe_size": 35,
+ "fee_pct_per_side": 0.1,
+ "params": {
+  "min_score": 60,
+  "min_rr": 1.5,
+  "min_net": 0.5,
+  "max_hold": 10
+ },
+ "errors": [
+  "ESRS.CA: no data",
+  "index ^CASE30: only 1 bars"
+ ],
+ "verdict_ar": "الاستراتيجية الحالية لا تتفوق على الدخول العشوائي، وتحتاج تعديل قبل الاعتماد عليها."
+}
