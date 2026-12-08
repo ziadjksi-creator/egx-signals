@@ -6,6 +6,14 @@ from engine import data, knowledge, strategy, universe
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
+def _jsonable(o):
+    """numpy scalars -> plain Python (json can't write numpy bool/int)."""
+    import numpy as np
+    if isinstance(o, np.generic):
+        return o.item()
+    raise TypeError(f"not JSON serializable: {type(o).__name__}")
+
+
 def _now():
     return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
@@ -34,7 +42,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             errors.append(f"{s}: {e!r}"[:120])
     mkt = knowledge.market(stocks)
     kb = knowledge.build_kb(stocks, mkt)
-    sysr = knowledge.system_backtest(stocks, mkt, kb)
+    sysr = knowledge.system_backtest(stocks, mkt, kb)                       # official: live entry rule
+    sys_any = knowledge.system_backtest(stocks, mkt, kb, gap_rule=False)    # reference: always fill at open
     last = mkt["liq"].index[-1]
     recent = {st["sym"] for st in stocks if (last - st["dates"][-1]).days <= 10}
     liq_last = mkt["liq"].iloc[-1]
@@ -47,14 +56,15 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         json.dump(dict(common, baseline=kb["baseline"], tested=len(pats),
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
                        validated_bearish=[p["name"] for p in pats if p["validated"] and p["direction"] < 0],
-                       patterns=pats), f, ensure_ascii=False, indent=1)
+                       patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "backtest.json"), "w", encoding="utf-8") as f:
         json.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
+                       system_without_gap_rule={k: v for k, v in sys_any.items() if k != "recent_trades"},
                        validated=sysr["validated"], verdict_ar=verdict_ar(sysr), errors=errors[:80],
-                       runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1)
+                       runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
-                   "errors": errors}, f, ensure_ascii=False, indent=1)
+                   "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
     vb = [p for p in pats if p["validated"] and p["direction"] > 0]
     print(f"v{version}: {len(stocks)}/{len(syms)} stocks, {kb['period']}, split {kb['split_date']}, "
           f"{len(liquid)} liquid, {len(vb)} validated bullish patterns, runtime {time.time() - t0:.0f}s")

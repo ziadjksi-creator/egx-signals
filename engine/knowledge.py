@@ -22,6 +22,7 @@ MIN_PRICE = 0.1   # EGP
 LIQ_PCT = 0.3     # keep the 70% most traded stocks each day
 MAX_POS = 2
 GATE_BREADTH = 0.35
+MAX_GAP = 0.015    # executive rule: skip the trade if it opens more than 1.5% above the signal close
 
 
 def exits(c, atr):
@@ -69,6 +70,7 @@ def day_returns(st, liq_col, fee):
             ret[i], jx[i] = r, j
     st["ret"], st["jx"], st["risk"], st["gain"] = ret, jx, risk, gain
     st["valid"] = ~np.isnan(ret)
+    st["gap_ok"] = np.r_[o[1:] <= c[:-1] * (1 + MAX_GAP), False]
 
 
 def _stats(rets, excess, dates):
@@ -138,8 +140,10 @@ def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
             "patterns": patterns, "_base": base, "_split": split}
 
 
-def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7):
-    """Run Scout -> Analyst -> Executive on the OOS period using ONLY in-sample knowledge."""
+def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7, gap_rule=True):
+    """Run Scout -> Analyst -> Executive on the OOS period using ONLY in-sample knowledge.
+    gap_rule: apply the live entry rule (no entry if the open is >1.5% above the signal close) to the system
+    AND to the random benchmark, so both face the same fills."""
     base, split = kb["_base"], kb["_split"]
     sel = {p["name"]: p["is"]["edge_pct"] for p in kb["patterns"] if p["direction"] > 0 and p["is_selected"]}
     bear = [p["name"] for p in kb["patterns"] if p["direction"] < 0 and p["is_selected"]]
@@ -148,6 +152,8 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
     for si, st in enumerate(stocks):
         n = len(st["close"])
         oos = np.asarray(st["dates"] >= split)
+        if gap_rule:
+            oos = oos & st["gap_ok"]
         for i in np.flatnonzero(st["valid"] & oos):
             pool[st["dates"][i]].append(st["ret"][i])
         if not sel:
@@ -186,7 +192,7 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
             trades.append({"date": t, "exit": st["dates"][j], "symbol": st["sym"], "ret": float(r),
                            "excess": float(r - base.get(t, np.nan)), "slot": k, "regime": reg})
     res = {"max_positions": max_pos, "selected_patterns": len(sel), "veto_patterns": len(bear),
-           "oos_start": str(split.date())}
+           "oos_start": str(split.date()), "entry_rule": "skip if open > close +1.5%" if gap_rule else "always enter at open"}
     if not trades:
         res.update({"trades": 0, "validated": False})
         return res

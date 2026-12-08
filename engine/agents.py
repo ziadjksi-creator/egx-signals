@@ -168,7 +168,7 @@ class Executive:
 
     def run(self, analyst, scout, capital, system_validated):
         m = scout["market"]
-        gate = m["regime"] == "bear" and (m["breadth50"] if m["breadth50"] is not None else 100) < GATE_BREADTH
+        gate = bool(m["regime"] == "bear" and (m["breadth50"] if m["breadth50"] is not None else 100) < GATE_BREADTH)
         decisions, eligible = [], []
         for s in analyst["setups"]:
             st = scout["stocks"][s["symbol"]]

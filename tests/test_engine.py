@@ -143,6 +143,21 @@ def test_system_backtest_runs_when_patterns_are_selected():
             p["is_selected"] = True
     res = knowledge.system_backtest(stocks, mkt, kb, n_random=50)
     assert res["trades"] > 10 and 0 <= res["beats_random_pct"] <= 100 and "total_return_pct" in res
+    by_sym = {st["sym"]: st for st in stocks}
+    for t in res["recent_trades"]:  # every trade respected the live entry rule (no chasing gaps)
+        st = by_sym[t["symbol"]]; i = int(np.flatnonzero(st["dates"] == pd.Timestamp(t["date"]))[0])
+        assert st["open"][i + 1] <= st["close"][i] * 1.015 + 1e-12
+    assert knowledge.system_backtest(stocks, mkt, kb, n_random=10, gap_rule=False)["entry_rule"] == "always enter at open"
+
+
+def test_bearish_market_decisions_serialize():
+    """Regression: numpy bools from a bearish-market gate must still write to JSON."""
+    import run
+    base = {"risk_pct": 4.0, "rr": 1.67, "patterns_ar": ["x"], "entry": 10.0, "stop": 9.4, "target": 11.0, "symbol": "A.CA"}
+    scout = {"market": {"regime": "bear", "breadth50": np.float64(20.0)}, "stocks": {"A.CA": {"bear_recent": []}}}
+    out = Executive().run({"setups": [base]}, scout, 100, False)
+    json.dumps(out, default=run._jsonable)
+    assert out["gate_closed"] is True
 
 
 # ---------- agents ----------

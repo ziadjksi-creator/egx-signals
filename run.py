@@ -4,6 +4,14 @@ from engine import data, universe
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def _jsonable(o):
+    """numpy scalars -> plain Python (json can't write numpy bool/int)."""
+    import numpy as np
+    if isinstance(o, np.generic):
+        return o.item()
+    raise TypeError(f"not JSON serializable: {type(o).__name__}")
 DOCS = os.path.join(ROOT, "docs")
 
 
@@ -77,7 +85,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y"):
             state["sent"].append(key)
     state["sent"] = state["sent"][-200:]
     with open(os.path.join(out_dir, "signals.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1)
+        json.dump(out, f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(state_p, "w") as f:
         json.dump(state, f)
     print(f"v{version} [{exe['mode']}] {scout['summary_ar']}")
