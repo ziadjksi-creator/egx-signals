@@ -1,10 +1,13 @@
 name: signals
 on:
   schedule:
-    - cron: '*/10 8-12 * * 0-4'   # every 10 min, Sun-Thu, EGX session 10:00-14:30 Cairo (UTC+2)
+    - cron: '*/15 8-12 * * 0-4'   # every 15 min, Sun-Thu, EGX session 10:00-14:30 Cairo (UTC+2)
   push:
     branches: [main]
     paths: ['engine/**', 'run.py', 'VERSION', '.github/workflows/signals.yml']
+  workflow_run:
+    workflows: [research]
+    types: [completed]
   workflow_dispatch: {}
 permissions:
   contents: write

@@ -9,27 +9,33 @@
 <meta name="theme-color" content="#0f766e">
 <title>إشارات البورصة</title>
 <style>
-:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--muted:#64748b;--brand:#0f766e;--g:#15803d;--r:#b91c1c;--line:#e2e8f0}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--ink:#e5e7eb;--muted:#94a3b8;--line:#22304a;--g:#22c55e;--r:#f87171}}
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--muted:#64748b;--brand:#0f766e;--g:#15803d;--r:#b91c1c;--line:#e2e8f0;--chip:#eef2f6}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1220;--card:#131c2e;--ink:#e5e7eb;--muted:#94a3b8;--line:#22304a;--g:#22c55e;--r:#f87171;--chip:#1c2740}}
 *{box-sizing:border-box}
-body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
-header{background:var(--brand);color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
-header small{opacity:.9;font-size:.75em}
-main{padding:10px 12px 24px;max-width:640px;margin:auto}
-.card{background:var(--card);border-radius:12px;padding:12px 14px;margin:10px 0;border:1px solid var(--line)}
-.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:5px 0}
-.sym{font-size:1.25em;font-weight:700}
-.tag{font-size:.8em;padding:3px 10px;border-radius:999px;background:var(--line)}
-.go{background:var(--g);color:#fff}
+body{font-family:system-ui,"Segoe UI",Tahoma,sans-serif;margin:0;background:var(--bg);color:var(--ink);line-height:1.45}
+header{background:var(--brand);color:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:2}
+header small{opacity:.9;font-size:.72em}
+main{padding:8px 12px 28px;max-width:680px;margin:auto}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;margin:9px 0;border:1px solid var(--line)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+.sym{font-size:1.2em;font-weight:700}
+.tag{font-size:.78em;padding:3px 10px;border-radius:999px;background:var(--chip);white-space:nowrap}
+.go{background:var(--g);color:#fff}.no{background:var(--r);color:#fff}
 .g{color:var(--g)}.r{color:var(--r)}.m{color:var(--muted);font-size:.85em}
-h3{margin:16px 4px 4px;font-size:.95em;color:var(--muted)}
+h2{margin:18px 4px 2px;font-size:1.02em}
+h2 small{display:block;font-weight:400;color:var(--muted);font-size:.78em}
 input{width:110px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:1em}
-a.btn,button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;font-size:.9em;display:inline-block;margin:2px 0}
+a.btn,button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;font-size:.88em;display:inline-block;margin:2px 0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.chip{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:.78em}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.kv{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.78em;color:var(--muted)}
+.kv b{display:block;font-size:1.2em;color:var(--ink);direction:ltr;text-align:right}
 .warn{border-color:#f59e0b;background:#fffbeb;color:#78350f}
 @media (prefers-color-scheme:dark){.warn{background:#2a2110;color:#fcd34d}}
-.kv{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.8em;color:var(--muted)}
-.kv b{display:block;font-size:1.25em;color:var(--ink);direction:ltr;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:.8em}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:500}
+td.n{direction:ltr;text-align:left}
+details summary{cursor:pointer;color:var(--brand);font-size:.88em;margin-top:6px}
+.lvl{display:inline-block;background:var(--brand);color:#fff;border-radius:6px;padding:0 7px;font-size:.75em;margin-left:6px}
 </style>
 </head>
 <body>
@@ -40,54 +46,120 @@ a.btn,button{background:var(--brand);color:#fff;border:0;border-radius:8px;paddi
  <div class="m" id="meta">جاري التحميل…</div>
  <div id="extra" style="margin-top:8px"></div>
 </div>
-<h3>القرار الآن</h3>
-<div id="list"></div>
-<h3>أقرب الأسهم للدخول (لم تستوفِ الشروط بعد)</h3>
-<div id="cands"></div>
-<h3>اختبار الاستراتيجية على بيانات حقيقية</h3>
-<div id="bt" class="card m">لم يتم الاختبار بعد</div>
+<div id="banner"></div>
+
+<h2><span class="lvl">3</span>المدير التنفيذي: القرار<small>الوحيد اللي بيقول "ادخل"، بعد شروط السوق والمخاطرة ورأس المال</small></h2>
+<div id="exec-sum" class="card m"></div>
+<div id="decisions"></div>
+<div id="rejected"></div>
+
+<h2>🎯 نقاط الدخول المنتظرة<small>نماذج اكتملت تقريبًا: الدخول لو السعر قفل فوق مستوى الاختراق</small></h2>
+<div id="pending"></div>
+
+<h2><span class="lvl">2</span>المحلل: الفرص اللي اكتملت اليوم<small>الأدلة من الكشاف + اللي نجح فعلًا في تاريخ البورصة المصرية</small></h2>
+<div id="analyst"></div>
+
+<h2><span class="lvl">1</span>الكشاف: صورة السوق كله</h2>
+<div id="scout"></div>
+
+<h2>📚 قاموس الأنماط في البورصة المصرية<small>كل نمط اتجرب على تاريخ السوق، والحكم على فترة ما اتدربناش عليها</small></h2>
+<div id="kb" class="card m">لسه بيتحسب…</div>
+
+<h2>🧪 اختبار النظام كله على فترة ما شافهاش</h2>
+<div id="bt" class="card m">لسه بيتحسب…</div>
+
+<details class="card"><summary>قواعد المدير التنفيذي</summary><ul id="rules" class="m"></ul></details>
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.3.1';
+const UI_VERSION='0.4.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
-const PL={trend:'اتجاه',momentum:'زخم',volatility:'تذبذب',rel_strength:'قوة نسبية',volume:'حجم'};
 const MAXPOS=2;
-let DATA=null;
+let DATA=null,KB=null,BT=null;
 const tk=s=>String(s||'').replace('.CA','');
 const f=v=>v==null||isNaN(v)?'-':(+v<2?(+v).toFixed(3):(+v).toFixed(2));
+const n=v=>`<bdi dir="ltr">${v}</bdi>`;
+const pc=(v,d=1)=>v==null||isNaN(v)?'-':n((+v>0?'+':'')+(+v).toFixed(d)+'%');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function getCap(){const v=parseFloat($('cap').value);return v>0?v:100}
 function appVer(){try{return APP&&APP.version?APP.version():''}catch(e){return''}}
+async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
 
-/* Decision rule (same as the Android app): walk the ranked list, take up to 2 affordable positions. */
+/* Same sizing rule as the Executive and the Android app: up to 2 positions, capital split between them. */
 function plan(cap){
   const W=(DATA&&DATA.watchlist)||[];const slots=Math.max(1,Math.min(MAXPOS,W.length));let left=cap,chosen=0;
-  return W.map(p=>{const n=Math.floor(Math.min(cap/slots,left)/p.entry);const go=chosen<MAXPOS&&n>=1;
-    if(go){left-=n*p.entry;chosen++}
-    return Object.assign({},p,{n:go?n:0,go,why:go?'':(n<1?'رأس المال لا يكفي لشراء سهم واحد':'تم استخدام الحد الأقصى (صفقتين)')})});
+  return W.map(p=>{const q=Math.floor(Math.min(cap/slots,left)/p.entry);const go=chosen<MAXPOS&&q>=1;
+    if(go){left-=q*p.entry;chosen++}
+    return Object.assign({},p,{q:go?q:0,go,why:go?'':(q<1?'رأس المال لا يكفي لشراء سهم واحد':'تم استخدام الحد الأقصى (صفقتين)')})});
 }
-function parts(x){return x?Object.keys(PL).map(k=>PL[k]+' '+Math.round((x[k]||0)*100)+'%').join(' • '):''}
-function card(p){
-  return `<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag ${p.go?'go':''}">${p.go?(DATA.validated?'ادخل':'ادخل (تجريبي)'):'مراقبة'} • درجة ${Math.round(p.score)}</span></div>
-  <div class="row"><span>دخول</span><b><bdi dir="ltr">${f(p.entry)}</bdi></b></div>
-  <div class="row"><span class="g">هدف</span><b class="g"><bdi dir="ltr">${f(p.target)} (+${(+p.gain_pct).toFixed(1)}%)</bdi></b></div>
-  <div class="row"><span class="r">وقف خسارة</span><b class="r"><bdi dir="ltr">${f(p.stop)} (-${(+p.risk_pct).toFixed(1)}%)</bdi></b></div>
-  ${p.go?`<div class="row"><span>الكمية</span><b>${p.n} سهم (${(p.n*p.entry).toFixed(2)} ج)</b></div>`:`<div class="m">${p.why}</div>`}
-  <div class="m">${parts(p.parts)}</div>
+function chips(a){return a&&a.length?`<div class="chips">${a.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
+function decisionCard(p){
+  const tag=p.go?(DATA.validated?'ادخل':'ادخل (تجريبي)'):'راقب';
+  return `<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag ${p.go?'go':''}">${tag}</span></div>
+  <div class="row"><span>نقطة الدخول</span><b>${n(f(p.entry))} <span class="m">لحد ${n(f(p.entry_max))}</span></b></div>
+  <div class="row"><span class="r">وقف الخسارة</span><b class="r">${n(f(p.stop))} ${pc(-p.risk_pct)}</b></div>
+  <div class="row"><span class="g">الهدف الأول</span><b class="g">${n(f(p.target))} ${pc(p.gain_pct)}</b></div>
+  ${p.target2?`<div class="row"><span class="g">هدف النموذج</span><b class="g">${n(f(p.target2))}</b></div>`:''}
+  ${p.go?`<div class="row"><span>الكمية</span><b>${p.q} سهم (${n((p.q*p.entry).toFixed(2))} ج)</b></div>`:`<div class="m">${p.why}</div>`}
+  ${chips(p.patterns_ar)}
+  <div class="m" style="margin-top:6px">${p.hist_win_rate!=null?`نسبة نجاح أقوى نمط تاريخيًا ${n(p.hist_win_rate+'%')} • `:''}العائد/المخاطرة ${n(f(p.rr))} • خروج بعد 10 جلسات لو ما وصلش</div>
   ${p.go?'<p style="margin:8px 0 0"><a class="btn" href="https://thndr.app" target="_blank" rel="noopener">افتح ثاندر</a></p>':''}</div>`;
 }
-function render(){
-  const cap=getCap();store.set('cap',cap);
-  try{APP&&APP.setCapital&&APP.setCapital(String(cap))}catch(e){}
-  const P=plan(cap);
-  const warn=DATA.validated?'':'<div class="card warn">⚠️ <b>وضع تجريبي:</b> الاختبار على بيانات حقيقية بيقول إن الاستراتيجية الحالية لسه ما بتتفوقش على الدخول العشوائي. تابع الإشارات بس، ومتدخلش بفلوس حقيقية لحد ما نحسّنها.</div>';
-  $('list').innerHTML=warn+(P.length?P.map(card).join(''):'<div class="card">لا توجد صفقة مناسبة الآن. الانتظار قرار.</div>');
-  const W=(DATA.watchlist||[]).map(w=>w.symbol);
-  const C=(DATA.candidates||[]).filter(c=>!W.includes(c.symbol)).slice(0,4);
-  $('cands').innerHTML=C.length?C.map(c=>`<div class="card"><div class="row"><span class="sym">${tk(c.symbol)}</span><span class="tag">درجة ${Math.round(c.score)}</span></div><div class="m">${parts(c.parts)}</div><div class="m">السعر <bdi dir="ltr">${f(c.entry)}</bdi> • العائد/المخاطرة <bdi dir="ltr">${(+c.rr).toFixed(2)}</bdi></div></div>`).join(''):'<div class="card m">—</div>';
+function renderExec(){
+  const E=DATA.agents.executive, P=plan(getCap());
+  $('exec-sum').textContent=E.summary_ar;
+  $('decisions').innerHTML=P.length?P.map(decisionCard).join(''):'<div class="card">مفيش صفقة دلوقتي. الانتظار قرار.</div>';
+  const R=(E.decisions||[]).filter(d=>d.action==='رفض'||(d.action==='راقب'&&!(DATA.watchlist||[]).some(w=>w.symbol===d.symbol)));
+  $('rejected').innerHTML=R.length?`<details class="card"><summary>اتفحصوا واترفضوا (${R.length}) وليه</summary>${R.map(d=>`<div class="row"><span><b>${tk(d.symbol)}</b> <span class="m">${esc((d.patterns_ar||[]).join('، '))}</span></span><span class="tag no">${esc(d.action)}</span></div><div class="m">${esc(d.reason)}</div>`).join('')}</details>`:'';
+  $('rules').innerHTML=(E.rules||[]).map(r=>`<li>${esc(r)}</li>`).join('');
+}
+function renderPending(){
+  const L=DATA.agents.analyst.pending||[];
+  const pc1=p=>`<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag">${p.validated?'✓ ':''}${esc(p.pattern_ar)}</span></div>
+   <div class="row"><span>ادخل لو قفل فوق</span><b>${n(f(p.trigger))} <span class="m">(يبعد ${pc(p.distance_pct)})</span></b></div>
+   <div class="row"><span class="r">وقف</span><b class="r">${n(f(p.stop))}</b><span class="g">هدف</span><b class="g">${n(f(p.target2||p.target))}</b></div>
+   <div class="m">${p.hist_win_rate!=null?'نجاح تاريخي '+n(p.hist_win_rate+'%')+' • ':''}${p.validated?'نمط مؤكد في البورصة المصرية':'نمط غير مؤكد تاريخيًا'}</div></div>`;
+  $('pending').innerHTML=L.length?L.slice(0,6).map(pc1).join('')+(L.length>6?`<details class="card"><summary>باقي نقاط الدخول (${L.length-6})</summary>${L.slice(6).map(pc1).join('')}</details>`:''):'<div class="card m">مفيش نماذج قريبة من الاختراق دلوقتي.</div>';
+}
+function renderAnalyst(){
+  const A=DATA.agents.analyst, S=A.setups||[];
+  $('analyst').innerHTML=`<div class="card m">${esc(A.summary_ar)}</div>`+(S.length?`<div class="card"><table><tr><th>السهم</th><th>الأنماط</th><th>الميزة المتوقعة</th><th>الدرجة</th></tr>${S.slice(0,12).map(s=>`<tr><td><b>${tk(s.symbol)}</b></td><td>${esc((s.patterns_ar||[]).join('، '))}</td><td class="n">${s.expected_edge!=null?(+s.expected_edge).toFixed(2)+'%':'-'}</td><td class="n">${s.score??'-'}</td></tr>`).join('')}</table></div>`:'');
+}
+function renderScout(){
+  const M=DATA.market, S=DATA.agents.scout;
+  $('scout').innerHTML=`<div class="card"><div class="grid">
+   <div class="kv">الاتجاه العام<b>${RG[M.regime]||'-'}</b></div><div class="kv">فوق متوسط 50<b>${M.breadth50??'-'}%</b></div><div class="kv">فوق متوسط 200<b>${M.breadth200??'-'}%</b></div>
+   <div class="kv">صاعد / هابط<b>${M.advancers} / ${M.decliners}</b></div><div class="kv">أسهم اتفحصت<b>${M.stocks_scanned}</b></div><div class="kv">سيولة كويسة<b>${M.liquid}</b></div></div>
+   <p class="m">${esc(S.summary_ar)}</p>
+   <div class="m">أكتر الإشارات الإيجابية النهارده:</div>${chips((S.patterns_today||[]).map(p=>p.ar+' ×'+p.count))}
+   ${(S.bearish_today||[]).length?`<div class="m" style="margin-top:6px">إشارات سلبية (آخر 3 جلسات):</div>${chips(S.bearish_today.map(p=>p.ar+' ×'+p.count))}`:''}</div>`;
+}
+function renderKB(){
+  if(!KB){$('kb').textContent='قاعدة المعرفة بتتبني يوميًا بعد إغلاق السوق.';return}
+  const P=KB.patterns||[], ok=P.filter(p=>p.validated&&p.direction>0), warn=P.filter(p=>p.validated&&p.direction<0);
+  const row=p=>`<tr><td>${esc(p.ar)}</td><td class="n">${p.oos.n??0}</td><td class="n">${p.oos.win_rate_pct??'-'}%</td><td class="n">${p.oos.edge_pct!=null?(p.oos.edge_pct>0?'+':'')+p.oos.edge_pct+'%':'-'}</td><td>${p.validated?(p.direction>0?'✅ '+esc(p.confidence):'⚠️ تحذير'):'—'}</td></tr>`;
+  const head='<tr><th>النمط</th><th>صفقات</th><th>نجاح</th><th>الميزة</th><th>الحكم</th></tr>';
+  const top=P.filter(p=>p.direction>0).sort((a,b)=>(b.validated-a.validated)||((b.oos.edge_pct??-9)-(a.oos.edge_pct??-9))).slice(0,15);
+  $('kb').classList.remove('m');
+  $('kb').innerHTML=`<p>اتجرب <b>${KB.tested}</b> نمط ومؤشر على <b>${KB.universe_size}</b> سهم من ${n(KB.period.start)} لـ ${n(KB.period.end)}. اتعلمنا من الفترة قبل ${n(KB.split_date)} واتحكم عليها بعدها.</p>
+   <p><b>${ok.length}</b> نمط إيجابي اتأكد إنه أحسن من السوق${warn.length?`، و<b>${warn.length}</b> نمط سلبي اتأكد إنه تحذير`:''}.</p>
+   <table>${head}${top.map(row).join('')}</table>
+   <details><summary>كل الأنماط (${P.length})</summary><table>${head}${P.map(row).join('')}</table></details>
+   <p class="m">"الميزة" = متوسط ربح الصفقة بعد النمط ناقص متوسط السوق في نفس اليوم، بعد الرسوم. نتائج الفترة اللي ما اتدربناش عليها.</p>`;
+}
+function renderBT(){
+  if(!BT||!BT.system){return}
+  const S=BT.system;
+  $('bt').classList.remove('m');
+  $('bt').innerHTML=S.trades?`<div class="grid">
+   <div class="kv">صفقات<b>${S.trades}</b></div><div class="kv">نسبة الربح<b>${S.win_rate_pct}%</b></div><div class="kv">متوسط الصفقة<b>${S.avg_ret_pct}%</b></div>
+   <div class="kv">الميزة/صفقة<b>${S.edge_pct}%</b></div><div class="kv">عائد كلي<b>${S.total_return_pct}%</b></div><div class="kv">أقصى هبوط<b>${S.max_drawdown_pct}%</b></div>
+   <div class="kv">المؤشر في نفس الفترة<b>${S.index_buy_hold_pct}%</b></div><div class="kv">عشوائي/صفقة<b>${S.random_avg_ret_pct}%</b></div><div class="kv">أحسن من العشوائي<b>${S.beats_random_pct}%</b></div></div>
+   <p style="margin:10px 0 4px">${esc(BT.verdict_ar)}</p><div class="m">من ${n(S.oos_start)} • ${BT.universe_size} سهم • ${S.selected_patterns} نمط مختار • رسوم ${BT.fee_pct_per_side}% لكل اتجاه</div>`
+   :`<p>${esc(BT.verdict_ar)}</p>`;
 }
 function showNote(t,o){
   if(navigator.serviceWorker&&navigator.serviceWorker.ready)return navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});
@@ -97,41 +169,31 @@ function webNotify(){
   if(APP||!('Notification' in window)||Notification.permission!=='granted'||!DATA)return;
   const seen=JSON.parse(store.get('seen','[]'));const day=(DATA.generated_at||'').slice(0,10);
   plan(getCap()).filter(p=>p.go).forEach(p=>{const k=day+':'+p.symbol;if(!seen.includes(k)){
-    showNote((DATA.validated?'ادخل الآن: ':'تجريبي • ادخل: ')+tk(p.symbol),{body:`دخول ${f(p.entry)} • هدف ${f(p.target)} • وقف ${f(p.stop)} • ${p.n} سهم`,icon:'icon-192.png'});seen.push(k)}});
+    showNote((DATA.validated?'ادخل الآن: ':'تجريبي • ادخل: ')+tk(p.symbol),{body:`دخول ${f(p.entry)} • وقف ${f(p.stop)} • هدف ${f(p.target)} • ${p.q} سهم`,icon:'icon-192.png'});seen.push(k)}});
   store.set('seen',JSON.stringify(seen.slice(-100)));
 }
 function setupExtra(){
   const el=$('extra');
   if(APP){el.innerHTML='<span class="m">🔔 الإشعارات شغالة من التطبيق، بيفحص كل ~15 دقيقة حتى لو التطبيق مقفول.</span>';return}
-  let h='<a class="btn" href="egx-signals.apk">📲 تحميل تطبيق أندرويد</a> ';
-  if('Notification' in window)h+='<button id="nb">فعّل إشعارات المتصفح</button>';
-  el.innerHTML=h;
+  el.innerHTML='<a class="btn" href="egx-signals.apk">📲 تحميل تطبيق أندرويد</a> '+('Notification' in window?'<button id="nb">فعّل إشعارات المتصفح</button>':'');
   const nb=$('nb');if(nb)nb.onclick=()=>Notification.requestPermission().then(webNotify);
 }
-async function loadBT(){
-  let B;try{const r=await fetch('backtest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;B=await r.json()}catch(e){return}
-  const S=B.strategy||{},R=B.baseline_every_day||{},P=B.period||{};
-  $('bt').classList.remove('m');
-  $('bt').innerHTML=`<div class="grid">
-   <div class="kv">صفقات<b>${S.n??0}</b></div>
-   <div class="kv">نسبة الربح<b>${S.win_rate_pct??'-'}%</b></div>
-   <div class="kv">متوسط الصفقة<b>${S.avg_ret_pct??'-'}%</b></div>
-   <div class="kv">معامل الربح<b>${S.profit_factor??'-'}</b></div>
-   <div class="kv">دخول عشوائي<b>${R.avg_ret_pct??'-'}%</b></div>
-   <div class="kv">الميزة/صفقة<b>${B.edge_pct_per_trade??'-'}%</b></div>
-  </div><p style="margin:10px 0 4px">${B.verdict_ar||''}</p>
-  <div class="m"><bdi dir="ltr">${P.start||''} → ${P.end||''}</bdi> • ${B.universe_size||0} سهم • رسوم ${B.fee_pct_per_side}% لكل اتجاه • محرك v${B.version}</div>`;
+function render(){
+  if(!DATA)return;
+  const cap=getCap();store.set('cap',cap);try{APP&&APP.setCapital&&APP.setCapital(String(cap))}catch(e){}
+  $('banner').innerHTML=DATA.validated?'':'<div class="card warn">⚠️ <b>وضع تجريبي:</b> النظام لسه ما أثبتش إنه بيختار أحسن من الاختيار العشوائي على فترة ما شافهاش. تابع الإشارات، ومتدخلش بفلوس حقيقية لحد ما يثبت.</div>';
+  if(DATA.agents){renderExec();renderPending();renderAnalyst();renderScout()}
 }
 async function load(){
-  try{const r=await fetch('signals.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;DATA=await r.json()}
-  catch(e){$('meta').textContent='لا توجد بيانات بعد، أول تشغيل على GitHub لسه ما خلصش.';loadBT();return}
-  const err=(DATA.errors||[]).length;
-  $('meta').textContent=`حالة السوق: ${RG[DATA.regime]||'-'} • آخر تحديث: ${new Date(DATA.generated_at).toLocaleString('ar-EG')} • أسهم محللة: ${DATA.universe_size??'-'}${err?' • تعذر: '+err:''}`;
+  [DATA,KB,BT]=await Promise.all([getJSON('signals.json'),getJSON('patterns.json'),getJSON('backtest.json')]);
+  if(!DATA){$('meta').textContent='لا توجد بيانات بعد، أول تشغيل على GitHub لسه ما خلصش.';renderKB();renderBT();return}
+  const M=DATA.market||{};
+  $('meta').innerHTML=`حالة السوق: ${RG[DATA.regime]||'-'} • ${M.breadth50??'-'}% فوق متوسط 50 • آخر تحديث: ${new Date(DATA.generated_at).toLocaleString('ar-EG')} • ${DATA.universe_size} سهم`;
   $('ver').textContent=`واجهة v${UI_VERSION} • محرك v${DATA.version}`+(APP?` • تطبيق v${appVer()}`:'');
-  render();webNotify();loadBT();
+  render();renderKB();renderBT();webNotify();
 }
 $('cap').value=store.get('cap',100);
-$('cap').oninput=()=>DATA&&render();
+$('cap').oninput=()=>render();
 $('ver').textContent='v'+UI_VERSION+(APP?' • تطبيق v'+appVer():'');
 setupExtra();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

@@ -4,13 +4,7 @@ import zlib
 import numpy as np
 import pandas as pd
 
-# Yahoo-style EGX tickers. Coverage is checked on every run; failures are listed in the output "errors".
-DEFAULT_SYMBOLS = [
-    "COMI.CA", "TMGH.CA", "EAST.CA", "HRHO.CA", "SWDY.CA", "ABUK.CA", "FWRY.CA", "ETEL.CA", "EFIH.CA",
-    "ORWE.CA", "JUFO.CA", "AMOC.CA", "MFPC.CA", "EGAL.CA", "HELI.CA", "PHDC.CA", "OCDI.CA",
-    "MASR.CA", "CIEB.CA", "ADIB.CA", "FAIT.CA", "ALCN.CA", "CCAP.CA", "BTFH.CA", "EMFD.CA", "SKPC.CA",
-    "EFID.CA", "GBCO.CA", "CLHO.CA", "ISPH.CA", "EGCH.CA", "ORAS.CA", "RAYA.CA", "CNFN.CA", "ARCC.CA",
-]
+from .universe import ALL as DEFAULT_SYMBOLS  # every EGX stock; failures are reported in "errors"
 INDEX_SYMBOL = "^CASE30"  # EGX30 on Yahoo; if it fails, an equal-weight index of the universe is used
 
 
@@ -57,13 +51,17 @@ def equal_weight_index(dfs) -> pd.DataFrame:
     return pd.DataFrame({"close": 1000.0 * (1 + rets).cumprod()})
 
 
-def fetch_universe(provider="yahoo", period="1y", symbols=None):
+SYNTH_BARS = {"1y": 260, "2y": 520, "3y": 780, "5y": 1300, "10y": 1600}
+
+
+def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True):
     """Returns (dfs, index_df, index_source, errors)."""
     symbols = list(symbols or DEFAULT_SYMBOLS)
     if provider == "yahoo":
         get, get_index = yahoo, (lambda: yahoo(INDEX_SYMBOL, period))
     else:
-        get, get_index = (lambda s, period=None: synthetic(s)), (lambda: synthetic("INDEX", seed=99))
+        nb = SYNTH_BARS.get(period, 400)
+        get, get_index = (lambda s, period=None: synthetic(s, n=nb)), (lambda: synthetic("INDEX", n=nb, seed=99))
     dfs, errors = {}, []
     for s in symbols:
         try:
@@ -74,6 +72,8 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None):
         except Exception as e:  # keep going; report which symbols failed
             errors.append(f"{s}: {str(e)[:100]}")
     index_df, src = None, "none"
+    if not with_index:
+        return dfs, None, src, errors
     try:
         index_df = get_index()
         if len(index_df) < 60:

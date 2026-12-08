@@ -7,14 +7,21 @@ Automated technical-analysis signals for the Egyptian Exchange, delivered as a s
 
 ## How it works
 
-| Part | File | What it does |
-|---|---|---|
-| Researcher | `engine/indicators.py` | SMA, RSI (Wilder), MACD, ATR, volume ratio |
-| Analyst | `engine/strategy.py` | 0-100 score from 5 factors, relative strength vs EGX30, market-regime filter, entry/stop/target |
-| Decider | `engine/strategy.py` `decide()` | ranks, filters and sizes up to 2 positions from the capital |
-| Backtest | `engine/backtest.py`, `backtest_run.py` | replays the exact live rules on real history and compares them with entering every day |
+Three agents arranged as an executive pyramid (`engine/agents.py`):
 
-GitHub Actions run `run.py` every 10 minutes during the EGX session and `backtest_run.py` daily, then commit `docs/signals.json` and `docs/backtest.json`. GitHub Pages serves `docs/`, so the app updates itself without reinstalling. The Android app (`android/`) shows the same page and checks for new signals every ~15 minutes in the background.
+| Level | Agent | Job |
+|---|---|---|
+| 3 | Executive (المدير التنفيذي) | market gate, bearish-pattern veto, risk limits, capital sizing; the only one that says "enter" |
+| 2 | Analyst (المحلل) | weighs each stock's evidence with the pattern knowledge base; entry point, stop, targets, pending breakout levels |
+| 1 | Scout (الكشاف) | every EGX stock: indicators, 21 candlesticks, 21 indicator events, 21 chart patterns; market breadth and regime |
+
+`research_run.py` (daily, all ~223 EGX stocks, 10 years) measures how every pattern actually performed against the
+same-day market average, learns on the first 70% of history and judges on the last 30%, then runs the whole
+3-agent system on that unseen period and compares it with random stock picks on the same days.
+Every indicator and pattern is computed causally; a test proves results on a shortened history equal the full run.
+
+`run.py` runs every 15 minutes in the session and writes `docs/signals.json`; GitHub Pages serves `docs/`.
+The Android app (`android/`) shows the same page and checks for new decisions every ~15 minutes in the background.
 
 Fees assumed: 0.10% per side (0.05% stamp tax from law 153/2026 + 0.05% allowance for exchange/clearing fees).
 

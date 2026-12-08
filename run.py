@@ -1,74 +1,91 @@
-"""Live run: fetch -> research -> analyse -> decide -> write docs/signals.json (+ optional ntfy push)."""
+"""Live run (every 15 min in the session): Scout -> Analyst -> Executive -> docs/signals.json (+ optional ntfy)."""
 import json, os, sys, datetime as dt, urllib.request
-from engine import data, strategy
+from engine import data, universe
+from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 
 
-def notify(sig):
-    """Optional server push via ntfy topic in env NTFY_TOPIC (no-op if unset). The Android app polls on its own."""
+def _load(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def strategy_validated(out_dir):
+    """True only if the latest research run showed the full system beating random picks on unseen data."""
+    b = _load(os.path.join(out_dir, "backtest.json"))
+    return bool(b and b.get("validated") is True)
+
+
+def notify(dec):
+    """Optional server push via ntfy topic in env NTFY_TOPIC. The Android app polls on its own."""
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
         return
-    msg = f"ادخل {sig['symbol']} بسعر {sig['entry']} | هدف {sig['target']} | وقف {sig['stop']} | كمية {sig['shares']}"
+    msg = f"ادخل {dec['symbol']} عند {dec['entry']} | وقف {dec['stop']} | هدف {dec['target']} | {dec.get('shares', 0)} سهم"
     req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode("utf-8"),
                                  headers={"Title": "EGX signal", "Tags": "chart_with_upwards_trend"})
     urllib.request.urlopen(req, timeout=15)
 
 
-def strategy_validated(out_dir):
-    """True only if the latest real-data backtest shows a positive, statistically meaningful edge."""
-    try:
-        b = json.load(open(os.path.join(out_dir, "backtest.json"), encoding="utf-8"))
-        e, t, n = b.get("edge_pct_per_trade"), b.get("edge_t"), b.get("strategy", {}).get("n", 0)
-        return bool(n >= 30 and e is not None and e > 0 and t is not None and t >= 2), e
-    except Exception:
-        return False, None
-
-
-def main(provider="yahoo", capital=None, out_dir=None, period="1y"):
+def main(provider="yahoo", capital=None, out_dir=None, period="2y"):
     out_dir = out_dir or DOCS
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
     capital = float(capital or os.environ.get("CAPITAL", 100))
-    dfs, index_df, index_src, errors = data.fetch_universe(provider, period)
-    analysed = []
-    for sym, df in dfs.items():
-        try:
-            analysed.append(strategy.analyse(sym, df, index_df))
-        except Exception as e:
-            errors.append(f"{sym}: {e!r}"[:120])
-    picks, watch = strategy.decide(analysed, capital)
-    cands = sorted([s for s in analysed if s], key=lambda s: s.score, reverse=True)[:6]
+    kb = _load(os.path.join(out_dir, "patterns.json"))
+    uni = _load(os.path.join(out_dir, "universe.json"))
+    liquid = (uni or {}).get("liquid") or None
+    if provider == "yahoo":
+        symbols = liquid or universe.ALL
+    else:
+        symbols = [f"S{i}.CA" for i in range(30)]
+    dfs, _, _, errors = data.fetch_universe(provider, period, symbols, with_index=False)
+    scout = Scout().run(dfs, liquid=set(liquid) if liquid and provider == "yahoo" else None)
+    analyst = Analyst(kb).run(scout)
+    validated = strategy_validated(out_dir)
+    exe = Executive(kb).run(analyst, scout, capital, validated)
     now = dt.datetime.now(dt.timezone.utc)
-    validated, edge = strategy_validated(out_dir)
+    approved = [d for d in exe["decisions"] if d["action"] == "ادخل"]
+    keep = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
+            "patterns_ar", "expected_edge", "hist_win_rate")
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
-           "provider": provider, "regime": strategy.market_regime(index_df), "index_source": index_src,
-           "universe_size": len(dfs), "capital": capital, "validated": validated, "backtest_edge": edge,
-           "picks": [p.to_dict() for p in picks], "watchlist": [w.to_dict() for w in watch],
-           "candidates": [c.to_dict() for c in cands], "errors": errors,
-           "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
+           "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
+           "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
+           "agents": {
+               "scout": {"summary_ar": scout["summary_ar"], "patterns_today": scout["patterns_today"],
+                         "bearish_today": scout["bearish_today"]},
+               "analyst": {k: analyst[k] for k in ("summary_ar", "basis", "good_patterns", "setups", "pending")},
+               "executive": {k: exe[k] for k in ("summary_ar", "mode", "gate_closed", "decisions", "rules")}},
+           "watchlist": [{k: e.get(k) for k in keep} for e in exe["eligible"][:4]],
+           "picks": approved, "errors": (errors + scout["errors"])[:60],
+           "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
     os.makedirs(out_dir, exist_ok=True)
     state_p = os.path.join(out_dir, "state.json")
-    state = json.load(open(state_p)) if os.path.exists(state_p) else {"sent": []}
+    state = _load(state_p) or {"sent": []}
     day = now.date().isoformat()
-    for p in out["picks"]:
+    for p in approved:
         key = f"{day}:{p['symbol']}"
         if key not in state["sent"]:
             try:
                 notify(p)
             except Exception as e:
-                errors.append(f"notify: {e!r}"[:120])
+                out["errors"].append(f"notify: {e!r}"[:120])
             state["sent"].append(key)
     state["sent"] = state["sent"][-200:]
     with open(os.path.join(out_dir, "signals.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
     with open(state_p, "w") as f:
         json.dump(state, f)
-    print(f"v{version}: universe {len(dfs)}, index {index_src}, regime {out['regime']}, "
-          f"{len(watch)} watch, {len(picks)} picks, {len(errors)} errors")
-    for e in errors[:40]:
-        print("  error:", e)
+    print(f"v{version} [{exe['mode']}] {scout['summary_ar']}")
+    print(" analyst:", analyst["summary_ar"])
+    print(" executive:", exe["summary_ar"])
+    for d in exe["decisions"][:8]:
+        print(f"   {d['action']:5s} {d['symbol']:9s} entry {d['entry']} stop {d['stop']} target {d['target']} "
+              f"{', '.join(d['patterns_ar'])} {d.get('reason', '')}")
     return out
 
 
