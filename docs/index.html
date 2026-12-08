@@ -72,7 +72,7 @@ details summary{cursor:pointer;color:var(--brand);font-size:.88em;margin-top:6px
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.4.0';
+const UI_VERSION='0.4.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -142,13 +142,13 @@ function renderKB(){
   const P=KB.patterns||[], ok=P.filter(p=>p.validated&&p.direction>0), warn=P.filter(p=>p.validated&&p.direction<0);
   const row=p=>`<tr><td>${esc(p.ar)}</td><td class="n">${p.oos.n??0}</td><td class="n">${p.oos.win_rate_pct??'-'}%</td><td class="n">${p.oos.edge_pct!=null?(p.oos.edge_pct>0?'+':'')+p.oos.edge_pct+'%':'-'}</td><td>${p.validated?(p.direction>0?'✅ '+esc(p.confidence):'⚠️ تحذير'):'—'}</td></tr>`;
   const head='<tr><th>النمط</th><th>صفقات</th><th>نجاح</th><th>الميزة</th><th>الحكم</th></tr>';
-  const top=P.filter(p=>p.direction>0).sort((a,b)=>(b.validated-a.validated)||((b.oos.edge_pct??-9)-(a.oos.edge_pct??-9))).slice(0,15);
+  const top=P.filter(p=>p.direction>0&&(p.validated||(p.oos.n||0)>=30)).sort((a,b)=>(b.validated-a.validated)||((b.oos.edge_pct??-9)-(a.oos.edge_pct??-9))).slice(0,15);
   $('kb').classList.remove('m');
   $('kb').innerHTML=`<p>اتجرب <b>${KB.tested}</b> نمط ومؤشر على <b>${KB.universe_size}</b> سهم من ${n(KB.period.start)} لـ ${n(KB.period.end)}. اتعلمنا من الفترة قبل ${n(KB.split_date)} واتحكم عليها بعدها.</p>
    <p><b>${ok.length}</b> نمط إيجابي اتأكد إنه أحسن من السوق${warn.length?`، و<b>${warn.length}</b> نمط سلبي اتأكد إنه تحذير`:''}.</p>
    <table>${head}${top.map(row).join('')}</table>
    <details><summary>كل الأنماط (${P.length})</summary><table>${head}${P.map(row).join('')}</table></details>
-   <p class="m">"الميزة" = متوسط ربح الصفقة بعد النمط ناقص متوسط السوق في نفس اليوم، بعد الرسوم. نتائج الفترة اللي ما اتدربناش عليها.</p>`;
+   <p class="m">"الميزة" = متوسط ربح الصفقة بعد النمط ناقص متوسط السوق في نفس اليوم، بعد الرسوم. نتائج الفترة اللي ما اتدربناش عليها. الأنماط اللي صفقاتها أقل من 30 مستخبية من الجدول ده لأن عددها قليل على الحكم.</p>`;
 }
 function renderBT(){
   if(!BT||!BT.system){return}
