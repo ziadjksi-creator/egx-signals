@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Runs inside the emulator job: install, launch, force the background job, collect evidence in smoke/.
+# Never fails the step; the verdict is written to smoke/summary.txt.
+APK="${1:-app-release.apk}"
+OUT=smoke
+PKG=app.egxsignals
+mkdir -p "$OUT"
+adb wait-for-device
+adb install -r -g "$APK" > "$OUT/install.txt" 2>&1
+adb logcat -c
+adb shell am start -W -n "$PKG/.MainActivity" > "$OUT/start.txt" 2>&1
+sleep 35
+adb exec-out screencap -p > "$OUT/screen.png"
+adb shell cmd jobscheduler run -f "$PKG" 4242 > "$OUT/job.txt" 2>&1
+sleep 25
+adb shell dumpsys notification --noredact > "$OUT/notif_all.txt" 2>&1
+grep -A6 "pkg=$PKG" "$OUT/notif_all.txt" > "$OUT/notifications.txt" || true
+rm -f "$OUT/notif_all.txt"
+adb shell cmd statusbar expand-notifications
+sleep 3
+adb exec-out screencap -p > "$OUT/screen_notifications.png"
+adb shell cmd statusbar collapse
+adb logcat -d > "$OUT/logcat_all.txt"
+grep -E " EGX|FATAL EXCEPTION|Process: $PKG|chromium" "$OUT/logcat_all.txt" | tail -80 > "$OUT/logcat.txt" || true
+grep -A3 "FATAL EXCEPTION" "$OUT/logcat_all.txt" | grep -q "Process: $PKG" && CRASH=yes || CRASH=no
+rm -f "$OUT/logcat_all.txt"
+PID=$(adb shell pidof "$PKG" | tr -d '\r')
+{
+  grep -q "Success" "$OUT/install.txt" && echo "install=ok" || echo "install=fail"
+  echo "running_pid=${PID:-none}"
+  echo "crash=$CRASH"
+  grep -q "job scheduled: 1" "$OUT/logcat.txt" && echo "job_scheduled=yes" || echo "job_scheduled=not-seen"
+  grep -q "checked v" "$OUT/logcat.txt" && echo "background_check=ran" || echo "background_check=not-seen"
+  grep "checked v" "$OUT/logcat.txt" | tail -1
+} > "$OUT/summary.txt"
+cat "$OUT/summary.txt"
+exit 0

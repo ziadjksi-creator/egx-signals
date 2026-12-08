@@ -1,0 +1,102 @@
+package app.egxsignals;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.job.JobInfo;
+import android.app.job.JobScheduler;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.util.Log;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+/** Thin native shell: shows the GitHub Pages app (so UI updates need no reinstall) and schedules the background check. */
+public class MainActivity extends Activity {
+    static final String SITE = "https://ziadjksi-creator.github.io/egx-signals/";
+    private WebView web;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        Notifier.ensureChannel(this);
+        scheduleJob(this);
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        }
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        web.addJavascriptInterface(new Bridge(getApplicationContext()), "AndroidApp");
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
+                String url = req.getUrl().toString();
+                if (url.startsWith(SITE) && !url.endsWith(".apk")) return false;
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, req.getUrl()));
+                } catch (Exception e) {
+                    Log.w(Notifier.TAG, "no app for " + url);
+                }
+                return true;
+            }
+        });
+        setContentView(web);
+        if (state != null) web.restoreState(state);
+        else web.loadUrl(SITE);
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle out) {
+        super.onSaveInstanceState(out);
+        web.saveState(out);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (web.canGoBack()) web.goBack();
+        else super.onBackPressed();
+    }
+
+    static void scheduleJob(Context c) {
+        JobScheduler js = c.getSystemService(JobScheduler.class);
+        if (js == null || js.getPendingJob(SignalJobService.JOB_ID) != null) return;
+        JobInfo job = new JobInfo.Builder(SignalJobService.JOB_ID, new ComponentName(c, SignalJobService.class))
+                .setPeriodic(15 * 60 * 1000L)
+                .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+                .setPersisted(true)
+                .build();
+        Log.i(Notifier.TAG, "job scheduled: " + js.schedule(job));
+    }
+
+    /** Exposed to the page as window.AndroidApp. */
+    public static final class Bridge {
+        private final Context ctx;
+
+        Bridge(Context c) {
+            ctx = c;
+        }
+
+        @JavascriptInterface
+        public String version() {
+            try {
+                return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;
+            } catch (Exception e) {
+                return "?";
+            }
+        }
+
+        @JavascriptInterface
+        public void setCapital(String v) {
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("capital", v).apply();
+        }
+    }
+}
