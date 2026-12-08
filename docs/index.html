@@ -26,6 +26,8 @@ h3{margin:16px 4px 4px;font-size:.95em;color:var(--muted)}
 input{width:110px;padding:7px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:1em}
 a.btn,button{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:8px 12px;text-decoration:none;font-size:.9em;display:inline-block;margin:2px 0}
 .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.warn{border-color:#f59e0b;background:#fffbeb;color:#78350f}
+@media (prefers-color-scheme:dark){.warn{background:#2a2110;color:#fcd34d}}
 .kv{background:var(--bg);border-radius:8px;padding:6px 8px;font-size:.8em;color:var(--muted)}
 .kv b{display:block;font-size:1.25em;color:var(--ink);direction:ltr;text-align:right}
 </style>
@@ -47,7 +49,7 @@ a.btn,button{background:var(--brand);color:#fff;border:0;border-radius:8px;paddi
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.3.0';
+const UI_VERSION='0.3.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -69,7 +71,7 @@ function plan(cap){
 }
 function parts(x){return x?Object.keys(PL).map(k=>PL[k]+' '+Math.round((x[k]||0)*100)+'%').join(' • '):''}
 function card(p){
-  return `<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag ${p.go?'go':''}">${p.go?'ادخل':'مراقبة'} • درجة ${Math.round(p.score)}</span></div>
+  return `<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag ${p.go?'go':''}">${p.go?(DATA.validated?'ادخل':'ادخل (تجريبي)'):'مراقبة'} • درجة ${Math.round(p.score)}</span></div>
   <div class="row"><span>دخول</span><b><bdi dir="ltr">${f(p.entry)}</bdi></b></div>
   <div class="row"><span class="g">هدف</span><b class="g"><bdi dir="ltr">${f(p.target)} (+${(+p.gain_pct).toFixed(1)}%)</bdi></b></div>
   <div class="row"><span class="r">وقف خسارة</span><b class="r"><bdi dir="ltr">${f(p.stop)} (-${(+p.risk_pct).toFixed(1)}%)</bdi></b></div>
@@ -81,7 +83,8 @@ function render(){
   const cap=getCap();store.set('cap',cap);
   try{APP&&APP.setCapital&&APP.setCapital(String(cap))}catch(e){}
   const P=plan(cap);
-  $('list').innerHTML=P.length?P.map(card).join(''):'<div class="card">لا توجد صفقة مناسبة الآن. الانتظار قرار.</div>';
+  const warn=DATA.validated?'':'<div class="card warn">⚠️ <b>وضع تجريبي:</b> الاختبار على بيانات حقيقية بيقول إن الاستراتيجية الحالية لسه ما بتتفوقش على الدخول العشوائي. تابع الإشارات بس، ومتدخلش بفلوس حقيقية لحد ما نحسّنها.</div>';
+  $('list').innerHTML=warn+(P.length?P.map(card).join(''):'<div class="card">لا توجد صفقة مناسبة الآن. الانتظار قرار.</div>');
   const W=(DATA.watchlist||[]).map(w=>w.symbol);
   const C=(DATA.candidates||[]).filter(c=>!W.includes(c.symbol)).slice(0,4);
   $('cands').innerHTML=C.length?C.map(c=>`<div class="card"><div class="row"><span class="sym">${tk(c.symbol)}</span><span class="tag">درجة ${Math.round(c.score)}</span></div><div class="m">${parts(c.parts)}</div><div class="m">السعر <bdi dir="ltr">${f(c.entry)}</bdi> • العائد/المخاطرة <bdi dir="ltr">${(+c.rr).toFixed(2)}</bdi></div></div>`).join(''):'<div class="card m">—</div>';
@@ -94,7 +97,7 @@ function webNotify(){
   if(APP||!('Notification' in window)||Notification.permission!=='granted'||!DATA)return;
   const seen=JSON.parse(store.get('seen','[]'));const day=(DATA.generated_at||'').slice(0,10);
   plan(getCap()).filter(p=>p.go).forEach(p=>{const k=day+':'+p.symbol;if(!seen.includes(k)){
-    showNote('ادخل الآن: '+tk(p.symbol),{body:`دخول ${f(p.entry)} • هدف ${f(p.target)} • وقف ${f(p.stop)} • ${p.n} سهم`,icon:'icon-192.png'});seen.push(k)}});
+    showNote((DATA.validated?'ادخل الآن: ':'تجريبي • ادخل: ')+tk(p.symbol),{body:`دخول ${f(p.entry)} • هدف ${f(p.target)} • وقف ${f(p.stop)} • ${p.n} سهم`,icon:'icon-192.png'});seen.push(k)}});
   store.set('seen',JSON.stringify(seen.slice(-100)));
 }
 function setupExtra(){

@@ -124,6 +124,19 @@ def test_ui_version_matches_engine():
     assert f"const UI_VERSION='{v}'" in html
 
 
+def test_validated_flag_from_backtest():
+    import run
+    with tempfile.TemporaryDirectory() as tmp:
+        assert run.strategy_validated(tmp) == (False, None)
+        good = {"edge_pct_per_trade": 0.4, "edge_t": 2.5, "strategy": {"n": 120}}
+        json.dump(good, open(os.path.join(tmp, "backtest.json"), "w"))
+        assert run.strategy_validated(tmp) == (True, 0.4)
+        json.dump(dict(good, edge_t=0.9), open(os.path.join(tmp, "backtest.json"), "w"))
+        assert run.strategy_validated(tmp)[0] is False
+        out = run.main("synthetic", capital=100, out_dir=tmp)
+        assert out["validated"] is False
+
+
 if __name__ == "__main__":
     failed = 0
     for n, f in list(globals().items()):

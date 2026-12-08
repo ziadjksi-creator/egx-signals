@@ -17,6 +17,16 @@ def notify(sig):
     urllib.request.urlopen(req, timeout=15)
 
 
+def strategy_validated(out_dir):
+    """True only if the latest real-data backtest shows a positive, statistically meaningful edge."""
+    try:
+        b = json.load(open(os.path.join(out_dir, "backtest.json"), encoding="utf-8"))
+        e, t, n = b.get("edge_pct_per_trade"), b.get("edge_t"), b.get("strategy", {}).get("n", 0)
+        return bool(n >= 30 and e is not None and e > 0 and t is not None and t >= 2), e
+    except Exception:
+        return False, None
+
+
 def main(provider="yahoo", capital=None, out_dir=None, period="1y"):
     out_dir = out_dir or DOCS
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
@@ -31,9 +41,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="1y"):
     picks, watch = strategy.decide(analysed, capital)
     cands = sorted([s for s in analysed if s], key=lambda s: s.score, reverse=True)[:6]
     now = dt.datetime.now(dt.timezone.utc)
+    validated, edge = strategy_validated(out_dir)
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "regime": strategy.market_regime(index_df), "index_source": index_src,
-           "universe_size": len(dfs), "capital": capital,
+           "universe_size": len(dfs), "capital": capital, "validated": validated, "backtest_edge": edge,
            "picks": [p.to_dict() for p in picks], "watchlist": [w.to_dict() for w in watch],
            "candidates": [c.to_dict() for c in cands], "errors": errors,
            "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}

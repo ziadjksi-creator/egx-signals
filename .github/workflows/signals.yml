@@ -16,6 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Keep the APK signing-key cache alive
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: egx-debug-keystore-v1
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install pandas numpy yfinance

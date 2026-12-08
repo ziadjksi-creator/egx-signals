@@ -7,7 +7,7 @@ import pandas as pd
 # Yahoo-style EGX tickers. Coverage is checked on every run; failures are listed in the output "errors".
 DEFAULT_SYMBOLS = [
     "COMI.CA", "TMGH.CA", "EAST.CA", "HRHO.CA", "SWDY.CA", "ABUK.CA", "FWRY.CA", "ETEL.CA", "EFIH.CA",
-    "ORWE.CA", "JUFO.CA", "AMOC.CA", "ESRS.CA", "MFPC.CA", "EGAL.CA", "HELI.CA", "PHDC.CA", "OCDI.CA",
+    "ORWE.CA", "JUFO.CA", "AMOC.CA", "MFPC.CA", "EGAL.CA", "HELI.CA", "PHDC.CA", "OCDI.CA",
     "MASR.CA", "CIEB.CA", "ADIB.CA", "FAIT.CA", "ALCN.CA", "CCAP.CA", "BTFH.CA", "EMFD.CA", "SKPC.CA",
     "EFID.CA", "GBCO.CA", "CLHO.CA", "ISPH.CA", "EGCH.CA", "ORAS.CA", "RAYA.CA", "CNFN.CA", "ARCC.CA",
 ]

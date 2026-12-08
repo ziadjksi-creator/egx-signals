@@ -91,6 +91,7 @@ final class Notifier {
         } catch (Exception e) {
             capital = 100;
         }
+        boolean validated = d.optBoolean("validated", false);
         JSONArray watch = d.optJSONArray("watchlist");
         List<JSONObject> picks = plan(watch, capital);
         String gen = d.optString("generated_at", "");
@@ -110,7 +111,7 @@ final class Notifier {
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
             Notification n = new Notification.Builder(c, CHANNEL)
                     .setSmallIcon(R.drawable.ic_stat)
-                    .setContentTitle(c.getString(R.string.notif_title, sym.replace(".CA", "")))
+                    .setContentTitle(c.getString(validated ? R.string.notif_title : R.string.notif_title_trial, sym.replace(".CA", "")))
                     .setContentText(body)
                     .setStyle(new Notification.BigTextStyle().bigText(body))
                     .setContentIntent(pi)
@@ -126,6 +127,6 @@ final class Notifier {
         }
         sp.edit().putStringSet("seen", seen).putString("last_check", gen).apply();
         Log.i(TAG, "checked v" + d.optString("version") + " watch=" + (watch == null ? 0 : watch.length())
-                + " planned=" + picks.size() + " notified=" + sent + " capital=" + capital);
+                + " planned=" + picks.size() + " notified=" + sent + " capital=" + capital + " validated=" + validated);
     }
 }
