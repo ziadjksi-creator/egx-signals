@@ -1,6 +1,6 @@
 {
  "version": "0.4.0",
- "generated_at": "2026-12-08T21:23:20Z",
+ "generated_at": "2026-12-08T21:40:13Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 198,
@@ -27,16 +27,17 @@
   "selected_patterns": 17,
   "veto_patterns": 5,
   "oos_start": "2023-11-23",
-  "trades": 260,
+  "entry_rule": "skip if open > close +1.5%",
+  "trades": 262,
   "win_rate_pct": 51.9,
-  "avg_ret_pct": 1.481,
-  "edge_pct": 0.729,
-  "t": 2.09,
-  "total_return_pct": 778.5,
-  "cagr_pct": 104.4,
-  "max_drawdown_pct": -18.2,
+  "avg_ret_pct": 1.496,
+  "edge_pct": 0.741,
+  "t": 2.14,
+  "total_return_pct": 784.1,
+  "cagr_pct": 104.9,
+  "max_drawdown_pct": -16.7,
   "index_buy_hold_pct": 150.5,
-  "random_avg_ret_pct": 0.729,
+  "random_avg_ret_pct": 0.747,
   "beats_random_pct": 95.0,
   "recent_trades": [
    {
@@ -117,6 +118,25 @@
   ],
   "validated": true
  },
+ "system_without_gap_rule": {
+  "max_positions": 2,
+  "selected_patterns": 17,
+  "veto_patterns": 5,
+  "oos_start": "2023-11-23",
+  "entry_rule": "always enter at open",
+  "trades": 260,
+  "win_rate_pct": 51.9,
+  "avg_ret_pct": 1.481,
+  "edge_pct": 0.729,
+  "t": 2.09,
+  "total_return_pct": 778.5,
+  "cagr_pct": 104.4,
+  "max_drawdown_pct": -18.2,
+  "index_buy_hold_pct": 150.5,
+  "random_avg_ret_pct": 0.729,
+  "beats_random_pct": 95.0,
+  "validated": true
+ },
  "validated": true,
  "verdict_ar": "النظام تفوّق على اختيار أسهم عشوائية في نفس الأيام، على فترة ما شافهاش قبل كده، والفرق مؤكد إحصائيًا.",
  "errors": [
@@ -154,5 +174,5 @@
   "DGTZ.CA: no data",
   "CPME.CA: no data"
  ],
- "runtime_s": 125
+ "runtime_s": 130
 }
