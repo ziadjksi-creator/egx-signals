@@ -654,3 +654,25 @@ def test_archive_saves_once_and_learns_later():
     ev = archive.evaluate(root, dfs)
     assert ev["days"] == 1 and ev["cards"] == 1
     assert set(ev["groups"]["التقييم"]) == {"أرخص من قطاعه"} and "عالية 55+" in ev["groups"]["الثقة"]
+
+
+def test_stock_track_and_card_insight():
+    import run
+    from engine import data, knowledge
+    dfs, _, _, _ = data.fetch_universe("synthetic", "5y", [f"S{i}.CA" for i in range(20)], with_index=False)
+    st = [knowledge.prepare(s, d) for s, d in dfs.items()]
+    mkt = knowledge.market(st)
+    kb = knowledge.build_kb(st, mkt)
+    sel = {p["name"]: 1.0 for p in kb["patterns"] if p["direction"] > 0}
+    track, overall = knowledge.stock_track(st, sel)
+    assert overall["n"] > 0 and set(track) == set(dfs)
+    v = max(track.values(), key=lambda x: x["n"])
+    win, avg = knowledge.shrunk(v, overall)
+    lo, hi = sorted([100 * v["wins"] / v["n"], overall["win_pct"]])
+    assert lo - 0.1 <= win <= hi + 0.1                       # pulled between its own rate and the market's
+    t = knowledge.stock_track_test(st, sel, kb["_split"])
+    assert "useful" in t
+    cards = [{"symbol": "S3.CA", "profile": {"price_earnings_ttm": 7}}]
+    run.add_insight(cards, {"stock_track": track, "stock_track_all": overall}, dfs, {})
+    I = cards[0]["insight"]
+    assert 0 <= I["know"] <= 100 and sum(I["parts"].values()) == I["know"] and I["predict"] is not None

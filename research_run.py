@@ -352,6 +352,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     live_tab = knowledge.pattern_table(stocks, kb["_base"], today)
     live_selection = {p["name"]: p["is"]["edge_pct"] for p in live_tab if p["direction"] > 0 and p["is_selected"]}
     live_veto = [p["name"] for p in live_tab if p["direction"] < 0 and p["is_selected"]]
+    track, track_all, track_test = {}, {}, None
+    try:  # each stock's own record with the system's patterns (all history), and whether such a record predicts
+        track, track_all = knowledge.stock_track(stocks, live_selection)
+        track_test = knowledge.stock_track_test(stocks, C["sel"], kb["_split"])
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"stock_track: {type(e).__name__}: {str(e)[:80]}")
     conf_model, model_test = None, None
     mkt = confidence.add_sectors(stocks, mkt, industry_map)
     hmm_params = None
@@ -601,7 +607,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "patterns.json"), "w", encoding="utf-8") as f:
         json.dump(dict(common, baseline=kb["baseline"], tested=len(pats), live_selection=live_selection,
-                       live_veto=live_veto, confidence=conf_model,
+                       live_veto=live_veto, confidence=conf_model, stock_track=track, stock_track_all=track_all,
+                       stock_track_test=track_test,
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
                        validated_bearish=[p["name"] for p in pats if p["validated"] and p["direction"] < 0],
                        patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)

@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
-        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers")
+        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers", "insight")
 
 
 STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
@@ -188,6 +188,33 @@ def add_peers(cards, profiles, min_peers=3):
                       "pb_med": round(statistics.median(pbs), 2) if len(pbs) >= min_peers else None, "pb_n": len(pbs)}
 
 
+def add_insight(cards, kb, dfs, profiles):
+    """Two numbers on top of every card. Understanding: how much the system has to go on for this stock (history,
+    liquidity, clean data, company numbers, past signals). Prediction: how often the system's signals on THIS
+    stock worked in the past, pulled toward the market-wide rate when there were few of them."""
+    track, overall = (kb or {}).get("stock_track") or {}, (kb or {}).get("stock_track_all") or {}
+    val = {}
+    for s_, df in dfs.items():
+        if len(df) >= 20:
+            val[s_] = float((df["close"] * df["volume"]).iloc[-20:].mean())
+    ranked = sorted(val, key=val.get)
+    pct = {s_: (i + 1) / len(ranked) for i, s_ in enumerate(ranked)}
+    for c in cards:
+        sym = c["symbol"]
+        tr = track.get(sym) or {}
+        pr = c.get("profile") or (profiles or {}).get(sym) or {}
+        years = tr.get("years") or (round(len(dfs[sym]) / 248, 1) if sym in dfs else 0)
+        clean = not jump_warning(dfs.get(sym), n=500)
+        fund = sum(pr.get(k) is not None for k in ("price_earnings_ttm", "pb", "return_on_equity", "rev_growth", "ni_growth"))
+        n = tr.get("n", 0)
+        parts = {"history": round(min(years / 8, 1) * 25), "liquidity": round(pct.get(sym, 0) * 25),
+                 "clean": 15 if clean else 0, "fundamentals": round(fund / 5 * 15), "signals": round(min(n / 30, 1) * 20)}
+        win, avg = knowledge.shrunk(tr, overall) if tr else (None, None)
+        c["insight"] = {"know": int(sum(parts.values())), "parts": parts, "years": years, "clean": clean,
+                        "predict": int(round(win)) if win is not None else None, "avg": avg, "n": n,
+                        "raw_win": round(100 * tr["wins"] / n, 1) if n else None, "market_win": overall.get("win_pct")}
+
+
 def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, profiles=None):
     """Attach the confidence model (patterns + market + trend + strength + volume + ... -> calibrated chance
     of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
@@ -197,6 +224,10 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
     for c in cards:
         c["warn"] = list(dict.fromkeys((c.get("warn") or []) + ev + jump_warning(dfs.get(c["symbol"]))))
     add_peers(cards, profiles or {})
+    try:
+        add_insight(cards, kb, dfs, profiles)
+    except Exception:  # noqa: BLE001 - extra information only
+        pass
     if not model or not cards:
         for c in cards:
             c["committee"] = committee(c, gate_closed)
@@ -483,6 +514,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "levels": levels, "market_extra": market_extra,
            "selected": sorted(((kb or {}).get("live_selection") or {}).keys()), "momentum_now": mom_now, "momentum_paper": paper_m, "news_status": news_status,
            "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),
+           "stock_track_test": (kb or {}).get("stock_track_test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "money": exe["money"],
            "account": {"paused_until": jr.paused_until(journal, today_cairo), "drawdown_pct": jsum.get("drawdown_pct"),

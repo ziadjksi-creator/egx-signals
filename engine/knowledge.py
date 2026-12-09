@@ -546,3 +546,58 @@ def per_pattern_exits(stocks, C, sel, split, grid=((1.0, 2.0), (1.0, 3.0), (1.5,
             if r is not None:
                 out[t].append((sc, si, i, r, j, risk, gain))
     return dict(C, cands=out), {k: list(v) for k, v in best.items()}
+
+
+SHRINK_K = 20   # a stock's own record counts like this many average signals: few signals -> close to the average
+
+
+def stock_track(stocks, sel, start=None, end=None):
+    """Each stock's own record with the system's (bullish, selected) patterns: n signals, wins, average trade.
+    Signals are de-duplicated like the pattern tests, and only days whose trade result is known count."""
+    names = [n for n in sel if any(n in st["flags"] for st in stocks)]
+    out = {}
+    for st in stocks:
+        m = np.zeros(len(st["close"]), bool)
+        for n in names:
+            if n in st["flags"]:
+                m |= np.asarray(st["flags"][n], bool)
+        m &= st["valid"]
+        if start is not None:
+            m &= np.asarray(st["dates"] >= start)
+        if end is not None:
+            m &= np.asarray(st["dates"] < end)
+        idx = _dedupe(np.flatnonzero(m))
+        r = st["ret"][idx] if len(idx) else np.array([])
+        out[st["sym"]] = {"n": int(len(r)), "wins": int((r > 0).sum()), "avg": round(float(r.mean()), 3) if len(r) else None,
+                          "years": round((st["dates"][-1] - st["dates"][0]).days / 365.25, 1)}
+    allr = [(v["n"], v["wins"], v["avg"]) for v in out.values() if v["n"]]
+    N = sum(a for a, _, _ in allr)
+    overall = {"n": N, "win_pct": round(100 * sum(w for _, w, _ in allr) / N, 1) if N else None,
+               "avg": round(sum(a * x for a, _, x in allr) / N, 3) if N else None}
+    return out, overall
+
+
+def shrunk(v, overall, k=SHRINK_K):
+    """Win rate and average trade pulled toward the market-wide figures in proportion to how few signals there are."""
+    if not overall.get("n"):
+        return None, None
+    n = v.get("n", 0)
+    win = (v.get("wins", 0) + k * overall["win_pct"] / 100) / (n + k) * 100
+    avg = ((v.get("avg") or 0) * n + k * overall["avg"]) / (n + k)
+    return round(win, 1), round(avg, 3)
+
+
+def stock_track_test(stocks, sel, split, min_is=10, min_oos=5):
+    """Honesty check: does a stock's record before `split` say anything about its record after it?"""
+    tr_is, ov_is = stock_track(stocks, sel, end=split)
+    tr_oos, _ = stock_track(stocks, sel, start=split)
+    pairs = [(shrunk(tr_is[s], ov_is)[1], tr_oos[s]["avg"]) for s in tr_is
+             if tr_is[s]["n"] >= min_is and tr_oos.get(s, {}).get("n", 0) >= min_oos]
+    if len(pairs) < 15:
+        return {"stocks": len(pairs), "useful": False}
+    a = pd.DataFrame(pairs, columns=["is", "oos"])
+    corr = float(a["is"].rank().corr(a["oos"].rank()))
+    q = a["is"].quantile([1 / 3, 2 / 3]).to_numpy()
+    top, bot = a[a["is"] >= q[1]]["oos"].mean(), a[a["is"] <= q[0]]["oos"].mean()
+    return {"stocks": len(pairs), "rank_corr": round(corr, 2), "top_third_oos_avg": round(float(top), 3),
+            "bottom_third_oos_avg": round(float(bot), 3), "useful": bool(corr > 0.1 and top > bot)}
