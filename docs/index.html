@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.24.0';
+const UI_VERSION='0.25.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -238,6 +238,17 @@ const GL={"احتمال تقفل مكسب":"من الفرص اللي شبه دي
  "هدف":"السعر اللي تبيع عنده وتاخد مكسبك.",
  "اللجنة":"3 خبراء: المضارب (حركة السعر)، والمحلل المالي (أرقام الشركة)، ومدير المخاطر (حالة السوق). الشراء لو مفيش حد رافض واتنين موافقين.",
  "المدة المتوقعة":"الصفقات الكسبانة اللي شبه دي أخدت المدة دي لحد ما وصلت الهدف. أقصى مدة 10 أيام تداول وبعدها تبيع.",
+ "مقاومة":"سعر فوق السعر الحالي السهم وقف عنده ونزل قبل كده. لو عداه بقوة غالبا بيكمل.",
+ "دعم":"سعر تحت السعر الحالي السهم ارتد منه قبل كده. لو كسره لتحت غالبا بيكمل نزول.",
+ "نقاط الارتكاز":"أرقام محسوبة من أعلى وأقل وإغلاق الأسبوع اللي فات. التجار بيستخدموها كمستويات قريبة للشراء والبيع.",
+ "أكتر سعر اتداول":"السعر اللي اتداول عنده أكبر حجم في آخر 3 شهور (Volume Profile). السعر بيرجع له كتير.",
+ "بيتا":"السهم بيتحرك قد إيه مع مؤشر EGX30. ‎1 يعني زيه، 2 يعني ضعفه، أقل من 1 يعني أهدى من السوق.",
+ "القوة النسبية":"ربح السهم في آخر 3 شهور ناقص ربح مؤشر EGX30. موجب يعني السهم أقوى من السوق.",
+ "معامل الربح":"إجمالي المكاسب على إجمالي الخسائر. أكبر من 1 يعني النظام كسبان، و1.5 أو أكتر يعتبر قوي.",
+ "شارب":"الربح مقارنة بالتذبذب، بعد خصم فايدة البنك. فوق 1 ممتاز، وبين 0 و1 مقبول، وتحت 0 يعني البنك أحسن.",
+ "متوسط الصفقة":"متوسط ربح أو خسارة الصفقة الواحدة بعد العمولة (Expectancy).",
+ "تجميع":"الفلوس بتدخل السهم (حجم الشراء أكبر) والسعر لسه ما اتحركش كتير. أحيانا بيسبق الصعود، ومش مضمون.",
+ "تصريف":"الفلوس بتخرج من السهم والسعر لسه ماسك. أحيانا بيسبق النزول.",
  "صندوق نقدي":"صندوق في البنك أو ثاندر بيدي قريب من فايدة البنك وتقدر تسحب منه أي وقت. مكان الفلوس اللي مش في صفقة."};
 function qq(term){return `<span class="q" data-q="${esc(term)}">؟</span>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(!t)return;e.stopPropagation();const el=$('toast');el.textContent=GL[t.dataset.q]||'';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),6000)},true);
@@ -319,6 +330,17 @@ function reasonNone(){
   const E=DATA.agents&&DATA.agents.executive;if(E&&E.gate_closed)return'السوق هابط واتساعه ضعيف: الانتظار هنا قرار، مش فرصة ضايعة.';
   return'مفيش سهم عدّى كل الفلاتر النهارده.'}
 
+function lvlBox(p){const v=(DATA.levels||{})[p.symbol];if(!v)return'';const R=(k,t,val,c)=>val!=null?`<div class="row"><span>${t} ${qq(k)}</span><b class="ltr ${c||''}">${f(val)}</b></div>`:'';
+  return `<h3>📏 مستويات السعر</h3>${R('مقاومة','أقرب مقاومة',v.resistance,'dn')}${R('دعم','أقرب دعم',v.support,'up')}${R('أكتر سعر اتداول','أكتر سعر اتداول',v.poc)}
+  ${v.pivot?`<div class="row"><span>نقاط الارتكاز ${qq('نقاط الارتكاز')}</span><b class="ltr">S1 ${f(v.pivot.s1)} • P ${f(v.pivot.p)} • R1 ${f(v.pivot.r1)}</b></div>`:''}
+  ${v.beta!=null||v.rs_pct!=null?`<div class="row"><span>قدام EGX30 ${qq('بيتا')}</span><b>${v.beta!=null?'بيتا '+L(v.beta):''}${v.rs_pct!=null?` • القوة النسبية <span class="${v.rs_pct>0?'up':'dn'}">${pc(v.rs_pct,1)}</span>`:''}</b></div>`:''}
+  ${v.resistance&&p.target&&v.resistance<p.target?`<div class="glass note warn">⚠️ فيه مقاومة عند ${L(f(v.resistance))} قبل الهدف (${L(f(p.target))}). ممكن السهم يقف عندها.</div>`:''}`}
+function fundBox(pr){const it=[];const P=(t,v,s)=>{if(v!=null)it.push(`<div class="row"><span>${t}</span><b class="ltr">${s(v)}</b></div>`)};
+  P('مكرر الربحية P/E',pr.price_earnings_ttm,v=>f(v));P('السعر للقيمة الدفترية P/B',pr.pb,v=>f(v));P('ربحية السهم EPS',pr.eps,v=>f(v));
+  P('العائد على حقوق الملكية ROE',pr.return_on_equity,v=>Math.round(v)+'%');P('العائد على رأس المال المستثمر ROIC',pr.roic,v=>Math.round(v)+'%');
+  P('نمو الإيرادات (سنة)',pr.rev_growth,v=>`<span class="${v>0?'up':'dn'}">${pc(v,0)}</span>`);P('نمو الأرباح (سنة)',pr.ni_growth,v=>`<span class="${v>0?'up':'dn'}">${pc(v,0)}</span>`);
+  P('المديونية لحقوق الملكية',pr.debt_to_equity,v=>f(v));P('السيولة الجارية',pr.current_ratio,v=>f(v));P('عائد التوزيعات',pr.dividends_yield||null,v=>f(v)+'%');
+  return it.length?`<h3>📊 أرقام الشركة</h3>${it.join('')}<div class="m" style="margin-top:4px">من TradingView، آخر 12 شهر. دي معلومات للمحلل المالي في اللجنة، مش جزء من الاختبار التاريخي.</div>`:''}
 function openSheet(p){
   const q=Q(p.symbol),nw=p.news,pr=p.profile||{};
   const fee=p.fee;
@@ -345,10 +367,11 @@ function openSheet(p){
    <div class="row"><span>العمولة شراء + بيع</span><b>${L(f(fee.egp))} ج</b></div>
    <div class="row"><span>صافي الهدف بعد العمولة</span><b class="up">${pc(fee.net,2)}</b></div>
    <div class="row"><span>أقصى خسارة لو الوقف اتضرب</span><b class="dn">${L(f(fee.risk))} ج</b></div>`:(p.why?`<div class="m" style="margin-top:6px">${esc(p.why)}</div>`:'')}
+   ${lvlBox(p)}
    ${nw?`<h3>📰 الأخبار</h3><div class="glass note ${nw.score>0.2?'ok':nw.score<-0.2?'bad':''}">${esc(nw.summary||'مفيش أخبار مهمة')}${nw.date?` <span class="m">(${esc(nw.date)})</span>`:''}</div>`:''}
    ${(p.warn||[]).length?`<h3>تنبيهات</h3>${p.warn.map(w=>`<div class="glass note warn">⚠️ ${esc(w)}</div>`).join('')}`:''}
    <h3>الأنماط</h3><div class="chips">${(p.patterns_ar||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
-   ${pr.price_earnings_ttm!=null||pr.return_on_equity!=null?`<div class="m" style="margin-top:8px">${pr.price_earnings_ttm!=null?'مكرر الربحية '+L(f(pr.price_earnings_ttm)):''}${pr.return_on_equity!=null?' • العائد على حقوق الملكية '+L(Math.round(pr.return_on_equity)+'%'):''}${pr.dividends_yield?' • توزيعات '+L(f(pr.dividends_yield)+'%'):''}</div>`:''}
+   ${fundBox(pr)}
    <div class="btns"><button class="btn" id="go1" style="background:linear-gradient(135deg,#16a34a,#22c55e)">🚀 نبدأ الصفقة؟</button></div>
    <div id="go2"></div>
    <div class="btns"><button class="btn ghost" id="cp">📋 انسخ الأمر</button><a class="btn ghost" href="https://thndr.app" target="_blank" rel="noopener">افتح ثاندر</a></div>
@@ -578,8 +601,23 @@ function renderMarket(){
    <h2>أكتر إشارات ظهرت النهارده</h2>
    <div class="glass note"><div class="chips">${(S.patterns_today||[]).slice(0,10).map(p=>{const ok=(DATA.selected||[]).includes(p.name);return `<span class="chip ${ok?'g':''}" style="${ok?'':'opacity:.6'}">${ok?'✔ ':''}${esc(p.ar)} ${L(p.count)}</span>`}).join('')}</div>
    <div class="m" style="margin-top:6px">✔ الأخضر = إشارة اتأكد نجاحها في الاختبار وبتدخل في القرار. الباهت = بتظهر بس ما أثبتتش نفسها.</div>
-   <div class="chips" style="margin-top:8px">${(S.bearish_today||[]).slice(0,6).map(p=>`<span class="chip r">${esc(p.ar)} ${L(p.count)}</span>`).join('')}</div></div>`;
+   <div class="chips" style="margin-top:8px">${(S.bearish_today||[]).slice(0,6).map(p=>`<span class="chip r">${esc(p.ar)} ${L(p.count)}</span>`).join('')}</div></div>
+   ${mkExtra()}`;
+  document.querySelectorAll('#market [data-sym]').forEach(e=>e.onclick=()=>{const c=allCards().find(x=>x.symbol===e.dataset.sym);if(c)openSheet(c);else window.open('https://www.tradingview.com/chart/?symbol=EGX%3A'+tk(e.dataset.sym),'_blank')});
+  setTimeout(()=>$('market').querySelectorAll('.grow').forEach(e=>e.style.width=e.dataset.w+'%'),60);
 }
+function allCards(){const A=DATA.agents||{};return [...(DATA.watchlist||[]),...(DATA.preview||[]),...(((A.executive||{}).decisions)||[])]}
+function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)return'';
+  const sym=s=>`<b data-sym="${esc(s)}" style="cursor:pointer">${tk(s)}</b>`;
+  const list=(arr,fn)=>arr&&arr.length?arr.map(fn).join(''):'<div class="m">مفيش النهارده</div>';
+  const mx=Math.max(1,...(X.sectors||[]).map(r=>Math.abs(r.p20)));
+  return `${X.sectors&&X.sectors.length?`<h2>القطاعات آخر شهر</h2><div class="glass note">${X.sectors.slice(0,12).map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(r.industry)} <span class="m">(${L(r.n)} سهم • ${L(r.breadth+'%')} فوق متوسط 50)</span></span><b class="ltr ${r.p20>0?'up':'dn'}">${pc(r.p20,1)}</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.p20)/mx*100}" style="width:0;background:${r.p20>0?'var(--g)':'var(--r)'}"></i></div>`).join('')}</div>`:''}
+   ${X.leaders&&X.leaders.length?`<h2>🏆 أقوى سهم في كل قطاع</h2><div class="glass note">${X.leaders.slice(0,10).map(r=>`<div class="row"><span>${esc(r.industry)}</span><span>${sym(r.symbol)} <b class="up">${pc(r.p60,0)}</b> <span class="m">3 شهور</span></span></div>`).join('')}<div class="m" style="margin-top:6px">أكتر سهم طلع في آخر 3 شهور في قطاعه، وهو لسه فوق متوسط 50 يوم.</div></div>`:''}
+   ${X.rs_leaders&&X.rs_leaders.length?`<h2>💪 أقوى من EGX30 ${qq('القوة النسبية')}</h2><div class="glass note">${X.rs_leaders.map(r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">${pc(r.rs_pct,1)} <span class="m">بيتا ${L(r.beta??'—')}</span></b></div>`).join('')}</div>`:''}
+   <h2>🧲 تجميع وتصريف</h2><div class="glass note"><div class="m" style="margin-bottom:6px">تجميع ${qq('تجميع')}: فلوس بتدخل والسعر لسه هادي</div>${list(X.accumulation,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
+    <div class="m" style="margin:10px 0 6px">تصريف ${qq('تصريف')}: فلوس بتخرج والسعر لسه ماسك</div>${list(X.distribution,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="dn">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
+    <div class="m" style="margin-top:6px">معلومة بس: ما اتختبرتش كإشارة دخول لوحدها.</div></div>
+   <h2>🔊 حجم تداول غير عادي</h2><div class="glass note">${list(X.unusual_volume,r=>`<div class="row"><span>${sym(r.symbol)}</span><b>${L(f(r.vol_ratio)+'×')} المتوسط • <span class="${r.d1>0?'up':'dn'}">${pc(r.d1,1)}</span></b></div>`)}<div class="m" style="margin-top:6px">حجم النهارده 3 أضعاف متوسط 20 يوم أو أكتر. غالبا فيه خبر أو حركة كبيرة.</div></div>`}
 
 /* ---------- trust ---------- */
 /* ---------- trust: interactive ---------- */
@@ -603,6 +641,9 @@ function renderTrust(){
      <div class="bar" style="height:10px"><i id="tc-b2" style="width:0;background:#64748b"></i></div></div>
     <div class="kpis" style="margin-top:12px"><div class="glass kpi"><b id="tc-dd" class="dn">0%</b><span>أقصى نزول</span></div>
      <div class="glass kpi"><b id="tc-win">0%</b><span>نسبة الكسب</span></div><div class="glass kpi"><b id="tc-cost">0%</b><span>العمولة/صفقة</span></div></div>
+    <div class="kpis" style="margin-top:8px"><div class="glass kpi"><b id="tc-pf">—</b><span>معامل الربح ${qq('معامل الربح')}</span></div>
+     <div class="glass kpi"><b id="tc-sh">—</b><span>شارب ${qq('شارب')}</span></div><div class="glass kpi"><b id="tc-ex">—</b><span>متوسط الصفقة ${qq('متوسط الصفقة')}</span></div></div>
+    <div class="m" style="margin-top:6px" id="tc-wl"></div>
     <div class="m" style="margin-top:10px" id="tc-yr"></div></div>
    <div class="glass note">
     <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn ${TR.set==='mine'?'':'ghost'}" data-set="mine" style="flex:1;padding:8px">على ${num((BT.money||{}).capital||1000)} ج</button>${A?`<button class="btn ${TR.set==='rec'?'':'ghost'}" data-set="rec" style="flex:1;padding:8px">على ${num(A.capital)} ج</button>`:''}</div>
@@ -638,6 +679,10 @@ function renderTrust(){
     const good=r.cagr_pct>bank&&r.max_drawdown_pct>-25,ok=r.cagr_pct>0;
     const v=$('tc-verd');v.className='tag '+(good?'go':ok?'wt':'no');v.textContent=good?'يستاهل':ok?'أقل من البنك':'خسران';
     countUp($('tc-cagr'),r.cagr_pct||0,1,'%');countUp($('tc-dd'),r.max_drawdown_pct||0,0,'%');countUp($('tc-win'),r.win_rate_pct||0,0,'%');countUp($('tc-cost'),r.avg_cost_pct||0,2,'%');
+    $('tc-pf').textContent=r.profit_factor!=null?(+r.profit_factor).toFixed(2):'—';$('tc-pf').className=r.profit_factor>=1.5?'up':r.profit_factor!=null&&r.profit_factor<1?'dn':'';
+    $('tc-sh').textContent=r.sharpe!=null?(+r.sharpe).toFixed(2):'—';$('tc-sh').className=r.sharpe>=1?'up':r.sharpe!=null&&r.sharpe<0?'dn':'';
+    $('tc-ex').textContent=r.expectancy_pct!=null?(r.expectancy_pct>0?'+':'')+(+r.expectancy_pct).toFixed(2)+'%':'—';
+    $('tc-wl').innerHTML=r.avg_win_pct!=null?`الصفقة الكسبانة في المتوسط <b class="up">${pc(r.avg_win_pct,1)}</b> والخسرانة <b class="dn">${pc(r.avg_loss_pct,1)}</b>`:'';
     const mx=Math.max(60,bank,r.cagr_pct||0);$('tc-b1').style.width=Math.max(0,(r.cagr_pct||0)/mx*100)+'%';$('tc-b2').style.width=bank/mx*100+'%';
     $('tc-b1').style.background=(r.cagr_pct||0)<0?'var(--r)':'linear-gradient(90deg,#7c8cff,#22d3ee)';
     const yrs=BT.system&&BT.system.years||3,end=c*Math.pow(1+(r.cagr_pct||0)/100,1);

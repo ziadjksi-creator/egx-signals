@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import confidence, data, events, knowledge, momentum, news, universe, journal as jr
+from engine import confidence, data, events, knowledge, market_view, momentum, news, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -96,7 +96,9 @@ def committee(c, gate_closed):
     checks = [("الشركة بتكسب", ni is not None and ni > 0, ni is not None),
               ("مكرر الربحية معقول", pe is not None and 0 < pe <= 25, pe is not None),
               ("العائد على حقوق الملكية فوق 10%", roe is not None and roe >= 10, roe is not None),
-              ("المديونية مش عالية", de is not None and de <= 1.5, de is not None)]
+              ("المديونية مش عالية", de is not None and de <= 1.5, de is not None),
+              ("الإيرادات بتنمو", (pr.get("rev_growth") or 0) > 0, pr.get("rev_growth") is not None),
+              ("الأرباح بتنمو", (pr.get("ni_growth") or 0) > 0, pr.get("ni_growth") is not None)]
     known = [(n, ok) for n, ok, k in checks if k]
     good = [n for n, ok in known if ok]
     bad = [n for n, ok in known if not ok]
@@ -104,7 +106,7 @@ def committee(c, gate_closed):
         v.append(("fund", "no", "الشركة بتخسر في آخر 12 شهر"))
     elif len(known) < 2:
         v.append(("fund", "caution", "بيانات القوائم المالية ناقصة"))
-    elif len(good) >= max(2, len(known) - 1):
+    elif len(good) >= max(2, -(-2 * len(known) // 3)):   # two thirds of the known checks
         v.append(("fund", "ok", "، ".join(good)))
     else:
         v.append(("fund", "caution", "مش كويس في: " + "، ".join(bad)))
@@ -359,6 +361,33 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     dfs, kb, today_cairo, news_map, bool(exe.get("gate_closed")), (uni or {}).get("profiles"))
     except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
+    idx, market_extra, levels = None, None, {}
+    if provider == "yahoo":  # the official EGX30 for beta / relative strength: Yahoo first, then TradingView
+        try:
+            idx = data.yahoo(data.INDEX_SYMBOL, "1y")["close"]
+            if len(idx) < 70:
+                raise ValueError("short")
+        except Exception:  # noqa: BLE001
+            try:
+                from engine import tvhist
+                h_ = tvhist.history("EGX30.CA", 300)
+                idx = data._clean(h_)["close"] if h_ is not None and len(h_) > 70 else None
+            except Exception:  # noqa: BLE001
+                idx = None
+    try:
+        market_extra = market_view.overview(dfs, (uni or {}).get("profiles") or {}, idx)
+        market_extra["index"] = "EGX30" if idx is not None else None
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"market_view: {type(e).__name__}: {str(e)[:80]}")
+    card_syms = set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
+                    + [w["symbol"] for w in (state.get("final") or {}).get("watchlist", [])]
+                    + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])
+    for s_ in card_syms:
+        if s_ in dfs:
+            try:
+                levels[s_] = dict(market_view.levels(dfs[s_]), **market_view.beta_rs(dfs[s_], idx))
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"levels {s_}: {type(e).__name__}: {str(e)[:60]}")
     mom_now = None
     try:  # the monthly strategy's current ranking (it trades once a month; the page shows what it would hold)
         sts = []
@@ -403,6 +432,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                      and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
                                    + [w["symbol"] for w in final.get("watchlist", [])]
                                    + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])},
+           "levels": levels, "market_extra": market_extra,
            "selected": sorted(((kb or {}).get("live_selection") or {}).keys()), "momentum_now": mom_now, "momentum_paper": paper_m, "news_status": news_status,
            "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],

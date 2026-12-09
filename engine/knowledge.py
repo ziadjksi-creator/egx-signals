@@ -259,6 +259,11 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
             st = stocks[si]
             if st["sym"] in held or (industry and industry.get(st["sym"]) in inds):
                 continue  # one position per stock, and (optionally) per industry
+            if C.get("corr") is not None and held:  # correlation guard: skip a stock that moves with one we hold
+                R = C["corr"]
+                win = R.loc[:t].iloc[-61:-1]
+                if st["sym"] in win and any(h_ in win and win[st["sym"]].corr(win[h_]) > C.get("corr_max", 0.7) for h_ in held):
+                    continue
             if len(cand) > 3:  # exit-parameter variant: its own return, exit bar, stop and target
                 base_r, j, risk_i, gain_i = float(cand[3]), int(cand[4]), float(cand[5]), float(cand[6])
             else:
@@ -355,6 +360,16 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
                                 "t": round(x["gain"], 2)} for x in trades],
                 "recent_trades": [{"date": str(x["date"].date()), "symbol": x["symbol"], "ret": round(x["ret"], 2)}
                                   for x in trades[-15:]]})
+    gains, losses = rets[rets > 0].sum(), -rets[rets < 0].sum()
+    res["profit_factor"] = round(float(gains / losses), 2) if losses > 0 else None
+    res["expectancy_pct"] = round(float(rets.mean()), 3)
+    res["avg_win_pct"] = round(float(rets[rets > 0].mean()), 2) if (rets > 0).any() else None
+    res["avg_loss_pct"] = round(float(rets[rets < 0].mean()), 2) if (rets < 0).any() else None
+    # Sharpe on the daily account curve, above the bank rate (annualised, 248 EGX sessions)
+    if len(eq) > 20:
+        dr = np.diff(np.r_[1.0, eq]) / np.r_[1.0, eq][:-1]
+        ex = dr - (1.20 ** (1 / 248) - 1)
+        res["sharpe"] = round(float(ex.mean() / ex.std() * math.sqrt(248)), 2) if ex.std() > 0 else None
     res["validated"] = bool(s["n"] >= 30 and s["edge_pct"] > 0 and (s["t"] or 0) >= 2 and pct >= 90)
     return res
 

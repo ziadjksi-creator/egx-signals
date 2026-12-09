@@ -138,6 +138,42 @@ def extra_flags(d: pd.DataFrame) -> dict:
     return {k: np.asarray(pd.Series(x).fillna(False).astype(bool)) for k, x in f.items()}
 
 
+def _poc(c, v, n=60, bins=20):
+    """Volume profile: the price band with the most traded volume over the last n sessions (point of control)."""
+    cc, vv = c.to_numpy(float), v.to_numpy(float)
+    out = np.full(len(cc), np.nan)
+    for i in range(n, len(cc)):
+        w, ww = cc[i - n:i], vv[i - n:i]
+        lo, hi = np.nanmin(w), np.nanmax(w)
+        if not hi > lo:
+            continue
+        hist, edges = np.histogram(w, bins=bins, range=(lo, hi), weights=np.nan_to_num(ww))
+        k = int(np.argmax(hist))
+        out[i] = (edges[k] + edges[k + 1]) / 2
+    return pd.Series(out, index=c.index)
+
+
+def level_flags(d: pd.DataFrame) -> dict:
+    """Breakout quality and volume levels: false breakout (bearish), retest of a breakout, VWAP, POC, RSI bear divergence."""
+    c, o, h, l, v = d["close"], d["open"], d["high"], d["low"], d["volume"]
+    hh20 = h.rolling(20).max().shift(1)
+    brk = c > hh20
+    brk_recent = brk.shift(1, fill_value=False) | brk.shift(2, fill_value=False) | brk.shift(3, fill_value=False)
+    lvl = hh20.where(brk).ffill(limit=5)            # the level broken in the last few days
+    vwap20 = (c * v).rolling(20).sum() / v.rolling(20).sum().replace(0, np.nan)
+    poc = _poc(c, v)
+    rsi = d["rsi"]
+    hh = h.rolling(20).max()
+    bear_div = (h >= hh) & (rsi < rsi.rolling(20).max().shift(1) - 5) & (rsi > 60)
+    return {
+        "false_breakout": brk_recent & (c < lvl.shift(1)) & (c < o),
+        "breakout_retest": brk_recent & (l <= lvl.shift(1) * 1.01) & (c > lvl.shift(1)) & (c > o),
+        "vwap_reclaim": _xup(c, vwap20) & (c > d["sma50"]),
+        "poc_bounce": (l <= poc * 1.01) & (c > poc) & (c > o) & (c > d["sma200"]),
+        "rsi_bear_divergence": bear_div,
+    }
+
+
 def indicator_flags(d: pd.DataFrame) -> dict:
     c, o, l = d["close"], d["open"], d["low"]
     bw = d["bb_width"]
@@ -176,4 +212,5 @@ def indicator_flags(d: pd.DataFrame) -> dict:
     }
     out = {k: np.asarray(v.fillna(False) if isinstance(v, pd.Series) else v, dtype=bool) for k, v in f.items()}
     out.update(extra_flags(d))
+    out.update({k: np.asarray(pd.Series(x).fillna(False).astype(bool)) for k, x in level_flags(d).items()})
     return out

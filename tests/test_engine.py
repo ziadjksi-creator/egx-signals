@@ -48,7 +48,7 @@ def test_ichimoku_cloud_uses_values_from_26_bars_ago():
 def test_all_patterns_and_indicators_have_no_lookahead():
     df = data.synthetic("CAUSAL.CA", n=650, seed=11, drift=0.0008)
     d, F, _, _ = features.compute(df)
-    assert len(F) == len(features.NAMES) == 88
+    assert len(F) == len(features.NAMES) == 93
     for i in (260, 333, 420, 517, 649):
         d2, F2, _, _ = features.compute(df.iloc[: i + 1])
         for k in F:
@@ -131,7 +131,7 @@ def _universe(n_stocks=12, bars=900):
 def test_knowledge_base_shape_and_no_false_edges_on_random_data():
     stocks, mkt = _universe()
     kb = knowledge.build_kb(stocks, mkt)
-    assert len(kb["patterns"]) == 88 and kb["baseline"]["is"]["n"] > 1000
+    assert len(kb["patterns"]) == 93 and kb["baseline"]["is"]["n"] > 1000
     assert not any(p["validated"] for p in kb["patterns"] if p["direction"] > 0)
 
 
@@ -553,3 +553,31 @@ def test_momentum_survives_missing_days():
     st = [knowledge.prepare(s, d) for s, d in dfs.items()]
     r = momentum.backtest(st, knowledge.market(st), capital=5000, k=2)
     assert r and r["max_drawdown_pct"] > -80 and r["trades"] > 0
+
+
+def test_market_view_levels_and_overview():
+    from engine import data, market_view
+    dfs = {f"S{i}.CA": data.synthetic(f"S{i}", n=300, seed=i) for i in range(12)}
+    prof = {s: {"industry": ["Banks", "Food", "Real Estate"][i % 3]} for i, s in enumerate(dfs)}
+    idx = data.synthetic("IDX", n=300, seed=99)["close"]
+    o = market_view.overview(dfs, prof, idx)
+    assert len(o["sectors"]) == 3 and len(o["leaders"]) <= 3 and o["rs_leaders"]
+    lv = market_view.levels(dfs["S1.CA"])
+    c = float(dfs["S1.CA"]["close"].iloc[-1])
+    assert lv["support"] is None or lv["support"] < c
+    assert lv["resistance"] is None or lv["resistance"] > c
+    assert lv["pivot"]["s1"] <= lv["pivot"]["p"] <= lv["pivot"]["r1"]
+    br = market_view.beta_rs(dfs["S1.CA"], idx)
+    assert set(br) == {"beta", "rs_pct"}
+    assert market_view.beta_rs(dfs["S1.CA"], None) == {}
+
+
+def test_backtest_reports_profit_factor_and_sharpe():
+    from engine import data, knowledge
+    dfs, _, _, _ = data.fetch_universe("synthetic", "3y", [f"S{i}.CA" for i in range(10)], with_index=False)
+    st = [knowledge.prepare(s, d) for s, d in dfs.items()]
+    mkt = knowledge.market(st)
+    kb = knowledge.build_kb(st, mkt)
+    r = knowledge.system_backtest(st, mkt, kb, capital=10000)
+    if r.get("trades"):
+        assert "profit_factor" in r and "sharpe" in r and "expectancy_pct" in r

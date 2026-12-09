@@ -58,7 +58,9 @@ def capital_grid(stocks, mkt, kb, C):
             row = {"capital": cap, "slots": slots, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                    "avg_cost_pct": r.get("avg_cost_pct"), "win_rate_pct": r.get("win_rate_pct"),
                    "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
-                   "avg_value_egp": r.get("avg_value_egp")}
+                   "avg_value_egp": r.get("avg_value_egp"), "profit_factor": r.get("profit_factor"),
+                   "sharpe": r.get("sharpe"), "expectancy_pct": r.get("expectancy_pct"),
+                   "avg_win_pct": r.get("avg_win_pct"), "avg_loss_pct": r.get("avg_loss_pct")}
             row["beats_bank"] = bool(row["cagr_pct"] is not None and row["cagr_pct"] > BANK_RATE_PCT)
             row["per_year"] = knowledge.per_year(r.get("trade_list", []))
             rows.append(row)
@@ -314,6 +316,15 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 profiles.setdefault(s_, {}).update(dv)
         except Exception as e:  # noqa: BLE001
             errors.append(f"dividends: {type(e).__name__}: {str(e)[:80]}")
+    if provider == "yahoo":
+        for col, key in (("price_book_ratio", "pb"), ("price_book_fq", "pb"), ("earnings_per_share_basic_ttm", "eps"),
+                         ("total_revenue_yoy_growth_ttm", "rev_growth"), ("net_income_yoy_growth_ttm", "ni_growth"),
+                         ("free_cash_flow_ttm", "fcf"), ("return_on_invested_capital", "roic"), ("current_ratio", "current_ratio")):
+            try:
+                for s_, v_ in data.tradingview_column(col).items():
+                    profiles.setdefault(s_, {}).setdefault(key, v_)
+            except Exception:  # noqa: BLE001 - that column isn't offered for EGX
+                pass
     industry_map = {s: p["industry"] for s, p in profiles.items() if p.get("industry")}
     ykbs = year_kbs(stocks, mkt, kb)
     cap_eval = max(capital, min_cap or capital)
@@ -500,6 +511,14 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         for key, ar, Cx in (("no_crash_day", "متدخلش بعد يوم السوق كله نزل فيه أكتر من 2%", no_crash),
                             ("liq_rising", "بس الأسهم اللي سيولتها بتزيد (متوسط 20 يوم أعلى من 10 أيام فاتوا)", liq_up),
                             ("liq_top50", "بس أعلى 50% من الأسهم في التداول (بدل 70%)", liq_top)):
+            r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
+                                "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
+                                "base_dd_pct": base_r.get("max_drawdown_pct"),
+                                "better": bool((r.get("cagr_pct") or -99) > (base_r.get("cagr_pct") or -99)
+                                               and (r.get("max_drawdown_pct") or -99) >= (base_r.get("max_drawdown_pct") or -99) - 1)})
+        Rm = pd.DataFrame({st["sym"]: pd.Series(st["close"], index=st["dates"]) for st in stocks}).sort_index().pct_change()
+        for key, ar, Cx in (("corr_guard", "متدخلش في سهم بيتحرك مع سهم ماسكه (ارتباط فوق 0.7)", dict(C, corr=Rm, corr_max=0.7)),):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
             extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                                 "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),

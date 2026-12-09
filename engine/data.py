@@ -114,6 +114,20 @@ def tradingview_profiles() -> dict:
     return out
 
 
+def tradingview_column(col) -> dict:
+    """One extra TradingView column for every EGX stock: {sym: value} (non-null values only)."""
+    import json
+    import urllib.request
+    req = urllib.request.Request(TV_SCAN, data=json.dumps({"columns": [col], "range": [0, 600]}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    out = {}
+    for r in json.load(urllib.request.urlopen(req, timeout=30)).get("data", []):
+        v = (r.get("d") or [None])[0]
+        if isinstance(v, (int, float)):
+            out[r["s"].split(":", 1)[1] + ".CA"] = round(float(v), 3)
+    return out
+
+
 def tradingview_dividends() -> dict:
     """Upcoming / recent ex-dividend dates per EGX stock (separate request: if TradingView rejects the columns,
     the rest of the data is unaffected). {sym: {"ex_date": "YYYY-MM-DD", "amount": x}}"""
