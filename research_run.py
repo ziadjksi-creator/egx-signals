@@ -411,9 +411,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                  "slippage_pct": RULES["slippage"], "kill_dd": RULES["kill_dd"], "pause_days": money.PAUSE_DAYS,
                  "bank_rate_pct": BANK_RATE_PCT, "bank_rate_note": BANK_RATE_NOTE, "recommended_min_capital": min_cap,
                  "fees": {"fixed_egp": costs.FIXED_EGP, "var_pct": costs.VAR_PCT, "fra_min_egp": costs.FRA_MIN_EGP}}
-    last = mkt["liq"].index[-1]
+    # the last date most stocks have (a few sources may carry a newer partial day)
+    cnt = mkt["liq"].notna().sum(axis=1)
+    last = cnt[cnt >= 0.5 * cnt.max()].index[-1]
     recent = {st["sym"] for st in stocks if (last - st["dates"][-1]).days <= 10}
-    liq_last = mkt["liq"].iloc[-1]
+    liq_last = mkt["liq"].loc[last]
     liquid = sorted(s for s, v in liq_last.items() if v >= knowledge.LIQ_PCT and s in recent)
     pats = kb["patterns"]
     common = {"version": version, "generated_at": _now(), "provider": provider, "period_requested": period,

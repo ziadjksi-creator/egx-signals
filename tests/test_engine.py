@@ -542,3 +542,14 @@ def test_decision_change_rings_once():
     assert len(a) == 1 and "JUFO" in a[0]["body"]
     assert run.decision_alert(st, f2, now + dt.timedelta(hours=1))[0]["id"] == a[0]["id"]   # same id -> rings once
     assert run.decision_alert(st, f2, now + dt.timedelta(hours=7)) == []
+
+
+def test_momentum_survives_missing_days():
+    from engine import data, knowledge, momentum
+    dfs, _, _, _ = data.fetch_universe("synthetic", "5y", [f"S{i}.CA" for i in range(20)], with_index=False)
+    for k, (s, df) in enumerate(list(dfs.items())):
+        if k % 3 == 0:
+            dfs[s] = df.drop(df.index[100::7])   # gaps, like thinly traded stocks
+    st = [knowledge.prepare(s, d) for s, d in dfs.items()]
+    r = momentum.backtest(st, knowledge.market(st), capital=5000, k=2)
+    assert r and r["max_drawdown_pct"] > -80 and r["trades"] > 0

@@ -168,6 +168,10 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True)
                 bars = {"1y": 260, "2y": 520, "5y": 1300, "10y": 2600}.get(period, 520)
                 d = tvhist.history(s, bars)
             if d is not None and len(d) >= 60:
+                import datetime as _dt
+                from zoneinfo import ZoneInfo
+                today = _dt.datetime.now(ZoneInfo("Africa/Cairo")).date()
+                d = d[d.index.date < today]  # like Yahoo: no bar for today's unfinished session
                 dfs[s] = _clean(d)
                 errors.append(f"{s}: from TradingView ({len(d)} bars)")
             else:

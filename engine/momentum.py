@@ -21,7 +21,11 @@ CASH_YIELD = 0.9   # money-market funds pay a bit under the CBE overnight rate
 def _frames(stocks):
     f = lambda k: pd.DataFrame({s["sym"]: pd.Series(s[k], index=s["dates"]) for s in stocks}).sort_index()
     close = f("close")
-    return close, f("open").reindex(close.index), f("sma200").reindex(close.index)
+    # a stock with no trade on a day keeps its last price (an empty day must not look like a crash)
+    last = close.ffill(limit=10)
+    opn = f("open").reindex(close.index)
+    opn = opn.where(opn > 0, last)
+    return last, opn, f("sma200").reindex(close.index).ffill(limit=10)
 
 
 def backtest(stocks, mkt, capital=10000, k=2, look=126, skip=5, bank_rate=20.0, slippage=0.10, start=None,
@@ -56,13 +60,15 @@ def backtest(stocks, mkt, capital=10000, k=2, look=126, skip=5, bank_rate=20.0, 
             for s in list(hold):
                 if s not in target:
                     p = opn.loc[t, s] if opn.loc[t, s] > 0 else close.loc[sig, s]
+                    if not p > 0:
+                        continue  # no price today: sell at the next rebalance
                     v = hold.pop(s) * p * (1 - slippage / 100)
                     c = costs.order_cost(v)
                     cash += v - c
                     fees += c
                     trades.append({"date": str(t.date()), "sym": s, "side": "sell", "price": round(float(p), 3)})
             # buy the new ones with equal slices of the account
-            equity = cash + sum(n * close.loc[sig, s] for s, n in hold.items())
+            equity = cash + sum(n * (close.loc[sig, s] if close.loc[sig, s] > 0 else 0) for s, n in hold.items())
             slot = equity / k
             for s in target:
                 if s in hold:
