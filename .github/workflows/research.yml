@@ -26,8 +26,4 @@ jobs:
         run: python research_run.py yahoo 10y
       - name: Commit
         run: |
-          git config user.name "signals-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add docs/patterns.json docs/backtest.json docs/universe.json
-          git commit -m "research: pattern knowledge base + system backtest" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          scripts/commit_outputs.sh "research: pattern knowledge base + system backtest" docs/patterns.json docs/backtest.json docs/universe.json

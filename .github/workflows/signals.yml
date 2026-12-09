@@ -33,8 +33,4 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Commit
         run: |
-          git config user.name "signals-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add docs/signals.json docs/state.json docs/journal.json
-          git commit -m "update signals" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          scripts/commit_outputs.sh "update signals" docs/signals.json docs/state.json docs/journal.json

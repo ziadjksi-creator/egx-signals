@@ -52,11 +52,7 @@ jobs:
       - name: Publish to Pages
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk docs/egx-signals.apk
-          git config user.name "signals-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add docs/egx-signals.apk docs/apk-cert.txt
-          git commit -m "apk build ${GITHUB_SHA::7}" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          scripts/commit_outputs.sh "apk build ${GITHUB_SHA::7}" docs/egx-signals.apk docs/apk-cert.txt
 
   smoke:
     needs: build
@@ -95,8 +91,4 @@ jobs:
         run: |
           mkdir -p test-results
           cp -f smoke/* test-results/ 2>/dev/null || true
-          git config user.name "signals-bot"
-          git config user.email "bot@users.noreply.github.com"
-          git add test-results
-          git commit -m "android smoke test results" || exit 0
-          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
+          scripts/commit_outputs.sh "android smoke test results" test-results
