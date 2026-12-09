@@ -1,6 +1,6 @@
 """Daily research (GitHub Actions): every EGX stock, 10 years of history ->
 docs/patterns.json (what works on EGX), docs/backtest.json (3-agent system on unseen data), docs/universe.json."""
-import json, os, sys, time, datetime as dt
+import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
 from engine import confidence, costs, data, knowledge, money, strategy, universe
@@ -279,6 +279,13 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     out_dir = out_dir or os.path.join(ROOT, "docs")
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
     syms = symbols or (universe.ALL if provider == "yahoo" else [f"S{i}.CA" for i in range(30)])
+    if provider == "yahoo" and not symbols:  # every listed EGX stock TradingView knows, not just our fixed list
+        try:
+            tv = data.tradingview_profiles()
+            extra = [s for s, p in tv.items() if re.fullmatch(r"[A-Z]{2,6}\.CA", s) and p.get("market_cap_basic")]
+            syms = list(dict.fromkeys(list(syms) + sorted(extra)))
+        except Exception:  # noqa: BLE001
+            pass
     dfs, _, _, errors = data.fetch_universe(provider, period, syms, with_index=False)
     stocks = []
     for s, df in dfs.items():

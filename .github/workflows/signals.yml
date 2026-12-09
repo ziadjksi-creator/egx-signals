@@ -26,7 +26,7 @@ jobs:
           key: egx-release-key-v1
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install pandas numpy yfinance
+      - run: pip install pandas numpy yfinance websocket-client
       - run: python run.py yahoo
         env:
           CAPITAL: ${{ vars.CAPITAL || '1000' }}   # your trading capital (EGP): the alarms pick trades you can afford

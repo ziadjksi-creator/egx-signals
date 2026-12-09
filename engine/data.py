@@ -162,7 +162,16 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True)
                 raise ValueError(f"only {len(d)} bars")
             dfs[s] = d
         except Exception as e:  # keep going; report which symbols failed
-            errors.append(f"{s}: {str(e)[:100]}")
+            d = None
+            if provider == "yahoo":  # Yahoo doesn't carry every EGX stock: try TradingView's chart history
+                from . import tvhist
+                bars = {"1y": 260, "2y": 520, "5y": 1300, "10y": 2600}.get(period, 520)
+                d = tvhist.history(s, bars)
+            if d is not None and len(d) >= 60:
+                dfs[s] = _clean(d)
+                errors.append(f"{s}: from TradingView ({len(d)} bars)")
+            else:
+                errors.append(f"{s}: {str(e)[:100]}")
     index_df, src = None, "none"
     if not with_index:
         return dfs, None, src, errors
