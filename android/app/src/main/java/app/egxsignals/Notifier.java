@@ -97,26 +97,39 @@ final class Notifier {
         Log.i(TAG, "alarm " + id + " loud=" + loud);
     }
 
-    /** Ring due alerts now; (re)schedule future ones with AlarmManager (idempotent, survives app restarts). */
+    /** Ring due alerts now; (re)schedule future ones with AlarmManager (idempotent, survives app restarts).
+     *  A scheduled alarm whose event disappeared (trade cancelled, holiday moved it) is cancelled. */
     static int processAlerts(Context c, JSONArray alerts) throws Exception {
         long now = System.currentTimeMillis();
         AlarmManager am = c.getSystemService(AlarmManager.class);
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        java.util.Set<String> before = new java.util.HashSet<>(sp.getStringSet("scheduled", new java.util.HashSet<>()));
+        java.util.Set<String> future = new java.util.HashSet<>();
         int rung = 0;
         for (int i = 0; i < alerts.length(); i++) {
             JSONObject a = alerts.getJSONObject(i);
             String id = a.optString("id"), title = a.optString("title"), body = a.optString("body");
             long at = a.optLong("at", 0);
             if (at > now + 60_000L) {
-                Intent it = new Intent(c, AlarmReceiver.class).putExtra("id", id).putExtra("title", title).putExtra("body", body);
-                PendingIntent pi = PendingIntent.getBroadcast(c, id.hashCode(), it,
-                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                if (am != null) schedule(am, at, pi);
+                if (am != null) schedule(am, at, alarmIntent(c, id, title, body, PendingIntent.FLAG_UPDATE_CURRENT));
+                future.add(id);
             } else if (at == 0 || now - at < 4 * 3600_000L) {  // missed a scheduled time by < 4h: still ring
                 ringOnce(c, id, title, body);
                 rung++;
             }
         }
+        for (String id : before) {
+            if (future.contains(id) || am == null) continue;
+            PendingIntent old = alarmIntent(c, id, "", "", PendingIntent.FLAG_NO_CREATE);
+            if (old != null) { am.cancel(old); old.cancel(); }
+        }
+        sp.edit().putStringSet("scheduled", future).apply();
         return rung;
+    }
+
+    static PendingIntent alarmIntent(Context c, String id, String title, String body, int flag) {
+        Intent it = new Intent(c, AlarmReceiver.class).putExtra("id", id).putExtra("title", title).putExtra("body", body);
+        return PendingIntent.getBroadcast(c, id.hashCode(), it, PendingIntent.FLAG_IMMUTABLE | flag);
     }
 
     /** Exact when allowed (the 09:55 alarm must not drift into the session), inexact otherwise. */

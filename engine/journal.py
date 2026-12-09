@@ -63,7 +63,9 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
     if after.empty:
         return None
     o, h, l, c = (after[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close"))
-    if pos["status"] == "pending":
+    # pending AND open: the entry bar is re-read every run, so an entry first seen on the delayed live bar
+    # is corrected once the official daily bar arrives
+    if pos["status"] in ("pending", "open"):
         if o[0] > pos["entry_max"]:
             pos.update(status="skipped", entry_date=str(after.index[0].date()), exit_reason="skipped")
             return "skipped"
@@ -114,6 +116,14 @@ def recent_exits(journal, today, days=5):
     return out
 
 
+def next_trading_day(after_date):
+    """ISO date of the first Sun-Thu after `after_date` (exchange holidays aren't known in advance)."""
+    d = pd.Timestamp(after_date) + pd.Timedelta(days=1)
+    while d.weekday() in (4, 5):
+        d += pd.Timedelta(days=1)
+    return str(d.date())
+
+
 def next_open_ms(after_date):
     """Epoch ms of 09:55 Cairo on the first trading day after `after_date` (Fri/Sat skipped; holidays not)."""
     from zoneinfo import ZoneInfo
@@ -137,11 +147,14 @@ def alerts(journal, session, bar_date, now_ms):
             stop = p.get("stop_ref") or ref * (1 - p.get("risk_pct", 0) / 100)
             tgt = p.get("target_ref") or ref * (1 + p.get("gain_pct", 0) / 100)
             plan = f"اشتري بأمر محدد لحد {_f(p['entry_max'])} • وقف {_f(stop)} • هدف {_f(tgt)}"
-            at = next_open_ms(p["signal_date"])
-            if not now_ms or now_ms < at:  # after the open time only the execution alarm is still relevant
+            at, day = next_open_ms(p["signal_date"]), next_trading_day(p["signal_date"])
+            while now_ms and now_ms > at + 8 * 3600_000:  # that open passed with no bar: holiday -> next one
+                at, day = next_open_ms(day), next_trading_day(day)
+            oid = "open:" + pid + ("" if day == next_trading_day(p["signal_date"]) else ":" + day)
+            if not now_ms or now_ms < next_open_ms(p["signal_date"]):  # after the open time only the execution alarm is still relevant
                 out.append({"id": "new:" + pid, "type": "entry", "symbol": p["symbol"], "at": 0,
                             "title": f"صفقة جديدة: {sym}", "body": "تتنفذ في افتتاح الجلسة الجاية. " + plan})
-            out.append({"id": "open:" + pid, "type": "entry", "symbol": p["symbol"], "at": at,
+            out.append({"id": oid, "type": "entry", "symbol": p["symbol"], "at": at,
                         "title": f"وقت التنفيذ: {sym}", "body": "السوق بيفتح الساعة 10. " + plan})
         elif p["status"] == "open":
             if p.get("due_today"):

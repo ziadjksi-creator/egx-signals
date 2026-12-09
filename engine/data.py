@@ -31,20 +31,37 @@ def yahoo(symbol: str, period="1y") -> pd.DataFrame:
     return _clean(d)
 
 
-def yahoo_live(symbol: str, day) -> dict | None:
-    """Today's session so far from 5-minute bars (Cairo date `day`), or None. Used only to follow open trades."""
-    import yfinance as yf
-    d = yf.Ticker(symbol).history(period="1d", interval="5m", auto_adjust=False)
-    if d is None or d.empty:
-        return None
-    idx = pd.DatetimeIndex(d.index)
-    idx = idx.tz_convert("Africa/Cairo") if idx.tz is not None else idx
-    d = d[[t.date() == day for t in idx]]
-    if d.empty:
-        return None
-    return {"open": float(d["Open"].iloc[0]), "high": float(d["High"].max()), "low": float(d["Low"].min()),
-            "close": float(d["Close"].iloc[-1]), "volume": float(d["Volume"].sum()),
-            "at": idx[len(idx) - 1].isoformat() if len(idx) else None}
+TV_SCAN = "https://scanner.tradingview.com/egypt/scan"
+
+
+def tradingview_live(symbols, day) -> dict:
+    """Today's session bar (15-min delayed) for a few EGX stocks from TradingView's public scanner.
+    Yahoo has no intraday data for EGX and its daily bar only appears after the close, so this is what lets
+    stop/target alarms fire during the session. Bars whose session date isn't `day` (holidays, before the
+    open) are dropped. Returns {"SNFC.CA": {open, high, low, close, volume, at, source}}."""
+    import json
+    import urllib.request
+    from zoneinfo import ZoneInfo
+    if not symbols:
+        return {}
+    tickers = ["EGX:" + s.replace(".CA", "") for s in symbols]
+    body = {"symbols": {"tickers": tickers},
+            "columns": ["open", "high", "low", "close", "volume", "time", "update_time"]}
+    req = urllib.request.Request(TV_SCAN, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    rows = json.load(urllib.request.urlopen(req, timeout=20)).get("data", [])
+    cairo, out = ZoneInfo("Africa/Cairo"), {}
+    for r in rows:
+        o, h, l, c, v, t, u = (r.get("d") or [None] * 7)[:7]
+        if not (t and c and o and h and l) or c <= 0:
+            continue
+        if pd.Timestamp(t, unit="s", tz="UTC").tz_convert(cairo).date() != day:
+            continue
+        out[r["s"].split(":", 1)[1] + ".CA"] = {
+            "open": float(o), "high": float(max(h, o, c)), "low": float(min(l, o, c)), "close": float(c),
+            "volume": float(v or 0), "source": "tradingview",
+            "at": pd.Timestamp(u or t, unit="s", tz="UTC").tz_convert(cairo).isoformat(timespec="minutes")}
+    return out
 
 
 def with_live_bar(df: pd.DataFrame, day, bar: dict | None) -> pd.DataFrame:

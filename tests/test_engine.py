@@ -318,6 +318,51 @@ def test_live_bar_lets_an_open_trade_hit_its_target_during_the_session():
     assert any(a["id"].startswith("exit:") for a in jr.alerts(j, "open", str(today), 0))
 
 
+
+def test_tradingview_live_keeps_only_todays_session():
+    import io, json, urllib.request
+    from engine import data
+    today = dt.date(2026, 12, 9)
+    t_today = int(dt.datetime(2026, 12, 9, 8, 0, tzinfo=dt.timezone.utc).timestamp())
+    t_old = int(dt.datetime(2026, 12, 8, 8, 0, tzinfo=dt.timezone.utc).timestamp())
+    payload = {"data": [{"s": "EGX:SNFC", "d": [11.79, 11.9, 11.77, 11.83, 146769, t_today, t_today + 3600]},
+                        {"s": "EGX:JUFO", "d": [22.0, 22.04, 21.9, 21.91, 33935, t_old, t_old]}]}
+    seen = {}
+
+    def fake(req, timeout=0):
+        seen["body"] = json.loads(req.data)
+        return io.BytesIO(json.dumps(payload).encode())
+    real, urllib.request.urlopen = urllib.request.urlopen, fake
+    try:
+        live = data.tradingview_live(["SNFC.CA", "JUFO.CA"], today)
+    finally:
+        urllib.request.urlopen = real
+    assert seen["body"]["symbols"]["tickers"] == ["EGX:SNFC", "EGX:JUFO"]
+    assert list(live) == ["SNFC.CA"]  # JUFO's bar is yesterday's (e.g. a holiday): dropped
+    assert live["SNFC.CA"]["open"] == 11.79 and live["SNFC.CA"]["high"] == 11.9 and live["SNFC.CA"]["at"].startswith("2026-12-09T11:00")
+
+
+def test_entry_from_the_live_bar_is_corrected_by_the_official_bar():
+    from engine import journal as jr
+    j, p = _pos()
+    live = _bars([[10, 10, 10, 10], [10.05, 10.1, 10.0, 10.08]])
+    jr.evaluate(p, live, final_bar=False)
+    assert p["status"] == "open" and p["entry_price"] == 10.05
+    official = _bars([[10, 10, 10, 10], [10.1, 10.2, 10.0, 10.15]])
+    jr.evaluate(p, official, final_bar=True)
+    assert p["entry_price"] == 10.1 and p["status"] == "open"
+    gap = _bars([[10, 10, 10, 10], [10.3, 10.4, 10.2, 10.3]])  # the real open was above the entry limit
+    assert jr.evaluate(p, gap, final_bar=True) == "skipped"
+
+
+def test_execution_alarm_moves_past_a_holiday():
+    from engine import journal as jr
+    j, p = _pos()  # signal 2026-12-07 (Mon) -> execution Tue 2026-12-08 09:55
+    first = jr.next_open_ms("2026-12-07")
+    al = [a for a in jr.alerts(j, "closed", "2026-12-07", first + 9 * 3600_000) if a["type"] == "entry"]
+    assert len(al) == 1 and al[0]["id"].endswith(":2026-12-09") and al[0]["at"] == jr.next_open_ms("2026-12-08")
+    assert jr.next_trading_day("2026-12-10") == "2026-12-13"  # Thursday -> Sunday
+
 if __name__ == "__main__":
     failed = 0
     for n, f in list(globals().items()):

@@ -101,19 +101,16 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     today_cairo = now.astimezone(ZoneInfo("Africa/Cairo")).date()
 
     live = {}
-    if provider == "yahoo" and session == "open":  # the daily bar lags in session: follow open trades on 5-min bars
-        for sym in {p["symbol"] for p in jr.active(journal)}:
-            df = dfs.get(sym)
-            if df is None or df.index[-1].date() >= today_cairo:
-                continue
-            try:
-                bar = data.yahoo_live(sym, today_cairo)
-            except Exception as e:  # noqa: BLE001 - never let the live feed break the run
-                errors.append(f"{sym} live: {type(e).__name__}")
-                bar = None
-            if bar:
-                live[sym] = bar
-                dfs[sym] = data.with_live_bar(df, today_cairo, bar)
+    lagging = [p["symbol"] for p in jr.active(journal)
+               if p["symbol"] in dfs and dfs[p["symbol"]].index[-1].date() < today_cairo]
+    cairo_now = now.astimezone(ZoneInfo("Africa/Cairo"))
+    if provider == "yahoo" and lagging and cairo_now.weekday() in (6, 0, 1, 2, 3) and cairo_now.time() >= dt.time(10, 16):
+        try:  # Yahoo has no EGX intraday and its daily bar lags: follow open trades on TradingView's session bar
+            live = data.tradingview_live(lagging, today_cairo)
+        except Exception as e:  # noqa: BLE001 - the live feed must never break the run
+            errors.append(f"live: {type(e).__name__}: {str(e)[:80]}")
+        for sym, bar in live.items():
+            dfs[sym] = data.with_live_bar(dfs[sym], today_cairo, bar)
 
     def follow():
         for pos in journal["positions"]:
