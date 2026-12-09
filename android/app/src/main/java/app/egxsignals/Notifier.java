@@ -95,7 +95,8 @@ final class Notifier {
         JSONArray watch = d.optJSONArray("watchlist");
         List<JSONObject> picks = plan(watch, capital);
         String gen = d.optString("generated_at", "");
-        String day = gen.length() >= 10 ? gen.substring(0, 10) : "";
+        // the final decision is carried through the next session, so de-duplicate by its decision date
+        String day = d.optString("decision_date", gen.length() >= 10 ? gen.substring(0, 10) : "");
         Set<String> seen = new HashSet<>(sp.getStringSet("seen", new HashSet<String>()));
         ensureChannel(c);
         NotificationManager nm = c.getSystemService(NotificationManager.class);
@@ -105,7 +106,7 @@ final class Notifier {
             String key = day + ":" + sym;
             if (seen.contains(key)) continue;
             seen.add(key);
-            String body = c.getString(R.string.notif_body, fmt(p.optDouble("entry")), fmt(p.optDouble("target")),
+            String body = c.getString(R.string.notif_body, fmt(p.optDouble("entry_max", p.optDouble("entry"))), fmt(p.optDouble("target")),
                     fmt(p.optDouble("stop")), p.optInt("_shares"));
             PendingIntent pi = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                     PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -114,6 +115,30 @@ final class Notifier {
                     .setContentTitle(c.getString(validated ? R.string.notif_title : R.string.notif_title_trial, sym.replace(".CA", "")))
                     .setContentText(body)
                     .setStyle(new Notification.BigTextStyle().bigText(body))
+                    .setContentIntent(pi)
+                    .setAutoCancel(true)
+                    .build();
+            if (nm != null) nm.notify(key.hashCode(), n);
+            sent++;
+        }
+        JSONArray exits = d.optJSONArray("exits");
+        for (int i = 0; exits != null && i < exits.length(); i++) {
+            JSONObject x = exits.getJSONObject(i);
+            String key = "exit:" + x.optString("id");
+            if (seen.contains(key)) continue;
+            seen.add(key);
+            String sym = x.optString("symbol").replace(".CA", "");
+            boolean cancelled = "skipped".equals(x.optString("status"));
+            StringBuilder body = new StringBuilder(x.optString("reason_ar"));
+            if (x.optDouble("price", 0) > 0) body.append(" • ").append(fmt(x.optDouble("price")));
+            if (!x.isNull("ret") && x.has("ret")) body.append(" • ").append(String.format(Locale.US, "%+.2f%%", x.optDouble("ret")));
+            PendingIntent pi = PendingIntent.getActivity(c, 1, new Intent(c, MainActivity.class),
+                    PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+            Notification n = new Notification.Builder(c, CHANNEL)
+                    .setSmallIcon(R.drawable.ic_stat)
+                    .setContentTitle(c.getString(cancelled ? R.string.notif_cancel_title : R.string.notif_exit_title, sym))
+                    .setContentText(body.toString())
+                    .setStyle(new Notification.BigTextStyle().bigText(body.toString()))
                     .setContentIntent(pi)
                     .setAutoCancel(true)
                     .build();

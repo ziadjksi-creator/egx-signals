@@ -1,4 +1,4 @@
-import sys, os, json, tempfile
+import sys, os, json, tempfile, datetime as dt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 import numpy as np, pandas as pd
@@ -207,6 +207,76 @@ def test_ui_version_matches_engine():
     v = open(os.path.join(ROOT, "VERSION")).read().strip()
     html = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
     assert f"const UI_VERSION='{v}'" in html
+
+
+# ---------- journal (paper trading with real prices) ----------
+def _bars(rows, start="2026-12-07"):
+    idx = pd.bdate_range(start=start, periods=len(rows))
+    return pd.DataFrame(rows, columns=["open", "high", "low", "close"], index=idx).assign(volume=1e6)
+
+
+def _pos(**kw):
+    from engine import journal as jr
+    j = jr.new_journal()
+    d = dict(symbol="X.CA", entry=10.0, entry_max=10.15, risk_pct=5.0, gain_pct=8.0, patterns_ar=["x"])
+    d.update(kw)
+    jr.record(j, [d], "2026-12-07")
+    return j, j["positions"][0]
+
+
+def test_journal_gap_above_entry_max_is_skipped():
+    from engine import journal as jr
+    j, p = _pos()
+    df = _bars([[10, 10, 10, 10], [10.5, 10.6, 10.4, 10.5]])
+    assert jr.evaluate(p, df) == "skipped" and p["status"] == "skipped"
+
+
+def test_journal_target_stop_timeout_and_open():
+    from engine import journal as jr
+    j, p = _pos()
+    df = _bars([[10, 10, 10, 10], [10.0, 10.3, 9.9, 10.2], [10.2, 10.9, 10.1, 10.8]])
+    assert jr.evaluate(p, df) == "target" and p["status"] == "win" and abs(p["ret"] - (8 - 0.2)) < 1e-6
+    j, p = _pos()
+    df = _bars([[10, 10, 10, 10], [10.0, 10.1, 9.4, 9.6]])
+    assert jr.evaluate(p, df) == "stop" and p["status"] == "loss" and abs(p["ret"] - (-5 - 0.2)) < 1e-6
+    j, p = _pos()
+    df = _bars([[10, 10, 10, 10]] + [[10.0, 10.2, 9.9, 10.1]] * 4)
+    assert jr.evaluate(p, df) is None and p["status"] == "open" and p["days"] == 4 and "unrealized_pct" in p
+    df = _bars([[10, 10, 10, 10]] + [[10.0, 10.2, 9.9, 10.1]] * 10)
+    assert jr.evaluate(p, df) == "timeout" and p["days"] == 10
+
+
+def test_journal_respects_two_slots_and_one_per_stock():
+    from engine import journal as jr
+    j = jr.new_journal()
+    mk = lambda s: dict(symbol=s, entry=10.0, entry_max=10.15, risk_pct=5.0, gain_pct=8.0)
+    assert len(jr.record(j, [mk("A.CA"), mk("B.CA"), mk("C.CA")], "2026-12-07")) == 2
+    assert jr.record(j, [mk("A.CA"), mk("C.CA")], "2026-12-08") == []  # both slots busy
+    s = jr.summary(j)
+    assert s["pending"] == 2 and s["closed"] == 0
+
+
+def test_market_session_clock():
+    from engine import journal as jr
+    utc = dt.timezone.utc
+    assert jr.market_session(dt.datetime(2026, 12, 9, 9, 0, tzinfo=utc)) == "open"     # Wed 11:00 Cairo
+    assert jr.market_session(dt.datetime(2026, 12, 9, 13, 30, tzinfo=utc)) == "closed"  # Wed 15:30 Cairo
+    assert jr.market_session(dt.datetime(2026, 12, 11, 9, 0, tzinfo=utc)) == "closed"  # Friday
+    assert jr.last_trading_day("2026-12-12") == "2026-12-10"  # Saturday -> Thursday
+
+
+def test_live_run_preview_during_session_final_after_close():
+    import run
+    utc = dt.timezone.utc
+    with tempfile.TemporaryDirectory() as tmp:
+        out = run.main("synthetic", capital=1000, out_dir=tmp, now=dt.datetime(2026, 12, 9, 9, 0, tzinfo=utc))
+        assert out["session"] == "open" and out["watchlist"] == [] and out["final"] is False
+        out = run.main("synthetic", capital=1000, out_dir=tmp, now=dt.datetime(2026, 12, 9, 13, 30, tzinfo=utc))
+        assert out["final"] is True and out["decision_date"] == out["bar_date"]
+        j = json.load(open(os.path.join(tmp, "journal.json"), encoding="utf-8"))
+        assert len(j["positions"]) == min(2, len(out["watchlist"]))
+        out2 = run.main("synthetic", capital=1000, out_dir=tmp, now=dt.datetime(2026, 12, 10, 9, 0, tzinfo=utc))
+        assert out2["watchlist"] == out["watchlist"]  # the final decision is carried through the next session
 
 
 if __name__ == "__main__":

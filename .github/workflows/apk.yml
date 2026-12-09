@@ -31,6 +31,8 @@ jobs:
           ls -la "$APK"
           BT=$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -4
+          echo "--- signing certificate (must stay the same across versions so updates install in place)"
+          "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | grep -i "SHA-256" | tee docs/apk-cert.txt
       - uses: actions/upload-artifact@v4
         with:
           name: apk
@@ -40,7 +42,7 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk docs/egx-signals.apk
           git config user.name "signals-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/egx-signals.apk
+          git add docs/egx-signals.apk docs/apk-cert.txt
           git commit -m "apk build ${GITHUB_SHA::7}" || exit 0
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
 

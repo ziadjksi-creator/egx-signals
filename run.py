@@ -1,9 +1,18 @@
-"""Live run (every 15 min in the session): Scout -> Analyst -> Executive -> docs/signals.json (+ optional ntfy)."""
+"""Live run (every 15 min): Scout -> Analyst -> Executive -> docs/signals.json, journal follow-up.
+
+During the session the decisions are a PREVIEW (the day's bar is not closed yet). After the close the run
+is FINAL: that decision is what the backtest tested (signal at the close, enter at the next open), so only
+final decisions go to the phone notifications and to the paper-trading journal.
+"""
 import json, os, sys, datetime as dt, urllib.request
-from engine import data, universe
+from zoneinfo import ZoneInfo
+from engine import data, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
+DOCS = os.path.join(ROOT, "docs")
+KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
+        "patterns_ar", "expected_edge", "hist_win_rate")
 
 
 def _jsonable(o):
@@ -12,7 +21,6 @@ def _jsonable(o):
     if isinstance(o, np.generic):
         return o.item()
     raise TypeError(f"not JSON serializable: {type(o).__name__}")
-DOCS = os.path.join(ROOT, "docs")
 
 
 def _load(path):
@@ -21,6 +29,11 @@ def _load(path):
             return json.load(f)
     except Exception:
         return None
+
+
+def _save(path, obj):
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1, default=_jsonable)
 
 
 def strategy_validated(out_dir):
@@ -34,21 +47,45 @@ def notify(dec):
     topic = os.environ.get("NTFY_TOPIC")
     if not topic:
         return
-    msg = f"ادخل {dec['symbol']} عند {dec['entry']} | وقف {dec['stop']} | هدف {dec['target']} | {dec.get('shares', 0)} سهم"
+    msg = f"ادخل {dec['symbol']} لحد {dec['entry_max']} | وقف {dec['stop']} | هدف {dec['target']}"
     req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode("utf-8"),
                                  headers={"Title": "EGX signal", "Tags": "chart_with_upwards_trend"})
     urllib.request.urlopen(req, timeout=15)
 
 
-def main(provider="yahoo", capital=None, out_dir=None, period="2y"):
+def _bootstrap_final(state, prev):
+    """First v0.5 run: adopt the last v0.4 decision if it was made after the close."""
+    if state.get("final") or not prev or "agents" not in prev or not prev.get("watchlist"):
+        return None
+    t = dt.datetime.fromisoformat(prev["generated_at"].replace("Z", "+00:00"))
+    if jr.market_session(t) != "closed":
+        return None
+    day = jr.last_trading_day(t.astimezone(ZoneInfo("Africa/Cairo")).date())
+    state["final"] = {"date": day, "watchlist": prev["watchlist"], "generated_at": prev["generated_at"]}
+    return day
+
+
+def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out_dir = out_dir or DOCS
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
     capital = float(capital or os.environ.get("CAPITAL", 100))
+    now = now or dt.datetime.now(dt.timezone.utc)
+    os.makedirs(out_dir, exist_ok=True)
     kb = _load(os.path.join(out_dir, "patterns.json"))
+    bt = _load(os.path.join(out_dir, "backtest.json")) or {}
     uni = _load(os.path.join(out_dir, "universe.json"))
+    state_p, journal_p = os.path.join(out_dir, "state.json"), os.path.join(out_dir, "journal.json")
+    state = _load(state_p) or {}
+    state.setdefault("sent", [])
+    journal = _load(journal_p) or jr.new_journal()
+    prev = _load(os.path.join(out_dir, "signals.json"))
+    boot_day = _bootstrap_final(state, prev)
+    if boot_day:
+        jr.record(journal, state["final"]["watchlist"], boot_day)
+
     liquid = (uni or {}).get("liquid") or None
     if provider == "yahoo":
-        symbols = liquid or universe.ALL
+        symbols = list(dict.fromkeys((liquid or universe.ALL) + [p["symbol"] for p in jr.active(journal)]))
     else:
         symbols = [f"S{i}.CA" for i in range(30)]
     dfs, _, _, errors = data.fetch_universe(provider, period, symbols, with_index=False)
@@ -56,44 +93,62 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y"):
     analyst = Analyst(kb).run(scout)
     validated = strategy_validated(out_dir)
     exe = Executive(kb).run(analyst, scout, capital, validated)
-    now = dt.datetime.now(dt.timezone.utc)
+    bar_date = str(max(df.index[-1] for df in dfs.values()).date()) if dfs else None
+    session = jr.market_session(now)
+    eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
+
+    # follow up every position with fresh prices, then record today's final picks
+    for pos in journal["positions"]:
+        if pos["symbol"] in dfs:
+            jr.evaluate(pos, dfs[pos["symbol"]])
+    if session == "closed" and bar_date:
+        state["final"] = {"date": bar_date, "watchlist": eligible[:4],
+                          "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
+        jr.record(journal, eligible, bar_date)
+        for pos in journal["positions"]:  # a pick recorded today has no bars after it yet; harmless
+            if pos["symbol"] in dfs:
+                jr.evaluate(pos, dfs[pos["symbol"]])
+    final = state.get("final") or {"date": None, "watchlist": []}
+    jsum = jr.summary(journal, (bt.get("system") or {}).get("avg_ret_pct"))
+    exits = jr.recent_exits(journal, bar_date or str(now.date()))
     approved = [d for d in exe["decisions"] if d["action"] == "ادخل"]
-    keep = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
-            "patterns_ar", "expected_edge", "hist_win_rate")
+
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
+           "session": session, "final": session == "closed", "bar_date": bar_date,
+           "decision_date": final["date"],
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "agents": {
                "scout": {"summary_ar": scout["summary_ar"], "patterns_today": scout["patterns_today"],
                          "bearish_today": scout["bearish_today"]},
                "analyst": {k: analyst[k] for k in ("summary_ar", "basis", "good_patterns", "setups", "pending")},
                "executive": {k: exe[k] for k in ("summary_ar", "mode", "gate_closed", "decisions", "rules")}},
-           "watchlist": [{k: e.get(k) for k in keep} for e in exe["eligible"][:4]],
+           "watchlist": final["watchlist"],               # FINAL decision: what the phone notifies
+           "preview": eligible[:4] if session == "open" else [],
+           "exits": exits,
+           "journal": {"summary": jsum,
+                       "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
+                       "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
-    os.makedirs(out_dir, exist_ok=True)
-    state_p = os.path.join(out_dir, "state.json")
-    state = _load(state_p) or {"sent": []}
-    day = now.date().isoformat()
-    for p in approved:
-        key = f"{day}:{p['symbol']}"
-        if key not in state["sent"]:
-            try:
-                notify(p)
-            except Exception as e:
-                out["errors"].append(f"notify: {e!r}"[:120])
-            state["sent"].append(key)
+
+    if session == "closed":
+        for p in final["watchlist"][:jr.MAX_POS]:
+            key = f"{final['date']}:{p['symbol']}"
+            if key not in state["sent"]:
+                try:
+                    notify(p)
+                except Exception as e:
+                    out["errors"].append(f"notify: {e!r}"[:120])
+                state["sent"].append(key)
     state["sent"] = state["sent"][-200:]
-    with open(os.path.join(out_dir, "signals.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, indent=1, default=_jsonable)
-    with open(state_p, "w") as f:
-        json.dump(state, f)
-    print(f"v{version} [{exe['mode']}] {scout['summary_ar']}")
-    print(" analyst:", analyst["summary_ar"])
-    print(" executive:", exe["summary_ar"])
-    for d in exe["decisions"][:8]:
-        print(f"   {d['action']:5s} {d['symbol']:9s} entry {d['entry']} stop {d['stop']} target {d['target']} "
-              f"{', '.join(d['patterns_ar'])} {d.get('reason', '')}")
+    _save(os.path.join(out_dir, "signals.json"), out)
+    _save(state_p, state)
+    _save(journal_p, journal)
+    print(f"v{version} [{exe['mode']}/{session}] bar {bar_date} | final decision of {final['date']}: "
+          f"{[w['symbol'] for w in final['watchlist']]}")
+    print(" ", scout["summary_ar"]); print("  analyst:", analyst["summary_ar"]); print("  executive:", exe["summary_ar"])
+    print("  journal:", jsum, "| exits:", exits)
     return out
 
 

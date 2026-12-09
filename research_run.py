@@ -59,7 +59,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "backtest.json"), "w", encoding="utf-8") as f:
         json.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
-                       system_without_gap_rule={k: v for k, v in sys_any.items() if k != "recent_trades"},
+                       system_without_gap_rule={k: v for k, v in sys_any.items() if k not in ("recent_trades", "trade_list")},
                        validated=sysr["validated"], verdict_ar=verdict_ar(sysr), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
@@ -70,7 +70,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
           f"{len(liquid)} liquid, {len(vb)} validated bullish patterns, runtime {time.time() - t0:.0f}s")
     for p in pats[:12]:
         print(f"  {p['name']:24s} IS {p['is']} | OOS {p['oos']} | {'VALID' if p['validated'] else ''}")
-    print("SYSTEM:", {k: v for k, v in sysr.items() if k != "recent_trades"})
+    print("SYSTEM:", {k: v for k, v in sysr.items() if k not in ("recent_trades", "trade_list")})
     print("verdict:", verdict_ar(sysr))
     return {"kb": kb, "system": sysr, "liquid": liquid}
 

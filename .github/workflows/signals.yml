@@ -1,7 +1,7 @@
 name: signals
 on:
   schedule:
-    - cron: '*/15 8-12 * * 0-4'   # every 15 min, Sun-Thu, EGX session 10:00-14:30 Cairo (UTC+2)
+    - cron: '*/15 7-13 * * 0-4'   # every 15 min, Sun-Thu: session previews, then the FINAL decision after the 14:30 Cairo close
   push:
     branches: [main]
     paths: ['engine/**', 'run.py', 'VERSION', '.github/workflows/signals.yml']
@@ -35,6 +35,6 @@ jobs:
         run: |
           git config user.name "signals-bot"
           git config user.email "bot@users.noreply.github.com"
-          git add docs/signals.json docs/state.json
+          git add docs/signals.json docs/state.json docs/journal.json
           git commit -m "update signals" || exit 0
           for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done

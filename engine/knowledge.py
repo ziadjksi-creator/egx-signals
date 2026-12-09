@@ -190,6 +190,7 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
             busy[k], held[k] = st["dates"][j], st["sym"]
             slot_eq[k] *= 1 + r / 100
             trades.append({"date": t, "exit": st["dates"][j], "symbol": st["sym"], "ret": float(r),
+                           "price": float(st["close"][i]),
                            "excess": float(r - base.get(t, np.nan)), "slot": k, "regime": reg})
     res = {"max_positions": max_pos, "selected_patterns": len(sel), "veto_patterns": len(bear),
            "oos_start": str(split.date()), "entry_rule": "skip if open > close +1.5%" if gap_rule else "always enter at open"}
@@ -222,6 +223,9 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
                 "cagr_pct": round(((1 + total / 100) ** (1 / years) - 1) * 100, 1), "max_drawdown_pct": round(dd, 1),
                 "index_buy_hold_pct": round(float(bh), 1), "random_avg_ret_pct": round(float(np.mean(rand_means)), 3),
                 "beats_random_pct": round(pct, 1),
+                "trades_per_month": round(s["n"] / max((end - split).days / 30.44, 1e-9), 2),
+                "trade_list": [{"d": str(x["date"].date()), "r": round(x["ret"], 3), "p": round(x["price"], 3)}
+                               for x in trades],
                 "recent_trades": [{"date": str(x["date"].date()), "symbol": x["symbol"], "ret": round(x["ret"], 2)}
                                   for x in trades[-15:]]})
     res["validated"] = bool(s["n"] >= 30 and s["edge_pct"] > 0 and (s["t"] or 0) >= 2 and pct >= 90)
