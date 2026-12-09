@@ -517,3 +517,15 @@ def test_news_parse_and_no_key():
         if old is not None:
             os.environ["GEMINI_API_KEY"] = old
     assert status == "no_key" and items == {}
+
+
+def test_liquidity_cap_and_managed_stop():
+    import numpy as np
+    from engine import money
+    from engine.backtest import _sim_managed
+    p = money.position(100000, 50000, 10.0, 3, 9, adv=200000)
+    assert p["value"] <= 200000 * money.MAX_ADV + 1e-9
+    o = np.array([10, 10, 10.5, 11, 10.2, 10.05]); h = o + 0.1; l = o - 0.1; c = o.copy()
+    l[5], c[5] = 9.6, 9.6
+    r_be, _ = _sim_managed(o, h, l, c, 0, 5, 30, 5, 0.0, "be")
+    assert abs(r_be) < 1e-9  # the stop moved to entry after a 1R close: the dip to 9.6 exits at break-even

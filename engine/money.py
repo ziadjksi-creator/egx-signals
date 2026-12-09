@@ -16,15 +16,18 @@ RISK_CAP = 0.02
 MIN_GAIN_COST = 3.0
 KILL_DD = 0.10
 PAUSE_DAYS = 14
+MAX_ADV = 0.05   # never buy more than 5% of the stock's average daily traded value (fills near the plan price)
 
 
 def position(equity, slot_money, entry, risk_pct, gain_pct, risk_cap=RISK_CAP, min_ratio=MIN_GAIN_COST,
-             slippage=costs.SLIPPAGE_PCT):
+             slippage=costs.SLIPPAGE_PCT, adv=None, max_adv=MAX_ADV):
     """How many shares to buy and what the trade costs. ok=False with why='capital' (can't afford one
     share) or why='cost' (target too small for the fees on this amount)."""
     budget = slot_money
     if risk_cap and risk_pct and risk_pct > 0:
         budget = min(budget, equity * risk_cap / (risk_pct / 100))
+    if adv and max_adv and adv > 0:  # liquidity cap: a big order in a thin stock moves the price against you
+        budget = min(budget, adv * max_adv)
     shares = math.floor(budget / entry) if entry and entry > 0 else 0
     value = shares * entry
     if shares < 1:

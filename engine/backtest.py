@@ -122,3 +122,36 @@ def run_universe(dfs, index_df=None, **kw):
         "per_symbol": dict(sorted(per.items(), key=lambda kv: -kv[1]["avg_ret_pct"])),
         "recent_trades": trades[-20:],
     }
+
+
+def _sim_managed(o, h, l, c, i, risk_pct, gain_pct, max_hold, fee, mode):
+    """Like _sim, with the stop managed after entry (decided on each day's close, applied from the next day):
+    mode 'be'    = once a close is 1R above entry, the stop moves to entry (a winner can't turn into a loss)
+    mode 'trail' = the stop follows the highest close at the original distance (locks in part of a run)."""
+    n = len(o)
+    entry = o[i + 1]
+    if not entry > 0:
+        return None, i + 1
+    stop, target = entry * (1 - risk_pct / 100), entry * (1 + gain_pct / 100)
+    dist = entry - stop
+    last = min(i + max_hold, n - 1)
+    exit_p, j, top = c[last], last, entry
+    for k in range(i + 1, last + 1):
+        if o[k] <= stop:
+            exit_p, j = o[k], k
+            break
+        if l[k] <= stop:
+            exit_p, j = stop, k
+            break
+        if o[k] >= target:
+            exit_p, j = o[k], k
+            break
+        if h[k] >= target:
+            exit_p, j = target, k
+            break
+        top = max(top, c[k])
+        if mode == "be" and c[k] >= entry + dist:
+            stop = max(stop, entry)
+        elif mode == "trail":
+            stop = max(stop, top - dist)
+    return (exit_p - entry) / entry * 100 - 2 * fee, j

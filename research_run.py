@@ -335,6 +335,16 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         conf_model["rank_by_model"] = better
         if better:
             C = Cm
+    # exit management: move the stop to break-even / trail it, judged at the evaluation capital
+    exit_tests = []
+    sl_x = best_slots(grid, cap_eval)
+    for mode, ar in (("fixed", "وقف ثابت (الحالي)"), ("be", "نقل الوقف لسعر الدخول بعد ربح 1R"),
+                     ("trail", "وقف متحرك ورا أعلى إقفال")):
+        Cx = C if mode == "fixed" else knowledge.exit_managed(stocks, C, mode)
+        r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+        exit_tests.append({"mode": mode, "label_ar": ar, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
+                           "win_rate_pct": r.get("win_rate_pct"), "cagr_pct": r.get("cagr_pct"),
+                           "max_drawdown_pct": r.get("max_drawdown_pct")})
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
@@ -389,7 +399,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
+                       exit_tests={"capital": cap_eval, "rows": exit_tests}, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), system_reference=brief(ref),
@@ -413,6 +423,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("ROBUSTNESS:", [(r["stop_atr"], r["target_atr"], r["cagr_pct"]) for r in rob])
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
     print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
+    print("EXIT TESTS:", exit_tests)
     print("CONFIDENCE:", (conf_model or {}).get("test"), "| rank test:", model_test)
     print("verdict:", verdict_ar(sysr, capital))
     return {"kb": kb, "system": sysr, "liquid": liquid}

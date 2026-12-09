@@ -12,7 +12,7 @@ import math
 from collections import defaultdict
 import numpy as np
 import pandas as pd
-from .backtest import _sim
+from .backtest import _sim, _sim_managed
 from .features import NAMES, BULLISH, BEARISH, compute
 from .strategy import FEE_PCT_PER_SIDE, regime_series
 from . import money
@@ -263,8 +263,9 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
             budget = min(eq / max_pos, cash)
             gross = base_r + 2 * fee
             if capital:
+                adv = float(st["value"][i]) if st["value"][i] == st["value"][i] else None
                 pos = money.position(eq, budget, st["open"][i + 1], risk_i, gain_i,
-                                     risk_cap, min_ratio, slippage)
+                                     risk_cap, min_ratio, slippage, adv=adv)
                 if not pos["ok"]:
                     continue
                 r, value, cost = gross - pos["cost_pct"], pos["value"], pos["cost_pct"]
@@ -383,4 +384,20 @@ def exit_variant(stocks, C, stop_mult, target_mult, max_hold=MAX_HOLD, fee=FEE_P
             r, j = _sim(st["open"], st["high"], st["low"], st["close"], i, risk, gain, max_hold, fee)
             if r is not None:
                 out[t].append((sc, si, i, r, j, risk, gain))
+    return dict(C, cands=out)
+
+
+def exit_managed(stocks, C, mode, max_hold=MAX_HOLD, fee=FEE_PCT_PER_SIDE):
+    """Same picks, same stop/target, but the stop is managed after entry (see backtest._sim_managed)."""
+    out = defaultdict(list)
+    for t, lst in C["cands"].items():
+        for cand in lst:
+            sc, si, i = cand[:3]
+            st = stocks[si]
+            if i + 1 >= len(st["close"]):
+                continue
+            r, j = _sim_managed(st["open"], st["high"], st["low"], st["close"], i, st["risk"][i], st["gain"][i],
+                                max_hold, fee, mode)
+            if r is not None:
+                out[t].append((sc, si, i, r, j, st["risk"][i], st["gain"][i]))
     return dict(C, cands=out)

@@ -174,7 +174,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.8.1';
+const UI_VERSION='0.9.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -202,8 +202,8 @@ function moneyCfg(c){
   const G=(BT&&BT.capital_analysis)||[];const caps=[...new Set(G.map(r=>r.capital))].sort((a,b)=>a-b);
   if(caps.length){const near=caps.filter(x=>x<=c).pop()||caps[0];const b=G.find(r=>r.capital===near&&r.best);if(b)M.slots=b.slots}
   return M}
-function posPlan(eq,slot,entry,risk,gain,M){
-  let b=slot;if(M.risk_cap&&risk>0)b=Math.min(b,eq*M.risk_cap/(risk/100));
+function posPlan(eq,slot,entry,risk,gain,M,adv){
+  let b=slot;if(M.risk_cap&&risk>0)b=Math.min(b,eq*M.risk_cap/(risk/100));if(adv>0)b=Math.min(b,adv*0.05);
   const q=entry>0?Math.floor(b/entry):0,v=q*entry;if(q<1)return{ok:false,why:'capital',q:0,v:0};
   const c=rtPct(v)+2*M.slippage_pct,ok=!M.min_gain_cost||gain>=M.min_gain_cost*c;
   return{ok,why:ok?'':'cost',q,v,c,egp:v*c/100,net:gain-c,risk:v*(risk+c)/100}}
@@ -211,7 +211,7 @@ function plan(c,W){
   const M=moneyCfg(c);let chosen=0,left=c;
   return W.map(p=>{
     if(chosen>=M.slots)return Object.assign({},p,{q:0,go:false,why:'وصلت للحد الأقصى من الصفقات'});
-    const P=posPlan(c,Math.min(c/M.slots,left),p.entry_max||p.entry,p.risk_pct,p.gain_pct,M);
+    const P=posPlan(c,Math.min(c/M.slots,left),p.entry_max||p.entry,p.risk_pct,p.gain_pct,M,p.adv);
     if(P.ok){chosen++;left-=P.v}
     return Object.assign({},p,{q:P.q,go:P.ok,fee:P,why:P.ok?'':(P.why==='capital'?'رأس المال مش كفاية لسهم واحد':`العمولة (${f(P.c)}%) كبيرة على المبلغ ده`)})});
 }
@@ -233,7 +233,7 @@ function holdTxt(h){if(!h)return'لحد 10 أيام تداول';const a=Math.max
 function holdLong(h){if(!h)return'لحد 10 أيام تداول (حوالي أسبوعين)';const a=Math.max(1,h.p25),b=Math.max(a,h.p75),cal=n=>Math.ceil(n*7/5);
   return `${a}–${b} أيام تداول (${cal(a)}–${cal(b)} يوم في التقويم) • الجلسة 4.5 ساعة، يعني حوالي ${Math.round(a*4.5)}–${Math.round(b*4.5)} ساعة تداول. غالبًا ${h.median} أيام.`}
 /* recommended amount from your capital for one stock (same rules as the backtest: slot, 2% risk cap, whole shares) */
-function rec(p){const c=cap(),M=moneyCfg(c);return posPlan(c,c/M.slots,p.entry_max||p.entry,p.risk_pct,p.gain_pct,M)}
+function rec(p){const c=cap(),M=moneyCfg(c);return posPlan(c,c/M.slots,p.entry_max||p.entry,p.risk_pct,p.gain_pct,M,p.adv)}
 const byConf=(a,b)=>((b.conf??-1)-(a.conf??-1))||((b.exp_ret??-99)-(a.exp_ret??-99))
 
 /* where is the live price against the plan */
@@ -508,6 +508,17 @@ function renderTrust(){
     <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
     ${(CT.calibration_is_model||[]).map((r,i,arr)=>{const mx=Math.max(...arr.map(x=>Math.abs(x.avg_ret_pct)))||1;return `<div class="row" style="border:0;padding:3px 0"><span>${['الأقل','','الوسط','','الأعلى'][i]||''} ثقة</span><b class="ltr ${r.avg_ret_pct>0?'up':'dn'}">${r.avg_ret_pct>0?'+':''}${r.avg_ret_pct}% • كسب ${r.win_pct}%</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.avg_ret_pct)/mx*100}" style="width:0;background:${r.avg_ret_pct>0?'var(--g)':'var(--r)'}"></i></div>`}).join('')}
     <div class="m" style="margin-top:8px">${CT.skill?'النموذج بيفرق في حجم الربح أكتر من نسبة الكسب: نسبة الكسب حوالي 50% في كل المستويات.':'النموذج لسه مش بيفرق كفاية بين الفرص.'}${MT?` • الترتيب بيه ${MT.adopted?'اتعمد':'ما اتعمدش'} (${pc(MT.model_rank.cagr_pct,0)} مقابل ${pc(MT.patterns_rank.cagr_pct,0)} سنويًا).`:''}</div></details>`:''}
+   ${BT.exit_tests?`<details class="glass note"><summary><b>🚪 إدارة الخروج: اتجرب إيه؟</b></summary><div class="m" style="margin:8px 0">نفس الصفقات بطرق خروج مختلفة على ${num(BT.exit_tests.capital)} ج:</div>
+    ${BT.exit_tests.rows.map(r=>`<div class="row"><span>${esc(r.label_ar)}</span><b class="ltr ${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,0)} سنويًا • نزول ${pc(r.max_drawdown_pct,0)}</b></div>`).join('')}
+    <div class="m" style="margin-top:6px">${(()=>{const R=BT.exit_tests.rows,b=R.reduce((a,x)=>(x.cagr_pct||-99)>(a.cagr_pct||-99)?x:a,R[0]);return b.mode==='fixed'?'الوقف الثابت هو الأحسن، فالبرنامج سايبه.':`"${esc(b.label_ar)}" كسب في الاختبار. هيتراجع أكتر قبل ما يتعمد.`})()}</div></details>`:''}
+   <details class="glass note"><summary><b>⚖️ حدود النظام بصراحة</b></summary><div class="m" style="margin-top:8px;line-height:1.9">
+    • مفيش نظام بيكسب 100%. حتى الأقوى عنده سنين وحشة، واحتمال تخسر في أي صفقة حوالي 50%.<br>
+    • البيانات من ياهو للتاريخ ومن TradingView للحظي (متأخرة 15 دقيقة).<br>
+    • التاريخ فيه الأسهم الموجودة دلوقتي بس. الشركات اللي اتشطبت مش موجودة، وده بيخلي الاختبار متفائل شوية.<br>
+    • الاختبار بيفترض إن أمرك اتنفذ بسعر الافتتاح بفرق 0.1%، وأي تأخير في التنفيذ بينقص الربح.<br>
+    • الأخبار والنتائج والأحداث الكبيرة (تعويم، حرب، قرار فايدة مفاجئ) مش في الاختبار، والنظام بيحذرك منها بس.<br>
+    • الأمر أقصاه 5% من متوسط تداول السهم اليومي، عشان أمرك ما يحركش السعر.<br>
+    • القرار والتنفيذ في الآخر قرارك إنت. ده تحليل آلي، مش نصيحة مالية.</div></details>
    <p class="m" style="margin:8px 4px">${esc(BT.verdict_ar||'')}</p>`;
   const upd=()=>{const c=caps[+$('tc-r').value];TR.cap=c;
     const r=G.find(x=>x.capital===c&&x.best)||G.find(x=>x.capital===c)||{},bank=(BT.money||{}).bank_rate_pct||20;
@@ -553,7 +564,11 @@ function renderSettings(){
     al=`<label class="sw"><span>🔔 منبه بصوت للدخول والخروج</span><input type="checkbox" id="al" ${on?'checked':''}></label>
     <div class="btns" style="margin-top:4px">${APP.testAlarm?'<button class="btn ghost" id="ta">جرّب الصوت</button>':''}${bf===false?'<button class="btn" id="bf">اسمح بالخلفية</button>':''}</div>`}
   else al='<a class="btn" href="egx-signals.apk" style="width:100%;margin-top:8px">📲 حمّل تطبيق أندرويد</a>'+('Notification' in window?'<button class="btn ghost" id="nb" style="width:100%;margin-top:8px">🔔 فعّل إشعارات المتصفح</button>':'');
-  $('settings').innerHTML=`<div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">${al}`;
+  const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div><div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس. خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.</div><div id="bkz"></div>`;
+  $('settings').innerHTML=`<div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">${al}${bk}`;
+  $('bx').onclick=()=>{const t=JSON.stringify({v:1,cap:startCap(),fills:fills()});copy(t);$('bkz').innerHTML='<div class="m" style="margin-top:6px">اتنسخت النسخة. الصقها في ملاحظة أو ابعتها لنفسك على واتساب.</div>'};
+  $('bi').onclick=()=>{$('bkz').innerHTML='<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
+    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);if(!Array.isArray(o.fills))throw 0;store.set('cap',o.cap||startCap());saveFills(o.fills);renderSettings();if(DATA){renderOps();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
   $('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderOps();renderReal()}};
   if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'المنبه شغال':'المنبه اتقفل')};
   if($('nb'))$('nb').onclick=()=>Notification.requestPermission().then(()=>{strongNotify();toast('تمام')});

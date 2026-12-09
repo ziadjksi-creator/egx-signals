@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
-        "warn", "profile", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes")
+        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes")
 
 
 STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}

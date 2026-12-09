@@ -150,7 +150,7 @@ class Analyst:
         # ties broken by liquidity, exactly like the backtest
         setups.sort(key=lambda x: (round(x["expected_edge"] or 0, 6), x.get("_value") or 0), reverse=True)
         for x in setups:
-            x.pop("_value", None)
+            x["adv"] = round(x.pop("_value", 0) or 0)  # avg daily traded value (EGP): liquidity cap on the order
         found = len(pending)
         # keep it actionable: proven patterns within 6%, unproven ones only when the trigger is within 3%
         pending = [p for p in pending if p["distance_pct"] is not None and 0 < p["distance_pct"] <= (6 if p["validated"] else 3)]
@@ -272,7 +272,8 @@ class Executive:
                 d.update(action="راقب", reason="مفيش مكان لصفقة جديدة (الحد الأقصى مستخدم)")
                 continue
             pos = money.position(capital, capital / slots, d.get("entry_max") or d["entry"], d["risk_pct"],
-                                 d["gain_pct"], cfg["risk_cap"], cfg["min_gain_cost"], cfg["slippage_pct"])
+                                 d["gain_pct"], cfg["risk_cap"], cfg["min_gain_cost"], cfg["slippage_pct"],
+                                 adv=d.get("adv") or None)
             d.update(fee_pct=pos["cost_pct"], fee_egp=pos["cost_egp"], net_gain_pct=pos["net_gain_pct"],
                      risk_egp=pos["risk_egp"])
             if not pos["ok"]:
