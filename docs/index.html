@@ -35,6 +35,7 @@ button.ghost{background:var(--chip);color:var(--ink)}
 .kv b{display:block;font-size:1.2em;color:var(--ink);direction:ltr;text-align:right}
 .warn{border-color:#f59e0b;background:#fffbeb;color:#78350f}
 .alert{border-color:var(--brand);background:#ecfdf5}
+h3{font-size:15px;margin:14px 0 6px}
 .bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%}
 @media (prefers-color-scheme:dark){.warn{background:#2a2110;color:#fcd34d}.alert{background:#0f2a24}}
 table{width:100%;border-collapse:collapse;font-size:.8em}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:500}
@@ -88,11 +89,25 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.5.6';
+const UI_VERSION='0.6.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
 const MAXPOS=2;
+/* real Thndr costs per order: 2 EGP + 0.175% (brokerage 0.1, EGX, MCDR, insurance, stamp) + FRA 0.005% (min 1 EGP) */
+const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
+function orderCost(v){if(!(v>0))return 0;return FEE.fixed+v*FEE.varPct/100+Math.min(Math.max(v*FEE.fraPct/100,FEE.fraMin),FEE.fraMax)}
+function rtPct(v){return v>0?2*orderCost(v)/v*100:null}
+function moneyCfg(cap){
+  const M=Object.assign({slots:2,risk_cap:0.02,min_gain_cost:3,slippage_pct:0.1,kill_dd:0.1},(BT&&BT.money)||{},(DATA&&DATA.money)||{});
+  const G=(BT&&BT.capital_analysis)||[];const caps=[...new Set(G.map(r=>r.capital))].sort((a,b)=>a-b);
+  if(caps.length){const near=caps.filter(c=>c<=cap).pop()||caps[0];const b=G.find(r=>r.capital===near&&r.best);if(b)M.slots=b.slots}
+  return M}
+function posPlan(eq,slot,entry,risk,gain,M){
+  let b=slot;if(M.risk_cap&&risk>0)b=Math.min(b,eq*M.risk_cap/(risk/100));
+  const q=entry>0?Math.floor(b/entry):0,v=q*entry;if(q<1)return{ok:false,why:'capital',q:0,v:0};
+  const c=rtPct(v)+2*M.slippage_pct,ok=!M.min_gain_cost||gain>=M.min_gain_cost*c;
+  return{ok,why:ok?'':'cost',q,v,c,egp:v*c/100,net:gain-c,risk:v*(risk+c)/100}}
 let DATA=null,KB=null,BT=null,EDIT=false;
 const tk=s=>String(s||'').replace('.CA','');
 const f=v=>v==null||isNaN(v)?'-':(+v<2?(+v).toFixed(3):(+v).toFixed(2));
@@ -110,19 +125,20 @@ async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function poisson(l,r){const L=Math.exp(-l);let k=0,p=1;do{k++;p*=r()}while(p>L);return k-1}
 function qt(a,p){const s=[...a].sort((x,y)=>x-y);return s[Math.max(0,Math.min(s.length-1,Math.floor(p*(s.length-1))))]}
-function simulate(cap,target,shift,N=1500,M=24){
-  const L=BT.system.trade_list,rate=BT.system.trades_per_month,r=mulberry(20261209);
-  const byM=Array.from({length:M+1},()=>[]);const first=[];let done=0,tried=0;
+function simulate(cap,target,shift,N=1500,MO=24){
+  const L=BT.system.trade_list,rate=BT.system.trades_per_month,r=mulberry(20261209),M=moneyCfg(cap);
+  const byM=Array.from({length:MO+1},()=>[]);const first=[];let done=0,tried=0;
   for(let i=0;i<N;i++){let E=cap,hit=null;
-    for(let m=1;m<=M;m++){const k=poisson(rate,r);
-      for(let t=0;t<k;t++){const x=L[Math.floor(r()*L.length)];tried++;const slot=E/MAXPOS;if(x.p>slot)continue;
-        const q=Math.floor(slot/x.p);E*=1+(q*x.p/E)*(x.r-shift)/100;done++}
+    for(let m=1;m<=MO;m++){const k=poisson(rate,r);
+      for(let t=0;t<k;t++){const x=L[Math.floor(r()*L.length)];tried++;
+        if(x.g==null){const slot=E/MAXPOS;if(x.p>slot)continue;const q=Math.floor(slot/x.p);E*=1+(q*x.p/E)*(x.r-shift)/100;done++;continue}
+        const P=posPlan(E,E/M.slots,x.p,x.k||4,x.t||8,M);if(!P.ok)continue;E*=1+(P.v/E)*(x.g-P.c-shift)/100;done++}
       byM[m].push(E);if(hit===null&&E>=target)hit=m}
     first.push(hit)}
   const reached=first.filter(x=>x!==null);
   return{byM,med:m=>qt(byM[m],.5),lo:m=>qt(byM[m],.1),hi:m=>qt(byM[m],.9),
     pReach:reached.length/N,monthsToTarget:reached.length?qt(reached,.5):null,
-    perMonth:done/(N*M),feasible:tried?done/tried:0,pLoss12:byM[12].filter(x=>x<cap).length/N};
+    perMonth:done/(N*MO),feasible:tried?done/tried:0,pLoss12:byM[12].filter(x=>x<cap).length/N};
 }
 function bandChart(S,cap,target,M=24){
   const W=330,H=150,P=10,R=46,xs=m=>P+(W-P-R)*m/M;let ymax=Math.max(target,S.hi(M))*1.05,ymin=Math.min(cap*0.8,S.lo(M));
@@ -134,6 +150,9 @@ function bandChart(S,cap,target,M=24){
    <text x="${W-R+4}" y="${ys(target)+3}" text-anchor="start">الهدف</text><text x="${W-R+4}" y="${ys(cap)+3}" text-anchor="start">البداية</text>
    ${[6,12,18,24].map(m=>`<text x="${xs(m)}" y="${H-4}" text-anchor="middle">${m}</text>`).join('')}<text x="${W-R+4}" y="${H-4}" text-anchor="start">شهر</text></svg>`;
 }
+function bankLine(S,cap){
+  const b=(BT&&BT.money&&BT.money.bank_rate_pct)||20,inBank=cap*(1+b/100),med=S.med(12);
+  return `<p>🏦 نفس المبلغ في البنك بفايدة ${n(b+'%')}: بعد سنة ${egp(inBank)}. ${med>inBank?`الخطة غالبًا أحسن بـ ${egp(med-inBank)}، بس فيها مخاطرة.`:`<b>الخطة غالبًا أقل من البنك</b> على المبلغ ده، بسبب العمولات الثابتة على الصفقات الصغيرة.`}</p>`}
 function renderPlan(){
   const name=store.get('name',''),cap=getCap(),tgt=parseFloat(store.get('target',''))||cap*2;
   if(!name||EDIT){
@@ -157,22 +176,25 @@ function renderPlan(){
    ${bandChart(S0,cap,tgt)}
    <table><tr><th>بعد</th><th>غالبًا (جنيه)</th><th>المدى في 80% من الاحتمالات</th></tr>${rows}</table>
    <p>🎯 ${mt?`هدفك غالبًا يتحقق في حوالي <b>${mt} شهر</b> (حوالي <b>${Math.round(mt*S0.perMonth)}</b> صفقة)، وده حصل في ${n(Math.round(S0.pReach*100)+'%')} من السيناريوهات خلال سنتين.`:`الهدف ما اتحققش خلال سنتين في أغلب السيناريوهات (${n(Math.round(S0.pReach*100)+'%')} بس). جرّب هدف أقرب.`}</p>
-   <p>📊 حوالي <b>${f(S0.perMonth)}</b> صفقة في الشهر${S0.feasible<0.95?`، لأن المبلغ ده يكفي ${n(Math.round(S0.feasible*100)+'%')} بس من الصفقات (الباقي سعر السهم أعلى من نص المبلغ)`:''}. احتمال تكون خسران بعد سنة: <b>${n(Math.round(S0.pLoss12*100)+'%')}</b>.</p>
+   <p>📊 حوالي <b>${f(S0.perMonth)}</b> صفقة في الشهر${S0.feasible<0.95?`، لأن ${n(Math.round((1-S0.feasible)*100)+'%')} من صفقات الاختبار مش هتنفع على المبلغ ده (العمولة أكبر من اللازم أو سعر السهم أعلى من المتاح)`:''}. احتمال تكون خسران بعد سنة: <b>${n(Math.round(S0.pLoss12*100)+'%')}</b>.</p>
+   ${bankLine(S0,cap)}
    <p class="m">لو أداء النظام بقى نص اللي في الاختبار: بعد سنة غالبًا ${egp(S1.med(12))}. ولو مفيش أي ميزة والسوق مش مساعد: غالبًا ${egp(S2.med(12))}.</p>
-   <p class="m">⚠️ ده تقدير مش وعد. مبني على ${BT.system.trades} صفقة اختبار من ${n(BT.system.oos_start)} (فترة السوق فيها كان صاعد بقوة بعد التعويم)، والرسوم محسوبة. الماضي مش ضمان للمستقبل.</p></div>`;
+   <p class="m">⚠️ ده تقدير مش وعد. مبني على ${BT.system.trades} صفقة اختبار من ${n(BT.system.oos_start)} (فترة السوق فيها كان صاعد بقوة بعد التعويم)، وعمولات ثاندر الحقيقية محسوبة على مبلغك. الماضي مش ضمان للمستقبل.</p></div>`;
   $('p-edit').onclick=()=>{EDIT=true;renderPlan()};
 }
 function alertBox(t){const el=document.createElement('div');el.className='card warn';el.textContent=t;$('plan').prepend(el);setTimeout(()=>el.remove(),3000)}
 
 /* ---------- decisions ---------- */
 function plan(cap,W){
-  const slots=Math.max(1,Math.min(MAXPOS,W.length));let left=cap,chosen=0;
-  return W.map(p=>{const q=Math.floor(Math.min(cap/slots,left)/p.entry);const go=chosen<MAXPOS&&q>=1;
-    if(go){left-=q*p.entry;chosen++}
-    return Object.assign({},p,{q:go?q:0,go,why:go?'':(q<1?'رأس المال لا يكفي لشراء سهم واحد':'تم استخدام الحد الأقصى (صفقتين)')})});
+  const M=moneyCfg(cap);let chosen=0,left=cap;
+  return W.map(p=>{
+    if(chosen>=M.slots)return Object.assign({},p,{q:0,go:false,why:`تم استخدام الحد الأقصى (${M.slots===1?'صفقة واحدة':M.slots+' صفقات'})`});
+    const P=posPlan(cap,Math.min(cap/M.slots,left),p.entry_max||p.entry,p.risk_pct,p.gain_pct,M);
+    if(P.ok){chosen++;left-=P.v}
+    return Object.assign({},p,{q:P.q,go:P.ok,fee:P,why:P.ok?'':(P.why==='capital'?'رأس المال لا يكفي لشراء سهم واحد':`العمولة (${f(P.c)}%) كبيرة على المبلغ ده والهدف ${f(p.gain_pct)}% بس`)})});
 }
 function chips(a){return a&&a.length?`<div class="chips">${a.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:''}
-function orderText(p){return `شراء ${tk(p.symbol)} | أمر محدد (Limit) بسعر لا يزيد عن ${f(p.entry_max)} | الكمية ${p.q} سهم | وقف الخسارة ${f(p.stop)} | الهدف ${f(p.target)} | خروج بعد 10 جلسات لو ما وصلش`}
+function orderText(p){return `شراء ${tk(p.symbol)} | أمر محدد (Limit) بسعر لا يزيد عن ${f(p.entry_max)} | الكمية ${p.q} سهم | وقف الخسارة ${f(p.stop)} | الهدف ${f(p.target)} | خروج بعد 10 جلسات لو ما وصلش | العمولة المتوقعة حوالي ${p.fee?f(p.fee.egp):'-'} جنيه`}
 async function copy(t,btn){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}
   if(btn){const o=btn.textContent;btn.textContent='اتنسخ ✓';setTimeout(()=>btn.textContent=o,1500)}}
 function decisionCard(p,i){
@@ -182,7 +204,10 @@ function decisionCard(p,i){
   <div class="row"><span class="r">وقف الخسارة</span><b class="r">${n(f(p.stop))} ${pc(-p.risk_pct)}</b></div>
   <div class="row"><span class="g">الهدف الأول</span><b class="g">${n(f(p.target))} ${pc(p.gain_pct)}</b></div>
   ${p.target2?`<div class="row"><span class="g">هدف النموذج</span><b class="g">${n(f(p.target2))}</b></div>`:''}
-  ${p.go?`<div class="row"><span>الكمية</span><b>${p.q} سهم (${n((p.q*p.entry).toFixed(2))} ج)</b></div>`:`<div class="m">${p.why}</div>`}
+  ${p.go?`<div class="row"><span>الكمية</span><b>${p.q} سهم (${n((p.q*p.entry).toFixed(2))} ج)</b></div>
+  <div class="row"><span>العمولة بيع + شراء</span><b>${n(f(p.fee.egp))} ج <span class="m">(${n(f(p.fee.c)+'%')})</span></b></div>
+  <div class="row"><span>صافي الهدف بعد العمولة</span><b class="g">${pc(p.fee.net,2)}</b></div>
+  <div class="row"><span class="r">أقصى خسارة لو الوقف اتضرب</span><b class="r">${n(f(p.fee.risk))} ج</b></div>`:`<div class="m">${p.why}</div>`}
   ${chips(p.patterns_ar)}
   <div class="m" style="margin-top:6px">${p.hist_win_rate!=null?`نسبة نجاح أقوى نمط تاريخيًا ${n(p.hist_win_rate+'%')} • `:''}العائد/المخاطرة ${n(f(p.rr))} • خروج بعد 10 جلسات لو ما وصلش</div>
   ${p.go?`<p style="margin:8px 0 0"><button data-copy="${i}">📋 انسخ الأمر</button> <a class="btn" href="https://thndr.app" target="_blank" rel="noopener">افتح ثاندر</a></p>`:''}</div>`;
@@ -212,7 +237,7 @@ function renderExits(){
   if(!A){const X=DATA.exits||[];$('exits').innerHTML=X.map(x=>`<div class="card alert">🔔 <b>${x.status==='skipped'?'اتلغت':'اخرج من'} ${tk(x.symbol)}</b>: ${esc(x.reason_ar)}</div>`).join('');return}
   const now=Date.now(),when=t=>new Date(t).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'});
   const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
-  $('exits').innerHTML=cur.map(a=>`<div class="card alert">${a.type==='exit'?'🔔':'🟢'} <b>${esc(a.title)}</b><br>${esc(localTimes(a.body))}</div>`).join('')
+  $('exits').innerHTML=cur.map(a=>`<div class="card ${a.type==='risk'?'warn':'alert'}">${a.type==='exit'?'🔔':a.type==='risk'?'⚠️':'🟢'} <b>${esc(a.title)}</b><br>${esc(localTimes(a.body))}</div>`).join('')
    +(next.length?`<div class="card m">⏰ منبهات جاية: ${next.map(a=>`<b>${esc(a.title)}</b> ${when(a.at)}`).join(' • ')}</div>`:'');
 }
 function prog(p){
@@ -226,7 +251,8 @@ function renderJournal(){
   const st=p=>p.status==='pending'?'منتظرة الدخول في الافتتاح':`مفتوحة • يوم ${p.days||0} من 10`;
   $('journal').innerHTML=`<div class="card"><div class="grid">
    <div class="kv">اتقفلت<b>${S.closed}</b></div><div class="kv">نسبة الربح<b>${S.win_rate_pct==null?'-':n(S.win_rate_pct+'%')}</b></div><div class="kv">متوسط الصفقة<b>${S.avg_ret_pct==null?'-':n(S.avg_ret_pct+'%')}</b></div>
-   <div class="kv">الإجمالي<b>${S.total_pct==null?'-':n(S.total_pct+'%')}</b></div><div class="kv">مفتوحة/منتظرة<b>${S.open}/${S.pending}</b></div><div class="kv">الاختبار/صفقة<b>${S.backtest_avg_ret_pct==null?'-':n(S.backtest_avg_ret_pct+'%')}</b></div></div>
+   <div class="kv">الإجمالي<b>${S.total_pct==null?'-':n(S.total_pct+'%')}</b></div><div class="kv">مفتوحة/منتظرة<b>${S.open}/${S.pending}</b></div><div class="kv">الاختبار/صفقة<b>${S.backtest_avg_ret_pct==null?'-':n(S.backtest_avg_ret_pct+'%')}</b></div>
+   <div class="kv">متوسط العمولة<b>${S.avg_cost_pct==null?'-':n(S.avg_cost_pct+'%')}</b></div><div class="kv">الهبوط من القمة<b>${S.drawdown_pct==null?'-':n(S.drawdown_pct+'%')}</b></div><div class="kv">الإيقاف عند<b>${n('-'+((DATA.money&&DATA.money.kill_dd)||0.1)*100+'%')}</b></div></div>
    <p class="m">${S.since?`من ${n(S.since)}. `:''}سجل النظام نفسه (صفقتين بحد أقصى، على رأس مال ${n(DATA.capital||1000)} جنيه، وهو نفس اللي المنبه شغال عليه). بعد شهر تقريبًا هنعرف هل الواقع شبه الاختبار.${S.skipped?` اتلغت ${S.skipped} لأنها فتحت فوق حد الدخول.`:''}</p></div>
    ${A.map(p=>`<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag">${st(p)}</span></div>
      ${p.entry_price?`<div class="row"><span>دخلت عند</span><b>${n(f(p.entry_price))}</b></div><div class="row"><span class="r">وقف</span><b class="r">${n(f(p.stop_price))}</b><span class="g">هدف</span><b class="g">${n(f(p.target_price))}</b></div>
@@ -269,14 +295,28 @@ function renderKB(){
 }
 function renderBT(){
   if(!BT||!BT.system)return;
-  const S=BT.system;
+  const S=BT.system,M=BT.money||{},bank=M.bank_rate_pct||20;
   $('bt').classList.remove('m');
-  $('bt').innerHTML=S.trades?`<div class="grid">
-   <div class="kv">صفقات<b>${S.trades}</b></div><div class="kv">نسبة الربح<b>${S.win_rate_pct}%</b></div><div class="kv">متوسط الصفقة<b>${S.avg_ret_pct}%</b></div>
-   <div class="kv">الميزة/صفقة<b>${S.edge_pct}%</b></div><div class="kv">عائد كلي<b>${S.total_return_pct}%</b></div><div class="kv">أقصى هبوط<b>${S.max_drawdown_pct}%</b></div>
-   <div class="kv">المؤشر في نفس الفترة<b>${S.index_buy_hold_pct}%</b></div><div class="kv">عشوائي/صفقة<b>${S.random_avg_ret_pct}%</b></div><div class="kv">أحسن من العشوائي<b>${S.beats_random_pct}%</b></div></div>
-   <p style="margin:10px 0 4px">${esc(BT.verdict_ar)}</p><div class="m">من ${n(S.oos_start)} • ${BT.universe_size} سهم • ${S.selected_patterns} نمط مختار • رسوم ${BT.fee_pct_per_side}% لكل اتجاه • ${esc(S.entry_rule||'')}</div>`
-   :`<p>${esc(BT.verdict_ar)}</p>`;
+  if(!S.trades){$('bt').innerHTML=`<p>${esc(BT.verdict_ar)}</p>`;return}
+  const cap=M.capital||S.money&&S.money.capital,Y=S.per_year||[],G=(BT.capital_analysis||[]).filter(r=>r.best);
+  const yr=Y.length?`<table><tr><th>السنة</th><th>صفقات</th><th>متوسط الصفقة</th><th>نجاح</th><th>الحساب</th></tr>${Y.map(y=>`<tr><td class="n">${y.year}</td><td class="n">${y.trades}</td><td class="n">${pc(y.avg_ret_pct,2)}</td><td class="n">${n(y.win_rate_pct+'%')}</td><td class="n">${pc(y.account_pct,1)}</td></tr>`).join('')}</table>`:'';
+  const cg=G.length?`<table><tr><th>رأس المال</th><th>صفقات معًا</th><th>متوسط الصفقة</th><th>العمولة</th><th>سنويًا</th><th>أقصى هبوط</th></tr>${G.map(r=>`<tr${r.capital===cap?' style="font-weight:700"':''}><td class="n">${num(r.capital)}</td><td class="n">${r.slots}</td><td class="n">${pc(r.avg_ret_pct,2)}</td><td class="n">${r.avg_cost_pct!=null?n(f(r.avg_cost_pct)+'%'):'-'}</td><td class="n">${r.cagr_pct!=null?pc(r.cagr_pct,0):'-'} ${r.beats_bank?'✅':'⚠️'}</td><td class="n">${r.max_drawdown_pct!=null?n(r.max_drawdown_pct+'%'):'-'}</td></tr>`).join('')}</table>
+   <p class="m">✅ أحسن من البنك (${n(bank+'%')}) • ⚠️ أقل من البنك. ${M.recommended_min_capital?`أقل رأس مال يخلي النظام يستاهل المخاطرة (عائد أعلى من البنك بـ10 نقاط على الأقل): <b>${egp(M.recommended_min_capital)}</b>.`:'ولا مبلغ في الجدول عدّى البنك بفرق مريح.'}</p>`:'';
+  const U=S.usd;
+  $('bt').innerHTML=`<p style="margin:0 0 8px"><b>بعد عمولات ثاندر الحقيقية على ${egp(cap)}</b> (${S.max_positions===1?'صفقة واحدة في المرة':S.max_positions+' صفقات معًا'}، مخاطرة ${n((M.risk_cap||0.02)*100+'%')} للصفقة):</p>
+   <div class="grid">
+   <div class="kv">عائد سنوي<b>${pc(S.cagr_pct,0)}</b></div><div class="kv">البنك<b>${n(bank+'%')}</b></div><div class="kv">المؤشر سنويًا<b>${S.index_cagr_pct!=null?pc(S.index_cagr_pct,0):'-'}</b></div>
+   <div class="kv">صفقات<b>${S.trades}</b></div><div class="kv">نسبة الربح<b>${n(S.win_rate_pct+'%')}</b></div><div class="kv">متوسط الصفقة<b>${pc(S.avg_ret_pct,2)}</b></div>
+   <div class="kv">متوسط العمولة<b>${n(f(S.avg_cost_pct)+'%')}</b></div><div class="kv">أقصى هبوط<b>${n(S.max_drawdown_pct+'%')}</b></div><div class="kv">أحسن من العشوائي<b>${n(S.beats_random_pct+'%')}</b></div></div>
+   <p style="margin:10px 0 4px">${esc(BT.verdict_ar)}</p>
+   ${U?`<p class="m">بالدولار (الجنيه من ${n(U.egp_per_usd_start)} لـ ${n(U.egp_per_usd_end)}): النظام ${pc(U.system_total_usd_pct,0)} في الفترة كلها، والمؤشر ${pc(U.index_total_usd_pct,0)}. ده الكسب الحقيقي بعد شيل أثر التعويم.</p>`:''}
+   ${yr?`<h3>كل سنة لوحدها</h3>${yr}<p class="m">لو متوسط الصفقة بيقل سنة عن سنة، يبقى الميزة بتضعف ولازم مراجعة.</p>`:''}
+   ${cg?`<h3>محتاج كام رأس مال؟</h3>${cg}`:''}
+   <h3>اختبارات المخاطرة</h3>
+   <div class="m">• لو فرق التنفيذ ${n(f((M.slippage_pct||0.1)*2.5)+'%')} بدل ${n(f(M.slippage_pct||0.1)+'%')}: عائد سنوي ${BT.stress_slippage&&BT.stress_slippage.cagr_pct!=null?pc(BT.stress_slippage.cagr_pct,0):'-'}.</div>
+   <div class="m">• الإيقاف التلقائي بعد خسارة ${n((M.kill_dd||0.1)*100+'%')}: اشتغل ${n((S.breaker_pauses||[]).length)} مرة في الاختبار. من غيره: عائد ${BT.without_breaker&&BT.without_breaker.cagr_pct!=null?pc(BT.without_breaker.cagr_pct,0):'-'} وأقصى هبوط ${BT.without_breaker&&BT.without_breaker.max_drawdown_pct!=null?n(BT.without_breaker.max_drawdown_pct+'%'):'-'}.</div>
+   ${BT.system_reference&&BT.system_reference.cagr_pct!=null?`<div class="m">• بحساب العمولة القديم (0.1% بس): عائد ${pc(BT.system_reference.cagr_pct,0)}. الفرق ده هو تمن العمولات الحقيقية.</div>`:''}
+   <div class="m" style="margin-top:6px">من ${n(S.oos_start)} • ${BT.universe_size} سهم • ${S.selected_patterns} نمط مختار • ${(S.entry_rule||'').startsWith('skip')?'متدخلش لو فتح فوق الإقفال بأكتر من 1.5%':'الدخول عند الافتتاح دايمًا'}</div>`;
 }
 function showNote(t,o){
   if(navigator.serviceWorker&&navigator.serviceWorker.ready)return navigator.serviceWorker.ready.then(r=>r.showNotification(t,o)).catch(()=>{});

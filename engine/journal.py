@@ -5,6 +5,7 @@ import datetime as dt
 import math
 import pandas as pd
 from .strategy import FEE_PCT_PER_SIDE
+from . import costs, money
 
 MAX_HOLD = 10
 MAX_POS = 2
@@ -21,8 +22,9 @@ def active(journal):
     return [p for p in journal["positions"] if p["status"] in ("pending", "open")]
 
 
-def record(journal, eligible, signal_date, max_pos=MAX_POS):
-    """Take the executive's ranked eligible list; fill free slots like the backtest (max 2 open, one per stock)."""
+def record(journal, eligible, signal_date, max_pos=MAX_POS, capital=None):
+    """Take the executive's ranked approvals; fill free slots like the backtest (max positions, one per stock).
+    With shares and capital known, the trade is followed with real Thndr costs on its EGP amount."""
     have = {p["id"] for p in journal["positions"]}
     held = {p["symbol"] for p in active(journal)}
     free = max_pos - len(active(journal))
@@ -37,6 +39,8 @@ def record(journal, eligible, signal_date, max_pos=MAX_POS):
                "entry_max": d["entry_max"], "risk_pct": d["risk_pct"], "gain_pct": d["gain_pct"],
                "stop_ref": d.get("stop"), "target_ref": d.get("target"),
                "patterns_ar": d.get("patterns_ar", []), "status": "pending"}
+        if d.get("shares") and capital:
+            pos.update(shares=int(d["shares"]), capital=float(capital))
         journal["positions"].append(pos)
         added.append(pos)
         held.add(d["symbol"])
@@ -44,8 +48,18 @@ def record(journal, eligible, signal_date, max_pos=MAX_POS):
     return added
 
 
+def trade_cost_pct(pos, entry, exit_px, fee=FEE_PCT_PER_SIDE):
+    """Round-trip cost in % of the money put in: real Thndr fees + slippage when the share count is known."""
+    if pos.get("shares"):
+        value = pos["shares"] * entry
+        return costs.round_trip_pct(value, pos["shares"] * exit_px) + 2 * costs.SLIPPAGE_PCT
+    return 2 * fee
+
+
 def _close(pos, date, px, reason, k, fee):
-    ret = (px / pos["entry_price"] - 1) * 100 - 2 * fee
+    cost = trade_cost_pct(pos, pos["entry_price"], px, fee)
+    ret = (px / pos["entry_price"] - 1) * 100 - cost
+    pos["cost_pct"] = round(float(cost), 3)
     pos.update(status="win" if ret > 0 else "loss", exit_date=str(date.date()), exit_price=round(float(px), 4),
                exit_reason=reason, ret=round(float(ret), 2), days=int(k + 1))
     for key in ("last_price", "unrealized_pct"):
@@ -84,22 +98,47 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
             return _close(pos, after.index[k], target, "target", k, fee)
     if len(o) > MAX_HOLD or (len(o) == MAX_HOLD and final_bar):
         return _close(pos, after.index[MAX_HOLD - 1], c[MAX_HOLD - 1], "timeout", MAX_HOLD - 1, fee)
-    pos.update(last_price=round(float(c[-1]), 4), unrealized_pct=round(float((c[-1] / entry - 1) * 100 - 2 * fee), 2),
+    pos.update(last_price=round(float(c[-1]), 4),
+               unrealized_pct=round(float((c[-1] / entry - 1) * 100 - trade_cost_pct(pos, entry, c[-1], fee)), 2),
                days=int(len(o)), due_today=bool(len(o) == MAX_HOLD and not final_bar))
     return None
+
+
+def weight(p):
+    """Share of the account the trade used: its EGP amount / capital, or one slot of the old 2-slot model."""
+    if p.get("shares") and p.get("capital") and p.get("entry_price"):
+        return min(1.0, p["shares"] * p["entry_price"] / p["capital"])
+    return 1 / MAX_POS
+
+
+def curve(journal):
+    """Realized account value (start = 1) after each closed trade, in exit order."""
+    eq, out = 1.0, []
+    for p in sorted((p for p in journal["positions"] if p["status"] in ("win", "loss")), key=lambda p: p["exit_date"]):
+        eq *= 1 + p["ret"] / 100 * weight(p)
+        out.append((p["exit_date"], eq))
+    return out
+
+
+def paused_until(journal, today):
+    """Circuit breaker on the journal's own record (same rule as the backtest): end date of a pause, or None."""
+    u = money.paused_until(curve(journal), today)
+    return str(u) if u else None
 
 
 def summary(journal, backtest_avg=None):
     P = journal["positions"]
     closed = [p for p in P if p["status"] in ("win", "loss")]
     rets = [p["ret"] for p in closed]
-    eq = 1.0
-    for p in sorted(closed, key=lambda p: p["exit_date"]):
-        eq *= 1 + p["ret"] / 100 / MAX_POS  # each trade used half the money (2 slots), like the backtest
+    cv = curve(journal)
+    eq = cv[-1][1] if cv else 1.0
+    peak = max([1.0] + [e for _, e in cv])
     return {"since": min((p["signal_date"] for p in P), default=None), "closed": len(closed),
             "wins": sum(1 for r in rets if r > 0), "win_rate_pct": round(100 * sum(1 for r in rets if r > 0) / len(rets), 1) if rets else None,
             "avg_ret_pct": round(sum(rets) / len(rets), 2) if rets else None,
             "total_pct": round((eq - 1) * 100, 2) if rets else None,
+            "drawdown_pct": round((eq / peak - 1) * 100, 2) if rets else None,
+            "avg_cost_pct": round(sum(p.get("cost_pct", 0) for p in closed) / len(closed), 2) if closed else None,
             "open": sum(1 for p in P if p["status"] == "open"), "pending": sum(1 for p in P if p["status"] == "pending"),
             "skipped": sum(1 for p in P if p["status"] == "skipped"), "backtest_avg_ret_pct": backtest_avg}
 
@@ -147,6 +186,9 @@ def alerts(journal, session, bar_date, now_ms):
             stop = p.get("stop_ref") or ref * (1 - p.get("risk_pct", 0) / 100)
             tgt = p.get("target_ref") or ref * (1 + p.get("gain_pct", 0) / 100)
             plan = f"اشتري بأمر محدد لحد {_f(p['entry_max'])} • وقف {_f(stop)} • هدف {_f(tgt)}"
+            if p.get("shares"):
+                fee = 2 * costs.order_cost(p["shares"] * ref)
+                plan += f" • الكمية {p['shares']} سهم • عمولة البيع والشراء حوالي {fee:.0f} جنيه"
             at, day = next_open_ms(p["signal_date"]), next_trading_day(p["signal_date"])
             while now_ms and now_ms > at + 8 * 3600_000:  # that open passed with no bar: holiday -> next one
                 at, day = next_open_ms(day), next_trading_day(day)

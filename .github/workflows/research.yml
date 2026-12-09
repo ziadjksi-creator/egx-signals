@@ -24,6 +24,8 @@ jobs:
         run: python tests/test_engine.py
       - name: Whole market, 10 years
         run: python research_run.py yahoo 10y
+        env:
+          CAPITAL: ${{ vars.CAPITAL || '1000' }}   # same capital as the live alarms: the backtest uses its real costs
       - name: Commit
         run: |
           scripts/commit_outputs.sh "research: pattern knowledge base + system backtest" docs/patterns.json docs/backtest.json docs/universe.json

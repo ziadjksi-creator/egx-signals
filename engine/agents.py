@@ -8,7 +8,7 @@ import math
 from collections import Counter
 import numpy as np
 import pandas as pd
-from . import strategy
+from . import costs, money, strategy
 from .features import NAMES, BULLISH, BEARISH, compute
 from .chart import BEAR as CHART_BEAR
 
@@ -151,16 +151,12 @@ class Analyst:
                 "summary_ar": summary}
 
 
-class Executive:
-    """Level 3 — final decision: market gate, vetoes, risk, capital."""
+DEFAULT_MONEY = {"slots": MAX_POS, "risk_cap": money.RISK_CAP, "min_gain_cost": money.MIN_GAIN_COST,
+                 "slippage_pct": costs.SLIPPAGE_PCT, "kill_dd": money.KILL_DD}
 
-    RULES = ["لا دخول جديد لو الاتجاه العام هابط وأقل من 35% من الأسهم فوق متوسط 50",
-             "رفض أي سهم ظهر عليه نموذج سلبي آخر 3 جلسات",
-             "وقف الخسارة لا يزيد عن 8% من سعر الدخول",
-             "العائد المتوقع ضعف المخاطرة تقريبًا (1.5 على الأقل)",
-             "أقصى صفقتين في نفس الوقت، ورأس المال مقسوم عليهم",
-             "متدخلش لو السهم فتح فوق حد الدخول بأكتر من 1.5%",
-             "اخرج عند الهدف أو الوقف أو بعد 10 جلسات"]
+
+class Executive:
+    """Level 3 — final decision: market gate, vetoes, risk, capital and real costs."""
 
     def __init__(self, kb=None):
         pats = (kb or {}).get("patterns", [])
@@ -169,7 +165,29 @@ class Executive:
         self.bear_ok = ({p["name"] for p in pats if p["direction"] < 0 and p.get("is_selected")} if pats
                         else set(CHART_BEAR))
 
-    def run(self, analyst, scout, capital, system_validated):
+    @staticmethod
+    def rules(cfg):
+        slots = int(cfg["slots"])
+        return ["لا دخول جديد لو الاتجاه العام هابط وأقل من 35% من الأسهم فوق متوسط 50",
+                "رفض أي سهم ظهر عليه نموذج سلبي آخر 3 جلسات",
+                "وقف الخسارة لا يزيد عن 8% من سعر الدخول",
+                "العائد المتوقع ضعف المخاطرة تقريبًا (1.5 على الأقل)",
+                ("صفقة واحدة في نفس الوقت بكل رأس المال" if slots == 1 else
+                 "أقصى صفقتين في نفس الوقت، ورأس المال مقسوم عليهم" if slots == 2 else
+                 f"أقصى {slots} صفقات في نفس الوقت، ورأس المال مقسوم عليهم"),
+                f"أقصى خسارة لو الوقف اتضرب {cfg['risk_cap'] * 100:g}% من رأس المال",
+                f"متدخلش لو هدف الصفقة أقل من {cfg['min_gain_cost']:g} أضعاف عمولتها (عمولات ثاندر الحقيقية)",
+                f"إيقاف مؤقت للدخول بعد خسارة {cfg['kill_dd'] * 100:g}% من أعلى رصيد",
+                "متدخلش لو السهم فتح فوق حد الدخول بأكتر من 1.5%",
+                "اخرج عند الهدف أو الوقف أو بعد 10 جلسات"]
+
+    def run(self, analyst, scout, capital, system_validated, money_cfg=None, account=None):
+        cfg = dict(DEFAULT_MONEY, **{k: v for k, v in (money_cfg or {}).items() if k in DEFAULT_MONEY and v is not None})
+        slots = max(1, int(cfg["slots"]))
+        account = account or {}
+        free = max(0, slots - int(account.get("active", 0)))
+        held = set(account.get("held", []))
+        paused = account.get("paused_until")
         m = scout["market"]
         gate = bool(m["regime"] == "bear" and (m["breadth50"] if m["breadth50"] is not None else 100) < GATE_BREADTH)
         decisions, eligible = [], []
@@ -188,30 +206,45 @@ class Executive:
                 action, why = "مؤهل", ""
                 eligible.append(s)
             decisions.append(dict(s, action=action, reason=why))
-        # sizing for the default capital (the app re-sizes for the user's own capital with the same rule)
-        left, chosen = capital, 0
-        slots = max(1, min(MAX_POS, len(eligible)))
-        for dsn in decisions:
-            if dsn["action"] != "مؤهل":
+        # sizing with the same money rules as the backtest: slot money, 2% risk cap, whole shares (bought up to
+        # entry_max), real Thndr costs, and the fee filter. The app re-sizes for the user's own capital.
+        chosen = 0
+        for d in decisions:
+            if d["action"] != "مؤهل":
                 continue
-            n = math.floor(min(capital / slots, left) / dsn["entry"]) if chosen < MAX_POS else 0
-            if n >= 1:
-                dsn.update(action="ادخل", shares=n, cost=round(n * dsn["entry"], 2))
-                left -= n * dsn["entry"]
-                chosen += 1
-            else:
-                dsn.update(action="راقب", reason="رأس المال لا يكفي" if chosen < MAX_POS else "تم استخدام الحد الأقصى (صفقتين)")
+            if paused:
+                d.update(action="راقب", reason=f"إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}%")
+                continue
+            if d["symbol"] in held:
+                d.update(action="راقب", reason="عندك صفقة مفتوحة على نفس السهم")
+                continue
+            if chosen >= free:
+                d.update(action="راقب", reason="مفيش مكان لصفقة جديدة (الحد الأقصى مستخدم)")
+                continue
+            pos = money.position(capital, capital / slots, d.get("entry_max") or d["entry"], d["risk_pct"],
+                                 d["gain_pct"], cfg["risk_cap"], cfg["min_gain_cost"], cfg["slippage_pct"])
+            d.update(fee_pct=pos["cost_pct"], fee_egp=pos["cost_egp"], net_gain_pct=pos["net_gain_pct"],
+                     risk_egp=pos["risk_egp"])
+            if not pos["ok"]:
+                why = ("رأس المال لا يكفي سهم واحد" if pos["why"] == "capital" else
+                       f"العمولة ({pos['cost_pct']:g}%) كبيرة على المبلغ ده والهدف {d['gain_pct']:g}% بس")
+                d.update(action="راقب", reason=why)
+                continue
+            d.update(action="ادخل", shares=pos["shares"], cost=pos["value"])
+            chosen += 1
         mode = "live" if system_validated else "trial"
         n_in = sum(1 for d in decisions if d["action"] == "ادخل")
         if gate:
             summary = "القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده."
+        elif paused and eligible:
+            summary = f"القرار: انتظار. إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}% من أعلى رصيد."
         elif n_in:
-            summary = f"القرار: {n_in} صفقة مناسبة لرأس المال ({capital:g} جنيه)."
+            summary = f"القرار: {n_in} صفقة مناسبة لرأس المال ({capital:,.0f} جنيه) بعد حساب العمولات."
         elif eligible:
-            summary = "فيه فرص مؤهلة لكن رأس المال الحالي مش كفاية لسهم واحد منها."
+            summary = "فيه فرص مؤهلة، لكن رأس المال أو العمولات أو الأماكن المتاحة مش مسمحة بدخول جديد."
         else:
             summary = "القرار: انتظار. مفيش فرصة عدّت كل الشروط النهارده."
         if mode == "trial":
             summary += " (وضع تجريبي: النظام لسه ما أثبتش تفوقه على اختيار عشوائي.)"
         return {"mode": mode, "gate_closed": gate, "decisions": decisions, "eligible": eligible[:6],
-                "rules": self.RULES, "summary_ar": summary}
+                "rules": self.rules(cfg), "money": dict(cfg, capital=capital, free_slots=free), "summary_ar": summary}

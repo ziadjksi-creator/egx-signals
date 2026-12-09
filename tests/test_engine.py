@@ -162,17 +162,29 @@ def test_bearish_market_decisions_serialize():
 
 # ---------- agents ----------
 def test_executive_gate_veto_and_sizing():
-    base = {"risk_pct": 4.0, "rr": 1.67, "patterns_ar": ["x"], "entry": 10.0, "stop": 9.4, "target": 11.0}
+    base = {"risk_pct": 4.0, "rr": 1.67, "patterns_ar": ["x"], "entry": 10.0, "entry_max": 10.15, "stop": 9.6,
+            "target": 11.0, "gain_pct": 10.0}
     setups = [dict(base, symbol="A.CA"), dict(base, symbol="B.CA"), dict(base, symbol="C.CA", risk_pct=9.0),
-              dict(base, symbol="D.CA", entry=80.0)]
+              dict(base, symbol="D.CA", entry=80.0, entry_max=81.2)]
     stocks = {s["symbol"]: {"bear_recent": []} for s in setups}
     stocks["B.CA"]["bear_recent"] = ["double_top"]
     scout = {"market": {"regime": "bull", "breadth50": 60.0}, "stocks": stocks}
-    out = Executive().run({"setups": setups}, scout, 100, False)
+    out = Executive().run({"setups": setups}, scout, 10000, False)
     act = {d["symbol"]: d["action"] for d in out["decisions"]}
-    assert act == {"A.CA": "ادخل", "B.CA": "رفض", "C.CA": "رفض", "D.CA": "راقب"}, act
+    assert act == {"A.CA": "ادخل", "B.CA": "رفض", "C.CA": "رفض", "D.CA": "ادخل"}, act
     assert out["mode"] == "trial"
-    assert next(d for d in out["decisions"] if d["symbol"] == "A.CA")["shares"] == 5  # 2 slots of 50 EGP at 10
+    a = next(d for d in out["decisions"] if d["symbol"] == "A.CA")
+    assert a["shares"] == 492 and 0.6 < a["fee_pct"] < 0.8  # 5,000 EGP slot bought up to entry_max, real Thndr fees
+    # small account: 100 EGP can't pay the fixed fees on a 10% target -> watch, with the reason
+    out = Executive().run({"setups": setups}, scout, 100, False)
+    a = next(d for d in out["decisions"] if d["symbol"] == "A.CA")
+    assert a["action"] == "راقب" and "العمولة" in a["reason"]
+    # one slot already used by an open trade -> only one new entry
+    out = Executive().run({"setups": setups}, scout, 10000, False, account={"active": 1})
+    assert sum(d["action"] == "ادخل" for d in out["decisions"]) == 1
+    # circuit breaker in force -> no entries
+    out = Executive().run({"setups": setups}, scout, 10000, False, account={"paused_until": "2026-12-20"})
+    assert all(d["action"] != "ادخل" for d in out["decisions"]) and "إيقاف" in out["summary_ar"]
     scout["market"] = {"regime": "bear", "breadth50": 20.0}
     out = Executive().run({"setups": setups}, scout, 100, True)
     assert out["gate_closed"] and all(d["action"] in ("راقب", "رفض") for d in out["decisions"])
@@ -362,6 +374,69 @@ def test_execution_alarm_moves_past_a_holiday():
     al = [a for a in jr.alerts(j, "closed", "2026-12-07", first + 9 * 3600_000) if a["type"] == "entry"]
     assert len(al) == 1 and al[0]["id"].endswith(":2026-12-09") and al[0]["at"] == jr.next_open_ms("2026-12-08")
     assert jr.next_trading_day("2026-12-10") == "2026-12-13"  # Thursday -> Sunday
+
+
+# ---------- money: real costs, sizing, circuit breaker ----------
+def test_thndr_costs_match_the_published_example():
+    from engine import costs
+    assert abs(costs.order_cost(5000) - 11.75) < 1e-9          # Thndr's own worked example (Aug 2026)
+    assert abs(costs.round_trip_pct(500) - 1.55) < 1e-9        # the fixed fees dominate small orders
+    assert costs.round_trip_pct(10000) < 0.42
+
+
+def test_position_sizing_risk_cap_and_fee_filter():
+    from engine import money
+    p = money.position(10000, 5000, 10.0, risk_pct=4.0, gain_pct=10.0)
+    assert p["ok"] and p["shares"] == 500                       # 2% of 10k at a 4% stop allows the whole 5k slot
+    p = money.position(10000, 5000, 10.0, risk_pct=8.0, gain_pct=16.0)
+    assert p["shares"] == 250                                   # 8% stop: cut to 2,500 EGP so the loss stays ~2%
+    p = money.position(1000, 500, 10.0, risk_pct=4.0, gain_pct=4.0)
+    assert not p["ok"] and p["why"] == "cost"                    # 1.75% cost vs a 4% target: not worth it
+    assert money.position(100, 50, 80.0, 4.0, 10.0)["why"] == "capital"
+
+
+def test_circuit_breaker_pauses_and_resets():
+    import datetime as dt
+    from engine import money
+    c = [("2026-01-01", 1.0), ("2026-01-05", 1.05), ("2026-01-09", 0.94), ("2026-01-12", 0.90),
+         ("2026-01-30", 0.92), ("2026-02-03", 0.80)]
+    assert money.breaker(c) == [(dt.date(2026, 1, 9), dt.date(2026, 1, 23)), (dt.date(2026, 2, 3), dt.date(2026, 2, 17))]
+    assert money.paused_until(c, "2026-02-05") == dt.date(2026, 2, 17) and money.paused_until(c, "2026-02-20") is None
+
+
+def test_system_backtest_with_real_costs_and_money_rules():
+    stocks, mkt = _universe()
+    kb = knowledge.build_kb(stocks, mkt)
+    for p in kb["patterns"]:
+        if p["name"] in ("support_bounce", "pullback_ema20", "bb_lower_bounce"):
+            p["is_selected"] = True
+    C = knowledge._candidates(stocks, kb)
+    ref = knowledge.system_backtest(stocks, mkt, kb, n_random=10, cands=C)
+    real = knowledge.system_backtest(stocks, mkt, kb, n_random=10, cands=C, capital=10000, slippage=0.1,
+                                     risk_cap=0.02, min_ratio=3, kill_dd=0.10)
+    assert real["trades"] > 5 and real["avg_cost_pct"] > ref["avg_cost_pct"]
+    assert real["avg_ret_pct"] < real["reference_avg_ret_pct"]          # real fees + slippage cost something
+    assert all(0 < x["w"] <= 0.5 + 1e-9 for x in real["trade_list"])    # never more than one slot of the account
+    small = knowledge.system_backtest(stocks, mkt, kb, n_random=10, cands=C, capital=200, slippage=0.1,
+                                      risk_cap=0.02, min_ratio=3)
+    assert small.get("trades", 0) < real["trades"]                      # a tiny account can't pay the fixed fees
+    years = knowledge.per_year(real["trade_list"])
+    assert years and sum(y["trades"] for y in years) == real["trades"]
+
+
+def test_journal_uses_real_costs_when_shares_are_known():
+    from engine import journal as jr, costs
+    j = jr.new_journal()
+    d = dict(symbol="X.CA", entry=10.0, entry_max=10.15, risk_pct=5.0, gain_pct=8.0, patterns_ar=["x"], shares=50)
+    jr.record(j, [d], "2026-12-07", capital=1000)
+    p = j["positions"][0]
+    df = _bars([[10, 10, 10, 10], [10.0, 10.9, 9.9, 10.8]])
+    assert jr.evaluate(p, df) == "target"
+    expect = 8.0 - (costs.round_trip_pct(500, 540) + 2 * costs.SLIPPAGE_PCT)
+    assert abs(p["ret"] - round(expect, 2)) < 0.011 and p["cost_pct"] > 1.5
+    s = jr.summary(j)
+    assert abs(s["total_pct"] - round(p["ret"] * 0.5, 2)) < 0.011       # the trade used 500 of 1,000 EGP
+    assert "عمولة" in jr.alerts({"positions": [dict(p, status="pending", id="a")]}, "closed", "2026-12-07", 0)[0]["body"]
 
 if __name__ == "__main__":
     failed = 0

@@ -15,6 +15,7 @@ import pandas as pd
 from .backtest import _sim
 from .features import NAMES, BULLISH, BEARISH, compute
 from .strategy import FEE_PCT_PER_SIDE, regime_series
+from . import money
 
 MAX_HOLD = 10
 DEDUPE = 5        # same pattern on the same stock within 5 bars counts once
@@ -140,15 +141,13 @@ def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
             "patterns": patterns, "_base": base, "_split": split}
 
 
-def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7, gap_rule=True):
-    """Run Scout -> Analyst -> Executive on the OOS period using ONLY in-sample knowledge.
-    gap_rule: apply the live entry rule (no entry if the open is >1.5% above the signal close) to the system
-    AND to the random benchmark, so both face the same fills."""
-    base, split = kb["_base"], kb["_split"]
+def _candidates(stocks, kb, gap_rule=True):
+    """Every OOS day: the stocks the analyst would rank (IS-selected patterns, no recent bearish veto,
+    stop <= 8%, reward/risk >= 1.5), plus the pool of all tradable stock-days for the random benchmark."""
+    split = kb["_split"]
     sel = {p["name"]: p["is"]["edge_pct"] for p in kb["patterns"] if p["direction"] > 0 and p["is_selected"]}
     bear = [p["name"] for p in kb["patterns"] if p["direction"] < 0 and p["is_selected"]]
-    cands = defaultdict(list)
-    pool = defaultdict(list)
+    cands, pool = defaultdict(list), defaultdict(list)
     for si, st in enumerate(stocks):
         n = len(st["close"])
         oos = np.asarray(st["dates"] >= split)
@@ -171,62 +170,152 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
             ok = st["valid"] & oos & (cnt > 0) & ~recent & (st["risk"] <= 8) & (st["gain"] / st["risk"] >= 1.5)
         for i in np.flatnonzero(ok):
             cands[st["dates"][i]].append((score[i] + 0.1 * (cnt[i] - 1), si, i))
-    busy, held = [None] * max_pos, [None] * max_pos
-    slot_eq = [1.0] * max_pos
-    trades = []
-    for t in sorted(cands):
+    return {"cands": cands, "pool": pool, "sel": sel, "bear": bear}
+
+
+def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital=None, slippage=0.0,
+              risk_cap=None, min_ratio=None, kill_dd=None):
+    """Walk the OOS days in time order, booking exits before each day's decisions.
+    Each new position gets account/max_pos (rebalanced on the current realized account), limited by free cash.
+    capital=None: reference model (fixed % fee, fractional amounts).
+    capital=EGP: real Thndr costs on the actual amount, whole shares, optional 2% risk cap,
+    fee filter (target >= min_ratio x cost) and circuit breaker — the same rules as the live executive."""
+    base = kb["_base"]
+    start = float(capital or 1.0)
+    cash = start
+    open_ = [None] * max_pos
+    brk = money.Breaker(kill_dd) if kill_dd else None
+    trades, curve = [], []
+
+    def equity():
+        return cash + sum(p["value"] for p in open_ if p)
+
+    def book(k):
+        nonlocal cash
+        p = open_[k]
+        cash += p["value"] + p["pnl"]
+        open_[k] = None
+        curve.append((p["exit"], equity()))
+        if brk:
+            brk.update(p["exit"], equity())
+
+    for t in sorted(C["cands"]):
+        for k in sorted(range(max_pos), key=lambda k: open_[k]["exit"] if open_[k] else t):
+            if open_[k] and open_[k]["exit"] <= t:
+                book(k)
+        if brk and brk.blocked(t):
+            continue
         reg, br = mkt["regime"].get(t, "unknown"), mkt["breadth"].get(t, np.nan)
         if reg == "bear" and br < GATE_BREADTH:
             continue  # executive: no new longs in a falling, narrow market
-        free = [k for k in range(max_pos) if busy[k] is None or busy[k] <= t]
-        for sc, si, i in sorted(cands[t], reverse=True):
+        held = {p["sym"] for p in open_ if p}
+        for sc, si, i in sorted(C["cands"][t], reverse=True):
+            free = [k for k in range(max_pos) if open_[k] is None]
             if not free:
                 break
             st = stocks[si]
-            if any(held[k] == st["sym"] and busy[k] is not None and busy[k] > t for k in range(max_pos)):
+            if st["sym"] in held:
                 continue
-            k = free.pop(0)
-            r, j = st["ret"][i], st["jx"][i]
-            busy[k], held[k] = st["dates"][j], st["sym"]
-            slot_eq[k] *= 1 + r / 100
+            eq = equity()
+            budget = min(eq / max_pos, cash)
+            base_r = float(st["ret"][i])
+            gross = base_r + 2 * fee
+            if capital:
+                pos = money.position(eq, budget, st["open"][i + 1], st["risk"][i], st["gain"][i],
+                                     risk_cap, min_ratio, slippage)
+                if not pos["ok"]:
+                    continue
+                r, value, cost = gross - pos["cost_pct"], pos["value"], pos["cost_pct"]
+            else:
+                r, value, cost = base_r, budget, 2 * fee
+            if value <= 0:
+                continue
+            k = free[0]
+            j = st["jx"][i]
+            cash -= value
+            open_[k] = {"exit": st["dates"][j], "value": value, "pnl": value * r / 100, "sym": st["sym"]}
+            held.add(st["sym"])
             trades.append({"date": t, "exit": st["dates"][j], "symbol": st["sym"], "ret": float(r),
-                           "price": float(st["close"][i]),
-                           "excess": float(r - base.get(t, np.nan)), "slot": k, "regime": reg})
-    res = {"max_positions": max_pos, "selected_patterns": len(sel), "veto_patterns": len(bear),
-           "oos_start": str(split.date()), "entry_rule": "skip if open > close +1.5%" if gap_rule else "always enter at open"}
+                           "base_ret": base_r, "gross": float(gross), "cost": float(cost), "value": float(value),
+                           "weight": float(value / eq) if eq > 0 else 0.0, "price": float(st["close"][i]),
+                           "excess": float(base_r - base.get(t, np.nan)), "slot": k, "regime": reg,
+                           "risk": float(st["risk"][i]), "gain": float(st["gain"][i])})
+    for k in sorted(range(max_pos), key=lambda k: open_[k]["exit"] if open_[k] else pd.Timestamp.max):
+        if open_[k]:
+            book(k)
+    curve.sort(key=lambda x: x[0])
+    return {"trades": trades, "curve": curve, "start": start, "final": cash,
+            "pauses": [(str(a), str(b)) for a, b in (brk.pauses if brk else [])]}
+
+
+def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7, gap_rule=True,
+                    capital=None, slippage=0.0, risk_cap=None, min_ratio=None, kill_dd=None, cands=None):
+    """Run Scout -> Analyst -> Executive on the OOS period using ONLY in-sample knowledge.
+    gap_rule: apply the live entry rule (no entry if the open is >1.5% above the signal close) to the system
+    AND to the random benchmark, so both face the same fills.
+    Selection skill (edge, t, beats-random) is measured on reference-fee returns, so it doesn't depend on the
+    account size; returns, CAGR and drawdown use the money model (see _allocate)."""
+    split = kb["_split"]
+    C = cands or _candidates(stocks, kb, gap_rule)
+    A = _allocate(stocks, mkt, kb, C, max_pos, fee, capital, slippage, risk_cap, min_ratio, kill_dd)
+    trades = A["trades"]
+    res = {"max_positions": max_pos, "selected_patterns": len(C["sel"]), "veto_patterns": len(C["bear"]),
+           "oos_start": str(split.date()),
+           "entry_rule": "skip if open > close +1.5%" if gap_rule else "always enter at open",
+           "money": {"capital": capital, "slots": max_pos, "slippage_pct": slippage, "risk_cap": risk_cap,
+                     "min_gain_cost": min_ratio, "kill_dd": kill_dd,
+                     "cost_model": "thndr" if capital else f"fixed {fee}%/side"}}
     if not trades:
         res.update({"trades": 0, "validated": False})
         return res
     rets = np.array([x["ret"] for x in trades])
+    base_rets = np.array([x["base_ret"] for x in trades])
     ex = np.array([x["excess"] for x in trades])
     dts = pd.DatetimeIndex([x["date"] for x in trades])
-    s = _stats(rets, ex, dts)
-    # equity curve on exit order
-    eq, curve = [1.0] * max_pos, []
-    for x in sorted(trades, key=lambda x: x["exit"]):
-        eq[x["slot"]] *= 1 + x["ret"] / 100
-        curve.append(sum(eq) / max_pos)
-    curve = np.array(curve)
-    dd = float((curve / np.maximum.accumulate(curve) - 1).min() * 100)
-    total = (sum(slot_eq) / max_pos - 1) * 100
+    s = _stats(base_rets, ex, dts)
+    eq = np.array([e for _, e in A["curve"]]) / A["start"]
+    dd = float((eq / np.maximum.accumulate(np.r_[1.0, eq])[1:] - 1).min() * 100) if len(eq) else 0.0
+    total = (A["final"] / A["start"] - 1) * 100
     end = mkt["ew"].index[-1]
     years = max((end - split).days / 365.25, 1e-9)
     ew = mkt["ew"]
     bh = (ew.iloc[-1] / ew.loc[ew.index >= split].iloc[0] - 1) * 100
     rng = np.random.default_rng(seed)
+    pool = C["pool"]
     rand_means = []
     for _ in range(n_random):
         rand_means.append(np.mean([rng.choice(pool[t]) for t in dts if pool[t]]))
-    pct = float((np.array(rand_means) < rets.mean()).mean() * 100)
-    res.update({"trades": s["n"], "win_rate_pct": s["win_rate_pct"], "avg_ret_pct": s["avg_ret_pct"],
+    pct = float((np.array(rand_means) < base_rets.mean()).mean() * 100)
+    res.update({"trades": s["n"], "win_rate_pct": round(float((rets > 0).mean() * 100), 1),
+                "avg_ret_pct": round(float(rets.mean()), 3), "avg_cost_pct": round(float(np.mean([x["cost"] for x in trades])), 3),
+                "avg_value_egp": round(float(np.mean([x["value"] for x in trades])), 1) if capital else None,
+                "reference_avg_ret_pct": s["avg_ret_pct"],
                 "edge_pct": s["edge_pct"], "t": s["t"], "total_return_pct": round(total, 1),
                 "cagr_pct": round(((1 + total / 100) ** (1 / years) - 1) * 100, 1), "max_drawdown_pct": round(dd, 1),
-                "index_buy_hold_pct": round(float(bh), 1), "random_avg_ret_pct": round(float(np.mean(rand_means)), 3),
-                "beats_random_pct": round(pct, 1),
+                "years": round(years, 2), "index_buy_hold_pct": round(float(bh), 1),
+                "index_cagr_pct": round(((1 + bh / 100) ** (1 / years) - 1) * 100, 1),
+                "random_avg_ret_pct": round(float(np.mean(rand_means)), 3), "beats_random_pct": round(pct, 1),
                 "trades_per_month": round(s["n"] / max((end - split).days / 30.44, 1e-9), 2),
-                "trade_list": [{"d": str(x["date"].date()), "r": round(x["ret"], 3), "p": round(x["price"], 3)}
-                               for x in trades],
+                "breaker_pauses": A["pauses"],
+                "trade_list": [{"d": str(x["date"].date()), "r": round(x["ret"], 3), "g": round(x["gross"], 3),
+                                "w": round(x["weight"], 3), "p": round(x["price"], 3), "k": round(x["risk"], 2),
+                                "t": round(x["gain"], 2)} for x in trades],
                 "recent_trades": [{"date": str(x["date"].date()), "symbol": x["symbol"], "ret": round(x["ret"], 2)}
                                   for x in trades[-15:]]})
     res["validated"] = bool(s["n"] >= 30 and s["edge_pct"] > 0 and (s["t"] or 0) >= 2 and pct >= 90)
     return res
+
+
+def per_year(trades_list):
+    """{year: n, avg, win, compounded} from a system result's trade_list (uses each trade's account weight)."""
+    out = {}
+    for x in trades_list:
+        y = x["d"][:4]
+        o = out.setdefault(y, {"n": 0, "sum": 0.0, "wins": 0, "eq": 1.0})
+        o["n"] += 1
+        o["sum"] += x["r"]
+        o["wins"] += x["r"] > 0
+        o["eq"] *= 1 + x["r"] / 100 * x.get("w", 1 / MAX_POS)
+    return [{"year": y, "trades": o["n"], "avg_ret_pct": round(o["sum"] / o["n"], 2),
+             "win_rate_pct": round(100 * o["wins"] / o["n"], 1), "account_pct": round((o["eq"] - 1) * 100, 1)}
+            for y, o in sorted(out.items())]

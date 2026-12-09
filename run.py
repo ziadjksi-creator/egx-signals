@@ -12,7 +12,7 @@ from engine.agents import Scout, Analyst, Executive
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
-        "patterns_ar", "expected_edge", "hist_win_rate")
+        "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp")
 
 
 def _jsonable(o):
@@ -92,13 +92,20 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     scout = Scout().run(dfs, liquid=set(liquid) if liquid and provider == "yahoo" else None)
     analyst = Analyst(kb).run(scout)
     validated = strategy_validated(out_dir)
-    exe = Executive(kb).run(analyst, scout, capital, validated)
+    today_cairo = now.astimezone(ZoneInfo("Africa/Cairo")).date()
+    # the money rules the daily research tested for this capital (slots, 2% risk cap, fee filter, breaker)
+    money_cfg = dict((bt.get("money") or {}), capital=capital)
+    if (bt.get("money") or {}).get("capital") not in (None, capital):
+        money_cfg.pop("slots", None)  # tested for another capital: fall back to the default slots
+    act = jr.active(journal)
+    account = {"active": len(act), "held": [p["symbol"] for p in act], "paused_until": jr.paused_until(journal, today_cairo)}
+    exe = Executive(kb).run(analyst, scout, capital, validated, money_cfg=money_cfg, account=account)
+    slots = exe["money"]["slots"]
     bar_date = str(max(df.index[-1] for df in dfs.values()).date()) if dfs else None
     session = jr.market_session(now)
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
 
     # follow up every position with fresh prices, then record today's final picks
-    today_cairo = now.astimezone(ZoneInfo("Africa/Cairo")).date()
 
     live = {}
     lagging = [p["symbol"] for p in jr.active(journal)
@@ -125,7 +132,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                           "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
         # the journal (and the phone alarms) follow the executive's decisions for CAPITAL: the trades you'd make
         approved_now = [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d["action"] == "ادخل"]
-        jr.record(journal, approved_now, bar_date)
+        jr.record(journal, approved_now, bar_date, max_pos=slots, capital=capital)
         follow()  # a pick recorded today has no bars after it yet; harmless
     final = state.get("final") or {"date": None, "watchlist": []}
     jsum = jr.summary(journal, (bt.get("system") or {}).get("avg_ret_pct"))
@@ -137,6 +144,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "session": session, "final": session == "closed", "bar_date": bar_date,
            "decision_date": final["date"], "live": live,
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
+           "money": exe["money"],
+           "account": {"paused_until": jr.paused_until(journal, today_cairo), "drawdown_pct": jsum.get("drawdown_pct"),
+                       "active": len(jr.active(journal)), "slots": slots},
            "agents": {
                "scout": {"summary_ar": scout["summary_ar"], "patterns_today": scout["patterns_today"],
                          "bearish_today": scout["bearish_today"]},
@@ -145,7 +155,12 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "watchlist": final["watchlist"],               # FINAL decision: what the phone notifies
            "preview": eligible[:4] if session == "open" else [],
            "exits": exits,
-           "alerts": jr.alerts(journal, session, bar_date, int(now.timestamp() * 1000)),
+           "alerts": jr.alerts(journal, session, bar_date, int(now.timestamp() * 1000)) + (
+               [{"id": "pause:" + account["paused_until"], "type": "risk", "symbol": "", "at": 0,
+                 "title": "إيقاف مؤقت للدخول",
+                 "body": f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. مفيش صفقات جديدة لحد "
+                         f"{account['paused_until']}، والصفقات المفتوحة بتكمل على خطتها."}]
+               if account.get("paused_until") else []),
            "journal": {"summary": jsum,
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
@@ -153,7 +168,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
     if session == "closed":
-        for p in final["watchlist"][:jr.MAX_POS]:
+        for p in final["watchlist"][:slots]:
             key = f"{final['date']}:{p['symbol']}"
             if key not in state["sent"]:
                 try:
