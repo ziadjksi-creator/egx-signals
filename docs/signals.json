@@ -1,6 +1,6 @@
 {
  "version": "0.11.1",
- "generated_at": "2026-12-09T13:47:20Z",
+ "generated_at": "2026-12-09T13:48:22Z",
  "provider": "yahoo",
  "validated": false,
  "mode": "trial",
@@ -492,8 +492,8 @@
   "stocks_scanned": 32,
   "liquid": 30,
   "regime": "bear",
-  "breadth50": 25.0,
-  "breadth200": 36.7,
+  "breadth50": 28.1,
+  "breadth200": 40.0,
   "advancers": 9,
   "decliners": 22,
   "index_change_pct": -1.07
@@ -517,7 +517,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 32 سهم (30 سيولتهم كويسة). الاتجاه العام هابط، و25.0% من الأسهم فوق متوسط 50 يوم. صاعد 9 / هابط 22.",
+   "summary_ar": "فحصت 32 سهم (30 سيولتهم كويسة). الاتجاه العام هابط، و28.1% من الأسهم فوق متوسط 50 يوم. صاعد 9 / هابط 22.",
    "patterns_today": [
     {
      "name": "hammer",
@@ -550,6 +550,11 @@
      "count": 1
     },
     {
+     "name": "macd_zero_cross",
+     "ar": "الماكد يعبر الصفر",
+     "count": 1
+    },
+    {
      "name": "rsi_oversold_bounce",
      "ar": "RSI يخرج من التشبع البيعي",
      "count": 1
@@ -573,11 +578,6 @@
      "name": "pullback_ema20",
      "ar": "ارتداد من متوسط 20 في ترند صاعد",
      "count": 1
-    },
-    {
-     "name": "support_bounce",
-     "ar": "ارتداد من دعم رئيسي",
-     "count": 1
     }
    ],
    "bearish_today": [
@@ -599,6 +599,11 @@
     {
      "name": "gravestone_doji",
      "ar": "دوجي شاهد القبر",
+     "count": 1
+    },
+    {
+     "name": "bearish_marubozu",
+     "ar": "ماروبوزو هابط",
      "count": 1
     },
     {
@@ -633,7 +638,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.8,
      "hist_trades": 6035,
-     "score": 29.9,
+     "score": 28.5,
      "bear_recent_ar": [],
      "adv": 30830189
     },
@@ -657,7 +662,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8370,
-     "score": 25.1,
+     "score": 23.7,
      "bear_recent_ar": [],
      "adv": 9970702
     },
@@ -681,7 +686,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8370,
-     "score": 16.8,
+     "score": 15.4,
      "bear_recent_ar": [],
      "adv": 9859208
     }
@@ -857,7 +862,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.8,
      "hist_trades": 6035,
-     "score": 29.9,
+     "score": 28.5,
      "bear_recent_ar": [],
      "adv": 30830189,
      "action": "راقب",
@@ -934,7 +939,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8370,
-     "score": 25.1,
+     "score": 23.7,
      "bear_recent_ar": [],
      "adv": 9970702,
      "action": "راقب",
@@ -953,8 +958,8 @@
       "at": "2026-12-09T13:45:49+00:00"
      },
      "conf": 50,
-     "beats_pct": 30,
-     "exp_ret": 0.81,
+     "beats_pct": 35,
+     "exp_ret": 0.82,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -974,7 +979,7 @@
        {
         "who": "spec",
         "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.81%"
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.82%"
        },
        {
         "who": "fund",
@@ -1011,7 +1016,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8370,
-     "score": 16.8,
+     "score": 15.4,
      "bear_recent_ar": [],
      "adv": 9859208,
      "action": "راقب",
@@ -1030,7 +1035,7 @@
       "at": "2026-12-09T13:45:49+00:00"
      },
      "conf": 50,
-     "beats_pct": 26,
+     "beats_pct": 29,
      "exp_ret": 0.81,
      "hold": {
       "p25": 3,
@@ -1041,8 +1046,8 @@
       "تذبذب مناسب"
      ],
      "why_down": [
-      "أغلب السوق هابط",
-      "السهم تحت متوسط 50 يوم"
+      "السهم تحت متوسط 50 يوم",
+      "أغلب السوق هابط"
      ],
      "conf_base": 50,
      "conf_notes": [],
@@ -1177,6 +1182,7 @@
   "GGRN.CA: from TradingView (435 bars)",
   "GOUR.CA: from TradingView (201 bars)",
   "GPIM.CA: from TradingView (519 bars)",
+  "GTWL.CA: from TradingView (519 bars)",
   "KORA.CA: from TradingView (124 bars)",
   "KRDI.CA: from TradingView (519 bars)",
   "LKGP.CA: from TradingView (519 bars)",
