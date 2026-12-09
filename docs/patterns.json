@@ -1,6 +1,6 @@
 {
- "version": "0.6.1",
- "generated_at": "2026-12-09T10:43:37Z",
+ "version": "0.6.2",
+ "generated_at": "2026-12-09T11:59:34Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 198,
@@ -22,6 +22,28 @@
   }
  },
  "tested": 63,
+ "live_selection": {
+  "bullish_marubozu": 0.389,
+  "macd_cross": 0.255,
+  "bb_squeeze_breakout": 1.135,
+  "high_52w_breakout": 0.928,
+  "donchian_breakout": 0.555,
+  "volume_breakout": 0.66,
+  "double_bottom": 0.548,
+  "triple_bottom": 0.566,
+  "asc_triangle": 0.471,
+  "sym_triangle": 0.427,
+  "resistance_breakout": 0.579,
+  "bull_flag": 0.622
+ },
+ "live_veto": [
+  "bearish_engulfing",
+  "bearish_marubozu",
+  "double_top",
+  "desc_triangle",
+  "rising_wedge",
+  "asc_channel_breakdown"
+ ],
  "validated_bullish": [
   "bb_squeeze_breakout",
   "high_52w_breakout",
