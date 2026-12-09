@@ -126,6 +126,14 @@ def extra_flags(d: pd.DataFrame) -> dict:
         "pullback_3d": up200 & (c < c.shift(1)) & (c.shift(1) < c.shift(2)) & (c.shift(2) < c.shift(3)) & (c > d["sma50"]),
         "heikin_reversal": ha_green & ~ha_green.shift(1, fill_value=True) & ~ha_green.shift(2, fill_value=True),
         "roc_thrust": _xup(roc10, 0.10) & (d["vol_ratio"] >= 1.5),
+        "darvas_breakout": ((h.rolling(20).max().shift(1) / l.rolling(20).min().shift(1)) < 1.15) & (c > h.rolling(20).max().shift(1))
+        & (d["vol_ratio"] >= 1.3),
+        "base_50_high": _xup(c, h.rolling(50).max().shift(1)) & ((h.rolling(20).max().shift(1) - l.rolling(20).min().shift(1)) / c < 0.12),
+        "bb_reversal_uptrend": up200 & _xup(c, d["bb_lo"]),
+        "macd_hist_turn": up200 & (d["hist"] < 0) & (d["hist"] > d["hist"].shift(1)) & (d["hist"].shift(1) < d["hist"].shift(2)),
+        "chikou_confirm": _xup(c, c.shift(26)) & (c > d["cloud_top"]),
+        "obv_breakout": _xup(d["obv"], d["obv"].rolling(60).max().shift(1)) & (c > d["sma50"]),
+        "adx_pullback": (d["adx"] > 25) & (d["pdi"] > d["ndi"]) & (l <= ema20) & (c > ema20) & (c > o),
     }
     return {k: np.asarray(pd.Series(x).fillna(False).astype(bool)) for k, x in f.items()}
 

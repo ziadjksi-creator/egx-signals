@@ -51,7 +51,7 @@ def capital_grid(stocks, mkt, kb, C):
     rows = []
     for cap in CAPITALS:
         best = None
-        for slots in (1, 2):
+        for slots in ((1, 2, 3) if cap >= 10000 else (1, 2)):   # big accounts: a 3rd slot (liquidity caps each order)
             r = knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=cap, cands=C, n_random=20,
                                           slippage=RULES["slippage"], risk_cap=RULES["risk_cap"],
                                           min_ratio=RULES["min_ratio"], kill_dd=RULES["kill_dd"])
