@@ -1,9 +1,9 @@
 {
  "version": "0.23.0",
- "generated_at": "2026-12-09T16:06:29Z",
+ "generated_at": "2026-12-09T16:10:35Z",
  "provider": "yahoo",
- "validated": true,
- "mode": "live",
+ "validated": false,
+ "mode": "trial",
  "regime": "bear",
  "session": "closed",
  "final": true,
@@ -32,6 +32,17 @@
    "prev_close": 135.5,
    "day": "2026-12-09",
    "at": "2026-12-09T14:29+02:00"
+  },
+  "ASCM.CA": {
+   "price": 53.87,
+   "change_pct": 1.07,
+   "open": 53.3,
+   "high": 55.47,
+   "low": 52.51,
+   "volume": 352955,
+   "prev_close": 53.3,
+   "day": "2026-12-09",
+   "at": "2026-12-09T14:28+02:00"
   },
   "ETEL.CA": {
    "price": 137.99,
@@ -362,17 +373,6 @@
    "prev_close": 1.1,
    "day": "2026-12-09",
    "at": "2026-12-09T14:29+02:00"
-  },
-  "ASCM.CA": {
-   "price": 53.87,
-   "change_pct": 1.07,
-   "open": 53.3,
-   "high": 55.47,
-   "low": 52.51,
-   "volume": 352955,
-   "prev_close": 53.3,
-   "day": "2026-12-09",
-   "at": "2026-12-09T14:28+02:00"
   },
   "ASPI.CA": {
    "price": 0.314,
@@ -1872,12 +1872,6 @@
     "sma200": 199.22
    },
    {
-    "symbol": "GTWL.CA",
-    "mom_pct": 134.1,
-    "price": 50.61,
-    "sma200": 36.032
-   },
-   {
     "symbol": "AJWA.CA",
     "mom_pct": 111.5,
     "price": 305.82,
@@ -1918,6 +1912,12 @@
     "mom_pct": 50.9,
     "price": 93.9,
     "sma200": 75.895
+   },
+   {
+    "symbol": "AMOC.CA",
+    "mom_pct": 48.3,
+    "price": 11.37,
+    "sma200": 10.145
    }
   ],
   "active": false
@@ -1928,152 +1928,152 @@
  },
  "news_status": "ok",
  "confidence_test": {
-  "train_rows": 26035,
-  "test_rows": 26207,
+  "train_rows": 27721,
+  "test_rows": 27809,
   "target": "boost:no_season",
   "auc": 0.546,
   "base_win_pct": 50.7,
-  "top20_win_pct": 57.0,
-  "top20_ret_pct": 2.01,
-  "bottom20_ret_pct": 0.56,
-  "all_ret_pct": 1.07,
-  "lift_pct": 0.94,
+  "top20_win_pct": 56.4,
+  "top20_ret_pct": 1.83,
+  "bottom20_ret_pct": 0.49,
+  "all_ret_pct": 1.08,
+  "lift_pct": 0.75,
   "skill": true,
   "trials": {
    "win": {
-    "auc_win": 0.51,
-    "top20_win_pct": 51.5,
-    "top20_ret_pct": 1.4,
-    "bottom20_ret_pct": 0.65,
-    "lift_pct": 0.33
+    "auc_win": 0.513,
+    "top20_win_pct": 51.7,
+    "top20_ret_pct": 1.38,
+    "bottom20_ret_pct": 0.63,
+    "lift_pct": 0.29
    },
    "win:no_season": {
-    "auc_win": 0.506,
-    "top20_win_pct": 52.0,
-    "top20_ret_pct": 1.59,
-    "bottom20_ret_pct": 0.83,
-    "lift_pct": 0.52
+    "auc_win": 0.51,
+    "top20_win_pct": 52.4,
+    "top20_ret_pct": 1.69,
+    "bottom20_ret_pct": 0.79,
+    "lift_pct": 0.6
    },
    "target": {
     "auc_win": 0.515,
-    "top20_win_pct": 52.2,
-    "top20_ret_pct": 1.44,
+    "top20_win_pct": 52.3,
+    "top20_ret_pct": 1.45,
     "bottom20_ret_pct": 0.75,
-    "lift_pct": 0.38
+    "lift_pct": 0.37
    },
    "target:no_season": {
-    "auc_win": 0.511,
-    "top20_win_pct": 51.5,
-    "top20_ret_pct": 1.42,
-    "bottom20_ret_pct": 0.85,
-    "lift_pct": 0.35
+    "auc_win": 0.512,
+    "top20_win_pct": 51.6,
+    "top20_ret_pct": 1.48,
+    "bottom20_ret_pct": 0.84,
+    "lift_pct": 0.39
    },
    "return": {
-    "auc_win": 0.514,
-    "top20_win_pct": 51.6,
-    "top20_ret_pct": 1.5,
-    "bottom20_ret_pct": 0.62,
-    "lift_pct": 0.43
+    "auc_win": 0.517,
+    "top20_win_pct": 52.0,
+    "top20_ret_pct": 1.53,
+    "bottom20_ret_pct": 0.58,
+    "lift_pct": 0.44
    },
    "return:no_season": {
-    "auc_win": 0.509,
-    "top20_win_pct": 52.3,
-    "top20_ret_pct": 1.66,
-    "bottom20_ret_pct": 0.76,
-    "lift_pct": 0.59
+    "auc_win": 0.512,
+    "top20_win_pct": 52.8,
+    "top20_ret_pct": 1.73,
+    "bottom20_ret_pct": 0.72,
+    "lift_pct": 0.65
    },
    "boost": {
-    "auc_win": 0.547,
-    "top20_win_pct": 56.2,
-    "top20_ret_pct": 1.91,
-    "bottom20_ret_pct": 0.52,
-    "lift_pct": 0.84
+    "auc_win": 0.546,
+    "top20_win_pct": 55.2,
+    "top20_ret_pct": 1.71,
+    "bottom20_ret_pct": 0.48,
+    "lift_pct": 0.62
    },
    "boost:no_season": {
     "auc_win": 0.546,
-    "top20_win_pct": 57.0,
-    "top20_ret_pct": 2.01,
-    "bottom20_ret_pct": 0.56,
-    "lift_pct": 0.94
+    "top20_win_pct": 56.4,
+    "top20_ret_pct": 1.83,
+    "bottom20_ret_pct": 0.49,
+    "lift_pct": 0.75
    }
   },
   "calibration_is_model": [
    {
-    "lo": -1000000002.77035,
-    "hi": -0.35643,
-    "n": 5242,
-    "pred_pct": -78.9,
-    "win_pct": 45.9,
-    "avg_ret_pct": 0.56
+    "lo": -1000000003.25407,
+    "hi": -0.46005,
+    "n": 5562,
+    "pred_pct": -89.8,
+    "win_pct": 45.0,
+    "avg_ret_pct": 0.49
    },
    {
-    "lo": -0.35643,
-    "hi": 0.08413,
-    "n": 5241,
-    "pred_pct": -11.9,
-    "win_pct": 47.9,
-    "avg_ret_pct": 0.56
+    "lo": -0.46005,
+    "hi": -0.02036,
+    "n": 5562,
+    "pred_pct": -22.2,
+    "win_pct": 47.6,
+    "avg_ret_pct": 0.59
    },
    {
-    "lo": 0.08413,
-    "hi": 0.44952,
-    "n": 5241,
-    "pred_pct": 26.6,
-    "win_pct": 50.0,
-    "avg_ret_pct": 0.94
+    "lo": -0.02036,
+    "hi": 0.34141,
+    "n": 5561,
+    "pred_pct": 15.8,
+    "win_pct": 51.6,
+    "avg_ret_pct": 1.13
    },
    {
-    "lo": 0.44952,
-    "hi": 0.88978,
-    "n": 5241,
-    "pred_pct": 65.5,
-    "win_pct": 52.8,
-    "avg_ret_pct": 1.26
+    "lo": 0.34141,
+    "hi": 0.78822,
+    "n": 5562,
+    "pred_pct": 54.9,
+    "win_pct": 52.9,
+    "avg_ret_pct": 1.38
    },
    {
-    "lo": 0.88978,
-    "hi": 1000000005.32573,
-    "n": 5242,
-    "pred_pct": 139.6,
-    "win_pct": 57.0,
-    "avg_ret_pct": 2.01
+    "lo": 0.78822,
+    "hi": 1000000004.31718,
+    "n": 5562,
+    "pred_pct": 130.2,
+    "win_pct": 56.4,
+    "avg_ret_pct": 1.83
    }
   ],
   "by_year": [
    {
     "year": 2022,
-    "n": 4667,
-    "top20_ret_pct": 2.54,
-    "all_ret_pct": 1.2,
-    "lift_pct": 1.35
+    "n": 5008,
+    "top20_ret_pct": 2.46,
+    "all_ret_pct": 1.18,
+    "lift_pct": 1.28
    },
    {
     "year": 2023,
-    "n": 5685,
-    "top20_ret_pct": 1.65,
-    "all_ret_pct": 1.34,
-    "lift_pct": 0.3
+    "n": 5994,
+    "top20_ret_pct": 1.72,
+    "all_ret_pct": 1.35,
+    "lift_pct": 0.37
    },
    {
     "year": 2024,
-    "n": 4797,
-    "top20_ret_pct": 2.59,
-    "all_ret_pct": 1.16,
-    "lift_pct": 1.43
+    "n": 5120,
+    "top20_ret_pct": 2.37,
+    "all_ret_pct": 1.13,
+    "lift_pct": 1.23
    },
    {
     "year": 2025,
-    "n": 7926,
-    "top20_ret_pct": 1.21,
-    "all_ret_pct": 0.65,
-    "lift_pct": 0.56
+    "n": 8339,
+    "top20_ret_pct": 1.43,
+    "all_ret_pct": 0.67,
+    "lift_pct": 0.76
    },
    {
     "year": 2026,
-    "n": 6693,
-    "top20_ret_pct": 1.45,
-    "all_ret_pct": 0.8,
-    "lift_pct": 0.65
+    "n": 7136,
+    "top20_ret_pct": 1.43,
+    "all_ret_pct": 0.84,
+    "lift_pct": 0.59
    }
   ]
  },
@@ -2083,8 +2083,8 @@
   "stocks_scanned": 168,
   "liquid": 168,
   "regime": "bear",
-  "breadth50": 29.2,
-  "breadth200": 39.8,
+  "breadth50": 28.6,
+  "breadth200": 39.2,
   "advancers": 33,
   "decliners": 134,
   "index_change_pct": -1.08
@@ -2095,7 +2095,7 @@
   "min_gain_cost": 3.0,
   "slippage_pct": 0.1,
   "kill_dd": 0.1,
-  "trend": null,
+  "trend": "sma200",
   "industry_guard": false,
   "capital": 1000.0,
   "free_slots": 0
@@ -2108,7 +2108,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 168 سهم (168 سيولتهم كويسة). الاتجاه العام هابط، و29.2% من الأسهم فوق متوسط 50 يوم. صاعد 33 / هابط 134.",
+   "summary_ar": "فحصت 168 سهم (168 سيولتهم كويسة). الاتجاه العام هابط، و28.6% من الأسهم فوق متوسط 50 يوم. صاعد 33 / هابط 134.",
    "patterns_today": [
     {
      "name": "hammer",
@@ -2151,11 +2151,6 @@
      "count": 5
     },
     {
-     "name": "trend_scan_up",
-     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
-     "count": 4
-    },
-    {
      "name": "stoch_oversold_cross",
      "ar": "تقاطع الاستوكاستك من التشبع",
      "count": 4
@@ -2164,6 +2159,11 @@
      "name": "cusum_up",
      "ar": "تحول صاعد حقيقي في السعر (CUSUM)",
      "count": 4
+    },
+    {
+     "name": "trend_scan_up",
+     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
+     "count": 3
     },
     {
      "name": "macd_hist_turn",
@@ -2193,21 +2193,21 @@
      "count": 5
     },
     {
-     "name": "bearish_marubozu",
-     "ar": "ماروبوزو هابط",
-     "count": 4
-    },
-    {
      "name": "hanging_man",
      "ar": "الرجل المشنوق",
+     "count": 3
+    },
+    {
+     "name": "bearish_marubozu",
+     "ar": "ماروبوزو هابط",
      "count": 3
     }
    ]
   },
   "analyst": {
-   "summary_ar": "لقيت 7 فرصة اكتملت اليوم و116 نقطة دخول قريبة (من 186 نموذج لسه بيتكوّن). الاعتماد على: أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة (20 نمط).",
+   "summary_ar": "لقيت 8 فرصة اكتملت اليوم و116 نقطة دخول قريبة (من 186 نموذج لسه بيتكوّن). الاعتماد على: أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة (23 نمط).",
    "basis": "walk_forward",
-   "good_patterns": 20,
+   "good_patterns": 23,
    "setups": [
     {
      "symbol": "ETRS.CA",
@@ -2223,15 +2223,17 @@
       "bb_squeeze_breakout",
       "cusum_up",
       "psar_flip",
+      "obv_breakout",
       "resistance_breakout"
      ],
      "patterns_ar": [
       "اختراق بعد انضغاط بولينجر",
       "تحول صاعد حقيقي في السعر (CUSUM)",
       "البارابوليك سار قلب صاعد",
+      "اختراق OBV لقمة 60 يوم",
       "اختراق مقاومة رئيسية"
      ],
-     "expected_edge": 2.541,
+     "expected_edge": 3.049,
      "best_pattern": "اختراق بعد انضغاط بولينجر",
      "hist_win_rate": 52.0,
      "hist_trades": 1581,
@@ -2268,6 +2270,32 @@
      "score": 54.0,
      "bear_recent_ar": [],
      "adv": 81598737
+    },
+    {
+     "symbol": "ASCM.CA",
+     "entry": 53.87,
+     "entry_max": 54.678,
+     "stop": 49.169,
+     "target": 59.257,
+     "target2": null,
+     "risk_pct": 8.73,
+     "gain_pct": 10.0,
+     "rr": 1.15,
+     "patterns": [
+      "obv_breakout"
+     ],
+     "patterns_ar": [
+      "اختراق OBV لقمة 60 يوم"
+     ],
+     "expected_edge": 0.408,
+     "best_pattern": "اختراق OBV لقمة 60 يوم",
+     "hist_win_rate": 50.5,
+     "hist_trades": 13615,
+     "score": 51.7,
+     "bear_recent_ar": [
+      "دوجي شاهد القبر"
+     ],
+     "adv": 26754646
     },
     {
      "symbol": "ETEL.CA",
@@ -2361,7 +2389,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 35.4,
+     "score": 35.6,
      "bear_recent_ar": [],
      "adv": 6460321
     },
@@ -2385,7 +2413,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 20.7,
+     "score": 20.8,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -2592,8 +2620,8 @@
    ]
   },
   "executive": {
-   "summary_ar": "القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده.",
-   "mode": "live",
+   "summary_ar": "القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده. (وضع تجريبي: النظام لسه ما أثبتش تفوقه على اختيار عشوائي.)",
+   "mode": "trial",
    "gate_closed": true,
    "decisions": [
     {
@@ -2610,15 +2638,17 @@
       "bb_squeeze_breakout",
       "cusum_up",
       "psar_flip",
+      "obv_breakout",
       "resistance_breakout"
      ],
      "patterns_ar": [
       "اختراق بعد انضغاط بولينجر",
       "تحول صاعد حقيقي في السعر (CUSUM)",
       "البارابوليك سار قلب صاعد",
+      "اختراق OBV لقمة 60 يوم",
       "اختراق مقاومة رئيسية"
      ],
-     "expected_edge": 2.541,
+     "expected_edge": 3.049,
      "best_pattern": "اختراق بعد انضغاط بولينجر",
      "hist_win_rate": 52.0,
      "hist_trades": 1581,
@@ -2645,8 +2675,8 @@
       "at": "2026-12-09T14:39:27+00:00"
      },
      "conf": 52,
-     "beats_pct": 60,
-     "exp_ret": 1.17,
+     "beats_pct": 62,
+     "exp_ret": 1.3,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -2668,7 +2698,7 @@
        {
         "who": "spec",
         "vote": "ok",
-        "why": "الفرصة أقوى من 60% من الفرص اللي اتجربت، والشبيهة كسبت +1.17%"
+        "why": "الفرصة أقوى من 62% من الفرص اللي اتجربت، والشبيهة كسبت +1.30%"
        },
        {
         "who": "fund",
@@ -2727,9 +2757,9 @@
       "date": null,
       "at": "2026-12-09T14:39:27+00:00"
      },
-     "conf": 46,
-     "beats_pct": 20,
-     "exp_ret": 0.56,
+     "conf": 45,
+     "beats_pct": 11,
+     "exp_ret": 0.49,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -2744,14 +2774,94 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 46,
+     "conf_base": 45,
      "conf_notes": [],
      "committee": {
       "votes": [
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 80% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 89% من الفرص اللي اتجربت"
+       },
+       {
+        "who": "fund",
+        "vote": "caution",
+        "why": "بيانات القوائم المالية ناقصة"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 0
+     }
+    },
+    {
+     "symbol": "ASCM.CA",
+     "entry": 53.87,
+     "entry_max": 54.678,
+     "stop": 49.169,
+     "target": 59.257,
+     "target2": null,
+     "risk_pct": 8.73,
+     "gain_pct": 10.0,
+     "rr": 1.15,
+     "patterns": [
+      "obv_breakout"
+     ],
+     "patterns_ar": [
+      "اختراق OBV لقمة 60 يوم"
+     ],
+     "expected_edge": 0.408,
+     "best_pattern": "اختراق OBV لقمة 60 يوم",
+     "hist_win_rate": 50.5,
+     "hist_trades": 13615,
+     "score": 51.7,
+     "bear_recent_ar": [
+      "دوجي شاهد القبر"
+     ],
+     "adv": 26754646,
+     "action": "راقب",
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+     "warn": [
+      "اجتماع البنك المركزي للفائدة يوم 2026-12-17 خلال مدة الصفقة: السوق كله ممكن يتحرك جامد"
+     ],
+     "profile": {
+      "sector": "Non-Energy Minerals",
+      "industry": "Construction Materials"
+     },
+     "news": {
+      "score": 0.0,
+      "summary": "مفيش أخبار مؤثرة الفترة دي غير تقرير تحليل أساسي.",
+      "date": null,
+      "at": "2026-12-09T16:10:35+00:00"
+     },
+     "conf": 45,
+     "beats_pct": 13,
+     "exp_ret": 0.49,
+     "hold": {
+      "p25": 3,
+      "median": 6,
+      "p75": 10
+     },
+     "why_up": [
+      "تذبذب مناسب",
+      "قطاعه من أقوى القطاعات دلوقتي"
+     ],
+     "why_down": [
+      "العائد للمخاطرة محدود",
+      "أغلب السوق هابط"
+     ],
+     "conf_base": 45,
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "caution",
+        "why": "الإشارة موجودة بس أضعف من 87% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -2809,9 +2919,9 @@
       "date": null,
       "at": "2026-12-09T14:39:27+00:00"
      },
-     "conf": 46,
-     "beats_pct": 16,
-     "exp_ret": 0.56,
+     "conf": 45,
+     "beats_pct": 8,
+     "exp_ret": 0.49,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -2822,14 +2932,14 @@
       "أغلب السوق هابط",
       "نمط واحد بس"
      ],
-     "conf_base": 46,
+     "conf_base": 45,
      "conf_notes": [],
      "committee": {
       "votes": [
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 84% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 92% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -2884,9 +2994,9 @@
       "date": null,
       "at": "2026-12-09T14:39:27+00:00"
      },
-     "conf": 48,
-     "beats_pct": 36,
-     "exp_ret": 0.56,
+     "conf": 45,
+     "beats_pct": 17,
+     "exp_ret": 0.49,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -2900,14 +3010,14 @@
       "أغلب السوق هابط",
       "نمط واحد بس"
      ],
-     "conf_base": 48,
+     "conf_base": 45,
      "conf_notes": [],
      "committee": {
       "votes": [
        {
         "who": "spec",
-        "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.56%"
+        "vote": "caution",
+        "why": "الإشارة موجودة بس أضعف من 83% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -2921,7 +3031,7 @@
        }
       ],
       "verdict": "ابعد",
-      "agree": 1
+      "agree": 0
      }
     },
     {
@@ -2962,20 +3072,22 @@
       "date": "2026-12-02",
       "at": "2026-12-09T13:43:05+00:00"
      },
-     "conf": 52,
-     "beats_pct": 6,
-     "exp_ret": 0.56,
+     "conf": 51,
+     "beats_pct": 5,
+     "exp_ret": 0.49,
      "hold": {
       "p25": 3,
       "median": 6,
       "p75": 10
      },
-     "why_up": [],
+     "why_up": [
+      "قطاعه من أقوى القطاعات دلوقتي"
+     ],
      "why_down": [
       "تذبذب عالي",
       "أغلب السوق هابط"
      ],
-     "conf_base": 46,
+     "conf_base": 45,
      "conf_notes": [
       "+6 الأخبار"
      ],
@@ -2984,7 +3096,7 @@
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 94% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 95% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -3021,7 +3133,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 35.4,
+     "score": 35.6,
      "bear_recent_ar": [],
      "adv": 6460321,
      "action": "راقب",
@@ -3033,15 +3145,9 @@
       "sector": "Commercial Services",
       "industry": "Miscellaneous Commercial Services"
      },
-     "news": {
-      "score": 0.0,
-      "summary": "مجرد متابعة روتينية لحركة سعر السهم من غير أخبار تشغيلية جديدة.",
-      "date": null,
-      "at": "2026-12-09T14:39:27+00:00"
-     },
-     "conf": 46,
-     "beats_pct": 13,
-     "exp_ret": 0.56,
+     "conf": 45,
+     "beats_pct": 7,
+     "exp_ret": 0.49,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -3054,14 +3160,14 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 46,
+     "conf_base": 45,
      "conf_notes": [],
      "committee": {
       "votes": [
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 87% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 93% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -3098,7 +3204,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 20.7,
+     "score": 20.8,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -3113,9 +3219,9 @@
       "sector": "Process Industries",
       "industry": "Chemicals: Agricultural"
      },
-     "conf": 47,
-     "beats_pct": 28,
-     "exp_ret": 0.56,
+     "conf": 45,
+     "beats_pct": 14,
+     "exp_ret": 0.49,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -3128,14 +3234,14 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 47,
+     "conf_base": 45,
      "conf_notes": [],
      "committee": {
       "votes": [
        {
         "who": "spec",
-        "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.56%"
+        "vote": "caution",
+        "why": "الإشارة موجودة بس أضعف من 86% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -3149,7 +3255,7 @@
        }
       ],
       "verdict": "ابعد",
-      "agree": 1
+      "agree": 0
      }
     }
    ],
@@ -3162,6 +3268,7 @@
     "أقصى خسارة لو الوقف اتضرب 2% من رأس المال",
     "متدخلش لو هدف الصفقة أقل من 3 أضعاف عمولتها (عمولات ثاندر الحقيقية)",
     "إيقاف مؤقت للدخول بعد خسارة 10% من أعلى رصيد",
+    "السهم لازم يكون فوق متوسط 200 يوم (اتجاهه هو كمان طالع)",
     "متدخلش لو السهم فتح فوق حد الدخول بأكتر من 1.5%",
     "اخرج عند الهدف أو الوقف أو بعد 10 جلسات"
    ]
@@ -3193,7 +3300,7 @@
    "open": 2,
    "pending": 0,
    "skipped": 0,
-   "backtest_avg_ret_pct": 0.538
+   "backtest_avg_ret_pct": -0.289
   },
   "by_factor": {
    "closed": 0
@@ -3263,7 +3370,6 @@
   "GGRN.CA: from TradingView (435 bars)",
   "GOUR.CA: from TradingView (201 bars)",
   "GPIM.CA: from TradingView (519 bars)",
-  "GTWL.CA: from TradingView (519 bars)",
   "KORA.CA: from TradingView (124 bars)",
   "KRDI.CA: from TradingView (519 bars)",
   "NAPR.CA: from TradingView (331 bars)",
@@ -3278,6 +3384,6 @@
   "VLMRA.CA: from TradingView (519 bars)",
   "today's bar from TradingView for 168 stocks (Yahoo not out yet)"
  ],
- "kb_date": "2026-12-09T16:03:06Z",
+ "kb_date": "2026-12-09T16:09:55Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
