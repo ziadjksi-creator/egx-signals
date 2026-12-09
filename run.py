@@ -13,10 +13,64 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
-        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes")
+        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee")
 
 
 STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
+
+
+def committee(c, gate_closed):
+    """Three independent experts look at the same card from different sides; each votes ok / caution / no.
+    The speculator reads price action (the tested system), the fundamental analyst reads the company's books,
+    the risk manager reads the market, the calendar and liquidity and can veto. Verdict: enter only if nobody
+    says no and at least two say ok. Only the speculator's side is backtested; the other two are expert rules."""
+    v = []
+    # 1) speculator: the backtested technical setup and how it ranks among past setups
+    b, e = c.get("beats_pct"), c.get("exp_ret")
+    if b is not None and b >= 60 and (e or 0) > 0.8:
+        v.append(("spec", "ok", f"الفرصة أقوى من {b}% من الفرص اللي اتجربت، والشبيهة كسبت {e:+.2f}%"))
+    elif b is not None and b < 25:
+        v.append(("spec", "caution", f"الإشارة موجودة بس أضعف من {100 - b}% من الفرص اللي اتجربت"))
+    else:
+        v.append(("spec", "ok" if (e or 0) > 0.5 else "caution",
+                  "النمط الفني اتأكد" + (f"، والشبيهة كسبت {e:+.2f}%" if e is not None else "")))
+    # 2) fundamental analyst: profitable, sensibly priced, efficient, not over-borrowed
+    pr = c.get("profile") or {}
+    ni, pe, roe, de = (pr.get(k) for k in ("net_income", "price_earnings_ttm", "return_on_equity", "debt_to_equity"))
+    checks = [("الشركة بتكسب", ni is not None and ni > 0, ni is not None),
+              ("مكرر الربحية معقول", pe is not None and 0 < pe <= 25, pe is not None),
+              ("العائد على حقوق الملكية فوق 10%", roe is not None and roe >= 10, roe is not None),
+              ("المديونية مش عالية", de is not None and de <= 1.5, de is not None)]
+    known = [(n, ok) for n, ok, k in checks if k]
+    good = [n for n, ok in known if ok]
+    bad = [n for n, ok in known if not ok]
+    if ni is not None and ni <= 0:
+        v.append(("fund", "no", "الشركة بتخسر في آخر 12 شهر"))
+    elif len(known) < 2:
+        v.append(("fund", "caution", "بيانات القوائم المالية ناقصة"))
+    elif len(good) >= max(2, len(known) - 1):
+        v.append(("fund", "ok", "، ".join(good)))
+    else:
+        v.append(("fund", "caution", "مش كويس في: " + "، ".join(bad)))
+    # 3) risk manager: market gate, price vs plan, calendar, volatility, liquidity (can veto)
+    warn = " ".join(c.get("warn") or [])
+    if gate_closed:
+        v.append(("risk", "no", "السوق هابط واتساعه ضعيف"))
+    elif "نتائج" in warn:
+        v.append(("risk", "no", "نتائج أعمال قريبة: السعر ممكن يقفز في أي اتجاه"))
+    else:
+        notes = []
+        if "البنك المركزي" in warn:
+            notes.append("اجتماع البنك المركزي خلال الصفقة")
+        if (c.get("risk_pct") or 0) > 6:
+            notes.append(f"الوقف بعيد {c['risk_pct']:.1f}%")
+        if c.get("adv") and c["adv"] < 2_000_000:
+            notes.append("السيولة ضعيفة")
+        v.append(("risk", "caution" if notes else "ok", "، ".join(notes) or "السوق والتوقيت والسيولة مناسبين"))
+    oks = sum(1 for _, x, _ in v if x == "ok")
+    nos = sum(1 for _, x, _ in v if x == "no")
+    verdict = "ادخل" if nos == 0 and oks >= 2 else ("ابعد" if nos else "راقب")
+    return {"votes": [{"who": w, "vote": x, "why": y} for w, x, y in v], "verdict": verdict, "agree": oks}
 
 
 def strong_alerts(final, exe, session):
@@ -27,7 +81,7 @@ def strong_alerts(final, exe, session):
         return []
     out = []
     for w in final.get("watchlist") or []:
-        if all((w.get(k) or 0) >= v for k, v in STRONG.items()):
+        if all((w.get(k) or 0) >= v for k, v in STRONG.items()) and (w.get("committee") or {}).get("verdict") == "ادخل":
             sym = w["symbol"].replace(".CA", "")
             out.append({"id": f"strong:{final['date']}:{w['symbol']}", "type": "entry", "symbol": w["symbol"], "at": 0,
                         "title": f"⭐ فرصة قوية: {sym}",
@@ -36,7 +90,7 @@ def strong_alerts(final, exe, session):
     return out
 
 
-def score_cards(cards, dfs, kb, today=None, news_map=None):
+def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False):
     """Attach the confidence model (patterns + market + trend + strength + volume + ... -> calibrated chance
     of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
     test (news, earnings soon, a loss-making company), each written next to the card."""
@@ -45,6 +99,8 @@ def score_cards(cards, dfs, kb, today=None, news_map=None):
     for c in cards:
         c["warn"] = list(dict.fromkeys((c.get("warn") or []) + ev))
     if not model or not cards:
+        for c in cards:
+            c["committee"] = committee(c, gate_closed)
         return
     syms = {c["symbol"] for c in cards}
     stocks = []
@@ -56,6 +112,8 @@ def score_cards(cards, dfs, kb, today=None, news_map=None):
         except Exception:  # noqa: BLE001
             continue
     if not stocks:
+        for c in cards:
+            c["committee"] = committee(c, gate_closed)
         return
     mkt = knowledge.market(stocks)
     sel = kb.get("live_selection") or {}
@@ -84,6 +142,8 @@ def score_cards(cards, dfs, kb, today=None, news_map=None):
                     conf += adj; notes.append(f"{adj:+d} الأخبار")
                 c["news"] = nw
             c.update(info, conf_base=info["conf"], conf=int(max(1, min(99, conf))), conf_notes=notes)
+    for c in cards:
+        c["committee"] = committee(c, gate_closed)
 
 
 def _jsonable(o):
@@ -221,7 +281,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                                        names, now, errors) if provider == "yahoo" else ({}, "off")
     try:
         score_cards(exe["eligible"] + exe["decisions"] + list((state.get("final") or {}).get("watchlist") or []),
-                    dfs, kb, today_cairo, news_map)
+                    dfs, kb, today_cairo, news_map, bool(exe.get("gate_closed")))
     except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
     if ((kb or {}).get("confidence") or {}).get("rank_by_model"):

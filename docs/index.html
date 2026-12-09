@@ -174,7 +174,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.9.0';
+const UI_VERSION='0.9.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -234,7 +234,12 @@ function holdLong(h){if(!h)return'لحد 10 أيام تداول (حوالي أس
   return `${a}–${b} أيام تداول (${cal(a)}–${cal(b)} يوم في التقويم) • الجلسة 4.5 ساعة، يعني حوالي ${Math.round(a*4.5)}–${Math.round(b*4.5)} ساعة تداول. غالبًا ${h.median} أيام.`}
 /* recommended amount from your capital for one stock (same rules as the backtest: slot, 2% risk cap, whole shares) */
 function rec(p){const c=cap(),M=moneyCfg(c);return posPlan(c,c/M.slots,p.entry_max||p.entry,p.risk_pct,p.gain_pct,M,p.adv)}
-const byConf=(a,b)=>((b.conf??-1)-(a.conf??-1))||((b.exp_ret??-99)-(a.exp_ret??-99))
+const byConf=(a,b)=>(((b.committee||{}).agree??-1)-((a.committee||{}).agree??-1))||((b.conf??-1)-(a.conf??-1))||((b.exp_ret??-99)-(a.exp_ret??-99))
+const WHO={spec:['🎯','المضارب'],fund:['📊','المحلل المالي'],risk:['🛡️','مدير المخاطر']},VI={ok:'✅',caution:'⚠️',no:'❌'};
+function cmRow(p){const C=p.committee;if(!C)return'';const col=C.verdict==='ادخل'?'go':C.verdict==='ابعد'?'no':'wt';
+  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04)">
+   <div style="display:flex;gap:10px">${C.votes.map(v=>`<span title="${esc(WHO[v.who][1])}" style="font-size:13px">${WHO[v.who][0]}${VI[v.vote]}</span>`).join('')}</div>
+   <span class="tag ${col}">اللجنة: ${esc(C.verdict)} (${C.agree}/3)</span></div>`}
 
 /* where is the live price against the plan */
 function where(p){
@@ -258,6 +263,7 @@ function card(p,i,kind){
     <div class="facts"><div><span>احتمال تقفل مكسب</span>${tag}</div>
      <div><span>المدة المتوقعة</span><b>${holdTxt(p.hold)}</b></div>
      <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة':'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
+   ${cmRow(p)}
    ${(()=>{const R=rec(p);return R.q>0?`<div class="m" style="margin:-2px 0 8px">💰 رشّح: <b style="color:var(--tx)">${R.q} سهم ≈ ${num(R.v)} ج</b> من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}</div>`:`<div class="m" style="margin:-2px 0 8px">💰 رأس مالك مش كفاية لسهم واحد</div>`})()}
    <div class="lvl"><div><small>وقف</small><b class="dn">${f(p.stop)}</b></div><div><small>ادخل لحد</small><b>${f(p.entry_max||p.entry)}</b></div><div><small>هدف</small><b class="up">${f(p.target)}</b></div></div>
    ${px?`<div class="track"><i style="right:${100-W.pos}%"></i></div>`:''}
@@ -295,6 +301,9 @@ function openSheet(p){
    ${(p.conf_notes||[]).length?`<div class="m" style="margin-top:6px">تعديلات: ${esc(p.conf_notes.join(' • '))} (من ${L(p.conf_base+'%')})</div>`:''}
    ${p.exp_ret!=null?`<div class="m" style="margin-top:6px">الفرص الشبيهة كسبت في المتوسط ${pc(p.exp_ret,2)} للصفقة في السنين اللي النموذج ما شافهاش.</div>`:''}
    ${p.beats_pct!=null?`<div class="m" style="margin-top:6px">أقوى من ${L(p.beats_pct+'%')} من الفرص اللي ظهرت في السنين اللي النموذج ما اتدربش عليها.</div>`:''}
+   ${p.committee?`<h3>رأي اللجنة: ${esc(p.committee.verdict)} (${p.committee.agree} من 3 موافقين)</h3>
+   ${p.committee.votes.map(v=>`<div class="row" style="align-items:flex-start"><span style="white-space:nowrap">${WHO[v.who][0]} ${WHO[v.who][1]}</span><b style="text-align:left;font-weight:500">${VI[v.vote]} ${esc(v.why)}</b></div>`).join('')}
+   <div class="m" style="margin-top:6px">كل خبير بيبص من ناحية مختلفة. الدخول لو مفيش حد رافض، واتنين على الأقل موافقين. رأي المضارب بس هو اللي اتختبر على التاريخ، والاتنين التانيين قواعد خبرة.</div>`:''}
    <h3>الخطة</h3>
    <div class="row"><span>ادخل بأمر محدد لحد</span><b class="ltr">${f(p.entry_max||p.entry)}</b></div>
    <div class="row"><span>الهدف</span><b class="up ltr">${f(p.target)} (${(+p.gain_pct).toFixed(1)}%+)</b></div>
