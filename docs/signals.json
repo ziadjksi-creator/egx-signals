@@ -1,6 +1,6 @@
 {
- "version": "0.24.0",
- "generated_at": "2026-12-09T16:22:05Z",
+ "version": "0.25.0",
+ "generated_at": "2026-12-09T17:11:46Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -2512,6 +2512,513 @@
    21.77
   ]
  },
+ "levels": {
+  "FERC.CA": {
+   "support": 61.0,
+   "resistance": 68.39,
+   "pivot": {
+    "p": 65.823,
+    "r1": 68.597,
+    "s1": 63.257
+   },
+   "poc": 63.743,
+   "beta": 1.66,
+   "rs_pct": -12.3
+  },
+  "ETEL.CA": {
+   "support": 134.1,
+   "resistance": 140.0,
+   "pivot": {
+    "p": 133.227,
+    "r1": 136.983,
+    "s1": 126.963
+   },
+   "poc": 134.85,
+   "beta": 1.33,
+   "rs_pct": 15.7
+  },
+  "ASCM.CA": {
+   "support": 44.25,
+   "resistance": 59.98,
+   "pivot": {
+    "p": 54.167,
+    "r1": 64.033,
+    "s1": 46.433
+   },
+   "poc": 55.599,
+   "beta": 2.0,
+   "rs_pct": -4.6
+  },
+  "CSAG.CA": {
+   "support": 36.5,
+   "resistance": 37.36,
+   "pivot": {
+    "p": 36.367,
+    "r1": 38.313,
+    "s1": 33.733
+   },
+   "poc": 38.109,
+   "beta": 1.12,
+   "rs_pct": 2.2
+  },
+  "JUFO.CA": {
+   "support": 21.7,
+   "resistance": 22.7,
+   "pivot": {
+    "p": 22.167,
+    "r1": 22.623,
+    "s1": 21.633
+   },
+   "poc": 21.851,
+   "beta": 1.33,
+   "rs_pct": -11.4
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
+   },
+   "poc": 11.191,
+   "beta": 0.42,
+   "rs_pct": 13.3
+  },
+  "BQDC.CA": {
+   "support": 4.0,
+   "resistance": 5.42,
+   "pivot": {
+    "p": 5.3,
+    "r1": 5.38,
+    "s1": 5.18
+   },
+   "poc": 5.349
+  },
+  "INFI.CA": {
+   "support": 143.01,
+   "resistance": 160.0,
+   "pivot": {
+    "p": 135.01,
+    "r1": 146.02,
+    "s1": 120.19
+   },
+   "poc": 148.211,
+   "beta": 1.26,
+   "rs_pct": 17.0
+  },
+  "ETRS.CA": {
+   "support": 10.75,
+   "resistance": 11.58,
+   "pivot": {
+    "p": 11.033,
+    "r1": 11.317,
+    "s1": 10.717
+   },
+   "poc": 11.025,
+   "beta": 0.9,
+   "rs_pct": 11.7
+  },
+  "SCTS.CA": {
+   "support": 470.0,
+   "resistance": 547.9,
+   "pivot": {
+    "p": 512.36,
+    "r1": 574.11,
+    "s1": 461.72
+   },
+   "poc": 515.857,
+   "beta": 0.44,
+   "rs_pct": -9.6
+  }
+ },
+ "market_extra": {
+  "sectors": [
+   {
+    "industry": "Food: Specialty/Candy",
+    "n": 3,
+    "d1": 2.28,
+    "p20": 12.1,
+    "breadth": 100
+   },
+   {
+    "industry": "Other Transportation",
+    "n": 3,
+    "d1": 1.12,
+    "p20": -1.2,
+    "breadth": 67
+   },
+   {
+    "industry": "Wholesale Distributors",
+    "n": 3,
+    "d1": -4.08,
+    "p20": -1.7,
+    "breadth": 67
+   },
+   {
+    "industry": "Regional Banks",
+    "n": 8,
+    "d1": -0.73,
+    "p20": -2.9,
+    "breadth": 38
+   },
+   {
+    "industry": "Agricultural Commodities/Milling",
+    "n": 11,
+    "d1": -0.99,
+    "p20": -3.8,
+    "breadth": 64
+   },
+   {
+    "industry": "Construction Materials",
+    "n": 6,
+    "d1": -1.1,
+    "p20": -4.1,
+    "breadth": 33
+   },
+   {
+    "industry": "Other Consumer Services",
+    "n": 3,
+    "d1": -0.78,
+    "p20": -4.7,
+    "breadth": 33
+   },
+   {
+    "industry": "Miscellaneous Commercial Services",
+    "n": 4,
+    "d1": -1.02,
+    "p20": -5.4,
+    "breadth": 25
+   },
+   {
+    "industry": "Real Estate Development",
+    "n": 25,
+    "d1": -1.34,
+    "p20": -6.7,
+    "breadth": 28
+   },
+   {
+    "industry": "Homebuilding",
+    "n": 5,
+    "d1": 0.23,
+    "p20": -7.1,
+    "breadth": 20
+   },
+   {
+    "industry": "Investment Managers",
+    "n": 5,
+    "d1": -0.73,
+    "p20": -7.9,
+    "breadth": 0
+   },
+   {
+    "industry": "Investment Banks/Brokers",
+    "n": 9,
+    "d1": -1.54,
+    "p20": -8.5,
+    "breadth": 22
+   },
+   {
+    "industry": "Chemicals: Agricultural",
+    "n": 7,
+    "d1": -1.59,
+    "p20": -9.3,
+    "breadth": 14
+   },
+   {
+    "industry": "Building Products",
+    "n": 4,
+    "d1": 0.11,
+    "p20": -9.4,
+    "breadth": 50
+   },
+   {
+    "industry": "Food: Meat/Fish/Dairy",
+    "n": 3,
+    "d1": -0.84,
+    "p20": -9.5,
+    "breadth": 0
+   },
+   {
+    "industry": "Financial Conglomerates",
+    "n": 6,
+    "d1": -1.29,
+    "p20": -10.1,
+    "breadth": 17
+   },
+   {
+    "industry": "Electric Utilities",
+    "n": 3,
+    "d1": -1.22,
+    "p20": -12.3,
+    "breadth": 0
+   },
+   {
+    "industry": "Pharmaceuticals: Major",
+    "n": 5,
+    "d1": -1.56,
+    "p20": -13.2,
+    "breadth": 0
+   },
+   {
+    "industry": "Finance/Rental/Leasing",
+    "n": 3,
+    "d1": -0.85,
+    "p20": -13.4,
+    "breadth": 0
+   },
+   {
+    "industry": "Hospital/Nursing Management",
+    "n": 3,
+    "d1": 0.23,
+    "p20": -18.8,
+    "breadth": 0
+   },
+   {
+    "industry": "Engineering & Construction",
+    "n": 6,
+    "d1": -3.62,
+    "p20": -21.9,
+    "breadth": 0
+   }
+  ],
+  "leaders": [
+   {
+    "industry": "Food: Specialty/Candy",
+    "symbol": "AJWA.CA",
+    "p60": 69.9
+   },
+   {
+    "industry": "Chemicals: Agricultural",
+    "symbol": "ICFC.CA",
+    "p60": 32.2
+   },
+   {
+    "industry": "Major Banks",
+    "symbol": "BQDC.CA",
+    "p60": 29.8
+   },
+   {
+    "industry": "Hotels/Resorts/Cruise lines",
+    "symbol": "SDTI.CA",
+    "p60": 21.1
+   },
+   {
+    "industry": "Medical Distributors",
+    "symbol": "BIOC.CA",
+    "p60": 19.0
+   },
+   {
+    "industry": "Building Products",
+    "symbol": "LCSW.CA",
+    "p60": 13.4
+   },
+   {
+    "industry": "Major Telecommunications",
+    "symbol": "ETEL.CA",
+    "p60": 8.7
+   },
+   {
+    "industry": "Agricultural Commodities/Milling",
+    "symbol": "AIFI.CA",
+    "p60": 8.3
+   },
+   {
+    "industry": "Financial Conglomerates",
+    "symbol": "AIH.CA",
+    "p60": 6.1
+   },
+   {
+    "industry": "Real Estate Development",
+    "symbol": "ARAB.CA",
+    "p60": 6.1
+   },
+   {
+    "industry": "Investment Banks/Brokers",
+    "symbol": "HRHO.CA",
+    "p60": 5.4
+   },
+   {
+    "industry": "Other Transportation",
+    "symbol": "ETRS.CA",
+    "p60": 4.7
+   },
+   {
+    "industry": "Packaged Software",
+    "symbol": "EFIH.CA",
+    "p60": 4.3
+   },
+   {
+    "industry": "Regional Banks",
+    "symbol": "SAUD.CA",
+    "p60": 2.9
+   },
+   {
+    "industry": "Tobacco",
+    "symbol": "EAST.CA",
+    "p60": 2.7
+   },
+   {
+    "industry": "Construction Materials",
+    "symbol": "SCEM.CA",
+    "p60": -2.0
+   },
+   {
+    "industry": "Movies/Entertainment",
+    "symbol": "MPRC.CA",
+    "p60": -2.5
+   },
+   {
+    "industry": "Other Consumer Services",
+    "symbol": "CIRA.CA",
+    "p60": -2.5
+   },
+   {
+    "industry": "Electronic Components",
+    "symbol": "EEII.CA",
+    "p60": -6.5
+   },
+   {
+    "industry": "Wholesale Distributors",
+    "symbol": "SMFR.CA",
+    "p60": -6.7
+   }
+  ],
+  "accumulation": [
+   {
+    "symbol": "SCTS.CA",
+    "p20": -1.2,
+    "obv20": 46.4
+   },
+   {
+    "symbol": "HRHO.CA",
+    "p20": 3.9,
+    "obv20": 44.7
+   },
+   {
+    "symbol": "TMGH.CA",
+    "p20": 2.7,
+    "obv20": 43.4
+   },
+   {
+    "symbol": "CIRA.CA",
+    "p20": -0.5,
+    "obv20": 39.9
+   },
+   {
+    "symbol": "MOSC.CA",
+    "p20": -0.5,
+    "obv20": 39.1
+   },
+   {
+    "symbol": "CSAG.CA",
+    "p20": 2.8,
+    "obv20": 30.8
+   },
+   {
+    "symbol": "ETRS.CA",
+    "p20": 1.0,
+    "obv20": 26.6
+   },
+   {
+    "symbol": "RAYA.CA",
+    "p20": 2.8,
+    "obv20": 26.5
+   },
+   {
+    "symbol": "SMFR.CA",
+    "p20": -3.0,
+    "obv20": 23.0
+   },
+   {
+    "symbol": "HDBK.CA",
+    "p20": -2.8,
+    "obv20": 22.6
+   }
+  ],
+  "distribution": [
+   {
+    "symbol": "ETEL.CA",
+    "p20": 2.2,
+    "obv20": -46.7
+   },
+   {
+    "symbol": "COMI.CA",
+    "p20": -3.8,
+    "obv20": -38.4
+   },
+   {
+    "symbol": "ARAB.CA",
+    "p20": 1.2,
+    "obv20": -20.4
+   },
+   {
+    "symbol": "PHGC.CA",
+    "p20": -3.7,
+    "obv20": -16.5
+   }
+  ],
+  "unusual_volume": [
+   {
+    "symbol": "ETRS.CA",
+    "d1": 1.4,
+    "vol_ratio": 3.8
+   }
+  ],
+  "rs_leaders": [
+   {
+    "symbol": "AJWA.CA",
+    "beta": 0.9,
+    "rs_pct": 76.9
+   },
+   {
+    "symbol": "ICFC.CA",
+    "beta": 1.9,
+    "rs_pct": 39.2
+   },
+   {
+    "symbol": "NAPR.CA",
+    "beta": 0.3,
+    "rs_pct": 31.0
+   },
+   {
+    "symbol": "SDTI.CA",
+    "beta": 0.6,
+    "rs_pct": 28.1
+   },
+   {
+    "symbol": "BIOC.CA",
+    "beta": 2.0,
+    "rs_pct": 26.0
+   },
+   {
+    "symbol": "LCSW.CA",
+    "beta": 0.7,
+    "rs_pct": 20.4
+   },
+   {
+    "symbol": "INFI.CA",
+    "beta": 1.3,
+    "rs_pct": 17.0
+   },
+   {
+    "symbol": "ETEL.CA",
+    "beta": 1.3,
+    "rs_pct": 15.7
+   },
+   {
+    "symbol": "AIFI.CA",
+    "beta": 1.2,
+    "rs_pct": 15.3
+   },
+   {
+    "symbol": "AIH.CA",
+    "beta": 1.2,
+    "rs_pct": 13.3
+   }
+  ],
+  "index": "EGX30"
+ },
  "selected": [
   "aroon_cross",
   "asc_triangle",
@@ -2870,13 +3377,13 @@
      "count": 5
     },
     {
-     "name": "hanging_man",
-     "ar": "الرجل المشنوق",
-     "count": 3
+     "name": "false_breakout",
+     "ar": "اختراق كاذب (رجع تحت المستوى)",
+     "count": 4
     },
     {
-     "name": "bearish_marubozu",
-     "ar": "ماروبوزو هابط",
+     "name": "hanging_man",
+     "ar": "الرجل المشنوق",
      "count": 3
     }
    ]
@@ -3744,9 +4251,9 @@
      },
      "news": {
       "score": 0.8,
-      "summary": "إدراج وبدء تداول أسهم بنك القاهرة في البورصة المصرية بيعتبر خطوة مهمة لسوق المال.",
+      "summary": "إدراج وبداية تداول سهم بنك القاهرة في البورصة المصرية بيمثل محطة مهمة لسوق المال.",
       "date": "2026-12-02",
-      "at": "2026-12-09T13:43:05+00:00"
+      "at": "2026-12-09T17:11:46+00:00"
      },
      "conf": 52,
      "beats_pct": 18,
