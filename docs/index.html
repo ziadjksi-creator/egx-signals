@@ -176,7 +176,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.15.0';
+const UI_VERSION='0.16.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -575,6 +575,9 @@ function renderTrust(){
    ${BT.exit_tests?`<details class="glass note"><summary><b>🚪 إدارة الخروج: اتجرب إيه؟</b></summary><div class="m" style="margin:8px 0">نفس الصفقات بطرق خروج مختلفة على ${num(BT.exit_tests.capital)} ج:</div>
     ${BT.exit_tests.rows.map(r=>`<div class="row"><span>${esc(r.label_ar)}</span><b class="ltr ${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,0)} سنويًا • نزول ${pc(r.max_drawdown_pct,0)}</b></div>`).join('')}
     <div class="m" style="margin-top:6px">${(()=>{const R=BT.exit_tests.rows,b=R.reduce((a,x)=>(x.cagr_pct||-99)>(a.cagr_pct||-99)?x:a,R[0]);return b.mode==='fixed'?'الوقف الثابت هو الأحسن، فالبرنامج سايبه.':`"${esc(b.label_ar)}" كسب في الاختبار. هيتراجع أكتر قبل ما يتعمد.`})()}</div></details>`:''}
+   ${BT.extra_tests&&BT.extra_tests.length?`<details class="glass note"><summary><b>🧪 أفكار اتجربت آخر مرة</b></summary>
+    ${BT.extra_tests.map(x=>`<div class="row"><span>${esc(x.label_ar)}</span><b class="ltr ${x.better?'up':'dn'}">${pc(x.cagr_pct,0)} • نزول ${pc(x.max_drawdown_pct,0)} ${x.better?'✅':'✖'}</b></div>`).join('')}
+    <div class="m" style="margin-top:6px">مقارنة بالنظام الحالي: ${pc((BT.extra_tests[0]||{}).base_cagr_pct,0)} • نزول ${pc((BT.extra_tests[0]||{}).base_dd_pct,0)}. اللي عليه ✅ بيتعمد بعد ما يتأكد.</div></details>`:''}
    ${BT.hold_tests?`<details class="glass note"><summary><b>⏱️ أقصى مدة للصفقة: كام يوم أحسن؟</b></summary><div class="m" style="margin:8px 0">نفس الصفقات بحد أقصى مختلف للمدة (على ${num(BT.hold_tests.capital)} ج):</div>
     ${BT.hold_tests.rows.map(r=>`<div class="row"><span>${r.max_hold} أيام تداول${r.max_hold===BT.hold_tests.current?' (الحالي)':''}</span><b class="ltr ${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,0)} سنويًا • نزول ${pc(r.max_drawdown_pct,0)}</b></div>`).join('')}
     <div class="m" style="margin-top:6px">كلها في حدود الـ15 يوم اللي إنت عايزها.</div></details>`:''}

@@ -474,6 +474,25 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                           n_random=5, industry=imap)
                 hold_grid.append({"max_hold": mh, "stop_atr": sm, "target_atr": tm, "cagr_pct": r.get("cagr_pct"),
                                   "max_drawdown_pct": r.get("max_drawdown_pct")})
+    # volatility-scaled size (calmer stock -> fuller slot) and panic-rebound entries, each vs the current system
+    extra_tests = []
+    try:
+        atrp = {st["sym"]: st["atr"] / st["close"] for st in stocks}
+        allv = np.concatenate([v[np.isfinite(v)] for v in atrp.values()])
+        medv = float(np.nanmedian(allv))
+        vsz = {k_: np.clip(medv / np.where(v > 0, v, np.nan), 0.5, 1.0) for k_, v in atrp.items()}
+        vsz = {k_: np.where(np.isfinite(v), v, 1.0) for k_, v in vsz.items()}
+        base_r = _real(stocks, mkt, kb, C, cap_eval, sl_x, n_random=10, industry=imap)
+        for key, ar, Cx in (("vol_size", "حجم الصفقة حسب تذبذب السهم", dict(C, sizes=vsz)),
+                            ("rebound", "الدخول في الارتداد بعد الذعر حتى لو السوق هابط", dict(C, rebound=True))):
+            r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
+                                "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
+                                "base_dd_pct": base_r.get("max_drawdown_pct"),
+                                "better": bool((r.get("cagr_pct") or -99) > (base_r.get("cagr_pct") or -99)
+                                               and (r.get("max_drawdown_pct") or -99) >= (base_r.get("max_drawdown_pct") or -99) - 1)})
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"extra_tests: {type(e).__name__}: {str(e)[:80]}")
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
@@ -530,7 +549,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       exit_tests={"capital": cap_eval, "rows": exit_tests},
+                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests,
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
@@ -556,6 +575,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
     print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
     print("EXIT TESTS:", exit_tests)
+    print("EXTRA TESTS:", [(x["key"], x["cagr_pct"], x["max_drawdown_pct"], x["base_cagr_pct"], x["better"]) for x in extra_tests])
     print("HOLD TESTS:", [(h["max_hold"], h["cagr_pct"], h["max_drawdown_pct"], h["avg_ret_pct"]) for h in hold_tests])
     print("MOMENTUM variants:", mom and [(v["key"], v["cagr_pct"], v["max_drawdown_pct"], v["oos_cagr_pct"], v["passed"]) for v in mom["variants"]])
     print("MOMENTUM:", mom and [(r["capital"], r["k"], r["cagr_pct"], r["max_drawdown_pct"], r["oos_cagr_pct"], r["trades_per_year"]) for r in mom["by_capital"]],

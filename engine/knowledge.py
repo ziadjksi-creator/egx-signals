@@ -54,7 +54,10 @@ def market(stocks):
     ew = 1000.0 * (1 + rets.mean(axis=1, skipna=True).fillna(0.0)).cumprod()
     regime = regime_series(pd.DataFrame({"close": ew}))
     breadth = above.where(liq >= LIQ_PCT).mean(axis=1, skipna=True)
-    return {"liq": liq, "ew": ew, "regime": regime, "breadth": breadth}
+    # panic rebound: breadth collapsed below 15% within the last 10 days and has since recovered 10 points
+    lo = breadth.rolling(10, min_periods=3).min()
+    rebound = (lo < 0.15) & (breadth >= lo + 0.10)
+    return {"liq": liq, "ew": ew, "regime": regime, "breadth": breadth, "rebound": rebound}
 
 
 def day_returns(st, liq_col, fee):
@@ -242,7 +245,8 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
             continue
         reg, br = mkt["regime"].get(t, "unknown"), mkt["breadth"].get(t, np.nan)
         if reg == "bear" and br < GATE_BREADTH:
-            continue  # executive: no new longs in a falling, narrow market
+            if not (C.get("rebound") and bool(mkt.get("rebound", {}).get(t, False))):
+                continue  # executive: no new longs in a falling, narrow market (unless a tested panic rebound)
         held = {p["sym"] for p in open_ if p}
         inds = {industry.get(p["sym"]) for p in open_ if p} - {None} if industry else set()
         day = C["cands"][t]
