@@ -422,3 +422,90 @@ def hold_variant(stocks, C, max_hold, fee=FEE_PCT_PER_SIDE):
             if r is not None:
                 out[t].append((sc, si, i, r, j, st["risk"][i], st["gain"][i]))
     return dict(C, cands=out)
+
+
+def exit_on_veto(stocks, C, bear, max_hold=MAX_HOLD, fee=FEE_PCT_PER_SIDE):
+    """Same picks; also leave at the next open if a bearish veto pattern prints on a close during the trade."""
+    out = defaultdict(list)
+    for t, lst in C["cands"].items():
+        for cand in lst:
+            sc, si, i = cand[:3]
+            st = stocks[si]
+            o, h, l, c = st["open"], st["high"], st["low"], st["close"]
+            n = len(c)
+            if i + 1 >= n or not o[i + 1] > 0:
+                continue
+            veto = np.zeros(n, bool)
+            for name in bear:
+                if name in st["flags"]:
+                    veto |= st["flags"][name]
+            entry = o[i + 1]
+            stop, target = entry * (1 - st["risk"][i] / 100), entry * (1 + st["gain"][i] / 100)
+            last = min(i + max_hold, n - 1)
+            exit_p, j = c[last], last
+            for k in range(i + 1, last + 1):
+                if o[k] <= stop:
+                    exit_p, j = o[k], k; break
+                if l[k] <= stop:
+                    exit_p, j = stop, k; break
+                if o[k] >= target:
+                    exit_p, j = o[k], k; break
+                if h[k] >= target:
+                    exit_p, j = target, k; break
+                if veto[k] and k + 1 < n and k < last:
+                    exit_p, j = o[k + 1], k + 1; break
+            r = (exit_p - entry) / entry * 100 - 2 * fee
+            out[t].append((sc, si, i, r, j, st["risk"][i], st["gain"][i]))
+    return dict(C, cands=out)
+
+
+def per_pattern_exits(stocks, C, sel, split, grid=((1.0, 2.0), (1.0, 3.0), (1.5, 2.5), (1.5, 3.5), (2.0, 3.0), (2.0, 4.0)),
+                      max_hold=MAX_HOLD, fee=FEE_PCT_PER_SIDE, cap=4000):
+    """Each selected pattern gets its own stop/target (in ATRs), chosen on IN-SAMPLE trades only; a candidate
+    uses the setting of its strongest pattern. Returns (variant candidates, {pattern: (stop, target)})."""
+    best = {}
+    rng = np.random.default_rng(0)
+    for name in sel:
+        idx_all = []
+        for si, st in enumerate(stocks):
+            f = st["flags"].get(name)
+            if f is None:
+                continue
+            ii = _dedupe(np.flatnonzero(f & st["valid"] & np.asarray(st["dates"] < split)))
+            idx_all += [(si, i) for i in ii]
+        if len(idx_all) < 100:
+            continue
+        if len(idx_all) > cap:
+            idx_all = [idx_all[k] for k in rng.choice(len(idx_all), cap, replace=False)]
+        scores = []
+        for sm, tm in grid:
+            rs = []
+            for si, i in idx_all:
+                st = stocks[si]
+                cc, a = st["close"][i], st["atr"][i]
+                if not (cc > 0 and a > 0) or i + 1 >= len(cc if hasattr(cc, "__len__") else st["close"]):
+                    continue
+                risk, gain = sm * a / cc * 100, min(tm * a, 0.10 * cc) / cc * 100
+                r, _ = _sim(st["open"], st["high"], st["low"], st["close"], i, risk, gain, max_hold, fee)
+                if r is not None:
+                    rs.append(r)
+            scores.append((np.mean(rs) if rs else -99, (sm, tm)))
+        best[name] = max(scores)[1]
+    out = defaultdict(list)
+    for t, lst in C["cands"].items():
+        for cand in lst:
+            sc, si, i = cand[:3]
+            st = stocks[si]
+            fired = [n for n in sel if n in best and st["flags"][n][i]]
+            if not fired:
+                out[t].append(cand)
+                continue
+            sm, tm = best[max(fired, key=lambda n: sel[n])]
+            cc, a = st["close"][i], st["atr"][i]
+            if not (cc > 0 and a > 0) or i + 1 >= len(st["close"]):
+                continue
+            risk, gain = sm * a / cc * 100, min(tm * a, 0.10 * cc) / cc * 100
+            r, j = _sim(st["open"], st["high"], st["low"], st["close"], i, risk, gain, max_hold, fee)
+            if r is not None:
+                out[t].append((sc, si, i, r, j, risk, gain))
+    return dict(C, cands=out), {k: list(v) for k, v in best.items()}

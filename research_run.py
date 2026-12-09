@@ -491,6 +491,16 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                                 "base_dd_pct": base_r.get("max_drawdown_pct"),
                                 "better": bool((r.get("cagr_pct") or -99) > (base_r.get("cagr_pct") or -99)
                                                and (r.get("max_drawdown_pct") or -99) >= (base_r.get("max_drawdown_pct") or -99) - 1)})
+        Cp, pp_params = knowledge.per_pattern_exits(stocks, C, C["sel"], kb["_split"])
+        for key, ar, Cx in (("veto_exit", "خروج بدري لو ظهر نمط هبوطي أثناء الصفقة", knowledge.exit_on_veto(stocks, C, C["bear"])),
+                            ("per_pattern", "هدف ووقف خاص بكل نمط (متختار على السنين القديمة)", Cp)):
+            r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
+                                "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
+                                "base_dd_pct": base_r.get("max_drawdown_pct"),
+                                "better": bool((r.get("cagr_pct") or -99) > (base_r.get("cagr_pct") or -99)
+                                               and (r.get("max_drawdown_pct") or -99) >= (base_r.get("max_drawdown_pct") or -99) - 1),
+                                **({"params": pp_params} if key == "per_pattern" else {})})
     except Exception as e:  # noqa: BLE001
         errors.append(f"extra_tests: {type(e).__name__}: {str(e)[:80]}")
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
