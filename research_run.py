@@ -46,7 +46,7 @@ def verdict_ar(sysr, capital=None):
     return v
 
 
-def capital_grid(stocks, mkt, kb, C):
+def capital_grid(stocks, mkt, kb, C, industry=None):
     """Real-cost results for several account sizes and 1 or 2 positions: how much money the system needs."""
     rows = []
     for cap in CAPITALS:
@@ -54,7 +54,7 @@ def capital_grid(stocks, mkt, kb, C):
         for slots in ((1, 2, 3) if cap >= 10000 else (1, 2)):   # big accounts: a 3rd slot (liquidity caps each order)
             r = knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=cap, cands=C, n_random=20,
                                           slippage=RULES["slippage"], risk_cap=RULES["risk_cap"],
-                                          min_ratio=RULES["min_ratio"], kill_dd=RULES["kill_dd"])
+                                          min_ratio=RULES["min_ratio"], kill_dd=RULES["kill_dd"], industry=industry)
             row = {"capital": cap, "slots": slots, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                    "avg_cost_pct": r.get("avg_cost_pct"), "win_rate_pct": r.get("win_rate_pct"),
                    "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
@@ -353,6 +353,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     trend, imap = adopted["trend"], (industry_map if adopted["industry_guard"] else None)
     if trend or imap:
         C = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend)
+        # the capital table must show the system as it will actually trade (with the adopted filters)
+        grid, min_cap = capital_grid(stocks, mkt, kb, C, imap)
     # confidence model: trained on the in-sample years, judged on the unseen years
     today = mkt["ew"].index[-1] + pd.Timedelta(days=1)
     live_tab = knowledge.pattern_table(stocks, kb["_base"], today)
