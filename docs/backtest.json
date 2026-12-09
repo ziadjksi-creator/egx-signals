@@ -1,6 +1,6 @@
 {
- "version": "0.18.0",
- "generated_at": "2026-12-09T15:05:36Z",
+ "version": "0.19.0",
+ "generated_at": "2026-12-09T15:21:16Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 250,
@@ -1875,10 +1875,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.36,
-   "egp_per_usd_end": 54.06,
+   "egp_per_usd_end": 54.03,
    "system_total_usd_pct": -33.1,
    "system_cagr_usd_pct": -9.4,
-   "index_total_usd_pct": 150.2
+   "index_total_usd_pct": 150.3
   },
   "beats_bank": false
  },
@@ -3387,6 +3387,26 @@
    "cagr_pct": 38.7,
    "max_drawdown_pct": -19.8,
    "trades": 353,
+   "base_cagr_pct": 44.0,
+   "base_dd_pct": -17.7,
+   "better": false
+  },
+  {
+   "key": "no_crash_day",
+   "label_ar": "متدخلش بعد يوم السوق كله نزل فيه أكتر من 2%",
+   "cagr_pct": 34.9,
+   "max_drawdown_pct": -27.6,
+   "trades": 346,
+   "base_cagr_pct": 44.0,
+   "base_dd_pct": -17.7,
+   "better": false
+  },
+  {
+   "key": "liq_rising",
+   "label_ar": "بس الأسهم اللي سيولتها بتزيد (متوسط 20 يوم أعلى من 10 أيام فاتوا)",
+   "cagr_pct": 25.8,
+   "max_drawdown_pct": -45.9,
+   "trades": 356,
    "base_cagr_pct": 44.0,
    "base_dd_pct": -17.7,
    "better": false
@@ -10734,5 +10754,5 @@
   "UTOP.CA: from TradingView (2599 bars)",
   "VERT.CA: from TradingView (2599 bars)"
  ],
- "runtime_s": 299
+ "runtime_s": 255
 }
