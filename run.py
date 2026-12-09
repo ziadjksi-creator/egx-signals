@@ -191,7 +191,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         except Exception as e:  # noqa: BLE001
             errors.append(f"quotes: {type(e).__name__}: {str(e)[:80]}")
     names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
-    news_map, news_status = news.check([e["symbol"] for e in exe["eligible"][:6]], os.path.join(out_dir, "news.json"),
+    # cards first, then open trades, then the stocks being watched (at most 8 per request, cached 3 h)
+    news_syms = list(dict.fromkeys([e["symbol"] for e in exe["eligible"][:4]]
+                                   + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")]
+                                   + [d["symbol"] for d in sorted(exe["decisions"], key=lambda d: -(d.get("score") or 0))]))[:8]
+    news_map, news_status = news.check(news_syms, os.path.join(out_dir, "news.json"),
                                        names, now, errors) if provider == "yahoo" else ({}, "off")
     try:
         score_cards(exe["eligible"] + exe["decisions"], dfs, kb, today_cairo, news_map)
