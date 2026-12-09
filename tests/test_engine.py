@@ -438,6 +438,28 @@ def test_journal_uses_real_costs_when_shares_are_known():
     assert abs(s["total_pct"] - round(p["ret"] * 0.5, 2)) < 0.011       # the trade used 500 of 1,000 EGP
     assert "عمولة" in jr.alerts({"positions": [dict(p, status="pending", id="a")]}, "closed", "2026-12-07", 0)[0]["body"]
 
+
+def test_validation_suite_runs_on_a_universe_with_selected_patterns():
+    import research_run as rr
+    stocks, mkt = _universe()
+    kb = knowledge.build_kb(stocks, mkt)
+    assert all("fdr_ok" in p for p in kb["patterns"])
+    for p in kb["patterns"]:
+        if p["name"] in ("support_bounce", "pullback_ema20", "bb_lower_bounce"):
+            p["is_selected"] = True
+    C = knowledge._candidates(stocks, kb)
+    V = knowledge.exit_variant(stocks, C, 2.0, 3.0)
+    assert sum(map(len, V["cands"].values())) > 0 and all(len(c) == 7 for lst in V["cands"].values() for c in lst)
+    sysr = rr._real(stocks, mkt, kb, C, 10000, 2, n_random=10)
+    mc = rr.monte_carlo(sysr, n=200)
+    assert mc and mc["p10_pct"] <= mc["median_pct"] <= mc["p90_pct"] and mc["dd_bad_pct"] <= mc["dd_median_pct"] <= 0
+    rob = rr.robustness(stocks, mkt, kb, C, 10000, 2)
+    assert len(rob) == 9
+    wf = rr.walk_forward(stocks, mkt, kb, 10000, 2, min_years=1)
+    checks = rr.trust_checks(sysr, wf, mc, rob, sysr, 0, 10000, None)
+    assert {c["key"] for c in checks} >= {"random", "bank", "robust", "fdr", "capital"}
+    assert all(isinstance(c["ok"], bool) and c["label_ar"] for c in checks)
+
 if __name__ == "__main__":
     failed = 0
     for n, f in list(globals().items()):

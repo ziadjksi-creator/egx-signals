@@ -95,14 +95,15 @@ def _dedupe(idx, gap=DEDUPE):
     return np.asarray(out, dtype=int)
 
 
-def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
-    for st in stocks:
-        day_returns(st, mkt["liq"][st["sym"]], fee)
-    all_ret = pd.concat([pd.Series(st["ret"][st["valid"]], index=st["dates"][st["valid"]]) for st in stocks])
-    base = all_ret.groupby(level=0).mean()
-    dates = base.index.sort_values()
-    split = dates[int(len(dates) * 0.7)]
-    period_base = {"is": all_ret[all_ret.index < split], "oos": all_ret[all_ret.index >= split]}
+def _p_upper(t):
+    """One-sided p-value of a t-stat (normal approximation; samples here are large)."""
+    return 0.5 * math.erfc(t / math.sqrt(2)) if t is not None else 1.0
+
+
+def pattern_table(stocks, base, split, fdr_q=0.10):
+    """Per-pattern stats before/after `split` and the selection rule (chosen on data before `split` only).
+    fdr_ok: survives a Benjamini-Hochberg false-discovery check across all bullish patterns tested,
+    because with 40+ patterns a few look good by luck alone."""
     patterns = []
     for name, (ar, group, direction) in NAMES.items():
         R, D = [], []
@@ -133,6 +134,27 @@ def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
             rec["is_selected"] = rec["validated"] = False
             rec["confidence"] = ""
         patterns.append(rec)
+    bulls = sorted([p for p in patterns if p["direction"] > 0 and p["is"]["n"] >= 100],
+                   key=lambda p: _p_upper(p["is"].get("t")))
+    m, cut = len(bulls), 0
+    for k, p in enumerate(bulls, 1):
+        if _p_upper(p["is"].get("t")) <= k / m * fdr_q:
+            cut = k
+    ok = {p["name"] for p in bulls[:cut]}
+    for p in patterns:
+        p["fdr_ok"] = bool(p["name"] in ok and p["is"]["edge_pct"] > 0)
+    return patterns
+
+
+def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
+    for st in stocks:
+        day_returns(st, mkt["liq"][st["sym"]], fee)
+    all_ret = pd.concat([pd.Series(st["ret"][st["valid"]], index=st["dates"][st["valid"]]) for st in stocks])
+    base = all_ret.groupby(level=0).mean()
+    dates = base.index.sort_values()
+    split = dates[int(len(dates) * 0.7)]
+    period_base = {"is": all_ret[all_ret.index < split], "oos": all_ret[all_ret.index >= split]}
+    patterns = pattern_table(stocks, base, split)
     patterns.sort(key=lambda p: (p["validated"], p["direction"] > 0, (p["oos"].get("edge_pct") or -99)), reverse=True)
     return {"split_date": str(split.date()), "period": {"start": str(dates[0].date()), "end": str(dates[-1].date())},
             "baseline": {k: {"n": int(len(v)), "avg_ret_pct": round(float(v.mean()), 3) if len(v) else None,
@@ -141,16 +163,20 @@ def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
             "patterns": patterns, "_base": base, "_split": split}
 
 
-def _candidates(stocks, kb, gap_rule=True):
-    """Every OOS day: the stocks the analyst would rank (IS-selected patterns, no recent bearish veto,
-    stop <= 8%, reward/risk >= 1.5), plus the pool of all tradable stock-days for the random benchmark."""
+def _candidates(stocks, kb, gap_rule=True, end=None, only=None):
+    """Every OOS day (from the KB split up to `end`): the stocks the analyst would rank (IS-selected patterns,
+    no recent bearish veto, stop <= 8%, reward/risk >= 1.5), plus the pool of all tradable stock-days for the
+    random benchmark. only: restrict to a subset of pattern names (e.g. the FDR survivors)."""
     split = kb["_split"]
-    sel = {p["name"]: p["is"]["edge_pct"] for p in kb["patterns"] if p["direction"] > 0 and p["is_selected"]}
+    sel = {p["name"]: p["is"]["edge_pct"] for p in kb["patterns"]
+           if p["direction"] > 0 and p["is_selected"] and (only is None or p["name"] in only)}
     bear = [p["name"] for p in kb["patterns"] if p["direction"] < 0 and p["is_selected"]]
     cands, pool = defaultdict(list), defaultdict(list)
     for si, st in enumerate(stocks):
         n = len(st["close"])
         oos = np.asarray(st["dates"] >= split)
+        if end is not None:
+            oos = oos & np.asarray(st["dates"] < end)
         if gap_rule:
             oos = oos & st["gap_ok"]
         for i in np.flatnonzero(st["valid"] & oos):
@@ -170,7 +196,7 @@ def _candidates(stocks, kb, gap_rule=True):
             ok = st["valid"] & oos & (cnt > 0) & ~recent & (st["risk"] <= 8) & (st["gain"] / st["risk"] >= 1.5)
         for i in np.flatnonzero(ok):
             cands[st["dates"][i]].append((score[i] + 0.1 * (cnt[i] - 1), si, i))
-    return {"cands": cands, "pool": pool, "sel": sel, "bear": bear}
+    return {"cands": cands, "pool": pool, "sel": sel, "bear": bear, "end": end}
 
 
 def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital=None, slippage=0.0,
@@ -209,19 +235,23 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
         if reg == "bear" and br < GATE_BREADTH:
             continue  # executive: no new longs in a falling, narrow market
         held = {p["sym"] for p in open_ if p}
-        for sc, si, i in sorted(C["cands"][t], reverse=True):
+        for cand in sorted(C["cands"][t], key=lambda c: c[0], reverse=True):
             free = [k for k in range(max_pos) if open_[k] is None]
             if not free:
                 break
+            sc, si, i = cand[:3]
             st = stocks[si]
             if st["sym"] in held:
                 continue
+            if len(cand) > 3:  # exit-parameter variant: its own return, exit bar, stop and target
+                base_r, j, risk_i, gain_i = float(cand[3]), int(cand[4]), float(cand[5]), float(cand[6])
+            else:
+                base_r, j, risk_i, gain_i = float(st["ret"][i]), int(st["jx"][i]), float(st["risk"][i]), float(st["gain"][i])
             eq = equity()
             budget = min(eq / max_pos, cash)
-            base_r = float(st["ret"][i])
             gross = base_r + 2 * fee
             if capital:
-                pos = money.position(eq, budget, st["open"][i + 1], st["risk"][i], st["gain"][i],
+                pos = money.position(eq, budget, st["open"][i + 1], risk_i, gain_i,
                                      risk_cap, min_ratio, slippage)
                 if not pos["ok"]:
                     continue
@@ -231,7 +261,6 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
             if value <= 0:
                 continue
             k = free[0]
-            j = st["jx"][i]
             cash -= value
             open_[k] = {"exit": st["dates"][j], "value": value, "pnl": value * r / 100, "sym": st["sym"]}
             held.add(st["sym"])
@@ -239,7 +268,7 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
                            "base_ret": base_r, "gross": float(gross), "cost": float(cost), "value": float(value),
                            "weight": float(value / eq) if eq > 0 else 0.0, "price": float(st["close"][i]),
                            "excess": float(base_r - base.get(t, np.nan)), "slot": k, "regime": reg,
-                           "risk": float(st["risk"][i]), "gain": float(st["gain"][i])})
+                           "risk": risk_i, "gain": gain_i})
     for k in sorted(range(max_pos), key=lambda k: open_[k]["exit"] if open_[k] else pd.Timestamp.max):
         if open_[k]:
             book(k)
@@ -276,10 +305,12 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
     eq = np.array([e for _, e in A["curve"]]) / A["start"]
     dd = float((eq / np.maximum.accumulate(np.r_[1.0, eq])[1:] - 1).min() * 100) if len(eq) else 0.0
     total = (A["final"] / A["start"] - 1) * 100
-    end = mkt["ew"].index[-1]
-    years = max((end - split).days / 365.25, 1e-9)
     ew = mkt["ew"]
-    bh = (ew.iloc[-1] / ew.loc[ew.index >= split].iloc[0] - 1) * 100
+    end = C.get("end") or ew.index[-1]
+    win = ew.loc[(ew.index >= split) & (ew.index <= end)]
+    end = min(end, ew.index[-1])
+    years = max((end - split).days / 365.25, 1e-9)
+    bh = (win.iloc[-1] / win.iloc[0] - 1) * 100 if len(win) > 1 else 0.0
     rng = np.random.default_rng(seed)
     pool = C["pool"]
     rand_means = []
@@ -319,3 +350,22 @@ def per_year(trades_list):
     return [{"year": y, "trades": o["n"], "avg_ret_pct": round(o["sum"] / o["n"], 2),
              "win_rate_pct": round(100 * o["wins"] / o["n"], 1), "account_pct": round((o["eq"] - 1) * 100, 1)}
             for y, o in sorted(out.items())]
+
+
+def exit_variant(stocks, C, stop_mult, target_mult, max_hold=MAX_HOLD, fee=FEE_PCT_PER_SIDE):
+    """Same candidates, different exits (stop = stop_mult x ATR, target = min(target_mult x ATR, 10%)):
+    tests whether the result depends on one lucky choice of stop and target."""
+    out = defaultdict(list)
+    for t, lst in C["cands"].items():
+        for cand in lst:
+            sc, si, i = cand[:3]
+            st = stocks[si]
+            c, atr = st["close"][i], st["atr"][i]
+            if not (c > 0 and atr > 0) or i + 1 >= len(st["close"]):
+                continue
+            risk = stop_mult * atr / c * 100
+            gain = min(target_mult * atr, 0.10 * c) / c * 100
+            r, j = _sim(st["open"], st["high"], st["low"], st["close"], i, risk, gain, max_hold, fee)
+            if r is not None:
+                out[t].append((sc, si, i, r, j, risk, gain))
+    return dict(C, cands=out)

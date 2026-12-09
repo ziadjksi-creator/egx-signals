@@ -82,6 +82,8 @@ svg text{font-size:10px;fill:var(--muted)}
 <h2>📚 قاموس الأنماط في البورصة المصرية<small>كل نمط اتجرب على تاريخ السوق، والحكم على فترة ما اتدربناش عليها</small></h2>
 <div id="kb" class="card m">لسه بيتحسب…</div>
 
+<h2>🛡️ اختبارات الثقة<small>الأسئلة اللي أي متداول محترف بيسألها قبل ما يحط فلوس حقيقية</small></h2>
+<div id="trust" class="card m">لسه بيتحسب…</div>
 <h2>🧪 اختبار النظام كله على فترة ما شافهاش</h2>
 <div id="bt" class="card m">لسه بيتحسب…</div>
 
@@ -89,7 +91,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.6.0';
+const UI_VERSION='0.6.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -293,6 +295,26 @@ function renderKB(){
    <details><summary>كل الأنماط (${P.length})</summary><table>${head}${P.map(row).join('')}</table></details>
    <p class="m">"الميزة" = متوسط ربح الصفقة بعد النمط ناقص متوسط السوق في نفس اليوم، بعد الرسوم. الأنماط اللي صفقاتها أقل من 30 مستخبية من الجدول ده.</p>`;
 }
+function renderTrust(){
+  if(!BT||!BT.trust){return}
+  const T=BT.trust,ok=T.filter(t=>t.ok).length,W=BT.walk_forward||[],MC=BT.monte_carlo,R=BT.robustness||[];
+  const verdict=ok===T.length?'كل الاختبارات عدّت.':ok>=T.length-2?'أغلب الاختبارات عدّت، وفيه نقط محتاجة حذر.':'اختبارات مهمة ما عدّتش: متعتمدش عليه بفلوس كبيرة دلوقتي.';
+  const wf=W.length?`<h3>سنة بسنة (كل سنة اتختارت أنماطها من اللي قبلها بس)</h3><table><tr><th>السنة</th><th>صفقات</th><th>متوسط</th><th>الحساب</th><th>المؤشر</th></tr>${W.map(y=>`<tr><td class="n">${y.year}${y.partial?'*':''}</td><td class="n">${y.trades}</td><td class="n">${y.avg_ret_pct!=null?pc(y.avg_ret_pct,2):'-'}</td><td class="n">${y.account_pct!=null?pc(y.account_pct,1):'-'}</td><td class="n">${y.index_pct!=null?pc(y.index_pct,0):'-'}</td></tr>`).join('')}</table><p class="m">* السنة لسه ما خلصتش.</p>`:'';
+  const mc=MC?`<h3>${n(MC.paths)} سيناريو لسنة جاية</h3><p class="m">غالبًا ${pc(MC.median_pct,0)} (من ${pc(MC.p10_pct,0)} لـ ${pc(MC.p90_pct,0)} في 80% من السيناريوهات). احتمال تخسر: ${n(MC.p_loss_pct+'%')} • احتمال تكسب أقل من البنك: ${n(MC.p_below_bank_pct+'%')} • أسوأ هبوط في 10% من السيناريوهات: ${n(MC.dd_bad_pct+'%')}.</p>`:'';
+  const tms=[...new Set(R.map(r=>r.target_atr))],sms=[...new Set(R.map(r=>r.stop_atr))];
+  const rob=R.length?`<h3>نفس الاختيارات بإعدادات وقف وهدف مختلفة (عائد سنوي)</h3><table><tr><th>الوقف / الهدف</th>${tms.map(t=>`<th>${t}× ATR</th>`).join('')}</tr>${sms.map(sm=>`<tr><td class="n">${sm}× ATR${sm===1.5?' (الحالي)':''}</td>${tms.map(tm=>{const r=R.find(x=>x.stop_atr===sm&&x.target_atr===tm);return `<td class="n">${r&&r.cagr_pct!=null?pc(r.cagr_pct,0):'-'}</td>`}).join('')}</tr>`).join('')}</table>`:'';
+  const line=t=>`<div class="row" style="align-items:flex-start"><span>${t.ok?'✅':'⚠️'} ${esc(t.label_ar)}</span></div><div class="m" style="margin:-2px 0 6px">${esc(t.detail_ar)}</div>`;
+  const A=BT.at_recommended_capital,cap=(BT.money&&BT.money.capital)||1000;
+  const AY=A&&A.system&&A.system.per_year||[];
+  const alt=A?`<details style="margin-top:10px"><summary><b>ولو رأس المال ${egp(A.capital)}</b> (أقل مبلغ بيستاهل): عدّى ${n(A.trust_score)}</summary>
+    <p class="m">عائد سنوي ${A.system.cagr_pct!=null?pc(A.system.cagr_pct,0):'-'} • أقصى هبوط ${n(A.system.max_drawdown_pct+'%')} • متوسط العمولة ${n(f(A.system.avg_cost_pct)+'%')}</p>
+    ${A.trust.map(line).join('')}
+    ${AY.length?`<table><tr><th>السنة</th><th>صفقات</th><th>متوسط</th><th>الحساب</th></tr>${AY.map(y=>`<tr><td class="n">${y.year}</td><td class="n">${y.trades}</td><td class="n">${pc(y.avg_ret_pct,2)}</td><td class="n">${pc(y.account_pct,1)}</td></tr>`).join('')}</table>`:''}</details>`:'';
+  $('trust').classList.remove('m');
+  $('trust').innerHTML=`<p style="margin:0 0 8px"><b>على رأس مالك (${egp(cap)}): عدّى ${n(ok+' من '+T.length)}.</b> ${verdict}</p>
+   ${T.map(line).join('')}
+   ${alt}${wf}${mc}${rob}`;
+}
 function renderBT(){
   if(!BT||!BT.system)return;
   const S=BT.system,M=BT.money||{},bank=M.bank_rate_pct||20;
@@ -353,14 +375,14 @@ function render(){
 }
 async function load(){
   [DATA,KB,BT]=await Promise.all([getJSON('signals.json'),getJSON('patterns.json'),getJSON('backtest.json')]);
-  if(!DATA){$('meta').textContent='لا توجد بيانات بعد، أول تشغيل على GitHub لسه ما خلصش.';renderKB();renderBT();renderPlan();return}
+  if(!DATA){$('meta').textContent='لا توجد بيانات بعد، أول تشغيل على GitHub لسه ما خلصش.';renderKB();renderBT();renderTrust();renderPlan();return}
   const M=DATA.market||{};
   const age=(Date.now()-new Date(DATA.generated_at))/36e5,cd=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),hm=cd.getHours()*60+cd.getMinutes();
   const staleNow=age>3&&[0,1,2,3,4].includes(cd.getDay())&&hm>=660&&hm<=960;
   $('stale').innerHTML=staleNow?`<div class="card warn">⚠️ آخر تحديث من ${n(Math.round(age))} ${Math.round(age)<=10?'ساعات':'ساعة'}. السيرفر متأخر، متعتمدش على الإشارات النهارده لحد ما يرجع.</div>`:'';
   $('meta').innerHTML=`حالة السوق: ${RG[DATA.regime]||'-'} • ${M.breadth50??'-'}% فوق متوسط 50 • ${DATA.session==='open'?'الجلسة شغالة':'السوق مقفول'} • آخر تحديث: ${new Date(DATA.generated_at).toLocaleString('ar-EG')}`;
   $('ver').textContent=`واجهة v${UI_VERSION} • محرك v${DATA.version}`+(APP?` • تطبيق v${appVer()}`:'');
-  render();renderKB();renderBT();if(!EDIT)renderPlan();webNotify();
+  render();renderKB();renderBT();renderTrust();if(!EDIT)renderPlan();webNotify();
 }
 $('cap').value=store.get('cap',1000);
 $('cap').oninput=()=>{render();if(!EDIT)renderPlan()};
