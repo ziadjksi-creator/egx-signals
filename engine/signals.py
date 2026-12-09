@@ -71,6 +71,10 @@ def indicator_flags(d: pd.DataFrame) -> dict:
         "mfi_oversold_bounce": _xup(d["mfi"], 20.0),
         "trend_scan_up": _xup(d["tscan"], 3.0) if "tscan" in d else c > 1e18,
         "cusum_up": pd.Series(cusum_up(c), index=c.index) & (c > d["sma50"]),
+        "vcp_breakout": (d["atr"].rolling(20).mean() < 0.7 * d["atr"].rolling(60).mean()) & _xup(c, d["hh20"])
+        & (d["vol_ratio"] >= 1.5),
+        "gap_and_go": (o > d["high"].shift(1) * 1.02) & (c > o) & (d["vol_ratio"] >= 1.5) & (c > d["sma50"]),
+        "inside_breakout": (d["high"].shift(1) <= d["high"].shift(2)) & (l.shift(1) >= l.shift(2)) & (c > d["high"].shift(2)),
         "nr7_breakout": ((d["high"] - l).shift(1) <= (d["high"] - l).shift(1).rolling(7).min()) & (c > d["high"].shift(1)),
     }
     return {k: np.asarray(v.fillna(False) if isinstance(v, pd.Series) else v, dtype=bool) for k, v in f.items()}
