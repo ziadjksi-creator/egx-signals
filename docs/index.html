@@ -174,7 +174,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.8.0';
+const UI_VERSION='0.8.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -383,10 +383,19 @@ function startAsk(p){
     const k=b/(p.entry||b);  // keep the plan's distances if you bought at another price
     const A=fills();A.push({id:String(Date.now()),sym:tk(p.symbol),buy:b,q,stop:+(p.stop*k).toFixed(3),target:+(p.target*k).toFixed(3),
       start,due,due_ms:cairoMs(due,14,0),date:c.date,conf:p.conf,exp_ret:p.exp_ret});
-    saveFills(A);closeSheet();buzz();toast('بدأنا ✓ هتابعها معاك');
+    saveFills(A);closeSheet();buzz();undoToast(A[A.length-1].id);
     document.querySelector('nav button[data-v="mine"]').click();renderReal()};
 }
 
+function undoToast(id){const el=$('toast');el.innerHTML='بدأنا ✓ هتابعها معاك <button id="undo" style="margin-right:10px;background:none;border:1px solid var(--line);color:#fda4af;border-radius:10px;padding:3px 10px;font:inherit">تراجع</button>';
+  el.style.pointerEvents='auto';el.classList.add('on');clearTimeout(el._t);
+  $('undo').onclick=()=>{saveFills(fills().filter(x=>x.id!==id));renderReal();el.classList.remove('on');toast('اتلغت ✓')};
+  el._t=setTimeout(()=>{el.classList.remove('on');el.style.pointerEvents=''},7000)}
+function cancelAsk(id){const x=fills().find(y=>y.id===id);if(!x)return;
+  $('sheet-c').innerHTML=`<h3>إلغاء صفقة ${esc(x.sym)}؟</h3><div class="m">استخدم ده لو دوست بالغلط أو ما اشتريتش فعلًا. ${x.sell>0?'الصفقة هتتشال من السجل، وربحها أو خسارتها هيتشال من رأس مالك.':'الصفقة هتتشال كأنها ما حصلتش، ومش هتأثر على رأس مالك.<br>لو اشتريت وبعت فعلًا، استخدم "قفلت الصفقة" بدل كده.'}</div>
+   <div class="btns"><button class="btn" id="cy" style="background:linear-gradient(135deg,#e11d48,#f43f5e)">أيوه، الغيها</button><button class="btn ghost" id="cn">لأ، سيبها</button></div>`;
+  $('sbg').classList.add('on');$('sheet').classList.add('on');
+  $('cn').onclick=closeSheet;$('cy').onclick=()=>{saveFills(fills().filter(y=>y.id!==id));closeSheet();renderReal();renderOps();buzz();toast('الصفقة اتلغت ✓')}}
 function equityChart(){
   const done=fills().filter(x=>x.sell>0).sort((a,b)=>(a.sold||'').localeCompare(b.sold||''));
   const pts=[startCap()];done.forEach(x=>pts.push(pts[pts.length-1]+fillEGP(x)));
@@ -422,18 +431,19 @@ function renderReal(){
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
      ${x.stop?`<div class="lvl" style="margin-top:10px"><div><small>وقف</small><b class="dn">${f(x.stop)}</b></div><div><small>آخر يوم</small><b>${esc(x.due||'-')}</b></div><div><small>هدف</small><b class="up">${f(x.target)}</b></div></div>`:''}
      ${prog!=null?`<div class="track"><i style="right:${100-prog}%"></i></div>`:''}${st}
-     <div class="btns"><button class="btn" data-sell="${x.id}">قفلت الصفقة</button><button class="btn ghost" data-del="${x.id}" style="flex:0 0 52px">🗑</button></div></div>`}).join('');
+     <div class="btns"><button class="btn" data-sell="${x.id}">✅ قفلت الصفقة</button><button class="btn ghost" data-cancel="${x.id}" style="color:#fda4af">✖ إلغاء (غلطة)</button></div></div>`}).join('');
   $('real').innerHTML=`<div class="glass note">${S.t}</div>
    <div class="kpis" style="margin-bottom:10px"><div class="glass kpi"><b>${num(cap())}</b><span>رأس مالك دلوقتي</span></div>
     <div class="glass kpi"><b class="${R>0?'up':R<0?'dn':''}">${(R>0?'+':'')+num(R)}</b><span>ربح/خسارة محقق (ج)</span></div>
     <div class="glass kpi"><b>${done.length?Math.round(wins/done.length*100)+'%':'—'}</b><span>نسبة الكسب (${done.length})</span></div></div>
    ${equityChart()?`<div class="glass note">${equityChart()}<div class="m">رأس مالك بعد كل صفقة قفلتها (بعد العمولات)</div></div>`:''}
    ${drift}${tracker||'<div class="glass empty m">مفيش صفقات شغالة. افتح أي كارت ودوس "نبدأ الصفقة".</div>'}
-   ${done.length?`<details class="glass note"><summary>الصفقات اللي قفلتها (${done.length})</summary>${done.slice().reverse().map(x=>{const v=fillNet(x);return`<div class="row"><span>${esc(x.sym)} • ${x.q} سهم • ${esc(x.sold||'')}</span><b class="${v>0?'up':'dn'} ltr">${(v>0?'+':'')+num(fillEGP(x))} EGP (${(v>0?'+':'')+v.toFixed(2)}%)</b></div>`}).join('')}</details>`:''}
+   ${done.length?`<details class="glass note"><summary>الصفقات اللي قفلتها (${done.length})</summary>${done.slice().reverse().map(x=>{const v=fillNet(x);return`<div class="row"><span>${esc(x.sym)} • ${x.q} سهم • ${esc(x.sold||'')}</span><span><b class="${v>0?'up':'dn'} ltr">${(v>0?'+':'')+num(fillEGP(x))} EGP (${(v>0?'+':'')+v.toFixed(2)}%)</b> <button class="ib" data-delc="${x.id}" style="display:inline-grid;width:28px;height:28px;font-size:12px">✖</button></span></div>`}).join('')}</details>`:''}
    <button class="btn ghost" id="addf" style="width:100%;margin-top:6px">＋ سجّل صفقة يدوي</button>`;
   $('addf').onclick=()=>fillForm();
   document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>fillForm(b.dataset.sell));
-  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){saveFills(fills().filter(x=>x.id!==b.dataset.del));renderReal();toast('اتمسحت')}else{b.dataset.ok=1;b.textContent='؟';toast('دوس تاني للتأكيد')}});
+  document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{buzz();cancelAsk(b.dataset.cancel)});
+  document.querySelectorAll('[data-delc]').forEach(b=>b.onclick=()=>{buzz();cancelAsk(b.dataset.delc)});
 }
 function fillForm(sellId){
   const x=sellId?fills().find(y=>y.id===sellId):null;
@@ -469,27 +479,73 @@ function renderMarket(){
 }
 
 /* ---------- trust ---------- */
+/* ---------- trust: interactive ---------- */
+let TR={cap:null,set:'rec'};
+function countUp(el,to,dec=0,suf=''){const t0=performance.now(),from=+(el.dataset.v||0);el.dataset.v=to;
+  const step=t=>{const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3),v=from+(to-from)*e;el.textContent=(v>0&&suf==='%'&&el.dataset.sign?'+':'')+v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function renderTrust(){
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
-  const c=cap(),A=BT.at_recommended_capital,T=BT.trust||[],ok=T.filter(t=>t.ok).length;
-  const CT=BT.confidence_test||(DATA&&DATA.confidence_test),MT=BT.model_rank_test,min=(BT.money||{}).recommended_min_capital;
-  const sys=BT.system||{},asys=A&&A.system||{};
-  const block=(title,score,tt)=>`<div class="glass note"><div class="m">${title}</div><div class="score">${score}</div>
-    ${tt.map(t=>`<div class="chk"><i>${t.ok?'✅':'❌'}</i><div><b>${esc(t.label_ar)}</b><div class="m">${esc(t.detail_ar)}</div></div></div>`).join('')}</div>`;
+  const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
+  if(TR.cap==null){const c=cap();TR.cap=caps.filter(x=>x<=c).pop()||caps[0]}
+  const A=BT.at_recommended_capital,CT=BT.confidence_test,MT=BT.model_rank_test;
   $('trust').innerHTML=`
-   <div class="glass note ${sys.cagr_pct>(BT.money||{}).bank_rate_pct?'ok':'bad'}">على رأس مالك (${num((BT.money||{}).capital||c)} ج): عائد سنوي متوقع ${pc(sys.cagr_pct,0)} مقابل ${L(((BT.money||{}).bank_rate_pct||20)+'%')} في البنك، وأقصى نزول ${pc(sys.max_drawdown_pct,0)}.</div>
-   ${A?`<div class="glass note ${asys.cagr_pct>20?'ok':''}">على ${num(A.capital)} ج (أقل مبلغ النظام بيستاهل فيه): عائد ${pc(asys.cagr_pct,0)} وأقصى نزول ${pc(asys.max_drawdown_pct,0)} • اجتاز ${L(A.trust_score)} اختبارات.</div>`:''}
-   ${CT?`<div class="glass note"><b>🧠 نموذج الثقة</b><div class="m" style="margin-top:4px">اتدرب على ${num(CT.train_rows)} فرصة قديمة، واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش.</div>
-    <div class="row"><span>اللي بيتعلمه</span><b>${({win:'الصفقة تقفل مكسب',target:'الصفقة توصل الهدف',return:'مقدار الربح'})[CT.target]||'الصفقة تقفل مكسب'}</b></div>
-    <div class="row"><span>أقل 20% ثقة: متوسط الصفقة</span><b class="ltr">${CT.bottom20_ret_pct??'-'}%</b></div>
-    <div class="row"><span>نسبة الكسب في كل الفرص</span><b class="ltr">${CT.base_win_pct}%</b></div>
-    <div class="row"><span>نسبة الكسب في أعلى 20% ثقة</span><b class="ltr ${CT.top20_win_pct>CT.base_win_pct?'up':'dn'}">${CT.top20_win_pct}%</b></div>
-    <div class="row"><span>متوسط الصفقة: الكل ← الأعلى ثقة</span><b class="ltr">${CT.all_ret_pct}% → ${CT.top20_ret_pct}%</b></div>
-    <div class="m" style="margin-top:6px">${CT.skill?'✅ النموذج بيفرق فعلًا بين الفرص على سنين ما شافهاش.':'⚠️ بصراحة: على سنين ما شافهاش، النموذج لسه مش بيفرق كتير بين فرصة وفرصة، فالنسب هتطلع قريبة من بعض (حوالي 50%). ميزة النظام جاية من إن الصفقات الكسبانة أكبر من الخسرانة، مش من نسبة كسب عالية.'}</div>
-    ${MT?`<div class="m" style="margin-top:6px">${MT.adopted?'✅ الترتيب بالنموذج كسب في الاختبار، فالبرنامج بيستخدمه في الاختيار.':'ℹ️ الترتيب بالنموذج ما كسبش الاختيار القديم في الاختبار، فبيظهر كنسبة ثقة بس ومش بيغيّر الاختيار.'} (${pc(MT.model_rank.cagr_pct,0)} مقابل ${pc(MT.patterns_rank.cagr_pct,0)} سنويًا)</div>`:''}</div>`:''}
-   ${block(`اختبارات الثقة على ${num((BT.money||{}).capital||c)} ج`,L(`${ok}/${T.length}`),T)}
-   ${A?`<details class="glass note"><summary>اختبارات الثقة على ${num(A.capital)} ج (${L(A.trust_score)})</summary>${A.trust.map(t=>`<div class="chk"><i>${t.ok?'✅':'❌'}</i><div><b>${esc(t.label_ar)}</b><div class="m">${esc(t.detail_ar)}</div></div></div>`).join('')}</details>`:''}
+   <div class="glass note">
+    <div class="m">حرّك الشريط وشوف النظام بيعمل إيه بكل مبلغ (اختبار على ${L(f(BT.system&&BT.system.years||3))} سنين ما اتدربش عليها، بعمولات ثاندر الحقيقية)</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><b style="font-size:22px" id="tc-cap"></b><span class="tag" id="tc-verd"></span></div>
+    <input type="range" id="tc-r" min="0" max="${caps.length-1}" step="1" value="${caps.indexOf(TR.cap)}" style="width:100%;accent-color:#7c8cff">
+    <div style="display:flex;justify-content:space-between" class="m">${caps.map(c=>`<span>${c>=1000?c/1000+'k':c}</span>`).join('')}</div>
+    <div style="margin-top:14px"><div class="row" style="border:0;padding:2px 0"><span>النظام في السنة</span><b id="tc-cagr" class="ltr" data-sign="1">0%</b></div>
+     <div class="bar" style="height:10px"><i id="tc-b1" style="width:0;background:linear-gradient(90deg,#7c8cff,#22d3ee)"></i></div>
+     <div class="row" style="border:0;padding:8px 0 2px"><span>البنك في السنة</span><b class="ltr">${(BT.money||{}).bank_rate_pct||20}%</b></div>
+     <div class="bar" style="height:10px"><i id="tc-b2" style="width:0;background:#64748b"></i></div></div>
+    <div class="kpis" style="margin-top:12px"><div class="glass kpi"><b id="tc-dd" class="dn">0%</b><span>أقصى نزول</span></div>
+     <div class="glass kpi"><b id="tc-win">0%</b><span>نسبة الكسب</span></div><div class="glass kpi"><b id="tc-cost">0%</b><span>العمولة/صفقة</span></div></div>
+    <div class="m" style="margin-top:10px" id="tc-yr"></div></div>
+   <div class="glass note">
+    <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn ${TR.set==='mine'?'':'ghost'}" data-set="mine" style="flex:1;padding:8px">على ${num((BT.money||{}).capital||1000)} ج</button>${A?`<button class="btn ${TR.set==='rec'?'':'ghost'}" data-set="rec" style="flex:1;padding:8px">على ${num(A.capital)} ج</button>`:''}</div>
+    <div id="tc-set"></div></div>
+   ${CT?`<details class="glass note"><summary><b>🧠 نموذج الثقة: بيفرز إزاي؟</b></summary>
+    <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
+    ${(CT.calibration_is_model||[]).map((r,i,arr)=>{const mx=Math.max(...arr.map(x=>Math.abs(x.avg_ret_pct)))||1;return `<div class="row" style="border:0;padding:3px 0"><span>${['الأقل','','الوسط','','الأعلى'][i]||''} ثقة</span><b class="ltr ${r.avg_ret_pct>0?'up':'dn'}">${r.avg_ret_pct>0?'+':''}${r.avg_ret_pct}% • كسب ${r.win_pct}%</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.avg_ret_pct)/mx*100}" style="width:0;background:${r.avg_ret_pct>0?'var(--g)':'var(--r)'}"></i></div>`}).join('')}
+    <div class="m" style="margin-top:8px">${CT.skill?'النموذج بيفرق في حجم الربح أكتر من نسبة الكسب: نسبة الكسب حوالي 50% في كل المستويات.':'النموذج لسه مش بيفرق كفاية بين الفرص.'}${MT?` • الترتيب بيه ${MT.adopted?'اتعمد':'ما اتعمدش'} (${pc(MT.model_rank.cagr_pct,0)} مقابل ${pc(MT.patterns_rank.cagr_pct,0)} سنويًا).`:''}</div></details>`:''}
    <p class="m" style="margin:8px 4px">${esc(BT.verdict_ar||'')}</p>`;
+  const upd=()=>{const c=caps[+$('tc-r').value];TR.cap=c;
+    const r=G.find(x=>x.capital===c&&x.best)||G.find(x=>x.capital===c)||{},bank=(BT.money||{}).bank_rate_pct||20;
+    $('tc-cap').textContent=num(c)+' ج';
+    const good=r.cagr_pct>bank&&r.max_drawdown_pct>-25,ok=r.cagr_pct>0;
+    const v=$('tc-verd');v.className='tag '+(good?'go':ok?'wt':'no');v.textContent=good?'يستاهل':ok?'أقل من البنك':'خسران';
+    countUp($('tc-cagr'),r.cagr_pct||0,1,'%');countUp($('tc-dd'),r.max_drawdown_pct||0,0,'%');countUp($('tc-win'),r.win_rate_pct||0,0,'%');countUp($('tc-cost'),r.avg_cost_pct||0,2,'%');
+    const mx=Math.max(60,bank,r.cagr_pct||0);$('tc-b1').style.width=Math.max(0,(r.cagr_pct||0)/mx*100)+'%';$('tc-b2').style.width=bank/mx*100+'%';
+    $('tc-b1').style.background=(r.cagr_pct||0)<0?'var(--r)':'linear-gradient(90deg,#7c8cff,#22d3ee)';
+    const yrs=BT.system&&BT.system.years||3,end=c*Math.pow(1+(r.cagr_pct||0)/100,1);
+    $('tc-yr').innerHTML=`لو حطيت ${num(c)} ج: بعد سنة يبقوا حوالي <b style="color:var(--tx)">${num(end)} ج</b> (البنك: ${num(c*(1+bank/100))} ج) • حوالي ${Math.round((r.trades||0)/yrs)} صفقة في السنة • ${r.slots===1?'صفقة واحدة في نفس الوقت':'صفقتين في نفس الوقت'}`;
+    buzz()};
+  $('tc-r').oninput=upd;upd();
+  document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{TR.set=b.dataset.set;buzz();renderTrust()});
+  renderTrustSet();
+  setTimeout(()=>document.querySelectorAll('.grow').forEach(e=>e.style.width=e.dataset.w+'%'),60);
+}
+function renderTrustSet(){
+  const A=BT.at_recommended_capital,mine=TR.set!=='rec'||!A;
+  const T=mine?(BT.trust||[]):A.trust,W=mine?(BT.walk_forward||[]):A.walk_forward||[];
+  const ok=T.filter(t=>t.ok).length,r=34,C=2*Math.PI*r,col=ok/T.length>=.8?'#22c55e':ok/T.length>=.5?'#f59e0b':'#f43f5e';
+  const mx=Math.max(10,...W.map(w=>Math.abs(w.account_pct||0)));
+  $('tc-set').innerHTML=`<div style="display:flex;align-items:center;gap:14px">
+    <div class="ring" style="width:84px;height:84px"><svg width="84" height="84"><circle class="bgc" cx="42" cy="42" r="${r}"/><circle class="fg" cx="42" cy="42" r="${r}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-ok/T.length)}"/></svg><b style="color:${col};font-size:20px">${ok}/${T.length}</b></div>
+    <div><b>اختبارات الثقة اللي عدّاها</b><div class="m">دوس على أي اختبار تشوف تفاصيله</div></div></div>
+   <div style="margin-top:10px">${T.map((t,i)=>`<div class="chk" data-chk="${i}" style="cursor:pointer;display:block"><div style="display:flex;gap:10px;justify-content:space-between"><span>${t.ok?'✅':'❌'} <b>${esc(t.label_ar)}</b></span><span class="m arr">▾</span></div><div class="m det" style="display:none;margin-top:6px">${esc(t.detail_ar)}</div></div>`).join('')}</div>
+   ${W.length?`<h3 style="margin:16px 0 6px;font-size:13px;color:var(--m)">كل سنة لوحدها (الأنماط اتختارت من السنين اللي قبلها بس) • دوس على السنة</h3>
+   <div style="display:flex;align-items:center;gap:6px;height:150px;direction:ltr">${W.map((w,i)=>{const v=w.account_pct||0,h=Math.abs(v)/mx*65;return `<div data-yr="${i}" style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:center;cursor:pointer;position:relative">
+     <div style="height:65px;display:flex;align-items:flex-end;justify-content:center"><div class="grow-h" data-h="${v>0?h:0}" style="width:70%;height:0;border-radius:6px 6px 0 0;background:var(--g);transition:height .9s cubic-bezier(.2,.8,.2,1)"></div></div>
+     <div style="height:65px;display:flex;align-items:flex-start;justify-content:center"><div class="grow-h" data-h="${v<0?h:0}" style="width:70%;height:0;border-radius:0 0 6px 6px;background:var(--r);transition:height .9s cubic-bezier(.2,.8,.2,1)"></div></div>
+     <div class="m" style="position:absolute;bottom:-18px;left:0;right:0;text-align:center">${w.year}${w.partial?'*':''}</div></div>`}).join('')}</div>
+   <div class="glass note" id="yr-info" style="margin-top:24px">دوس على أي سنة</div>`:''}`;
+  animateRings($('tc-set'));
+  setTimeout(()=>document.querySelectorAll('.grow-h').forEach(e=>e.style.height=e.dataset.h+'px'),60);
+  document.querySelectorAll('[data-chk]').forEach(el=>el.onclick=()=>{const d=el.querySelector('.det');const o=d.style.display==='none';d.style.display=o?'block':'none';el.querySelector('.arr').textContent=o?'▴':'▾';buzz()});
+  document.querySelectorAll('[data-yr]').forEach(el=>el.onclick=()=>{const w=W[+el.dataset.yr];buzz();
+    $('yr-info').innerHTML=`<b>${w.year}${w.partial?' (لسه مكملتش)':''}</b>: الحساب ${pc(w.account_pct,1)} • المؤشر ${pc(w.index_pct,1)} • ${w.trades} صفقة • كسب ${L(w.win_rate_pct+'%')} • أقصى نزول ${pc(w.max_drawdown_pct,0)} • أحسن من ${L(w.beats_random_pct+'%')} من الاختيار العشوائي`;
+    document.querySelectorAll('[data-yr]').forEach(x=>x.style.opacity=x===el?1:.45)});
 }
 function renderSettings(){
   let al='';
