@@ -826,3 +826,26 @@ def test_guardian_path_table_counts_open_days_only():
     assert g["trades"] == len(tl)
     assert sum(r["n"] for r in g["rows"]) <= len(tl) * 5   # at most 5 open closes per 6-day trade
     assert all(r["n"] >= guardian.MIN_N for r in g["rows"])
+
+
+def test_news_desk_feed_alerts_and_library(tmp_path, monkeypatch):
+    import datetime as dt
+    import gzip
+    import json
+    from engine import agency
+    heads = [{"t": "البنك التجاري الدولي يعلن توزيع كوبون نقدي", "src": "مباشر", "u": "u1", "at": "2026-12-09T10:00+00:00"},
+             {"t": "البورصة المصرية تربح 11 مليار جنيه", "src": "المال", "u": "u2", "at": "2026-12-09T09:00+00:00"}]
+    monkeypatch.setattr(agency, "google_news", lambda q, days=3: [dict(h) for h in heads])
+    prof = {"COMI.CA": {"description": "Commercial International Bank - Egypt (CIB) S.A.E."}}
+    now = dt.datetime(2026, 12, 9, 12, 0, tzinfo=dt.timezone.utc)
+    feed, al = agency.run(str(tmp_path), str(tmp_path / "lib"), prof, {"COMI.CA"}, {"COMI.CA"}, now)
+    assert len(feed["items"]) == 2 and feed["items"][0]["s"] == "COMI.CA" and feed["items"][0]["ev"] == "توزيعات"
+    assert len(al) == 1 and al[0]["id"].startswith("news:")
+    # cached within the TTL: no refetch, the same alert is still offered (phones dedupe by id)
+    feed2, al2 = agency.run(str(tmp_path), str(tmp_path / "lib"), prof, {"COMI.CA"}, {"COMI.CA"}, now + dt.timedelta(minutes=10))
+    assert [a["id"] for a in al2] == [a["id"] for a in al]
+    # after the TTL: the same headlines are not new, so no new alert and no duplicate in the library
+    feed3, al3 = agency.run(str(tmp_path), str(tmp_path / "lib"), prof, {"COMI.CA"}, {"COMI.CA"}, now + dt.timedelta(hours=2))
+    assert len(feed3["items"]) == 2 and [a["id"] for a in al3] == [a["id"] for a in al]
+    lines = gzip.open(tmp_path / "lib" / "2026" / "12" / "09.jsonl.gz", "rt", encoding="utf-8").read().strip().splitlines()
+    assert len(lines) == 2 and json.loads(lines[0])["t"]

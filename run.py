@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import archive, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -511,8 +511,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     stocks[s_] = snap
             except Exception as e:  # noqa: BLE001
                 errors.append(f"stock_view {s_}: {type(e).__name__}: {str(e)[:60]}")
-        _save(os.path.join(out_dir, "stocks.json"), {"version": version, "generated_at": now.isoformat(),
-                                                     "bar_date": bar_date, "medians": med, "stocks": stocks})
+        with open(os.path.join(out_dir, "stocks.json"), "w", encoding="utf-8") as f:   # compact: the page downloads it
+            json.dump({"version": version, "generated_at": now.isoformat(), "bar_date": bar_date, "medians": med,
+                       "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"), default=_jsonable)
     except Exception as e:  # noqa: BLE001
         errors.append(f"stocks.json: {type(e).__name__}: {str(e)[:80]}")
     mom_now = None
@@ -599,6 +600,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "picks": approved, "errors": (errors + scout["errors"])[:60],
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
+    if provider == "yahoo":   # the news desk: market feed, stock headlines, event alerts, the library
+        try:
+            watch = set(card_syms) | {p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")}
+            _, news_alerts = agency.run(out_dir, os.path.join(ROOT, "data", "library"), (uni or {}).get("profiles") or {},
+                                        set(dfs), watch, now, out["errors"])
+            out["alerts"] += [{k: v for k, v in a.items() if k != "made"} for a in news_alerts]
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"news desk: {type(e).__name__}: {str(e)[:80]}")
     if provider == "yahoo":
         if "pushed" not in state:   # first run with server push: don't replay alerts that were already due
             state["pushed"] = [a["id"] for a in out["alerts"] if not a.get("at") or a["at"] <= int(now.timestamp() * 1000)]

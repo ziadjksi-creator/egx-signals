@@ -192,6 +192,11 @@ input.inp{width:100%}
 .links a{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px}
 .links a span{color:var(--m);font-size:12px}
 .fav{background:none;border:0;font-size:20px;cursor:pointer;padding:0 4px}
+
+.nrow{display:block;padding:10px 0;border-bottom:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px;line-height:1.6}
+.nrow:last-of-type{border-bottom:0}.nsym{color:var(--au);cursor:pointer}
+.heat{display:flex;flex-wrap:wrap;gap:4px}.heat span{display:grid;place-items:center;min-width:54px;padding:6px 4px;border-radius:8px;font-size:10.5px;line-height:1.3;cursor:pointer;font-variant-numeric:tabular-nums;direction:ltr}
+.heat b{font-size:11.5px}
 </style>
 </head>
 <body>
@@ -232,6 +237,7 @@ input.inp{width:100%}
   <section class="view" id="v-mkt">
     <h2>حالة السوق</h2>
     <div id="market"></div>
+    <div id="mpro"></div>
     <h2>كل الأسهم <small>دوس على أي سهم</small></h2>
     <div id="stocks"></div>
     <div id="learn"></div>
@@ -258,7 +264,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.35.0';
+const UI_VERSION='0.36.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -748,7 +754,7 @@ function renderMarket(){
    ${mkExtra()}`;
   document.querySelectorAll('#market [data-sym]').forEach(e=>e.onclick=()=>{buzz();if(SK(e.dataset.sym))openStock(e.dataset.sym);else{const c=allCards().find(x=>x.symbol===e.dataset.sym);if(c)openSheet(c);else window.open('https://www.tradingview.com/chart/?symbol=EGX%3A'+tk(e.dataset.sym),'_blank')}});
   setTimeout(()=>$('market').querySelectorAll('.grow').forEach(e=>e.style.width=e.dataset.w+'%'),60);
-  renderStocks();if($('learn')&&!$('learn').innerHTML)$('learn').innerHTML=learnBox();
+  renderMarketPro();renderStocks();if($('learn')&&!$('learn').innerHTML)$('learn').innerHTML=learnBox();
 }
 function allCards(){const A=DATA.agents||{};return [...(DATA.watchlist||[]),...(DATA.preview||[]),...(((A.executive||{}).decisions)||[])]}
 function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)return'';
@@ -1037,7 +1043,7 @@ function snowSvg(F){/* five axes, each = share of checks passed (blank when no d
 function stockRT(){return (BT&&BT.rating_test)||null}
 function ratingNote(){const T=stockRT();if(!T)return '<div class="why">التقييم ده لسه ما اتختبرش على البورصة المصرية. الحسبة اليومية هتختبره.</div>';
   const R=(T.oos||T).rows||[],g=k=>R.find(r=>r.label===k)||{};
-  return `<div class="why">اتختبر على ${L(T.stocks)} سهم: الأسهم اللي تقييمها "شراء قوي" عملت ${pc(g('شراء قوي').avg_excess_pct,2)} عن متوسط السوق في الـ10 أيام اللي بعدها، و"بيع قوي" عملت ${pc(g('بيع قوي').avg_excess_pct,2)}. ${T.useful?'الفرق ده ثابت إحصائيًا.':'<b>الفرق ده صغير ومش ثابت، فما تعتمدش عليه لوحده.</b>'}</div>`}
+  return `<div class="why">اتختبر على ${L(T.stocks)} سهم: الأسهم اللي تقييمها "شراء قوي" عملت ${pc(g('شراء قوي').avg_excess_pct,2)} عن متوسط السوق في الـ10 أيام اللي بعدها، و"بيع قوي" عملت ${pc(g('بيع قوي').avg_excess_pct,2)}. ${T.useful?'الفرق ده ثابت إحصائيًا.':'<b>الفرق ده صغير ومش ثابت، فما تعتمدش عليه لوحده.</b>'}${g('شراء').avg_excess_pct!=null&&g('شراء').avg_excess_pct<=0?` أما "شراء" العادي فعمل ${pc(g('شراء').avg_excess_pct,2)}، يعني اللي يفرق هو "شراء قوي" بس.`:''} ده وصف إحصائي مش ضمان.</div>`}
 function openStock(sym){
   const s=sym.endsWith('.CA')?sym:sym+'.CA',S=SK(s),q=Q(s),pr=((UNI&&UNI.profiles)||{})[s]||{},card=allCards().find(c=>c.symbol===s);
   if(!S){if(card)return openSheet(card);toast('مفيش بيانات كفاية عن السهم ده');return}
@@ -1057,7 +1063,7 @@ function openStock(sym){
    ${(S.tips||[]).length?`<h3>💡 حاجات تعرفها</h3>${S.tips.map(([k,t])=>`<div class="tip"><i>${{up:'🟢',dn:'🔴',warn:'⚠️',info:'ℹ️'}[k]||'•'}</i>${esc(t)}</div>`).join('')}`:''}
    <h3>📐 لو دخلت بقواعد النظام</h3>${ladder(p)}
    <div class="m">وقف 1.5 مرة متوسط الحركة اليومية (${pc(-S.risk_pct,1)})، وهدف 2.5 مرة لحد 10% (${pc(S.gain_pct,1)})، ولحد 10 أيام تداول.</div>
-   ${alertBox(s)}
+   ${alertBox(s)}${stockNews(s)}
    <h3>أرقام</h3>
    <div class="row"><span>أعلى / أقل سعر في سنة</span><b class="ltr">${f(S.hi52)} / ${f(S.lo52)}</b></div>
    <div class="row"><span>التغير: أسبوع • شهر • 3 شهور</span><b class="ltr">${pc(S.ch5)} • ${pc(S.ch20)} • ${pc(S.ch60)}</b></div>
@@ -1123,6 +1129,7 @@ function renderPlan(){
      ${S?`<div class="qchips"><button data-ptg="sys">النظام</button>${S.res&&S.res>entry?'<button data-ptg="res">المقاومة</button>':''}<button data-ptg="2r">2 مرة المخاطرة</button><button data-ptg="10">+10%</button></div>`:''}</div>
    </div><div class="why">رأس مالك الكلي ${num(cap())} ج (من الإعدادات). الميزانية هي اللي هتحطه في الصفقة دي بس.</div></div>
    ${out}
+   ${shortNote()}
    ${saved.length?`<h2>خططك المحفوظة</h2><div class="glass note">${saved.map((x,i)=>`<div class="row"><span data-pl="${i}" style="cursor:pointer"><b>${esc(x.sym)}</b> • ${num(x.q)} سهم بـ ${L(f(x.entry))} • وقف ${L(f(x.stop))} • هدف ${L(f(x.tgt))}<br><span class="m">${esc(x.date)}</span></span><button class="ib" data-pld="${i}" aria-label="مسح">🗑️</button></div>`).join('')}</div>`:''}`;
   const upd=(k,v)=>{store.set(k,v);renderPlan()};
   $('plB').onchange=e=>upd('plan_budget',e.target.value);$('plR').onchange=e=>upd('plan_risk',e.target.value);
@@ -1142,6 +1149,8 @@ function renderPlan(){
     saveFills(A);buzz();toast(`اتسجلت ✓ حط أمر بيع عند الوقف ${f(stop)} في ثاندر`);document.querySelector('nav button[data-v="mine"]').click();renderReal()};
 }
 function plans(){try{return JSON.parse(store.get('plans','[]'))}catch(e){return[]}}
+function shortNote(){const H=BT&&BT.hold_tests;if(!H||!H.rows)return '';const r=k=>H.rows.find(x=>x.max_hold===k);const a=r(5),b=r(H.current||10);if(!a||!b)return '';
+  return `<div class="glass note" style="margin-top:10px"><b>⚡ صفقات أقصر؟</b><div class="why" style="font-size:13px">اتجرب نفس النظام بمدة أقصاها 5 أيام بدل ${b.max_hold}: العائد ${pc(a.cagr_pct,1)} في السنة مقابل ${pc(b.cagr_pct,1)}، وأسوأ نزول ${pc(a.max_drawdown_pct,1)} مقابل ${pc(b.max_drawdown_pct,1)}. ${a.cagr_pct<b.cagr_pct?'يعني الأقصر كان أوحش، فالبرنامج مش بيقترحه.':'الأقصر كان أحسن هنا، بس محتاج يثبت في الحسبات الجاية قبل ما يتعمد.'} التداول في نفس اليوم (T+0) محتاج أسعار لحظية تاريخية مش متاحة، فما اتختبرش.</div></div>`}
 
 /* ---------- edit any of my trades ---------- */
 function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
@@ -1269,6 +1278,43 @@ function checkPAlerts(){/* page-side ring for price alerts (when the page is ope
       try{if('Notification' in window&&Notification.permission==='granted')new Notification('🔔 '+a.sym,{body:`السعر ${f(q.price)} وصل التنبيه ${f(a.price)}`})}catch(e){}}});
   if(ch)store.set('pa_fired',JSON.stringify(fired.slice(-100)))}
 
+
+/* ================= v0.36: news desk, results calendar, market map ================= */
+let NEWS=null;
+const agoAr=iso=>{if(!iso)return'';const m=(Date.now()-new Date(iso))/6e4;return m<60?`من ${Math.max(1,Math.round(m))} دقيقة`:m<1440?`من ${Math.round(m/60)} ساعة`:`من ${Math.round(m/1440)} يوم`};
+function newsRow(h){return `<a class="nrow" href="${esc(h.u)}" target="_blank" rel="noopener"><div>${esc(h.t)}</div>
+  <div class="m" style="font-size:11.5px;margin-top:3px">${h.s?`<b class="nsym" data-nsym="${esc(h.s)}">${tk(h.s)}</b> • `:''}${h.ev?`<span class="chip" style="padding:1px 8px">${esc(h.ev)}</span> • `:''}${esc(h.src||'')} • ${agoAr(h.at)}</div></a>`}
+function newsBox(){if(!NEWS||!(NEWS.items||[]).length)return '';
+  const it=NEWS.items.slice(0,store.get('news_all','')==='1'?60:12);
+  return `<h2>📰 آخر الأخبار <small>${agoAr(NEWS.fetched_at)}</small></h2><div class="glass note">${it.map(newsRow).join('')}
+   ${NEWS.items.length>12&&store.get('news_all','')!=='1'?'<button class="btn ghost" id="newsAll" style="width:100%;margin-top:8px">اعرض أخبار أكتر</button>':''}
+   <div class="why">عناوين من Google News بتتجمع لوحدها كل 45 دقيقة وبتتحفظ في مكتبة البرنامج. الخبر المهم عن سهم معاك أو تحت المراقبة بيوصلك إشعار.</div></div>`}
+function stockNews(s){const it=((NEWS&&NEWS.items)||[]).filter(h=>h.s===s).slice(0,5);
+  return it.length?`<h3>📰 أخبار السهم</h3>${it.map(newsRow).join('')}`:''}
+function calBox(){/* the results dates TradingView publishes, next 45 days */
+  const P=(UNI&&UNI.profiles)||{},now=new Date(),lim=new Date(Date.now()+45*864e5);
+  const rows=Object.entries(P).map(([s,p])=>{const d=p.earnings_release_next_date;if(!d)return null;const t=/^\d+$/.test(String(d))?new Date(+d*1000):new Date(String(d).slice(0,10)+'T12:00:00Z');
+    return t>=new Date(now.toDateString())&&t<=lim?[s,t]:null}).filter(Boolean).sort((a,b)=>a[1]-b[1]);
+  if(!rows.length)return '';
+  return `<h2>📅 مواعيد النتايج الجاية</h2><div class="glass note">${rows.slice(0,15).map(([s,t])=>`<div class="row" data-cal="${s}" style="cursor:pointer"><span><b>${tk(s)}</b> <span class="m">${esc(name(s))}</span></span><b>${t.toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'})}</b></div>`).join('')}
+   <div class="why">السهم بيتحرك جامد حوالين النتايج، فخلي بالك لو عندك صفقة فيه.</div></div>`}
+function heatBox(){/* every liquid stock as a tile, grouped by sector, coloured by today's move */
+  if(!STK||!STK.stocks)return '';const P=(UNI&&UNI.profiles)||{},G={};
+  const all=store.get('heat_all','')==='1',top=new Set(Object.entries(STK.stocks).sort((a,b)=>(b[1].adv||0)-(a[1].adv||0)).slice(0,40).map(x=>x[0]));
+  Object.entries(STK.stocks).forEach(([s,S])=>{if(!all&&!top.has(s))return;const sec=(P[s]||{}).sector||'أخرى',q=Q(s),ch=q&&q.change_pct!=null?q.change_pct:S.ch1;(G[sec]=G[sec]||[]).push([s,ch??0,S.adv||0])});
+  const col=v=>{const a=Math.min(1,Math.abs(v)/4);return v>=0?`rgba(43,182,115,${0.12+0.6*a})`:`rgba(229,72,77,${0.12+0.6*a})`};
+  const secs=Object.entries(G).sort((a,b)=>b[1].reduce((x,y)=>x+y[2],0)-a[1].reduce((x,y)=>x+y[2],0));
+  return `<h2>🗺️ خريطة السوق النهارده</h2><div class="glass note">${secs.map(([sec,arr])=>`<div class="m" style="font-size:11.5px;margin:8px 0 4px">${esc(sec)}</div>
+   <div class="heat">${arr.sort((a,b)=>b[2]-a[2]).map(([s,ch])=>`<span data-ht="${s}" style="background:${col(ch)}"><b>${tk(s)}</b>${(ch>0?'+':'')+ch.toFixed(1)}%</span>`).join('')}</div>`).join('')}
+   ${all?'':`<button class="btn ghost" id="heatAll" style="width:100%;margin-top:8px">اعرض كل الأسهم (${Object.keys(STK.stocks).length})</button>`}
+   <div class="why">${all?'':'أكتر 40 سهم تداولًا. '}الأخضر طالع والأحمر نازل، وكل ما اللون يغمق الحركة أكبر.</div></div>`}
+function renderMarketPro(){const el=$('mpro');if(!el)return;
+  el.innerHTML=newsBox()+heatBox()+calBox();
+  el.querySelectorAll('[data-ht],[data-cal]').forEach(e=>e.onclick=()=>{buzz();openStock(e.dataset.ht||e.dataset.cal)});
+  el.querySelectorAll('[data-nsym]').forEach(e=>e.onclick=ev=>{ev.preventDefault();ev.stopPropagation();buzz();openStock(e.dataset.nsym)});
+  if($('newsAll'))$('newsAll').onclick=()=>{store.set('news_all','1');renderMarketPro()};
+  if($('heatAll'))$('heatAll').onclick=()=>{store.set('heat_all','1');renderMarketPro()}}
+
 /* ---------- header + notes ---------- */
 function renderHead(){
   const open=DATA.session==='open',age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -1310,7 +1356,8 @@ async function load(manual){
   const sig=x=>(x.watchlist||[]).map(w=>w.symbol).join('|')+'#'+x.decision_date;
   if(DATA&&sig(DATA)!==sig(d)){toast('🔔 قرار اليوم اتحدث');buzz();setTimeout(buzz,250)}
   DATA=d;BT=b||BT;UNI=u||UNI;
-  if(changed||manual||!STK){const k=await getJSON('stocks.json');if(k&&k.stocks){STK=k;try{store.set('last_stocks',JSON.stringify(k))}catch(e){}}
+  if(changed||manual||!STK){const [k,nw]=await Promise.all([getJSON('stocks.json'),getJSON('news_feed.json')]);if(nw&&nw.items)NEWS=nw;
+    if(k&&k.stocks){STK=k;try{store.set('last_stocks',JSON.stringify(k))}catch(e){}}
     else if(!STK){try{STK=JSON.parse(store.get('last_stocks','null'))}catch(e){}}}
   if(changed||manual){renderHead();renderAlloc();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();renderPlan();flashPrices();strongNotify();syncApp();syncFavs();checkPAlerts()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
