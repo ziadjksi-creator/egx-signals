@@ -1,6 +1,6 @@
 {
- "version": "0.5.5",
- "generated_at": "2026-12-09T10:10:52Z",
+ "version": "0.5.6",
+ "generated_at": "2026-12-09T10:12:22Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -15,9 +15,9 @@
    "high": 11.9,
    "low": 11.77,
    "close": 11.83,
-   "volume": 184530.0,
+   "volume": 185373.0,
    "source": "tradingview",
-   "at": "2026-12-09T12:07+02:00"
+   "at": "2026-12-09T12:12+02:00"
   },
   "JUFO.CA": {
    "open": 22.0,
@@ -26,24 +26,24 @@
    "close": 21.94,
    "volume": 89752.0,
    "source": "tradingview",
-   "at": "2026-12-09T12:09+02:00"
+   "at": "2026-12-09T12:12+02:00"
   }
  },
- "universe_size": 139,
- "capital": 100.0,
+ "universe_size": 140,
+ "capital": 1000.0,
  "market": {
-  "stocks_scanned": 139,
-  "liquid": 139,
+  "stocks_scanned": 140,
+  "liquid": 140,
   "regime": "bear",
-  "breadth50": 30.9,
-  "breadth200": 41.7,
+  "breadth50": 30.7,
+  "breadth200": 41.4,
   "advancers": 31,
-  "decliners": 105,
-  "index_change_pct": -0.94
+  "decliners": 106,
+  "index_change_pct": -1.01
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و30.9% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 105.",
+   "summary_ar": "فحصت 140 سهم (140 سيولتهم كويسة). الاتجاه العام هابط، و30.7% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 106.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
@@ -110,7 +110,7 @@
     {
      "name": "bearish_engulfing",
      "ar": "الابتلاع البيعي",
-     "count": 31
+     "count": 32
     },
     {
      "name": "shooting_star",
@@ -187,7 +187,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.1,
+     "score": 53.4,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -213,7 +213,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 51.9,
+     "score": 52.2,
      "bear_recent_ar": []
     },
     {
@@ -236,7 +236,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.4,
+     "score": 42.7,
      "bear_recent_ar": []
     }
    ],
@@ -488,7 +488,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.1,
+     "score": 53.4,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -516,7 +516,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 51.9,
+     "score": 52.2,
      "bear_recent_ar": [],
      "action": "راقب",
      "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
@@ -541,7 +541,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.4,
+     "score": 42.7,
      "bear_recent_ar": [],
      "action": "راقب",
      "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
@@ -680,9 +680,7 @@
   "history": []
  },
  "picks": [],
- "errors": [
-  "GTWL.CA: no data"
- ],
+ "errors": [],
  "kb_date": "2026-12-09T10:10:20Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
