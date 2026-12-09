@@ -1,0 +1,66 @@
+name: heartbeat
+# GitHub's cron never fired for this repo (0 scheduled runs since it was created), so the market runs
+# can't depend on it. This workflow keeps a single self-renewing chain alive: each beat starts the
+# signals run when the market needs it, sleeps until the next beat, then dispatches the next beat.
+# (workflow_dispatch is the one event the built-in token may trigger.) The cron below only restarts
+# the chain if it ever breaks; the concurrency group collapses duplicates to one chain.
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['.github/workflows/heartbeat.yml']
+  schedule:
+    - cron: '17 */2 * * *'
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Plan this beat (Cairo time)
+        id: plan
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt
+          from zoneinfo import ZoneInfo
+          now = dt.datetime.now(ZoneInfo("Africa/Cairo"))
+          trading = now.weekday() in (6, 0, 1, 2, 3)          # Sun..Thu
+          start, end = dt.time(9, 45), dt.time(16, 15)        # session previews + after-close final
+          in_window = trading and start <= now.time() <= end
+          research = trading and dt.time(15, 45) <= now.time() < dt.time(16, 1)  # once a day, after the close
+          if in_window:
+              sleep = 900
+          else:
+              d = now.date() if (trading and now.time() < start) else now.date() + dt.timedelta(days=1)
+              while d.weekday() in (4, 5):
+                  d += dt.timedelta(days=1)
+              nxt = dt.datetime.combine(d, start, tzinfo=now.tzinfo)
+              sleep = int(min(max((nxt - now).total_seconds(), 60), 5 * 3600))
+          print(f"signals={'yes' if in_window else 'no'}")
+          print(f"research={'yes' if research else 'no'}")
+          print(f"sleep={sleep}")
+          PY
+          cat "$GITHUB_OUTPUT"
+      - name: Start the signals run
+        if: steps.plan.outputs.signals == 'yes'
+        run: gh workflow run signals.yml -R "$REPO" --ref main || echo "::warning::signals dispatch failed"
+      - name: Start the daily research run
+        if: steps.plan.outputs.research == 'yes'
+        run: gh workflow run research.yml -R "$REPO" --ref main || echo "::warning::research dispatch failed"
+      - name: Wait for the next beat
+        run: sleep ${{ steps.plan.outputs.sleep }}
+      - name: Pass the baton
+        run: |
+          for i in 1 2 3 4 5; do
+            gh workflow run heartbeat.yml -R "$REPO" --ref main && exit 0
+            sleep $((i * 20))
+          done
+          echo "::error::could not dispatch the next beat"; exit 1
