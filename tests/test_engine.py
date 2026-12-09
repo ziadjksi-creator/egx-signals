@@ -635,3 +635,22 @@ def test_live_jump_warning_and_sector_peers():
     votes = {v["who"]: v for v in cm["votes"]}
     assert votes["risk"]["vote"] == "no" and cm["verdict"] == "ابعد"
     assert "أرخص من متوسط قطاعه" in votes["fund"]["why"]
+
+
+def test_archive_saves_once_and_learns_later():
+    import tempfile
+    from engine import archive, data
+    dfs = {f"S{i}.CA": data.synthetic(f"S{i}", n=300, seed=i) for i in range(4)}
+    root = tempfile.mkdtemp()
+    day = dfs["S0.CA"].index[-20]
+    cut = {s: d[d.index <= day] for s, d in dfs.items()}
+    cards = [{"symbol": "S1.CA", "action": "ادخل", "conf": 60, "peers": {"pe_med": 8.0},
+              "committee": {"verdict": "ادخل", "votes": [{"who": "spec", "vote": "ok", "why": "x"}]}, "news": {"score": 0.5}}]
+    prof = {"S1.CA": {"price_earnings_ttm": 6.0, "industry": "Banks"}}
+    p = archive.save(root, str(day.date()), cut, prof, cards, version="t")
+    assert p and archive.save(root, str(day.date()), cut, prof, cards, version="t") is None   # no rewrite
+    snap = archive.load_all(root)[0]
+    assert len(snap["bars"]) == 4 and snap["cards"][0]["committee"]["verdict"] == "ادخل"
+    ev = archive.evaluate(root, dfs)
+    assert ev["days"] == 1 and ev["cards"] == 1
+    assert set(ev["groups"]["التقييم"]) == {"أرخص من قطاعه"} and "عالية 55+" in ev["groups"]["الثقة"]

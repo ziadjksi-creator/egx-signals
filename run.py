@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import confidence, data, events, knowledge, market_view, momentum, news, universe, journal as jr
+from engine import archive, confidence, data, events, knowledge, market_view, momentum, news, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -458,6 +458,15 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         approved_now = [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d["action"] == "ادخل"]
         jr.record(journal, approved_now, bar_date, max_pos=slots, capital=capital)
         follow()  # a pick recorded today has no bars after it yet; harmless
+        try:  # the day's point-in-time snapshot (what the system knew today), kept for long-term learning
+            arc_root = os.environ.get("ARCHIVE_DIR") or (os.path.join(ROOT, "data", "archive") if out_dir == DOCS
+                                                         else os.path.join(out_dir, "archive"))
+            archive.save(arc_root, bar_date, dfs, (uni or {}).get("profiles") or {},
+                         [{k: d.get(k) for k in KEEP + ("action",)} for d in exe["decisions"]]
+                         + [e for e in eligible if e["symbol"] not in {d["symbol"] for d in exe["decisions"]}],
+                         market=scout["market"], market_extra=market_extra, levels=levels, version=version)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"archive: {type(e).__name__}: {str(e)[:80]}")
     final = state.get("final") or {"date": None, "watchlist": []}
     jsum = jr.summary(journal, (bt.get("system") or {}).get("avg_ret_pct"))
     exits = jr.recent_exits(journal, bar_date or str(now.date()))

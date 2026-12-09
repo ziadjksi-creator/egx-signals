@@ -3,7 +3,7 @@ docs/patterns.json (what works on EGX), docs/backtest.json (3-agent system on un
 import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
-from engine import confidence, momentum, costs, data, knowledge, money, strategy, universe
+from engine import archive, confidence, momentum, costs, data, knowledge, money, strategy, universe
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -304,6 +304,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             errors.append(f"{s}: {e!r}"[:120])
     mkt = knowledge.market(stocks)
     kb = knowledge.build_kb(stocks, mkt)
+    try:  # what archived cards (point-in-time) did afterwards, by what the system knew that day
+        arc_eval = archive.evaluate(os.path.join(ROOT, "data", "archive"), dfs)
+    except Exception as e:  # noqa: BLE001
+        arc_eval = None
+        errors.append(f"archive: {type(e).__name__}: {str(e)[:80]}")
     jumps = {st["sym"]: st.get("jumps") for st in stocks if st.get("jumps")}
     if jumps:  # these windows are left out of every test
         errors.append(f"price jumps beyond EGX limits (excluded): " + ", ".join(f"{s}:{len(v)}" for s, v in sorted(jumps.items()))[:400])
@@ -605,7 +610,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests,
+                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval,
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),

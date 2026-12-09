@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.25.3';
+const UI_VERSION='0.26.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -687,6 +687,13 @@ function renderTrust(){
    ${false&&BT.momentum&&BT.momentum.grid&&BT.momentum.grid.length?`<details class="glass note"><summary><b>📅 الاستثمار الشهري: النتيجة ثابتة ولا حظ؟</b></summary><div class="m" style="margin:8px 0">نفس القاعدة بفترات وعدد أسهم مختلفين (على 25,000 ج، 10 سنين):</div>
     <table><tr><th>الفترة</th><th>سهم</th><th>سهمين</th><th>3 أسهم</th></tr>${[63,126,252].map(l=>`<tr><td>${l===63?'3 شهور':l===126?'6 شهور':'سنة'}</td>${[1,2,3].map(kk=>{const g=BT.momentum.grid.find(x=>x.look===l&&x.k===kk);return `<td class="${g&&g.cagr_pct>0?'up':'dn'} ltr">${g?g.cagr_pct+'%':'-'}</td>`}).join('')}</tr>`).join('')}</table>
     <div class="m" style="margin-top:6px">لو أغلب الخانات خضرا، يبقى الميزة مش معتمدة على إعداد واحد محظوظ.</div></details>`:''}
+   ${(()=>{const E=BT.archive_eval;if(!E)return'';const G=E.groups||{},enough=(E.cards||0)>=30;
+     return `<details class="glass note"><summary><b>🗄️ ذاكرة التطبيق: بيتعلم من اللي حصل فعلًا</b></summary>
+     <div class="m" style="margin:8px 0">كل يوم بعد الإقفال البرنامج بيحفظ نسخة من اللي كان شايفه: أسعار كل الأسهم، أرقام الشركات، الأخبار، ورأي اللجنة في كل كارت. بعد كده بيشوف الكروت دي عملت إيه في الـ10 جلسات اللي بعدها.</div>
+     <div class="row"><span>أيام محفوظة</span><b>${L(E.days||0)}${E.first?` <span class="m">من ${L(E.first)}</span>`:''}</b></div>
+     <div class="row"><span>كروت ليها نتيجة</span><b>${L(E.cards||0)}</b></div>
+     ${enough?Object.entries(G).map(([k,v])=>`<div style="margin-top:8px"><b>${esc(k)}</b>${Object.entries(v).map(([g,x])=>`<div class="row" style="border:0;padding:3px 0"><span>${esc(g)} <span class="m">(${L(x.n)})</span></span><b class="${x.avg_ret_pct>0?'up':'dn'}">${pc(x.avg_ret_pct,2)} • كسب ${L(x.win_pct+'%')}</b></div>`).join('')}</div>`).join(''):`<div class="m" style="margin-top:6px">محتاج 30 كارت على الأقل ليهم نتيجة (حوالي شهر) قبل ما يطلع أي استنتاج. أقل من كده يبقى صدفة.</div>`}
+     <div class="m" style="margin-top:6px">أي تعديل على القرار بناءً على الذاكرة دي هيتجرب الأول ومش هيتعمد غير لو ثبت.</div></details>`})()}
    <details class="glass note"><summary><b>⚖️ حدود النظام بصراحة</b></summary><div class="m" style="margin-top:8px;line-height:1.9">
     • مفيش نظام بيكسب 100%. حتى الأقوى عنده سنين وحشة، واحتمال تخسر في أي صفقة حوالي 50%.<br>
     • البيانات من ياهو للتاريخ ومن TradingView للحظي (متأخرة 15 دقيقة).<br>
