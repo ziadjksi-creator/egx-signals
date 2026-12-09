@@ -241,7 +241,7 @@ const WHO={spec:['🎯','المضارب'],fund:['📊','المحلل المال�
 function cmRow(p){const C=p.committee;if(!C)return'';const col=C.verdict==='ادخل'?'go':C.verdict==='ابعد'?'no':'wt';
   return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04)">
    <div style="display:flex;gap:10px">${C.votes.map(v=>`<span title="${esc(WHO[v.who][1])}" style="font-size:13px">${WHO[v.who][0]}${VI[v.vote]}</span>`).join('')}</div>
-   <span class="tag ${col}">اللجنة: ${esc(C.verdict)} (${C.agree}/3)</span></div>`}
+   <span class="tag ${col}">${C.verdict==='ابعد'?'❌ ابعد عنه دلوقتي':C.verdict==='ادخل'?'✅ اللجنة موافقة':'👀 راقب'} • ${C.agree} من 3 موافقين</span></div>`}
 
 /* where is the live price against the plan */
 function where(p){
