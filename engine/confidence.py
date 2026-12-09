@@ -35,7 +35,25 @@ FEATS = [  # key, Arabic reason when it pushes confidence up, Arabic reason when
     ("sector", "قطاعه من أقوى القطاعات دلوقتي", "قطاعه ضعيف دلوقتي"),
     ("tscan", "ترند صاعد ثابت إحصائيًا", "مفيش ترند واضح"),
     ("hmm", "حالة السوق الخفية هادية وصاعدة (HMM)", "حالة السوق الخفية متقلبة (HMM)"),
+    ("tom", "توقيت آخر/أول الشهر (السيولة بتدخل)", "نص الشهر"),
+    ("ramadan", "موسم رمضان", "برا موسم رمضان"),
+    ("dow", "يوم الأسبوع ده تاريخيًا أحسن للدخول", "يوم الأسبوع ده تاريخيًا أضعف للدخول"),
 ]
+RAMADAN = ["2013-07-09", "2014-06-28", "2015-06-18", "2016-06-06", "2017-05-27", "2018-05-16", "2019-05-06",
+           "2020-04-24", "2021-04-13", "2022-04-02", "2023-03-23", "2024-03-11", "2025-03-01", "2026-02-18",
+           "2027-02-08", "2028-01-28"]
+
+
+def seasonal(dates):
+    """Calendar effects known in advance (no look-ahead): turn of the month, Ramadan, day of the week."""
+    d = pd.DatetimeIndex(dates)
+    tom = ((d.day >= 25) | (d.day <= 3)).astype(float)
+    ram = np.zeros(len(d))
+    for s0 in RAMADAN:
+        a = pd.Timestamp(s0)
+        ram[(d >= a) & (d < a + pd.Timedelta(days=30))] = 1.0
+    dow = d.dayofweek.to_numpy(float)   # Sun=6 ... Thu=3 on EGX; the model learns the effect per value
+    return np.column_stack([tom, ram, dow])
 
 
 def fit_hmm(r, iters=60):
@@ -150,7 +168,8 @@ def matrix(st, mkt, sel):
             np.clip(mkt["sector_rs"][st["sym"]].reindex(d).to_numpy(float), -0.5, 0.5)
             if "sector_rs" in mkt and st["sym"] in mkt["sector_rs"] else np.full(n, np.nan),
             np.clip(st["tscan"], -10, 10) if "tscan" in st else np.full(n, np.nan),
-            mkt["hmm"].reindex(d).to_numpy(float) if "hmm" in mkt else np.full(n, np.nan)])
+            mkt["hmm"].reindex(d).to_numpy(float) if "hmm" in mkt else np.full(n, np.nan),
+            seasonal(d)])
     return X, edge, cnt
 
 

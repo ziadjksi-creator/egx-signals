@@ -308,6 +308,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             profiles = data.tradingview_profiles()
         except Exception as e:  # noqa: BLE001
             errors.append(f"profiles: {type(e).__name__}: {str(e)[:80]}")
+    if provider == "yahoo":
+        try:  # ex-dividend dates (own request so a rejected column can't break the profiles)
+            for s_, dv in data.tradingview_dividends().items():
+                profiles.setdefault(s_, {}).update(dv)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"dividends: {type(e).__name__}: {str(e)[:80]}")
     industry_map = {s: p["industry"] for s, p in profiles.items() if p.get("industry")}
     ykbs = year_kbs(stocks, mkt, kb)
     cap_eval = max(capital, min_cap or capital)

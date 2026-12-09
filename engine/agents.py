@@ -181,6 +181,13 @@ def _warnings(prof, today):
             out.append(f"نتائج أعمال الشركة متوقعة يوم {nxt}: السهم ممكن يتحرك جامد في أي اتجاه")
     if isinstance(prof.get("net_income"), (int, float)) and prof["net_income"] < 0:
         out.append("الشركة خسرانة في آخر 12 شهر")
+    ex = prof.get("ex_date")
+    if ex and today:
+        days = (pd.Timestamp(ex) - pd.Timestamp(today)).days
+        if 0 <= days <= 21:  # inside a 15-session trade
+            amt = prof.get("amount")
+            out.append(f"توزيع أرباح: تاريخ الاستحقاق {ex}" + (f" ({amt:g} ج للسهم)" if isinstance(amt, (int, float)) and amt else "")
+                       + ". السعر بينزل بقيمة التوزيع يومها، وده مش خسارة لأنك بتاخد التوزيع")
     return out
 
 

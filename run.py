@@ -118,6 +118,8 @@ def committee(c, gate_closed):
         notes = []
         if "البنك المركزي" in warn:
             notes.append("اجتماع البنك المركزي خلال الصفقة")
+        if "توزيع أرباح" in warn:
+            notes.append("توزيع أرباح خلال الصفقة: الوقف ممكن يتضرب بسبب نزول التوزيع")
         if (c.get("risk_pct") or 0) > 6:
             notes.append(f"الوقف بعيد {c['risk_pct']:.1f}%")
         if c.get("adv") and c["adv"] < 2_000_000:

@@ -114,6 +114,23 @@ def tradingview_profiles() -> dict:
     return out
 
 
+def tradingview_dividends() -> dict:
+    """Upcoming / recent ex-dividend dates per EGX stock (separate request: if TradingView rejects the columns,
+    the rest of the data is unaffected). {sym: {"ex_date": "YYYY-MM-DD", "amount": x}}"""
+    import json
+    import urllib.request
+    cols = ["ex_dividend_date_upcoming", "dividends_per_share_fq"]
+    req = urllib.request.Request(TV_SCAN, data=json.dumps({"columns": cols, "range": [0, 600]}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    out = {}
+    for r in json.load(urllib.request.urlopen(req, timeout=30)).get("data", []):
+        d = dict(zip(cols, r.get("d") or []))
+        if d.get("ex_dividend_date_upcoming"):
+            out[r["s"].split(":", 1)[1] + ".CA"] = {"ex_date": str(pd.Timestamp(d["ex_dividend_date_upcoming"], unit="s").date()),
+                                                     "amount": d.get("dividends_per_share_fq")}
+    return out
+
+
 def with_live_bar(df: pd.DataFrame, day, bar: dict | None) -> pd.DataFrame:
     """Append today's partial bar when the daily history doesn't have it yet (Yahoo's daily bar lags in session)."""
     if not bar or df.empty or df.index[-1].date() >= day or not bar.get("close", 0) > 0:
