@@ -31,6 +31,31 @@ def yahoo(symbol: str, period="1y") -> pd.DataFrame:
     return _clean(d)
 
 
+def yahoo_live(symbol: str, day) -> dict | None:
+    """Today's session so far from 5-minute bars (Cairo date `day`), or None. Used only to follow open trades."""
+    import yfinance as yf
+    d = yf.Ticker(symbol).history(period="1d", interval="5m", auto_adjust=False)
+    if d is None or d.empty:
+        return None
+    idx = pd.DatetimeIndex(d.index)
+    idx = idx.tz_convert("Africa/Cairo") if idx.tz is not None else idx
+    d = d[[t.date() == day for t in idx]]
+    if d.empty:
+        return None
+    return {"open": float(d["Open"].iloc[0]), "high": float(d["High"].max()), "low": float(d["Low"].min()),
+            "close": float(d["Close"].iloc[-1]), "volume": float(d["Volume"].sum()),
+            "at": idx[len(idx) - 1].isoformat() if len(idx) else None}
+
+
+def with_live_bar(df: pd.DataFrame, day, bar: dict | None) -> pd.DataFrame:
+    """Append today's partial bar when the daily history doesn't have it yet (Yahoo's daily bar lags in session)."""
+    if not bar or df.empty or df.index[-1].date() >= day or not bar.get("close", 0) > 0:
+        return df
+    row = pd.DataFrame({k: [float(bar[k])] for k in ("open", "high", "low", "close", "volume")},
+                       index=pd.DatetimeIndex([pd.Timestamp(day)]))
+    return pd.concat([df, row])
+
+
 def synthetic(symbol: str, n=400, seed=0, drift=0.0005, period=None) -> pd.DataFrame:
     """Offline random-walk data. ONLY for testing the code paths, never for judging performance."""
     rng = np.random.default_rng(zlib.crc32(symbol.encode()) + seed)

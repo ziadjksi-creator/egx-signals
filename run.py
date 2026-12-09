@@ -100,6 +100,21 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     # follow up every position with fresh prices, then record today's final picks
     today_cairo = now.astimezone(ZoneInfo("Africa/Cairo")).date()
 
+    live = {}
+    if provider == "yahoo" and session == "open":  # the daily bar lags in session: follow open trades on 5-min bars
+        for sym in {p["symbol"] for p in jr.active(journal)}:
+            df = dfs.get(sym)
+            if df is None or df.index[-1].date() >= today_cairo:
+                continue
+            try:
+                bar = data.yahoo_live(sym, today_cairo)
+            except Exception as e:  # noqa: BLE001 - never let the live feed break the run
+                errors.append(f"{sym} live: {type(e).__name__}")
+                bar = None
+            if bar:
+                live[sym] = bar
+                dfs[sym] = data.with_live_bar(df, today_cairo, bar)
+
     def follow():
         for pos in journal["positions"]:
             df = dfs.get(pos["symbol"])
@@ -123,7 +138,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date,
-           "decision_date": final["date"],
+           "decision_date": final["date"], "live": live,
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "agents": {
                "scout": {"summary_ar": scout["summary_ar"], "patterns_today": scout["patterns_today"],

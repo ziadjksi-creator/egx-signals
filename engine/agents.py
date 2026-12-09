@@ -137,12 +137,15 @@ class Analyst:
                     "validated": k in self.good, "hist_edge": kp.get("full", {}).get("edge_pct"),
                     "hist_win_rate": kp.get("oos", {}).get("win_rate_pct")})
         setups.sort(key=lambda x: (x["expected_edge"] or 0, x["score"] or 0), reverse=True)
-        pending.sort(key=lambda x: (x["validated"], x["hist_edge"] or -9, -abs(x["distance_pct"] or 0)), reverse=True)
+        found = len(pending)
+        # keep it actionable: proven patterns within 6%, unproven ones only when the trigger is within 3%
+        pending = [p for p in pending if p["distance_pct"] is not None and 0 < p["distance_pct"] <= (6 if p["validated"] else 3)]
+        pending.sort(key=lambda x: (not x["validated"], x["distance_pct"]))
         basis_ar = {"validated": "أنماط اتأكدت على فترة ما اتدربتش عليها",
                     "in_sample_only": "أنماط نجحت في الجزء الأول من التاريخ بس (غير مؤكدة)",
                     "no_edge": "مفيش نمط اتأكد إنه أحسن من السوق",
                     "none": "قاعدة المعرفة لسه ما اتبنتش (درجة فنية فقط)"}[self.basis]
-        summary = (f"لقيت {len(setups)} فرصة اكتملت اليوم و{len(pending)} نقطة دخول منتظرة. "
+        summary = (f"لقيت {len(setups)} فرصة اكتملت اليوم و{len(pending)} نقطة دخول قريبة (من {found} نموذج لسه بيتكوّن). "
                    f"الاعتماد على: {basis_ar} ({len(self.good)} نمط).")
         return {"setups": setups[:15], "pending": pending[:15], "basis": self.basis, "good_patterns": len(self.good),
                 "summary_ar": summary}

@@ -35,6 +35,7 @@ button.ghost{background:var(--chip);color:var(--ink)}
 .kv b{display:block;font-size:1.2em;color:var(--ink);direction:ltr;text-align:right}
 .warn{border-color:#f59e0b;background:#fffbeb;color:#78350f}
 .alert{border-color:var(--brand);background:#ecfdf5}
+.bar{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%}
 @media (prefers-color-scheme:dark){.warn{background:#2a2110;color:#fcd34d}.alert{background:#0f2a24}}
 table{width:100%;border-collapse:collapse;font-size:.8em}td,th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}th{color:var(--muted);font-weight:500}
 td.n{direction:ltr;text-align:left}
@@ -86,7 +87,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.5.1';
+const UI_VERSION='0.5.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -207,6 +208,11 @@ function renderExits(){
   $('exits').innerHTML=cur.map(a=>`<div class="card alert">${a.type==='exit'?'🔔':'🟢'} <b>${esc(a.title)}</b><br>${esc(a.body)}</div>`).join('')
    +(next.length?`<div class="card m">⏰ منبهات جاية: ${next.map(a=>`<b>${esc(a.title)}</b> ${when(a.at)}`).join(' • ')}</div>`:'');
 }
+function prog(p){
+  const e=p.entry_price,l=p.last_price,t=p.target_price,s=p.stop_price;if(!(e&&l&&t&&s))return'';
+  const up=l>=e,v=Math.max(0,Math.min(100,Math.round(up?(l-e)/(t-e)*100:(e-l)/(e-s)*100)));
+  return `<div class="bar"><i style="width:${v}%;background:${up?'var(--g,#16a34a)':'var(--r,#dc2626)'}"></i></div><div class="m">${up?`قطعت ${n(v+'%')} من الطريق للهدف`:`قربت من الوقف ${n(v+'%')}`}</div>`;
+}
 function renderJournal(){
   const J=DATA.journal;if(!J){$('journal').innerHTML='';return}
   const S=J.summary,A=J.active||[],H=J.history||[];
@@ -217,7 +223,7 @@ function renderJournal(){
    <p class="m">${S.since?`من ${n(S.since)}. `:''}سجل النظام نفسه (صفقتين بحد أقصى، برأس مال يكفي أي سهم). بعد شهر تقريبًا هنعرف هل الواقع شبه الاختبار.${S.skipped?` اتلغت ${S.skipped} لأنها فتحت فوق حد الدخول.`:''}</p></div>
    ${A.map(p=>`<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag">${st(p)}</span></div>
      ${p.entry_price?`<div class="row"><span>دخلت عند</span><b>${n(f(p.entry_price))}</b></div><div class="row"><span class="r">وقف</span><b class="r">${n(f(p.stop_price))}</b><span class="g">هدف</span><b class="g">${n(f(p.target_price))}</b></div>
-     <div class="row"><span>دلوقتي</span><b>${n(f(p.last_price))} ${pc(p.unrealized_pct,2)}</b></div>`:`<div class="m">حد الدخول ${n(f(p.entry_max))} • إشارة ${n(p.signal_date)}</div>`}</div>`).join('')}
+     <div class="row"><span>دلوقتي</span><b>${n(f(p.last_price))} ${pc(p.unrealized_pct,2)}</b></div>${prog(p)}`:`<div class="m">حد الدخول ${n(f(p.entry_max))} • إشارة ${n(p.signal_date)}</div>`}</div>`).join('')}
    ${H.length?`<details class="card"><summary>الصفقات اللي اتقفلت (${H.length})</summary><table><tr><th>السهم</th><th>دخول</th><th>خروج</th><th>السبب</th><th>النتيجة</th></tr>${H.slice().reverse().map(p=>`<tr><td><b>${tk(p.symbol)}</b></td><td class="n">${p.entry_date||'-'}</td><td class="n">${p.exit_date||'-'}</td><td>${p.status==='skipped'?'اتلغت':esc({target:'الهدف',stop:'الوقف',timeout:'المدة'}[p.exit_reason]||'')}</td><td class="n">${p.ret!=null?(p.ret>0?'+':'')+p.ret+'%':'-'}</td></tr>`).join('')}</table></details>`:''}`;
 }
 function renderPending(){

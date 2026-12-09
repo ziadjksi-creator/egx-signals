@@ -304,6 +304,20 @@ def test_alerts_for_a_new_pick_ring_now_and_at_the_next_open():
     assert later == {"open"}  # after 09:55 the stale "new trade" card is gone, the execution alarm stays
 
 
+def test_live_bar_lets_an_open_trade_hit_its_target_during_the_session():
+    from engine import journal as jr, data
+    j, p = _pos(stop=9.5, target=10.8)
+    df = _bars([[10, 10, 10, 10], [10.05, 10.2, 10.0, 10.1]])  # signal day, then entry day (opened at 10.05)
+    jr.evaluate(p, df, final_bar=True)
+    assert p["status"] == "open"
+    today = (df.index[-1] + pd.offsets.BDay(1)).date()
+    df2 = data.with_live_bar(df, today, {"open": 10.2, "high": 10.9, "low": 10.15, "close": 10.85, "volume": 5e5})
+    assert len(df2) == 3 and df2.index[-1].date() == today
+    assert data.with_live_bar(df2, today, {"open": 1, "high": 1, "low": 1, "close": 1, "volume": 1}) is df2  # no dupes
+    assert jr.evaluate(p, df2, final_bar=False) == "target" and p["status"] == "win"
+    assert any(a["id"].startswith("exit:") for a in jr.alerts(j, "open", str(today), 0))
+
+
 if __name__ == "__main__":
     failed = 0
     for n, f in list(globals().items()):
