@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
-        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee")
+        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers")
 
 
 STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
@@ -99,6 +99,9 @@ def committee(c, gate_closed):
               ("المديونية مش عالية", de is not None and de <= 1.5, de is not None),
               ("الإيرادات بتنمو", (pr.get("rev_growth") or 0) > 0, pr.get("rev_growth") is not None),
               ("الأرباح بتنمو", (pr.get("ni_growth") or 0) > 0, pr.get("ni_growth") is not None)]
+    pe_med = (c.get("peers") or {}).get("pe_med")
+    if pe_med and pe is not None and pe > 0:
+        checks.append((f"أرخص من متوسط قطاعه (مكرر {pe:g} مقابل {pe_med:g})", pe <= pe_med, True))
     known = [(n, ok) for n, ok, k in checks if k]
     good = [n for n, ok in known if ok]
     bad = [n for n, ok in known if not ok]
@@ -116,6 +119,8 @@ def committee(c, gate_closed):
         v.append(("risk", "no", "السوق هابط واتساعه ضعيف"))
     elif "نتائج" in warn:
         v.append(("risk", "no", "نتائج أعمال قريبة: السعر ممكن يقفز في أي اتجاه"))
+    elif "قفزة غير طبيعية" in warn:
+        v.append(("risk", "no", "بيانات السعر فيها قفزة غير طبيعية قريبة، والاختبار نفسه بيستبعد الفترة دي"))
     else:
         notes = []
         if "البنك المركزي" in warn:
@@ -150,6 +155,39 @@ def strong_alerts(final, exe, session):
     return out
 
 
+def jump_warning(df, n=60):
+    """A one-day move beyond any EGX price limit in the last n sessions: an unadjusted corporate action or bad data.
+    The backtest leaves these windows out, so the live card must not trust its indicators either."""
+    if df is None or len(df) < 3:
+        return []
+    c, o = df["close"].iloc[-(n + 1):], df["open"].iloc[-(n + 1):]
+    r1, g1 = c / c.shift(1), o / c.shift(1)
+    j = (r1 > knowledge.JUMP_UP) | (r1 < knowledge.JUMP_DOWN) | (g1 > knowledge.JUMP_UP) | (g1 < knowledge.JUMP_DOWN)
+    if not j.any():
+        return []
+    day = str(j[j].index[-1].date())
+    return [f"قفزة غير طبيعية في سعر السهم يوم {day} (غالبًا أسهم مجانية أو تجزئة ما اتظبطتش في البيانات): "
+            "المؤشرات الفنية للسهم ده مش دقيقة لمدة 3 شهور بعدها"]
+
+
+def add_peers(cards, profiles, min_peers=3):
+    """Median P/E and P/B of the card's industry (profitable companies only), for the fundamental analyst."""
+    import statistics
+    by = {}
+    for s_, p in profiles.items():
+        ind = p.get("industry")
+        if ind:
+            by.setdefault(ind, []).append((s_, p))
+    for c in cards:
+        pr = c.get("profile") or profiles.get(c["symbol"]) or {}
+        peers = [p for s_, p in by.get(pr.get("industry"), []) if s_ != c["symbol"]]
+        pes = [p["price_earnings_ttm"] for p in peers if isinstance(p.get("price_earnings_ttm"), (int, float)) and 0 < p["price_earnings_ttm"] < 100]
+        pbs = [p["pb"] for p in peers if isinstance(p.get("pb"), (int, float)) and 0 < p["pb"] < 30]
+        c["peers"] = {"industry": pr.get("industry"),
+                      "pe_med": round(statistics.median(pes), 2) if len(pes) >= min_peers else None, "pe_n": len(pes),
+                      "pb_med": round(statistics.median(pbs), 2) if len(pbs) >= min_peers else None, "pb_n": len(pbs)}
+
+
 def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, profiles=None):
     """Attach the confidence model (patterns + market + trend + strength + volume + ... -> calibrated chance
     of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
@@ -157,7 +195,8 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
     model = (kb or {}).get("confidence")
     ev = events.warnings(today) if today else []
     for c in cards:
-        c["warn"] = list(dict.fromkeys((c.get("warn") or []) + ev))
+        c["warn"] = list(dict.fromkeys((c.get("warn") or []) + ev + jump_warning(dfs.get(c["symbol"]))))
+    add_peers(cards, profiles or {})
     if not model or not cards:
         for c in cards:
             c["committee"] = committee(c, gate_closed)

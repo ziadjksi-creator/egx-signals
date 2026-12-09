@@ -614,3 +614,24 @@ def test_impossible_jump_is_left_out():
     assert a["jumps"] == [str(d.index[k].date())]
     assert not a["valid"][k - 10:k + 30].any()
     assert all(not x["jumps"] for x in st[1:])
+
+
+def test_live_jump_warning_and_sector_peers():
+    import run
+    from engine import data
+    df = data.synthetic("S1", n=200, seed=1)
+    assert run.jump_warning(df) == []
+    d2 = df.copy()
+    d2.iloc[-20:, :4] = d2.iloc[-20:, :4] * 0.4
+    w = run.jump_warning(d2)
+    assert w and "قفزة غير طبيعية" in w[0]
+    c = {"symbol": "A.CA", "warn": w, "beats_pct": 70, "exp_ret": 1.2,
+         "profile": {"industry": "Banks", "price_earnings_ttm": 5.0, "net_income": 1e9, "return_on_equity": 20}}
+    prof = {"A.CA": c["profile"], "B.CA": {"industry": "Banks", "price_earnings_ttm": 8.0},
+            "C.CA": {"industry": "Banks", "price_earnings_ttm": 9.0}, "D.CA": {"industry": "Banks", "price_earnings_ttm": 10.0}}
+    run.add_peers([c], prof)
+    assert c["peers"]["pe_med"] == 9.0 and c["peers"]["pe_n"] == 3
+    cm = run.committee(c, False)
+    votes = {v["who"]: v for v in cm["votes"]}
+    assert votes["risk"]["vote"] == "no" and cm["verdict"] == "ابعد"
+    assert "أرخص من متوسط قطاعه" in votes["fund"]["why"]

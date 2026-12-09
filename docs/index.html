@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.25.2';
+const UI_VERSION='0.25.3';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -335,8 +335,8 @@ function lvlBox(p){const v=(DATA.levels||{})[p.symbol];if(!v)return'';const R=(k
   ${v.pivot?`<div class="row"><span>نقاط الارتكاز ${qq('نقاط الارتكاز')}</span><b class="ltr">S1 ${f(v.pivot.s1)} • P ${f(v.pivot.p)} • R1 ${f(v.pivot.r1)}</b></div>`:''}
   ${v.beta!=null||v.rs_pct!=null?`<div class="row"><span>قدام EGX30 ${qq('بيتا')}</span><b>${v.beta!=null?'بيتا '+L(v.beta):''}${v.rs_pct!=null?` • القوة النسبية <span class="${v.rs_pct>0?'up':'dn'}">${pc(v.rs_pct,1)}</span>`:''}</b></div>`:''}
   ${v.resistance&&p.target&&v.resistance<p.target?`<div class="glass note warn">⚠️ فيه مقاومة عند ${L(f(v.resistance))} قبل الهدف (${L(f(p.target))}). ممكن السهم يقف عندها.</div>`:''}`}
-function fundBox(pr){const it=[];const P=(t,v,s)=>{if(v!=null)it.push(`<div class="row"><span>${t}</span><b class="ltr">${s(v)}</b></div>`)};
-  P('مكرر الربحية P/E',pr.price_earnings_ttm,v=>f(v));P('السعر للقيمة الدفترية P/B',pr.pb,v=>f(v));P('ربحية السهم EPS',pr.eps,v=>f(v));
+function fundBox(pr,pe){const it=[];pe=pe||{};const P=(t,v,s)=>{if(v!=null)it.push(`<div class="row"><span>${t}</span><b class="ltr">${s(v)}</b></div>`)};
+  P('مكرر الربحية P/E',pr.price_earnings_ttm,v=>f(v)+(pe.pe_med?` <span class="m">(قطاعه ${f(pe.pe_med)})</span>`:''));P('السعر للقيمة الدفترية P/B',pr.pb,v=>f(v)+(pe.pb_med?` <span class="m">(قطاعه ${f(pe.pb_med)})</span>`:''));P('ربحية السهم EPS',pr.eps,v=>f(v));
   P('العائد على حقوق الملكية ROE',pr.return_on_equity,v=>Math.round(v)+'%');P('العائد على رأس المال المستثمر ROIC',pr.roic,v=>Math.round(v)+'%');
   P('نمو الإيرادات (سنة)',pr.rev_growth,v=>`<span class="${v>0?'up':'dn'}">${pc(v,0)}</span>`);P('نمو الأرباح (سنة)',pr.ni_growth,v=>`<span class="${v>0?'up':'dn'}">${pc(v,0)}</span>`);
   P('المديونية لحقوق الملكية',pr.debt_to_equity,v=>f(v));P('السيولة الجارية',pr.current_ratio,v=>f(v));P('عائد التوزيعات',pr.dividends_yield||null,v=>f(v)+'%');
@@ -371,7 +371,7 @@ function openSheet(p){
    ${nw?`<h3>📰 الأخبار</h3><div class="glass note ${nw.score>0.2?'ok':nw.score<-0.2?'bad':''}">${esc(nw.summary||'مفيش أخبار مهمة')}${nw.date?` <span class="m">(${esc(nw.date)})</span>`:''}</div>`:''}
    ${(p.warn||[]).length?`<h3>تنبيهات</h3>${p.warn.map(w=>`<div class="glass note warn">⚠️ ${esc(w)}</div>`).join('')}`:''}
    <h3>الأنماط</h3><div class="chips">${(p.patterns_ar||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>
-   ${fundBox(pr)}
+   ${fundBox(pr,p.peers)}
    <div class="btns"><button class="btn" id="go1" style="background:linear-gradient(135deg,#16a34a,#22c55e)">🚀 نبدأ الصفقة؟</button></div>
    <div id="go2"></div>
    <div class="btns"><button class="btn ghost" id="cp">📋 انسخ الأمر</button><a class="btn ghost" href="https://thndr.app" target="_blank" rel="noopener">افتح ثاندر</a></div>
@@ -414,7 +414,10 @@ function renderMine(){
    <div class="glass kpi"><b>${S.closed||0}</b><span>صفقة اتقفلت</span></div>
    <div class="glass kpi"><b>${S.win_rate_pct==null?'—':S.win_rate_pct+'%'}</b><span>نسبة الكسب</span></div>
    <div class="glass kpi"><b class="${S.total_pct>0?'up':S.total_pct<0?'dn':''}">${S.total_pct==null?'—':(S.total_pct>0?'+':'')+S.total_pct+'%'}</b><span>الإجمالي</span></div></div>
-   <p class="m" style="margin:10px 4px">بعد حوالي 20 صفقة مقفولة هنعرف هل الواقع ماشي زي الاختبار.</p>`;
+   <p class="m" style="margin:10px 4px">بعد حوالي 20 صفقة مقفولة هنعرف هل الواقع ماشي زي الاختبار.</p>
+   ${(J.history||[]).length?`<details class="glass note"><summary><b>📒 صفقات النظام الورقية اللي اتقفلت (${L((J.history||[]).length)})</b></summary>
+    ${(J.history||[]).slice().reverse().map(p=>`<div class="row"><span>${tk(p.symbol)} <span class="m">من ${L(esc(p.entry_date||'-'))} لـ ${L(esc(p.exit_date||'-'))}</span></span><b class="${(p.ret||0)>0?'up':'dn'}">${pc(p.ret,2)} <span class="m">${esc(p.status==='skipped'?'ما اتنفذتش':({stop:'وقف',target:'هدف',time:'انتهت المدة',timeout:'انتهت المدة'})[p.exit_reason]||'')}</span></b></div>`).join('')}
+    <div class="m" style="margin-top:6px">دي قرارات النظام اللي اتسجلت يوم بيوم من غير فلوس حقيقية، بالسعر الفعلي والعمولة.</div></details>`:''}`;
 }
 
 /* ---------- your trades: start from a card, follow it, close it, capital grows ---------- */
@@ -624,6 +627,23 @@ function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)retur
 let TR={cap:null,set:'rec'};
 function countUp(el,to,dec=0,suf=''){const t0=performance.now(),from=+(el.dataset.v||0);el.dataset.v=to;
   const step=t=>{const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3),v=from+(to-from)*e;el.textContent=(v>0&&suf==='%'&&el.dataset.sign?'+':'')+v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function readyBox(){
+  // the conditions to pass before ANY real money: the history tests at the account size closest to yours, then the paper record
+  const A=BT.at_recommended_capital,useA=A&&cap()>=A.capital,T=(useA?A.trust:BT.trust)||[],W=((useA?A.walk_forward:BT.walk_forward)||[]).filter(w=>!w.partial&&w.trades);
+  const cp=useA?A.capital:((BT.money||{}).capital||1000),sys=(useA?A.system:BT.system)||{},bank=(BT.money||{}).bank_rate_pct||20,J=(DATA.journal||{}).summary||{};
+  const tk_=k=>(T.find(t=>t.key===k)||{}).ok,wp=W.filter(w=>(w.account_pct||0)>0).length,wo=(sys.without_top5||{}).cagr_pct,bt=sys.avg_ret_pct;
+  const C=[[W.length&&wp>=W.length*2/3,'كسبان في أغلب السنين لما الأنماط بتتختار من اللي قبلها بس',`${wp} من ${W.length} سنة`],
+   [wo!=null&&wo>bank,'كسبان أكتر من البنك من غير أكبر 5 صفقات',wo!=null?`${wo}% في السنة`:'لسه'],
+   [tk_('stress'),'لسه كسبان لو التنفيذ أسوأ 2.5 مرة',''],
+   [tk_('random'),'أحسن من الاختيار العشوائي بفرق مؤكد إحصائيًا',''],
+   [(J.closed||0)>=20,'20 صفقة ورقية على الأقل اتقفلت في الواقع',`${J.closed||0} من 20`],
+   [(J.closed||0)>=20&&(J.avg_ret_pct||0)>0&&bt!=null&&(J.avg_ret_pct||0)>=bt/2,'الصفقات الورقية ماشية زي الاختبار (نص متوسطه على الأقل)',J.avg_ret_pct!=null?`الواقع ${J.avg_ret_pct}% • الاختبار ${bt}%`:'لسه'],
+   [(J.closed||0)>=20&&(J.drawdown_pct||0)>-15,'السجل الورقي ما نزلش أكتر من 15%',J.drawdown_pct!=null?`${J.drawdown_pct}%`:'لسه']];
+  const ok=C.filter(c=>c[0]).length,all=ok===C.length;
+  return `<details class="glass note ${all?'ok':''}" ${all?'':'open'}><summary><b>🚦 جاهز للفلوس الحقيقية؟ ${all?'✅ عدّى الشروط':`لسه (${ok} من ${C.length})`}</b></summary>
+   <div class="m" style="margin:6px 0">شروط لازم تعدي كلها قبل أي فلوس حقيقية (محسوبة على ${num(cp)} ج):</div>
+   ${C.map(c=>`<div class="row" style="align-items:flex-start"><span>${c[0]?'✅':'⏳'} ${c[1]}</span><b class="m" style="font-weight:500">${c[2]?L(esc(c[2])):''}</b></div>`).join('')}
+   <div class="glass note warn" style="margin-top:8px">حتى لو كله عدّى: ادخل بمبلغ تقدر تخسره كله من غير ما حياتك تتأثر. مش آخر فلوس، ومش فلوس سلف. أي نظام ممكن يخسر.</div></details>`}
 function renderTrust(){
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
   const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
@@ -632,6 +652,7 @@ function renderTrust(){
   const Aset=TR.set==='rec'&&A?A:null,WF=((Aset?Aset.walk_forward:BT.walk_forward)||[]).filter(w=>!w.partial&&w.trades),WFp=WF.filter(w=>(w.account_pct||0)>0).length;
   $('trust').innerHTML=`
    ${WF.length&&WFp<WF.length/2?`<div class="glass note warn">⚠️ <b>اقرا ده الأول:</b> لما الأنماط بتتختار كل سنة من السنين اللي قبلها بس (زي ما هيحصل معاك في الحقيقة)، النظام كسب في ${L(WFp)} سنة بس من ${L(WF.length)} على ${num(Aset?Aset.capital:(BT.money||{}).capital||1000)} ج. الأرقام الكبيرة اللي تحت جاية من فترة اختبار واحدة، وممكن تكون متفائلة. ابدأ بمبلغ صغير وتابع سجل الصفقات الورقية الأول.</div>`:''}
+   ${readyBox()}
    <div class="glass note">
     <div class="m">حرّك الشريط وشوف النظام بيعمل إيه بكل مبلغ (اختبار على ${L(f(BT.system&&BT.system.years||3))} سنين ما اتدربش عليها، بعمولات ثاندر الحقيقية)</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><b style="font-size:22px" id="tc-cap"></b><span class="tag" id="tc-verd"></span></div>
