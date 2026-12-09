@@ -1,6 +1,6 @@
 {
  "version": "0.20.0",
- "generated_at": "2026-12-09T15:34:45Z",
+ "generated_at": "2026-12-09T15:40:13Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -1872,12 +1872,6 @@
     "sma200": 199.22
    },
    {
-    "symbol": "GTWL.CA",
-    "mom_pct": 134.1,
-    "price": 50.61,
-    "sma200": 36.032
-   },
-   {
     "symbol": "AJWA.CA",
     "mom_pct": 111.5,
     "price": 305.82,
@@ -1918,6 +1912,12 @@
     "mom_pct": 50.9,
     "price": 93.9,
     "sma200": 75.895
+   },
+   {
+    "symbol": "AMOC.CA",
+    "mom_pct": 48.3,
+    "price": 11.37,
+    "sma200": 10.145
    }
   ],
   "active": false
@@ -2083,8 +2083,8 @@
   "stocks_scanned": 168,
   "liquid": 168,
   "regime": "bear",
-  "breadth50": 29.2,
-  "breadth200": 39.8,
+  "breadth50": 28.6,
+  "breadth200": 39.2,
   "advancers": 33,
   "decliners": 134,
   "index_change_pct": -1.08
@@ -2108,7 +2108,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 168 سهم (168 سيولتهم كويسة). الاتجاه العام هابط، و29.2% من الأسهم فوق متوسط 50 يوم. صاعد 33 / هابط 134.",
+   "summary_ar": "فحصت 168 سهم (168 سيولتهم كويسة). الاتجاه العام هابط، و28.6% من الأسهم فوق متوسط 50 يوم. صاعد 33 / هابط 134.",
    "patterns_today": [
     {
      "name": "hammer",
@@ -2141,11 +2141,6 @@
      "count": 5
     },
     {
-     "name": "trend_scan_up",
-     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
-     "count": 4
-    },
-    {
      "name": "stoch_oversold_cross",
      "ar": "تقاطع الاستوكاستك من التشبع",
      "count": 4
@@ -2154,6 +2149,11 @@
      "name": "cusum_up",
      "ar": "تحول صاعد حقيقي في السعر (CUSUM)",
      "count": 4
+    },
+    {
+     "name": "trend_scan_up",
+     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
+     "count": 3
     },
     {
      "name": "bullish_harami",
@@ -2193,13 +2193,13 @@
      "count": 5
     },
     {
-     "name": "bearish_marubozu",
-     "ar": "ماروبوزو هابط",
-     "count": 4
-    },
-    {
      "name": "hanging_man",
      "ar": "الرجل المشنوق",
+     "count": 3
+    },
+    {
+     "name": "bearish_marubozu",
+     "ar": "ماروبوزو هابط",
      "count": 3
     }
    ]
@@ -2359,7 +2359,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8369,
-     "score": 35.4,
+     "score": 35.6,
      "bear_recent_ar": [],
      "adv": 6460321
     },
@@ -2383,7 +2383,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8369,
-     "score": 20.7,
+     "score": 20.8,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -2640,9 +2640,9 @@
       "date": null,
       "at": "2026-12-09T14:39:27+00:00"
      },
-     "conf": 51,
-     "beats_pct": 47,
-     "exp_ret": 0.94,
+     "conf": 50,
+     "beats_pct": 46,
+     "exp_ret": 0.93,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -2656,14 +2656,14 @@
      "why_down": [
       "أغلب السوق هابط"
      ],
-     "conf_base": 51,
+     "conf_base": 50,
      "conf_notes": [],
      "committee": {
       "votes": [
        {
         "who": "spec",
         "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.94%"
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.93%"
        },
        {
         "who": "fund",
@@ -2723,7 +2723,7 @@
       "at": "2026-12-09T14:39:27+00:00"
      },
      "conf": 50,
-     "beats_pct": 20,
+     "beats_pct": 19,
      "exp_ret": 0.76,
      "hold": {
       "p25": 3,
@@ -2746,7 +2746,7 @@
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 80% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 81% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -2880,8 +2880,8 @@
       "at": "2026-12-09T14:39:27+00:00"
      },
      "conf": 52,
-     "beats_pct": 72,
-     "exp_ret": 1.36,
+     "beats_pct": 71,
+     "exp_ret": 1.34,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -2902,7 +2902,7 @@
        {
         "who": "spec",
         "vote": "ok",
-        "why": "الفرصة أقوى من 72% من الفرص اللي اتجربت، والشبيهة كسبت +1.36%"
+        "why": "الفرصة أقوى من 71% من الفرص اللي اتجربت، والشبيهة كسبت +1.34%"
        },
        {
         "who": "fund",
@@ -3016,7 +3016,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8369,
-     "score": 35.4,
+     "score": 35.6,
      "bear_recent_ar": [],
      "adv": 6460321,
      "action": "راقب",
@@ -3093,7 +3093,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.5,
      "hist_trades": 8369,
-     "score": 20.7,
+     "score": 20.8,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -3109,8 +3109,8 @@
       "industry": "Chemicals: Agricultural"
      },
      "conf": 50,
-     "beats_pct": 37,
-     "exp_ret": 0.81,
+     "beats_pct": 36,
+     "exp_ret": 0.8,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -3130,7 +3130,7 @@
        {
         "who": "spec",
         "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.81%"
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.80%"
        },
        {
         "who": "fund",
@@ -3260,7 +3260,6 @@
   "GGRN.CA: from TradingView (435 bars)",
   "GOUR.CA: from TradingView (201 bars)",
   "GPIM.CA: from TradingView (519 bars)",
-  "GTWL.CA: from TradingView (519 bars)",
   "KORA.CA: from TradingView (124 bars)",
   "KRDI.CA: from TradingView (519 bars)",
   "NAPR.CA: from TradingView (331 bars)",
@@ -3275,6 +3274,6 @@
   "VLMRA.CA: from TradingView (519 bars)",
   "today's bar from TradingView for 168 stocks (Yahoo not out yet)"
  ],
- "kb_date": "2026-12-09T15:21:16Z",
+ "kb_date": "2026-12-09T15:39:35Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
