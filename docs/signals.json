@@ -1,6 +1,6 @@
 {
  "version": "0.5.1",
- "generated_at": "2026-12-09T08:55:36Z",
+ "generated_at": "2026-12-09T08:58:25Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -17,13 +17,13 @@
   "regime": "bear",
   "breadth50": 30.9,
   "breadth200": 41.7,
-  "advancers": 32,
-  "decliners": 104,
-  "index_change_pct": -0.93
+  "advancers": 31,
+  "decliners": 105,
+  "index_change_pct": -0.94
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و30.9% من الأسهم فوق متوسط 50 يوم. صاعد 32 / هابط 104.",
+   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و30.9% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 105.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
@@ -36,14 +36,14 @@
      "count": 10
     },
     {
-     "name": "support_bounce",
-     "ar": "ارتداد من دعم رئيسي",
-     "count": 6
-    },
-    {
      "name": "kumo_breakout",
      "ar": "اختراق سحابة الإيشيموكو",
      "count": 6
+    },
+    {
+     "name": "support_bounce",
+     "ar": "ارتداد من دعم رئيسي",
+     "count": 5
     },
     {
      "name": "stoch_oversold_cross",
@@ -90,7 +90,7 @@
     {
      "name": "bearish_engulfing",
      "ar": "الابتلاع البيعي",
-     "count": 30
+     "count": 31
     },
     {
      "name": "shooting_star",
@@ -120,7 +120,7 @@
    ]
   },
   "analyst": {
-   "summary_ar": "لقيت 4 فرصة اكتملت اليوم و165 نقطة دخول منتظرة. الاعتماد على: أنماط اتأكدت على فترة ما اتدربتش عليها (6 نمط).",
+   "summary_ar": "لقيت 4 فرصة اكتملت اليوم و162 نقطة دخول منتظرة. الاعتماد على: أنماط اتأكدت على فترة ما اتدربتش عليها (6 نمط).",
    "basis": "validated",
    "good_patterns": 6,
    "setups": [
@@ -140,10 +140,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 73.5,
      "bear_recent_ar": []
     },
@@ -163,10 +163,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 53.1,
      "bear_recent_ar": [
       "الابتلاع البيعي",
@@ -189,10 +189,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 51.9,
      "bear_recent_ar": []
     },
@@ -212,10 +212,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 42.4,
      "bear_recent_ar": []
     }
@@ -231,7 +231,7 @@
      "target": 7.886,
      "target2": 8.49,
      "validated": true,
-     "hist_edge": 0.546,
+     "hist_edge": 0.548,
      "hist_win_rate": 52.0
     },
     {
@@ -244,7 +244,7 @@
      "target": 29.808,
      "target2": 31.31,
      "validated": true,
-     "hist_edge": 0.546,
+     "hist_edge": 0.548,
      "hist_win_rate": 52.0
     },
     {
@@ -257,8 +257,8 @@
      "target": 26.156,
      "target2": 28.7,
      "validated": false,
-     "hist_edge": 0.685,
-     "hist_win_rate": 50.9
+     "hist_edge": 0.696,
+     "hist_win_rate": 51.2
     },
     {
      "symbol": "CIRA.CA",
@@ -270,8 +270,8 @@
      "target": 42.467,
      "target2": 48.056,
      "validated": false,
-     "hist_edge": 0.685,
-     "hist_win_rate": 50.9
+     "hist_edge": 0.696,
+     "hist_win_rate": 51.2
     },
     {
      "symbol": "ALCN.CA",
@@ -283,8 +283,8 @@
      "target": 35.018,
      "target2": 40.591,
      "validated": false,
-     "hist_edge": 0.685,
-     "hist_win_rate": 50.9
+     "hist_edge": 0.696,
+     "hist_win_rate": 51.2
     },
     {
      "symbol": "SAUD.CA",
@@ -296,8 +296,8 @@
      "target": 26.131,
      "target2": 28.7,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "RACC.CA",
@@ -309,8 +309,8 @@
      "target": 9.197,
      "target2": 9.84,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "OFH.CA",
@@ -322,8 +322,8 @@
      "target": 0.852,
      "target2": 0.885,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "MPRC.CA",
@@ -335,8 +335,8 @@
      "target": 44.88,
      "target2": 48.09,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "MOED.CA",
@@ -348,8 +348,8 @@
      "target": 0.585,
      "target2": 0.619,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "PRCL.CA",
@@ -361,8 +361,8 @@
      "target": 21.868,
      "target2": 22.98,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "GDWA.CA",
@@ -374,8 +374,8 @@
      "target": 0.609,
      "target2": 0.665,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "CAED.CA",
@@ -387,8 +387,8 @@
      "target": 119.669,
      "target2": 128.55,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "RAYA.CA",
@@ -400,8 +400,8 @@
      "target": 7.425,
      "target2": 7.94,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     },
     {
      "symbol": "ZEOT.CA",
@@ -413,8 +413,8 @@
      "target": 15.378,
      "target2": 17.96,
      "validated": false,
-     "hist_edge": 0.625,
-     "hist_win_rate": 47.3
+     "hist_edge": 0.622,
+     "hist_win_rate": 47.4
     }
    ]
   },
@@ -439,10 +439,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 73.5,
      "bear_recent_ar": [],
      "action": "راقب",
@@ -464,10 +464,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 53.1,
      "bear_recent_ar": [
       "الابتلاع البيعي",
@@ -492,10 +492,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 51.9,
      "bear_recent_ar": [],
      "action": "راقب",
@@ -517,10 +517,10 @@
      "patterns_ar": [
       "تقاطع الماكد"
      ],
-     "expected_edge": 0.256,
+     "expected_edge": 0.255,
      "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
      "score": 42.4,
      "bear_recent_ar": [],
      "action": "راقب",
@@ -623,7 +623,7 @@
    "open": 0,
    "pending": 2,
    "skipped": 0,
-   "backtest_avg_ret_pct": 1.496
+   "backtest_avg_ret_pct": 1.545
   },
   "active": [
    {
@@ -662,6 +662,6 @@
  },
  "picks": [],
  "errors": [],
- "kb_date": "2026-12-09T08:43:44Z",
+ "kb_date": "2026-12-09T08:58:00Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
