@@ -1,6 +1,6 @@
 {
- "version": "0.26.0",
- "generated_at": "2026-12-09T17:57:36Z",
+ "version": "0.27.0",
+ "generated_at": "2026-12-09T18:00:31Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -2578,54 +2578,6 @@
   ]
  },
  "levels": {
-  "FERC.CA": {
-   "support": 61.0,
-   "resistance": 68.39,
-   "pivot": {
-    "p": 65.823,
-    "r1": 68.597,
-    "s1": 63.257
-   },
-   "poc": 63.743,
-   "beta": 1.66,
-   "rs_pct": -12.3
-  },
-  "INFI.CA": {
-   "support": 143.01,
-   "resistance": 160.0,
-   "pivot": {
-    "p": 135.01,
-    "r1": 146.02,
-    "s1": 120.19
-   },
-   "poc": 148.211,
-   "beta": 1.26,
-   "rs_pct": 17.0
-  },
-  "JUFO.CA": {
-   "support": 21.7,
-   "resistance": 22.7,
-   "pivot": {
-    "p": 22.167,
-    "r1": 22.623,
-    "s1": 21.633
-   },
-   "poc": 21.851,
-   "beta": 1.33,
-   "rs_pct": -11.4
-  },
-  "ASCM.CA": {
-   "support": 44.25,
-   "resistance": 59.98,
-   "pivot": {
-    "p": 54.167,
-    "r1": 64.033,
-    "s1": 46.433
-   },
-   "poc": 55.599,
-   "beta": 2.0,
-   "rs_pct": -4.6
-  },
   "GIHD.CA": {
    "support": 47.0,
    "resistance": 52.5,
@@ -2637,42 +2589,6 @@
    "poc": 47.978,
    "beta": 2.36,
    "rs_pct": -25.6
-  },
-  "ETRS.CA": {
-   "support": 10.75,
-   "resistance": 11.58,
-   "pivot": {
-    "p": 11.033,
-    "r1": 11.317,
-    "s1": 10.717
-   },
-   "poc": 11.025,
-   "beta": 0.9,
-   "rs_pct": 11.7
-  },
-  "CSAG.CA": {
-   "support": 36.5,
-   "resistance": 37.36,
-   "pivot": {
-    "p": 36.367,
-    "r1": 38.313,
-    "s1": 33.733
-   },
-   "poc": 38.109,
-   "beta": 1.12,
-   "rs_pct": 2.2
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
-   },
-   "poc": 11.191,
-   "beta": 0.42,
-   "rs_pct": 13.3
   },
   "ETEL.CA": {
    "support": 134.1,
@@ -2686,6 +2602,40 @@
    "beta": 1.33,
    "rs_pct": 15.7
   },
+  "BQDC.CA": {
+   "support": 4.0,
+   "resistance": 5.42,
+   "pivot": {
+    "p": 5.3,
+    "r1": 5.38,
+    "s1": 5.18
+   },
+   "poc": 5.349
+  },
+  "FERC.CA": {
+   "support": 61.0,
+   "resistance": 68.39,
+   "pivot": {
+    "p": 65.823,
+    "r1": 68.597,
+    "s1": 63.257
+   },
+   "poc": 63.743,
+   "beta": 1.66,
+   "rs_pct": -12.3
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
+   },
+   "poc": 11.191,
+   "beta": 0.42,
+   "rs_pct": 13.3
+  },
   "SCTS.CA": {
    "support": 470.0,
    "resistance": 547.9,
@@ -2698,15 +2648,65 @@
    "beta": 0.44,
    "rs_pct": -9.6
   },
-  "BQDC.CA": {
-   "support": 4.0,
-   "resistance": 5.42,
+  "JUFO.CA": {
+   "support": 21.7,
+   "resistance": 22.7,
    "pivot": {
-    "p": 5.3,
-    "r1": 5.38,
-    "s1": 5.18
+    "p": 22.167,
+    "r1": 22.623,
+    "s1": 21.633
    },
-   "poc": 5.349
+   "poc": 21.851,
+   "beta": 1.33,
+   "rs_pct": -11.4
+  },
+  "ETRS.CA": {
+   "support": 10.75,
+   "resistance": 11.58,
+   "pivot": {
+    "p": 11.033,
+    "r1": 11.317,
+    "s1": 10.717
+   },
+   "poc": 11.025,
+   "beta": 0.9,
+   "rs_pct": 11.7
+  },
+  "INFI.CA": {
+   "support": 143.01,
+   "resistance": 160.0,
+   "pivot": {
+    "p": 135.01,
+    "r1": 146.02,
+    "s1": 120.19
+   },
+   "poc": 148.211,
+   "beta": 1.26,
+   "rs_pct": 17.0
+  },
+  "ASCM.CA": {
+   "support": 44.25,
+   "resistance": 59.98,
+   "pivot": {
+    "p": 54.167,
+    "r1": 64.033,
+    "s1": 46.433
+   },
+   "poc": 55.599,
+   "beta": 2.0,
+   "rs_pct": -4.6
+  },
+  "CSAG.CA": {
+   "support": 36.5,
+   "resistance": 37.36,
+   "pivot": {
+    "p": 36.367,
+    "r1": 38.313,
+    "s1": 33.733
+   },
+   "poc": 38.109,
+   "beta": 1.12,
+   "rs_pct": 2.2
   }
  },
  "market_extra": {
@@ -3338,6 +3338,7 @@
    }
   ]
  },
+ "stock_track_test": null,
  "universe_size": 168,
  "capital": 1000.0,
  "market": {
@@ -3962,6 +3963,23 @@
       "pb_med": null,
       "pb_n": 2
      },
+     "insight": {
+      "know": 39,
+      "parts": {
+       "history": 6,
+       "liquidity": 12,
+       "clean": 15,
+       "fundamentals": 6,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
+     },
      "news": {
       "score": 0.0,
       "summary": "مفيش أخبار جوهرية تأثيرها واضح على السهم الأيام الجاية.",
@@ -4050,6 +4068,23 @@
       "pe_n": 1,
       "pb_med": null,
       "pb_n": 2
+     },
+     "insight": {
+      "know": 42,
+      "parts": {
+       "history": 6,
+       "liquidity": 21,
+       "clean": 15,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
      },
      "news": {
       "score": 0.0,
@@ -4142,6 +4177,23 @@
       "pb_med": null,
       "pb_n": 0
      },
+     "insight": {
+      "know": 52,
+      "parts": {
+       "history": 6,
+       "liquidity": 25,
+       "clean": 15,
+       "fundamentals": 6,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
+     },
      "news": {
       "score": 0.0,
       "summary": "العناوين بتاعة الشركة عبارة عن متابعة للسعر والتحليل الأساسي من غير أحداث مؤثرة جديدة.",
@@ -4228,6 +4280,23 @@
       "pb_med": 4.38,
       "pb_n": 6
      },
+     "insight": {
+      "know": 37,
+      "parts": {
+       "history": 6,
+       "liquidity": 16,
+       "clean": 15,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
+     },
      "news": {
       "score": 0.0,
       "summary": "مفيش أخبار مؤثرة الفترة دي غير تقرير تحليل أساسي.",
@@ -4312,6 +4381,23 @@
       "pe_n": 2,
       "pb_med": null,
       "pb_n": 2
+     },
+     "insight": {
+      "know": 28,
+      "parts": {
+       "history": 6,
+       "liquidity": 7,
+       "clean": 15,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
      },
      "news": {
       "score": 0.0,
@@ -4398,6 +4484,23 @@
       "pb_med": 2.43,
       "pb_n": 4
      },
+     "insight": {
+      "know": 30,
+      "parts": {
+       "history": 6,
+       "liquidity": 9,
+       "clean": 15,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
+     },
      "conf": 46,
      "beats_pct": 26,
      "exp_ret": 0.6,
@@ -4475,6 +4578,23 @@
       "pe_n": 1,
       "pb_med": null,
       "pb_n": 2
+     },
+     "insight": {
+      "know": 44,
+      "parts": {
+       "history": 7,
+       "liquidity": 22,
+       "clean": 15,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.1,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
      },
      "news": {
       "score": 0.8,
@@ -4562,6 +4682,23 @@
       "pb_med": 1.05,
       "pb_n": 3
      },
+     "insight": {
+      "know": 24,
+      "parts": {
+       "history": 6,
+       "liquidity": 3,
+       "clean": 15,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": true,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
+     },
      "conf": 46,
      "beats_pct": 6,
      "exp_ret": 0.57,
@@ -4642,6 +4779,23 @@
       "pe_n": 1,
       "pb_med": 2.64,
       "pb_n": 7
+     },
+     "insight": {
+      "know": 7,
+      "parts": {
+       "history": 6,
+       "liquidity": 1,
+       "clean": 0,
+       "fundamentals": 0,
+       "signals": 0
+      },
+      "years": 2.0,
+      "clean": false,
+      "predict": null,
+      "avg": null,
+      "n": 0,
+      "raw_win": null,
+      "market_win": null
      },
      "conf": 46,
      "beats_pct": 10,
