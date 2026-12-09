@@ -321,6 +321,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     live_selection = {p["name"]: p["is"]["edge_pct"] for p in live_tab if p["direction"] > 0 and p["is_selected"]}
     live_veto = [p["name"] for p in live_tab if p["direction"] < 0 and p["is_selected"]]
     conf_model, model_test = None, None
+    mkt = confidence.add_sectors(stocks, mkt, industry_map)
     try:
         conf_model = confidence.train(stocks, mkt, {"sel": C["sel"], "bear": C["bear"]},
                                       {"sel": live_selection, "bear": live_veto}, kb["_split"])

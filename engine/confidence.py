@@ -32,6 +32,7 @@ FEATS = [  # key, Arabic reason when it pushes confidence up, Arabic reason when
     ("hi252", "قريب من أعلى سعر في سنة", "بعيد عن أعلى سعر في سنة"),
     ("rr", "العائد للمخاطرة كويس", "العائد للمخاطرة محدود"),
     ("liq", "سيولة عالية", "سيولة أقل"),
+    ("sector", "قطاعه من أقوى القطاعات دلوقتي", "قطاعه ضعيف دلوقتي"),
 ]
 KEYS = [k for k, _, _ in FEATS]
 
@@ -41,6 +42,27 @@ def _shift(a, k):
     if k < len(a):
         out[k:] = a[:-k]
     return out
+
+
+def add_sectors(stocks, mkt, industry_map):
+    """Sector rotation: each stock gets its industry's average 60-day return minus the market's, per date
+    (money moves between sectors; a setup in a leading sector has the wind behind it)."""
+    if not industry_map:
+        return mkt
+    close = pd.DataFrame({s["sym"]: pd.Series(s["close"], index=s["dates"]) for s in stocks}).sort_index()
+    r60 = close / close.shift(60) - 1
+    ew = mkt["ew"].reindex(close.index)
+    mr = ew / ew.shift(60) - 1
+    ind = pd.Series({c: industry_map.get(c) for c in close.columns}).dropna()
+    out = pd.DataFrame(index=close.index, columns=close.columns, dtype=float)
+    for name, members in ind.groupby(ind).groups.items():
+        cols = list(members)
+        if len(cols) < 2:
+            continue
+        sec = r60[cols].mean(axis=1, skipna=True)
+        for c in cols:
+            out[c] = sec - mr
+    return dict(mkt, sector_rs=out)
 
 
 def matrix(st, mkt, sel):
@@ -68,7 +90,9 @@ def matrix(st, mkt, sel):
             np.clip(r60 - ew60, -0.8, 0.8), np.clip(c / _shift(c, 5) - 1, -0.3, 0.3),
             np.log(np.clip(st["vol_ratio"], 0.05, 20)), st["rsi"] / 100,
             np.clip(st["atr"] / c, 0, 0.2), np.clip(c / hi - 1, -0.9, 0),
-            np.clip(st["gain"] / st["risk"], 0, 5), liq])
+            np.clip(st["gain"] / st["risk"], 0, 5), liq,
+            np.clip(mkt["sector_rs"][st["sym"]].reindex(d).to_numpy(float), -0.5, 0.5)
+            if "sector_rs" in mkt and st["sym"] in mkt["sector_rs"] else np.full(n, np.nan)])
     return X, edge, cnt
 
 
@@ -158,9 +182,10 @@ def predict(model, X):
             import base64
             import pickle
             _BOOST[key] = pickle.loads(base64.b64decode(model["pkl"]))
-        return _BOOST[key].predict(np.atleast_2d(np.asarray(X, float)))
+        X = np.atleast_2d(np.asarray(X, float))
+        return _BOOST[key].predict(X[:, :len(model["explain"]["mu"])])
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
-    Z = np.nan_to_num((np.atleast_2d(X) - mu) / sd)
+    Z = np.nan_to_num((np.atleast_2d(X)[:, :len(mu)] - mu) / sd)  # a model trained before a feature was added
     z = w[0] + Z @ w[1:]
     if model.get("kind") == "ridge":
         return z
@@ -260,7 +285,7 @@ def reasons(model, x, top=3):
     if model.get("kind") == "boost":
         model = model["explain"]
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
-    z = np.nan_to_num((np.asarray(x, float) - mu) / sd)
+    z = np.nan_to_num((np.asarray(x, float)[:len(mu)] - mu) / sd)
     contrib = w[1:] * z
     order = np.argsort(-np.abs(contrib))
     up, down = [], []

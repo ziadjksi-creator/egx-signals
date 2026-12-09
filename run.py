@@ -19,6 +19,39 @@ KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "r
 STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
 
 
+def mom_paper(state, mom_now, quotes, dfs, now, session):
+    """Paper record of the monthly strategy in the real market: on the first session of each month (after the
+    open) it 'buys' the top 2 at the live price; at the next month's start it 'sells' them, books the result
+    after Thndr-level costs, and buys the new top 2. Shows whether the strategy works live, before real money."""
+    from engine import costs as _c
+    rec = state.setdefault("mom_paper", {"months": [], "equity": 100.0})
+    cairo = now.astimezone(ZoneInfo("Africa/Cairo"))
+    month = cairo.strftime("%Y-%m")
+    price = lambda s_: ((quotes or {}).get(s_) or {}).get("price") or (float(dfs[s_]["close"].iloc[-1]) if s_ in dfs else None)
+    cur = rec["months"][-1] if rec["months"] else None
+    if mom_now and session == "open" and (not cur or cur["month"] != month):
+        if cur and not cur.get("closed"):
+            rets = []
+            for p_ in cur["picks"]:
+                px = price(p_["symbol"])
+                if px and p_["entry"]:
+                    rets.append(px / p_["entry"] - 1)
+                    p_["exit"] = round(px, 3)
+            r = (sum(rets) / len(rets) if rets else 0.0) - _c.round_trip_pct(2500) / 100
+            cur.update(closed=True, ret_pct=round(r * 100, 2))
+            rec["equity"] = round(rec["equity"] * (1 + r), 2)
+        picks = [{"symbol": p_["symbol"], "entry": price(p_["symbol"])} for p_ in mom_now["picks"][:2]] if mom_now.get("market_ok") else []
+        rec["months"].append({"month": month, "date": str(cairo.date()), "picks": [p_ for p_ in picks if p_["entry"]],
+                              "cash": not picks})
+        rec["months"] = rec["months"][-24:]
+    out = dict(rec)
+    cur = rec["months"][-1] if rec["months"] else None
+    if cur and not cur.get("closed") and cur["picks"]:
+        rets = [price(p_["symbol"]) / p_["entry"] - 1 for p_ in cur["picks"] if price(p_["symbol"]) and p_["entry"]]
+        out["open_ret_pct"] = round(sum(rets) / len(rets) * 100, 2) if rets else None
+    return out
+
+
 def decision_alert(state, final, now):
     """Phone alarm whenever "today's decision" changes (a new decision, stocks added or removed). The alert stays in the feed for 6 hours with a stable id, so each phone rings once."""
     wl = (final or {}).get("watchlist") or []
@@ -113,7 +146,7 @@ def strong_alerts(final, exe, session):
     return out
 
 
-def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False):
+def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, profiles=None):
     """Attach the confidence model (patterns + market + trend + strength + volume + ... -> calibrated chance
     of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
     test (news, earnings soon, a loss-making company), each written next to the card."""
@@ -139,6 +172,7 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False):
             c["committee"] = committee(c, gate_closed)
         return
     mkt = knowledge.market(stocks)
+    mkt = confidence.add_sectors(stocks, mkt, {s: p.get("industry") for s, p in (profiles or {}).items() if p.get("industry")})
     sel = kb.get("live_selection") or {}
     for st in stocks:
         if st["sym"] not in syms:
@@ -304,7 +338,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                                        names, now, errors) if provider == "yahoo" else ({}, "off")
     try:
         score_cards(exe["eligible"] + exe["decisions"] + list((state.get("final") or {}).get("watchlist") or []),
-                    dfs, kb, today_cairo, news_map, bool(exe.get("gate_closed")))
+                    dfs, kb, today_cairo, news_map, bool(exe.get("gate_closed")), (uni or {}).get("profiles"))
     except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
     mom_now = None
@@ -319,6 +353,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             mom_now = momentum.current_picks(sts, knowledge.market(sts))
     except Exception as e:  # noqa: BLE001
         errors.append(f"momentum: {type(e).__name__}: {str(e)[:80]}")
+    try:
+        paper_m = mom_paper(state, mom_now, quotes, dfs, now, session) if provider == "yahoo" else None
+    except Exception as e:  # noqa: BLE001
+        paper_m = None
+        errors.append(f"mom_paper: {type(e).__name__}: {str(e)[:80]}")
     if ((kb or {}).get("confidence") or {}).get("rank_by_model"):
         exe["eligible"].sort(key=lambda e: -(e.get("conf_base") or 0))
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
@@ -337,7 +376,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date,
-           "decision_date": final["date"], "live": live, "quotes": quotes, "momentum_now": mom_now, "news_status": news_status,
+           "decision_date": final["date"], "live": live, "quotes": quotes, "momentum_now": mom_now, "momentum_paper": paper_m, "news_status": news_status,
            "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "money": exe["money"],
