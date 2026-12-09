@@ -302,6 +302,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             stocks.append(knowledge.prepare(s, df))
         except Exception as e:
             errors.append(f"{s}: {e!r}"[:120])
+    bad = {st["sym"]: int(knowledge.jump_mask(st["open"], st["close"]).sum()) for st in stocks}
+    bad = {s_: n for s_, n in bad.items() if n >= knowledge.BAD_JUMPS}
+    if bad:  # broken price history: out of every test and off the live list
+        stocks = [st for st in stocks if st["sym"] not in bad]
+        errors.append("dropped, broken price history (impossible jumps): "
+                      + ", ".join(f"{s_}:{n}" for s_, n in sorted(bad.items(), key=lambda x: -x[1])))
     mkt = knowledge.market(stocks)
     kb = knowledge.build_kb(stocks, mkt)
     try:  # what archived cards (point-in-time) did afterwards, by what the system knew that day
@@ -311,7 +317,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         errors.append(f"archive: {type(e).__name__}: {str(e)[:80]}")
     jumps = {st["sym"]: st.get("jumps") for st in stocks if st.get("jumps")}
     if jumps:  # these windows are left out of every test
-        errors.append(f"price jumps beyond EGX limits (excluded): " + ", ".join(f"{s}:{len(v)}" for s, v in sorted(jumps.items()))[:400])
+        errors.append("price jumps beyond EGX limits (windows excluded): " + ", ".join(f"{s}:{len(v)}" for s, v in sorted(jumps.items())))
     capital = float(os.environ.get("CAPITAL", 1000))
     brief = lambda r: {k: v for k, v in r.items() if k not in ("recent_trades", "trade_list")}
     C = knowledge._candidates(stocks, kb, gap_rule=True)
@@ -538,6 +544,20 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                                 "base_dd_pct": base_r.get("max_drawdown_pct"),
                                 "better": bool((r.get("cagr_pct") or -99) > (base_r.get("cagr_pct") or -99)
                                                and (r.get("max_drawdown_pct") or -99) >= (base_r.get("max_drawdown_pct") or -99) - 1)})
+        # low volatility: an independent EGX study (egx-market-data, 2010-2026) found calm stocks did best;
+        # threshold = median ATR% over the in-sample years only
+        _ap = np.concatenate([st["atr"][np.asarray(st["dates"] < kb["_split"])] / st["close"][np.asarray(st["dates"] < kb["_split"])]
+                              for st in stocks])
+        thr_lv = float(np.nanmedian(_ap[np.isfinite(_ap)])) if len(_ap) else None
+        if thr_lv:
+            low_vol = _filt(lambda t, c_: stocks[c_[1]]["atr"][c_[2]] / stocks[c_[1]]["close"][c_[2]] <= thr_lv)
+            r = _real(stocks, mkt, kb, low_vol, cap_eval, sl_x, n_random=10, industry=imap)
+            extra_tests.append({"key": "low_vol", "label_ar": f"بس الأسهم الهادية (تذبذب يومي أقل من {thr_lv * 100:.1f}%، نص السوق الأهدى)",
+                                "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
+                                "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
+                                "base_dd_pct": base_r.get("max_drawdown_pct"),
+                                "better": bool((r.get("cagr_pct") or -99) > (base_r.get("cagr_pct") or -99)
+                                               and (r.get("max_drawdown_pct") or -99) >= (base_r.get("max_drawdown_pct") or -99) - 1)})
         Rm = pd.DataFrame({st["sym"]: pd.Series(st["close"], index=st["dates"]) for st in stocks}).sort_index().pct_change()
         for key, ar, Cx in (("corr_guard", "متدخلش في سهم بيتحرك مع سهم ماسكه (ارتباط فوق 0.7)", dict(C, corr=Rm, corr_max=0.7)),):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
@@ -627,6 +647,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
+                   "bad_data": sorted(bad),
                    "profiles": profiles, "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
     vb = [p for p in pats if p["validated"] and p["direction"] > 0]
     print(f"v{version}: {len(stocks)}/{len(syms)} stocks, {kb['period']}, split {kb['split_date']}, "

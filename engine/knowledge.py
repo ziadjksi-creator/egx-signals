@@ -61,6 +61,18 @@ def market(stocks):
     return {"liq": liq, "ew": ew, "regime": regime, "breadth": breadth, "rebound": rebound}
 
 
+BAD_JUMPS = 5   # this many impossible one-day moves = the price history itself can't be trusted
+
+
+def jump_mask(o, c):
+    """Days whose open or close moved beyond any EGX daily limit versus the previous close."""
+    o, c = np.asarray(o, float), np.asarray(c, float)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r1 = np.r_[np.nan, c[1:] / c[:-1]]
+        g1 = np.r_[np.nan, o[1:] / c[:-1]]
+    return (r1 > JUMP_UP) | (r1 < JUMP_DOWN) | (g1 > JUMP_UP) | (g1 < JUMP_DOWN)
+
+
 def day_returns(st, liq_col, fee):
     o, h, l, c = st["open"], st["high"], st["low"], st["close"]
     n = len(c)
@@ -76,10 +88,7 @@ def day_returns(st, liq_col, fee):
     # a one-day move far beyond EGX's daily price limits is a corporate action the data didn't adjust (bonus
     # shares, reverse split, nominal-value change) or a bad tick: no trade may span it, and the averages are
     # mixed up for a while after it, so no signal in the 60 sessions that follow either
-    with np.errstate(invalid="ignore", divide="ignore"):
-        r1 = np.r_[np.nan, c[1:] / c[:-1]]
-        g1 = np.r_[np.nan, o[1:] / c[:-1]]
-    jump = (r1 > JUMP_UP) | (r1 < JUMP_DOWN) | (g1 > JUMP_UP) | (g1 < JUMP_DOWN)
+    jump = jump_mask(o, c)
     for k in np.flatnonzero(jump):
         ret[max(0, k - MAX_HOLD - 6):k + 60] = np.nan
     st["jumps"] = [str(st["dates"][k].date()) for k in np.flatnonzero(jump)]

@@ -676,3 +676,12 @@ def test_stock_track_and_card_insight():
     run.add_insight(cards, {"stock_track": track, "stock_track_all": overall}, dfs, {})
     I = cards[0]["insight"]
     assert 0 <= I["know"] <= 100 and sum(I["parts"].values()) == I["know"] and I["predict"] is not None
+
+
+def test_jump_mask_counts_impossible_days():
+    import numpy as np
+    from engine import knowledge
+    c = np.array([10, 10.5, 10.2, 30.0, 29.0, 10.0, 10.1])
+    o = np.array([10, 10.4, 10.3, 29.0, 29.5, 10.2, 10.0])
+    m = knowledge.jump_mask(o, c)
+    assert list(np.flatnonzero(m)) == [3, 5]

@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.28.0';
+const UI_VERSION='0.29.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -633,6 +633,7 @@ function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)retur
   return `${X.sectors&&X.sectors.length?`<h2>القطاعات آخر شهر</h2><div class="glass note">${X.sectors.slice(0,12).map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(r.industry)} <span class="m">(${L(r.n)} سهم • ${L(r.breadth+'%')} فوق متوسط 50)</span></span><b class="ltr ${r.p20>0?'up':'dn'}">${pc(r.p20,1)}</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.p20)/mx*100}" style="width:0;background:${r.p20>0?'var(--g)':'var(--r)'}"></i></div>`).join('')}</div>`:''}
    ${X.leaders&&X.leaders.length?`<h2>🏆 أقوى سهم في كل قطاع</h2><div class="glass note">${X.leaders.slice(0,10).map(r=>`<div class="row"><span>${esc(r.industry)}</span><span>${sym(r.symbol)} <b class="up">${pc(r.p60,0)}</b> <span class="m">3 شهور</span></span></div>`).join('')}<div class="m" style="margin-top:6px">أكتر سهم طلع في آخر 3 شهور في قطاعه، وهو لسه فوق متوسط 50 يوم.</div></div>`:''}
    ${X.rs_leaders&&X.rs_leaders.length?`<h2>💪 أقوى من EGX30 ${qq('القوة النسبية')}</h2><div class="glass note">${X.rs_leaders.map(r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">${pc(r.rs_pct,1)} <span class="m">بيتا ${L(r.beta??'—')}</span></b></div>`).join('')}</div>`:''}
+   ${X.macro&&X.macro.length?`<h2>🌍 الدولار والدهب والبترول</h2><div class="glass note">${X.macro.map(m=>`<div class="row"><span>${esc(m.ar)} <span class="m">${L(esc(m.date))}</span></span><b>${L(m.last.toLocaleString('en-US'))} <span class="m">يوم ${pc(m.d1,2)} • شهر ${pc(m.d20,1)}</span></b></div>`).join('')}<div class="m" style="margin-top:6px">معلومة بس. فيه دراسة مستقلة على البورصة المصرية لقت إن حركة الدولار والدهب والبترول ما بتتوقعش حركة الأسهم، فالنظام مش بيستخدمهم في القرار.</div></div>`:''}
    <h2>🧲 تجميع وتصريف</h2><div class="glass note"><div class="m" style="margin-bottom:6px">تجميع ${qq('تجميع')}: فلوس بتدخل والسعر لسه هادي</div>${list(X.accumulation,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
     <div class="m" style="margin:10px 0 6px">تصريف ${qq('تصريف')}: فلوس بتخرج والسعر لسه ماسك</div>${list(X.distribution,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="dn">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
     <div class="m" style="margin-top:6px">معلومة بس: ما اتختبرتش كإشارة دخول لوحدها.</div></div>
@@ -652,13 +653,14 @@ function readyBox(){
    [wo!=null&&wo>bank,'كسبان أكتر من البنك من غير أكبر 5 صفقات',wo!=null?`${wo}% في السنة`:'لسه'],
    [tk_('stress'),'لسه كسبان لو التنفيذ أسوأ 2.5 مرة',''],
    [tk_('random'),'أحسن من الاختيار العشوائي بفرق مؤكد إحصائيًا',''],
+   [sys.cagr_pct!=null&&sys.index_cagr_pct!=null&&sys.cagr_pct-sys.index_cagr_pct>=5,'أحسن من إنك تشتري السوق كله وتسيبه بـ5% في السنة على الأقل',sys.index_cagr_pct!=null?`النظام ${sys.cagr_pct}% • السوق ${sys.index_cagr_pct}%`:''],
    [(J.closed||0)>=20,'20 صفقة ورقية على الأقل اتقفلت في الواقع',`${J.closed||0} من 20`],
    [(J.closed||0)>=20&&(J.avg_ret_pct||0)>0&&bt!=null&&(J.avg_ret_pct||0)>=bt/2,'الصفقات الورقية ماشية زي الاختبار (نص متوسطه على الأقل)',J.avg_ret_pct!=null?`الواقع ${J.avg_ret_pct}% • الاختبار ${bt}%`:'لسه'],
    [(J.closed||0)>=20&&(J.drawdown_pct||0)>-15,'السجل الورقي ما نزلش أكتر من 15%',J.drawdown_pct!=null?`${J.drawdown_pct}%`:'لسه']];
   const ok=C.filter(c=>c[0]).length,all=ok===C.length;
   return `<details class="glass note ${all?'ok':''}" ${all?'':'open'}><summary><b>🚦 جاهز للفلوس الحقيقية؟ ${all?'✅ عدّى الشروط':`لسه (${ok} من ${C.length})`}</b></summary>
    <div class="m" style="margin:6px 0">شروط لازم تعدي كلها قبل أي فلوس حقيقية (محسوبة على ${num(cp)} ج):</div>
-   ${C.map(c=>`<div class="row" style="align-items:flex-start"><span>${c[0]?'✅':'⏳'} ${c[1]}</span><b class="m" style="font-weight:500">${c[2]?L(esc(c[2])):''}</b></div>`).join('')}
+   ${C.map(c=>`<div class="row" style="align-items:flex-start"><span>${c[0]?'✅':'⏳'} ${c[1]}</span><b class="m" style="font-weight:500">${c[2]?esc(c[2]):''}</b></div>`).join('')}
    <div class="glass note warn" style="margin-top:8px">حتى لو كله عدّى: ادخل بمبلغ تقدر تخسره كله من غير ما حياتك تتأثر. مش آخر فلوس، ومش فلوس سلف. أي نظام ممكن يخسر.</div></details>`}
 function renderTrust(){
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
@@ -677,7 +679,9 @@ function renderTrust(){
     <div style="margin-top:14px"><div class="row" style="border:0;padding:2px 0"><span>النظام في السنة</span><b id="tc-cagr" class="ltr" data-sign="1">0%</b></div>
      <div class="bar" style="height:10px"><i id="tc-b1" style="width:0;background:linear-gradient(90deg,#7c8cff,#22d3ee)"></i></div>
      <div class="row" style="border:0;padding:8px 0 2px"><span>البنك في السنة</span><b class="ltr">${(BT.money||{}).bank_rate_pct||20}%</b></div>
-     <div class="bar" style="height:10px"><i id="tc-b2" style="width:0;background:#64748b"></i></div></div>
+     <div class="bar" style="height:10px"><i id="tc-b2" style="width:0;background:#64748b"></i></div>
+     ${(BT.system||{}).index_cagr_pct!=null?`<div class="row" style="border:0;padding:8px 0 2px"><span>لو اشتريت كل الأسهم السايلة بالتساوي وسبتها</span><b class="ltr">${pc(BT.system.index_cagr_pct,1)}</b></div>
+     <div class="bar" style="height:10px"><i id="tc-b3" style="width:0;background:#a78bfa"></i></div>`:''}</div>
     <div class="kpis" style="margin-top:12px"><div class="glass kpi"><b id="tc-dd" class="dn">0%</b><span>أقصى نزول</span></div>
      <div class="glass kpi"><b id="tc-win">0%</b><span>نسبة الكسب</span></div><div class="glass kpi"><b id="tc-cost">0%</b><span>العمولة/صفقة</span></div></div>
     <div class="kpis" style="margin-top:8px"><div class="glass kpi"><b id="tc-pf">—</b><span>معامل الربح ${qq('معامل الربح')}</span></div>
@@ -730,7 +734,7 @@ function renderTrust(){
     $('tc-ex').textContent=r.expectancy_pct!=null?(r.expectancy_pct>0?'+':'')+(+r.expectancy_pct).toFixed(2)+'%':'—';
     $('tc-wl').innerHTML=(r.avg_win_pct!=null?`الصفقة الكسبانة في المتوسط <b class="up">${pc(r.avg_win_pct,1)}</b> والخسرانة <b class="dn">${pc(r.avg_loss_pct,1)}</b>`:'')
       +(r.cagr_wo_top5_pct!=null?`<br>من غير أكبر 5 صفقات: <b class="${r.cagr_wo_top5_pct>bank?'up':'dn'}">${pc(r.cagr_wo_top5_pct,0)}</b> في السنة (الـ5 دول جابوا ${L(r.top5_share_pct+'%')} من المكسب)`:'');
-    const mx=Math.max(60,bank,r.cagr_pct||0);$('tc-b1').style.width=Math.max(0,(r.cagr_pct||0)/mx*100)+'%';$('tc-b2').style.width=bank/mx*100+'%';
+    const ix=(BT.system||{}).index_cagr_pct,mx=Math.max(60,bank,r.cagr_pct||0,ix||0);$('tc-b1').style.width=Math.max(0,(r.cagr_pct||0)/mx*100)+'%';$('tc-b2').style.width=bank/mx*100+'%';if($('tc-b3'))$('tc-b3').style.width=Math.max(0,(ix||0)/mx*100)+'%';
     $('tc-b1').style.background=(r.cagr_pct||0)<0?'var(--r)':'linear-gradient(90deg,#7c8cff,#22d3ee)';
     const yrs=BT.system&&BT.system.years||3,end=c*Math.pow(1+(r.cagr_pct||0)/100,1);
     $('tc-yr').innerHTML=`لو حطيت ${num(c)} ج: بعد سنة يبقوا حوالي <b style="color:var(--tx)">${num(end)} ج</b> (البنك: ${num(c*(1+bank/100))} ج) • حوالي ${Math.round((r.trades||0)/yrs)} صفقة في السنة • ${r.slots===1?'صفقة واحدة في نفس الوقت':'صفقتين في نفس الوقت'}`;

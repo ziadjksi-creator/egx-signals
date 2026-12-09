@@ -447,6 +447,19 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     try:
         market_extra = market_view.overview(dfs, (uni or {}).get("profiles") or {}, idx)
         market_extra["index"] = "EGX30" if idx is not None else None
+        if provider == "yahoo":  # context only: an independent EGX study found these don't predict stock moves
+            macro = []
+            for tk_, ar in (("EGP=X", "الدولار بالجنيه"), ("GC=F", "الدهب (أوقية بالدولار)"), ("BZ=F", "بترول برنت")):
+                try:
+                    c_ = data.yahoo(tk_, "3mo")["close"]
+                    if len(c_) > 21:
+                        macro.append({"key": tk_, "ar": ar, "last": round(float(c_.iloc[-1]), 2),
+                                      "d1": round(float(c_.iloc[-1] / c_.iloc[-2] - 1) * 100, 2),
+                                      "d20": round(float(c_.iloc[-1] / c_.iloc[-21] - 1) * 100, 1),
+                                      "date": str(c_.index[-1].date())})
+                except Exception:  # noqa: BLE001
+                    continue
+            market_extra["macro"] = macro
     except Exception as e:  # noqa: BLE001
         errors.append(f"market_view: {type(e).__name__}: {str(e)[:80]}")
     card_syms = set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
