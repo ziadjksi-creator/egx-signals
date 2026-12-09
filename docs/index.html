@@ -251,7 +251,7 @@ function card(p,i,kind){
    <div class="mid">${ring(p.conf)}
     <div class="facts"><div><span>احتمال تقفل مكسب</span>${tag}</div>
      <div><span>المدة المتوقعة</span><b>${holdTxt(p.hold)}</b></div>
-     <div><span>الهدف</span><b class="up">${pc(p.gain_pct)}</b></div></div></div>
+     <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة':'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
    <div class="lvl"><div><small>وقف</small><b class="dn">${f(p.stop)}</b></div><div><small>ادخل لحد</small><b>${f(p.entry_max||p.entry)}</b></div><div><small>هدف</small><b class="up">${f(p.target)}</b></div></div>
    ${px?`<div class="track"><i style="right:${100-W.pos}%"></i></div>`:''}
    <div class="status">${W.t||''}</div></div>`}
