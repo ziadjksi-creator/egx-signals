@@ -1,6 +1,6 @@
 {
- "version": "0.25.2",
- "generated_at": "2026-12-09T17:48:45Z",
+ "version": "0.27.0",
+ "generated_at": "2026-12-09T18:04:17Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 250,
@@ -12,19 +12,19 @@
  "fee_pct_per_side": 0.1,
  "baseline": {
   "is": {
-   "n": 208861,
-   "avg_ret_pct": -0.129,
+   "n": 208841,
+   "avg_ret_pct": -0.13,
    "win_rate_pct": 43.1
   },
   "oos": {
-   "n": 155467,
+   "n": 155446,
    "avg_ret_pct": 0.627,
    "win_rate_pct": 49.1
   }
  },
  "system": {
   "max_positions": 1,
-  "selected_patterns": 28,
+  "selected_patterns": 27,
   "veto_patterns": 4,
   "oos_start": "2022-11-10",
   "entry_rule": "skip if open > close +1.5%",
@@ -39,23 +39,23 @@
    "industry_guard": false,
    "cost_model": "thndr"
   },
-  "trades": 192,
-  "win_rate_pct": 55.7,
-  "avg_ret_pct": 0.9,
-  "avg_cost_pct": 1.78,
-  "avg_value_egp": 533.5,
-  "reference_avg_ret_pct": 2.48,
-  "edge_pct": 1.786,
-  "t": 4.08,
-  "total_return_pct": 72.6,
-  "cagr_pct": 14.3,
-  "max_drawdown_pct": -25.0,
+  "trades": 187,
+  "win_rate_pct": 55.6,
+  "avg_ret_pct": 0.85,
+  "avg_cost_pct": 1.815,
+  "avg_value_egp": 513.3,
+  "reference_avg_ret_pct": 2.465,
+  "edge_pct": 1.825,
+  "t": 3.99,
+  "total_return_pct": 62.1,
+  "cagr_pct": 12.6,
+  "max_drawdown_pct": -27.7,
   "years": 4.08,
-  "index_buy_hold_pct": 455.3,
-  "index_cagr_pct": 52.3,
-  "random_avg_ret_pct": 0.706,
+  "index_buy_hold_pct": 459.1,
+  "index_cagr_pct": 52.5,
+  "random_avg_ret_pct": 0.65,
   "beats_random_pct": 100.0,
-  "trades_per_month": 3.93,
+  "trades_per_month": 3.82,
   "breaker_pauses": [
    [
     "2023-04-12 00:00:00",
@@ -70,16 +70,16 @@
     "2024-10-22 00:00:00"
    ],
    [
-    "2025-03-24 00:00:00",
-    "2025-04-07 00:00:00"
+    "2025-03-26 00:00:00",
+    "2025-04-09 00:00:00"
    ],
    [
     "2026-02-22 00:00:00",
     "2026-03-08 00:00:00"
    ],
    [
-    "2026-12-08 00:00:00",
-    "2026-12-22 00:00:00"
+    "2026-11-29 00:00:00",
+    "2026-12-13 00:00:00"
    ]
   ],
   "trade_list": [
@@ -949,43 +949,43 @@
    },
    {
     "d": "2024-12-25",
-    "r": 7.032,
-    "g": 8.979,
-    "w": 0.371,
-    "p": 3.58,
-    "k": 5.39,
-    "t": 8.98
+    "r": -6.597,
+    "g": -4.803,
+    "w": 0.416,
+    "p": 0.349,
+    "k": 4.8,
+    "t": 8.01
    },
    {
-    "d": "2024-12-29",
-    "r": -2.321,
-    "g": -0.347,
-    "w": 0.354,
-    "p": 5.77,
-    "k": 5.58,
-    "t": 9.3
+    "d": "2025-01-12",
+    "r": 7.707,
+    "g": 9.83,
+    "w": 0.338,
+    "p": 0.817,
+    "k": 5.9,
+    "t": 9.83
    },
    {
     "d": "2025-01-15",
     "r": 5.996,
     "g": 7.926,
-    "w": 0.369,
+    "w": 0.376,
     "p": 144.9,
     "k": 4.76,
     "t": 7.93
    },
    {
     "d": "2025-01-19",
-    "r": -5.043,
+    "r": -5.066,
     "g": -3.584,
-    "w": 0.548,
+    "w": 0.544,
     "p": 16.38,
     "k": 3.58,
     "t": 5.97
    },
    {
     "d": "2025-01-20",
-    "r": 5.457,
+    "r": 5.436,
     "g": 7.098,
     "w": 0.469,
     "p": 0.385,
@@ -994,7 +994,7 @@
    },
    {
     "d": "2025-01-23",
-    "r": -6.647,
+    "r": -6.67,
     "g": -4.879,
     "w": 0.41,
     "p": 0.427,
@@ -1003,7 +1003,7 @@
    },
    {
     "d": "2025-02-02",
-    "r": -6.764,
+    "r": -6.788,
     "g": -4.943,
     "w": 0.404,
     "p": 8.74,
@@ -1012,72 +1012,72 @@
    },
    {
     "d": "2025-02-12",
-    "r": -0.915,
+    "r": -0.965,
     "g": 1.223,
-    "w": 0.332,
+    "w": 0.328,
     "p": 11.45,
     "k": 6.0,
     "t": 10.0
    },
    {
     "d": "2025-02-26",
-    "r": -3.563,
+    "r": -3.592,
     "g": -1.863,
-    "w": 0.46,
+    "w": 0.457,
     "p": 6.44,
     "k": 4.33,
     "t": 7.22
    },
    {
     "d": "2025-03-12",
-    "r": -5.641,
-    "g": -4.008,
-    "w": 0.497,
-    "p": 9.08,
-    "k": 4.01,
-    "t": 6.68
+    "r": -7.926,
+    "g": -5.774,
+    "w": 0.342,
+    "p": 6.14,
+    "k": 5.77,
+    "t": 9.62
    },
    {
-    "d": "2025-04-07",
-    "r": 1.621,
-    "g": 3.892,
-    "w": 0.322,
-    "p": 5.91,
+    "d": "2025-04-09",
+    "r": -8.964,
+    "g": -6.528,
+    "w": 0.299,
+    "p": 11.36,
+    "k": 6.53,
+    "t": 10.0
+   },
+   {
+    "d": "2025-04-13",
+    "r": 1.939,
+    "g": 4.33,
+    "w": 0.315,
+    "p": 19.17,
     "k": 6.12,
     "t": 10.0
    },
    {
-    "d": "2025-04-23",
-    "r": 6.062,
-    "g": 7.931,
-    "w": 0.417,
-    "p": 3.37,
-    "k": 4.76,
-    "t": 7.93
+    "d": "2025-04-30",
+    "r": 4.547,
+    "g": 6.219,
+    "w": 0.513,
+    "p": 24.3,
+    "k": 3.73,
+    "t": 6.22
    },
    {
-    "d": "2025-04-29",
-    "r": 5.879,
-    "g": 7.664,
-    "w": 0.435,
-    "p": 0.462,
-    "k": 4.6,
-    "t": 7.66
-   },
-   {
-    "d": "2025-05-06",
-    "r": -4.823,
-    "g": -3.385,
-    "w": 0.589,
-    "p": 2.95,
-    "k": 3.39,
-    "t": 5.64
+    "d": "2025-05-05",
+    "r": 6.033,
+    "g": 8.009,
+    "w": 0.395,
+    "p": 26.3,
+    "k": 4.81,
+    "t": 8.01
    },
    {
     "d": "2025-05-07",
-    "r": 7.106,
+    "r": 7.006,
     "g": 9.156,
-    "w": 0.359,
+    "w": 0.343,
     "p": 25.0,
     "k": 5.49,
     "t": 9.16
@@ -1086,7 +1086,7 @@
     "d": "2025-05-08",
     "r": 5.972,
     "g": 7.813,
-    "w": 0.407,
+    "w": 0.416,
     "p": 29.05,
     "k": 4.69,
     "t": 7.81
@@ -1095,16 +1095,16 @@
     "d": "2025-05-21",
     "r": -5.316,
     "g": -3.776,
-    "w": 0.518,
+    "w": 0.529,
     "p": 40.39,
     "k": 3.78,
     "t": 6.29
    },
    {
     "d": "2025-05-25",
-    "r": -3.804,
+    "r": -3.847,
     "g": -2.573,
-    "w": 0.774,
+    "w": 0.745,
     "p": 51.82,
     "k": 2.57,
     "t": 4.29
@@ -1113,16 +1113,16 @@
     "d": "2025-06-03",
     "r": -5.773,
     "g": -4.081,
-    "w": 0.476,
+    "w": 0.486,
     "p": 30.9,
     "k": 4.08,
     "t": 6.8
    },
    {
     "d": "2025-06-12",
-    "r": 7.584,
+    "r": 7.46,
     "g": 10.0,
-    "w": 0.3,
+    "w": 0.287,
     "p": 20.1,
     "k": 6.67,
     "t": 10.0
@@ -1131,16 +1131,16 @@
     "d": "2025-06-16",
     "r": 6.06,
     "g": 7.958,
-    "w": 0.405,
+    "w": 0.415,
     "p": 18.55,
     "k": 4.77,
     "t": 7.96
    },
    {
     "d": "2025-06-23",
-    "r": 1.223,
+    "r": 1.078,
     "g": 3.228,
-    "w": 0.367,
+    "w": 0.341,
     "p": 37.49,
     "k": 5.36,
     "t": 8.93
@@ -1149,7 +1149,7 @@
     "d": "2025-07-10",
     "r": 4.668,
     "g": 6.249,
-    "w": 0.515,
+    "w": 0.527,
     "p": 24.26,
     "k": 3.75,
     "t": 6.25
@@ -1158,7 +1158,7 @@
     "d": "2025-07-22",
     "r": 7.032,
     "g": 9.942,
-    "w": 0.22,
+    "w": 0.225,
     "p": 254.23,
     "k": 5.97,
     "t": 9.94
@@ -1167,34 +1167,34 @@
     "d": "2025-07-27",
     "r": 9.971,
     "g": 11.893,
-    "w": 0.372,
+    "w": 0.38,
     "p": 39.77,
     "k": 4.99,
     "t": 8.32
    },
    {
     "d": "2025-08-10",
-    "r": -7.085,
+    "r": -7.123,
     "g": -5.223,
-    "w": 0.375,
+    "w": 0.372,
     "p": 12.7,
     "k": 5.22,
     "t": 8.71
    },
    {
     "d": "2025-08-13",
-    "r": 6.9,
+    "r": 6.731,
     "g": 8.802,
-    "w": 0.374,
+    "w": 0.339,
     "p": 49.3,
     "k": 5.28,
     "t": 8.8
    },
    {
     "d": "2025-08-14",
-    "r": 7.474,
+    "r": 7.438,
     "g": 9.418,
-    "w": 0.354,
+    "w": 0.353,
     "p": 3.68,
     "k": 5.65,
     "t": 9.42
@@ -1203,7 +1203,7 @@
     "d": "2025-08-17",
     "r": 2.304,
     "g": 5.131,
-    "w": 0.211,
+    "w": 0.216,
     "p": 131.76,
     "k": 6.43,
     "t": 10.0
@@ -1212,7 +1212,7 @@
     "d": "2025-08-31",
     "r": 7.763,
     "g": 10.0,
-    "w": 0.283,
+    "w": 0.29,
     "p": 35.56,
     "k": 6.55,
     "t": 10.0
@@ -1221,68 +1221,68 @@
     "d": "2025-09-01",
     "r": -3.404,
     "g": -1.733,
-    "w": 0.417,
+    "w": 0.427,
     "p": 133.85,
     "k": 4.37,
     "t": 7.28
    },
    {
     "d": "2025-09-16",
-    "r": 5.983,
+    "r": 5.954,
     "g": 7.647,
-    "w": 0.426,
+    "w": 0.425,
     "p": 13.46,
     "k": 4.59,
     "t": 7.65
    },
    {
     "d": "2025-09-30",
-    "r": 5.613,
+    "r": 5.584,
     "g": 7.166,
-    "w": 0.462,
+    "w": 0.459,
     "p": 8.55,
     "k": 4.3,
     "t": 7.17
    },
    {
     "d": "2025-10-01",
-    "r": 7.426,
+    "r": 7.399,
     "g": 9.237,
-    "w": 0.358,
+    "w": 0.359,
     "p": 5.01,
     "k": 5.54,
     "t": 9.24
    },
    {
     "d": "2025-10-02",
-    "r": 3.837,
+    "r": 3.781,
     "g": 5.064,
-    "w": 0.649,
+    "w": 0.614,
     "p": 68.22,
     "k": 3.04,
     "t": 5.06
    },
    {
     "d": "2025-10-06",
-    "r": -4.781,
+    "r": -4.801,
     "g": -3.484,
-    "w": 0.574,
+    "w": 0.573,
     "p": 3.09,
     "k": 3.48,
     "t": 5.81
    },
    {
     "d": "2025-10-08",
-    "r": 3.913,
+    "r": 3.85,
     "g": 5.155,
-    "w": 0.637,
+    "w": 0.599,
     "p": 72.22,
     "k": 3.09,
     "t": 5.15
    },
    {
     "d": "2025-10-15",
-    "r": 4.071,
+    "r": 4.032,
     "g": 6.013,
     "w": 0.309,
     "p": 0.316,
@@ -1293,50 +1293,50 @@
     "d": "2025-10-29",
     "r": -5.754,
     "g": -4.221,
-    "w": 0.432,
+    "w": 0.444,
     "p": 203.51,
     "k": 4.22,
     "t": 7.03
    },
    {
     "d": "2025-10-30",
-    "r": 3.63,
+    "r": 3.616,
     "g": 4.815,
-    "w": 0.686,
+    "w": 0.69,
     "p": 21.01,
     "k": 2.89,
     "t": 4.82
    },
    {
     "d": "2025-11-06",
-    "r": -1.866,
+    "r": -1.883,
     "g": -0.52,
-    "w": 0.534,
+    "w": 0.538,
     "p": 15.38,
     "k": 3.69,
     "t": 6.16
    },
    {
     "d": "2025-11-20",
-    "r": 5.773,
+    "r": 5.737,
     "g": 7.262,
-    "w": 0.457,
+    "w": 0.453,
     "p": 23.66,
     "k": 4.36,
     "t": 7.26
    },
    {
     "d": "2025-11-23",
-    "r": -6.97,
+    "r": -7.032,
     "g": -5.291,
-    "w": 0.371,
+    "w": 0.361,
     "p": 27.98,
     "k": 5.29,
     "t": 8.82
    },
    {
     "d": "2025-12-01",
-    "r": 7.404,
+    "r": 7.37,
     "g": 9.132,
     "w": 0.364,
     "p": 0.796,
@@ -1345,25 +1345,25 @@
    },
    {
     "d": "2025-12-04",
-    "r": -4.744,
+    "r": -4.767,
     "g": -3.468,
-    "w": 0.576,
+    "w": 0.574,
     "p": 8.61,
     "k": 3.47,
     "t": 5.78
    },
    {
     "d": "2025-12-15",
-    "r": 0.452,
+    "r": 0.42,
     "g": 1.876,
-    "w": 0.492,
+    "w": 0.488,
     "p": 24.52,
     "k": 4.03,
     "t": 6.72
    },
    {
     "d": "2025-12-29",
-    "r": 7.701,
+    "r": 7.666,
     "g": 9.47,
     "w": 0.352,
     "p": 2.75,
@@ -1372,7 +1372,7 @@
    },
    {
     "d": "2026-01-04",
-    "r": 5.412,
+    "r": 5.387,
     "g": 6.816,
     "w": 0.489,
     "p": 0.636,
@@ -1383,32 +1383,32 @@
     "d": "2026-01-08",
     "r": 5.672,
     "g": 7.192,
-    "w": 0.419,
+    "w": 0.432,
     "p": 68.72,
     "k": 4.32,
     "t": 7.19
    },
    {
     "d": "2026-01-19",
-    "r": 5.314,
+    "r": 5.213,
     "g": 6.677,
-    "w": 0.489,
+    "w": 0.447,
     "p": 82.02,
     "k": 4.01,
     "t": 6.68
    },
    {
     "d": "2026-01-25",
-    "r": 5.192,
+    "r": 5.167,
     "g": 6.497,
-    "w": 0.513,
+    "w": 0.512,
     "p": 1.21,
     "k": 3.9,
     "t": 6.5
    },
    {
     "d": "2026-02-02",
-    "r": 6.606,
+    "r": 6.577,
     "g": 8.07,
     "w": 0.413,
     "p": 5.05,
@@ -1417,97 +1417,97 @@
    },
    {
     "d": "2026-02-10",
-    "r": -6.389,
+    "r": -6.438,
     "g": -4.932,
-    "w": 0.405,
+    "w": 0.396,
     "p": 16.96,
     "k": 4.93,
     "t": 8.22
    },
    {
     "d": "2026-02-11",
-    "r": -5.903,
+    "r": -5.924,
     "g": -4.499,
-    "w": 0.441,
+    "w": 0.444,
     "p": 8.36,
     "k": 4.5,
     "t": 7.5
    },
    {
     "d": "2026-02-16",
-    "r": -4.103,
+    "r": -4.131,
     "g": -2.975,
-    "w": 0.67,
+    "w": 0.659,
     "p": 24.15,
     "k": 2.97,
     "t": 4.96
    },
    {
     "d": "2026-02-19",
-    "r": -8.168,
+    "r": -8.213,
     "g": -6.35,
-    "w": 0.314,
+    "w": 0.313,
     "p": 4.08,
     "k": 6.35,
     "t": 10.0
    },
    {
     "d": "2026-03-08",
-    "r": 6.349,
+    "r": 6.295,
     "g": 7.871,
-    "w": 0.42,
+    "w": 0.411,
     "p": 32.49,
     "k": 4.72,
     "t": 7.87
    },
    {
     "d": "2026-03-09",
-    "r": 5.311,
+    "r": 5.286,
     "g": 6.656,
-    "w": 0.5,
+    "w": 0.501,
     "p": 4.6,
     "k": 3.99,
     "t": 6.66
    },
    {
     "d": "2026-03-18",
-    "r": -7.924,
+    "r": -7.968,
     "g": -6.173,
-    "w": 0.323,
+    "w": 0.321,
     "p": 4.42,
     "k": 6.17,
     "t": 10.0
    },
    {
     "d": "2026-03-29",
-    "r": 5.237,
+    "r": 5.212,
     "g": 6.572,
-    "w": 0.506,
+    "w": 0.507,
     "p": 1.35,
     "k": 3.94,
     "t": 6.57
    },
    {
     "d": "2026-04-05",
-    "r": -0.145,
+    "r": -0.183,
     "g": 1.513,
-    "w": 0.35,
+    "w": 0.349,
     "p": 5.95,
     "k": 5.71,
     "t": 9.51
    },
    {
     "d": "2026-04-21",
-    "r": -5.946,
+    "r": -5.997,
     "g": -4.444,
-    "w": 0.407,
+    "w": 0.399,
     "p": 31.5,
     "k": 4.89,
     "t": 8.15
    },
    {
     "d": "2026-05-05",
-    "r": -6.687,
+    "r": -6.72,
     "g": -5.118,
     "w": 0.39,
     "p": 2.29,
@@ -1516,7 +1516,7 @@
    },
    {
     "d": "2026-05-10",
-    "r": 5.822,
+    "r": 5.793,
     "g": 7.27,
     "w": 0.454,
     "p": 6.96,
@@ -1527,14 +1527,14 @@
     "d": "2026-05-13",
     "r": -7.383,
     "g": -5.058,
-    "w": 0.224,
+    "w": 0.231,
     "p": 338.0,
     "k": 5.06,
     "t": 8.43
    },
    {
     "d": "2026-05-18",
-    "r": -7.534,
+    "r": -7.574,
     "g": -5.807,
     "w": 0.343,
     "p": 4.11,
@@ -1543,52 +1543,52 @@
    },
    {
     "d": "2026-05-21",
-    "r": -1.477,
+    "r": -1.567,
     "g": 0.247,
-    "w": 0.353,
+    "w": 0.339,
     "p": 36.51,
     "k": 5.66,
     "t": 9.43
    },
    {
     "d": "2026-06-10",
-    "r": 5.83,
+    "r": 5.807,
     "g": 7.309,
-    "w": 0.449,
+    "w": 0.453,
     "p": 15.38,
     "k": 4.39,
     "t": 7.31
    },
    {
     "d": "2026-06-11",
-    "r": 6.562,
+    "r": 6.529,
     "g": 8.099,
-    "w": 0.412,
+    "w": 0.411,
     "p": 0.206,
     "k": 4.86,
     "t": 8.1
    },
    {
     "d": "2026-06-15",
-    "r": -5.869,
+    "r": -5.917,
     "g": -4.44,
-    "w": 0.45,
+    "w": 0.441,
     "p": 35.94,
     "k": 4.44,
     "t": 7.4
    },
    {
     "d": "2026-06-24",
-    "r": 6.771,
+    "r": 6.739,
     "g": 8.341,
-    "w": 0.398,
+    "w": 0.399,
     "p": 8.91,
     "k": 5.0,
     "t": 8.34
    },
    {
     "d": "2026-07-05",
-    "r": 4.683,
+    "r": 4.66,
     "g": 5.938,
     "w": 0.561,
     "p": 0.49,
@@ -1597,88 +1597,52 @@
    },
    {
     "d": "2026-07-06",
-    "r": 5.644,
-    "g": 7.009,
-    "w": 0.473,
-    "p": 7.01,
-    "k": 4.21,
-    "t": 7.01
+    "r": -6.312,
+    "g": -4.754,
+    "w": 0.395,
+    "p": 49.61,
+    "k": 4.75,
+    "t": 7.92
    },
    {
-    "d": "2026-07-07",
-    "r": -4.34,
-    "g": -1.914,
-    "w": 0.2,
-    "p": 319.8,
-    "k": 5.48,
-    "t": 9.13
+    "d": "2026-07-08",
+    "r": 7.076,
+    "g": 8.693,
+    "w": 0.383,
+    "p": 1.72,
+    "k": 5.22,
+    "t": 8.69
    },
    {
-    "d": "2026-07-21",
-    "r": 5.666,
-    "g": 7.06,
-    "w": 0.449,
-    "p": 39.48,
-    "k": 4.24,
-    "t": 7.06
-   },
-   {
-    "d": "2026-07-26",
-    "r": -4.152,
-    "g": -3.036,
-    "w": 0.652,
-    "p": 96.35,
-    "k": 3.04,
-    "t": 5.06
-   },
-   {
-    "d": "2026-07-30",
-    "r": 4.687,
-    "g": 5.917,
-    "w": 0.558,
-    "p": 8.91,
-    "k": 3.55,
-    "t": 5.92
-   },
-   {
-    "d": "2026-08-02",
-    "r": 6.985,
-    "g": 8.482,
-    "w": 0.391,
-    "p": 18.1,
-    "k": 5.09,
-    "t": 8.48
-   },
-   {
-    "d": "2026-08-03",
-    "r": -5.702,
-    "g": -4.365,
-    "w": 0.457,
-    "p": 14.11,
-    "k": 4.37,
-    "t": 7.28
-   },
-   {
-    "d": "2026-08-04",
-    "r": 6.086,
-    "g": 7.478,
-    "w": 0.439,
-    "p": 29.7,
-    "k": 4.49,
-    "t": 7.48
-   },
-   {
-    "d": "2026-08-06",
-    "r": 8.321,
-    "g": 10.0,
-    "w": 0.319,
-    "p": 53.15,
-    "k": 6.22,
+    "d": "2026-07-12",
+    "r": -2.088,
+    "g": -0.258,
+    "w": 0.311,
+    "p": 42.61,
+    "k": 6.09,
     "t": 10.0
    },
    {
+    "d": "2026-07-27",
+    "r": 7.522,
+    "g": 9.179,
+    "w": 0.362,
+    "p": 4.37,
+    "k": 5.51,
+    "t": 9.18
+   },
+   {
+    "d": "2026-07-29",
+    "r": 6.622,
+    "g": 8.153,
+    "w": 0.397,
+    "p": 17.99,
+    "k": 4.89,
+    "t": 8.15
+   },
+   {
     "d": "2026-08-12",
-    "r": 7.726,
+    "r": 7.645,
     "g": 9.25,
     "w": 0.36,
     "p": 0.448,
@@ -1687,25 +1651,25 @@
    },
    {
     "d": "2026-08-18",
-    "r": -5.054,
+    "r": -5.107,
     "g": -3.818,
-    "w": 0.497,
+    "w": 0.5,
     "p": 62.45,
     "k": 3.82,
     "t": 6.36
    },
    {
     "d": "2026-08-19",
-    "r": 5.732,
+    "r": 5.669,
     "g": 7.026,
-    "w": 0.471,
+    "w": 0.47,
     "p": 7.91,
     "k": 4.22,
     "t": 7.03
    },
    {
     "d": "2026-08-26",
-    "r": 7.64,
+    "r": 7.562,
     "g": 9.124,
     "w": 0.365,
     "p": 1.54,
@@ -1714,34 +1678,34 @@
    },
    {
     "d": "2026-08-30",
-    "r": 4.222,
+    "r": 4.177,
     "g": 5.303,
-    "w": 0.625,
+    "w": 0.624,
     "p": 12.7,
     "k": 3.18,
     "t": 5.3
    },
    {
     "d": "2026-08-31",
-    "r": 5.681,
+    "r": 5.622,
     "g": 6.901,
-    "w": 0.482,
+    "w": 0.48,
     "p": 6.05,
     "k": 4.14,
     "t": 6.9
    },
    {
     "d": "2026-09-14",
-    "r": 6.267,
+    "r": 6.201,
     "g": 7.529,
-    "w": 0.442,
+    "w": 0.438,
     "p": 7.95,
     "k": 4.52,
     "t": 7.53
    },
    {
     "d": "2026-09-20",
-    "r": -5.678,
+    "r": -5.736,
     "g": -4.446,
     "w": 0.449,
     "p": 3.13,
@@ -1750,153 +1714,144 @@
    },
    {
     "d": "2026-09-21",
-    "r": -5.221,
+    "r": -5.277,
     "g": -4.035,
-    "w": 0.494,
+    "w": 0.493,
     "p": 25.5,
     "k": 4.03,
     "t": 6.72
    },
    {
     "d": "2026-09-23",
-    "r": -6.462,
+    "r": -6.549,
     "g": -5.044,
-    "w": 0.371,
+    "w": 0.366,
     "p": 62.83,
     "k": 5.04,
     "t": 8.41
    },
    {
     "d": "2026-09-24",
-    "r": -7.901,
-    "g": -6.284,
-    "w": 0.31,
-    "p": 17.58,
-    "k": 6.28,
-    "t": 10.0
+    "r": -5.325,
+    "g": -4.046,
+    "w": 0.492,
+    "p": 14.2,
+    "k": 4.05,
+    "t": 6.74
    },
    {
     "d": "2026-09-28",
-    "r": 8.362,
+    "r": 8.217,
     "g": 10.0,
-    "w": 0.311,
+    "w": 0.299,
     "p": 32.43,
     "k": 6.35,
     "t": 10.0
    },
    {
     "d": "2026-10-04",
-    "r": -7.607,
+    "r": -7.742,
     "g": -6.049,
-    "w": 0.327,
+    "w": 0.314,
     "p": 35.0,
     "k": 6.05,
     "t": 10.0
    },
    {
     "d": "2026-11-12",
-    "r": -1.023,
+    "r": -1.107,
     "g": 0.362,
-    "w": 0.405,
+    "w": 0.401,
     "p": 11.05,
     "k": 4.92,
     "t": 8.2
-   },
-   {
-    "d": "2026-12-01",
-    "r": -8.434,
-    "g": -6.621,
-    "w": 0.269,
-    "p": 95.0,
-    "k": 6.62,
-    "t": 10.0
    }
   ],
   "recent_trades": [
    {
+    "date": "2026-07-29",
+    "symbol": "TALM.CA",
+    "ret": 6.62
+   },
+   {
     "date": "2026-08-12",
     "symbol": "KRDI.CA",
-    "ret": 7.73
+    "ret": 7.65
    },
    {
     "date": "2026-08-18",
     "symbol": "QNBE.CA",
-    "ret": -5.05
+    "ret": -5.11
    },
    {
     "date": "2026-08-19",
     "symbol": "ZMID.CA",
-    "ret": 5.73
+    "ret": 5.67
    },
    {
     "date": "2026-08-26",
     "symbol": "GPIM.CA",
-    "ret": 7.64
+    "ret": 7.56
    },
    {
     "date": "2026-08-30",
     "symbol": "EMFD.CA",
-    "ret": 4.22
+    "ret": 4.18
    },
    {
     "date": "2026-08-31",
     "symbol": "CCAP.CA",
-    "ret": 5.68
+    "ret": 5.62
    },
    {
     "date": "2026-09-14",
     "symbol": "HELI.CA",
-    "ret": 6.27
+    "ret": 6.2
    },
    {
     "date": "2026-09-20",
     "symbol": "ACTF.CA",
-    "ret": -5.68
+    "ret": -5.74
    },
    {
     "date": "2026-09-21",
     "symbol": "SAUD.CA",
-    "ret": -5.22
+    "ret": -5.28
    },
    {
     "date": "2026-09-23",
     "symbol": "QNBE.CA",
-    "ret": -6.46
+    "ret": -6.55
    },
    {
     "date": "2026-09-24",
-    "symbol": "NARE.CA",
-    "ret": -7.9
+    "symbol": "EGCH.CA",
+    "ret": -5.32
    },
    {
     "date": "2026-09-28",
     "symbol": "ALCN.CA",
-    "ret": 8.36
+    "ret": 8.22
    },
    {
     "date": "2026-10-04",
     "symbol": "ALCN.CA",
-    "ret": -7.61
+    "ret": -7.74
    },
    {
     "date": "2026-11-12",
     "symbol": "ETRS.CA",
-    "ret": -1.02
-   },
-   {
-    "date": "2026-12-01",
-    "symbol": "SDTI.CA",
-    "ret": -8.43
+    "ret": -1.11
    }
   ],
-  "profit_factor": 1.36,
-  "expectancy_pct": 0.9,
+  "profit_factor": 1.33,
+  "expectancy_pct": 0.85,
   "avg_win_pct": 6.12,
-  "avg_loss_pct": -5.67,
-  "sharpe": 1.57,
+  "avg_loss_pct": -5.75,
+  "sharpe": 1.41,
   "without_top5": {
-   "total_pct": 48.8,
-   "cagr_pct": 10.2
+   "total_pct": 39.8,
+   "cagr_pct": 8.6
   },
   "top_trades": [
    {
@@ -1920,17 +1875,17 @@
    {
     "date": "2026-08-12",
     "symbol": "KRDI.CA",
-    "ret": 7.7,
+    "ret": 7.6,
     "gross": 9.3
    },
    {
-    "date": "2026-09-14",
-    "symbol": "HELI.CA",
-    "ret": 6.3,
-    "gross": 7.5
+    "date": "2026-07-27",
+    "symbol": "RREI.CA",
+    "ret": 7.5,
+    "gross": 9.2
    }
   ],
-  "top5_share_pct": 5.9,
+  "top5_share_pct": 6.2,
   "validated": true,
   "per_year": [
    {
@@ -1949,32 +1904,32 @@
    },
    {
     "year": "2024",
-    "trades": 46,
-    "avg_ret_pct": -0.2,
-    "win_rate_pct": 45.7,
-    "account_pct": -8.3
+    "trades": 45,
+    "avg_ret_pct": -0.46,
+    "win_rate_pct": 44.4,
+    "account_pct": -12.3
    },
    {
     "year": "2025",
-    "trades": 45,
-    "avg_ret_pct": 1.6,
-    "win_rate_pct": 62.2,
-    "account_pct": 21.9
+    "trades": 46,
+    "avg_ret_pct": 1.54,
+    "win_rate_pct": 63.0,
+    "account_pct": 23.9
    },
    {
     "year": "2026",
-    "trades": 49,
-    "avg_ret_pct": 0.59,
-    "win_rate_pct": 53.1,
-    "account_pct": 20.0
+    "trades": 44,
+    "avg_ret_pct": 0.62,
+    "win_rate_pct": 52.3,
+    "account_pct": 16.1
    }
   ],
   "usd": {
    "egp_per_usd_start": 24.36,
    "egp_per_usd_end": 53.96,
-   "system_total_usd_pct": -22.1,
-   "system_cagr_usd_pct": -5.9,
-   "index_total_usd_pct": 150.7
+   "system_total_usd_pct": -26.8,
+   "system_cagr_usd_pct": -7.4,
+   "index_total_usd_pct": 152.4
   },
   "beats_bank": false
  },
@@ -2001,20 +1956,20 @@
   {
    "capital": 1000,
    "slots": 1,
-   "trades": 186,
-   "avg_ret_pct": 0.672,
-   "avg_cost_pct": 1.824,
-   "win_rate_pct": 53.8,
-   "cagr_pct": 9.2,
-   "max_drawdown_pct": -35.0,
-   "avg_value_egp": 500.6,
-   "profit_factor": 1.26,
-   "sharpe": 0.97,
-   "expectancy_pct": 0.672,
-   "avg_win_pct": 6.14,
-   "avg_loss_pct": -5.69,
-   "cagr_wo_top5_pct": 5.4,
-   "top5_share_pct": 6.2,
+   "trades": 177,
+   "avg_ret_pct": 0.958,
+   "avg_cost_pct": 1.741,
+   "win_rate_pct": 54.8,
+   "cagr_pct": 14.2,
+   "max_drawdown_pct": -23.3,
+   "avg_value_egp": 545.0,
+   "profit_factor": 1.39,
+   "sharpe": 1.74,
+   "expectancy_pct": 0.958,
+   "avg_win_pct": 6.2,
+   "avg_loss_pct": -5.4,
+   "cagr_wo_top5_pct": 10.1,
+   "top5_share_pct": 6.5,
    "beats_bank": false,
    "per_year": [
     {
@@ -2033,24 +1988,24 @@
     },
     {
      "year": "2024",
-     "trades": 43,
-     "avg_ret_pct": -0.06,
-     "win_rate_pct": 41.9,
-     "account_pct": -8.2
+     "trades": 34,
+     "avg_ret_pct": -0.61,
+     "win_rate_pct": 38.2,
+     "account_pct": -11.9
     },
     {
      "year": "2025",
-     "trades": 47,
-     "avg_ret_pct": -0.04,
-     "win_rate_pct": 51.1,
-     "account_pct": -5.7
+     "trades": 51,
+     "avg_ret_pct": 1.29,
+     "win_rate_pct": 56.9,
+     "account_pct": 21.5
     },
     {
      "year": "2026",
-     "trades": 44,
-     "avg_ret_pct": 0.57,
-     "win_rate_pct": 54.5,
-     "account_pct": 16.7
+     "trades": 40,
+     "avg_ret_pct": 0.5,
+     "win_rate_pct": 52.5,
+     "account_pct": 13.3
     }
    ],
    "best": true
@@ -2058,20 +2013,20 @@
   {
    "capital": 1000,
    "slots": 2,
-   "trades": 341,
-   "avg_ret_pct": -0.008,
-   "avg_cost_pct": 1.861,
-   "win_rate_pct": 49.9,
-   "cagr_pct": -3.6,
-   "max_drawdown_pct": -52.0,
-   "avg_value_egp": 480.5,
-   "profit_factor": 1.0,
-   "sharpe": -0.56,
-   "expectancy_pct": -0.008,
-   "avg_win_pct": 6.04,
-   "avg_loss_pct": -6.02,
-   "cagr_wo_top5_pct": -6.7,
-   "top5_share_pct": 3.6,
+   "trades": 323,
+   "avg_ret_pct": -0.294,
+   "avg_cost_pct": 1.915,
+   "win_rate_pct": 48.0,
+   "cagr_pct": -10.6,
+   "max_drawdown_pct": -64.7,
+   "avg_value_egp": 463.9,
+   "profit_factor": 0.91,
+   "sharpe": -1.17,
+   "expectancy_pct": -0.294,
+   "avg_win_pct": 6.07,
+   "avg_loss_pct": -6.17,
+   "cagr_wo_top5_pct": -13.3,
+   "top5_share_pct": 3.9,
    "beats_bank": false,
    "per_year": [
     {
@@ -2091,43 +2046,43 @@
     {
      "year": "2024",
      "trades": 76,
-     "avg_ret_pct": 0.25,
+     "avg_ret_pct": 0.18,
      "win_rate_pct": 46.1,
-     "account_pct": 0.6
+     "account_pct": -1.2
     },
     {
      "year": "2025",
-     "trades": 82,
-     "avg_ret_pct": -0.49,
-     "win_rate_pct": 46.3,
-     "account_pct": -20.7
+     "trades": 81,
+     "avg_ret_pct": -0.94,
+     "win_rate_pct": 43.2,
+     "account_pct": -27.8
     },
     {
      "year": "2026",
-     "trades": 80,
-     "avg_ret_pct": -1.17,
-     "win_rate_pct": 46.2,
-     "account_pct": -29.9
+     "trades": 63,
+     "avg_ret_pct": -2.3,
+     "win_rate_pct": 39.7,
+     "account_pct": -42.0
     }
    ]
   },
   {
    "capital": 2500,
    "slots": 1,
-   "trades": 192,
-   "avg_ret_pct": 1.124,
+   "trades": 190,
+   "avg_ret_pct": 1.171,
    "avg_cost_pct": 0.999,
    "win_rate_pct": 52.1,
-   "cagr_pct": 18.8,
-   "max_drawdown_pct": -27.5,
-   "avg_value_egp": 1464.1,
-   "profit_factor": 1.46,
-   "sharpe": 2.06,
-   "expectancy_pct": 1.124,
-   "avg_win_pct": 6.82,
-   "avg_loss_pct": -5.07,
-   "cagr_wo_top5_pct": 14.5,
-   "top5_share_pct": 5.8,
+   "cagr_pct": 19.5,
+   "max_drawdown_pct": -28.8,
+   "avg_value_egp": 1470.2,
+   "profit_factor": 1.48,
+   "sharpe": 2.16,
+   "expectancy_pct": 1.171,
+   "avg_win_pct": 6.96,
+   "avg_loss_pct": -5.12,
+   "cagr_wo_top5_pct": 14.8,
+   "top5_share_pct": 6.3,
    "beats_bank": false,
    "per_year": [
     {
@@ -2147,79 +2102,79 @@
     {
      "year": "2024",
      "trades": 43,
-     "avg_ret_pct": 0.42,
+     "avg_ret_pct": 0.31,
      "win_rate_pct": 39.5,
-     "account_pct": -1.0
+     "account_pct": -2.8
     },
     {
      "year": "2025",
-     "trades": 51,
-     "avg_ret_pct": 0.6,
-     "win_rate_pct": 51.0,
-     "account_pct": 6.6
+     "trades": 53,
+     "avg_ret_pct": 1.0,
+     "win_rate_pct": 52.8,
+     "account_pct": 16.9
     },
     {
      "year": "2026",
-     "trades": 46,
-     "avg_ret_pct": 1.05,
-     "win_rate_pct": 54.3,
-     "account_pct": 28.4
+     "trades": 42,
+     "avg_ret_pct": 0.88,
+     "win_rate_pct": 52.4,
+     "account_pct": 22.3
     }
    ]
   },
   {
    "capital": 2500,
    "slots": 2,
-   "trades": 353,
+   "trades": 352,
    "avg_ret_pct": 1.271,
-   "avg_cost_pct": 0.858,
-   "win_rate_pct": 52.4,
-   "cagr_pct": 47.4,
-   "max_drawdown_pct": -23.4,
-   "avg_value_egp": 2578.1,
-   "profit_factor": 1.53,
-   "sharpe": 2.62,
+   "avg_cost_pct": 0.879,
+   "win_rate_pct": 52.6,
+   "cagr_pct": 45.3,
+   "max_drawdown_pct": -25.0,
+   "avg_value_egp": 2381.6,
+   "profit_factor": 1.52,
+   "sharpe": 2.51,
    "expectancy_pct": 1.271,
-   "avg_win_pct": 7.0,
-   "avg_loss_pct": -5.03,
-   "cagr_wo_top5_pct": 42.4,
+   "avg_win_pct": 7.04,
+   "avg_loss_pct": -5.12,
+   "cagr_wo_top5_pct": 40.7,
    "top5_share_pct": 3.1,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.1,
-     "win_rate_pct": 60.0,
-     "account_pct": 12.6
+     "trades": 14,
+     "avg_ret_pct": 2.8,
+     "win_rate_pct": 64.3,
+     "account_pct": 13.8
     },
     {
      "year": "2023",
-     "trades": 91,
-     "avg_ret_pct": 1.99,
-     "win_rate_pct": 58.2,
-     "account_pct": 92.9
+     "trades": 92,
+     "avg_ret_pct": 1.77,
+     "win_rate_pct": 57.6,
+     "account_pct": 76.7
     },
     {
      "year": "2024",
-     "trades": 77,
-     "avg_ret_pct": 1.02,
+     "trades": 79,
+     "avg_ret_pct": 1.11,
      "win_rate_pct": 46.8,
-     "account_pct": 24.0
+     "account_pct": 28.3
     },
     {
      "year": "2025",
-     "trades": 83,
-     "avg_ret_pct": 0.84,
-     "win_rate_pct": 50.6,
-     "account_pct": 23.7
+     "trades": 80,
+     "avg_ret_pct": 0.71,
+     "win_rate_pct": 50.0,
+     "account_pct": 18.8
     },
     {
      "year": "2026",
      "trades": 87,
-     "avg_ret_pct": 1.01,
-     "win_rate_pct": 51.7,
-     "account_pct": 48.2
+     "avg_ret_pct": 1.16,
+     "win_rate_pct": 52.9,
+     "account_pct": 53.0
     }
    ],
    "best": true
@@ -2227,20 +2182,20 @@
   {
    "capital": 5000,
    "slots": 1,
-   "trades": 192,
-   "avg_ret_pct": 1.372,
-   "avg_cost_pct": 0.751,
-   "win_rate_pct": 53.1,
-   "cagr_pct": 24.7,
-   "max_drawdown_pct": -24.0,
-   "avg_value_egp": 3330.2,
-   "profit_factor": 1.59,
-   "sharpe": 2.7,
-   "expectancy_pct": 1.372,
-   "avg_win_pct": 6.94,
-   "avg_loss_pct": -4.94,
-   "cagr_wo_top5_pct": 20.0,
-   "top5_share_pct": 5.7,
+   "trades": 190,
+   "avg_ret_pct": 1.418,
+   "avg_cost_pct": 0.752,
+   "win_rate_pct": 53.2,
+   "cagr_pct": 25.3,
+   "max_drawdown_pct": -25.4,
+   "avg_value_egp": 3338.6,
+   "profit_factor": 1.61,
+   "sharpe": 2.78,
+   "expectancy_pct": 1.418,
+   "avg_win_pct": 7.07,
+   "avg_loss_pct": -5.0,
+   "cagr_wo_top5_pct": 20.2,
+   "top5_share_pct": 6.2,
    "beats_bank": true,
    "per_year": [
     {
@@ -2260,23 +2215,23 @@
     {
      "year": "2024",
      "trades": 43,
-     "avg_ret_pct": 0.67,
+     "avg_ret_pct": 0.56,
      "win_rate_pct": 44.2,
-     "account_pct": 3.3
+     "account_pct": 1.5
     },
     {
      "year": "2025",
-     "trades": 51,
-     "avg_ret_pct": 0.84,
-     "win_rate_pct": 51.0,
-     "account_pct": 12.0
+     "trades": 53,
+     "avg_ret_pct": 1.24,
+     "win_rate_pct": 52.8,
+     "account_pct": 23.0
     },
     {
      "year": "2026",
-     "trades": 46,
-     "avg_ret_pct": 1.26,
-     "win_rate_pct": 54.3,
-     "account_pct": 33.0
+     "trades": 42,
+     "avg_ret_pct": 1.07,
+     "win_rate_pct": 52.4,
+     "account_pct": 25.8
     }
    ]
   },
@@ -2284,55 +2239,55 @@
    "capital": 5000,
    "slots": 2,
    "trades": 361,
-   "avg_ret_pct": 1.648,
-   "avg_cost_pct": 0.673,
-   "win_rate_pct": 53.7,
-   "cagr_pct": 68.0,
+   "avg_ret_pct": 1.585,
+   "avg_cost_pct": 0.689,
+   "win_rate_pct": 53.5,
+   "cagr_pct": 62.8,
    "max_drawdown_pct": -24.0,
-   "avg_value_egp": 7638.8,
-   "profit_factor": 1.75,
-   "sharpe": 3.57,
-   "expectancy_pct": 1.648,
-   "avg_win_pct": 7.17,
-   "avg_loss_pct": -4.77,
-   "cagr_wo_top5_pct": 62.0,
-   "top5_share_pct": 3.2,
+   "avg_value_egp": 6587.5,
+   "profit_factor": 1.7,
+   "sharpe": 3.32,
+   "expectancy_pct": 1.585,
+   "avg_win_pct": 7.19,
+   "avg_loss_pct": -4.85,
+   "cagr_wo_top5_pct": 57.3,
+   "top5_share_pct": 3.3,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.43,
-     "win_rate_pct": 60.0,
-     "account_pct": 15.5
+     "trades": 14,
+     "avg_ret_pct": 3.13,
+     "win_rate_pct": 64.3,
+     "account_pct": 16.7
     },
     {
      "year": "2023",
-     "trades": 93,
-     "avg_ret_pct": 2.54,
-     "win_rate_pct": 61.3,
-     "account_pct": 136.2
+     "trades": 94,
+     "avg_ret_pct": 2.12,
+     "win_rate_pct": 58.5,
+     "account_pct": 105.7
     },
     {
      "year": "2024",
      "trades": 77,
-     "avg_ret_pct": 1.2,
+     "avg_ret_pct": 1.12,
      "win_rate_pct": 48.1,
-     "account_pct": 30.4
+     "account_pct": 27.4
     },
     {
      "year": "2025",
      "trades": 88,
-     "avg_ret_pct": 1.59,
+     "avg_ret_pct": 1.58,
      "win_rate_pct": 52.3,
-     "account_pct": 58.9
+     "account_pct": 57.9
     },
     {
      "year": "2026",
      "trades": 88,
-     "avg_ret_pct": 1.02,
-     "win_rate_pct": 51.1,
-     "account_pct": 50.0
+     "avg_ret_pct": 1.18,
+     "win_rate_pct": 52.3,
+     "account_pct": 55.3
     }
    ],
    "best": true
@@ -2340,20 +2295,20 @@
   {
    "capital": 10000,
    "slots": 1,
-   "trades": 192,
-   "avg_ret_pct": 1.477,
+   "trades": 190,
+   "avg_ret_pct": 1.523,
    "avg_cost_pct": 0.647,
-   "win_rate_pct": 53.1,
-   "cagr_pct": 27.0,
-   "max_drawdown_pct": -22.6,
-   "avg_value_egp": 7007.8,
-   "profit_factor": 1.65,
-   "sharpe": 2.95,
-   "expectancy_pct": 1.477,
-   "avg_win_pct": 7.05,
-   "avg_loss_pct": -4.84,
-   "cagr_wo_top5_pct": 22.3,
-   "top5_share_pct": 5.6,
+   "win_rate_pct": 53.2,
+   "cagr_pct": 27.6,
+   "max_drawdown_pct": -23.9,
+   "avg_value_egp": 7026.3,
+   "profit_factor": 1.66,
+   "sharpe": 3.03,
+   "expectancy_pct": 1.523,
+   "avg_win_pct": 7.18,
+   "avg_loss_pct": -4.9,
+   "cagr_wo_top5_pct": 22.4,
+   "top5_share_pct": 6.1,
    "beats_bank": true,
    "per_year": [
     {
@@ -2373,79 +2328,79 @@
     {
      "year": "2024",
      "trades": 43,
-     "avg_ret_pct": 0.77,
+     "avg_ret_pct": 0.67,
      "win_rate_pct": 44.2,
-     "account_pct": 5.0
+     "account_pct": 3.1
     },
     {
      "year": "2025",
-     "trades": 51,
-     "avg_ret_pct": 0.93,
-     "win_rate_pct": 51.0,
-     "account_pct": 14.5
+     "trades": 53,
+     "avg_ret_pct": 1.34,
+     "win_rate_pct": 52.8,
+     "account_pct": 25.7
     },
     {
      "year": "2026",
-     "trades": 46,
-     "avg_ret_pct": 1.33,
-     "win_rate_pct": 54.3,
-     "account_pct": 34.6
+     "trades": 42,
+     "avg_ret_pct": 1.15,
+     "win_rate_pct": 52.4,
+     "account_pct": 27.2
     }
    ]
   },
   {
    "capital": 10000,
    "slots": 2,
-   "trades": 365,
-   "avg_ret_pct": 1.676,
-   "avg_cost_pct": 0.61,
-   "win_rate_pct": 54.2,
-   "cagr_pct": 71.4,
-   "max_drawdown_pct": -24.6,
-   "avg_value_egp": 16292.0,
-   "profit_factor": 1.77,
-   "sharpe": 3.68,
-   "expectancy_pct": 1.676,
-   "avg_win_pct": 7.11,
-   "avg_loss_pct": -4.77,
-   "cagr_wo_top5_pct": 65.5,
+   "trades": 361,
+   "avg_ret_pct": 1.657,
+   "avg_cost_pct": 0.616,
+   "win_rate_pct": 54.0,
+   "cagr_pct": 67.2,
+   "max_drawdown_pct": -23.7,
+   "avg_value_egp": 14416.3,
+   "profit_factor": 1.74,
+   "sharpe": 3.52,
+   "expectancy_pct": 1.657,
+   "avg_win_pct": 7.19,
+   "avg_loss_pct": -4.84,
+   "cagr_wo_top5_pct": 61.5,
    "top5_share_pct": 3.2,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.58,
-     "win_rate_pct": 66.7,
-     "account_pct": 16.4
+     "trades": 14,
+     "avg_ret_pct": 3.28,
+     "win_rate_pct": 71.4,
+     "account_pct": 17.6
     },
     {
      "year": "2023",
-     "trades": 95,
-     "avg_ret_pct": 2.62,
-     "win_rate_pct": 61.1,
-     "account_pct": 147.9
+     "trades": 94,
+     "avg_ret_pct": 2.25,
+     "win_rate_pct": 58.5,
+     "account_pct": 116.6
     },
     {
      "year": "2024",
-     "trades": 78,
-     "avg_ret_pct": 1.22,
-     "win_rate_pct": 48.7,
-     "account_pct": 34.3
+     "trades": 77,
+     "avg_ret_pct": 1.19,
+     "win_rate_pct": 48.1,
+     "account_pct": 30.3
     },
     {
      "year": "2025",
-     "trades": 89,
-     "avg_ret_pct": 1.54,
-     "win_rate_pct": 52.8,
-     "account_pct": 57.9
+     "trades": 88,
+     "avg_ret_pct": 1.63,
+     "win_rate_pct": 53.4,
+     "account_pct": 61.1
     },
     {
      "year": "2026",
      "trades": 88,
-     "avg_ret_pct": 1.04,
-     "win_rate_pct": 51.1,
-     "account_pct": 51.1
+     "avg_ret_pct": 1.2,
+     "win_rate_pct": 52.3,
+     "account_pct": 56.5
     }
    ],
    "best": true
@@ -2453,76 +2408,76 @@
   {
    "capital": 10000,
    "slots": 3,
-   "trades": 535,
-   "avg_ret_pct": 1.242,
-   "avg_cost_pct": 0.616,
-   "win_rate_pct": 52.0,
-   "cagr_pct": 64.4,
-   "max_drawdown_pct": -22.4,
-   "avg_value_egp": 13575.5,
-   "profit_factor": 1.51,
-   "sharpe": 2.45,
-   "expectancy_pct": 1.242,
-   "avg_win_pct": 7.08,
+   "trades": 528,
+   "avg_ret_pct": 1.294,
+   "avg_cost_pct": 0.619,
+   "win_rate_pct": 52.3,
+   "cagr_pct": 66.2,
+   "max_drawdown_pct": -23.6,
+   "avg_value_egp": 13288.7,
+   "profit_factor": 1.53,
+   "sharpe": 2.54,
+   "expectancy_pct": 1.294,
+   "avg_win_pct": 7.11,
    "avg_loss_pct": -5.07,
-   "cagr_wo_top5_pct": 59.9,
+   "cagr_wo_top5_pct": 61.8,
    "top5_share_pct": 2.5,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 23,
-     "avg_ret_pct": 2.3,
-     "win_rate_pct": 65.2,
-     "account_pct": 18.7
+     "trades": 20,
+     "avg_ret_pct": 2.29,
+     "win_rate_pct": 65.0,
+     "account_pct": 15.8
     },
     {
      "year": "2023",
-     "trades": 137,
-     "avg_ret_pct": 1.98,
-     "win_rate_pct": 57.7,
-     "account_pct": 137.9
+     "trades": 140,
+     "avg_ret_pct": 1.93,
+     "win_rate_pct": 57.1,
+     "account_pct": 135.4
     },
     {
      "year": "2024",
      "trades": 116,
-     "avg_ret_pct": 1.39,
+     "avg_ret_pct": 1.35,
      "win_rate_pct": 50.0,
-     "account_pct": 64.7
+     "account_pct": 62.1
     },
     {
      "year": "2025",
-     "trades": 139,
-     "avg_ret_pct": 0.99,
-     "win_rate_pct": 48.9,
-     "account_pct": 51.9
+     "trades": 132,
+     "avg_ret_pct": 1.16,
+     "win_rate_pct": 50.0,
+     "account_pct": 60.2
     },
     {
      "year": "2026",
      "trades": 120,
-     "avg_ret_pct": 0.36,
-     "win_rate_pct": 48.3,
-     "account_pct": 12.4
+     "avg_ret_pct": 0.48,
+     "win_rate_pct": 49.2,
+     "account_pct": 17.7
     }
    ]
   },
   {
    "capital": 25000,
    "slots": 1,
-   "trades": 192,
-   "avg_ret_pct": 1.535,
-   "avg_cost_pct": 0.588,
-   "win_rate_pct": 53.6,
-   "cagr_pct": 28.5,
-   "max_drawdown_pct": -21.8,
-   "avg_value_egp": 18037.4,
-   "profit_factor": 1.68,
-   "sharpe": 3.1,
-   "expectancy_pct": 1.535,
-   "avg_win_pct": 7.04,
-   "avg_loss_pct": -4.83,
-   "cagr_wo_top5_pct": 23.6,
-   "top5_share_pct": 5.6,
+   "trades": 190,
+   "avg_ret_pct": 1.581,
+   "avg_cost_pct": 0.589,
+   "win_rate_pct": 53.7,
+   "cagr_pct": 29.1,
+   "max_drawdown_pct": -23.1,
+   "avg_value_egp": 18084.2,
+   "profit_factor": 1.7,
+   "sharpe": 3.18,
+   "expectancy_pct": 1.581,
+   "avg_win_pct": 7.17,
+   "avg_loss_pct": -4.9,
+   "cagr_wo_top5_pct": 23.8,
+   "top5_share_pct": 6.1,
    "beats_bank": true,
    "per_year": [
     {
@@ -2542,79 +2497,79 @@
     {
      "year": "2024",
      "trades": 43,
-     "avg_ret_pct": 0.83,
+     "avg_ret_pct": 0.73,
      "win_rate_pct": 44.2,
-     "account_pct": 6.0
+     "account_pct": 4.2
     },
     {
      "year": "2025",
-     "trades": 51,
-     "avg_ret_pct": 0.99,
-     "win_rate_pct": 52.9,
-     "account_pct": 15.8
+     "trades": 53,
+     "avg_ret_pct": 1.39,
+     "win_rate_pct": 54.7,
+     "account_pct": 27.3
     },
     {
      "year": "2026",
-     "trades": 46,
-     "avg_ret_pct": 1.37,
-     "win_rate_pct": 54.3,
-     "account_pct": 35.6
+     "trades": 42,
+     "avg_ret_pct": 1.19,
+     "win_rate_pct": 52.4,
+     "account_pct": 28.0
     }
    ]
   },
   {
    "capital": 25000,
    "slots": 2,
-   "trades": 373,
-   "avg_ret_pct": 1.732,
-   "avg_cost_pct": 0.577,
-   "win_rate_pct": 54.4,
-   "cagr_pct": 76.0,
-   "max_drawdown_pct": -23.6,
-   "avg_value_egp": 43942.9,
-   "profit_factor": 1.79,
-   "sharpe": 3.78,
-   "expectancy_pct": 1.732,
-   "avg_win_pct": 7.19,
-   "avg_loss_pct": -4.79,
-   "cagr_wo_top5_pct": 69.6,
-   "top5_share_pct": 3.1,
+   "trades": 363,
+   "avg_ret_pct": 1.662,
+   "avg_cost_pct": 0.579,
+   "win_rate_pct": 54.0,
+   "cagr_pct": 69.1,
+   "max_drawdown_pct": -24.5,
+   "avg_value_egp": 37293.5,
+   "profit_factor": 1.75,
+   "sharpe": 3.58,
+   "expectancy_pct": 1.662,
+   "avg_win_pct": 7.17,
+   "avg_loss_pct": -4.8,
+   "cagr_wo_top5_pct": 63.4,
+   "top5_share_pct": 3.2,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.67,
-     "win_rate_pct": 66.7,
-     "account_pct": 17.4
+     "trades": 14,
+     "avg_ret_pct": 3.37,
+     "win_rate_pct": 71.4,
+     "account_pct": 18.6
     },
     {
      "year": "2023",
-     "trades": 95,
-     "avg_ret_pct": 2.69,
-     "win_rate_pct": 61.1,
-     "account_pct": 149.5
+     "trades": 94,
+     "avg_ret_pct": 2.32,
+     "win_rate_pct": 58.5,
+     "account_pct": 120.2
     },
     {
      "year": "2024",
-     "trades": 87,
-     "avg_ret_pct": 1.3,
-     "win_rate_pct": 48.3,
-     "account_pct": 41.9
+     "trades": 78,
+     "avg_ret_pct": 1.19,
+     "win_rate_pct": 48.7,
+     "account_pct": 34.9
     },
     {
      "year": "2025",
-     "trades": 88,
-     "avg_ret_pct": 1.66,
-     "win_rate_pct": 53.4,
-     "account_pct": 62.6
+     "trades": 89,
+     "avg_ret_pct": 1.56,
+     "win_rate_pct": 52.8,
+     "account_pct": 58.9
     },
     {
      "year": "2026",
      "trades": 88,
-     "avg_ret_pct": 1.04,
-     "win_rate_pct": 51.1,
-     "account_pct": 51.5
+     "avg_ret_pct": 1.21,
+     "win_rate_pct": 52.3,
+     "account_pct": 57.1
     }
    ],
    "best": true
@@ -2622,76 +2577,76 @@
   {
    "capital": 25000,
    "slots": 3,
-   "trades": 531,
-   "avg_ret_pct": 1.222,
-   "avg_cost_pct": 0.581,
-   "win_rate_pct": 51.6,
-   "cagr_pct": 62.3,
-   "max_drawdown_pct": -21.3,
-   "avg_value_egp": 32006.3,
-   "profit_factor": 1.5,
-   "sharpe": 2.4,
-   "expectancy_pct": 1.222,
-   "avg_win_pct": 7.1,
-   "avg_loss_pct": -5.05,
-   "cagr_wo_top5_pct": 57.9,
+   "trades": 521,
+   "avg_ret_pct": 1.282,
+   "avg_cost_pct": 0.582,
+   "win_rate_pct": 52.0,
+   "cagr_pct": 64.4,
+   "max_drawdown_pct": -22.6,
+   "avg_value_egp": 31700.0,
+   "profit_factor": 1.53,
+   "sharpe": 2.52,
+   "expectancy_pct": 1.282,
+   "avg_win_pct": 7.11,
+   "avg_loss_pct": -5.03,
+   "cagr_wo_top5_pct": 60.0,
    "top5_share_pct": 2.6,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 23,
-     "avg_ret_pct": 2.4,
-     "win_rate_pct": 65.2,
-     "account_pct": 19.5
+     "trades": 20,
+     "avg_ret_pct": 2.39,
+     "win_rate_pct": 65.0,
+     "account_pct": 16.5
     },
     {
      "year": "2023",
      "trades": 133,
      "avg_ret_pct": 1.85,
      "win_rate_pct": 56.4,
-     "account_pct": 117.3
+     "account_pct": 116.9
     },
     {
      "year": "2024",
      "trades": 116,
-     "avg_ret_pct": 1.42,
+     "avg_ret_pct": 1.38,
      "win_rate_pct": 50.0,
-     "account_pct": 67.8
+     "account_pct": 64.9
     },
     {
      "year": "2025",
-     "trades": 139,
-     "avg_ret_pct": 1.0,
-     "win_rate_pct": 48.9,
-     "account_pct": 53.1
+     "trades": 132,
+     "avg_ret_pct": 1.18,
+     "win_rate_pct": 50.0,
+     "account_pct": 61.5
     },
     {
      "year": "2026",
      "trades": 120,
-     "avg_ret_pct": 0.37,
-     "win_rate_pct": 48.3,
-     "account_pct": 12.9
+     "avg_ret_pct": 0.49,
+     "win_rate_pct": 49.2,
+     "account_pct": 18.1
     }
    ]
   },
   {
    "capital": 50000,
    "slots": 1,
-   "trades": 192,
-   "avg_ret_pct": 1.55,
+   "trades": 190,
+   "avg_ret_pct": 1.597,
    "avg_cost_pct": 0.573,
-   "win_rate_pct": 53.6,
-   "cagr_pct": 28.5,
-   "max_drawdown_pct": -21.4,
-   "avg_value_egp": 35628.4,
-   "profit_factor": 1.69,
-   "sharpe": 3.11,
-   "expectancy_pct": 1.55,
-   "avg_win_pct": 7.06,
-   "avg_loss_pct": -4.82,
-   "cagr_wo_top5_pct": 23.6,
-   "top5_share_pct": 5.7,
+   "win_rate_pct": 53.7,
+   "cagr_pct": 29.0,
+   "max_drawdown_pct": -22.9,
+   "avg_value_egp": 35764.9,
+   "profit_factor": 1.71,
+   "sharpe": 3.18,
+   "expectancy_pct": 1.597,
+   "avg_win_pct": 7.19,
+   "avg_loss_pct": -4.88,
+   "cagr_wo_top5_pct": 23.7,
+   "top5_share_pct": 6.2,
    "beats_bank": true,
    "per_year": [
     {
@@ -2711,79 +2666,79 @@
     {
      "year": "2024",
      "trades": 43,
-     "avg_ret_pct": 0.85,
+     "avg_ret_pct": 0.74,
      "win_rate_pct": 44.2,
-     "account_pct": 6.5
+     "account_pct": 4.4
     },
     {
      "year": "2025",
-     "trades": 51,
-     "avg_ret_pct": 1.0,
-     "win_rate_pct": 52.9,
-     "account_pct": 16.2
+     "trades": 53,
+     "avg_ret_pct": 1.41,
+     "win_rate_pct": 54.7,
+     "account_pct": 27.8
     },
     {
      "year": "2026",
-     "trades": 46,
-     "avg_ret_pct": 1.38,
-     "win_rate_pct": 54.3,
-     "account_pct": 35.8
+     "trades": 42,
+     "avg_ret_pct": 1.19,
+     "win_rate_pct": 52.4,
+     "account_pct": 28.1
     }
    ]
   },
   {
    "capital": 50000,
    "slots": 2,
-   "trades": 371,
-   "avg_ret_pct": 1.705,
+   "trades": 361,
+   "avg_ret_pct": 1.635,
    "avg_cost_pct": 0.569,
-   "win_rate_pct": 54.2,
-   "cagr_pct": 73.6,
+   "win_rate_pct": 54.0,
+   "cagr_pct": 66.8,
    "max_drawdown_pct": -23.6,
-   "avg_value_egp": 82761.7,
-   "profit_factor": 1.78,
-   "sharpe": 3.73,
-   "expectancy_pct": 1.705,
-   "avg_win_pct": 7.19,
-   "avg_loss_pct": -4.78,
-   "cagr_wo_top5_pct": 67.1,
-   "top5_share_pct": 3.2,
+   "avg_value_egp": 70528.2,
+   "profit_factor": 1.74,
+   "sharpe": 3.53,
+   "expectancy_pct": 1.635,
+   "avg_win_pct": 7.14,
+   "avg_loss_pct": -4.83,
+   "cagr_wo_top5_pct": 61.1,
+   "top5_share_pct": 3.3,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.7,
-     "win_rate_pct": 66.7,
-     "account_pct": 16.6
+     "trades": 14,
+     "avg_ret_pct": 3.4,
+     "win_rate_pct": 71.4,
+     "account_pct": 17.5
     },
     {
      "year": "2023",
-     "trades": 93,
-     "avg_ret_pct": 2.58,
-     "win_rate_pct": 60.2,
-     "account_pct": 129.1
+     "trades": 92,
+     "avg_ret_pct": 2.21,
+     "win_rate_pct": 57.6,
+     "account_pct": 104.6
     },
     {
      "year": "2024",
-     "trades": 87,
-     "avg_ret_pct": 1.3,
-     "win_rate_pct": 48.3,
-     "account_pct": 45.9
+     "trades": 78,
+     "avg_ret_pct": 1.2,
+     "win_rate_pct": 48.7,
+     "account_pct": 37.7
     },
     {
      "year": "2025",
-     "trades": 88,
-     "avg_ret_pct": 1.66,
-     "win_rate_pct": 54.5,
-     "account_pct": 63.0
+     "trades": 89,
+     "avg_ret_pct": 1.57,
+     "win_rate_pct": 53.9,
+     "account_pct": 59.2
     },
     {
      "year": "2026",
      "trades": 88,
-     "avg_ret_pct": 1.05,
-     "win_rate_pct": 51.1,
-     "account_pct": 51.6
+     "avg_ret_pct": 1.21,
+     "win_rate_pct": 52.3,
+     "account_pct": 57.2
     }
    ],
    "best": true
@@ -2791,28 +2746,28 @@
   {
    "capital": 50000,
    "slots": 3,
-   "trades": 530,
-   "avg_ret_pct": 1.182,
+   "trades": 520,
+   "avg_ret_pct": 1.242,
    "avg_cost_pct": 0.571,
-   "win_rate_pct": 51.3,
-   "cagr_pct": 60.1,
-   "max_drawdown_pct": -24.2,
-   "avg_value_egp": 59722.2,
-   "profit_factor": 1.48,
-   "sharpe": 2.34,
-   "expectancy_pct": 1.182,
-   "avg_win_pct": 7.08,
-   "avg_loss_pct": -5.04,
-   "cagr_wo_top5_pct": 55.7,
+   "win_rate_pct": 51.7,
+   "cagr_pct": 61.8,
+   "max_drawdown_pct": -24.3,
+   "avg_value_egp": 58991.7,
+   "profit_factor": 1.51,
+   "sharpe": 2.45,
+   "expectancy_pct": 1.242,
+   "avg_win_pct": 7.09,
+   "avg_loss_pct": -5.02,
+   "cagr_wo_top5_pct": 57.5,
    "top5_share_pct": 2.6,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 23,
-     "avg_ret_pct": 2.43,
-     "win_rate_pct": 65.2,
-     "account_pct": 19.7
+     "trades": 20,
+     "avg_ret_pct": 2.42,
+     "win_rate_pct": 65.0,
+     "account_pct": 16.7
     },
     {
      "year": "2023",
@@ -2824,43 +2779,43 @@
     {
      "year": "2024",
      "trades": 116,
-     "avg_ret_pct": 1.42,
+     "avg_ret_pct": 1.39,
      "win_rate_pct": 50.0,
-     "account_pct": 71.0
+     "account_pct": 67.9
     },
     {
      "year": "2025",
-     "trades": 139,
-     "avg_ret_pct": 1.01,
-     "win_rate_pct": 49.6,
-     "account_pct": 55.5
+     "trades": 132,
+     "avg_ret_pct": 1.19,
+     "win_rate_pct": 50.8,
+     "account_pct": 62.8
     },
     {
      "year": "2026",
      "trades": 120,
-     "avg_ret_pct": 0.37,
-     "win_rate_pct": 48.3,
-     "account_pct": 13.1
+     "avg_ret_pct": 0.49,
+     "win_rate_pct": 49.2,
+     "account_pct": 18.3
     }
    ]
   },
   {
    "capital": 100000,
    "slots": 1,
-   "trades": 192,
-   "avg_ret_pct": 1.556,
+   "trades": 190,
+   "avg_ret_pct": 1.603,
    "avg_cost_pct": 0.567,
-   "win_rate_pct": 53.6,
-   "cagr_pct": 29.1,
-   "max_drawdown_pct": -19.8,
-   "avg_value_egp": 70826.6,
-   "profit_factor": 1.7,
-   "sharpe": 3.21,
-   "expectancy_pct": 1.556,
-   "avg_win_pct": 7.06,
-   "avg_loss_pct": -4.81,
+   "win_rate_pct": 53.7,
+   "cagr_pct": 29.6,
+   "max_drawdown_pct": -21.5,
+   "avg_value_egp": 71118.3,
+   "profit_factor": 1.71,
+   "sharpe": 3.27,
+   "expectancy_pct": 1.603,
+   "avg_win_pct": 7.19,
+   "avg_loss_pct": -4.88,
    "cagr_wo_top5_pct": 24.2,
-   "top5_share_pct": 5.7,
+   "top5_share_pct": 6.2,
    "beats_bank": true,
    "per_year": [
     {
@@ -2880,143 +2835,143 @@
     {
      "year": "2024",
      "trades": 43,
-     "avg_ret_pct": 0.85,
+     "avg_ret_pct": 0.75,
      "win_rate_pct": 44.2,
-     "account_pct": 8.0
+     "account_pct": 5.7
     },
     {
      "year": "2025",
-     "trades": 51,
-     "avg_ret_pct": 1.0,
-     "win_rate_pct": 52.9,
-     "account_pct": 17.0
+     "trades": 53,
+     "avg_ret_pct": 1.41,
+     "win_rate_pct": 54.7,
+     "account_pct": 28.7
     },
     {
      "year": "2026",
-     "trades": 46,
-     "avg_ret_pct": 1.39,
-     "win_rate_pct": 54.3,
-     "account_pct": 35.9
+     "trades": 42,
+     "avg_ret_pct": 1.2,
+     "win_rate_pct": 52.4,
+     "account_pct": 28.2
     }
    ]
   },
   {
    "capital": 100000,
    "slots": 2,
-   "trades": 374,
-   "avg_ret_pct": 1.596,
-   "avg_cost_pct": 0.565,
-   "win_rate_pct": 53.5,
-   "cagr_pct": 65.9,
-   "max_drawdown_pct": -23.2,
-   "avg_value_egp": 146639.0,
-   "profit_factor": 1.71,
-   "sharpe": 3.44,
-   "expectancy_pct": 1.596,
-   "avg_win_pct": 7.17,
-   "avg_loss_pct": -4.81,
-   "cagr_wo_top5_pct": 59.7,
-   "top5_share_pct": 3.3,
+   "trades": 366,
+   "avg_ret_pct": 1.491,
+   "avg_cost_pct": 0.566,
+   "win_rate_pct": 53.0,
+   "cagr_pct": 58.3,
+   "max_drawdown_pct": -23.1,
+   "avg_value_egp": 122795.7,
+   "profit_factor": 1.64,
+   "sharpe": 3.1,
+   "expectancy_pct": 1.491,
+   "avg_win_pct": 7.2,
+   "avg_loss_pct": -4.95,
+   "cagr_wo_top5_pct": 53.0,
+   "top5_share_pct": 3.1,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.71,
-     "win_rate_pct": 66.7,
-     "account_pct": 15.4
+     "trades": 14,
+     "avg_ret_pct": 3.41,
+     "win_rate_pct": 71.4,
+     "account_pct": 13.4
     },
     {
      "year": "2023",
-     "trades": 93,
-     "avg_ret_pct": 2.59,
-     "win_rate_pct": 60.2,
-     "account_pct": 117.7
+     "trades": 95,
+     "avg_ret_pct": 2.4,
+     "win_rate_pct": 58.9,
+     "account_pct": 112.4
     },
     {
      "year": "2024",
      "trades": 89,
-     "avg_ret_pct": 1.22,
+     "avg_ret_pct": 1.17,
      "win_rate_pct": 48.3,
-     "account_pct": 50.8
+     "account_pct": 47.3
     },
     {
      "year": "2025",
-     "trades": 88,
-     "avg_ret_pct": 1.66,
-     "win_rate_pct": 54.5,
-     "account_pct": 57.8
+     "trades": 80,
+     "avg_ret_pct": 0.74,
+     "win_rate_pct": 48.8,
+     "account_pct": 18.9
     },
     {
      "year": "2026",
-     "trades": 89,
-     "avg_ret_pct": 0.68,
-     "win_rate_pct": 48.3,
-     "account_pct": 34.0
+     "trades": 88,
+     "avg_ret_pct": 1.21,
+     "win_rate_pct": 52.3,
+     "account_pct": 57.3
     }
-   ],
-   "best": true
+   ]
   },
   {
    "capital": 100000,
    "slots": 3,
-   "trades": 534,
-   "avg_ret_pct": 1.303,
+   "trades": 520,
+   "avg_ret_pct": 1.246,
    "avg_cost_pct": 0.566,
-   "win_rate_pct": 52.2,
-   "cagr_pct": 65.3,
-   "max_drawdown_pct": -22.9,
-   "avg_value_egp": 123882.2,
-   "profit_factor": 1.54,
-   "sharpe": 2.55,
-   "expectancy_pct": 1.303,
-   "avg_win_pct": 7.07,
-   "avg_loss_pct": -5.01,
-   "cagr_wo_top5_pct": 60.8,
-   "top5_share_pct": 2.6,
+   "win_rate_pct": 51.7,
+   "cagr_pct": 58.8,
+   "max_drawdown_pct": -23.0,
+   "avg_value_egp": 108545.2,
+   "profit_factor": 1.51,
+   "sharpe": 2.37,
+   "expectancy_pct": 1.246,
+   "avg_win_pct": 7.09,
+   "avg_loss_pct": -5.02,
+   "cagr_wo_top5_pct": 54.5,
+   "top5_share_pct": 2.7,
    "beats_bank": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 23,
-     "avg_ret_pct": 2.44,
-     "win_rate_pct": 65.2,
-     "account_pct": 15.0
+     "trades": 20,
+     "avg_ret_pct": 2.43,
+     "win_rate_pct": 65.0,
+     "account_pct": 12.2
     },
     {
      "year": "2023",
      "trades": 132,
      "avg_ret_pct": 1.68,
      "win_rate_pct": 54.5,
-     "account_pct": 93.9
+     "account_pct": 94.1
     },
     {
      "year": "2024",
      "trades": 116,
-     "avg_ret_pct": 1.43,
+     "avg_ret_pct": 1.39,
      "win_rate_pct": 50.0,
-     "account_pct": 70.0
+     "account_pct": 67.0
     },
     {
      "year": "2025",
-     "trades": 143,
-     "avg_ret_pct": 1.45,
-     "win_rate_pct": 53.1,
-     "account_pct": 88.0
+     "trades": 132,
+     "avg_ret_pct": 1.19,
+     "win_rate_pct": 50.8,
+     "account_pct": 60.5
     },
     {
      "year": "2026",
      "trades": 120,
-     "avg_ret_pct": 0.37,
-     "win_rate_pct": 48.3,
-     "account_pct": 13.9
+     "avg_ret_pct": 0.49,
+     "win_rate_pct": 49.2,
+     "account_pct": 18.4
     }
-   ]
+   ],
+   "best": true
   }
  ],
  "stress_slippage": {
   "max_positions": 1,
-  "selected_patterns": 28,
+  "selected_patterns": 27,
   "veto_patterns": 4,
   "oos_start": "2022-11-10",
   "entry_rule": "skip if open > close +1.5%",
@@ -3031,91 +2986,91 @@
    "industry_guard": false,
    "cost_model": "thndr"
   },
-  "trades": 190,
-  "win_rate_pct": 56.3,
-  "avg_ret_pct": 0.748,
-  "avg_cost_pct": 2.159,
-  "avg_value_egp": 497.3,
-  "reference_avg_ret_pct": 2.707,
-  "edge_pct": 1.873,
-  "t": 4.2,
-  "total_return_pct": 55.7,
-  "cagr_pct": 11.5,
-  "max_drawdown_pct": -25.6,
+  "trades": 173,
+  "win_rate_pct": 51.4,
+  "avg_ret_pct": -0.195,
+  "avg_cost_pct": 2.519,
+  "avg_value_egp": 370.9,
+  "reference_avg_ret_pct": 2.125,
+  "edge_pct": 1.589,
+  "t": 3.23,
+  "total_return_pct": -19.9,
+  "cagr_pct": -5.3,
+  "max_drawdown_pct": -35.9,
   "years": 4.08,
-  "index_buy_hold_pct": 455.3,
-  "index_cagr_pct": 52.3,
-  "random_avg_ret_pct": 0.606,
+  "index_buy_hold_pct": 459.1,
+  "index_cagr_pct": 52.5,
+  "random_avg_ret_pct": 0.402,
   "beats_random_pct": 100.0,
-  "trades_per_month": 3.88,
+  "trades_per_month": 3.54,
   "breaker_pauses": [
    [
-    "2023-04-18 00:00:00",
-    "2023-05-02 00:00:00"
+    "2023-06-13 00:00:00",
+    "2023-06-27 00:00:00"
    ],
    [
     "2024-03-20 00:00:00",
     "2024-04-03 00:00:00"
    ],
    [
-    "2024-09-24 00:00:00",
-    "2024-10-08 00:00:00"
+    "2024-09-17 00:00:00",
+    "2024-10-01 00:00:00"
    ],
    [
-    "2025-03-24 00:00:00",
-    "2025-04-07 00:00:00"
+    "2025-02-11 00:00:00",
+    "2025-02-25 00:00:00"
    ],
    [
     "2026-02-22 00:00:00",
     "2026-03-08 00:00:00"
    ],
    [
-    "2026-09-28 00:00:00",
-    "2026-10-12 00:00:00"
+    "2026-09-24 00:00:00",
+    "2026-10-08 00:00:00"
    ]
   ],
-  "profit_factor": 1.29,
-  "expectancy_pct": 0.748,
-  "avg_win_pct": 5.87,
-  "avg_loss_pct": -5.85,
-  "sharpe": 1.25,
+  "profit_factor": 0.94,
+  "expectancy_pct": -0.195,
+  "avg_win_pct": 5.8,
+  "avg_loss_pct": -6.55,
+  "sharpe": -1.14,
   "without_top5": {
-   "total_pct": 35.2,
-   "cagr_pct": 7.7
+   "total_pct": -29.3,
+   "cagr_pct": -8.2
   },
   "top_trades": [
    {
-    "date": "2025-07-27",
-    "symbol": "ETEL.CA",
-    "ret": 9.7,
-    "gross": 11.9
-   },
-   {
     "date": "2023-08-29",
     "symbol": "ISMQ.CA",
-    "ret": 7.4,
+    "ret": 7.3,
     "gross": 9.6
    },
    {
-    "date": "2026-08-26",
-    "symbol": "GPIM.CA",
-    "ret": 7.3,
-    "gross": 9.1
+    "date": "2023-01-30",
+    "symbol": "EFID.CA",
+    "ret": 7.4,
+    "gross": 9.8
    },
    {
-    "date": "2026-08-12",
-    "symbol": "KRDI.CA",
+    "date": "2022-12-07",
+    "symbol": "CICH.CA",
     "ret": 7.3,
-    "gross": 9.3
+    "gross": 9.7
    },
    {
-    "date": "2026-09-14",
-    "symbol": "HELI.CA",
-    "ret": 5.9,
-    "gross": 7.5
+    "date": "2024-01-09",
+    "symbol": "GDWA.CA",
+    "ret": 7.5,
+    "gross": 10.0
+   },
+   {
+    "date": "2024-02-26",
+    "symbol": "EFIH.CA",
+    "ret": 6.4,
+    "gross": 8.5
    }
   ],
-  "top5_share_pct": 6.0,
+  "top5_share_pct": 6.7,
   "validated": true
  },
  "trust": [
@@ -3123,7 +3078,7 @@
    "key": "random",
    "ok": true,
    "label_ar": "التفوق على الاختيار العشوائي",
-   "detail_ar": "أحسن من 100% من 300 اختيار عشوائي في نفس الأيام (t = 4.08)"
+   "detail_ar": "أحسن من 100% من 300 اختيار عشوائي في نفس الأيام (t = 3.99)"
   },
   {
    "key": "years",
@@ -3135,49 +3090,49 @@
    "key": "decay",
    "ok": true,
    "label_ar": "ثبات الميزة مع الوقت",
-   "detail_ar": "متوسط الصفقة آخر سنة كاملة +0.60% مقابل -0.62% قبلها"
+   "detail_ar": "متوسط الصفقة آخر سنة كاملة +0.51% مقابل -0.68% قبلها"
   },
   {
    "key": "bank",
    "ok": false,
    "label_ar": "المقارنة بالبنك (20%) على 1,000 جنيه",
-   "detail_ar": "العائد السنوي بعد العمولات الحقيقية 14.3%"
+   "detail_ar": "العائد السنوي بعد العمولات الحقيقية 12.6%"
   },
   {
    "key": "stress",
    "ok": false,
    "label_ar": "تحمل تنفيذ أسوأ من المتوقع",
-   "detail_ar": "لو فرق التنفيذ 2.5 ضعف: العائد السنوي 11.5%"
+   "detail_ar": "لو فرق التنفيذ 2.5 ضعف: العائد السنوي -5.3%"
   },
   {
    "key": "drawdown",
    "ok": true,
    "label_ar": "احتمال الخسارة الكبيرة",
-   "detail_ar": "احتمال هبوط 20% أو أكتر خلال سنة: 10.3% (من 4000 سيناريو)"
+   "detail_ar": "احتمال هبوط 20% أو أكتر خلال سنة: 9.9% (من 4000 سيناريو)"
   },
   {
    "key": "robust",
-   "ok": true,
+   "ok": false,
    "label_ar": "عدم الاعتماد على إعداد واحد محظوظ",
-   "detail_ar": "6 من 9 إعدادات وقف/هدف مختلفة كسبانة"
+   "detail_ar": "5 من 9 إعدادات وقف/هدف مختلفة كسبانة"
   },
   {
    "key": "luck",
    "ok": false,
    "label_ar": "النتيجة مش ضربة حظ",
-   "detail_ar": "لما الاختيار بين الأسهم المتساوية بيتعاد 30 مرة: العائد السنوي غالبًا 14.3% (من 14.3% لـ 14.3%)"
+   "detail_ar": "لما الاختيار بين الأسهم المتساوية بيتعاد 30 مرة: العائد السنوي غالبًا 12.6% (من 12.6% لـ 12.6%)"
   },
   {
    "key": "concentration",
    "ok": true,
    "label_ar": "النتيجة مش معتمدة على كام صفقة",
-   "detail_ar": "من غير أكبر 5 صفقات: العائد السنوي 10.2%، والـ5 دول لوحدهم جابوا 5.9% من المكسب"
+   "detail_ar": "من غير أكبر 5 صفقات: العائد السنوي 8.6%، والـ5 دول لوحدهم جابوا 6.2% من المكسب"
   },
   {
    "key": "fdr",
    "ok": true,
    "label_ar": "اختبار الصدفة الإحصائية",
-   "detail_ar": "28 نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة"
+   "detail_ar": "27 نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة"
   },
   {
    "key": "capital",
@@ -3186,7 +3141,7 @@
    "detail_ar": "أقل رأس مال يستاهل: 2,500 جنيه"
   }
  ],
- "trust_score": "6/11",
+ "trust_score": "5/11",
  "walk_forward": [
   {
    "year": 2017,
@@ -3195,7 +3150,7 @@
    "avg_ret_pct": 0.609,
    "win_rate_pct": 57.1,
    "account_pct": 0.4,
-   "index_pct": 60.0,
+   "index_pct": 60.7,
    "max_drawdown_pct": -9.2,
    "beats_random_pct": 93.0,
    "partial": false
@@ -3207,7 +3162,7 @@
    "avg_ret_pct": -0.065,
    "win_rate_pct": 47.8,
    "account_pct": -4.2,
-   "index_pct": -11.0,
+   "index_pct": -10.9,
    "max_drawdown_pct": -10.9,
    "beats_random_pct": 97.0,
    "partial": false
@@ -3219,7 +3174,7 @@
    "avg_ret_pct": -3.742,
    "win_rate_pct": 20.0,
    "account_pct": -33.7,
-   "index_pct": -4.5,
+   "index_pct": -4.6,
    "max_drawdown_pct": -35.4,
    "beats_random_pct": 20.0,
    "partial": false
@@ -3250,25 +3205,25 @@
   },
   {
    "year": 2022,
-   "patterns": 26,
-   "trades": 30,
-   "avg_ret_pct": -0.909,
-   "win_rate_pct": 46.7,
-   "account_pct": -11.1,
-   "index_pct": 19.4,
-   "max_drawdown_pct": -22.2,
-   "beats_random_pct": 92.0,
+   "patterns": 27,
+   "trades": 33,
+   "avg_ret_pct": -1.328,
+   "win_rate_pct": 42.4,
+   "account_pct": -16.7,
+   "index_pct": 19.3,
+   "max_drawdown_pct": -21.2,
+   "beats_random_pct": 71.0,
    "partial": false
   },
   {
    "year": 2023,
-   "patterns": 28,
-   "trades": 46,
-   "avg_ret_pct": 1.289,
-   "win_rate_pct": 60.9,
-   "account_pct": 21.2,
-   "index_pct": 77.3,
-   "max_drawdown_pct": -11.9,
+   "patterns": 27,
+   "trades": 47,
+   "avg_ret_pct": 1.192,
+   "win_rate_pct": 59.6,
+   "account_pct": 18.5,
+   "index_pct": 77.6,
+   "max_drawdown_pct": -9.4,
    "beats_random_pct": 100.0,
    "partial": false
   },
@@ -3279,21 +3234,21 @@
    "avg_ret_pct": -0.937,
    "win_rate_pct": 41.2,
    "account_pct": -10.3,
-   "index_pct": 32.4,
+   "index_pct": 33.0,
    "max_drawdown_pct": -22.5,
-   "beats_random_pct": 68.0,
+   "beats_random_pct": 72.0,
    "partial": false
   },
   {
    "year": 2025,
-   "patterns": 25,
-   "trades": 49,
-   "avg_ret_pct": 0.605,
-   "win_rate_pct": 57.1,
-   "account_pct": 8.0,
+   "patterns": 26,
+   "trades": 48,
+   "avg_ret_pct": 0.505,
+   "win_rate_pct": 58.3,
+   "account_pct": 5.5,
    "index_pct": 55.8,
-   "max_drawdown_pct": -11.3,
-   "beats_random_pct": 93.0,
+   "max_drawdown_pct": -14.0,
+   "beats_random_pct": 97.0,
    "partial": false
   },
   {
@@ -3303,72 +3258,72 @@
    "avg_ret_pct": 1.533,
    "win_rate_pct": 60.5,
    "account_pct": 27.4,
-   "index_pct": 17.6,
+   "index_pct": 17.7,
    "max_drawdown_pct": -11.3,
-   "beats_random_pct": 99.0,
+   "beats_random_pct": 100.0,
    "partial": true
   }
  ],
  "monte_carlo": {
   "months": 12,
   "paths": 4000,
-  "median_pct": 14.2,
-  "p10_pct": -7.7,
-  "p90_pct": 40.6,
-  "p_loss_pct": 21.4,
-  "p_below_bank_pct": 61.8,
-  "dd_median_pct": -11.8,
-  "dd_bad_pct": -20.1,
-  "p_dd20_pct": 10.3
+  "median_pct": 12.9,
+  "p10_pct": -7.8,
+  "p90_pct": 38.2,
+  "p_loss_pct": 22.0,
+  "p_below_bank_pct": 65.2,
+  "dd_median_pct": -11.7,
+  "dd_bad_pct": -19.9,
+  "p_dd20_pct": 9.9
  },
  "robustness": [
   {
    "stop_atr": 1.0,
    "target_atr": 2.0,
-   "trades": 252,
-   "avg_ret_pct": 0.59,
-   "cagr_pct": 23.3,
-   "max_drawdown_pct": -20.3
+   "trades": 246,
+   "avg_ret_pct": 0.28,
+   "cagr_pct": 8.9,
+   "max_drawdown_pct": -34.1
   },
   {
    "stop_atr": 1.0,
    "target_atr": 2.5,
-   "trades": 230,
-   "avg_ret_pct": 0.884,
-   "cagr_pct": 30.4,
-   "max_drawdown_pct": -23.4
+   "trades": 222,
+   "avg_ret_pct": 0.543,
+   "cagr_pct": 17.2,
+   "max_drawdown_pct": -28.7
   },
   {
    "stop_atr": 1.0,
    "target_atr": 3.0,
-   "trades": 209,
-   "avg_ret_pct": 0.841,
-   "cagr_pct": 26.6,
-   "max_drawdown_pct": -24.7
+   "trades": 212,
+   "avg_ret_pct": 0.58,
+   "cagr_pct": 18.8,
+   "max_drawdown_pct": -41.9
   },
   {
    "stop_atr": 1.5,
    "target_atr": 2.0,
    "trades": 91,
-   "avg_ret_pct": -0.653,
-   "cagr_pct": -4.8,
-   "max_drawdown_pct": -30.3
+   "avg_ret_pct": -0.645,
+   "cagr_pct": -5.0,
+   "max_drawdown_pct": -26.0
   },
   {
    "stop_atr": 1.5,
    "target_atr": 2.5,
-   "trades": 192,
-   "avg_ret_pct": 0.9,
-   "cagr_pct": 14.3,
-   "max_drawdown_pct": -25.0
+   "trades": 187,
+   "avg_ret_pct": 0.85,
+   "cagr_pct": 12.6,
+   "max_drawdown_pct": -27.7
   },
   {
    "stop_atr": 1.5,
    "target_atr": 3.0,
-   "trades": 165,
-   "avg_ret_pct": 0.05,
-   "cagr_pct": 0.5,
-   "max_drawdown_pct": -28.5
+   "trades": 164,
+   "avg_ret_pct": 0.174,
+   "cagr_pct": 2.6,
+   "max_drawdown_pct": -30.0
   },
   {
    "stop_atr": 2.0,
@@ -3381,10 +3336,10 @@
   {
    "stop_atr": 2.0,
    "target_atr": 2.5,
-   "trades": 166,
-   "avg_ret_pct": 0.277,
-   "cagr_pct": 2.2,
-   "max_drawdown_pct": -25.1
+   "trades": 156,
+   "avg_ret_pct": -0.064,
+   "cagr_pct": -2.7,
+   "max_drawdown_pct": -33.0
   },
   {
    "stop_atr": 2.0,
@@ -3397,11 +3352,11 @@
  ],
  "luck": {
   "runs": 30,
-  "cagr_p10": 14.3,
-  "cagr_median": 14.3,
-  "cagr_p90": 14.3,
-  "dd_median": -25.0,
-  "dd_p10": -25.0,
+  "cagr_p10": 12.6,
+  "cagr_median": 12.6,
+  "cagr_p90": 12.6,
+  "dd_median": -27.7,
+  "dd_p10": -27.7,
   "share_above_bank_pct": 0.0
  },
  "at_recommended_capital": {
@@ -3415,7 +3370,7 @@
     "avg_ret_pct": 0.533,
     "win_rate_pct": 50.0,
     "account_pct": 3.0,
-    "index_pct": 60.0,
+    "index_pct": 60.7,
     "max_drawdown_pct": -8.1,
     "beats_random_pct": 77.0,
     "partial": false
@@ -3423,12 +3378,12 @@
    {
     "year": 2018,
     "patterns": 7,
-    "trades": 57,
-    "avg_ret_pct": 0.146,
-    "win_rate_pct": 40.4,
-    "account_pct": -4.2,
-    "index_pct": -11.0,
-    "max_drawdown_pct": -24.6,
+    "trades": 56,
+    "avg_ret_pct": 0.268,
+    "win_rate_pct": 42.9,
+    "account_pct": -0.8,
+    "index_pct": -10.9,
+    "max_drawdown_pct": -23.9,
     "beats_random_pct": 100.0,
     "partial": false
    },
@@ -3439,7 +3394,7 @@
     "avg_ret_pct": -2.306,
     "win_rate_pct": 29.6,
     "account_pct": -42.5,
-    "index_pct": -4.5,
+    "index_pct": -4.6,
     "max_drawdown_pct": -45.8,
     "beats_random_pct": 5.0,
     "partial": false
@@ -3470,25 +3425,25 @@
    },
    {
     "year": 2022,
-    "patterns": 26,
-    "trades": 63,
-    "avg_ret_pct": -0.365,
-    "win_rate_pct": 49.2,
-    "account_pct": -8.7,
-    "index_pct": 19.4,
-    "max_drawdown_pct": -25.5,
-    "beats_random_pct": 86.0,
+    "patterns": 27,
+    "trades": 58,
+    "avg_ret_pct": 0.074,
+    "win_rate_pct": 53.4,
+    "account_pct": 2.7,
+    "index_pct": 19.3,
+    "max_drawdown_pct": -24.8,
+    "beats_random_pct": 87.0,
     "partial": false
    },
    {
     "year": 2023,
-    "patterns": 28,
-    "trades": 96,
-    "avg_ret_pct": 1.254,
+    "patterns": 27,
+    "trades": 98,
+    "avg_ret_pct": 1.154,
     "win_rate_pct": 53.1,
-    "account_pct": 53.4,
-    "index_pct": 77.3,
-    "max_drawdown_pct": -23.6,
+    "account_pct": 47.9,
+    "index_pct": 77.6,
+    "max_drawdown_pct": -22.7,
     "beats_random_pct": 98.0,
     "partial": false
    },
@@ -3499,18 +3454,18 @@
     "avg_ret_pct": 1.368,
     "win_rate_pct": 52.9,
     "account_pct": 35.2,
-    "index_pct": 32.4,
+    "index_pct": 33.0,
     "max_drawdown_pct": -18.2,
-    "beats_random_pct": 92.0,
+    "beats_random_pct": 95.0,
     "partial": false
    },
    {
     "year": 2025,
-    "patterns": 25,
+    "patterns": 26,
     "trades": 97,
-    "avg_ret_pct": 1.79,
+    "avg_ret_pct": 1.792,
     "win_rate_pct": 59.8,
-    "account_pct": 78.7,
+    "account_pct": 78.1,
     "index_pct": 55.8,
     "max_drawdown_pct": -13.9,
     "beats_random_pct": 100.0,
@@ -3523,105 +3478,105 @@
     "avg_ret_pct": 0.806,
     "win_rate_pct": 52.6,
     "account_pct": 25.5,
-    "index_pct": 17.6,
+    "index_pct": 17.7,
     "max_drawdown_pct": -19.4,
-    "beats_random_pct": 92.0,
+    "beats_random_pct": 91.0,
     "partial": true
    }
   ],
   "monte_carlo": {
    "months": 12,
    "paths": 4000,
-   "median_pct": 54.7,
-   "p10_pct": 16.4,
-   "p90_pct": 107.8,
-   "p_loss_pct": 2.3,
-   "p_below_bank_pct": 12.4,
-   "dd_median_pct": -11.9,
-   "dd_bad_pct": -19.1,
-   "p_dd20_pct": 8.1
+   "median_pct": 58.3,
+   "p10_pct": 18.7,
+   "p90_pct": 113.3,
+   "p_loss_pct": 2.1,
+   "p_below_bank_pct": 10.8,
+   "dd_median_pct": -11.8,
+   "dd_bad_pct": -18.9,
+   "p_dd20_pct": 7.3
   },
   "robustness": [
    {
     "stop_atr": 1.0,
     "target_atr": 2.0,
-    "trades": 500,
-    "avg_ret_pct": 1.049,
-    "cagr_pct": 81.0,
-    "max_drawdown_pct": -20.2
+    "trades": 492,
+    "avg_ret_pct": 0.791,
+    "cagr_pct": 54.0,
+    "max_drawdown_pct": -34.5
    },
    {
     "stop_atr": 1.0,
     "target_atr": 2.5,
-    "trades": 444,
-    "avg_ret_pct": 1.149,
-    "cagr_pct": 74.9,
-    "max_drawdown_pct": -20.0
+    "trades": 428,
+    "avg_ret_pct": 0.907,
+    "cagr_pct": 52.3,
+    "max_drawdown_pct": -22.3
    },
    {
     "stop_atr": 1.0,
     "target_atr": 3.0,
-    "trades": 423,
-    "avg_ret_pct": 1.381,
-    "cagr_pct": 92.1,
-    "max_drawdown_pct": -22.4
+    "trades": 424,
+    "avg_ret_pct": 1.333,
+    "cagr_pct": 88.0,
+    "max_drawdown_pct": -22.3
    },
    {
     "stop_atr": 1.5,
     "target_atr": 2.0,
-    "trades": 399,
-    "avg_ret_pct": 1.01,
-    "cagr_pct": 39.1,
-    "max_drawdown_pct": -21.5
-   },
-   {
-    "stop_atr": 1.5,
-    "target_atr": 2.5,
-    "trades": 353,
-    "avg_ret_pct": 1.455,
-    "cagr_pct": 55.2,
-    "max_drawdown_pct": -21.7
-   },
-   {
-    "stop_atr": 1.5,
-    "target_atr": 3.0,
-    "trades": 325,
-    "avg_ret_pct": 1.281,
+    "trades": 405,
+    "avg_ret_pct": 1.058,
     "cagr_pct": 42.7,
-    "max_drawdown_pct": -26.6
+    "max_drawdown_pct": -18.6
+   },
+   {
+    "stop_atr": 1.5,
+    "target_atr": 2.5,
+    "trades": 355,
+    "avg_ret_pct": 1.502,
+    "cagr_pct": 57.5,
+    "max_drawdown_pct": -23.1
+   },
+   {
+    "stop_atr": 1.5,
+    "target_atr": 3.0,
+    "trades": 327,
+    "avg_ret_pct": 1.54,
+    "cagr_pct": 53.7,
+    "max_drawdown_pct": -24.4
    },
    {
     "stop_atr": 2.0,
     "target_atr": 2.0,
-    "trades": 348,
-    "avg_ret_pct": 0.411,
-    "cagr_pct": 7.6,
-    "max_drawdown_pct": -30.9
-   },
-   {
-    "stop_atr": 2.0,
-    "target_atr": 2.5,
-    "trades": 320,
-    "avg_ret_pct": 1.158,
-    "cagr_pct": 28.0,
+    "trades": 343,
+    "avg_ret_pct": 0.563,
+    "cagr_pct": 11.4,
     "max_drawdown_pct": -21.4
    },
    {
     "stop_atr": 2.0,
+    "target_atr": 2.5,
+    "trades": 318,
+    "avg_ret_pct": 0.999,
+    "cagr_pct": 21.6,
+    "max_drawdown_pct": -21.5
+   },
+   {
+    "stop_atr": 2.0,
     "target_atr": 3.0,
-    "trades": 304,
-    "avg_ret_pct": 1.757,
-    "cagr_pct": 41.5,
-    "max_drawdown_pct": -22.8
+    "trades": 296,
+    "avg_ret_pct": 1.497,
+    "cagr_pct": 34.0,
+    "max_drawdown_pct": -23.5
    }
   ],
   "luck": {
    "runs": 30,
-   "cagr_p10": 55.2,
-   "cagr_median": 55.2,
-   "cagr_p90": 55.2,
-   "dd_median": -21.7,
-   "dd_p10": -21.7,
+   "cagr_p10": 57.5,
+   "cagr_median": 57.5,
+   "cagr_p90": 57.5,
+   "dd_median": -23.1,
+   "dd_p10": -23.1,
    "share_above_bank_pct": 100.0
   },
   "trust": [
@@ -3629,37 +3584,37 @@
     "key": "random",
     "ok": true,
     "label_ar": "التفوق على الاختيار العشوائي",
-    "detail_ar": "أحسن من 100% من 300 اختيار عشوائي في نفس الأيام (t = 4.49)"
+    "detail_ar": "أحسن من 100% من 300 اختيار عشوائي في نفس الأيام (t = 4.41)"
    },
    {
     "key": "years",
-    "ok": false,
+    "ok": true,
     "label_ar": "الكسب سنة بسنة",
-    "detail_ar": "كسبان في 5 من 9 سنة، وكل سنة اتختارت أنماطها من السنين اللي قبلها بس"
+    "detail_ar": "كسبان في 6 من 9 سنة، وكل سنة اتختارت أنماطها من السنين اللي قبلها بس"
    },
    {
     "key": "decay",
     "ok": true,
     "label_ar": "ثبات الميزة مع الوقت",
-    "detail_ar": "متوسط الصفقة آخر سنة كاملة +1.79% مقابل +0.06% قبلها"
+    "detail_ar": "متوسط الصفقة آخر سنة كاملة +1.79% مقابل +0.11% قبلها"
    },
    {
     "key": "bank",
     "ok": true,
     "label_ar": "المقارنة بالبنك (20%) على 2,500 جنيه",
-    "detail_ar": "العائد السنوي بعد العمولات الحقيقية 55.2%"
+    "detail_ar": "العائد السنوي بعد العمولات الحقيقية 57.5%"
    },
    {
     "key": "stress",
     "ok": true,
     "label_ar": "تحمل تنفيذ أسوأ من المتوقع",
-    "detail_ar": "لو فرق التنفيذ 2.5 ضعف: العائد السنوي 39.5%"
+    "detail_ar": "لو فرق التنفيذ 2.5 ضعف: العائد السنوي 43.9%"
    },
    {
     "key": "drawdown",
     "ok": true,
     "label_ar": "احتمال الخسارة الكبيرة",
-    "detail_ar": "احتمال هبوط 20% أو أكتر خلال سنة: 8.1% (من 4000 سيناريو)"
+    "detail_ar": "احتمال هبوط 20% أو أكتر خلال سنة: 7.3% (من 4000 سيناريو)"
    },
    {
     "key": "robust",
@@ -3671,19 +3626,19 @@
     "key": "luck",
     "ok": true,
     "label_ar": "النتيجة مش ضربة حظ",
-    "detail_ar": "لما الاختيار بين الأسهم المتساوية بيتعاد 30 مرة: العائد السنوي غالبًا 55.2% (من 55.2% لـ 55.2%)"
+    "detail_ar": "لما الاختيار بين الأسهم المتساوية بيتعاد 30 مرة: العائد السنوي غالبًا 57.5% (من 57.5% لـ 57.5%)"
    },
    {
     "key": "concentration",
     "ok": true,
     "label_ar": "النتيجة مش معتمدة على كام صفقة",
-    "detail_ar": "من غير أكبر 5 صفقات: العائد السنوي 49.5%، والـ5 دول لوحدهم جابوا 3.4% من المكسب"
+    "detail_ar": "من غير أكبر 5 صفقات: العائد السنوي 51.9%، والـ5 دول لوحدهم جابوا 3.3% من المكسب"
    },
    {
     "key": "fdr",
     "ok": true,
     "label_ar": "اختبار الصدفة الإحصائية",
-    "detail_ar": "28 نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة"
+    "detail_ar": "27 نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة"
    },
    {
     "key": "capital",
@@ -3694,7 +3649,7 @@
   ],
   "system": {
    "max_positions": 2,
-   "selected_patterns": 28,
+   "selected_patterns": 27,
    "veto_patterns": 4,
    "oos_start": "2022-11-10",
    "entry_rule": "skip if open > close +1.5%",
@@ -3709,27 +3664,27 @@
     "industry_guard": false,
     "cost_model": "thndr"
    },
-   "trades": 353,
-   "win_rate_pct": 54.1,
-   "avg_ret_pct": 1.455,
+   "trades": 355,
+   "win_rate_pct": 54.6,
+   "avg_ret_pct": 1.502,
    "avg_cost_pct": 0.889,
-   "avg_value_egp": 2574.1,
-   "reference_avg_ret_pct": 2.144,
-   "edge_pct": 1.602,
-   "t": 4.49,
-   "total_return_pct": 499.9,
-   "cagr_pct": 55.2,
-   "max_drawdown_pct": -21.7,
+   "avg_value_egp": 2739.0,
+   "reference_avg_ret_pct": 2.191,
+   "edge_pct": 1.613,
+   "t": 4.41,
+   "total_return_pct": 537.4,
+   "cagr_pct": 57.5,
+   "max_drawdown_pct": -23.1,
    "years": 4.08,
-   "index_buy_hold_pct": 455.3,
-   "index_cagr_pct": 52.3,
-   "random_avg_ret_pct": 0.546,
+   "index_buy_hold_pct": 459.1,
+   "index_cagr_pct": 52.5,
+   "random_avg_ret_pct": 0.564,
    "beats_random_pct": 100.0,
-   "trades_per_month": 7.22,
+   "trades_per_month": 7.26,
    "breaker_pauses": [
     [
-     "2023-02-20 00:00:00",
-     "2023-03-06 00:00:00"
+     "2023-02-16 00:00:00",
+     "2023-03-02 00:00:00"
     ],
     [
      "2023-04-12 00:00:00",
@@ -3740,8 +3695,8 @@
      "2023-10-23 00:00:00"
     ],
     [
-     "2024-03-11 00:00:00",
-     "2024-03-25 00:00:00"
+     "2024-03-13 00:00:00",
+     "2024-03-27 00:00:00"
     ],
     [
      "2024-10-02 00:00:00",
@@ -3756,22 +3711,18 @@
      "2026-03-12 00:00:00"
     ],
     [
-     "2026-06-09 00:00:00",
-     "2026-06-23 00:00:00"
-    ],
-    [
-     "2026-11-22 00:00:00",
-     "2026-12-06 00:00:00"
+     "2026-09-28 00:00:00",
+     "2026-10-12 00:00:00"
     ]
    ],
-   "profit_factor": 1.63,
-   "expectancy_pct": 1.455,
-   "avg_win_pct": 6.98,
-   "avg_loss_pct": -5.06,
-   "sharpe": 3.07,
+   "profit_factor": 1.65,
+   "expectancy_pct": 1.502,
+   "avg_win_pct": 6.96,
+   "avg_loss_pct": -5.07,
+   "sharpe": 3.14,
    "without_top5": {
-    "total_pct": 414.9,
-    "cagr_pct": 49.5
+    "total_pct": 450.4,
+    "cagr_pct": 51.9
    },
    "top_trades": [
     {
@@ -3789,7 +3740,7 @@
     {
      "date": "2023-09-18",
      "symbol": "MOED.CA",
-     "ret": 9.0,
+     "ret": 8.9,
      "gross": 10.1
     },
     {
@@ -3805,47 +3756,47 @@
      "gross": 9.1
     }
    ],
-   "top5_share_pct": 3.4,
+   "top5_share_pct": 3.3,
    "validated": true,
    "per_year": [
     {
      "year": "2022",
-     "trades": 15,
-     "avg_ret_pct": 2.1,
-     "win_rate_pct": 60.0,
-     "account_pct": 12.6
+     "trades": 13,
+     "avg_ret_pct": 2.38,
+     "win_rate_pct": 61.5,
+     "account_pct": 10.6
     },
     {
      "year": "2023",
-     "trades": 88,
-     "avg_ret_pct": 1.29,
-     "win_rate_pct": 52.3,
-     "account_pct": 50.6
+     "trades": 89,
+     "avg_ret_pct": 1.22,
+     "win_rate_pct": 51.7,
+     "account_pct": 46.1
     },
     {
      "year": "2024",
-     "trades": 83,
-     "avg_ret_pct": 0.89,
-     "win_rate_pct": 48.2,
-     "account_pct": 23.0
+     "trades": 80,
+     "avg_ret_pct": 1.07,
+     "win_rate_pct": 50.0,
+     "account_pct": 28.8
     },
     {
      "year": "2025",
      "trades": 91,
-     "avg_ret_pct": 2.19,
-     "win_rate_pct": 61.5,
-     "account_pct": 102.8
+     "avg_ret_pct": 2.26,
+     "win_rate_pct": 62.6,
+     "account_pct": 106.7
     },
     {
      "year": "2026",
-     "trades": 76,
-     "avg_ret_pct": 1.25,
-     "win_rate_pct": 52.6,
-     "account_pct": 44.2
+     "trades": 82,
+     "avg_ret_pct": 1.26,
+     "win_rate_pct": 52.4,
+     "account_pct": 51.5
     }
    ]
   },
-  "trust_score": "10/11"
+  "trust_score": "11/11"
  },
  "exit_tests": {
   "capital": 2500,
@@ -3853,29 +3804,29 @@
    {
     "mode": "fixed",
     "label_ar": "وقف ثابت (الحالي)",
-    "trades": 353,
-    "avg_ret_pct": 1.455,
-    "win_rate_pct": 54.1,
-    "cagr_pct": 55.2,
-    "max_drawdown_pct": -21.7
+    "trades": 355,
+    "avg_ret_pct": 1.502,
+    "win_rate_pct": 54.6,
+    "cagr_pct": 57.5,
+    "max_drawdown_pct": -23.1
    },
    {
     "mode": "be",
     "label_ar": "نقل الوقف لسعر الدخول بعد ربح 1R",
-    "trades": 364,
-    "avg_ret_pct": 1.331,
-    "win_rate_pct": 52.2,
-    "cagr_pct": 49.0,
-    "max_drawdown_pct": -22.1
+    "trades": 359,
+    "avg_ret_pct": 1.296,
+    "win_rate_pct": 52.4,
+    "cagr_pct": 46.9,
+    "max_drawdown_pct": -22.0
    },
    {
     "mode": "trail",
     "label_ar": "وقف متحرك ورا أعلى إقفال",
-    "trades": 385,
-    "avg_ret_pct": 1.321,
-    "win_rate_pct": 51.7,
-    "cagr_pct": 54.9,
-    "max_drawdown_pct": -23.1
+    "trades": 392,
+    "avg_ret_pct": 1.283,
+    "win_rate_pct": 51.3,
+    "cagr_pct": 54.1,
+    "max_drawdown_pct": -22.4
    }
   ]
  },
@@ -3883,87 +3834,83 @@
   {
    "key": "vol_size",
    "label_ar": "حجم الصفقة حسب تذبذب السهم",
-   "cagr_pct": 55.2,
-   "max_drawdown_pct": -21.7,
-   "trades": 353,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 57.5,
+   "max_drawdown_pct": -23.1,
+   "trades": 355,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false
   },
   {
    "key": "rebound",
    "label_ar": "الدخول في الارتداد بعد الذعر حتى لو السوق هابط",
-   "cagr_pct": 45.7,
-   "max_drawdown_pct": -35.6,
-   "trades": 352,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 56.4,
+   "max_drawdown_pct": -21.7,
+   "trades": 360,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false
   },
   {
    "key": "no_crash_day",
    "label_ar": "متدخلش بعد يوم السوق كله نزل فيه أكتر من 2%",
-   "cagr_pct": 75.0,
-   "max_drawdown_pct": -13.9,
-   "trades": 351,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 68.2,
+   "max_drawdown_pct": -15.9,
+   "trades": 345,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": true
   },
   {
    "key": "liq_rising",
    "label_ar": "بس الأسهم اللي سيولتها بتزيد (متوسط 20 يوم أعلى من 10 أيام فاتوا)",
-   "cagr_pct": 37.8,
-   "max_drawdown_pct": -19.4,
-   "trades": 349,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 27.9,
+   "max_drawdown_pct": -25.1,
+   "trades": 335,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false
   },
   {
    "key": "liq_top50",
    "label_ar": "بس أعلى 50% من الأسهم في التداول (بدل 70%)",
-   "cagr_pct": 48.7,
-   "max_drawdown_pct": -24.2,
-   "trades": 346,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 46.1,
+   "max_drawdown_pct": -31.7,
+   "trades": 356,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false
   },
   {
    "key": "corr_guard",
    "label_ar": "متدخلش في سهم بيتحرك مع سهم ماسكه (ارتباط فوق 0.7)",
-   "cagr_pct": 55.2,
-   "max_drawdown_pct": -21.7,
-   "trades": 353,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 57.5,
+   "max_drawdown_pct": -23.1,
+   "trades": 355,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false
   },
   {
    "key": "veto_exit",
    "label_ar": "خروج بدري لو ظهر نمط هبوطي أثناء الصفقة",
-   "cagr_pct": 38.3,
-   "max_drawdown_pct": -25.1,
-   "trades": 454,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 28.3,
+   "max_drawdown_pct": -22.4,
+   "trades": 453,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false
   },
   {
    "key": "per_pattern",
    "label_ar": "هدف ووقف خاص بكل نمط (متختار على السنين القديمة)",
-   "cagr_pct": 33.3,
-   "max_drawdown_pct": -25.1,
-   "trades": 293,
-   "base_cagr_pct": 55.2,
-   "base_dd_pct": -21.7,
+   "cagr_pct": 19.6,
+   "max_drawdown_pct": -24.9,
+   "trades": 287,
+   "base_cagr_pct": 57.5,
+   "base_dd_pct": -23.1,
    "better": false,
    "params": {
-    "triple_bottom": [
-     2.0,
-     4.0
-    ],
     "high_52w_breakout": [
      2.0,
      4.0
@@ -4037,8 +3984,8 @@
      4.0
     ],
     "vwap_reclaim": [
-     1.5,
-     3.5
+     2.0,
+     4.0
     ],
     "chikou_confirm": [
      2.0,
@@ -4061,8 +4008,8 @@
      3.0
     ],
     "rsi_50_cross": [
-     2.0,
-     4.0
+     1.5,
+     2.5
     ],
     "tweezer_bottom": [
      1.0,
@@ -4075,6 +4022,12 @@
    }
   }
  ],
+ "archive_eval": {
+  "days": 1,
+  "first": "2026-12-09",
+  "cards": 0,
+  "groups": {}
+ },
  "hold_tests": {
   "capital": 2500,
   "current": 10,
@@ -4082,42 +4035,42 @@
    {
     "max_hold": 5,
     "trades": 489,
-    "avg_ret_pct": 1.181,
-    "win_rate_pct": 55.6,
-    "cagr_pct": 67.3,
-    "max_drawdown_pct": -25.5
+    "avg_ret_pct": 1.34,
+    "win_rate_pct": 56.6,
+    "cagr_pct": 79.9,
+    "max_drawdown_pct": -20.7
    },
    {
     "max_hold": 7,
-    "trades": 399,
-    "avg_ret_pct": 1.088,
-    "win_rate_pct": 53.1,
-    "cagr_pct": 46.0,
-    "max_drawdown_pct": -22.4
+    "trades": 396,
+    "avg_ret_pct": 0.9,
+    "win_rate_pct": 51.3,
+    "cagr_pct": 35.1,
+    "max_drawdown_pct": -22.1
    },
    {
     "max_hold": 10,
-    "trades": 353,
-    "avg_ret_pct": 1.455,
-    "win_rate_pct": 54.1,
-    "cagr_pct": 55.2,
-    "max_drawdown_pct": -21.7
+    "trades": 355,
+    "avg_ret_pct": 1.502,
+    "win_rate_pct": 54.6,
+    "cagr_pct": 57.5,
+    "max_drawdown_pct": -23.1
    },
    {
     "max_hold": 12,
-    "trades": 333,
-    "avg_ret_pct": 1.251,
-    "win_rate_pct": 53.2,
-    "cagr_pct": 41.3,
-    "max_drawdown_pct": -19.6
+    "trades": 326,
+    "avg_ret_pct": 1.383,
+    "win_rate_pct": 53.7,
+    "cagr_pct": 45.7,
+    "max_drawdown_pct": -17.0
    },
    {
     "max_hold": 15,
     "trades": 316,
-    "avg_ret_pct": 1.349,
-    "win_rate_pct": 53.8,
-    "cagr_pct": 43.0,
-    "max_drawdown_pct": -18.3
+    "avg_ret_pct": 1.26,
+    "win_rate_pct": 53.2,
+    "cagr_pct": 38.2,
+    "max_drawdown_pct": -18.4
    }
   ],
   "grid": [
@@ -4125,127 +4078,127 @@
     "max_hold": 10,
     "stop_atr": 1.0,
     "target_atr": 2.0,
-    "cagr_pct": 81.0,
-    "max_drawdown_pct": -20.2
+    "cagr_pct": 54.0,
+    "max_drawdown_pct": -34.5
    },
    {
     "max_hold": 10,
     "stop_atr": 1.0,
     "target_atr": 2.5,
-    "cagr_pct": 74.9,
-    "max_drawdown_pct": -20.0
+    "cagr_pct": 52.3,
+    "max_drawdown_pct": -22.3
    },
    {
     "max_hold": 10,
     "stop_atr": 1.0,
     "target_atr": 3.0,
-    "cagr_pct": 92.1,
-    "max_drawdown_pct": -22.4
+    "cagr_pct": 88.0,
+    "max_drawdown_pct": -22.3
    },
    {
     "max_hold": 10,
     "stop_atr": 1.5,
     "target_atr": 2.0,
-    "cagr_pct": 39.1,
-    "max_drawdown_pct": -21.5
-   },
-   {
-    "max_hold": 10,
-    "stop_atr": 1.5,
-    "target_atr": 2.5,
-    "cagr_pct": 55.2,
-    "max_drawdown_pct": -21.7
-   },
-   {
-    "max_hold": 10,
-    "stop_atr": 1.5,
-    "target_atr": 3.0,
     "cagr_pct": 42.7,
-    "max_drawdown_pct": -26.6
+    "max_drawdown_pct": -18.6
+   },
+   {
+    "max_hold": 10,
+    "stop_atr": 1.5,
+    "target_atr": 2.5,
+    "cagr_pct": 57.5,
+    "max_drawdown_pct": -23.1
+   },
+   {
+    "max_hold": 10,
+    "stop_atr": 1.5,
+    "target_atr": 3.0,
+    "cagr_pct": 53.7,
+    "max_drawdown_pct": -24.4
    },
    {
     "max_hold": 10,
     "stop_atr": 2.0,
     "target_atr": 2.0,
-    "cagr_pct": 7.6,
-    "max_drawdown_pct": -30.9
-   },
-   {
-    "max_hold": 10,
-    "stop_atr": 2.0,
-    "target_atr": 2.5,
-    "cagr_pct": 28.0,
+    "cagr_pct": 11.4,
     "max_drawdown_pct": -21.4
    },
    {
     "max_hold": 10,
     "stop_atr": 2.0,
+    "target_atr": 2.5,
+    "cagr_pct": 21.6,
+    "max_drawdown_pct": -21.5
+   },
+   {
+    "max_hold": 10,
+    "stop_atr": 2.0,
     "target_atr": 3.0,
-    "cagr_pct": 41.5,
-    "max_drawdown_pct": -22.8
+    "cagr_pct": 34.0,
+    "max_drawdown_pct": -23.5
    },
    {
     "max_hold": 12,
     "stop_atr": 1.0,
     "target_atr": 2.0,
-    "cagr_pct": 84.8,
-    "max_drawdown_pct": -19.5
+    "cagr_pct": 62.3,
+    "max_drawdown_pct": -34.6
    },
    {
     "max_hold": 12,
     "stop_atr": 1.0,
     "target_atr": 2.5,
-    "cagr_pct": 72.4,
-    "max_drawdown_pct": -20.2
+    "cagr_pct": 43.3,
+    "max_drawdown_pct": -27.3
    },
    {
     "max_hold": 12,
     "stop_atr": 1.0,
     "target_atr": 3.0,
-    "cagr_pct": 88.2,
+    "cagr_pct": 80.6,
     "max_drawdown_pct": -23.1
    },
    {
     "max_hold": 12,
     "stop_atr": 1.5,
     "target_atr": 2.0,
-    "cagr_pct": 19.4,
-    "max_drawdown_pct": -22.6
+    "cagr_pct": 23.5,
+    "max_drawdown_pct": -23.3
    },
    {
     "max_hold": 12,
     "stop_atr": 1.5,
     "target_atr": 2.5,
-    "cagr_pct": 41.3,
-    "max_drawdown_pct": -19.6
+    "cagr_pct": 45.7,
+    "max_drawdown_pct": -17.0
    },
    {
     "max_hold": 12,
     "stop_atr": 1.5,
     "target_atr": 3.0,
-    "cagr_pct": 52.6,
-    "max_drawdown_pct": -18.9
+    "cagr_pct": 53.3,
+    "max_drawdown_pct": -17.2
    },
    {
     "max_hold": 12,
     "stop_atr": 2.0,
     "target_atr": 2.0,
-    "cagr_pct": 10.6,
-    "max_drawdown_pct": -27.6
+    "cagr_pct": 12.8,
+    "max_drawdown_pct": -25.4
    },
    {
     "max_hold": 12,
     "stop_atr": 2.0,
     "target_atr": 2.5,
-    "cagr_pct": 24.2,
-    "max_drawdown_pct": -24.2
+    "cagr_pct": 20.2,
+    "max_drawdown_pct": -28.0
    },
    {
     "max_hold": 12,
     "stop_atr": 2.0,
     "target_atr": 3.0,
-    "cagr_pct": 27.2,
-    "max_drawdown_pct": -17.9
+    "cagr_pct": 29.5,
+    "max_drawdown_pct": -19.9
    }
   ]
  },
@@ -4255,9 +4208,9 @@
    {
     "key": "base",
     "label_ar": "الكل السايل (نص السوق الأعلى تداولًا)",
-    "cagr_pct": 3.8,
+    "cagr_pct": 3.6,
     "max_drawdown_pct": -77.3,
-    "oos_cagr_pct": 4.2,
+    "oos_cagr_pct": 3.2,
     "per_year": [
      {
       "year": 2013,
@@ -4313,7 +4266,7 @@
      },
      {
       "year": 2026,
-      "pct": 16.6
+      "pct": 12.2
      }
     ],
     "passed": false
@@ -4395,7 +4348,7 @@
     "years": 13.87,
     "cagr_pct": -8.5,
     "max_drawdown_pct": -94.7,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 88,
     "trades_per_year": 6.3,
     "fees_pct_of_capital": 40.8,
@@ -5178,12 +5131,12 @@
     "k": 2,
     "look": 126,
     "years": 13.87,
-    "cagr_pct": -1.4,
+    "cagr_pct": -1.7,
     "max_drawdown_pct": -72.9,
-    "index_cagr_pct": 20.6,
-    "trades": 154,
-    "trades_per_year": 11.1,
-    "fees_pct_of_capital": 61.3,
+    "index_cagr_pct": 20.8,
+    "trades": 152,
+    "trades_per_year": 11.0,
+    "fees_pct_of_capital": 60.7,
     "per_year": [
      {
       "year": 2013,
@@ -5239,11 +5192,11 @@
      },
      {
       "year": 2026,
-      "pct": 9.9
+      "pct": 5.9
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": -15.0,
+    "oos_cagr_pct": -16.8,
     "oos_dd_pct": -66.2,
     "curve": [
      [
@@ -5872,18 +5825,30 @@
      ],
      [
       "2026-10-07",
-      997.0
+      991.0
      ],
      [
       "2026-11-08",
-      788.0
+      824.0
      ],
      [
       "2026-12-07",
-      884.0
+      811.0
      ]
     ],
     "recent_trades": [
+     {
+      "date": "2026-04-01",
+      "sym": "COSG.CA",
+      "side": "sell",
+      "price": 1.29
+     },
+     {
+      "date": "2026-04-01",
+      "sym": "SDTI.CA",
+      "side": "buy",
+      "price": 40.02
+     },
      {
       "date": "2026-05-03",
       "sym": "MCQE.CA",
@@ -5927,22 +5892,10 @@
       "price": 14.67
      },
      {
-      "date": "2026-10-01",
-      "sym": "GTWL.CA",
-      "side": "buy",
-      "price": 50.379
-     },
-     {
       "date": "2026-11-01",
       "sym": "CRST.CA",
       "side": "sell",
       "price": 2.49
-     },
-     {
-      "date": "2026-11-01",
-      "sym": "GTWL.CA",
-      "side": "sell",
-      "price": 36.108
      },
      {
       "date": "2026-12-01",
@@ -5952,9 +5905,9 @@
      },
      {
       "date": "2026-12-01",
-      "sym": "GTWL.CA",
+      "sym": "AJWA.CA",
       "side": "buy",
-      "price": 41.714
+      "price": 312.0
      }
     ]
    },
@@ -5963,9 +5916,9 @@
     "k": 3,
     "look": 126,
     "years": 13.87,
-    "cagr_pct": 3.5,
+    "cagr_pct": 3.2,
     "max_drawdown_pct": -72.5,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 207,
     "trades_per_year": 14.9,
     "fees_pct_of_capital": 79.2,
@@ -6024,11 +5977,11 @@
      },
      {
       "year": 2026,
-      "pct": 11.3
+      "pct": 7.3
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": 4.3,
+    "oos_cagr_pct": 3.3,
     "oos_dd_pct": -59.6,
     "curve": [
      [
@@ -6665,7 +6618,7 @@
      ],
      [
       "2026-12-07",
-      1693.0
+      1579.0
      ]
     ],
     "recent_trades": [
@@ -6731,15 +6684,15 @@
      },
      {
       "date": "2026-12-01",
-      "sym": "GTWL.CA",
-      "side": "buy",
-      "price": 41.714
-     },
-     {
-      "date": "2026-12-01",
       "sym": "AJWA.CA",
       "side": "buy",
       "price": 312.0
+     },
+     {
+      "date": "2026-12-01",
+      "sym": "SDTI.CA",
+      "side": "buy",
+      "price": 84.0
      }
     ]
    },
@@ -6750,7 +6703,7 @@
     "years": 13.87,
     "cagr_pct": -15.8,
     "max_drawdown_pct": -98.3,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 91,
     "trades_per_year": 6.6,
     "fees_pct_of_capital": 19.0,
@@ -7533,9 +7486,9 @@
     "k": 2,
     "look": 126,
     "years": 13.87,
-    "cagr_pct": -4.0,
+    "cagr_pct": -4.6,
     "max_drawdown_pct": -82.5,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 156,
     "trades_per_year": 11.2,
     "fees_pct_of_capital": 23.8,
@@ -7594,11 +7547,11 @@
      },
      {
       "year": 2026,
-      "pct": 13.8
+      "pct": 4.3
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": -17.0,
+    "oos_cagr_pct": -18.8,
     "oos_dd_pct": -69.3,
     "curve": [
      [
@@ -8235,7 +8188,7 @@
      ],
      [
       "2026-12-07",
-      3071.0
+      2680.0
      ]
     ],
     "recent_trades": [
@@ -8307,9 +8260,9 @@
      },
      {
       "date": "2026-12-01",
-      "sym": "GTWL.CA",
+      "sym": "AJWA.CA",
       "side": "buy",
-      "price": 41.714
+      "price": 312.0
      }
     ]
    },
@@ -8318,9 +8271,9 @@
     "k": 3,
     "look": 126,
     "years": 13.87,
-    "cagr_pct": 3.7,
+    "cagr_pct": 3.4,
     "max_drawdown_pct": -77.2,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 213,
     "trades_per_year": 15.4,
     "fees_pct_of_capital": 31.0,
@@ -8379,11 +8332,11 @@
      },
      {
       "year": 2026,
-      "pct": 16.8
+      "pct": 12.4
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": 4.2,
+    "oos_cagr_pct": 3.2,
     "oos_dd_pct": -62.6,
     "curve": [
      [
@@ -9020,7 +8973,7 @@
      ],
      [
       "2026-12-07",
-      8742.0
+      8130.0
      ]
     ],
     "recent_trades": [
@@ -9086,15 +9039,15 @@
      },
      {
       "date": "2026-12-01",
-      "sym": "GTWL.CA",
-      "side": "buy",
-      "price": 41.714
-     },
-     {
-      "date": "2026-12-01",
       "sym": "AJWA.CA",
       "side": "buy",
       "price": 312.0
+     },
+     {
+      "date": "2026-12-01",
+      "sym": "SDTI.CA",
+      "side": "buy",
+      "price": 84.0
      }
     ]
    },
@@ -9103,9 +9056,9 @@
     "k": 2,
     "look": 126,
     "years": 13.87,
-    "cagr_pct": -3.5,
+    "cagr_pct": -4.1,
     "max_drawdown_pct": -81.4,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 156,
     "trades_per_year": 11.2,
     "fees_pct_of_capital": 16.8,
@@ -9164,11 +9117,11 @@
      },
      {
       "year": 2026,
-      "pct": 13.1
+      "pct": 3.3
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": -17.2,
+    "oos_cagr_pct": -19.0,
     "oos_dd_pct": -69.5,
     "curve": [
      [
@@ -9805,7 +9758,7 @@
      ],
      [
       "2026-12-07",
-      16578.0
+      14430.0
      ]
     ],
     "recent_trades": [
@@ -9877,9 +9830,9 @@
      },
      {
       "date": "2026-12-01",
-      "sym": "GTWL.CA",
+      "sym": "AJWA.CA",
       "side": "buy",
-      "price": 41.714
+      "price": 312.0
      }
     ]
    },
@@ -9888,9 +9841,9 @@
     "k": 3,
     "look": 126,
     "years": 13.87,
-    "cagr_pct": 3.8,
+    "cagr_pct": 3.6,
     "max_drawdown_pct": -77.3,
-    "index_cagr_pct": 20.6,
+    "index_cagr_pct": 20.8,
     "trades": 213,
     "trades_per_year": 15.4,
     "fees_pct_of_capital": 21.0,
@@ -9949,11 +9902,11 @@
      },
      {
       "year": 2026,
-      "pct": 16.6
+      "pct": 12.2
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": 4.2,
+    "oos_cagr_pct": 3.2,
     "oos_dd_pct": -63.4,
     "curve": [
      [
@@ -10590,7 +10543,7 @@
      ],
      [
       "2026-12-07",
-      44767.0
+      41642.0
      ]
     ],
     "recent_trades": [
@@ -10656,15 +10609,15 @@
      },
      {
       "date": "2026-12-01",
-      "sym": "GTWL.CA",
-      "side": "buy",
-      "price": 41.714
-     },
-     {
-      "date": "2026-12-01",
       "sym": "AJWA.CA",
       "side": "buy",
       "price": 312.0
+     },
+     {
+      "date": "2026-12-01",
+      "sym": "SDTI.CA",
+      "side": "buy",
+      "price": 84.0
      }
     ]
    }
@@ -10697,13 +10650,13 @@
    {
     "look": 126,
     "k": 2,
-    "cagr_pct": -3.5,
+    "cagr_pct": -4.1,
     "max_drawdown_pct": -81.4
    },
    {
     "look": 126,
     "k": 3,
-    "cagr_pct": 3.8,
+    "cagr_pct": 3.6,
     "max_drawdown_pct": -77.3
    },
    {
@@ -10735,12 +10688,6 @@
      "mom_pct": 415.2,
      "price": 355.36,
      "sma200": 197.876
-    },
-    {
-     "symbol": "GTWL.CA",
-     "mom_pct": 158.7,
-     "price": 48.87,
-     "sma200": 35.856
     },
     {
      "symbol": "AJWA.CA",
@@ -10783,6 +10730,12 @@
      "mom_pct": 64.0,
      "price": 251.0,
      "sma200": 217.654
+    },
+    {
+     "symbol": "EGREF.CA",
+     "mom_pct": 61.4,
+     "price": 21.95,
+     "sma200": 17.408
     }
    ]
   },
@@ -10792,152 +10745,152 @@
   }
  },
  "confidence_test": {
-  "train_rows": 28202,
-  "test_rows": 28110,
+  "train_rows": 28166,
+  "test_rows": 28103,
   "target": "boost:no_season",
-  "auc": 0.542,
+  "auc": 0.545,
   "base_win_pct": 51.0,
-  "top20_win_pct": 56.1,
-  "top20_ret_pct": 1.92,
-  "bottom20_ret_pct": 0.57,
-  "all_ret_pct": 1.13,
-  "lift_pct": 0.79,
+  "top20_win_pct": 56.8,
+  "top20_ret_pct": 1.94,
+  "bottom20_ret_pct": 0.53,
+  "all_ret_pct": 1.14,
+  "lift_pct": 0.81,
   "skill": true,
   "trials": {
    "win": {
-    "auc_win": 0.51,
+    "auc_win": 0.511,
     "top20_win_pct": 51.5,
     "top20_ret_pct": 1.37,
-    "bottom20_ret_pct": 0.71,
+    "bottom20_ret_pct": 0.69,
     "lift_pct": 0.23
    },
    "win:no_season": {
-    "auc_win": 0.506,
-    "top20_win_pct": 52.0,
-    "top20_ret_pct": 1.51,
-    "bottom20_ret_pct": 0.89,
-    "lift_pct": 0.38
+    "auc_win": 0.507,
+    "top20_win_pct": 52.2,
+    "top20_ret_pct": 1.54,
+    "bottom20_ret_pct": 0.88,
+    "lift_pct": 0.41
    },
    "target": {
     "auc_win": 0.511,
-    "top20_win_pct": 52.0,
-    "top20_ret_pct": 1.44,
-    "bottom20_ret_pct": 0.83,
-    "lift_pct": 0.3
+    "top20_win_pct": 52.1,
+    "top20_ret_pct": 1.46,
+    "bottom20_ret_pct": 0.82,
+    "lift_pct": 0.32
    },
    "target:no_season": {
-    "auc_win": 0.508,
+    "auc_win": 0.509,
     "top20_win_pct": 52.1,
     "top20_ret_pct": 1.46,
     "bottom20_ret_pct": 0.92,
-    "lift_pct": 0.32
+    "lift_pct": 0.33
    },
    "return": {
-    "auc_win": 0.513,
-    "top20_win_pct": 51.7,
-    "top20_ret_pct": 1.49,
+    "auc_win": 0.514,
+    "top20_win_pct": 51.8,
+    "top20_ret_pct": 1.51,
     "bottom20_ret_pct": 0.63,
-    "lift_pct": 0.35
+    "lift_pct": 0.37
    },
    "return:no_season": {
-    "auc_win": 0.509,
-    "top20_win_pct": 52.6,
-    "top20_ret_pct": 1.64,
-    "bottom20_ret_pct": 0.78,
-    "lift_pct": 0.51
+    "auc_win": 0.51,
+    "top20_win_pct": 52.8,
+    "top20_ret_pct": 1.66,
+    "bottom20_ret_pct": 0.77,
+    "lift_pct": 0.52
    },
    "boost": {
-    "auc_win": 0.54,
-    "top20_win_pct": 55.9,
-    "top20_ret_pct": 1.85,
-    "bottom20_ret_pct": 0.55,
-    "lift_pct": 0.72
+    "auc_win": 0.547,
+    "top20_win_pct": 56.6,
+    "top20_ret_pct": 1.93,
+    "bottom20_ret_pct": 0.5,
+    "lift_pct": 0.8
    },
    "boost:no_season": {
-    "auc_win": 0.542,
-    "top20_win_pct": 56.1,
-    "top20_ret_pct": 1.92,
-    "bottom20_ret_pct": 0.57,
-    "lift_pct": 0.79
+    "auc_win": 0.545,
+    "top20_win_pct": 56.8,
+    "top20_ret_pct": 1.94,
+    "bottom20_ret_pct": 0.53,
+    "lift_pct": 0.81
    }
   },
   "calibration_is_model": [
    {
-    "lo": -1000000002.7931,
-    "hi": -0.43189,
-    "n": 5622,
-    "pred_pct": -87.1,
-    "win_pct": 46.0,
-    "avg_ret_pct": 0.57
+    "lo": -1000000003.05298,
+    "hi": -0.41937,
+    "n": 5621,
+    "pred_pct": -88.2,
+    "win_pct": 45.3,
+    "avg_ret_pct": 0.53
    },
    {
-    "lo": -0.43189,
-    "hi": -0.00877,
-    "n": 5622,
-    "pred_pct": -20.5,
-    "win_pct": 49.0,
-    "avg_ret_pct": 0.78
+    "lo": -0.41937,
+    "hi": 0.00254,
+    "n": 5620,
+    "pred_pct": -19.6,
+    "win_pct": 49.7,
+    "avg_ret_pct": 0.89
    },
    {
-    "lo": -0.00877,
-    "hi": 0.34991,
-    "n": 5622,
-    "pred_pct": 17.0,
-    "win_pct": 50.7,
-    "avg_ret_pct": 1.04
+    "lo": 0.00254,
+    "hi": 0.35399,
+    "n": 5621,
+    "pred_pct": 17.5,
+    "win_pct": 49.9,
+    "avg_ret_pct": 0.9
    },
    {
-    "lo": 0.34991,
-    "hi": 0.80281,
-    "n": 5622,
-    "pred_pct": 55.7,
-    "win_pct": 53.3,
-    "avg_ret_pct": 1.36
+    "lo": 0.35399,
+    "hi": 0.785,
+    "n": 5620,
+    "pred_pct": 55.4,
+    "win_pct": 53.4,
+    "avg_ret_pct": 1.42
    },
    {
-    "lo": 0.80281,
-    "hi": 1000000004.54411,
-    "n": 5622,
-    "pred_pct": 134.3,
-    "win_pct": 56.1,
-    "avg_ret_pct": 1.92
+    "lo": 0.785,
+    "hi": 1000000004.51266,
+    "n": 5621,
+    "pred_pct": 129.6,
+    "win_pct": 56.8,
+    "avg_ret_pct": 1.94
    }
   ],
   "by_year": [
    {
     "year": 2022,
-    "n": 5089,
-    "top20_ret_pct": 2.33,
+    "n": 5087,
+    "top20_ret_pct": 2.4,
     "all_ret_pct": 1.2,
-    "lift_pct": 1.13
+    "lift_pct": 1.2
    },
    {
     "year": 2023,
     "n": 6146,
-    "top20_ret_pct": 1.5,
+    "top20_ret_pct": 1.61,
     "all_ret_pct": 1.38,
-    "lift_pct": 0.12
+    "lift_pct": 0.23
    },
    {
     "year": 2024,
-    "n": 5211,
-    "top20_ret_pct": 2.59,
+    "n": 5210,
+    "top20_ret_pct": 2.67,
     "all_ret_pct": 1.27,
-    "lift_pct": 1.32
+    "lift_pct": 1.41
    },
    {
     "year": 2025,
-    "n": 8391,
-    "top20_ret_pct": 1.45,
-    "all_ret_pct": 0.67,
-    "lift_pct": 0.77
+    "n": 8389,
+    "top20_ret_pct": 1.53,
+    "all_ret_pct": 0.68,
+    "lift_pct": 0.85
    },
    {
     "year": 2026,
-    "n": 7164,
-    "top20_ret_pct": 1.72,
-    "all_ret_pct": 0.89,
-    "lift_pct": 0.83
+    "n": 7159,
+    "top20_ret_pct": 1.96,
+    "all_ret_pct": 0.88,
+    "lift_pct": 1.07
    }
   ]
  },
@@ -10945,42 +10898,42 @@
   "capital": 2500,
   "slots": 2,
   "patterns_rank": {
-   "trades": 360,
-   "avg_ret_pct": 1.307,
-   "win_rate_pct": 53.1,
-   "cagr_pct": 50.7,
-   "max_drawdown_pct": -21.8
+   "trades": 356,
+   "avg_ret_pct": 1.377,
+   "win_rate_pct": 53.7,
+   "cagr_pct": 51.8,
+   "max_drawdown_pct": -23.5
   },
   "model_rank": {
-   "trades": 350,
-   "avg_ret_pct": 1.158,
-   "win_rate_pct": 54.0,
-   "cagr_pct": 44.2,
-   "max_drawdown_pct": -18.0
+   "trades": 343,
+   "avg_ret_pct": 0.657,
+   "win_rate_pct": 49.6,
+   "cagr_pct": 20.7,
+   "max_drawdown_pct": -30.6
   },
   "adopted": false,
   "blend_rank": {
-   "trades": 353,
-   "avg_ret_pct": 1.455,
-   "win_rate_pct": 54.1,
-   "cagr_pct": 55.2,
-   "max_drawdown_pct": -21.7,
+   "trades": 355,
+   "avg_ret_pct": 1.502,
+   "win_rate_pct": 54.6,
+   "cagr_pct": 57.5,
+   "max_drawdown_pct": -23.1,
    "better": true
   },
   "sizing": {
    "flat": {
-    "trades": 353,
-    "avg_ret_pct": 1.455,
-    "win_rate_pct": 54.1,
-    "cagr_pct": 55.2,
-    "max_drawdown_pct": -21.7
+    "trades": 355,
+    "avg_ret_pct": 1.502,
+    "win_rate_pct": 54.6,
+    "cagr_pct": 57.5,
+    "max_drawdown_pct": -23.1
    },
    "sized": {
-    "trades": 353,
-    "avg_ret_pct": 1.396,
-    "win_rate_pct": 54.1,
+    "trades": 358,
+    "avg_ret_pct": 1.41,
+    "win_rate_pct": 54.5,
     "cagr_pct": 49.4,
-    "max_drawdown_pct": -22.5
+    "max_drawdown_pct": -21.5
    },
    "better": false
   }
@@ -10993,13 +10946,13 @@
     "label_ar": "النظام الحالي",
     "trend": null,
     "industry_guard": false,
-    "trades": 353,
+    "trades": 352,
     "avg_ret_pct": 1.271,
-    "cagr_pct": 47.4,
-    "max_drawdown_pct": -23.4,
+    "cagr_pct": 45.3,
+    "max_drawdown_pct": -25.0,
     "wf_years": 9,
     "wf_positive": 4,
-    "wf_total_pct": -1.3,
+    "wf_total_pct": -1.9,
     "robust": 9,
     "adopted": false
    },
@@ -11008,13 +10961,13 @@
     "label_ar": "+ السهم فوق متوسط 200 يوم",
     "trend": "sma200",
     "industry_guard": false,
-    "trades": 353,
-    "avg_ret_pct": 1.079,
-    "cagr_pct": 34.1,
-    "max_drawdown_pct": -24.9,
+    "trades": 337,
+    "avg_ret_pct": 0.905,
+    "cagr_pct": 25.9,
+    "max_drawdown_pct": -23.9,
     "wf_years": 9,
     "wf_positive": 6,
-    "wf_total_pct": 59.3,
+    "wf_total_pct": 27.5,
     "robust": 9,
     "adopted": false
    },
@@ -11023,13 +10976,13 @@
     "label_ar": "+ السهم فوق متوسط 100 يوم",
     "trend": "sma100",
     "industry_guard": false,
-    "trades": 360,
-    "avg_ret_pct": 1.307,
-    "cagr_pct": 50.7,
-    "max_drawdown_pct": -21.8,
+    "trades": 356,
+    "avg_ret_pct": 1.377,
+    "cagr_pct": 51.8,
+    "max_drawdown_pct": -23.5,
     "wf_years": 9,
-    "wf_positive": 5,
-    "wf_total_pct": 111.6,
+    "wf_positive": 6,
+    "wf_total_pct": 136.8,
     "robust": 9,
     "adopted": true
    },
@@ -11038,13 +10991,13 @@
     "label_ar": "+ صفقة واحدة في كل قطاع",
     "trend": null,
     "industry_guard": true,
-    "trades": 367,
-    "avg_ret_pct": 1.62,
-    "cagr_pct": 69.1,
-    "max_drawdown_pct": -24.9,
+    "trades": 365,
+    "avg_ret_pct": 1.58,
+    "cagr_pct": 64.7,
+    "max_drawdown_pct": -25.0,
     "wf_years": 9,
     "wf_positive": 3,
-    "wf_total_pct": -36.4,
+    "wf_total_pct": -44.9,
     "robust": 9,
     "adopted": false
    },
@@ -11053,13 +11006,13 @@
     "label_ar": "+ فوق متوسط 200 + قطاع واحد",
     "trend": "sma200",
     "industry_guard": true,
-    "trades": 350,
-    "avg_ret_pct": 1.014,
-    "cagr_pct": 32.9,
-    "max_drawdown_pct": -27.8,
+    "trades": 332,
+    "avg_ret_pct": 0.775,
+    "cagr_pct": 21.9,
+    "max_drawdown_pct": -30.4,
     "wf_years": 9,
-    "wf_positive": 4,
-    "wf_total_pct": 32.4,
+    "wf_positive": 3,
+    "wf_total_pct": -12.8,
     "robust": 9,
     "adopted": false
    }
@@ -11068,7 +11021,7 @@
  },
  "system_fdr_only": {
   "max_positions": 1,
-  "selected_patterns": 28,
+  "selected_patterns": 27,
   "veto_patterns": 4,
   "oos_start": "2022-11-10",
   "entry_rule": "skip if open > close +1.5%",
@@ -11083,59 +11036,55 @@
    "industry_guard": false,
    "cost_model": "thndr"
   },
-  "trades": 186,
-  "win_rate_pct": 53.8,
-  "avg_ret_pct": 0.672,
-  "avg_cost_pct": 1.824,
-  "avg_value_egp": 500.6,
-  "reference_avg_ret_pct": 2.297,
-  "edge_pct": 1.292,
-  "t": 2.91,
-  "total_return_pct": 43.2,
-  "cagr_pct": 9.2,
-  "max_drawdown_pct": -35.0,
+  "trades": 177,
+  "win_rate_pct": 54.8,
+  "avg_ret_pct": 0.958,
+  "avg_cost_pct": 1.741,
+  "avg_value_egp": 545.0,
+  "reference_avg_ret_pct": 2.499,
+  "edge_pct": 1.707,
+  "t": 3.72,
+  "total_return_pct": 72.0,
+  "cagr_pct": 14.2,
+  "max_drawdown_pct": -23.3,
   "years": 4.08,
-  "index_buy_hold_pct": 455.3,
-  "index_cagr_pct": 52.3,
-  "random_avg_ret_pct": 0.987,
+  "index_buy_hold_pct": 459.1,
+  "index_cagr_pct": 52.5,
+  "random_avg_ret_pct": 0.873,
   "beats_random_pct": 100.0,
-  "trades_per_month": 3.8,
+  "trades_per_month": 3.62,
   "breaker_pauses": [
    [
     "2024-03-20 00:00:00",
     "2024-04-03 00:00:00"
    ],
    [
-    "2024-09-29 00:00:00",
-    "2024-10-13 00:00:00"
+    "2024-09-25 00:00:00",
+    "2024-10-09 00:00:00"
    ],
    [
-    "2025-02-23 00:00:00",
-    "2025-03-09 00:00:00"
+    "2025-02-11 00:00:00",
+    "2025-02-25 00:00:00"
    ],
    [
-    "2025-06-12 00:00:00",
-    "2025-06-26 00:00:00"
-   ],
-   [
-    "2026-03-01 00:00:00",
-    "2026-03-15 00:00:00"
+    "2026-05-10 00:00:00",
+    "2026-05-24 00:00:00"
    ]
   ],
-  "profit_factor": 1.26,
-  "expectancy_pct": 0.672,
-  "avg_win_pct": 6.14,
-  "avg_loss_pct": -5.69,
-  "sharpe": 0.97,
+  "profit_factor": 1.39,
+  "expectancy_pct": 0.958,
+  "avg_win_pct": 6.2,
+  "avg_loss_pct": -5.4,
+  "sharpe": 1.74,
   "without_top5": {
-   "total_pct": 23.8,
-   "cagr_pct": 5.4
+   "total_pct": 48.3,
+   "cagr_pct": 10.1
   },
   "top_trades": [
    {
     "date": "2025-07-27",
     "symbol": "ETEL.CA",
-    "ret": 9.8,
+    "ret": 10.1,
     "gross": 11.9
    },
    {
@@ -11147,23 +11096,23 @@
    {
     "date": "2026-08-26",
     "symbol": "GPIM.CA",
-    "ret": 7.4,
+    "ret": 7.6,
     "gross": 9.1
    },
    {
     "date": "2026-08-12",
     "symbol": "KRDI.CA",
-    "ret": 7.4,
+    "ret": 7.7,
     "gross": 9.3
    },
    {
-    "date": "2024-02-19",
-    "symbol": "CICH.CA",
-    "ret": 8.2,
-    "gross": 10.0
+    "date": "2026-07-27",
+    "symbol": "RREI.CA",
+    "ret": 7.5,
+    "gross": 9.2
    }
   ],
-  "top5_share_pct": 6.2,
+  "top5_share_pct": 6.5,
   "validated": true
  },
  "fdr_patterns": [
@@ -11190,7 +11139,6 @@
   "resistance_breakout",
   "roc_thrust",
   "rsi_50_cross",
-  "triple_bottom",
   "turtle_55",
   "tweezer_bottom",
   "volume_breakout",
@@ -11198,7 +11146,7 @@
  ],
  "without_breaker": {
   "max_positions": 1,
-  "selected_patterns": 28,
+  "selected_patterns": 27,
   "veto_patterns": 4,
   "oos_start": "2022-11-10",
   "entry_rule": "skip if open > close +1.5%",
@@ -11213,38 +11161,38 @@
    "industry_guard": false,
    "cost_model": "thndr"
   },
-  "trades": 200,
-  "win_rate_pct": 54.0,
-  "avg_ret_pct": 0.422,
-  "avg_cost_pct": 1.975,
-  "avg_value_egp": 448.9,
-  "reference_avg_ret_pct": 2.197,
-  "edge_pct": 1.459,
-  "t": 3.36,
-  "total_return_pct": 28.0,
-  "cagr_pct": 6.2,
-  "max_drawdown_pct": -32.6,
+  "trades": 196,
+  "win_rate_pct": 54.6,
+  "avg_ret_pct": 0.566,
+  "avg_cost_pct": 1.939,
+  "avg_value_egp": 464.3,
+  "reference_avg_ret_pct": 2.305,
+  "edge_pct": 1.709,
+  "t": 3.89,
+  "total_return_pct": 38.7,
+  "cagr_pct": 8.3,
+  "max_drawdown_pct": -28.7,
   "years": 4.08,
-  "index_buy_hold_pct": 455.3,
-  "index_cagr_pct": 52.3,
-  "random_avg_ret_pct": 0.873,
+  "index_buy_hold_pct": 459.1,
+  "index_cagr_pct": 52.5,
+  "random_avg_ret_pct": 0.709,
   "beats_random_pct": 100.0,
-  "trades_per_month": 4.09,
+  "trades_per_month": 4.01,
   "breaker_pauses": [],
-  "profit_factor": 1.15,
-  "expectancy_pct": 0.422,
-  "avg_win_pct": 5.94,
-  "avg_loss_pct": -6.06,
-  "sharpe": 0.52,
+  "profit_factor": 1.21,
+  "expectancy_pct": 0.566,
+  "avg_win_pct": 6.02,
+  "avg_loss_pct": -6.0,
+  "sharpe": 0.8,
   "without_top5": {
-   "total_pct": 10.9,
-   "cagr_pct": 2.6
+   "total_pct": 19.9,
+   "cagr_pct": 4.6
   },
   "top_trades": [
    {
     "date": "2025-07-27",
     "symbol": "ETEL.CA",
-    "ret": 9.7,
+    "ret": 9.8,
     "gross": 11.9
    },
    {
@@ -11256,28 +11204,28 @@
    {
     "date": "2026-08-26",
     "symbol": "GPIM.CA",
-    "ret": 7.3,
+    "ret": 7.4,
     "gross": 9.1
    },
    {
     "date": "2026-08-12",
     "symbol": "KRDI.CA",
-    "ret": 7.4,
+    "ret": 7.5,
     "gross": 9.3
    },
    {
     "date": "2026-09-14",
     "symbol": "HELI.CA",
-    "ret": 6.0,
+    "ret": 6.1,
     "gross": 7.5
    }
   ],
-  "top5_share_pct": 5.8,
+  "top5_share_pct": 6.0,
   "validated": true
  },
  "system_reference": {
   "max_positions": 2,
-  "selected_patterns": 28,
+  "selected_patterns": 27,
   "veto_patterns": 4,
   "oos_start": "2022-11-10",
   "entry_rule": "skip if open > close +1.5%",
@@ -11292,32 +11240,32 @@
    "industry_guard": false,
    "cost_model": "fixed 0.1%/side"
   },
-  "trades": 391,
-  "win_rate_pct": 55.8,
-  "avg_ret_pct": 2.133,
+  "trades": 392,
+  "win_rate_pct": 55.9,
+  "avg_ret_pct": 2.14,
   "avg_cost_pct": 0.2,
   "avg_value_egp": null,
-  "reference_avg_ret_pct": 2.133,
-  "edge_pct": 1.48,
-  "t": 4.28,
-  "total_return_pct": 4750.9,
-  "cagr_pct": 159.1,
-  "max_drawdown_pct": -25.5,
+  "reference_avg_ret_pct": 2.14,
+  "edge_pct": 1.489,
+  "t": 4.35,
+  "total_return_pct": 4794.6,
+  "cagr_pct": 159.7,
+  "max_drawdown_pct": -26.8,
   "years": 4.08,
-  "index_buy_hold_pct": 455.3,
-  "index_cagr_pct": 52.3,
-  "random_avg_ret_pct": 0.662,
+  "index_buy_hold_pct": 459.1,
+  "index_cagr_pct": 52.5,
+  "random_avg_ret_pct": 0.654,
   "beats_random_pct": 100.0,
-  "trades_per_month": 7.99,
+  "trades_per_month": 8.01,
   "breaker_pauses": [],
   "profit_factor": 2.05,
-  "expectancy_pct": 2.133,
-  "avg_win_pct": 7.46,
-  "avg_loss_pct": -4.58,
-  "sharpe": 4.86,
+  "expectancy_pct": 2.14,
+  "avg_win_pct": 7.5,
+  "avg_loss_pct": -4.64,
+  "sharpe": 4.83,
   "without_top5": {
-   "total_pct": 3939.6,
-   "cagr_pct": 147.8
+   "total_pct": 4030.0,
+   "cagr_pct": 149.1
   },
   "top_trades": [
    {
@@ -11356,7 +11304,7 @@
  },
  "system_without_gap_rule": {
   "max_positions": 2,
-  "selected_patterns": 28,
+  "selected_patterns": 27,
   "veto_patterns": 4,
   "oos_start": "2022-11-10",
   "entry_rule": "always enter at open",
@@ -11371,32 +11319,32 @@
    "industry_guard": false,
    "cost_model": "fixed 0.1%/side"
   },
-  "trades": 390,
-  "win_rate_pct": 55.4,
-  "avg_ret_pct": 2.121,
+  "trades": 391,
+  "win_rate_pct": 55.5,
+  "avg_ret_pct": 2.128,
   "avg_cost_pct": 0.2,
   "avg_value_egp": null,
-  "reference_avg_ret_pct": 2.121,
-  "edge_pct": 1.437,
-  "t": 4.13,
-  "total_return_pct": 4558.0,
-  "cagr_pct": 156.6,
-  "max_drawdown_pct": -33.0,
+  "reference_avg_ret_pct": 2.128,
+  "edge_pct": 1.446,
+  "t": 4.2,
+  "total_return_pct": 4600.1,
+  "cagr_pct": 157.1,
+  "max_drawdown_pct": -34.6,
   "years": 4.08,
-  "index_buy_hold_pct": 455.3,
-  "index_cagr_pct": 52.3,
-  "random_avg_ret_pct": 0.682,
+  "index_buy_hold_pct": 459.1,
+  "index_cagr_pct": 52.5,
+  "random_avg_ret_pct": 0.681,
   "beats_random_pct": 100.0,
-  "trades_per_month": 7.97,
+  "trades_per_month": 7.99,
   "breaker_pauses": [],
-  "profit_factor": 2.04,
-  "expectancy_pct": 2.121,
-  "avg_win_pct": 7.51,
-  "avg_loss_pct": -4.57,
-  "sharpe": 4.81,
+  "profit_factor": 2.03,
+  "expectancy_pct": 2.128,
+  "avg_win_pct": 7.54,
+  "avg_loss_pct": -4.62,
+  "sharpe": 4.79,
   "without_top5": {
-   "total_pct": 3799.9,
-   "cagr_pct": 145.6
+   "total_pct": 3887.2,
+   "cagr_pct": 147.0
   },
   "top_trades": [
    {
@@ -11412,14 +11360,14 @@
     "gross": 10.0
    },
    {
-    "date": "2024-01-23",
-    "symbol": "ARAB.CA",
+    "date": "2025-09-30",
+    "symbol": "DAPH.CA",
     "ret": 9.8,
     "gross": 10.0
    },
    {
-    "date": "2025-09-30",
-    "symbol": "DAPH.CA",
+    "date": "2024-01-23",
+    "symbol": "ARAB.CA",
     "ret": 9.8,
     "gross": 10.0
    },
@@ -11430,11 +11378,11 @@
     "gross": 10.0
    }
   ],
-  "top5_share_pct": 3.2,
+  "top5_share_pct": 3.1,
   "validated": true
  },
  "validated": true,
- "verdict_ar": "النظام تفوّق على اختيار أسهم عشوائية في نفس الأيام، على فترة ما شافهاش قبل كده، والفرق مؤكد إحصائيًا. لكن بعد عمولات ثاندر الحقيقية على 1,000 جنيه، عائده السنوي (14.3%) أقل من فايدة البنك (20%).",
+ "verdict_ar": "النظام تفوّق على اختيار أسهم عشوائية في نفس الأيام، على فترة ما شافهاش قبل كده، والفرق مؤكد إحصائيًا. لكن بعد عمولات ثاندر الحقيقية على 1,000 جنيه، عائده السنوي (12.6%) أقل من فايدة البنك (20%).",
  "errors": [
   "QNBE.CA: from TradingView (2599 bars)",
   "BQDC.CA: from TradingView (658 bars)",
@@ -11453,7 +11401,6 @@
   "GPIM.CA: from TradingView (2599 bars)",
   "ACTF.CA: from TradingView (576 bars)",
   "CRST.CA: from TradingView (2599 bars)",
-  "GTWL.CA: from TradingView (2599 bars)",
   "PHGC.CA: from TradingView (642 bars)",
   "NARE.CA: from TradingView (2599 bars)",
   "GGRN.CA: from TradingView (435 bars)",
@@ -11485,5 +11432,5 @@
   "VERT.CA: from TradingView (2599 bars)",
   "price jumps beyond EGX limits (excluded): ACGC.CA:1, ADCI.CA:1, ADIB.CA:1, ADPC.CA:2, AIFI.CA:2, ALCN.CA:1, ALEX.CA:38, AMES.CA:3, AMII.CA:1, AMPI.CA:2, APPC.CA:2, ARAB.CA:1, AREH.CA:1, ASPI.CA:1, ATQA.CA:3, BIGP.CA:1, BIOC.CA:1, BTFH.CA:1, CANA.CA:1, CCRS.CA:2, CICH.CA:1, CIRA.CA:1, COPR.CA:4, COSG.CA:3, CRST.CA:5, DCCC.CA:1, DCRC.CA:5, DGTZ.CA:1, DSCW.CA:2, DTPP.CA:1, EAST.CA:1, EFID.CA:1, EHDR.CA:2, ELKA.CA:1, ELSH.CA:1, ENGC.CA:1, FER"
  ],
- "runtime_s": 332
+ "runtime_s": 256
 }
