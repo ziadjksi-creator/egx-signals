@@ -127,6 +127,26 @@ final class Notifier {
         return rung;
     }
 
+    /** Emulator self-test of the alarm machinery (launched by the CI smoke test): rings one alarm now,
+     *  fires one through AlarmManager -> AlarmReceiver in 20 s, and checks that an alarm whose event
+     *  disappeared is cancelled. Uses its own ids; real alarms are re-scheduled by the next check. */
+    static String selfTest(Context c) throws Exception {
+        long now = System.currentTimeMillis();
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        String later = "selftest:later:" + now;
+        JSONArray a = new JSONArray()
+                .put(new JSONObject().put("id", "selftest:now:" + now).put("title", "اختبار المنبه").put("body", "منبه فوري").put("at", 0))
+                .put(new JSONObject().put("id", later).put("title", "اختبار المنبه").put("body", "منبه متأجل").put("at", now + 600_000L));
+        int rung = processAlerts(c, a);
+        boolean scheduled = alarmIntent(c, later, "", "", PendingIntent.FLAG_NO_CREATE) != null;
+        processAlerts(c, new JSONArray());
+        boolean cancelled = alarmIntent(c, later, "", "", PendingIntent.FLAG_NO_CREATE) == null;
+        boolean exact = am != null && schedule(am, now + 20_000L,
+                alarmIntent(c, "selftest:fire:" + now, "اختبار المنبه", "المنبه المتأجل اشتغل في ميعاده", PendingIntent.FLAG_UPDATE_CURRENT));
+        boolean ok = rung == 1 && scheduled && cancelled;
+        return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + (ok ? " ok" : " FAIL");
+    }
+
     static PendingIntent alarmIntent(Context c, String id, String title, String body, int flag) {
         Intent it = new Intent(c, AlarmReceiver.class).putExtra("id", id).putExtra("title", title).putExtra("body", body);
         return PendingIntent.getBroadcast(c, id.hashCode(), it, PendingIntent.FLAG_IMMUTABLE | flag);

@@ -55,6 +55,16 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (state != null) web.restoreState(state);
         else web.loadUrl(SITE);
+        if (getIntent() != null && getIntent().getBooleanExtra("egx_selftest", false)) {
+            final Context app = getApplicationContext();
+            new Thread(() -> {
+                try {
+                    Log.i(Notifier.TAG, Notifier.selfTest(app));
+                } catch (Exception e) {
+                    Log.e(Notifier.TAG, "selftest FAIL", e);
+                }
+            }).start();
+        }
     }
 
     @Override
