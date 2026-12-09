@@ -95,6 +95,21 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setAlarm(boolean on) {
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putBoolean("alarm", on).apply();
+        }
+
+        @JavascriptInterface
+        public boolean alarmEnabled() {
+            return Notifier.alarmOn(ctx);
+        }
+
+        @JavascriptInterface
+        public void testAlarm() {
+            Notifier.ringOnce(ctx, "test:" + System.currentTimeMillis(), "تجربة المنبه", "ده صوت المنبه اللي هيرن مع كل صفقة.");
+        }
+
+        @JavascriptInterface
         public void setCapital(String v) {
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("capital", v).apply();
         }

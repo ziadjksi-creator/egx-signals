@@ -35,6 +35,7 @@ def record(journal, eligible, signal_date, max_pos=MAX_POS):
             continue
         pos = {"id": pid, "symbol": d["symbol"], "signal_date": signal_date, "entry_ref": d["entry"],
                "entry_max": d["entry_max"], "risk_pct": d["risk_pct"], "gain_pct": d["gain_pct"],
+               "stop_ref": d.get("stop"), "target_ref": d.get("target"),
                "patterns_ar": d.get("patterns_ar", []), "status": "pending"}
         journal["positions"].append(pos)
         added.append(pos)
@@ -52,8 +53,10 @@ def _close(pos, date, px, reason, k, fee):
     return reason
 
 
-def evaluate(pos, df, fee=FEE_PCT_PER_SIDE):
-    """Update one position from daily bars. Returns the exit reason if the position closed on this update."""
+def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
+    """Update one position from daily bars. Returns the exit reason if the position closed on this update.
+    final_bar=False means the last bar is today's unfinished session: stop/target touches count (they really
+    happened), but the 10-session time exit waits for the close, and the position is flagged due_today."""
     if pos["status"] in CLOSED:
         return None
     after = df[df.index > pd.Timestamp(pos["signal_date"])]
@@ -77,10 +80,10 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE):
             return _close(pos, after.index[k], o[k], "target", k, fee)
         if h[k] >= target:
             return _close(pos, after.index[k], target, "target", k, fee)
-    if len(o) >= MAX_HOLD:
+    if len(o) > MAX_HOLD or (len(o) == MAX_HOLD and final_bar):
         return _close(pos, after.index[MAX_HOLD - 1], c[MAX_HOLD - 1], "timeout", MAX_HOLD - 1, fee)
     pos.update(last_price=round(float(c[-1]), 4), unrealized_pct=round(float((c[-1] / entry - 1) * 100 - 2 * fee), 2),
-               days=int(len(o)))
+               days=int(len(o)), due_today=bool(len(o) == MAX_HOLD and not final_bar))
     return None
 
 
@@ -108,6 +111,56 @@ def recent_exits(journal, today, days=5):
         if p["status"] in CLOSED and d and d >= cut:
             out.append({"id": p["id"], "symbol": p["symbol"], "reason_ar": REASON_AR.get(p.get("exit_reason"), ""),
                         "price": p.get("exit_price"), "ret": p.get("ret"), "date": d, "status": p["status"]})
+    return out
+
+
+def next_open_ms(after_date):
+    """Epoch ms of 09:55 Cairo on the first trading day after `after_date` (Fri/Sat skipped; holidays not)."""
+    from zoneinfo import ZoneInfo
+    d = pd.Timestamp(after_date) + pd.Timedelta(days=1)
+    while d.weekday() in (4, 5):
+        d += pd.Timedelta(days=1)
+    return int(dt.datetime(d.year, d.month, d.day, 9, 55, tzinfo=ZoneInfo("Africa/Cairo")).timestamp() * 1000)
+
+
+def _f(x):
+    return "-" if x is None else (f"{x:.3f}" if x < 2 else f"{x:.2f}")
+
+
+def alerts(journal, session, bar_date, now_ms):
+    """Alarm events for the phone: new trade, time to execute (09:55), last day, and exits. Stable ids."""
+    out = []
+    for p in journal["positions"]:
+        sym, pid = p["symbol"].replace(".CA", ""), p["id"]
+        if p["status"] == "pending":
+            ref = p.get("entry_ref") or p["entry_max"] / 1.015
+            stop = p.get("stop_ref") or ref * (1 - p.get("risk_pct", 0) / 100)
+            tgt = p.get("target_ref") or ref * (1 + p.get("gain_pct", 0) / 100)
+            plan = f"اشتري بأمر محدد لحد {_f(p['entry_max'])} • وقف {_f(stop)} • هدف {_f(tgt)}"
+            at = next_open_ms(p["signal_date"])
+            if not now_ms or now_ms < at:  # after the open time only the execution alarm is still relevant
+                out.append({"id": "new:" + pid, "type": "entry", "symbol": p["symbol"], "at": 0,
+                            "title": f"صفقة جديدة: {sym}", "body": "تتنفذ في افتتاح الجلسة الجاية. " + plan})
+            out.append({"id": "open:" + pid, "type": "entry", "symbol": p["symbol"], "at": at,
+                        "title": f"وقت التنفيذ: {sym}", "body": "السوق بيفتح الساعة 10. " + plan})
+        elif p["status"] == "open":
+            if p.get("due_today"):
+                out.append({"id": "due:" + pid, "type": "exit", "symbol": p["symbol"], "at": 0,
+                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة (2:30) حسب الخطة."})
+            elif p.get("days") == MAX_HOLD - 1 and session == "closed" and bar_date:
+                out.append({"id": "due-am:" + pid, "type": "exit", "symbol": p["symbol"], "at": next_open_ms(bar_date),
+                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة (2:30) حسب الخطة."})
+    for x in recent_exits(journal, bar_date or dt.date.today().isoformat(), days=3):
+        sym = x["symbol"].replace(".CA", "")
+        res = f" ({x['ret']:+.2f}%)" if x.get("ret") is not None else ""
+        body = {"target": f"وصل الهدف عند {_f(x['price'])}{res}. لو ما حطيتش أمر بيع عند الهدف، بيع دلوقتي.",
+                "stop": f"ضرب وقف الخسارة عند {_f(x['price'])}{res}. بيع دلوقتي عشان الخسارة ما تكبرش.",
+                "timeout": f"عدّى 10 جلسات من غير هدف أو وقف{res}. بيع حسب الخطة.",
+                "skipped": "فتح فوق حد الدخول. متشتريش، الصفقة اتلغت."}
+        reason = next((p.get("exit_reason") for p in journal["positions"] if p["id"] == x["id"]), "")
+        out.append({"id": "exit:" + x["id"], "type": "exit", "symbol": x["symbol"], "at": 0,
+                    "title": ("اتلغت صفقة: " if x["status"] == "skipped" else "اخرج من: ") + sym,
+                    "body": body.get(reason, x["reason_ar"])})
     return out
 
 

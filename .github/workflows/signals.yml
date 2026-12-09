@@ -22,8 +22,8 @@ jobs:
       - name: Keep the APK signing-key cache alive
         uses: actions/cache/restore@v4
         with:
-          path: ~/.android/debug.keystore
-          key: egx-debug-keystore-v1
+          path: ~/egx-keys/egx-release.p12
+          key: egx-release-key-v1
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install pandas numpy yfinance

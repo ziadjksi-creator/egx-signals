@@ -81,7 +81,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     prev = _load(os.path.join(out_dir, "signals.json"))
     boot_day = _bootstrap_final(state, prev)
     if boot_day:
-        jr.record(journal, state["final"]["watchlist"], boot_day)
+        jr.record(journal, [{k: d.get(k) for k in KEEP} for d in prev.get("picks", [])], boot_day)
 
     liquid = (uni or {}).get("liquid") or None
     if provider == "yahoo":
@@ -98,16 +98,23 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
 
     # follow up every position with fresh prices, then record today's final picks
-    for pos in journal["positions"]:
-        if pos["symbol"] in dfs:
-            jr.evaluate(pos, dfs[pos["symbol"]])
+    today_cairo = now.astimezone(ZoneInfo("Africa/Cairo")).date()
+
+    def follow():
+        for pos in journal["positions"]:
+            df = dfs.get(pos["symbol"])
+            if df is not None:
+                partial = session == "open" and df.index[-1].date() == today_cairo
+                jr.evaluate(pos, df, final_bar=not partial)
+
+    follow()
     if session == "closed" and bar_date:
         state["final"] = {"date": bar_date, "watchlist": eligible[:4],
                           "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
-        jr.record(journal, eligible, bar_date)
-        for pos in journal["positions"]:  # a pick recorded today has no bars after it yet; harmless
-            if pos["symbol"] in dfs:
-                jr.evaluate(pos, dfs[pos["symbol"]])
+        # the journal (and the phone alarms) follow the executive's decisions for CAPITAL: the trades you'd make
+        approved_now = [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d["action"] == "ادخل"]
+        jr.record(journal, approved_now, bar_date)
+        follow()  # a pick recorded today has no bars after it yet; harmless
     final = state.get("final") or {"date": None, "watchlist": []}
     jsum = jr.summary(journal, (bt.get("system") or {}).get("avg_ret_pct"))
     exits = jr.recent_exits(journal, bar_date or str(now.date()))
@@ -126,6 +133,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "watchlist": final["watchlist"],               # FINAL decision: what the phone notifies
            "preview": eligible[:4] if session == "open" else [],
            "exits": exits,
+           "alerts": jr.alerts(journal, session, bar_date, int(now.timestamp() * 1000)),
            "journal": {"summary": jsum,
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},

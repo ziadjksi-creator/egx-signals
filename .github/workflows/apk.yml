@@ -16,15 +16,27 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: '17' }
-      - name: Restore signing key (kept in Actions cache, never in the repo)
+      - name: Restore the release signing key (Actions cache, never in the repo)
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: egx-debug-keystore-v1
+          path: ~/egx-keys/egx-release.p12
+          key: egx-release-key-v1
+      - name: Create the key once if the cache is empty
+        run: |
+          mkdir -p ~/egx-keys
+          if [ ! -f ~/egx-keys/egx-release.p12 ]; then
+            echo "creating a new release key"
+            keytool -genkeypair -keystore ~/egx-keys/egx-release.p12 -storetype PKCS12 -alias egx -keyalg RSA \
+              -keysize 2048 -validity 10000 -storepass "$EGX_KS_PASS" -keypass "$EGX_KS_PASS" -dname "CN=EGX Signals"
+          else
+            echo "reusing the cached release key"
+          fi
+        env: { EGX_KS_PASS: egx-signals-key }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
       - name: Build APK
-        run: gradle -p android assembleRelease --no-daemon --stacktrace
+        run: EGX_KEYSTORE="$HOME/egx-keys/egx-release.p12" gradle -p android assembleRelease --no-daemon --stacktrace
+        env: { EGX_KS_PASS: egx-signals-key }
       - name: Inspect
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk

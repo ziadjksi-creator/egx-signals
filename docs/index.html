@@ -86,7 +86,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.5.0';
+const UI_VERSION='0.5.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -200,8 +200,12 @@ function renderExec(){
   $('rules').innerHTML=(E.rules||[]).map(r=>`<li>${esc(r)}</li>`).join('');
 }
 function renderExits(){
-  const X=DATA.exits||[];
-  $('exits').innerHTML=X.map(x=>`<div class="card alert">🔔 <b>${x.status==='skipped'?'اتلغت':'اخرج من'} ${tk(x.symbol)}</b>: ${esc(x.reason_ar)}${x.price?` عند ${n(f(x.price))}`:''}${x.ret!=null?` • النتيجة ${pc(x.ret,2)}`:''} <span class="m">(${n(x.date)})</span></div>`).join('');
+  const A=DATA.alerts;
+  if(!A){const X=DATA.exits||[];$('exits').innerHTML=X.map(x=>`<div class="card alert">🔔 <b>${x.status==='skipped'?'اتلغت':'اخرج من'} ${tk(x.symbol)}</b>: ${esc(x.reason_ar)}</div>`).join('');return}
+  const now=Date.now(),when=t=>new Date(t).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'});
+  const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
+  $('exits').innerHTML=cur.map(a=>`<div class="card alert">${a.type==='exit'?'🔔':'🟢'} <b>${esc(a.title)}</b><br>${esc(a.body)}</div>`).join('')
+   +(next.length?`<div class="card m">⏰ منبهات جاية: ${next.map(a=>`<b>${esc(a.title)}</b> ${when(a.at)}`).join(' • ')}</div>`:'');
 }
 function renderJournal(){
   const J=DATA.journal;if(!J){$('journal').innerHTML='';return}
@@ -275,7 +279,14 @@ function webNotify(){
 }
 function setupExtra(){
   const el=$('extra');
-  if(APP){el.innerHTML='<span class="m">🔔 الإشعارات شغالة من التطبيق، بيفحص كل ~15 دقيقة حتى لو التطبيق مقفول.</span>';return}
+  if(APP){
+    let on=true;try{on=APP.alarmEnabled?APP.alarmEnabled():true}catch(e){}
+    el.innerHTML=`<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="al" style="width:auto" ${on?'checked':''}> 🔔 منبه بصوت لصفقات الدخول والخروج</label>
+     <div class="m">بيرن لما يطلع قرار، والساعة 9:55 قبل الافتتاح، ولما ييجي وقت الخروج. بيفضل يرن لحد ما تفتحه.</div>
+     ${APP.testAlarm?'<button class="ghost" id="ta">جرّب صوت المنبه</button>':''}`;
+    $('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}};
+    if($('ta'))$('ta').onclick=()=>{try{APP.testAlarm()}catch(_){}};
+    return}
   el.innerHTML='<a class="btn" href="egx-signals.apk">📲 تحميل تطبيق أندرويد</a> '+('Notification' in window?'<button id="nb">فعّل إشعارات المتصفح</button>':'');
   const nb=$('nb');if(nb)nb.onclick=()=>Notification.requestPermission().then(webNotify);
 }

@@ -279,6 +279,31 @@ def test_live_run_preview_during_session_final_after_close():
         assert out2["watchlist"] == out["watchlist"]  # the final decision is carried through the next session
 
 
+def test_journal_waits_for_the_close_on_the_last_day_and_alerts():
+    from engine import journal as jr
+    j, p = _pos(stop=9.5, target=10.8)
+    df = _bars([[10, 10, 10, 10]] + [[10.0, 10.2, 9.9, 10.1]] * 10)  # 10th session still trading
+    assert jr.evaluate(p, df, final_bar=False) is None and p["status"] == "open" and p["due_today"] is True
+    al = jr.alerts(j, "open", "2026-12-21", 0)
+    assert any(a["id"].startswith("due:") and a["at"] == 0 for a in al)
+    assert jr.evaluate(p, df, final_bar=True) == "timeout"
+    al = jr.alerts(j, "closed", str(df.index[-1].date()), 0)
+    assert any(a["id"].startswith("exit:") and "10 جلسات" in a["body"] for a in al)
+
+
+def test_alerts_for_a_new_pick_ring_now_and_at_the_next_open():
+    from engine import journal as jr
+    j, p = _pos(stop=9.5, target=10.8)
+    al = {a["id"].split(":")[0]: a for a in jr.alerts(j, "closed", "2026-12-07", 0)}
+    assert al["new"]["at"] == 0 and al["open"]["at"] == jr.next_open_ms("2026-12-07")
+    when = dt.datetime.fromtimestamp(al["open"]["at"] / 1000, dt.timezone.utc)
+    assert (when.hour, when.minute) == (7, 55)  # 09:55 Cairo (UTC+2 in December), Tuesday 2026-12-08
+    assert jr.next_open_ms("2026-12-10") == jr.next_open_ms("2026-12-12")  # Thursday -> Sunday
+    assert "وقف 9.50" in al["new"]["body"] and "هدف 10.80" in al["new"]["body"]
+    later = {a["id"].split(":")[0] for a in jr.alerts(j, "open", "2026-12-07", al["open"]["at"] + 60000)}
+    assert later == {"open"}  # after 09:55 the stale "new trade" card is gone, the execution alarm stays
+
+
 if __name__ == "__main__":
     failed = 0
     for n, f in list(globals().items()):

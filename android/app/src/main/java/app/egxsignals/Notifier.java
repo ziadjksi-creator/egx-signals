@@ -1,5 +1,6 @@
 package app.egxsignals;
 
+import android.app.AlarmManager;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
@@ -7,6 +8,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.media.AudioAttributes;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -29,6 +33,7 @@ final class Notifier {
     static final String TAG = "EGX";
     static final String PREFS = "egx";
     static final String CHANNEL = "signals";
+    static final String ALARM_CHANNEL = "trade_alarm_v1";
     static final int MAX_POSITIONS = 2;
 
     private Notifier() {
@@ -41,6 +46,76 @@ final class Notifier {
                 NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription(c.getString(R.string.channel_desc));
         nm.createNotificationChannel(ch);
+    }
+
+    /** Alarm-style channel: alarm sound on the alarm stream, strong vibration, heads-up. */
+    static void ensureAlarmChannel(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(ALARM_CHANNEL, c.getString(R.string.alarm_channel_name),
+                NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription(c.getString(R.string.alarm_channel_desc));
+        Uri sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM);
+        if (sound == null) sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+        ch.setSound(sound, new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build());
+        ch.enableVibration(true);
+        ch.setVibrationPattern(new long[]{0, 800, 400, 800, 400, 800});
+        ch.setBypassDnd(true);
+        nm.createNotificationChannel(ch);
+    }
+
+    static boolean alarmOn(Context c) {
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("alarm", true);
+    }
+
+    /** Ring once per id: keeps sounding (insistent) until the user opens or swipes it. */
+    static synchronized void ringOnce(Context c, String id, String title, String body) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        Set<String> seen = new HashSet<>(sp.getStringSet("seen", new HashSet<String>()));
+        String key = "alert:" + id;
+        if (seen.contains(key)) return;
+        seen.add(key);
+        sp.edit().putStringSet("seen", seen).apply();
+        boolean loud = alarmOn(c);
+        if (loud) ensureAlarmChannel(c); else ensureChannel(c);
+        PendingIntent pi = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class),
+                PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        Notification n = new Notification.Builder(c, loud ? ALARM_CHANNEL : CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setContentIntent(pi)
+                .setAutoCancel(true)
+                .build();
+        if (loud) n.flags |= Notification.FLAG_INSISTENT;
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm != null) nm.notify(key.hashCode(), n);
+        Log.i(TAG, "alarm " + id + " loud=" + loud);
+    }
+
+    /** Ring due alerts now; (re)schedule future ones with AlarmManager (idempotent, survives app restarts). */
+    static int processAlerts(Context c, JSONArray alerts) throws Exception {
+        long now = System.currentTimeMillis();
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        int rung = 0;
+        for (int i = 0; i < alerts.length(); i++) {
+            JSONObject a = alerts.getJSONObject(i);
+            String id = a.optString("id"), title = a.optString("title"), body = a.optString("body");
+            long at = a.optLong("at", 0);
+            if (at > now + 60_000L) {
+                Intent it = new Intent(c, AlarmReceiver.class).putExtra("id", id).putExtra("title", title).putExtra("body", body);
+                PendingIntent pi = PendingIntent.getBroadcast(c, id.hashCode(), it,
+                        PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+                if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            } else if (at == 0 || now - at < 4 * 3600_000L) {  // missed a scheduled time by < 4h: still ring
+                ringOnce(c, id, title, body);
+                rung++;
+            }
+        }
+        return rung;
     }
 
     static String fetch(String url) throws Exception {
@@ -90,6 +165,14 @@ final class Notifier {
             capital = Double.parseDouble(sp.getString("capital", "100"));
         } catch (Exception e) {
             capital = 100;
+        }
+        JSONArray alerts = d.optJSONArray("alerts");
+        if (alerts != null) {  // v0.5.1+: the server sends ready-made alarm events
+            int rung = processAlerts(c, alerts);
+            sp.edit().putString("last_check", d.optString("generated_at")).apply();
+            Log.i(TAG, "checked v" + d.optString("version") + " alerts=" + alerts.length() + " rung=" + rung
+                    + " alarm=" + alarmOn(c));
+            return;
         }
         boolean validated = d.optBoolean("validated", false);
         JSONArray watch = d.optJSONArray("watchlist");
