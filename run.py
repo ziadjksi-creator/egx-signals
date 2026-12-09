@@ -198,7 +198,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     news_map, news_status = news.check(news_syms, os.path.join(out_dir, "news.json"),
                                        names, now, errors) if provider == "yahoo" else ({}, "off")
     try:
-        score_cards(exe["eligible"] + exe["decisions"], dfs, kb, today_cairo, news_map)
+        score_cards(exe["eligible"] + exe["decisions"] + list((state.get("final") or {}).get("watchlist") or []),
+                    dfs, kb, today_cairo, news_map)
     except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
     if ((kb or {}).get("confidence") or {}).get("rank_by_model"):
