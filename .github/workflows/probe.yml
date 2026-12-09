@@ -16,9 +16,12 @@ jobs:
                   "columns": ["close", "open", "high", "low", "volume", "update_mode", "change", "description"]}
           req = urllib.request.Request("https://scanner.tradingview.com/egypt/scan", data=json.dumps(body).encode(),
                                        headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
-          try:
-              r = json.load(urllib.request.urlopen(req, timeout=20))
-              print(json.dumps(r, ensure_ascii=False)[:1500])
-          except Exception as e:
-              print("TV ERR", e)
+          for col in ["update_time", "time", "lp_time", "last_bar_update_time", "close_time", "market_status", "current_session", "Recommend.All", "prev_close_price", "close|1", "open|1D", "gap"]:
+              b = {"symbols": {"tickers": ["EGX:SNFC"]}, "columns": ["close", col]}
+              rq = urllib.request.Request("https://scanner.tradingview.com/egypt/scan", data=json.dumps(b).encode(),
+                                          headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+              try:
+                  print("COL", col, json.load(urllib.request.urlopen(rq, timeout=20))["data"][0]["d"])
+              except Exception as e:
+                  print("COL", col, "ERR", str(e)[:80])
           PY
