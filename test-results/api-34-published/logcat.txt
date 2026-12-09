@@ -1,0 +1,114 @@
+12-09 10:18:54.995  3042  3042 D AndroidRuntime: Shutting down VM
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: FATAL EXCEPTION: main
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: Process: app.egxsignals, PID: 3042
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{app.egxsignals/app.egxsignals.MainActivity}: java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: Caused by: java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:438)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:87)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at app.egxsignals.MainActivity.scheduleJob(MainActivity.java:100)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at app.egxsignals.MainActivity.onCreate(MainActivity.java:32)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	... 12 more
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:4308)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:4486)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:227)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-09 10:18:54.995  3042  3042 E AndroidRuntime: 
+12-09 10:19:55.923  5760  5760 D AndroidRuntime: Shutting down VM
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: FATAL EXCEPTION: main
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: Process: app.egxsignals, PID: 5760
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{app.egxsignals/app.egxsignals.MainActivity}: java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: Caused by: java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:438)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:87)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at app.egxsignals.MainActivity.scheduleJob(MainActivity.java:100)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at app.egxsignals.MainActivity.onCreate(MainActivity.java:32)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	... 12 more
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:4308)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:4486)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:227)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-09 10:19:55.924  5760  5760 E AndroidRuntime: 
+12-09 10:20:04.585  5924  5924 D AndroidRuntime: Shutting down VM
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: FATAL EXCEPTION: main
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: Process: app.egxsignals, PID: 5924
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: java.lang.RuntimeException: Unable to start activity ComponentInfo{app.egxsignals/app.egxsignals.MainActivity}: java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3782)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.ActivityThread.handleLaunchActivity(ActivityThread.java:3922)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.servertransaction.LaunchActivityItem.execute(LaunchActivityItem.java:103)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.executeCallbacks(TransactionExecutor.java:139)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.servertransaction.TransactionExecutor.execute(TransactionExecutor.java:96)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.ActivityThread$H.handleMessage(ActivityThread.java:2443)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Handler.dispatchMessage(Handler.java:106)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Looper.loopOnce(Looper.java:205)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Looper.loop(Looper.java:294)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.ActivityThread.main(ActivityThread.java:8177)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at java.lang.reflect.Method.invoke(Native Method)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run(RuntimeInit.java:552)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: Caused by: java.lang.SecurityException: android.permission.ACCESS_NETWORK_STATE required for jobs with a connectivity constraint
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Parcel.createExceptionOrNull(Parcel.java:3057)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Parcel.createException(Parcel.java:3041)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:3024)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Parcel.readException(Parcel.java:2966)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub$Proxy.schedule(IJobScheduler.java:438)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.JobSchedulerImpl.schedule(JobSchedulerImpl.java:87)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at app.egxsignals.MainActivity.scheduleJob(MainActivity.java:100)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at app.egxsignals.MainActivity.onCreate(MainActivity.java:32)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8595)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.Activity.performCreate(Activity.java:8573)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.Instrumentation.callActivityOnCreate(Instrumentation.java:1456)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.ActivityThread.performLaunchActivity(ActivityThread.java:3764)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	... 12 more
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: Caused by: android.os.RemoteException: Remote stack trace:
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.enforceValidJobRequest(JobSchedulerService.java:4308)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at com.android.server.job.JobSchedulerService$JobSchedulerStub.schedule(JobSchedulerService.java:4486)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.app.job.IJobScheduler$Stub.onTransact(IJobScheduler.java:227)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Binder.execTransactInternal(Binder.java:1339)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 	at android.os.Binder.execTransact(Binder.java:1275)
+12-09 10:20:04.585  5924  5924 E AndroidRuntime: 
