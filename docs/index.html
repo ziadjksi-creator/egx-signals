@@ -286,6 +286,7 @@ function openSheet(p){
    <h3>ليه الثقة ${p.conf!=null?L(p.conf+'%'):''}؟</h3>
    <div class="chips">${(p.why_up||[]).map(x=>`<span class="chip g">＋ ${esc(x)}</span>`).join('')}${(p.why_down||[]).map(x=>`<span class="chip r">－ ${esc(x)}</span>`).join('')}</div>
    ${(p.conf_notes||[]).length?`<div class="m" style="margin-top:6px">تعديلات: ${esc(p.conf_notes.join(' • '))} (من ${L(p.conf_base+'%')})</div>`:''}
+   ${p.exp_ret!=null?`<div class="m" style="margin-top:6px">الفرص الشبيهة كسبت في المتوسط ${pc(p.exp_ret,2)} للصفقة في السنين اللي النموذج ما شافهاش.</div>`:''}
    ${p.beats_pct!=null?`<div class="m" style="margin-top:6px">أقوى من ${L(p.beats_pct+'%')} من الفرص اللي ظهرت في السنين اللي النموذج ما اتدربش عليها.</div>`:''}
    <h3>الخطة</h3>
    <div class="row"><span>ادخل بأمر محدد لحد</span><b class="ltr">${f(p.entry_max||p.entry)}</b></div>
@@ -407,10 +408,12 @@ function renderTrust(){
    <div class="glass note ${sys.cagr_pct>(BT.money||{}).bank_rate_pct?'ok':'bad'}">على رأس مالك (${num((BT.money||{}).capital||c)} ج): عائد سنوي متوقع ${pc(sys.cagr_pct,0)} مقابل ${L(((BT.money||{}).bank_rate_pct||20)+'%')} في البنك، وأقصى نزول ${pc(sys.max_drawdown_pct,0)}.</div>
    ${A?`<div class="glass note ${asys.cagr_pct>20?'ok':''}">على ${num(A.capital)} ج (أقل مبلغ النظام بيستاهل فيه): عائد ${pc(asys.cagr_pct,0)} وأقصى نزول ${pc(asys.max_drawdown_pct,0)} • اجتاز ${L(A.trust_score)} اختبارات.</div>`:''}
    ${CT?`<div class="glass note"><b>🧠 نموذج الثقة</b><div class="m" style="margin-top:4px">اتدرب على ${num(CT.train_rows)} فرصة قديمة، واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش.</div>
-    <div class="row"><span>قدرة الفرز (0.5 = عشوائي)</span><b class="ltr">${CT.auc}</b></div>
+    <div class="row"><span>اللي بيتعلمه</span><b>${({win:'الصفقة تقفل مكسب',target:'الصفقة توصل الهدف',return:'مقدار الربح'})[CT.target]||'الصفقة تقفل مكسب'}</b></div>
+    <div class="row"><span>أقل 20% ثقة: متوسط الصفقة</span><b class="ltr">${CT.bottom20_ret_pct??'-'}%</b></div>
     <div class="row"><span>نسبة الكسب في كل الفرص</span><b class="ltr">${CT.base_win_pct}%</b></div>
     <div class="row"><span>نسبة الكسب في أعلى 20% ثقة</span><b class="ltr ${CT.top20_win_pct>CT.base_win_pct?'up':'dn'}">${CT.top20_win_pct}%</b></div>
     <div class="row"><span>متوسط الصفقة: الكل ← الأعلى ثقة</span><b class="ltr">${CT.all_ret_pct}% → ${CT.top20_ret_pct}%</b></div>
+    <div class="m" style="margin-top:6px">${CT.skill?'✅ النموذج بيفرق فعلًا بين الفرص على سنين ما شافهاش.':'⚠️ بصراحة: على سنين ما شافهاش، النموذج لسه مش بيفرق كتير بين فرصة وفرصة، فالنسب هتطلع قريبة من بعض (حوالي 50%). ميزة النظام جاية من إن الصفقات الكسبانة أكبر من الخسرانة، مش من نسبة كسب عالية.'}</div>
     ${MT?`<div class="m" style="margin-top:6px">${MT.adopted?'✅ الترتيب بالنموذج كسب في الاختبار، فالبرنامج بيستخدمه في الاختيار.':'ℹ️ الترتيب بالنموذج ما كسبش الاختيار القديم في الاختبار، فبيظهر كنسبة ثقة بس ومش بيغيّر الاختيار.'} (${pc(MT.model_rank.cagr_pct,0)} مقابل ${pc(MT.patterns_rank.cagr_pct,0)} سنويًا)</div>`:''}</div>`:''}
    ${block(`اختبارات الثقة على ${num((BT.money||{}).capital||c)} ج`,L(`${ok}/${T.length}`),T)}
    ${A?`<details class="glass note"><summary>اختبارات الثقة على ${num(A.capital)} ج (${L(A.trust_score)})</summary>${A.trust.map(t=>`<div class="chk"><i>${t.ok?'✅':'❌'}</i><div><b>${esc(t.label_ar)}</b><div class="m">${esc(t.detail_ar)}</div></div></div>`).join('')}</details>`:''}

@@ -12,7 +12,8 @@ import re
 import urllib.error
 import urllib.request
 
-MODELS = [os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash", "gemini-flash-latest"]
+MODELS = list(dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash", "gemini-2.5-flash-lite",
+                              "gemini-2.0-flash", "gemini-flash-latest"]))
 API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
 TTL_H = 3
 
@@ -33,7 +34,7 @@ def _prompt(symbols, names):
 def _call(key, text):
     body = json.dumps({"contents": [{"parts": [{"text": text}]}], "tools": [{"google_search": {}}],
                        "generationConfig": {"temperature": 0.1}}).encode()
-    last = None
+    errs = []
     for m in MODELS:
         for how in ("header", "query"):
             url = API.format(m=m) + (f"?key={key}" if how == "query" else "")
@@ -45,12 +46,14 @@ def _call(key, text):
                 parts = r["candidates"][0]["content"]["parts"]
                 return "".join(p.get("text", "") for p in parts), m
             except urllib.error.HTTPError as e:
-                last = f"{m}/{how}: HTTP {e.code} {e.read()[:160]!r}"
-                if e.code == 404:
-                    break  # model name unknown: try the next model
+                txt = e.read().decode("utf-8", "replace")
+                msg = re.search(r'"message":\s*"([^"]{0,140})', txt)
+                errs.append(f"{m}: {e.code} {msg.group(1) if msg else ''}")
+                if e.code in (404, 429, 403):
+                    break  # unknown model / no quota for it: the other auth style won't help, try the next model
             except Exception as e:  # noqa: BLE001
-                last = f"{m}/{how}: {type(e).__name__}: {str(e)[:120]}"
-    raise RuntimeError(last or "no response")
+                errs.append(f"{m}: {type(e).__name__}: {str(e)[:100]}")
+    raise RuntimeError(" | ".join(errs) or "no response")
 
 
 def _parse(text):
@@ -95,9 +98,9 @@ def check(symbols, cache_path, names=None, now=None, errors=None):
                 items[s] = dict(got.get(s) or {"score": 0.0, "summary": "مفيش أخبار مهمة", "date": None}, at=stamp)
             cache["model"] = model
         except Exception as e:  # noqa: BLE001 - news must never break the run
-            status = f"error: {str(e)[:200]}".replace(key, "***")
+            status = f"error: {str(e)[:600]}".replace(key, "***")
             if errors is not None:
-                errors.append(f"news: {status}"[:200])
+                errors.append(f"news: {status}"[:600])
     elif need:
         status = "no_key"
     cache.update(items=items, status=status, checked_at=now.isoformat(timespec="seconds"))

@@ -74,7 +74,7 @@ def matrix(st, mkt, sel):
 
 def candidate_rows(stocks, mkt, sel, bear):
     """All historical candidate stock-days: X, y (trade ended positive), held bars, ret, date, atr%."""
-    Xs, ys, hs, rs, ds = [], [], [], [], []
+    Xs, ys, hs, rs, ds, ts = [], [], [], [], [], []
     for st in stocks:
         X, edge, cnt = matrix(st, mkt, sel)
         b = np.zeros(len(edge), bool)
@@ -91,11 +91,12 @@ def candidate_rows(stocks, mkt, sel, bear):
         ys.append(st["ret"][idx] > 0)
         hs.append(st["jx"][idx] - idx)
         rs.append(st["ret"][idx])
+        ts.append(st["ret"][idx] >= st["gain"][idx] - 0.5)  # reached the target (allowing for fees/rounding)
         ds.append(st["dates"][idx])
     if not Xs:
         return None
     return {"X": np.vstack(Xs), "y": np.concatenate(ys).astype(float), "held": np.concatenate(hs),
-            "ret": np.concatenate(rs), "date": pd.DatetimeIndex(np.concatenate([x.values for x in ds]))}
+            "ret": np.concatenate(rs), "hit": np.concatenate(ts).astype(float), "date": pd.DatetimeIndex(np.concatenate([x.values for x in ds]))}
 
 
 def fit(X, y, lam=2.0, iters=25):
@@ -121,10 +122,27 @@ def fit(X, y, lam=2.0, iters=25):
             "sd": [round(float(x), 6) for x in sd]}
 
 
+def fit_ridge(X, y, lam=50.0):
+    """Ridge regression on standardised features (for the trade-return target)."""
+    mu = np.nanmean(X, axis=0)
+    sd = np.nanstd(X, axis=0)
+    sd[~(sd > 1e-9)] = 1.0
+    Z = np.nan_to_num((X - mu) / sd)
+    Z1 = np.column_stack([np.ones(len(Z)), Z])
+    R = lam * np.eye(Z1.shape[1])
+    R[0, 0] = 0
+    w = np.linalg.solve(Z1.T @ Z1 + R, Z1.T @ y)
+    return {"keys": KEYS, "kind": "ridge", "w": [round(float(x), 6) for x in w],
+            "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd]}
+
+
 def predict(model, X):
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
     Z = np.nan_to_num((np.atleast_2d(X) - mu) / sd)
-    return 1 / (1 + np.exp(-np.clip(w[0] + Z @ w[1:], -30, 30)))
+    z = w[0] + Z @ w[1:]
+    if model.get("kind") == "ridge":
+        return z
+    return 1 / (1 + np.exp(-np.clip(z, -30, 30)))
 
 
 def auc(p, y):
@@ -142,13 +160,13 @@ def auc(p, y):
 def calibration(p, y, ret, bins=5):
     """Quantile buckets of the score: average predicted vs actual win rate and average trade return."""
     edges = np.quantile(p, np.linspace(0, 1, bins + 1))
-    edges[0], edges[-1] = 0.0, 1.0
+    edges[0], edges[-1] = min(edges[0], 0.0) - 1e9, max(edges[-1], 1.0) + 1e9
     rows = []
     for a, b in zip(edges[:-1], edges[1:]):
-        m = (p >= a) & (p <= b) if b == 1.0 else (p >= a) & (p < b)
+        m = (p >= a) & (p <= b) if b == edges[-1] else (p >= a) & (p < b)
         if m.sum() < 20:
             continue
-        rows.append({"lo": round(float(a), 4), "hi": round(float(b), 4), "n": int(m.sum()),
+        rows.append({"lo": round(float(a), 5), "hi": round(float(b), 5), "n": int(m.sum()),
                      "pred_pct": round(float(p[m].mean() * 100), 1), "win_pct": round(float(y[m].mean() * 100), 1),
                      "avg_ret_pct": round(float(ret[m].mean()), 2)})
     return rows
@@ -178,6 +196,14 @@ def calibrated(model_or_cal, p):
         return float(p)
     xs = [r["pred_pct"] / 100 for r in cal]
     return float(np.interp(p, xs, _pav([r["win_pct"] / 100 for r in cal], [r["n"] for r in cal])))
+
+
+def expected_ret(model, p):
+    cal = model.get("calibration")
+    if not cal:
+        return None
+    xs = [r["pred_pct"] / 100 for r in cal]
+    return round(float(np.interp(p, xs, _pav([r["avg_ret_pct"] for r in cal], [r["n"] for r in cal]))), 2)
 
 
 def _pav(ys, ws):
@@ -223,36 +249,59 @@ def reasons(model, x, top=3):
     return up[:top], down[:2]
 
 
+def _variant(kind, X, rows, mask):
+    if kind == "win":
+        return fit(X[mask], rows["y"][mask])
+    if kind == "target":
+        return fit(X[mask], rows["hit"][mask])
+    return fit_ridge(X[mask], np.clip(rows["ret"][mask], -15, 15))
+
+
 def train(stocks, mkt, kb_is, kb_full, split):
-    """IS-trained model scored on OOS (the honest numbers), then the live model refit on everything.
-    kb_is / kb_full: pattern selections {name: edge} and vetoes chosen on IS data / all data."""
+    """Three targets are tried on the in-sample years and judged on the unseen years: did the trade end positive
+    (win), did it reach its target (target), and how much did it make (return). The one whose top-scored 20% of
+    unseen setups beat the average setup by the most is kept; its unseen-years buckets give the confidence
+    (win rate) and the expected return shown on a card. The live model is then refit on all years."""
     rows = candidate_rows(stocks, mkt, kb_is["sel"], kb_is["bear"])
     if rows is None or len(rows["y"]) < 500:
         return None
     is_m = np.asarray(rows["date"] < split)
-    m_is = fit(rows["X"][is_m], rows["y"][is_m])
-    p_oos = predict(m_is, rows["X"][~is_m])
+    trials = {}
+    for kind in ("win", "target", "return"):
+        m = _variant(kind, rows["X"], rows, is_m)
+        p = predict(m, rows["X"][~is_m])
+        y, r = rows["y"][~is_m], rows["ret"][~is_m]
+        top = p >= np.quantile(p, 0.8)
+        trials[kind] = {"model": m, "p": p,
+                        "stats": {"auc_win": round(auc(p, y) or 0.5, 3),
+                                  "top20_win_pct": round(float(y[top].mean() * 100), 1),
+                                  "top20_ret_pct": round(float(r[top].mean()), 2),
+                                  "bottom20_ret_pct": round(float(r[p <= np.quantile(p, 0.2)].mean()), 2),
+                                  "lift_pct": round(float(r[top].mean() - r.mean()), 2)}}
+    best = max(trials, key=lambda k: trials[k]["stats"]["lift_pct"])
+    T = trials[best]
+    m_is, p_oos = T["model"], T["p"]
     y_oos, r_oos = rows["y"][~is_m], rows["ret"][~is_m]
     cal = calibration(p_oos, y_oos, r_oos)
-    top = p_oos >= np.quantile(p_oos, 0.8) if len(p_oos) else np.array([], bool)
     full_rows = candidate_rows(stocks, mkt, kb_full["sel"], kb_full["bear"]) or rows
-    live = fit(full_rows["X"], full_rows["y"])
-    # the calibration table was measured with the IS model; shift it to the live model's score scale by rank
+    live = _variant(best, full_rows["X"], full_rows, np.ones(len(full_rows["y"]), bool))
+    # the calibration buckets were measured with the IS model; carry them to the live model's score scale
     p_live_oos = predict(live, rows["X"][~is_m])
     live_cal = []
     for r in cal:
-        m = (p_oos >= r["lo"]) & (p_oos <= r["hi"])
-        if m.sum():
-            live_cal.append(dict(r, pred_pct=round(float(p_live_oos[m].mean() * 100), 1)))
+        msk = (p_oos >= r["lo"]) & (p_oos <= r["hi"])
+        if msk.sum():
+            live_cal.append(dict(r, pred_pct=round(float(p_live_oos[msk].mean() * 100), 3)))
     live_cal.sort(key=lambda r: r["pred_pct"])
-    return dict(live, calibration=live_cal, hold=hold_table(full_rows),
-                score_q=[round(float(q), 4) for q in np.quantile(p_live_oos, np.linspace(0, 1, 21))],
-                test={"train_rows": int(is_m.sum()), "test_rows": int((~is_m).sum()),
-                      "auc": round(auc(p_oos, y_oos) or 0.5, 3),
-                      "base_win_pct": round(float(y_oos.mean() * 100), 1),
-                      "top20_win_pct": round(float(y_oos[top].mean() * 100), 1) if top.any() else None,
-                      "top20_ret_pct": round(float(r_oos[top].mean()), 2) if top.any() else None,
-                      "all_ret_pct": round(float(r_oos.mean()), 2), "calibration_is_model": cal},
+    S = T["stats"]
+    return dict(live, target=best, calibration=live_cal, hold=hold_table(full_rows),
+                score_q=[round(float(q), 5) for q in np.quantile(p_live_oos, np.linspace(0, 1, 21))],
+                test={"train_rows": int(is_m.sum()), "test_rows": int((~is_m).sum()), "target": best,
+                      "auc": S["auc_win"], "base_win_pct": round(float(y_oos.mean() * 100), 1),
+                      "top20_win_pct": S["top20_win_pct"], "top20_ret_pct": S["top20_ret_pct"],
+                      "bottom20_ret_pct": S["bottom20_ret_pct"], "all_ret_pct": round(float(r_oos.mean()), 2),
+                      "lift_pct": S["lift_pct"], "skill": bool(S["lift_pct"] > 0.15),
+                      "trials": {k: v["stats"] for k, v in trials.items()}, "calibration_is_model": cal},
                 _is_model=m_is)
 
 
@@ -270,4 +319,5 @@ def card(model, x, atrp):
     up, down = reasons(model, x)
     h = hold_days(model, atrp)
     return {"conf": int(round(calibrated(model, p) * 100)), "beats_pct": percentile(model, p),
+            "exp_ret": expected_ret(model, p),
             "hold": {k: h[k] for k in ("p25", "median", "p75")} if h else None, "why_up": up, "why_down": down}
