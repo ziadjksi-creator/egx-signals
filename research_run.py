@@ -678,6 +678,23 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             passive = {"from": str(months[0]), "to": str(months[-1]), "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None]}
     except Exception as e:  # noqa: BLE001
         errors.append(f"passive: {type(e).__name__}: {str(e)[:80]}")
+    # stop-fill stress: EGX limit-down days can keep a stop from filling, so every stop exit costs 2% more
+    stop_stress = None
+    try:
+        ref = r2 if alt else sysr
+        tl = ref.get("trade_list") or []
+        if tl and ref.get("years"):
+            stop = [abs(t["g"]) >= 0.9 * t["k"] and t["g"] < 0 for t in tl]
+            def _cagr(rs):
+                eq = float(np.prod([1 + r_ / 100 * t["w"] for r_, t in zip(rs, tl)]))
+                return round((eq ** (1 / ref["years"]) - 1) * 100, 1) if eq > 0 else -100.0
+            base_rs = [t["r"] for t in tl]
+            stressed = [t["r"] - 2.0 if is_stop else t["r"] for t, is_stop in zip(tl, stop)]
+            stop_stress = {"capital": ref.get("money", {}).get("capital"), "stop_exits": int(sum(stop)),
+                           "share_pct": round(100 * sum(stop) / len(tl), 1), "cagr_approx": _cagr(base_rs),
+                           "cagr_stressed_approx": _cagr(stressed)}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"stop_stress: {type(e).__name__}: {str(e)[:80]}")
     sys_fdr = _real(stocks, mkt, kb, knowledge._candidates(stocks, kb, True, only=fdr_names), capital, slots,
                     n_random=50) if fdr_names else {"trades": 0}
     sysr["usd"] = usd_view(sysr, kb, provider)
@@ -697,6 +714,25 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     common = {"version": version, "generated_at": _now(), "provider": provider, "period_requested": period,
               "universe_size": len(stocks), "period": kb["period"], "split_date": kb["split_date"]}
     os.makedirs(out_dir, exist_ok=True)
+    # run fingerprint: what this result was computed on, and how far it moved from the previous run
+    import hashlib
+    fp = {"universe": len(stocks), "symbols": hashlib.md5(",".join(sorted(st["sym"] for st in stocks)).encode()).hexdigest()[:10],
+          "selected": sorted(C["sel"]), "trend": trend, "industry_guard": bool(imap), "split": kb["split_date"]}
+    run_check = {"fingerprint": fp, "changed": [], "max_cagr_move": 0.0, "alarm": False}
+    try:
+        prev = json.load(open(os.path.join(out_dir, "backtest.json"), encoding="utf-8"))
+        pf = (prev.get("run_check") or {}).get("fingerprint") or {}
+        if pf:
+            names = {"universe": "عدد الأسهم", "symbols": "الأسهم نفسها", "selected": "الأنماط المختارة",
+                     "trend": "فلتر الاتجاه", "industry_guard": "حد القطاع", "split": "تاريخ التقسيم"}
+            run_check["changed"] = [names[k] for k in names if pf.get(k) != fp.get(k)]
+        prv = {r_["capital"]: r_["cagr_pct"] for r_ in prev.get("capital_analysis", []) if r_.get("best")}
+        now_ = {r_["capital"]: r_["cagr_pct"] for r_ in grid if r_.get("best")}
+        moves = [abs((now_[c_] or 0) - (prv[c_] or 0)) for c_ in now_ if c_ in prv]
+        run_check["max_cagr_move"] = round(max(moves), 1) if moves else 0.0
+        run_check["alarm"] = bool(run_check["max_cagr_move"] > 10)
+    except Exception:  # noqa: BLE001 - first run or unreadable file: nothing to compare
+        pass
     with open(os.path.join(out_dir, "patterns.json"), "w", encoding="utf-8") as f:
         json.dump(dict(common, baseline=kb["baseline"], tested=len(pats), live_selection=live_selection,
                        live_veto=live_veto, confidence=conf_model, stock_track=track, stock_track_all=track_all,
@@ -710,6 +746,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
                        exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval, overfit=ov, passive=passive,
+                       stop_stress=stop_stress, run_check=run_check,
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
+<meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
@@ -184,7 +185,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.31.0';
+const UI_VERSION='0.32.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -580,7 +581,9 @@ function stratAt(kind,c){
   if(BT.momentum&&BT.momentum.active===false)return{cagr:-99,dd:-99,cap:c};
   const R=((BT.momentum||{}).by_capital||[]).filter(r=>r.capital<=c).sort((a,b)=>b.capital-a.capital||(b.oos_cagr_pct??b.cagr_pct)-(a.oos_cagr_pct??a.cagr_pct))[0];
   return R?{cagr:Math.min(R.cagr_pct,R.oos_cagr_pct??R.cagr_pct),dd:R.max_drawdown_pct,cap:R.capital}:{cagr:-99,dd:-99,cap:c}}
-function allocPlan(c){
+function idxPct(){const v=+store.get('idx_pct',0);return v>=0&&v<=100?v:0}
+function allocPlan(c0){
+  const idx=c0*idxPct()/100,c=c0-idx;   // the index-fund part is the user's own choice (0 by default)
   const bank=(BT&&BT.money||{}).bank_rate_pct||20,mm=bank*0.9;
   const score=x=>x&&x.cagr>mm?(x.cagr-mm)/Math.max(8,Math.abs(x.dd)):0;
   let w={short:score(stratAt('short',c)),mom:0};  // trades of at most 15 days only (the monthly strategy is off)
@@ -588,13 +591,14 @@ function allocPlan(c){
     const ns={short:score(stratAt('short',c*w.short/tot)),mom:score(stratAt('mom',c*w.mom/tot))};
     if(ns.short===0&&w.short>0||ns.mom===0&&w.mom>0)w={short:ns.short?w.short:0,mom:ns.mom?w.mom:0};else break}
   const tot=w.short+w.mom,risky=tot?0.85:0;   // keep 15% in cash for fees, drawdowns and chances
-  return{short:tot?c*risky*w.short/tot:0,mom:tot?c*risky*w.mom/tot:0,cash:c-(tot?c*risky:0),bank,mm,s:stratAt('short',c),m:stratAt('mom',c)}}
+  return{idx,short:tot?c*risky*w.short/tot:0,mom:tot?c*risky*w.mom/tot:0,cash:c-(tot?c*risky:0),bank,mm,s:stratAt('short',c),m:stratAt('mom',c)}}
 function renderAlloc(){
   if(!BT){$('alloc').innerHTML='';return}
   const c=cap(),A=allocPlan(c),row=(ic,t,v,col,why)=>`<div style="margin:8px 0"><div class="row" style="border:0;padding:0"><span>${ic} ${t}</span><b>${num(v)} ج <span class="m">(${Math.round(v/c*100)}%)</span></b></div>
    <div class="bar"><i class="grow" data-w="${v/c*100}" style="width:0;background:${col}"></i></div><div class="m" style="margin-top:2px">${why}</div></div>`;
   $('alloc').innerHTML=`<div class="glass note"><b>🧭 خطة رأس مالك (${num(c)} ج)</b>
    ${row('⚡','صفقات قصيرة (أيام)',A.short,'linear-gradient(90deg,#7c8cff,#22d3ee)',A.short?`اتختبرت: ${pc(A.s.cagr,0)} في السنة`:`على المبلغ ده العمولات بتاكل ربحها`)}
+   ${A.idx>0?row('🧺','صندوق مؤشر (اختيارك)',A.idx,'#a78bfa',(()=>{const P=BT.passive,e=P&&P.rows&&P.rows.find(r=>r.key==='egx30');return `أسهم السوق كلها مرة واحدة، زي EGX30 ETF${e?`. المؤشر جاب ${pc(e.cagr_pct,0)} في السنة وأسوأ نزول ${pc(e.max_dd_pct,0)} في فترة الاختبار`:''}. تغيّر النسبة من ⚙️`})()):''}
    ${row('🏦','صندوق نقدي',A.cash,'#64748b',`حوالي ${L(A.mm.toFixed(0)+'%')} في السنة (تقدير: 90% من فايدة البنك المركزي)، وجاهز لأي فرصة`)}
    <div class="m" style="margin-top:6px">كل الصفقات مدتها 15 يوم بالكتير. الجزء اللي في الصندوق النقدي بيغطي العمولات وأي نزول، وبيبقى جاهز لأي فرصة. ولو المبلغ صغير والعمولات بتاكل الربح، كله بيروح للصندوق.</div></div>`;
   setTimeout(()=>$('alloc').querySelectorAll('.grow').forEach(e=>e.style.width=e.dataset.w+'%'),60);
@@ -662,6 +666,18 @@ function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)retur
 let TR={cap:null,set:'rec'};
 function countUp(el,to,dec=0,suf=''){const t0=performance.now(),from=+(el.dataset.v||0);el.dataset.v=to;
   const step=t=>{const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3),v=from+(to-from)*e;el.textContent=(v>0&&suf==='%'&&el.dataset.sign?'+':'')+v.toFixed(dec)+suf;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+function trustSummary(){
+  // the three numbers that answer "can I rely on it?" before any detail
+  const A0=BT.at_recommended_capital,A=A0&&A0.system&&cap()>=A0.capital?A0:null,sys=(A&&A.system)||BT.system||{},O=BT.overfit,RC=BT.run_check;
+  const edge=sys.cagr_pct!=null&&sys.index_cagr_pct!=null?sys.cagr_pct-sys.index_cagr_pct:null,dsr=O&&O.dsr?Math.round(O.dsr.dsr*100):null;
+  const box=(v,t,ok)=>`<div class="glass kpi"><b class="${ok==null?'':ok?'up':'dn'}">${v}</b><span>${t}</span></div>`;
+  return `${RC&&RC.alarm?`<div class="glass note warn">⚠️ النتايج اتحركت ${L(RC.max_cagr_move+' نقطة')} عن الحسبة اللي قبلها${RC.changed&&RC.changed.length?` بسبب: ${esc(RC.changed.join('، '))}`:''}. أرقام بتتهز بالشكل ده معناها إن الميزة رفيعة.</div>`:''}
+   <div class="glass note"><b>الخلاصة في 3 أرقام</b><div class="kpis" style="margin-top:8px">
+   ${box(readyCount(),'شروط 🚦 عدّت',null)}
+   ${box(edge==null?'—':(edge>0?'+':'')+edge.toFixed(1)+'%','عن شراء السوق كله',edge==null?null:edge>=5)}
+   ${box(dsr==null?'—':dsr+'%','احتمال الميزة حقيقية',dsr==null?null:dsr>=95)}</div>
+   <div class="m" style="margin-top:6px">على ${num((A&&A.capital)||(BT.money||{}).capital||1000)} ج. الأخضر محتاج: الشروط كلها، و5% أو أكتر عن السوق، و95% أو أكتر للميزة.</div></div>`}
+function readyCount(){try{const h=readyBox(),m=h.match(/عدّى الشروط|لسه \((\d+) من (\d+)\)/);if(!m)return '—';return m[1]?`${m[1]}/${m[2]}`:'كلها'}catch(e){return '—'}}
 function readyBox(){
   // the conditions to pass before ANY real money: the history tests at the account size closest to yours, then the paper record
   const A=BT.at_recommended_capital,useA=A&&cap()>=A.capital,T=(useA?A.trust:BT.trust)||[],W=((useA?A.walk_forward:BT.walk_forward)||[]).filter(w=>!w.partial&&w.trades);
@@ -688,6 +704,7 @@ function renderTrust(){
   const A=BT.at_recommended_capital,CT=BT.confidence_test,MT=BT.model_rank_test;
   const Aset=TR.set==='rec'&&A?A:null,WF=((Aset?Aset.walk_forward:BT.walk_forward)||[]).filter(w=>!w.partial&&w.trades),WFp=WF.filter(w=>(w.account_pct||0)>0).length;
   $('trust').innerHTML=`
+   ${trustSummary()}
    ${WF.length&&WFp<WF.length/2?`<div class="glass note warn">⚠️ <b>اقرا ده الأول:</b> لما الأنماط بتتختار كل سنة من السنين اللي قبلها بس (زي ما هيحصل معاك في الحقيقة)، النظام كسب في ${L(WFp)} سنة بس من ${L(WF.length)} على ${num(Aset?Aset.capital:(BT.money||{}).capital||1000)} ج. الأرقام الكبيرة اللي تحت جاية من فترة اختبار واحدة، وممكن تكون متفائلة. ابدأ بمبلغ صغير وتابع سجل الصفقات الورقية الأول.</div>`:''}
    ${readyBox()}
    <div class="glass note">
@@ -843,6 +860,7 @@ function onboarding(force){if(!force&&store.get('onb','')==='1')return;let i=0;
    $('onx').onclick=()=>{if(i<S.length-1){i++;draw()}else{store.set('onb','1');el.remove()}}};draw()}
 function bindSettings(){
   if($('cap'))$('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderAlloc();renderOps();renderMom();renderReal()}};
+  if($('idxp'))$('idxp').oninput=e=>{const v=Math.max(0,Math.min(100,+e.target.value||0));store.set('idx_pct',v);if(DATA){renderAlloc();renderOps()}};
   if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'المنبه شغال':'المنبه اتقفل')};
   if($('ta'))$('ta').onclick=()=>{try{APP.testAlarm()}catch(_){}};
   if($('bf'))$('bf').onclick=()=>{try{APP.askBatteryFree()}catch(_){}};
@@ -858,7 +876,8 @@ function renderSettings(){
     <div class="btns" style="margin-top:4px">${APP.testAlarm?'<button class="btn ghost" id="ta">جرّب الصوت</button>':''}${bf===false?'<button class="btn" id="bf">اسمح بالخلفية</button>':''}</div>`}
   else al='<a class="btn" href="egx-signals.apk" style="width:100%;margin-top:8px">📲 حمّل تطبيق أندرويد</a>'+('Notification' in window?'<button class="btn ghost" id="nb" style="width:100%;margin-top:8px">🔔 فعّل إشعارات المتصفح</button>':'');
   const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div><div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس. خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.</div><div id="bkz"></div>`;
-  $('settings').innerHTML=`<div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">${al}${bk}`;
+  $('settings').innerHTML=`<div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">
+   <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
   $('bx').onclick=()=>{const t=JSON.stringify({v:1,cap:startCap(),fills:fills()});copy(t);$('bkz').innerHTML='<div class="m" style="margin-top:6px">اتنسخت النسخة. الصقها في ملاحظة أو ابعتها لنفسك على واتساب.</div>'};
   $('bi').onclick=()=>{$('bkz').innerHTML='<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
     $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);if(!Array.isArray(o.fills))throw 0;store.set('cap',o.cap||startCap());saveFills(o.fills);renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
@@ -882,10 +901,11 @@ function renderHead(){
   let N='';
   if(offline)N+=`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت (${ago}). الأسعار والإشارات ممكن تكون اتغيرت، فمتاخدش قرار غير لما النت يرجع.</div>`;
   else if(stale)N+=`<div class="glass note bad">⚠️ آخر تحديث ${ago} والمفروض يتحدث كل 15 دقيقة. ممكن مصدر البيانات أو GitHub متأخر: متعتمدش على الإشارات لحد ما يرجع.</div>`;
+  if(BT&&BT.generated_at){const rd=(Date.now()-new Date(BT.generated_at))/864e5;if(rd>3)N+=`<div class="glass note warn">🧮 آخر حسبة أساسية (الأنماط والاختبار) من ${Math.floor(rd)} أيام. الإشارات شغالة على نتايج قديمة لحد ما الحسبة ترجع.</div>`}
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=N;
-  $('ver').innerHTML=`واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
+  $('ver').innerHTML=`واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
 }
 function strongNotify(){
   if(APP||!('Notification' in window)||Notification.permission!=='granted'||!DATA)return;
