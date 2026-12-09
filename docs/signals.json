@@ -1,6 +1,6 @@
 {
- "version": "0.5.0",
- "generated_at": "2026-12-09T08:44:08Z",
+ "version": "0.5.1",
+ "generated_at": "2026-12-09T08:55:36Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -15,25 +15,20 @@
   "stocks_scanned": 139,
   "liquid": 139,
   "regime": "bear",
-  "breadth50": 35.3,
+  "breadth50": 30.9,
   "breadth200": 41.7,
-  "advancers": 59,
-  "decliners": 73,
-  "index_change_pct": -0.67
+  "advancers": 32,
+  "decliners": 104,
+  "index_change_pct": -0.93
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و35.3% من الأسهم فوق متوسط 50 يوم. صاعد 59 / هابط 73.",
+   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و30.9% من الأسهم فوق متوسط 50 يوم. صاعد 32 / هابط 104.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
      "ar": "المطرقة المقلوبة",
-     "count": 19
-    },
-    {
-     "name": "support_bounce",
-     "ar": "ارتداد من دعم رئيسي",
-     "count": 11
+     "count": 13
     },
     {
      "name": "obv_accumulation",
@@ -41,29 +36,14 @@
      "count": 10
     },
     {
-     "name": "bullish_engulfing",
-     "ar": "الابتلاع الشرائي",
-     "count": 9
+     "name": "support_bounce",
+     "ar": "ارتداد من دعم رئيسي",
+     "count": 6
     },
     {
-     "name": "rsi_50_cross",
-     "ar": "RSI يعبر 50",
-     "count": 9
-    },
-    {
-     "name": "tweezer_bottom",
-     "ar": "قاع الملقاط",
-     "count": 7
-    },
-    {
-     "name": "macd_cross",
-     "ar": "تقاطع الماكد",
-     "count": 5
-    },
-    {
-     "name": "pullback_sma50",
-     "ar": "ارتداد من متوسط 50 في ترند صاعد",
-     "count": 5
+     "name": "kumo_breakout",
+     "ar": "اختراق سحابة الإيشيموكو",
+     "count": 6
     },
     {
      "name": "stoch_oversold_cross",
@@ -71,18 +51,38 @@
      "count": 5
     },
     {
-     "name": "fib_bounce",
-     "ar": "ارتداد فيبوناتشي 50-61.8%",
+     "name": "sym_triangle",
+     "ar": "المثلث المتماثل",
      "count": 4
     },
     {
-     "name": "macd_cross_below0",
-     "ar": "تقاطع الماكد تحت الصفر",
+     "name": "macd_cross",
+     "ar": "تقاطع الماكد",
+     "count": 4
+    },
+    {
+     "name": "rsi_50_cross",
+     "ar": "RSI يعبر 50",
+     "count": 4
+    },
+    {
+     "name": "bullish_engulfing",
+     "ar": "الابتلاع الشرائي",
      "count": 3
     },
     {
      "name": "pullback_ema20",
      "ar": "ارتداد من متوسط 20 في ترند صاعد",
+     "count": 3
+    },
+    {
+     "name": "fib_bounce",
+     "ar": "ارتداد فيبوناتشي 50-61.8%",
+     "count": 3
+    },
+    {
+     "name": "macd_cross_below0",
+     "ar": "تقاطع الماكد تحت الصفر",
      "count": 3
     }
    ],
@@ -90,69 +90,40 @@
     {
      "name": "bearish_engulfing",
      "ar": "الابتلاع البيعي",
-     "count": 29
+     "count": 30
     },
     {
      "name": "shooting_star",
      "ar": "الشهاب",
-     "count": 21
+     "count": 17
     },
     {
      "name": "tweezer_top",
      "ar": "قمة الملقاط",
-     "count": 11
-    },
-    {
-     "name": "bearish_marubozu",
-     "ar": "ماروبوزو هابط",
-     "count": 8
+     "count": 14
     },
     {
      "name": "hanging_man",
      "ar": "الرجل المشنوق",
-     "count": 7
+     "count": 5
     },
     {
      "name": "gravestone_doji",
      "ar": "دوجي شاهد القبر",
-     "count": 7
+     "count": 5
+    },
+    {
+     "name": "bearish_marubozu",
+     "ar": "ماروبوزو هابط",
+     "count": 5
     }
    ]
   },
   "analyst": {
-   "summary_ar": "لقيت 5 فرصة اكتملت اليوم و158 نقطة دخول منتظرة. الاعتماد على: أنماط اتأكدت على فترة ما اتدربتش عليها (6 نمط).",
+   "summary_ar": "لقيت 4 فرصة اكتملت اليوم و165 نقطة دخول منتظرة. الاعتماد على: أنماط اتأكدت على فترة ما اتدربتش عليها (6 نمط).",
    "basis": "validated",
    "good_patterns": 6,
    "setups": [
-    {
-     "symbol": "ICFC.CA",
-     "entry": 29.98,
-     "entry_max": 30.43,
-     "stop": 27.358,
-     "target": 32.978,
-     "target2": null,
-     "risk_pct": 8.75,
-     "gain_pct": 10.0,
-     "rr": 1.14,
-     "patterns": [
-      "macd_cross",
-      "high_52w_breakout",
-      "donchian_breakout",
-      "volume_breakout"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد",
-      "اختراق قمة 52 أسبوع",
-      "اختراق قمة 20 يوم",
-      "اختراق بحجم تداول عالي"
-     ],
-     "expected_edge": 1.296,
-     "best_pattern": "اختراق قمة 52 أسبوع",
-     "hist_win_rate": 51.5,
-     "hist_trades": 2744,
-     "score": 59.7,
-     "bear_recent_ar": []
-    },
     {
      "symbol": "SAUD.CA",
      "entry": 23.5,
@@ -177,6 +148,55 @@
      "bear_recent_ar": []
     },
     {
+     "symbol": "COMI.CA",
+     "entry": 126.11,
+     "entry_max": 128.002,
+     "stop": 122.756,
+     "target": 131.7,
+     "target2": null,
+     "risk_pct": 2.66,
+     "gain_pct": 4.43,
+     "rr": 1.67,
+     "patterns": [
+      "macd_cross"
+     ],
+     "patterns_ar": [
+      "تقاطع الماكد"
+     ],
+     "expected_edge": 0.256,
+     "best_pattern": "تقاطع الماكد",
+     "hist_win_rate": 51.1,
+     "hist_trades": 11016,
+     "score": 53.1,
+     "bear_recent_ar": [
+      "الابتلاع البيعي",
+      "قمة الملقاط"
+     ]
+    },
+    {
+     "symbol": "ATLC.CA",
+     "entry": 5.44,
+     "entry_max": 5.522,
+     "stop": 4.939,
+     "target": 5.984,
+     "target2": null,
+     "risk_pct": 9.21,
+     "gain_pct": 10.0,
+     "rr": 1.09,
+     "patterns": [
+      "macd_cross"
+     ],
+     "patterns_ar": [
+      "تقاطع الماكد"
+     ],
+     "expected_edge": 0.256,
+     "best_pattern": "تقاطع الماكد",
+     "hist_win_rate": 51.1,
+     "hist_trades": 11016,
+     "score": 51.9,
+     "bear_recent_ar": []
+    },
+    {
      "symbol": "RMDA.CA",
      "entry": 5.11,
      "entry_max": 5.187,
@@ -196,53 +216,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.1,
      "hist_trades": 11016,
-     "score": 42.2,
-     "bear_recent_ar": []
-    },
-    {
-     "symbol": "JUFO.CA",
-     "entry": 22.01,
-     "entry_max": 22.34,
-     "stop": 20.96,
-     "target": 23.761,
-     "target2": null,
-     "risk_pct": 4.77,
-     "gain_pct": 7.95,
-     "rr": 1.67,
-     "patterns": [
-      "macd_cross"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد"
-     ],
-     "expected_edge": 0.256,
-     "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
-     "score": 30.6,
-     "bear_recent_ar": []
-    },
-    {
-     "symbol": "ABUK.CA",
-     "entry": 70.83,
-     "entry_max": 71.892,
-     "stop": 65.692,
-     "target": 77.913,
-     "target2": null,
-     "risk_pct": 7.25,
-     "gain_pct": 10.0,
-     "rr": 1.38,
-     "patterns": [
-      "macd_cross"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد"
-     ],
-     "expected_edge": 0.256,
-     "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
-     "score": 16.4,
+     "score": 42.4,
      "bear_recent_ar": []
     }
    ],
@@ -265,52 +239,13 @@
      "pattern": "double_bottom",
      "pattern_ar": "القاع المزدوج",
      "trigger": 27.22,
-     "distance_pct": 6.95,
-     "stop": 25.679,
-     "target": 29.788,
+     "distance_pct": 9.23,
+     "stop": 25.667,
+     "target": 29.808,
      "target2": 31.31,
      "validated": true,
      "hist_edge": 0.546,
      "hist_win_rate": 52.0
-    },
-    {
-     "symbol": "GBCO.CA",
-     "pattern": "double_bottom",
-     "pattern_ar": "القاع المزدوج",
-     "trigger": 23.67,
-     "distance_pct": 9.58,
-     "stop": 22.574,
-     "target": 25.497,
-     "target2": 26.44,
-     "validated": true,
-     "hist_edge": 0.546,
-     "hist_win_rate": 52.0
-    },
-    {
-     "symbol": "ACGC.CA",
-     "pattern": "inv_head_shoulders",
-     "pattern_ar": "الرأس والكتفين المقلوب",
-     "trigger": 13.778,
-     "distance_pct": 1.24,
-     "stop": 13.101,
-     "target": 14.907,
-     "target2": 16.676,
-     "validated": false,
-     "hist_edge": 0.685,
-     "hist_win_rate": 50.9
-    },
-    {
-     "symbol": "CIRA.CA",
-     "pattern": "inv_head_shoulders",
-     "pattern_ar": "الرأس والكتفين المقلوب",
-     "trigger": 39.286,
-     "distance_pct": 1.28,
-     "stop": 37.328,
-     "target": 42.55,
-     "target2": 48.107,
-     "validated": false,
-     "hist_edge": 0.685,
-     "hist_win_rate": 50.9
     },
     {
      "symbol": "SAUD.CA",
@@ -326,14 +261,27 @@
      "hist_win_rate": 50.9
     },
     {
+     "symbol": "CIRA.CA",
+     "pattern": "inv_head_shoulders",
+     "pattern_ar": "الرأس والكتفين المقلوب",
+     "trigger": 39.235,
+     "distance_pct": 3.3,
+     "stop": 37.295,
+     "target": 42.467,
+     "target2": 48.056,
+     "validated": false,
+     "hist_edge": 0.685,
+     "hist_win_rate": 50.9
+    },
+    {
      "symbol": "ALCN.CA",
      "pattern": "inv_head_shoulders",
      "pattern_ar": "الرأس والكتفين المقلوب",
-     "trigger": 32.706,
-     "distance_pct": 5.64,
-     "stop": 31.229,
-     "target": 35.166,
-     "target2": 40.67,
+     "trigger": 32.627,
+     "distance_pct": 3.58,
+     "stop": 31.191,
+     "target": 35.018,
+     "target2": 40.591,
      "validated": false,
      "hist_edge": 0.685,
      "hist_win_rate": 50.9
@@ -417,12 +365,25 @@
      "hist_win_rate": 47.3
     },
     {
+     "symbol": "GDWA.CA",
+     "pattern": "bull_flag",
+     "pattern_ar": "العلم الصاعد",
+     "trigger": 0.558,
+     "distance_pct": 5.88,
+     "stop": 0.527,
+     "target": 0.609,
+     "target2": 0.665,
+     "validated": false,
+     "hist_edge": 0.625,
+     "hist_win_rate": 47.3
+    },
+    {
      "symbol": "CAED.CA",
      "pattern": "bull_flag",
      "pattern_ar": "العلم الصاعد",
      "trigger": 108.79,
-     "distance_pct": 8.03,
-     "stop": 98.498,
+     "distance_pct": 8.09,
+     "stop": 98.612,
      "target": 119.669,
      "target2": 128.55,
      "validated": false,
@@ -441,45 +402,27 @@
      "validated": false,
      "hist_edge": 0.625,
      "hist_win_rate": 47.3
+    },
+    {
+     "symbol": "ZEOT.CA",
+     "pattern": "bull_flag",
+     "pattern_ar": "العلم الصاعد",
+     "trigger": 13.98,
+     "distance_pct": 8.79,
+     "stop": 12.95,
+     "target": 15.378,
+     "target2": 17.96,
+     "validated": false,
+     "hist_edge": 0.625,
+     "hist_win_rate": 47.3
     }
    ]
   },
   "executive": {
-   "summary_ar": "القرار: 2 صفقة مناسبة لرأس المال (100 جنيه).",
+   "summary_ar": "القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده.",
    "mode": "live",
-   "gate_closed": false,
+   "gate_closed": true,
    "decisions": [
-    {
-     "symbol": "ICFC.CA",
-     "entry": 29.98,
-     "entry_max": 30.43,
-     "stop": 27.358,
-     "target": 32.978,
-     "target2": null,
-     "risk_pct": 8.75,
-     "gain_pct": 10.0,
-     "rr": 1.14,
-     "patterns": [
-      "macd_cross",
-      "high_52w_breakout",
-      "donchian_breakout",
-      "volume_breakout"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد",
-      "اختراق قمة 52 أسبوع",
-      "اختراق قمة 20 يوم",
-      "اختراق بحجم تداول عالي"
-     ],
-     "expected_edge": 1.296,
-     "best_pattern": "اختراق قمة 52 أسبوع",
-     "hist_win_rate": 51.5,
-     "hist_trades": 2744,
-     "score": 59.7,
-     "bear_recent_ar": [],
-     "action": "رفض",
-     "reason": "وقف الخسارة بعيد (8.75%)"
-    },
     {
      "symbol": "SAUD.CA",
      "entry": 23.5,
@@ -502,10 +445,61 @@
      "hist_trades": 11016,
      "score": 73.5,
      "bear_recent_ar": [],
-     "action": "ادخل",
-     "reason": "",
-     "shares": 2,
-     "cost": 47.0
+     "action": "راقب",
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+    },
+    {
+     "symbol": "COMI.CA",
+     "entry": 126.11,
+     "entry_max": 128.002,
+     "stop": 122.756,
+     "target": 131.7,
+     "target2": null,
+     "risk_pct": 2.66,
+     "gain_pct": 4.43,
+     "rr": 1.67,
+     "patterns": [
+      "macd_cross"
+     ],
+     "patterns_ar": [
+      "تقاطع الماكد"
+     ],
+     "expected_edge": 0.256,
+     "best_pattern": "تقاطع الماكد",
+     "hist_win_rate": 51.1,
+     "hist_trades": 11016,
+     "score": 53.1,
+     "bear_recent_ar": [
+      "الابتلاع البيعي",
+      "قمة الملقاط"
+     ],
+     "action": "راقب",
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+    },
+    {
+     "symbol": "ATLC.CA",
+     "entry": 5.44,
+     "entry_max": 5.522,
+     "stop": 4.939,
+     "target": 5.984,
+     "target2": null,
+     "risk_pct": 9.21,
+     "gain_pct": 10.0,
+     "rr": 1.09,
+     "patterns": [
+      "macd_cross"
+     ],
+     "patterns_ar": [
+      "تقاطع الماكد"
+     ],
+     "expected_edge": 0.256,
+     "best_pattern": "تقاطع الماكد",
+     "hist_win_rate": 51.1,
+     "hist_trades": 11016,
+     "score": 51.9,
+     "bear_recent_ar": [],
+     "action": "راقب",
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
     },
     {
      "symbol": "RMDA.CA",
@@ -527,62 +521,10 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.1,
      "hist_trades": 11016,
-     "score": 42.2,
-     "bear_recent_ar": [],
-     "action": "ادخل",
-     "reason": "",
-     "shares": 9,
-     "cost": 45.99
-    },
-    {
-     "symbol": "JUFO.CA",
-     "entry": 22.01,
-     "entry_max": 22.34,
-     "stop": 20.96,
-     "target": 23.761,
-     "target2": null,
-     "risk_pct": 4.77,
-     "gain_pct": 7.95,
-     "rr": 1.67,
-     "patterns": [
-      "macd_cross"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد"
-     ],
-     "expected_edge": 0.256,
-     "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
-     "score": 30.6,
+     "score": 42.4,
      "bear_recent_ar": [],
      "action": "راقب",
-     "reason": "تم استخدام الحد الأقصى (صفقتين)"
-    },
-    {
-     "symbol": "ABUK.CA",
-     "entry": 70.83,
-     "entry_max": 71.892,
-     "stop": 65.692,
-     "target": 77.913,
-     "target2": null,
-     "risk_pct": 7.25,
-     "gain_pct": 10.0,
-     "rr": 1.38,
-     "patterns": [
-      "macd_cross"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد"
-     ],
-     "expected_edge": 0.256,
-     "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 51.1,
-     "hist_trades": 11016,
-     "score": 16.4,
-     "bear_recent_ar": [],
-     "action": "رفض",
-     "reason": "العائد/المخاطرة ضعيف (1.38)"
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
     }
    ],
    "rules": [
@@ -650,60 +592,26 @@
    "hist_win_rate": 51.1
   }
  ],
- "preview": [
+ "preview": [],
+ "exits": [],
+ "alerts": [
   {
-   "symbol": "SAUD.CA",
-   "entry": 23.5,
-   "entry_max": 23.852,
-   "target": 25.631,
-   "target2": null,
-   "stop": 22.221,
-   "score": 73.5,
-   "risk_pct": 5.44,
-   "gain_pct": 9.07,
-   "rr": 1.67,
-   "patterns_ar": [
-    "تقاطع الماكد"
-   ],
-   "expected_edge": 0.256,
-   "hist_win_rate": 51.1
+   "id": "open:2026-12-08:SNFC.CA",
+   "type": "entry",
+   "symbol": "SNFC.CA",
+   "at": 1796802900000,
+   "title": "وقت التنفيذ: SNFC",
+   "body": "السوق بيفتح الساعة 10. اشتري بأمر محدد لحد 11.93 • وقف 11.36 • هدف 12.40"
   },
   {
-   "symbol": "RMDA.CA",
-   "entry": 5.11,
-   "entry_max": 5.187,
-   "target": 5.538,
-   "target2": null,
-   "stop": 4.853,
-   "score": 42.2,
-   "risk_pct": 5.03,
-   "gain_pct": 8.38,
-   "rr": 1.67,
-   "patterns_ar": [
-    "تقاطع الماكد"
-   ],
-   "expected_edge": 0.256,
-   "hist_win_rate": 51.1
-  },
-  {
+   "id": "open:2026-12-08:JUFO.CA",
+   "type": "entry",
    "symbol": "JUFO.CA",
-   "entry": 22.01,
-   "entry_max": 22.34,
-   "target": 23.761,
-   "target2": null,
-   "stop": 20.96,
-   "score": 30.6,
-   "risk_pct": 4.77,
-   "gain_pct": 7.95,
-   "rr": 1.67,
-   "patterns_ar": [
-    "تقاطع الماكد"
-   ],
-   "expected_edge": 0.256,
-   "hist_win_rate": 51.1
+   "at": 1796802900000,
+   "title": "وقت التنفيذ: JUFO",
+   "body": "السوق بيفتح الساعة 10. اشتري بأمر محدد لحد 22.34 • وقف 20.96 • هدف 23.76"
   }
  ],
- "exits": [],
  "journal": {
   "summary": {
    "since": "2026-12-08",
@@ -730,80 +638,29 @@
      "اختراق قمة 20 يوم",
      "اختراق بحجم تداول عالي"
     ],
-    "status": "pending"
+    "status": "pending",
+    "stop_ref": 11.359,
+    "target_ref": 12.401
    },
    {
-    "id": "2026-12-08:TMGH.CA",
-    "symbol": "TMGH.CA",
+    "id": "2026-12-08:JUFO.CA",
+    "symbol": "JUFO.CA",
     "signal_date": "2026-12-08",
-    "entry_ref": 89.89,
-    "entry_max": 91.238,
-    "risk_pct": 4.5,
-    "gain_pct": 7.5,
+    "entry_ref": 22.01,
+    "entry_max": 22.34,
+    "risk_pct": 4.77,
+    "gain_pct": 7.95,
+    "stop_ref": 20.96,
+    "target_ref": 23.761,
     "patterns_ar": [
-     "اختراق قمة 20 يوم"
+     "تقاطع الماكد"
     ],
     "status": "pending"
    }
   ],
   "history": []
  },
- "picks": [
-  {
-   "symbol": "SAUD.CA",
-   "entry": 23.5,
-   "entry_max": 23.852,
-   "stop": 22.221,
-   "target": 25.631,
-   "target2": null,
-   "risk_pct": 5.44,
-   "gain_pct": 9.07,
-   "rr": 1.67,
-   "patterns": [
-    "macd_cross"
-   ],
-   "patterns_ar": [
-    "تقاطع الماكد"
-   ],
-   "expected_edge": 0.256,
-   "best_pattern": "تقاطع الماكد",
-   "hist_win_rate": 51.1,
-   "hist_trades": 11016,
-   "score": 73.5,
-   "bear_recent_ar": [],
-   "action": "ادخل",
-   "reason": "",
-   "shares": 2,
-   "cost": 47.0
-  },
-  {
-   "symbol": "RMDA.CA",
-   "entry": 5.11,
-   "entry_max": 5.187,
-   "stop": 4.853,
-   "target": 5.538,
-   "target2": null,
-   "risk_pct": 5.03,
-   "gain_pct": 8.38,
-   "rr": 1.67,
-   "patterns": [
-    "macd_cross"
-   ],
-   "patterns_ar": [
-    "تقاطع الماكد"
-   ],
-   "expected_edge": 0.256,
-   "best_pattern": "تقاطع الماكد",
-   "hist_win_rate": 51.1,
-   "hist_trades": 11016,
-   "score": 42.2,
-   "bear_recent_ar": [],
-   "action": "ادخل",
-   "reason": "",
-   "shares": 9,
-   "cost": 45.99
-  }
- ],
+ "picks": [],
  "errors": [],
  "kb_date": "2026-12-09T08:43:44Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
