@@ -155,14 +155,14 @@ def alerts(journal, session, bar_date, now_ms):
                 out.append({"id": "new:" + pid, "type": "entry", "symbol": p["symbol"], "at": 0,
                             "title": f"صفقة جديدة: {sym}", "body": "تتنفذ في افتتاح الجلسة الجاية. " + plan})
             out.append({"id": oid, "type": "entry", "symbol": p["symbol"], "at": at,
-                        "title": f"وقت التنفيذ: {sym}", "body": "السوق بيفتح الساعة 10. " + plan})
+                        "title": f"وقت التنفيذ: {sym}", "body": "السوق بيفتح الساعة 10 الصبح بتوقيت مصر. " + plan})
         elif p["status"] == "open":
             if p.get("due_today"):
                 out.append({"id": "due:" + pid, "type": "exit", "symbol": p["symbol"], "at": 0,
-                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة (2:30) حسب الخطة."})
+                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."})
             elif p.get("days") == MAX_HOLD - 1 and session == "closed" and bar_date:
                 out.append({"id": "due-am:" + pid, "type": "exit", "symbol": p["symbol"], "at": next_open_ms(bar_date),
-                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة (2:30) حسب الخطة."})
+                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."})
     for x in recent_exits(journal, bar_date or dt.date.today().isoformat(), days=3):
         sym = x["symbol"].replace(".CA", "")
         res = f" ({x['ret']:+.2f}%)" if x.get("ret") is not None else ""

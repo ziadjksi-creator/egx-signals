@@ -88,7 +88,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.5.4';
+const UI_VERSION='0.5.5';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -201,12 +201,18 @@ function renderExec(){
   $('rejected').innerHTML=R.length?`<details class="card"><summary>اتفحصوا واترفضوا (${R.length}) وليه</summary>${R.map(d=>`<div class="row"><span><b>${tk(d.symbol)}</b> <span class="m">${esc((d.patterns_ar||[]).join('، '))}</span></span><span class="tag no">${esc(d.action)}</span></div><div class="m">${esc(d.reason)}</div>`).join('')}</details>`:'';
   $('rules').innerHTML=(E.rules||[]).map(r=>`<li>${esc(r)}</li>`).join('');
 }
+function cl(h,m){
+  try{const now=new Date(),off=new Date(now.toLocaleString('en-US',{timeZone:'Africa/Cairo'}))-new Date(now.toLocaleString('en-US'));
+    if(Math.abs(off)<60000)return'';const t=new Date(now);t.setHours(h,m,0,0);
+    return ` (${new Date(t-off).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'})} عندك)`}catch(e){return''}
+}
+const localTimes=b=>String(b).replace('الساعة 10 الصبح بتوقيت مصر','الساعة 10 الصبح بتوقيت مصر'+cl(10,0)).replace('2:30 بتوقيت مصر','2:30 بتوقيت مصر'+cl(14,30));
 function renderExits(){
   const A=DATA.alerts;
   if(!A){const X=DATA.exits||[];$('exits').innerHTML=X.map(x=>`<div class="card alert">🔔 <b>${x.status==='skipped'?'اتلغت':'اخرج من'} ${tk(x.symbol)}</b>: ${esc(x.reason_ar)}</div>`).join('');return}
   const now=Date.now(),when=t=>new Date(t).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'});
   const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
-  $('exits').innerHTML=cur.map(a=>`<div class="card alert">${a.type==='exit'?'🔔':'🟢'} <b>${esc(a.title)}</b><br>${esc(a.body)}</div>`).join('')
+  $('exits').innerHTML=cur.map(a=>`<div class="card alert">${a.type==='exit'?'🔔':'🟢'} <b>${esc(a.title)}</b><br>${esc(localTimes(a.body))}</div>`).join('')
    +(next.length?`<div class="card m">⏰ منبهات جاية: ${next.map(a=>`<b>${esc(a.title)}</b> ${when(a.at)}`).join(' • ')}</div>`:'');
 }
 function prog(p){
@@ -289,7 +295,7 @@ function setupExtra(){
   if(APP){
     let on=true,bf=null;try{on=APP.alarmEnabled?APP.alarmEnabled():true;bf=APP.batteryFree?APP.batteryFree():null}catch(e){}
     el.innerHTML=`<label style="display:flex;gap:8px;align-items:center;margin:0"><input type="checkbox" id="al" style="width:auto" ${on?'checked':''}> 🔔 منبه بصوت لصفقات الدخول والخروج</label>
-     <div class="m">بيرن لما يطلع قرار، والساعة 9:55 قبل الافتتاح، ولما ييجي وقت الخروج. بيفضل يرن لحد ما تفتحه.</div>
+     <div class="m">بيرن لما يطلع قرار، والساعة 9:55 بتوقيت مصر${cl(9,55)} قبل الافتتاح، ولما ييجي وقت الخروج. بيفضل يرن لحد ما تفتحه.</div>
      ${APP.testAlarm?'<button class="ghost" id="ta">جرّب صوت المنبه</button>':''}
      ${bf===false?'<div class="card warn" style="margin-top:8px">⚠️ أندرويد ممكن يأخّر تنبيهات الخروج لما الموبايل يكون نايم. <button id="bf">سيبه يشتغل في الخلفية</button></div>':''}`;
     $('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}};
