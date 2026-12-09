@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.27.0';
+const UI_VERSION='0.27.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -200,7 +200,8 @@ function startCap(){const v=parseFloat(store.get('cap',1000));return v>0?v:1000}
 function realised(){return fills().filter(x=>x.sell>0).reduce((a,x)=>a+fillEGP(x),0)}
 function cap(){return Math.max(100,startCap()+realised())}
 function appVer(){try{return APP&&APP.version?APP.version():''}catch(e){return''}}
-async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
+let NETFAIL=false;
+async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});NETFAIL=false;return r.ok?await r.json():null}catch(e){NETFAIL=true;return null}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 
@@ -815,9 +816,12 @@ function renderHead(){
   const ago=age<1?'دلوقتي':age<60?`من ${Math.round(age)} دقيقة`:`من ${Math.round(age/60)} ساعة`;
   $('pills').innerHTML=`<span class="pill"><span class="dot ${open?'on':''}"></span>${open?'الجلسة شغالة':'السوق مقفول'}</span><span class="pill">${RG}</span><span class="pill">تحديث ${ago}</span>`;
   const cd=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),hm=cd.getHours()*60+cd.getMinutes();
-  const stale=age>180&&[0,1,2,3,4].includes(cd.getDay())&&hm>=660&&hm<=960;
+  // during the session (and the after-close decision) the data refreshes every 15 minutes: 40+ minutes old = a problem
+  const stale=age>40&&[0,1,2,3,4].includes(cd.getDay())&&hm>=615&&hm<=900;
+  const offline=(typeof navigator!=='undefined'&&navigator.onLine===false)||NETFAIL;
   let N='';
-  if(stale)N+=`<div class="glass note bad">⚠️ آخر تحديث من ${Math.round(age/60)} ساعة. السيرفر متأخر: متعتمدش على الإشارات لحد ما يرجع.</div>`;
+  if(offline)N+=`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت (${ago}). الأسعار والإشارات ممكن تكون اتغيرت، فمتاخدش قرار غير لما النت يرجع.</div>`;
+  else if(stale)N+=`<div class="glass note bad">⚠️ آخر تحديث ${ago} والمفروض يتحدث كل 15 دقيقة. ممكن مصدر البيانات أو GitHub متأخر: متعتمدش على الإشارات لحد ما يرجع.</div>`;
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=N;
@@ -838,7 +842,9 @@ async function load(manual){
   const rf=$('rf');rf.classList.add('spin');
   const [d,b,u]=await Promise.all([getJSON('signals.json'),getJSON('backtest.json'),UNI?Promise.resolve(UNI):getJSON('universe.json')]);
   rf.classList.remove('spin');
-  if(!d){if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';if(manual)toast('مفيش اتصال');return}
+  if(!d&&!DATA){try{const c=JSON.parse(store.get('last_signals','null'));if(c){DATA=c;BT=BT||JSON.parse(store.get('last_bt','null'));NETFAIL=true;renderHead();renderAlloc();renderOps();renderMine();renderReal();renderMarket();renderTrust();return}}catch(e){}}
+  if(!d){if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';else renderHead();if(manual)toast('مفيش اتصال');return}
+  try{store.set('last_signals',JSON.stringify(d));if(b)store.set('last_bt',JSON.stringify(b))}catch(e){}
   const changed=!DATA||d.generated_at!==DATA.generated_at;
   const sig=x=>(x.watchlist||[]).map(w=>w.symbol).join('|')+'#'+x.decision_date;
   if(DATA&&sig(DATA)!==sig(d)){toast('🔔 قرار اليوم اتحدث');buzz();setTimeout(buzz,250)}
@@ -856,6 +862,7 @@ applyZoom();setTimeout(()=>onboarding(false),1200);
 renderSettings();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(APP)renderSettings()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.addEventListener('offline',()=>{if(DATA)renderHead()});window.addEventListener('online',()=>{NETFAIL=false;load()});
 load();setInterval(load,60000);
 </script>
 </body>
