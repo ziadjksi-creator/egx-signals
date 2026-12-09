@@ -18,6 +18,7 @@ from .strategy import FEE_PCT_PER_SIDE, regime_series
 from . import money
 
 MAX_HOLD = 10
+JUMP_UP, JUMP_DOWN = 1.45, 0.65   # beyond any EGX daily limit: unadjusted corporate action or bad data
 DEDUPE = 5        # same pattern on the same stock within 5 bars counts once
 MIN_PRICE = 0.1   # EGP
 LIQ_PCT = 0.3     # keep the 70% most traded stocks each day
@@ -72,6 +73,16 @@ def day_returns(st, liq_col, fee):
         r, j = _sim(o, h, l, c, i, risk[i], gain[i], MAX_HOLD, fee)
         if r is not None:
             ret[i], jx[i] = r, j
+    # a one-day move far beyond EGX's daily price limits is a corporate action the data didn't adjust (bonus
+    # shares, reverse split, nominal-value change) or a bad tick: no trade may span it, and the averages are
+    # mixed up for a while after it, so no signal in the 60 sessions that follow either
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r1 = np.r_[np.nan, c[1:] / c[:-1]]
+        g1 = np.r_[np.nan, o[1:] / c[:-1]]
+    jump = (r1 > JUMP_UP) | (r1 < JUMP_DOWN) | (g1 > JUMP_UP) | (g1 < JUMP_DOWN)
+    for k in np.flatnonzero(jump):
+        ret[max(0, k - MAX_HOLD - 6):k + 60] = np.nan
+    st["jumps"] = [str(st["dates"][k].date()) for k in np.flatnonzero(jump)]
     st["ret"], st["jx"], st["risk"], st["gain"] = ret, jx, risk, gain
     st["valid"] = ~np.isnan(ret)
     st["gap_ok"] = np.r_[o[1:] <= c[:-1] * (1 + MAX_GAP), False]

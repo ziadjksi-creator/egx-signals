@@ -304,6 +304,9 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             errors.append(f"{s}: {e!r}"[:120])
     mkt = knowledge.market(stocks)
     kb = knowledge.build_kb(stocks, mkt)
+    jumps = {st["sym"]: st.get("jumps") for st in stocks if st.get("jumps")}
+    if jumps:  # these windows are left out of every test
+        errors.append(f"price jumps beyond EGX limits (excluded): " + ", ".join(f"{s}:{len(v)}" for s, v in sorted(jumps.items()))[:400])
     capital = float(os.environ.get("CAPITAL", 1000))
     brief = lambda r: {k: v for k, v in r.items() if k not in ("recent_trades", "trade_list")}
     C = knowledge._candidates(stocks, kb, gap_rule=True)

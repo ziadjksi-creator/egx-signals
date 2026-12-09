@@ -597,3 +597,20 @@ def test_result_without_biggest_trades():
     if r.get("trades", 0) >= 6:
         assert r["without_top5"]["total_pct"] <= r["total_return_pct"] + 0.5
         assert len(r["top_trades"]) == 5 and r["top_trades"][0]["ret"] >= r["top_trades"][-1]["ret"] - 50
+
+
+def test_impossible_jump_is_left_out():
+    """A one-day x3 move (an unadjusted reverse split) must not become a winning trade in the tests."""
+    from engine import data, knowledge
+    dfs, _, _, _ = data.fetch_universe("synthetic", "3y", [f"S{i}.CA" for i in range(6)], with_index=False)
+    s0 = "S0.CA"
+    d = dfs[s0].copy()
+    k = 400
+    d.iloc[k:, :4] = d.iloc[k:, :4] * 3.0
+    dfs[s0] = d
+    st = [knowledge.prepare(s, x) for s, x in dfs.items()]
+    knowledge.build_kb(st, knowledge.market(st))
+    a = st[0]
+    assert a["jumps"] == [str(d.index[k].date())]
+    assert not a["valid"][k - 10:k + 30].any()
+    assert all(not x["jumps"] for x in st[1:])
