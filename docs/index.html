@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.27.1';
+const UI_VERSION='0.28.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -296,7 +296,7 @@ function where(p){
   return{t,pos}}
 
 function insightStrip(p){const I=p.insight;if(!I)return'';const col=v=>v==null?'':v>=70?'up':v>=50?'':'dn';
-  return `<div class="ins"><span>🧠 فهم <b class="${col(I.know)}">${L(I.know+'%')}</b> ${qq('درجة الفهم')}</span><span>🎯 تنبؤ <b class="${I.predict!=null&&I.market_win!=null?(I.predict>I.market_win+2?'up':I.predict<I.market_win-2?'dn':''):''}">${I.predict!=null?L(I.predict+'%'):'—'}</b> <span class="m">(${L(I.n)} إشارة)</span> ${qq('درجة التنبؤ')}</span></div>`}
+  return `<div class="ins"><span>🧠 فهم <b class="${col(I.know)}">${L(I.know+'%')}</b> ${qq('درجة الفهم')}</span><span>🎯 تنبؤ <b class="${(DATA.stock_track_test&&!DATA.stock_track_test.useful)?'':I.predict!=null&&I.market_win!=null?(I.predict>I.market_win+2?'up':I.predict<I.market_win-2?'dn':''):''}">${I.predict!=null?L(I.predict+'%'):'—'}</b> <span class="m">(${L(I.n)} إشارة)</span> ${qq('درجة التنبؤ')}</span></div>`}
 function insightBox(p){const I=p.insight;if(!I)return'';const P=I.parts||{},T=(DATA&&DATA.stock_track_test)||null;
   const R=(t,v,mx)=>`<div class="row" style="border:0;padding:3px 0"><span>${t}</span><b class="ltr">${v}/${mx}</b></div>`;
   return `<h3>🧠 النظام فاهم السهم ده قد إيه؟</h3>
@@ -767,11 +767,34 @@ function renderTrustSet(){
 function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="margin-top:4px">⚙️ الإعدادات</h3>'+$('settings').innerHTML.replace(/id="/g,'id="s_');
   $('sheet-c').querySelectorAll('[id^="s_"]').forEach(el=>el.id=el.id.slice(2));$('settings').innerHTML='';bindSettings();
   $('sheet-c').insertAdjacentHTML('beforeend',`<div class="m" style="margin:14px 0 6px">حجم الخط</div><div class="btns" style="margin-top:0">${[1,1.15,1.3].map(z=>`<button class="btn ${(+store.get('zoom',1))===z?'':'ghost'}" data-z="${z}">${z===1?'عادي':z===1.15?'كبير':'أكبر'}</button>`).join('')}</div>
+   ${APP&&APP.status?`<h3>🩺 فحص التطبيق</h3><div id="ack">${appCheck()}</div><div class="btns"><button class="btn ghost" id="ckn">افحص دلوقتي</button><button class="btn ghost" id="nset">إعدادات الإشعارات</button></div>`:''}
+   <h3>📤 تصدير السجل</h3><div class="m">صفقاتك وصفقات النظام الورقية كملف CSV يفتح في Excel.</div><div class="btns"><button class="btn ghost" id="csv1">صفقاتي</button><button class="btn ghost" id="csv2">صفقات النظام الورقية</button></div>
+   <h3>🔒 بياناتك فين؟</h3><div class="m" style="line-height:1.9">رأس مالك وصفقاتك متخزنين على موبايلك بس، ومش بيتبعتوا لأي سيرفر. التطبيق بيقرا ملف الإشارات العام من GitHub ومش بيبعت حاجة. مفيش حسابات ولا مفاتيح سرية جوه التطبيق. لو مسحت التطبيق، صفقاتك بتتمسح، فاعمل نسخة احتياطية من فوق.<br>ده تحليل آلي، مش توصية استثمارية، والقرار والتنفيذ مسؤوليتك.</div>
    <h3>معنى الكلمات</h3>${Object.entries(GL).map(([k,v])=>`<div class="row" style="display:block"><b>${esc(k)}</b><div class="m">${esc(v)}</div></div>`).join('')}
    <div class="btns"><button class="btn ghost" id="onbAgain">اعرض الشرح من الأول</button></div>`);
   $('sheet-c').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{store.set('zoom',b.dataset.z);applyZoom();openSettings()});
   $('onbAgain').onclick=()=>{closeSheet();onboarding(true)};
+  if($('ckn'))$('ckn').onclick=()=>{try{APP.checkNow()}catch(_){}$('ack').innerHTML='<div class="m">بيفحص…</div>';setTimeout(()=>{if($('ack'))$('ack').innerHTML=appCheck()},5000)};
+  if($('nset'))$('nset').onclick=()=>{try{APP.openNotificationSettings()}catch(_){}};
+  $('csv1').onclick=()=>exportCSV('my-trades.csv',fills());
+  $('csv2').onclick=()=>exportCSV('paper-trades.csv',((DATA&&DATA.journal)||{}).history||[]);
   $('sbg').classList.add('on');$('sheet').classList.add('on')}
+function appCheck(){let S={};try{S=JSON.parse(APP.status())}catch(e){return '<div class="m">مش قادر أقرا حالة التطبيق.</div>'}
+  const t=ms=>ms?new Date(ms).toLocaleString('ar-EG-u-nu-latn',{weekday:'short',hour:'numeric',minute:'2-digit'}):'—';
+  const R=(ok,txt,fix)=>`<div class="row" style="align-items:flex-start"><span>${ok?'✅':'⚠️'} ${txt}</span><b class="m" style="font-weight:500">${ok?'':fix}</b></div>`;
+  const age=S.last_ok_ms?(Date.now()-S.last_ok_ms)/6e4:null;
+  return R(S.notifications,'الإشعارات مسموحة','افتح إعدادات الإشعارات')+R(S.battery_free,'التطبيق مستثنى من توفير البطارية','دوس "اسمح بالخلفية" فوق')
+   +R(S.exact_alarm,'المنبه في ميعاده بالظبط','ممكن يتأخر دقايق')+R(S.alarm_on,'صوت المنبه شغال','مقفول من فوق')+R(S.job_scheduled,'الفحص كل 15 دقيقة متسجل','افتح التطبيق مرة')
+   +R(age!=null&&age<90,`آخر فحص نجح: ${t(S.last_ok_ms)}`,'مفيش فحص ناجح قريب')
+   +(S.fail_streak?R(false,`آخر فشل: ${t(S.last_fail_ms)} (${S.fail_streak} مرة ورا بعض)`,esc((S.last_error||'').slice(0,60))):'')
+   +R((S.stale_test||'').endsWith('ok'),'اختبار "البيانات واقفة"','فيه مشكلة')
+   +`<div class="m" style="margin-top:4px">Android ${esc(S.android||'')} • ${esc(S.device||'')}</div>`}
+function exportCSV(name,rows){if(!rows||!rows.length){toast('مفيش صفقات لسه');return}
+  const keys=[...new Set(rows.flatMap(r=>Object.keys(r)))].filter(k=>typeof rows.find(r=>r[k]!=null)[k]!=='object');
+  const cell=v=>v==null?'':/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  const csv='\ufeff'+keys.join(',')+'\n'+rows.map(r=>keys.map(k=>cell(r[k])).join(',')).join('\n');
+  if(APP){copy(csv);toast('اتنسخ: الصقه في Excel أو Google Sheets');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
 function applyZoom(){document.body.style.zoom=store.get('zoom',1)}
 function onboarding(force){if(!force&&store.get('onb','')==='1')return;let i=0;
   const S=[['🎯','كل كارت = سهم','فوق كل كارت قرار واحد: ✅ اشتري، 👀 استنى، أو ❌ ابعد. ودوس على الكارت عشان التفاصيل والكمية المناسبة لفلوسك.'],

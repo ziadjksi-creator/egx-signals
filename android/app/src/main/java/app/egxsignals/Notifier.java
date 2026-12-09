@@ -167,8 +167,9 @@ final class Notifier {
         boolean cancelled = alarmIntent(c, later, "", "", PendingIntent.FLAG_NO_CREATE) == null;
         boolean exact = am != null && schedule(am, now + 20_000L,
                 alarmIntent(c, "selftest:fire:" + now, "اختبار المنبه", "المنبه المتأجل اشتغل في ميعاده", PendingIntent.FLAG_UPDATE_CURRENT));
-        boolean ok = rung == 1 && scheduled && cancelled;
-        return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + (ok ? " ok" : " FAIL");
+        String st = staleCheck();
+        boolean ok = rung == 1 && scheduled && cancelled && st.endsWith("ok");
+        return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }
 
     static PendingIntent alarmIntent(Context c, String id, String title, String body, int flag) {
@@ -236,17 +237,49 @@ final class Notifier {
 
     /** True on a trading day (Sun-Thu) between 11:00 and 16:00 Cairo when the last update is > 3 h old:
      *  the server stopped, so the user must not rely on silence. */
+    /** Data older than STALE_MIN minutes while the server should be refreshing it every 15 (Sun-Thu, Cairo
+     *  10:15-15:00, which covers the session and the after-close decision) means the alarms can't be trusted. */
+    static final int STALE_MIN = 45;
+
     static boolean stale(String generatedAt, long nowMs) {
+        if (generatedAt == null || generatedAt.isEmpty()) return true;   // no timestamp at all: treat as broken
+        long gen;
         try {
-            long gen = java.time.Instant.parse(generatedAt).toEpochMilli();
-            java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.of("Africa/Cairo"));
-            int dow = t.getDayOfWeek().getValue();  // Mon=1 .. Sun=7
-            boolean tradingDay = dow == 7 || dow <= 4;
-            int hm = t.getHour() * 60 + t.getMinute();
-            return tradingDay && hm >= 11 * 60 && hm <= 16 * 60 && nowMs - gen > 3 * 3600_000L;
+            gen = java.time.Instant.parse(generatedAt).toEpochMilli();
         } catch (Exception e) {
-            return false;
+            return true;
         }
+        java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.of("Africa/Cairo"));
+        int dow = t.getDayOfWeek().getValue();  // Mon=1 .. Sun=7; EGX trades Sun-Thu
+        boolean tradingDay = dow == 7 || dow <= 4;
+        int hm = t.getHour() * 60 + t.getMinute();
+        boolean window = hm >= 10 * 60 + 15 && hm <= 15 * 60;
+        return tradingDay && window && nowMs - gen > STALE_MIN * 60_000L;
+    }
+
+    /** Unit checks for stale(), run by the emulator self-test. */
+    static String staleCheck() {
+        java.time.ZoneId cai = java.time.ZoneId.of("Africa/Cairo");
+        long sunNoon = java.time.ZonedDateTime.of(2026, 12, 6, 12, 0, 0, 0, cai).toInstant().toEpochMilli();
+        long friNoon = java.time.ZonedDateTime.of(2026, 12, 11, 12, 0, 0, 0, cai).toInstant().toEpochMilli();
+        long sunNight = java.time.ZonedDateTime.of(2026, 12, 6, 20, 0, 0, 0, cai).toInstant().toEpochMilli();
+        String fresh = java.time.Instant.ofEpochMilli(sunNoon - 10 * 60_000L).toString();
+        String old = java.time.Instant.ofEpochMilli(sunNoon - 60 * 60_000L).toString();
+        boolean ok = !stale(fresh, sunNoon) && stale(old, sunNoon)
+                && !stale(java.time.Instant.ofEpochMilli(friNoon - 6 * 3600_000L).toString(), friNoon)
+                && !stale(java.time.Instant.ofEpochMilli(sunNight - 5 * 3600_000L).toString(), sunNight)
+                && stale("", sunNoon) && stale("garbage", sunNoon);
+        return "stale=" + (ok ? "ok" : "FAIL");
+    }
+
+    /** Remember how the last background check went (shown on the page's app check). */
+    static void recordCheck(Context c, boolean ok, String err) {
+        SharedPreferences.Editor e = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
+        long now = System.currentTimeMillis();
+        if (ok) e.putLong("last_ok_ms", now).putInt("fail_streak", 0);
+        else e.putLong("last_fail_ms", now).putString("last_error", err == null ? "" : err.substring(0, Math.min(err.length(), 160)))
+                .putInt("fail_streak", c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("fail_streak", 0) + 1);
+        e.apply();
     }
 
     static void checkAndNotify(Context c) throws Exception {
@@ -271,7 +304,7 @@ final class Notifier {
             if (stale(d.optString("generated_at"), System.currentTimeMillis())) {
                 String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
                 ringOnce(c, "stale:" + day, "البيانات واقفة",
-                        "آخر تحديث للإشارات من أكتر من 3 ساعات. متعتمدش على المنبه النهارده لحد ما يرجع.");
+                        "آخر تحديث للإشارات من أكتر من " + STALE_MIN + " دقيقة والسوق شغال. متعتمدش على المنبه لحد ما يرجع.");
             }
             sp.edit().putString("last_check", d.optString("generated_at")).apply();
             Log.i(TAG, "checked v" + d.optString("version") + " alerts=" + alerts.length() + " rung=" + rung

@@ -199,7 +199,8 @@ def alerts(journal, session, bar_date, now_ms):
             oid = "open:" + pid + ("" if day == next_trading_day(p["signal_date"]) else ":" + day)
             if not now_ms or now_ms < next_open_ms(p["signal_date"]):  # after the open time only the execution alarm is still relevant
                 out.append({"id": "new:" + pid, "type": "entry", "symbol": p["symbol"], "at": 0,
-                            "title": f"صفقة جديدة: {sym}", "body": "تتنفذ في افتتاح الجلسة الجاية. " + plan})
+                            "title": f"صفقة جديدة: {sym}", "body": "تتنفذ في افتتاح الجلسة الجاية. " + plan
+                            + f" • بيانات إقفال {p['signal_date']} • تحليل آلي مش توصية"})
             out.append({"id": oid, "type": "entry", "symbol": p["symbol"], "at": at,
                         "title": f"وقت التنفيذ: {sym}", "body": "السوق بيفتح الساعة 10 الصبح بتوقيت مصر. " + plan})
         elif p["status"] == "open":

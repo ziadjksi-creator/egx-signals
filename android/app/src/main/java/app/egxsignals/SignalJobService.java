@@ -13,8 +13,10 @@ public class SignalJobService extends JobService {
         new Thread(() -> {
             try {
                 Notifier.checkAndNotify(getApplicationContext());
+                Notifier.recordCheck(getApplicationContext(), true, null);
             } catch (Exception e) {
                 Log.w(Notifier.TAG, "check failed: " + e);
+                Notifier.recordCheck(getApplicationContext(), false, String.valueOf(e));
             }
             jobFinished(params, false);
         }).start();

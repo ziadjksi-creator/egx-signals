@@ -189,6 +189,54 @@ public class MainActivity extends Activity {
             ctx = c;
         }
 
+        /** Everything the page's "app check" shows: permissions, battery, exact alarm, background checks. */
+        @JavascriptInterface
+        public String status() {
+            try {
+                SharedPreferences sp = ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE);
+                boolean notif = Build.VERSION.SDK_INT < 33
+                        || ctx.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+                android.app.NotificationManager nm = ctx.getSystemService(android.app.NotificationManager.class);
+                JobScheduler js = ctx.getSystemService(JobScheduler.class);
+                boolean job = js != null && js.getPendingJob(SignalJobService.JOB_ID) != null;
+                return new org.json.JSONObject()
+                        .put("notifications", notif && (nm == null || nm.areNotificationsEnabled()))
+                        .put("battery_free", batteryFree()).put("exact_alarm", exactAlarm()).put("alarm_on", alarmEnabled())
+                        .put("job_scheduled", job)
+                        .put("last_ok_ms", sp.getLong("last_ok_ms", 0)).put("last_fail_ms", sp.getLong("last_fail_ms", 0))
+                        .put("last_error", sp.getString("last_error", "")).put("fail_streak", sp.getInt("fail_streak", 0))
+                        .put("last_data", sp.getString("last_check", ""))
+                        .put("android", Build.VERSION.RELEASE).put("device", Build.MANUFACTURER + " " + Build.MODEL)
+                        .put("stale_test", Notifier.staleCheck()).toString();
+            } catch (Exception e) {
+                return "{\"error\":\"" + e.getClass().getSimpleName() + "\"}";
+            }
+        }
+
+        /** "Check now": the same background check, run immediately (result lands in status()). */
+        @JavascriptInterface
+        public void checkNow() {
+            final Context app = ctx;
+            new Thread(() -> {
+                try {
+                    Notifier.checkAndNotify(app);
+                    Notifier.recordCheck(app, true, null);
+                } catch (Exception e) {
+                    Notifier.recordCheck(app, false, String.valueOf(e));
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void openNotificationSettings() {
+            try {
+                ctx.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) {
+                Log.w("EGX", "notification settings", e);
+            }
+        }
+
         @JavascriptInterface
         public String version() {
             try {
