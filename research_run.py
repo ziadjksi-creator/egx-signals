@@ -376,13 +376,13 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         # is the confidence model stable? retrain every year on the years before it only, score that year
         try:
             rows = confidence.candidate_rows(stocks, mkt, C["sel"], C["bear"])
-            kind = conf_model.get("target") or "return"
+            kind, _, kfs = (conf_model.get("target") or "return").partition(":")
             wf_c = []
             for yr in sorted({d.year for d in rows["date"] if d >= kb["_split"]}):
                 tr, te = np.asarray(rows["date"].year < yr), np.asarray(rows["date"].year == yr)
                 if tr.sum() < 500 or te.sum() < 50:
                     continue
-                mdl = confidence._variant(kind, rows["X"], rows, tr)
+                mdl = confidence._variant(kind, rows["X"], rows, tr, confidence.FEATURE_SETS.get(kfs or "all"))
                 pp = confidence.predict(mdl, rows["X"][te])
                 rr = rows["ret"][te]
                 top = pp >= np.quantile(pp, 0.8)

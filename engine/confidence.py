@@ -253,6 +253,12 @@ def fit_boost(X, y):
 
 
 def predict(model, X):
+    if model.get("cols") is not None:
+        X = np.atleast_2d(np.asarray(X, float))
+        X = X[:, [c for c in model["cols"] if c < X.shape[1]]]
+        model = dict(model, cols=None)
+        if model.get("explain") is not None:
+            model["explain"] = dict(model["explain"], cols=None)
     if model.get("kind") == "boost":
         key = model["pkl"][:64] + str(len(model["pkl"]))
         if key not in _BOOST:
@@ -359,10 +365,14 @@ def hold_days(model, atrp):
 
 def reasons(model, x, top=3):
     """The features that moved this setup's score most, as Arabic phrases (positive first)."""
+    cols = model.get("cols")
     if model.get("kind") == "boost":
         model = model["explain"]
+    x = np.asarray(x, float)
+    idx = list(cols) if cols is not None else list(range(len(x)))
+    x = x[idx]
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
-    z = np.nan_to_num((np.asarray(x, float)[:len(mu)] - mu) / sd)
+    z = np.nan_to_num((x[:len(mu)] - mu) / sd)
     contrib = w[1:] * z
     order = np.argsort(-np.abs(contrib))
     up, down = [], []
@@ -371,11 +381,23 @@ def reasons(model, x, top=3):
         # text never says "the market is up" as a reason against a trade
         if abs(contrib[j]) < 0.05 or w[1 + j] <= 0:
             continue
-        (up if contrib[j] > 0 else down).append(FEATS[j][1] if contrib[j] > 0 else FEATS[j][2])
+        fj = idx[j]
+        (up if contrib[j] > 0 else down).append(FEATS[fj][1] if contrib[j] > 0 else FEATS[fj][2])
     return up[:top], down[:2]
 
 
-def _variant(kind, X, rows, mask):
+SEASONAL = [KEYS.index(k) for k in ("tom", "ramadan", "dow")]
+FEATURE_SETS = {"all": None, "no_season": [i for i in range(len(KEYS)) if i not in SEASONAL]}
+
+
+def _variant(kind, X, rows, mask, cols=None):
+    if cols is not None:
+        m = _variant(kind, X[:, cols], rows, mask)
+        return dict(m, cols=list(cols))
+    return _variant_all(kind, X, rows, mask)
+
+
+def _variant_all(kind, X, rows, mask):
     if kind == "win":
         return fit(X[mask], rows["y"][mask])
     if kind == "target":
@@ -401,9 +423,11 @@ def train(stocks, mkt, kb_is, kb_full, split):
         kinds.append("boost")
     except ImportError:
         pass
-    for kind in kinds:
+    for kind0 in kinds:
+      for fs, cols in FEATURE_SETS.items():
+        kind = kind0 if fs == "all" else f"{kind0}:{fs}"
         try:
-            m = _variant(kind, rows["X"], rows, is_m)
+            m = _variant(kind0, rows["X"], rows, is_m, cols)
         except Exception:  # noqa: BLE001 - e.g. too little data for the trees: skip that trial
             continue
         p = predict(m, rows["X"][~is_m])
@@ -421,7 +445,8 @@ def train(stocks, mkt, kb_is, kb_full, split):
     y_oos, r_oos = rows["y"][~is_m], rows["ret"][~is_m]
     cal = calibration(p_oos, y_oos, r_oos)
     full_rows = candidate_rows(stocks, mkt, kb_full["sel"], kb_full["bear"]) or rows
-    live = _variant(best, full_rows["X"], full_rows, np.ones(len(full_rows["y"]), bool))
+    bk, _, bfs = best.partition(":")
+    live = _variant(bk, full_rows["X"], full_rows, np.ones(len(full_rows["y"]), bool), FEATURE_SETS.get(bfs or "all"))
     # the calibration buckets were measured with the IS model; carry them to the live model's score scale
     p_live_oos = predict(live, rows["X"][~is_m])
     live_cal = []
