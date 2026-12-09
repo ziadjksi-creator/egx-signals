@@ -1,9 +1,9 @@
 {
- "version": "0.5.2",
- "generated_at": "2026-12-09T09:06:12Z",
+ "version": "0.5.4",
+ "generated_at": "2026-12-09T09:17:23Z",
  "provider": "yahoo",
  "period_requested": "10y",
- "universe_size": 198,
+ "universe_size": 199,
  "period": {
   "start": "2017-01-09",
   "end": "2026-12-07"
@@ -12,13 +12,13 @@
  "fee_pct_per_side": 0.1,
  "baseline": {
   "is": {
-   "n": 221750,
-   "avg_ret_pct": 0.097,
+   "n": 223043,
+   "avg_ret_pct": 0.094,
    "win_rate_pct": 44.8
   },
   "oos": {
-   "n": 101251,
-   "avg_ret_pct": 0.418,
+   "n": 101893,
+   "avg_ret_pct": 0.413,
    "win_rate_pct": 48.2
   }
  },
@@ -28,18 +28,18 @@
   "veto_patterns": 5,
   "oos_start": "2023-11-26",
   "entry_rule": "skip if open > close +1.5%",
-  "trades": 263,
-  "win_rate_pct": 51.7,
-  "avg_ret_pct": 1.545,
-  "edge_pct": 0.767,
-  "t": 2.2,
-  "total_return_pct": 918.1,
-  "cagr_pct": 114.9,
+  "trades": 262,
+  "win_rate_pct": 51.9,
+  "avg_ret_pct": 1.575,
+  "edge_pct": 0.791,
+  "t": 2.27,
+  "total_return_pct": 978.6,
+  "cagr_pct": 119.0,
   "max_drawdown_pct": -17.2,
-  "index_buy_hold_pct": 146.9,
-  "random_avg_ret_pct": 0.787,
-  "beats_random_pct": 96.0,
-  "trades_per_month": 7.23,
+  "index_buy_hold_pct": 148.5,
+  "random_avg_ret_pct": 0.776,
+  "beats_random_pct": 98.0,
+  "trades_per_month": 7.2,
   "trade_list": [
    {
     "d": "2023-11-26",
@@ -598,13 +598,8 @@
    },
    {
     "d": "2025-03-11",
-    "r": 6.299,
-    "p": 8.6
-   },
-   {
-    "d": "2025-03-13",
-    "r": -4.091,
-    "p": 19.3
+    "r": 8.605,
+    "p": 1.61
    },
    {
     "d": "2025-03-18",
@@ -1442,18 +1437,18 @@
   "veto_patterns": 5,
   "oos_start": "2023-11-26",
   "entry_rule": "always enter at open",
-  "trades": 261,
-  "win_rate_pct": 51.7,
-  "avg_ret_pct": 1.531,
-  "edge_pct": 0.755,
-  "t": 2.16,
-  "total_return_pct": 912.6,
-  "cagr_pct": 114.5,
+  "trades": 260,
+  "win_rate_pct": 51.9,
+  "avg_ret_pct": 1.562,
+  "edge_pct": 0.78,
+  "t": 2.23,
+  "total_return_pct": 973.2,
+  "cagr_pct": 118.7,
   "max_drawdown_pct": -18.5,
-  "index_buy_hold_pct": 146.9,
-  "random_avg_ret_pct": 0.762,
-  "beats_random_pct": 97.3,
-  "trades_per_month": 7.17,
+  "index_buy_hold_pct": 148.5,
+  "random_avg_ret_pct": 0.769,
+  "beats_random_pct": 96.3,
+  "trades_per_month": 7.14,
   "validated": true
  },
  "validated": true,
@@ -1476,7 +1471,6 @@
   "GPIM.CA: no data",
   "ACTF.CA: no data",
   "CRST.CA: no data",
-  "GTWL.CA: no data",
   "PHGC.CA: no data",
   "NARE.CA: no data",
   "GGRN.CA: no data",
@@ -1493,5 +1487,5 @@
   "DGTZ.CA: no data",
   "CPME.CA: no data"
  ],
- "runtime_s": 134
+ "runtime_s": 139
 }
