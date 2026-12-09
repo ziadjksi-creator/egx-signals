@@ -1,6 +1,6 @@
 {
- "version": "0.25.2",
- "generated_at": "2026-12-09T17:49:27Z",
+ "version": "0.25.3",
+ "generated_at": "2026-12-09T17:52:12Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -2578,6 +2578,18 @@
   ]
  },
  "levels": {
+  "INFI.CA": {
+   "support": 143.01,
+   "resistance": 160.0,
+   "pivot": {
+    "p": 135.01,
+    "r1": 146.02,
+    "s1": 120.19
+   },
+   "poc": 148.211,
+   "beta": 1.26,
+   "rs_pct": 17.0
+  },
   "SNFC.CA": {
    "support": 11.7,
    "resistance": 12.3,
@@ -2589,40 +2601,6 @@
    "poc": 11.191,
    "beta": 0.42,
    "rs_pct": 13.3
-  },
-  "GIHD.CA": {
-   "support": 47.0,
-   "resistance": 52.5,
-   "pivot": {
-    "p": 49.077,
-    "r1": 51.833,
-    "s1": 45.653
-   },
-   "poc": 47.978,
-   "beta": 2.36,
-   "rs_pct": -25.6
-  },
-  "BQDC.CA": {
-   "support": 4.0,
-   "resistance": 5.42,
-   "pivot": {
-    "p": 5.3,
-    "r1": 5.38,
-    "s1": 5.18
-   },
-   "poc": 5.349
-  },
-  "ASCM.CA": {
-   "support": 44.25,
-   "resistance": 59.98,
-   "pivot": {
-    "p": 54.167,
-    "r1": 64.033,
-    "s1": 46.433
-   },
-   "poc": 55.599,
-   "beta": 2.0,
-   "rs_pct": -4.6
   },
   "CSAG.CA": {
    "support": 36.5,
@@ -2636,29 +2614,17 @@
    "beta": 1.12,
    "rs_pct": 2.2
   },
-  "ETEL.CA": {
-   "support": 134.1,
-   "resistance": 140.0,
+  "GIHD.CA": {
+   "support": 47.0,
+   "resistance": 52.5,
    "pivot": {
-    "p": 133.227,
-    "r1": 136.983,
-    "s1": 126.963
+    "p": 49.077,
+    "r1": 51.833,
+    "s1": 45.653
    },
-   "poc": 134.85,
-   "beta": 1.33,
-   "rs_pct": 15.7
-  },
-  "SCTS.CA": {
-   "support": 470.0,
-   "resistance": 547.9,
-   "pivot": {
-    "p": 512.36,
-    "r1": 574.11,
-    "s1": 461.72
-   },
-   "poc": 515.857,
-   "beta": 0.44,
-   "rs_pct": -9.6
+   "poc": 47.978,
+   "beta": 2.36,
+   "rs_pct": -25.6
   },
   "JUFO.CA": {
    "support": 21.7,
@@ -2672,6 +2638,16 @@
    "beta": 1.33,
    "rs_pct": -11.4
   },
+  "BQDC.CA": {
+   "support": 4.0,
+   "resistance": 5.42,
+   "pivot": {
+    "p": 5.3,
+    "r1": 5.38,
+    "s1": 5.18
+   },
+   "poc": 5.349
+  },
   "FERC.CA": {
    "support": 61.0,
    "resistance": 68.39,
@@ -2683,6 +2659,18 @@
    "poc": 63.743,
    "beta": 1.66,
    "rs_pct": -12.3
+  },
+  "SCTS.CA": {
+   "support": 470.0,
+   "resistance": 547.9,
+   "pivot": {
+    "p": 512.36,
+    "r1": 574.11,
+    "s1": 461.72
+   },
+   "poc": 515.857,
+   "beta": 0.44,
+   "rs_pct": -9.6
   },
   "ETRS.CA": {
    "support": 10.75,
@@ -2696,17 +2684,29 @@
    "beta": 0.9,
    "rs_pct": 11.7
   },
-  "INFI.CA": {
-   "support": 143.01,
-   "resistance": 160.0,
+  "ETEL.CA": {
+   "support": 134.1,
+   "resistance": 140.0,
    "pivot": {
-    "p": 135.01,
-    "r1": 146.02,
-    "s1": 120.19
+    "p": 133.227,
+    "r1": 136.983,
+    "s1": 126.963
    },
-   "poc": 148.211,
-   "beta": 1.26,
-   "rs_pct": 17.0
+   "poc": 134.85,
+   "beta": 1.33,
+   "rs_pct": 15.7
+  },
+  "ASCM.CA": {
+   "support": 44.25,
+   "resistance": 59.98,
+   "pivot": {
+    "p": 54.167,
+    "r1": 64.033,
+    "s1": 46.433
+   },
+   "poc": 55.599,
+   "beta": 2.0,
+   "rs_pct": -4.6
   }
  },
  "market_extra": {
@@ -3955,6 +3955,13 @@
       "price_earnings_ttm": 13.987,
       "return_on_equity": 17.273
      },
+     "peers": {
+      "industry": "Other Transportation",
+      "pe_med": null,
+      "pe_n": 1,
+      "pb_med": null,
+      "pb_n": 2
+     },
      "news": {
       "score": 0.0,
       "summary": "مفيش أخبار جوهرية تأثيرها واضح على السهم الأيام الجاية.",
@@ -4036,6 +4043,13 @@
      "profile": {
       "sector": "Consumer Non-Durables",
       "industry": "Food: Specialty/Candy"
+     },
+     "peers": {
+      "industry": "Food: Specialty/Candy",
+      "pe_med": null,
+      "pe_n": 1,
+      "pb_med": null,
+      "pb_n": 2
      },
      "news": {
       "score": 0.0,
@@ -4121,6 +4135,13 @@
       "return_on_equity": 42.291,
       "earnings_release_next_date": "2027-03-04"
      },
+     "peers": {
+      "industry": "Major Telecommunications",
+      "pe_med": null,
+      "pe_n": 0,
+      "pb_med": null,
+      "pb_n": 0
+     },
      "news": {
       "score": 0.0,
       "summary": "العناوين بتاعة الشركة عبارة عن متابعة للسعر والتحليل الأساسي من غير أحداث مؤثرة جديدة.",
@@ -4200,6 +4221,13 @@
       "sector": "Non-Energy Minerals",
       "industry": "Construction Materials"
      },
+     "peers": {
+      "industry": "Construction Materials",
+      "pe_med": null,
+      "pe_n": 2,
+      "pb_med": 4.38,
+      "pb_n": 6
+     },
      "news": {
       "score": 0.0,
       "summary": "مفيش أخبار مؤثرة الفترة دي غير تقرير تحليل أساسي.",
@@ -4277,6 +4305,13 @@
      "profile": {
       "sector": "Transportation",
       "industry": "Other Transportation"
+     },
+     "peers": {
+      "industry": "Other Transportation",
+      "pe_med": null,
+      "pe_n": 2,
+      "pb_med": null,
+      "pb_n": 2
      },
      "news": {
       "score": 0.0,
@@ -4356,6 +4391,13 @@
       "sector": "Consumer Durables",
       "industry": "Homebuilding"
      },
+     "peers": {
+      "industry": "Homebuilding",
+      "pe_med": null,
+      "pe_n": 0,
+      "pb_med": 2.43,
+      "pb_n": 4
+     },
      "conf": 46,
      "beats_pct": 26,
      "exp_ret": 0.6,
@@ -4426,6 +4468,13 @@
      "profile": {
       "sector": "Finance",
       "industry": "Major Banks"
+     },
+     "peers": {
+      "industry": "Major Banks",
+      "pe_med": null,
+      "pe_n": 1,
+      "pb_med": null,
+      "pb_n": 2
      },
      "news": {
       "score": 0.8,
@@ -4506,6 +4555,13 @@
       "sector": "Commercial Services",
       "industry": "Miscellaneous Commercial Services"
      },
+     "peers": {
+      "industry": "Miscellaneous Commercial Services",
+      "pe_med": null,
+      "pe_n": 1,
+      "pb_med": 1.05,
+      "pb_n": 3
+     },
      "conf": 46,
      "beats_pct": 6,
      "exp_ret": 0.57,
@@ -4579,6 +4635,13 @@
      "profile": {
       "sector": "Process Industries",
       "industry": "Chemicals: Agricultural"
+     },
+     "peers": {
+      "industry": "Chemicals: Agricultural",
+      "pe_med": null,
+      "pe_n": 1,
+      "pb_med": 2.64,
+      "pb_n": 7
      },
      "conf": 46,
      "beats_pct": 10,
