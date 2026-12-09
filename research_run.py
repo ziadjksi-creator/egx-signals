@@ -118,24 +118,40 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
-def walk_forward(stocks, mkt, kb, capital, slots, min_years=3):
-    """Each calendar year traded with patterns re-selected on ALL earlier years only (never on that year)."""
+def year_kbs(stocks, mkt, kb, min_years=3):
+    """Pattern selection redone at the start of each calendar year with only the years before it."""
     base = kb["_base"]
     first, last = base.index[0], mkt["ew"].index[-1]
-    rows = []
+    out = []
     for y in range(first.year + min_years, last.year + 1):
         split, end = pd.Timestamp(f"{y}-01-01"), pd.Timestamp(f"{y + 1}-01-01")
         if (split - first).days < min_years * 365:
             continue
-        kby = {"patterns": knowledge.pattern_table(stocks, base, split), "_base": base, "_split": split}
-        C = knowledge._candidates(stocks, kby, True, end=end)
-        r = _real(stocks, mkt, kby, C, capital, slots, n_random=100)
+        out.append((y, {"patterns": knowledge.pattern_table(stocks, base, split), "_base": base, "_split": split}, end))
+    return out
+
+
+def walk_forward(stocks, mkt, kb, capital, slots, min_years=3, ykbs=None, trend=None, industry=None):
+    """Each calendar year traded with patterns re-selected on ALL earlier years only (never on that year)."""
+    last = mkt["ew"].index[-1]
+    rows = []
+    for y, kby, end in (ykbs if ykbs is not None else year_kbs(stocks, mkt, kb, min_years)):
+        C = knowledge._candidates(stocks, kby, True, end=end, trend=trend)
+        r = _real(stocks, mkt, kby, C, capital, slots, n_random=100, industry=industry)
         rows.append({"year": y, "patterns": len(C["sel"]), "trades": r.get("trades", 0),
                      "avg_ret_pct": r.get("avg_ret_pct"), "win_rate_pct": r.get("win_rate_pct"),
                      "account_pct": r.get("total_return_pct"), "index_pct": r.get("index_buy_hold_pct"),
                      "max_drawdown_pct": r.get("max_drawdown_pct"), "beats_random_pct": r.get("beats_random_pct"),
                      "partial": bool(end > last)})
     return rows
+
+
+def wf_summary(wf):
+    full = [y for y in wf if not y["partial"] and y["trades"]]
+    eq = 1.0
+    for y in wf:
+        eq *= 1 + (y["account_pct"] or 0) / 100
+    return {"years": len(full), "positive": sum(1 for y in full if (y["account_pct"] or 0) > 0), "total_pct": round((eq - 1) * 100, 1)}
 
 
 def monte_carlo(sysr, months=12, n=4000, seed=11):
@@ -161,18 +177,66 @@ def monte_carlo(sysr, months=12, n=4000, seed=11):
             "dd_median_pct": q(dds, 50), "dd_bad_pct": q(dds, 10), "p_dd20_pct": round(float((dds <= -0.20).mean() * 100), 1)}
 
 
-def robustness(stocks, mkt, kb, C, capital, slots):
+def robustness(stocks, mkt, kb, C, capital, slots, industry=None):
     """Same picks with 9 different stop/target settings: a real edge shouldn't hinge on one setting."""
     rows = []
     for sm in (1.0, 1.5, 2.0):
         for tm in (2.0, 2.5, 3.0):
-            r = _real(stocks, mkt, kb, knowledge.exit_variant(stocks, C, sm, tm), capital, slots, n_random=10)
+            r = _real(stocks, mkt, kb, knowledge.exit_variant(stocks, C, sm, tm), capital, slots, n_random=10,
+                      industry=industry)
             rows.append({"stop_atr": sm, "target_atr": tm, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                          "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct")})
     return rows
 
 
-def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap):
+VARIANTS = [("base", None, False), ("trend200", "sma200", False), ("trend100", "sma100", False),
+            ("industry", None, True), ("trend200+industry", "sma200", True)]
+VARIANT_AR = {"base": "النظام الحالي", "trend200": "+ السهم فوق متوسط 200 يوم", "trend100": "+ السهم فوق متوسط 100 يوم",
+              "industry": "+ صفقة واحدة في كل قطاع", "trend200+industry": "+ فوق متوسط 200 + قطاع واحد"}
+
+
+def ab_tests(stocks, mkt, kb, capital, slots, ykbs, industry_map):
+    """Each candidate filter is judged on walk-forward years, drawdown and robustness against the current
+    system, and adopted only if it does at least as well on all three (otherwise the system stays as is)."""
+    rows = []
+    for name, trend, ind in VARIANTS:
+        if ind and not industry_map:
+            continue
+        imap = industry_map if ind else None
+        C = knowledge._candidates(stocks, kb, True, trend=trend)
+        r = _real(stocks, mkt, kb, C, capital, slots, n_random=50, industry=imap)
+        wfs = wf_summary(walk_forward(stocks, mkt, kb, capital, slots, ykbs=ykbs, trend=trend, industry=imap))
+        rob = robustness(stocks, mkt, kb, C, capital, slots, industry=imap)
+        rows.append({"name": name, "label_ar": VARIANT_AR[name], "trend": trend, "industry_guard": ind,
+                     "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"), "cagr_pct": r.get("cagr_pct"),
+                     "max_drawdown_pct": r.get("max_drawdown_pct"), "wf_years": wfs["years"],
+                     "wf_positive": wfs["positive"], "wf_total_pct": wfs["total_pct"],
+                     "robust": sum(1 for x in rob if (x["cagr_pct"] or -99) > 0)})
+    base, adopted = rows[0], rows[0]
+    for r in rows[1:]:
+        if (r["trades"] >= 30 and r["wf_positive"] >= base["wf_positive"] and r["robust"] >= base["robust"] - 1
+                and (r["max_drawdown_pct"] or -100) >= (base["max_drawdown_pct"] or -100) - 2
+                and r["wf_total_pct"] > adopted["wf_total_pct"]):
+            adopted = r
+    for r in rows:
+        r["adopted"] = r is adopted
+    return rows, adopted
+
+
+def luck(stocks, mkt, kb, C, capital, slots, industry=None, n=30):
+    """The same system run 30 times, picking at random among equally ranked stocks: shows how much of a
+    single backtest number is the luck of which stock got picked."""
+    rs = [_real(stocks, mkt, kb, C, capital, slots, n_random=5, industry=industry, jitter=k) for k in range(n)]
+    cg = np.array([r.get("cagr_pct") if r.get("cagr_pct") is not None else np.nan for r in rs], float)
+    dd = np.array([r.get("max_drawdown_pct") if r.get("max_drawdown_pct") is not None else np.nan for r in rs], float)
+    if np.isnan(cg).all():
+        return None
+    q = lambda a, p: round(float(np.nanpercentile(a, p)), 1)
+    return {"runs": n, "cagr_p10": q(cg, 10), "cagr_median": q(cg, 50), "cagr_p90": q(cg, 90),
+            "dd_median": q(dd, 50), "dd_p10": q(dd, 10), "share_above_bank_pct": round(float(np.nanmean(cg > BANK_RATE_PCT) * 100), 1)}
+
+
+def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None):
     """Plain pass/fail list an experienced trader would ask for before risking real money."""
     out = []
 
@@ -199,6 +263,10 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap):
     good = [r for r in rob if (r["cagr_pct"] or -99) > 0]
     add("robust", len(good) >= 6, "عدم الاعتماد على إعداد واحد محظوظ",
         f"{len(good)} من {len(rob)} إعدادات وقف/هدف مختلفة كسبانة")
+    if lk:
+        add("luck", lk["cagr_p10"] > 0 and lk["cagr_median"] > BANK_RATE_PCT, "النتيجة مش ضربة حظ",
+            f"لما الاختيار بين الأسهم المتساوية بيتعاد {lk['runs']} مرة: العائد السنوي غالبًا {lk['cagr_median']:g}% "
+            f"(من {lk['cagr_p10']:g}% لـ {lk['cagr_p90']:g}%)")
     add("fdr", fdr_n > 0, "اختبار الصدفة الإحصائية",
         f"{fdr_n} نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة")
     add("capital", min_cap is not None and capital >= min_cap, "كفاية رأس المال للعمولات",
@@ -227,33 +295,41 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     sys_any = knowledge.system_backtest(stocks, mkt, kb, gap_rule=False)    # reference: always fill at open
     grid, min_cap = capital_grid(stocks, mkt, kb, C)
     slots = best_slots(grid, capital)
+    profiles = {}
+    if provider == "yahoo":
+        try:
+            profiles = data.tradingview_profiles()
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"profiles: {type(e).__name__}: {str(e)[:80]}")
+    industry_map = {s: p["industry"] for s, p in profiles.items() if p.get("industry")}
+    ykbs = year_kbs(stocks, mkt, kb)
+    cap_eval = max(capital, min_cap or capital)
+    ab, adopted = ab_tests(stocks, mkt, kb, cap_eval, best_slots(grid, cap_eval), ykbs, industry_map)
+    trend, imap = adopted["trend"], (industry_map if adopted["industry_guard"] else None)
+    if trend or imap:
+        C = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend)
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
-    sysr = knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C,
-                                     slippage=RULES["slippage"], risk_cap=RULES["risk_cap"],
-                                     min_ratio=RULES["min_ratio"], kill_dd=RULES["kill_dd"])
-    stress = knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=20,
-                                       slippage=RULES["slippage"] * 2.5, risk_cap=RULES["risk_cap"],
-                                       min_ratio=RULES["min_ratio"], kill_dd=RULES["kill_dd"])
-    no_breaker = knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=20,
-                                           slippage=RULES["slippage"], risk_cap=RULES["risk_cap"],
-                                           min_ratio=RULES["min_ratio"], kill_dd=None)
+    sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
+    stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
+    no_breaker = _real(stocks, mkt, kb, C, capital, slots, kill_dd=None, industry=imap)
     sysr["per_year"] = knowledge.per_year(sysr.get("trade_list", []))
     fdr_names = {p["name"] for p in kb["patterns"] if p.get("fdr_ok") and p["direction"] > 0 and p["is_selected"]}
 
     def suite(cap, sl, sysr_c, stress_c):
-        wf_c = walk_forward(stocks, mkt, kb, cap, sl)
+        wf_c = walk_forward(stocks, mkt, kb, cap, sl, ykbs=ykbs, trend=trend, industry=imap)
         mc_c = monte_carlo(sysr_c)
-        rob_c = robustness(stocks, mkt, kb, C, cap, sl)
-        return {"capital": cap, "slots": sl, "walk_forward": wf_c, "monte_carlo": mc_c, "robustness": rob_c,
-                "trust": trust_checks(sysr_c, wf_c, mc_c, rob_c, stress_c, len(fdr_names), cap, min_cap)}
+        rob_c = robustness(stocks, mkt, kb, C, cap, sl, industry=imap)
+        lk_c = luck(stocks, mkt, kb, C, cap, sl, industry=imap)
+        return {"capital": cap, "slots": sl, "walk_forward": wf_c, "monte_carlo": mc_c, "robustness": rob_c, "luck": lk_c,
+                "trust": trust_checks(sysr_c, wf_c, mc_c, rob_c, stress_c, len(fdr_names), cap, min_cap, lk_c)}
 
     mine = suite(capital, slots, sysr, stress)
-    wf, mc, rob, trust = mine["walk_forward"], mine["monte_carlo"], mine["robustness"], mine["trust"]
+    wf, mc, rob, trust, lk = mine["walk_forward"], mine["monte_carlo"], mine["robustness"], mine["trust"], mine["luck"]
     at_min = None
     if min_cap and min_cap != capital:
         s2 = best_slots(grid, min_cap)
-        r2 = _real(stocks, mkt, kb, C, min_cap, s2, n_random=100)
-        st2 = _real(stocks, mkt, kb, C, min_cap, s2, slippage=RULES["slippage"] * 2.5)
+        r2 = _real(stocks, mkt, kb, C, min_cap, s2, n_random=100, industry=imap)
+        st2 = _real(stocks, mkt, kb, C, min_cap, s2, slippage=RULES["slippage"] * 2.5, industry=imap)
         at_min = suite(min_cap, s2, r2, st2)
         at_min["system"] = brief(r2)
         at_min["system"]["per_year"] = knowledge.per_year(r2.get("trade_list", []))
@@ -262,7 +338,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                     n_random=50) if fdr_names else {"trades": 0}
     sysr["usd"] = usd_view(sysr, kb, provider)
     sysr["beats_bank"] = bool((sysr.get("cagr_pct") or -99) > BANK_RATE_PCT)
-    money_cfg = {"capital": capital, "slots": slots, "risk_cap": RULES["risk_cap"], "min_gain_cost": RULES["min_ratio"],
+    money_cfg = {"capital": capital, "slots": slots, "trend": trend, "industry_guard": bool(imap),
+                 "risk_cap": RULES["risk_cap"], "min_gain_cost": RULES["min_ratio"],
                  "slippage_pct": RULES["slippage"], "kill_dd": RULES["kill_dd"], "pause_days": money.PAUSE_DAYS,
                  "bank_rate_pct": BANK_RATE_PCT, "bank_rate_note": BANK_RATE_NOTE, "recommended_min_capital": min_cap,
                  "fees": {"fixed_egp": costs.FIXED_EGP, "var_pct": costs.VAR_PCT, "fra_min_egp": costs.FRA_MIN_EGP}}
@@ -271,11 +348,16 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     liq_last = mkt["liq"].iloc[-1]
     liquid = sorted(s for s, v in liq_last.items() if v >= knowledge.LIQ_PCT and s in recent)
     pats = kb["patterns"]
+    today = mkt["ew"].index[-1] + pd.Timedelta(days=1)
+    live_tab = knowledge.pattern_table(stocks, kb["_base"], today)
+    live_selection = {p["name"]: p["is"]["edge_pct"] for p in live_tab if p["direction"] > 0 and p["is_selected"]}
+    live_veto = [p["name"] for p in live_tab if p["direction"] < 0 and p["is_selected"]]
     common = {"version": version, "generated_at": _now(), "provider": provider, "period_requested": period,
               "universe_size": len(stocks), "period": kb["period"], "split_date": kb["split_date"]}
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "patterns.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(common, baseline=kb["baseline"], tested=len(pats),
+        json.dump(dict(common, baseline=kb["baseline"], tested=len(pats), live_selection=live_selection,
+                       live_veto=live_veto,
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
                        validated_bearish=[p["name"] for p in pats if p["validated"] and p["direction"] < 0],
                        patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)
@@ -283,7 +365,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         json.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
-                       walk_forward=wf, monte_carlo=mc, robustness=rob, at_recommended_capital=at_min,
+                       walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
+                       filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), system_reference=brief(ref),
                        system_without_gap_rule=brief(sys_any),
@@ -291,7 +374,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
         json.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
-                   "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
+                   "profiles": profiles, "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
     vb = [p for p in pats if p["validated"] and p["direction"] > 0]
     print(f"v{version}: {len(stocks)}/{len(syms)} stocks, {kb['period']}, split {kb['split_date']}, "
           f"{len(liquid)} liquid, {len(vb)} validated bullish patterns, runtime {time.time() - t0:.0f}s")
@@ -305,6 +388,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("MONTE CARLO:", mc)
     print("ROBUSTNESS:", [(r["stop_atr"], r["target_atr"], r["cagr_pct"]) for r in rob])
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
+    print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
     print("verdict:", verdict_ar(sysr, capital))
     return {"kb": kb, "system": sysr, "liquid": liquid}
 

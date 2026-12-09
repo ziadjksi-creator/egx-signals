@@ -39,7 +39,7 @@ def prepare(sym, df):
     st = {"sym": sym, "dates": d.index, "flags": flags,
           "value": d["value_avg20"].to_numpy(float),
           "above50": np.where(d["sma50"].notna(), (d["close"] > d["sma50"]).astype(float), np.nan)}
-    for k in ("open", "high", "low", "close", "atr"):
+    for k in ("open", "high", "low", "close", "atr", "sma100", "sma200"):
         st[k] = d[k].to_numpy(float)
     return st
 
@@ -163,10 +163,11 @@ def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
             "patterns": patterns, "_base": base, "_split": split}
 
 
-def _candidates(stocks, kb, gap_rule=True, end=None, only=None):
+def _candidates(stocks, kb, gap_rule=True, end=None, only=None, trend=None):
     """Every OOS day (from the KB split up to `end`): the stocks the analyst would rank (IS-selected patterns,
     no recent bearish veto, stop <= 8%, reward/risk >= 1.5), plus the pool of all tradable stock-days for the
-    random benchmark. only: restrict to a subset of pattern names (e.g. the FDR survivors)."""
+    random benchmark. only: restrict to a subset of pattern names (e.g. the FDR survivors).
+    trend: 'sma200' / 'sma100' = only stocks closing above that average (the stock's own uptrend)."""
     split = kb["_split"]
     sel = {p["name"]: p["is"]["edge_pct"] for p in kb["patterns"]
            if p["direction"] > 0 and p["is_selected"] and (only is None or p["name"] in only)}
@@ -194,13 +195,18 @@ def _candidates(stocks, kb, gap_rule=True, end=None, only=None):
         recent = b | np.r_[False, b[:-1]] | np.r_[False, False, b[:-2]]
         with np.errstate(invalid="ignore", divide="ignore"):
             ok = st["valid"] & oos & (cnt > 0) & ~recent & (st["risk"] <= 8) & (st["gain"] / st["risk"] >= 1.5)
+            if trend:
+                ok = ok & (st["close"] > st[trend])  # NaN (too little history) -> False
         for i in np.flatnonzero(ok):
-            cands[st["dates"][i]].append((score[i] + 0.1 * (cnt[i] - 1), si, i))
-    return {"cands": cands, "pool": pool, "sel": sel, "bear": bear, "end": end}
+            # same ranking as the live analyst: sum of the patterns' edges, +0.1 per extra pattern,
+            # ties broken by liquidity (the more traded stock fills closer to the planned price)
+            tie = 1e-6 * math.log10(max(float(st["value"][i]) if st["value"][i] == st["value"][i] else 1.0, 1.0))
+            cands[st["dates"][i]].append((score[i] + 0.1 * (cnt[i] - 1) + tie, si, i))
+    return {"cands": cands, "pool": pool, "sel": sel, "bear": bear, "end": end, "trend": trend}
 
 
 def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital=None, slippage=0.0,
-              risk_cap=None, min_ratio=None, kill_dd=None):
+              risk_cap=None, min_ratio=None, kill_dd=None, industry=None, jitter=None):
     """Walk the OOS days in time order, booking exits before each day's decisions.
     Each new position gets account/max_pos (rebalanced on the current realized account), limited by free cash.
     capital=None: reference model (fixed % fee, fractional amounts).
@@ -211,6 +217,7 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
     cash = start
     open_ = [None] * max_pos
     brk = money.Breaker(kill_dd) if kill_dd else None
+    rng = np.random.default_rng(jitter) if jitter is not None else None  # luck test: random order among near-ties
     trades, curve = [], []
 
     def equity():
@@ -235,14 +242,17 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
         if reg == "bear" and br < GATE_BREADTH:
             continue  # executive: no new longs in a falling, narrow market
         held = {p["sym"] for p in open_ if p}
-        for cand in sorted(C["cands"][t], key=lambda c: c[0], reverse=True):
+        inds = {industry.get(p["sym"]) for p in open_ if p} - {None} if industry else set()
+        day = C["cands"][t]
+        keys = [c[0] + (rng.random() * 1e-4 if rng is not None else 0.0) for c in day]
+        for _, cand in sorted(zip(keys, day), key=lambda kc: kc[0], reverse=True):
             free = [k for k in range(max_pos) if open_[k] is None]
             if not free:
                 break
             sc, si, i = cand[:3]
             st = stocks[si]
-            if st["sym"] in held:
-                continue
+            if st["sym"] in held or (industry and industry.get(st["sym"]) in inds):
+                continue  # one position per stock, and (optionally) per industry
             if len(cand) > 3:  # exit-parameter variant: its own return, exit bar, stop and target
                 base_r, j, risk_i, gain_i = float(cand[3]), int(cand[4]), float(cand[5]), float(cand[6])
             else:
@@ -264,6 +274,8 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
             cash -= value
             open_[k] = {"exit": st["dates"][j], "value": value, "pnl": value * r / 100, "sym": st["sym"]}
             held.add(st["sym"])
+            if industry and industry.get(st["sym"]):
+                inds.add(industry[st["sym"]])
             trades.append({"date": t, "exit": st["dates"][j], "symbol": st["sym"], "ret": float(r),
                            "base_ret": base_r, "gross": float(gross), "cost": float(cost), "value": float(value),
                            "weight": float(value / eq) if eq > 0 else 0.0, "price": float(st["close"][i]),
@@ -278,7 +290,8 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
 
 
 def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7, gap_rule=True,
-                    capital=None, slippage=0.0, risk_cap=None, min_ratio=None, kill_dd=None, cands=None):
+                    capital=None, slippage=0.0, risk_cap=None, min_ratio=None, kill_dd=None, cands=None, industry=None,
+                    jitter=None):
     """Run Scout -> Analyst -> Executive on the OOS period using ONLY in-sample knowledge.
     gap_rule: apply the live entry rule (no entry if the open is >1.5% above the signal close) to the system
     AND to the random benchmark, so both face the same fills.
@@ -286,14 +299,14 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
     account size; returns, CAGR and drawdown use the money model (see _allocate)."""
     split = kb["_split"]
     C = cands or _candidates(stocks, kb, gap_rule)
-    A = _allocate(stocks, mkt, kb, C, max_pos, fee, capital, slippage, risk_cap, min_ratio, kill_dd)
+    A = _allocate(stocks, mkt, kb, C, max_pos, fee, capital, slippage, risk_cap, min_ratio, kill_dd, industry, jitter)
     trades = A["trades"]
     res = {"max_positions": max_pos, "selected_patterns": len(C["sel"]), "veto_patterns": len(C["bear"]),
            "oos_start": str(split.date()),
            "entry_rule": "skip if open > close +1.5%" if gap_rule else "always enter at open",
            "money": {"capital": capital, "slots": max_pos, "slippage_pct": slippage, "risk_cap": risk_cap,
-                     "min_gain_cost": min_ratio, "kill_dd": kill_dd,
-                     "cost_model": "thndr" if capital else f"fixed {fee}%/side"}}
+                     "min_gain_cost": min_ratio, "kill_dd": kill_dd, "trend": C.get("trend"),
+                     "industry_guard": bool(industry), "cost_model": "thndr" if capital else f"fixed {fee}%/side"}}
     if not trades:
         res.update({"trades": 0, "validated": False})
         return res

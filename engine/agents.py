@@ -89,14 +89,23 @@ class Analyst:
     def __init__(self, kb=None):
         pats = {p["name"]: p for p in (kb or {}).get("patterns", [])}
         self.pats = pats
-        good = {n: p for n, p in pats.items() if p["direction"] > 0 and p.get("validated")}
-        self.basis = "validated"
+        live = (kb or {}).get("live_selection")
+        self.live_edges = None
+        if live:  # the walk-forward rule applied today: patterns chosen on all history so far
+            self.live_edges = {n: e for n, e in live.items() if n in pats}
+            good = {n: pats[n] for n in self.live_edges}
+            self.basis = "walk_forward"
+        else:
+            good = {n: p for n, p in pats.items() if p["direction"] > 0 and p.get("validated")}
+            self.basis = "validated"
         if not good:
             good = {n: p for n, p in pats.items() if p["direction"] > 0 and p.get("is_selected")}
             self.basis = "in_sample_only" if good else ("none" if not pats else "no_edge")
         self.good = good
 
     def _edge(self, k):
+        if self.live_edges is not None and k in self.live_edges:
+            return self.live_edges[k] or 0.0
         p = self.good.get(k)
         return (p["full"].get("edge_pct") or 0.0) if p else 0.0
 
@@ -111,7 +120,8 @@ class Analyst:
                 use = s["active"][:]
             if use:
                 edges = sorted((self._edge(k) for k in use), reverse=True)
-                exp_edge = edges[0] + 0.25 * sum(edges[1:])
+                # same score as the backtest: sum of the patterns' edges, +0.1 per extra pattern
+                exp_edge = sum(edges) + 0.1 * (len(edges) - 1)
                 best = max(use, key=self._edge)
                 entry = s["close"]
                 stop, t1, risk, gain = _trade_levels(entry, s["atr"])
@@ -124,7 +134,8 @@ class Analyst:
                     "patterns": use, "patterns_ar": [NAMES[k][0] for k in use],
                     "expected_edge": _r(exp_edge), "best_pattern": NAMES[best][0],
                     "hist_win_rate": bp.get("oos", {}).get("win_rate_pct"), "hist_trades": bp.get("full", {}).get("n"),
-                    "score": _r(tech, 1), "bear_recent_ar": [NAMES[k][0] for k in s["bear_recent"]]})
+                    "score": _r(tech, 1), "bear_recent_ar": [NAMES[k][0] for k in s["bear_recent"]],
+                    "_value": s.get("value") or 0.0})
             for p in s["pending"]:
                 k = p["pattern"]
                 trig = p["trigger"]
@@ -136,12 +147,16 @@ class Analyst:
                     "target2": _r(p["target"]) if p.get("target") and p["target"] > t1 else None,
                     "validated": k in self.good, "hist_edge": kp.get("full", {}).get("edge_pct"),
                     "hist_win_rate": kp.get("oos", {}).get("win_rate_pct")})
-        setups.sort(key=lambda x: (x["expected_edge"] or 0, x["score"] or 0), reverse=True)
+        # ties broken by liquidity, exactly like the backtest
+        setups.sort(key=lambda x: (round(x["expected_edge"] or 0, 6), x.get("_value") or 0), reverse=True)
+        for x in setups:
+            x.pop("_value", None)
         found = len(pending)
         # keep it actionable: proven patterns within 6%, unproven ones only when the trigger is within 3%
         pending = [p for p in pending if p["distance_pct"] is not None and 0 < p["distance_pct"] <= (6 if p["validated"] else 3)]
         pending.sort(key=lambda x: (not x["validated"], x["distance_pct"]))
-        basis_ar = {"validated": "أنماط اتأكدت على فترة ما اتدربتش عليها",
+        basis_ar = {"walk_forward": "أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة",
+                    "validated": "أنماط اتأكدت على فترة ما اتدربتش عليها",
                     "in_sample_only": "أنماط نجحت في الجزء الأول من التاريخ بس (غير مؤكدة)",
                     "no_edge": "مفيش نمط اتأكد إنه أحسن من السوق",
                     "none": "قاعدة المعرفة لسه ما اتبنتش (درجة فنية فقط)"}[self.basis]
@@ -152,7 +167,21 @@ class Analyst:
 
 
 DEFAULT_MONEY = {"slots": MAX_POS, "risk_cap": money.RISK_CAP, "min_gain_cost": money.MIN_GAIN_COST,
-                 "slippage_pct": costs.SLIPPAGE_PCT, "kill_dd": money.KILL_DD}
+                 "slippage_pct": costs.SLIPPAGE_PCT, "kill_dd": money.KILL_DD, "trend": None, "industry_guard": False}
+TREND_AR = {"sma200": "200", "sma100": "100"}
+
+
+def _warnings(prof, today):
+    """Things an experienced trader checks before buying (shown on the card, not tested on history)."""
+    out = []
+    nxt = prof.get("earnings_release_next_date")
+    if nxt and today:
+        days = (pd.Timestamp(nxt) - pd.Timestamp(today)).days
+        if 0 <= days <= 7:
+            out.append(f"نتائج أعمال الشركة متوقعة يوم {nxt}: السهم ممكن يتحرك جامد في أي اتجاه")
+    if isinstance(prof.get("net_income"), (int, float)) and prof["net_income"] < 0:
+        out.append("الشركة خسرانة في آخر 12 شهر")
+    return out
 
 
 class Executive:
@@ -162,7 +191,9 @@ class Executive:
         pats = (kb or {}).get("patterns", [])
         # veto with the same bearish patterns the backtest used (selected on in-sample data);
         # without a knowledge base yet, fall back to the bearish chart patterns
-        self.bear_ok = ({p["name"] for p in pats if p["direction"] < 0 and p.get("is_selected")} if pats
+        live_veto = (kb or {}).get("live_veto")
+        self.bear_ok = (set(live_veto) if live_veto is not None else
+                        {p["name"] for p in pats if p["direction"] < 0 and p.get("is_selected")} if pats
                         else set(CHART_BEAR))
 
     @staticmethod
@@ -178,10 +209,12 @@ class Executive:
                 f"أقصى خسارة لو الوقف اتضرب {cfg['risk_cap'] * 100:g}% من رأس المال",
                 f"متدخلش لو هدف الصفقة أقل من {cfg['min_gain_cost']:g} أضعاف عمولتها (عمولات ثاندر الحقيقية)",
                 f"إيقاف مؤقت للدخول بعد خسارة {cfg['kill_dd'] * 100:g}% من أعلى رصيد",
+                *([f"السهم لازم يكون فوق متوسط {TREND_AR.get(cfg['trend'], cfg['trend'])} يوم (اتجاهه هو كمان طالع)"] if cfg.get("trend") else []),
+                *(["صفقة واحدة بس في كل قطاع"] if cfg.get("industry_guard") else []),
                 "متدخلش لو السهم فتح فوق حد الدخول بأكتر من 1.5%",
                 "اخرج عند الهدف أو الوقف أو بعد 10 جلسات"]
 
-    def run(self, analyst, scout, capital, system_validated, money_cfg=None, account=None):
+    def run(self, analyst, scout, capital, system_validated, money_cfg=None, account=None, profiles=None):
         cfg = dict(DEFAULT_MONEY, **{k: v for k, v in (money_cfg or {}).items() if k in DEFAULT_MONEY and v is not None})
         slots = max(1, int(cfg["slots"]))
         account = account or {}
@@ -190,10 +223,15 @@ class Executive:
         paused = account.get("paused_until")
         m = scout["market"]
         gate = bool(m["regime"] == "bear" and (m["breadth50"] if m["breadth50"] is not None else 100) < GATE_BREADTH)
+        profiles = profiles or {}
+        today = account.get("today")
+        trend = cfg.get("trend")
         decisions, eligible = [], []
         for s in analyst["setups"]:
             st = scout["stocks"][s["symbol"]]
             vetoes = [k for k in st["bear_recent"] if k in self.bear_ok]
+            last = st.get("last")
+            below = bool(trend and last is not None and not (last.get("close", 0) > (last.get(trend) or float("inf"))))
             if gate:
                 action, why = "راقب", "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
             elif vetoes:
@@ -202,15 +240,27 @@ class Executive:
                 action, why = "رفض", f"وقف الخسارة بعيد ({s['risk_pct']}%)"
             elif s["rr"] < MIN_RR:
                 action, why = "رفض", f"العائد/المخاطرة ضعيف ({s['rr']})"
+            elif below:
+                action, why = "رفض", f"السهم تحت متوسط {TREND_AR.get(trend, trend)} يوم (اتجاهه نازل)"
             else:
                 action, why = "مؤهل", ""
                 eligible.append(s)
-            decisions.append(dict(s, action=action, reason=why))
+            prof = profiles.get(s["symbol"], {})
+            extra = {"warn": _warnings(prof, today)}
+            if prof:
+                extra["profile"] = {k: prof.get(k) for k in ("sector", "industry", "price_earnings_ttm", "return_on_equity",
+                                                            "earnings_release_next_date") if prof.get(k) is not None}
+            decisions.append(dict(s, action=action, reason=why, **extra))
         # sizing with the same money rules as the backtest: slot money, 2% risk cap, whole shares (bought up to
         # entry_max), real Thndr costs, and the fee filter. The app re-sizes for the user's own capital.
         chosen = 0
+        ind = lambda sym: (profiles.get(sym) or {}).get("industry")
+        used_ind = {ind(h) for h in held} - {None} if cfg.get("industry_guard") else set()
         for d in decisions:
             if d["action"] != "مؤهل":
+                continue
+            if cfg.get("industry_guard") and ind(d["symbol"]) and ind(d["symbol"]) in used_ind:
+                d.update(action="راقب", reason=f"عندك صفقة في نفس القطاع ({ind(d['symbol'])})")
                 continue
             if paused:
                 d.update(action="راقب", reason=f"إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}%")
@@ -232,6 +282,8 @@ class Executive:
                 continue
             d.update(action="ادخل", shares=pos["shares"], cost=pos["value"])
             chosen += 1
+            if cfg.get("industry_guard") and ind(d["symbol"]):
+                used_ind.add(ind(d["symbol"]))
         mode = "live" if system_validated else "trial"
         n_in = sum(1 for d in decisions if d["action"] == "ادخل")
         if gate:

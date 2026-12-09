@@ -64,6 +64,26 @@ def tradingview_live(symbols, day) -> dict:
     return out
 
 
+def tradingview_profiles() -> dict:
+    """Sector, industry, next earnings date and a few fundamentals for every EGX stock (one request).
+    Used for the one-position-per-industry guard and as warnings on the decision cards."""
+    import json
+    import urllib.request
+    cols = ["sector", "industry", "earnings_release_next_date", "earnings_release_date", "price_earnings_ttm",
+            "return_on_equity", "debt_to_equity", "net_income", "dividends_yield", "market_cap_basic"]
+    req = urllib.request.Request(TV_SCAN, data=json.dumps({"columns": cols, "range": [0, 600]}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    out = {}
+    for r in json.load(urllib.request.urlopen(req, timeout=30)).get("data", []):
+        d = dict(zip(cols, r.get("d") or []))
+        sym = r["s"].split(":", 1)[1] + ".CA"
+        for k in ("earnings_release_next_date", "earnings_release_date"):
+            if d.get(k):
+                d[k] = str(pd.Timestamp(d[k], unit="s").date())
+        out[sym] = {k: (round(v, 3) if isinstance(v, float) else v) for k, v in d.items() if v is not None}
+    return out
+
+
 def with_live_bar(df: pd.DataFrame, day, bar: dict | None) -> pd.DataFrame:
     """Append today's partial bar when the daily history doesn't have it yet (Yahoo's daily bar lags in session)."""
     if not bar or df.empty or df.index[-1].date() >= day or not bar.get("close", 0) > 0:

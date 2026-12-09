@@ -460,6 +460,25 @@ def test_validation_suite_runs_on_a_universe_with_selected_patterns():
     assert {c["key"] for c in checks} >= {"random", "bank", "robust", "fdr", "capital"}
     assert all(isinstance(c["ok"], bool) and c["label_ar"] for c in checks)
 
+
+def test_executive_trend_filter_industry_guard_and_warnings():
+    base = {"risk_pct": 4.0, "rr": 1.67, "patterns_ar": ["x"], "entry": 10.0, "entry_max": 10.15, "stop": 9.6,
+            "target": 11.0, "gain_pct": 10.0}
+    setups = [dict(base, symbol="A.CA"), dict(base, symbol="B.CA"), dict(base, symbol="C.CA")]
+    up, down = pd.Series({"close": 10.0, "sma200": 9.0}), pd.Series({"close": 10.0, "sma200": 11.0})
+    stocks = {"A.CA": {"bear_recent": [], "last": up}, "B.CA": {"bear_recent": [], "last": up},
+              "C.CA": {"bear_recent": [], "last": down}}
+    scout = {"market": {"regime": "bull", "breadth50": 60.0}, "stocks": stocks}
+    prof = {"A.CA": {"industry": "Banks", "earnings_release_next_date": "2026-12-12", "net_income": -5.0},
+            "B.CA": {"industry": "Banks"}, "C.CA": {"industry": "Steel"}}
+    out = Executive().run({"setups": setups}, scout, 10000, True, money_cfg={"trend": "sma200", "industry_guard": True},
+                          account={"today": "2026-12-09"}, profiles=prof)
+    d = {x["symbol"]: x for x in out["decisions"]}
+    assert d["A.CA"]["action"] == "ادخل" and len(d["A.CA"]["warn"]) == 2       # earnings in 3 days + losses
+    assert d["B.CA"]["action"] == "راقب" and "القطاع" in d["B.CA"]["reason"]   # same industry as A
+    assert d["C.CA"]["action"] == "رفض" and "متوسط 200" in d["C.CA"]["reason"]  # below its 200-day average
+    assert any("قطاع" in r for r in out["rules"]) and any("200" in r for r in out["rules"])
+
 if __name__ == "__main__":
     failed = 0
     for n, f in list(globals().items()):

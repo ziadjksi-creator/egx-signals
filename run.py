@@ -12,7 +12,8 @@ from engine.agents import Scout, Analyst, Executive
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
-        "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp")
+        "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
+        "warn", "profile")
 
 
 def _jsonable(o):
@@ -98,8 +99,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     if (bt.get("money") or {}).get("capital") not in (None, capital):
         money_cfg.pop("slots", None)  # tested for another capital: fall back to the default slots
     act = jr.active(journal)
-    account = {"active": len(act), "held": [p["symbol"] for p in act], "paused_until": jr.paused_until(journal, today_cairo)}
-    exe = Executive(kb).run(analyst, scout, capital, validated, money_cfg=money_cfg, account=account)
+    account = {"active": len(act), "held": [p["symbol"] for p in act], "paused_until": jr.paused_until(journal, today_cairo),
+               "today": str(today_cairo)}
+    exe = Executive(kb).run(analyst, scout, capital, validated, money_cfg=money_cfg, account=account,
+                            profiles=(uni or {}).get("profiles") or {})
     slots = exe["money"]["slots"]
     bar_date = str(max(df.index[-1] for df in dfs.values()).date()) if dfs else None
     session = jr.market_session(now)

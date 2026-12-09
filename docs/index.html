@@ -91,7 +91,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.6.1';
+const UI_VERSION='0.6.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -211,6 +211,8 @@ function decisionCard(p,i){
   <div class="row"><span>صافي الهدف بعد العمولة</span><b class="g">${pc(p.fee.net,2)}</b></div>
   <div class="row"><span class="r">أقصى خسارة لو الوقف اتضرب</span><b class="r">${n(f(p.fee.risk))} ج</b></div>`:`<div class="m">${p.why}</div>`}
   ${chips(p.patterns_ar)}
+  ${(p.warn||[]).map(w=>`<div class="m" style="color:var(--r)">⚠️ ${esc(w)}</div>`).join('')}
+  ${p.profile?`<div class="m">${esc(p.profile.industry||p.profile.sector||'')}${p.profile.price_earnings_ttm!=null?` • مكرر الربحية ${n(f(p.profile.price_earnings_ttm))}`:''}${p.profile.return_on_equity!=null?` • العائد على حقوق الملكية ${n(Math.round(p.profile.return_on_equity)+'%')}`:''}</div>`:''}
   <div class="m" style="margin-top:6px">${p.hist_win_rate!=null?`نسبة نجاح أقوى نمط تاريخيًا ${n(p.hist_win_rate+'%')} • `:''}العائد/المخاطرة ${n(f(p.rr))} • خروج بعد 10 جلسات لو ما وصلش</div>
   ${p.go?`<p style="margin:8px 0 0"><button data-copy="${i}">📋 انسخ الأمر</button> <a class="btn" href="https://thndr.app" target="_blank" rel="noopener">افتح ثاندر</a></p>`:''}</div>`;
 }
@@ -295,6 +297,10 @@ function renderKB(){
    <details><summary>كل الأنماط (${P.length})</summary><table>${head}${P.map(row).join('')}</table></details>
    <p class="m">"الميزة" = متوسط ربح الصفقة بعد النمط ناقص متوسط السوق في نفس اليوم، بعد الرسوم. الأنماط اللي صفقاتها أقل من 30 مستخبية من الجدول ده.</p>`;
 }
+function filt(){
+  const F=BT.filter_tests;if(!F||!F.rows||!F.rows.length)return'';
+  return `<h3>فلاتر جديدة اتجربت (على ${egp(F.capital)})</h3><table><tr><th>الفلتر</th><th>سنين كسبانة</th><th>سنة بسنة</th><th>سنويًا</th><th>أقصى هبوط</th></tr>${F.rows.map(r=>`<tr${r.adopted?' style="font-weight:700"':''}><td>${esc(r.label_ar)}${r.adopted?' ✅':''}</td><td class="n">${r.wf_positive}/${r.wf_years}</td><td class="n">${pc(r.wf_total_pct,0)}</td><td class="n">${r.cagr_pct!=null?pc(r.cagr_pct,0):'-'}</td><td class="n">${r.max_drawdown_pct!=null?n(r.max_drawdown_pct+'%'):'-'}</td></tr>`).join('')}</table>
+   <p class="m">✅ = اللي البرنامج شغال بيه. أي فلتر بيتضاف بس لو كان أحسن في الاختبار سنة بسنة، ومزودش الهبوط، وفضل ثابت مع إعدادات الوقف والهدف المختلفة.</p>`}
 function renderTrust(){
   if(!BT||!BT.trust){return}
   const T=BT.trust,ok=T.filter(t=>t.ok).length,W=BT.walk_forward||[],MC=BT.monte_carlo,R=BT.robustness||[];
@@ -313,7 +319,7 @@ function renderTrust(){
   $('trust').classList.remove('m');
   $('trust').innerHTML=`<p style="margin:0 0 8px"><b>على رأس مالك (${egp(cap)}): عدّى ${n(ok+' من '+T.length)}.</b> ${verdict}</p>
    ${T.map(line).join('')}
-   ${alt}${wf}${mc}${rob}`;
+   ${alt}${wf}${mc}${rob}${filt()}`;
 }
 function renderBT(){
   if(!BT||!BT.system)return;
