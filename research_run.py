@@ -60,7 +60,8 @@ def capital_grid(stocks, mkt, kb, C):
                    "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                    "avg_value_egp": r.get("avg_value_egp"), "profit_factor": r.get("profit_factor"),
                    "sharpe": r.get("sharpe"), "expectancy_pct": r.get("expectancy_pct"),
-                   "avg_win_pct": r.get("avg_win_pct"), "avg_loss_pct": r.get("avg_loss_pct")}
+                   "avg_win_pct": r.get("avg_win_pct"), "avg_loss_pct": r.get("avg_loss_pct"),
+                   "cagr_wo_top5_pct": (r.get("without_top5") or {}).get("cagr_pct"), "top5_share_pct": r.get("top5_share_pct")}
             row["beats_bank"] = bool(row["cagr_pct"] is not None and row["cagr_pct"] > BANK_RATE_PCT)
             row["per_year"] = knowledge.per_year(r.get("trade_list", []))
             rows.append(row)
@@ -269,6 +270,12 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None):
         add("luck", lk["cagr_p10"] > 0 and lk["cagr_median"] > BANK_RATE_PCT, "النتيجة مش ضربة حظ",
             f"لما الاختيار بين الأسهم المتساوية بيتعاد {lk['runs']} مرة: العائد السنوي غالبًا {lk['cagr_median']:g}% "
             f"(من {lk['cagr_p10']:g}% لـ {lk['cagr_p90']:g}%)")
+    wo = sysr.get("without_top5") or {}
+    if wo:
+        add("concentration", (wo.get("cagr_pct") or -99) > 0 and (sysr.get("top5_share_pct") or 100) < 50,
+            "النتيجة مش معتمدة على كام صفقة",
+            f"من غير أكبر 5 صفقات: العائد السنوي {wo.get('cagr_pct')}%، والـ5 دول لوحدهم جابوا "
+            f"{sysr.get('top5_share_pct')}% من المكسب")
     add("fdr", fdr_n > 0, "اختبار الصدفة الإحصائية",
         f"{fdr_n} نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة")
     add("capital", min_cap is not None and capital >= min_cap, "كفاية رأس المال للعمولات",
@@ -555,11 +562,13 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     mine = suite(capital, slots, sysr, stress)
     wf, mc, rob, trust, lk = mine["walk_forward"], mine["monte_carlo"], mine["robustness"], mine["trust"], mine["luck"]
     at_min = None
-    if min_cap and min_cap != capital:
-        s2 = best_slots(grid, min_cap)
-        r2 = _real(stocks, mkt, kb, C, min_cap, s2, n_random=100, industry=imap)
-        st2 = _real(stocks, mkt, kb, C, min_cap, s2, slippage=RULES["slippage"] * 2.5, industry=imap)
-        at_min = suite(min_cap, s2, r2, st2)
+    # a second full check at a bigger account: at 1,000 EGP the fixed fees alone eat a big part of every trade
+    alt = min_cap if (min_cap and min_cap != capital) else (10000 if capital < 10000 else None)
+    if alt:
+        s2 = best_slots(grid, alt)
+        r2 = _real(stocks, mkt, kb, C, alt, s2, n_random=100, industry=imap)
+        st2 = _real(stocks, mkt, kb, C, alt, s2, slippage=RULES["slippage"] * 2.5, industry=imap)
+        at_min = suite(alt, s2, r2, st2)
         at_min["system"] = brief(r2)
         at_min["system"]["per_year"] = knowledge.per_year(r2.get("trade_list", []))
         at_min["trust_score"] = f"{sum(t['ok'] for t in at_min['trust'])}/{len(at_min['trust'])}"

@@ -183,7 +183,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.25.0';
+const UI_VERSION='0.25.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -629,7 +629,9 @@ function renderTrust(){
   const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
   if(TR.cap==null){const c=cap();TR.cap=caps.filter(x=>x<=c).pop()||caps[0]}
   const A=BT.at_recommended_capital,CT=BT.confidence_test,MT=BT.model_rank_test;
+  const Aset=TR.set==='rec'&&A?A:null,WF=((Aset?Aset.walk_forward:BT.walk_forward)||[]).filter(w=>!w.partial&&w.trades),WFp=WF.filter(w=>(w.account_pct||0)>0).length;
   $('trust').innerHTML=`
+   ${WF.length&&WFp<WF.length/2?`<div class="glass note warn">⚠️ <b>اقرا ده الأول:</b> لما الأنماط بتتختار كل سنة من السنين اللي قبلها بس (زي ما هيحصل معاك في الحقيقة)، النظام كسب في ${L(WFp)} سنة بس من ${L(WF.length)} على ${num(Aset?Aset.capital:(BT.money||{}).capital||1000)} ج. الأرقام الكبيرة اللي تحت جاية من فترة اختبار واحدة، وممكن تكون متفائلة. ابدأ بمبلغ صغير وتابع سجل الصفقات الورقية الأول.</div>`:''}
    <div class="glass note">
     <div class="m">حرّك الشريط وشوف النظام بيعمل إيه بكل مبلغ (اختبار على ${L(f(BT.system&&BT.system.years||3))} سنين ما اتدربش عليها، بعمولات ثاندر الحقيقية)</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><b style="font-size:22px" id="tc-cap"></b><span class="tag" id="tc-verd"></span></div>
@@ -682,7 +684,8 @@ function renderTrust(){
     $('tc-pf').textContent=r.profit_factor!=null?(+r.profit_factor).toFixed(2):'—';$('tc-pf').className=r.profit_factor>=1.5?'up':r.profit_factor!=null&&r.profit_factor<1?'dn':'';
     $('tc-sh').textContent=r.sharpe!=null?(+r.sharpe).toFixed(2):'—';$('tc-sh').className=r.sharpe>=1?'up':r.sharpe!=null&&r.sharpe<0?'dn':'';
     $('tc-ex').textContent=r.expectancy_pct!=null?(r.expectancy_pct>0?'+':'')+(+r.expectancy_pct).toFixed(2)+'%':'—';
-    $('tc-wl').innerHTML=r.avg_win_pct!=null?`الصفقة الكسبانة في المتوسط <b class="up">${pc(r.avg_win_pct,1)}</b> والخسرانة <b class="dn">${pc(r.avg_loss_pct,1)}</b>`:'';
+    $('tc-wl').innerHTML=(r.avg_win_pct!=null?`الصفقة الكسبانة في المتوسط <b class="up">${pc(r.avg_win_pct,1)}</b> والخسرانة <b class="dn">${pc(r.avg_loss_pct,1)}</b>`:'')
+      +(r.cagr_wo_top5_pct!=null?`<br>من غير أكبر 5 صفقات: <b class="${r.cagr_wo_top5_pct>bank?'up':'dn'}">${pc(r.cagr_wo_top5_pct,0)}</b> في السنة (الـ5 دول جابوا ${L(r.top5_share_pct+'%')} من المكسب)`:'');
     const mx=Math.max(60,bank,r.cagr_pct||0);$('tc-b1').style.width=Math.max(0,(r.cagr_pct||0)/mx*100)+'%';$('tc-b2').style.width=bank/mx*100+'%';
     $('tc-b1').style.background=(r.cagr_pct||0)<0?'var(--r)':'linear-gradient(90deg,#7c8cff,#22d3ee)';
     const yrs=BT.system&&BT.system.years||3,end=c*Math.pow(1+(r.cagr_pct||0)/100,1);

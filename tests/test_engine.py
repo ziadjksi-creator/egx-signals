@@ -581,3 +581,19 @@ def test_backtest_reports_profit_factor_and_sharpe():
     r = knowledge.system_backtest(st, mkt, kb, capital=10000)
     if r.get("trades"):
         assert "profit_factor" in r and "sharpe" in r and "expectancy_pct" in r
+
+
+def test_result_without_biggest_trades():
+    """The account is also reported without its 5 biggest winners, so a lucky handful can't pass as an edge."""
+    from engine import data, knowledge
+    dfs, _, _, _ = data.fetch_universe("synthetic", "5y", [f"S{i}.CA" for i in range(20)], with_index=False)
+    st = [knowledge.prepare(s, d) for s, d in dfs.items()]
+    mkt = knowledge.market(st)
+    kb = knowledge.build_kb(st, mkt)
+    for p in kb["patterns"]:          # force some selections so the synthetic run trades
+        if p["direction"] > 0 and p["is"].get("n", 0) >= 30:
+            p["is_selected"] = True
+    r = knowledge.system_backtest(st, mkt, kb, capital=10000, n_random=5)
+    if r.get("trades", 0) >= 6:
+        assert r["without_top5"]["total_pct"] <= r["total_return_pct"] + 0.5
+        assert len(r["top_trades"]) == 5 and r["top_trades"][0]["ret"] >= r["top_trades"][-1]["ret"] - 50

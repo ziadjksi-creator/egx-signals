@@ -370,6 +370,17 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
         dr = np.diff(np.r_[1.0, eq]) / np.r_[1.0, eq][:-1]
         ex = dr - (1.20 ** (1 / 248) - 1)
         res["sharpe"] = round(float(ex.mean() / ex.std() * math.sqrt(248)), 2) if ex.std() > 0 else None
+    # how much of the result comes from a handful of trades: the account compounded without the 5 biggest winners
+    contrib = np.array([x["ret"] / 100 * x["weight"] for x in trades])
+    top = np.argsort(-contrib)[:5]
+    rest = np.delete(contrib, top)
+    eq_wo = float(np.prod(1 + rest)) if len(rest) else 1.0
+    res["without_top5"] = {"total_pct": round((eq_wo - 1) * 100, 1),
+                           "cagr_pct": round((eq_wo ** (1 / years) - 1) * 100, 1) if eq_wo > 0 else -100.0}
+    res["top_trades"] = [{"date": str(trades[i]["date"].date()), "symbol": trades[i]["symbol"],
+                          "ret": round(trades[i]["ret"], 1), "gross": round(trades[i]["gross"], 1)} for i in top]
+    pos = contrib[contrib > 0].sum()
+    res["top5_share_pct"] = round(float(contrib[top].clip(min=0).sum() / pos * 100), 1) if pos > 0 else None
     res["validated"] = bool(s["n"] >= 30 and s["edge_pct"] > 0 and (s["t"] or 0) >= 2 and pct >= 90)
     return res
 
