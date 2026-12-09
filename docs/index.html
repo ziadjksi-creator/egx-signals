@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.29.1';
+const UI_VERSION='0.29.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -577,7 +577,7 @@ function renderAlloc(){
    <div class="bar"><i class="grow" data-w="${v/c*100}" style="width:0;background:${col}"></i></div><div class="m" style="margin-top:2px">${why}</div></div>`;
   $('alloc').innerHTML=`<div class="glass note"><b>🧭 خطة رأس مالك (${num(c)} ج)</b>
    ${row('⚡','صفقات قصيرة (أيام)',A.short,'linear-gradient(90deg,#7c8cff,#22d3ee)',A.short?`اتختبرت: ${pc(A.s.cagr,0)} في السنة`:`على المبلغ ده العمولات بتاكل ربحها`)}
-   ${row('🏦','صندوق نقدي',A.cash,'#64748b',`حوالي ${L(A.mm.toFixed(0)+'%')} في السنة بأمان، وجاهز لأي فرصة`)}
+   ${row('🏦','صندوق نقدي',A.cash,'#64748b',`حوالي ${L(A.mm.toFixed(0)+'%')} في السنة (تقدير: 90% من فايدة البنك المركزي)، وجاهز لأي فرصة`)}
    <div class="m" style="margin-top:6px">كل الصفقات مدتها 15 يوم بالكتير. الجزء اللي في الصندوق النقدي بيغطي العمولات وأي نزول، وبيبقى جاهز لأي فرصة. ولو المبلغ صغير والعمولات بتاكل الربح، كله بيروح للصندوق.</div></div>`;
   setTimeout(()=>$('alloc').querySelectorAll('.grow').forEach(e=>e.style.width=e.dataset.w+'%'),60);
 }
