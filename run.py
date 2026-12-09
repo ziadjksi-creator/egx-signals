@@ -365,6 +365,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         errors.append(f"mom_paper: {type(e).__name__}: {str(e)[:80]}")
     if ((kb or {}).get("confidence") or {}).get("rank_by_model"):
         exe["eligible"].sort(key=lambda e: -(e.get("conf_base") or 0))
+    elif ((kb or {}).get("confidence") or {}).get("rank_by_blend"):  # patterns + model percentile (tested blend)
+        exe["eligible"].sort(key=lambda e: -((e.get("expected_edge") or 0) + (e.get("beats_pct") or 0) / 100))
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
     if session == "closed" and bar_date:
         state["final"] = {"date": bar_date, "watchlist": eligible[:4],

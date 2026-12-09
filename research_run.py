@@ -356,6 +356,41 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         model_test = {"capital": cap_eval, "slots": sl_e, "patterns_rank": pick(rb), "model_rank": pick(rm),
                       "adopted": better}
         conf_model["rank_by_model"] = better
+        # blended ranking: pattern score + the model's percentile (scaled to the patterns' typical score)
+        try:
+            pat = {st["sym"]: (lambda X_: X_[1] + 0.1 * np.maximum(X_[2] - 1, 0))(confidence.matrix(st, mkt, C["sel"])) for st in stocks}
+            allm = np.concatenate([v for v in scores.values()])
+            qs = np.nanquantile(allm, np.linspace(0, 1, 101))
+            allp = np.concatenate([v[v > 0] for v in pat.values()]) if pat else np.array([1.0])
+            scale = float(np.nanmedian(allp)) if len(allp) else 1.0
+            blend = {k_: pat[k_] + scale * np.interp(scores[k_], qs, np.linspace(0, 1, 101)) for k_ in scores}
+            Cb = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend, scores=blend)
+            rbl = _real(stocks, mkt, kb, Cb, cap_eval, sl_e, n_random=30, industry=imap)
+            bl_better = bool((rbl.get("cagr_pct") or -99) > (rb.get("cagr_pct") or -99)
+                             and (rbl.get("max_drawdown_pct") or -99) >= (rb.get("max_drawdown_pct") or -99) - 2)
+            model_test["blend_rank"] = dict(pick(rbl), better=bl_better)
+            if bl_better and not better:
+                C, conf_model["rank_by_blend"] = Cb, True
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"blend: {type(e).__name__}: {str(e)[:80]}")
+        # is the confidence model stable? retrain every year on the years before it only, score that year
+        try:
+            rows = confidence.candidate_rows(stocks, mkt, C["sel"], C["bear"])
+            kind = conf_model.get("target") or "return"
+            wf_c = []
+            for yr in sorted({d.year for d in rows["date"] if d >= kb["_split"]}):
+                tr, te = np.asarray(rows["date"].year < yr), np.asarray(rows["date"].year == yr)
+                if tr.sum() < 500 or te.sum() < 50:
+                    continue
+                mdl = confidence._variant(kind, rows["X"], rows, tr)
+                pp = confidence.predict(mdl, rows["X"][te])
+                rr = rows["ret"][te]
+                top = pp >= np.quantile(pp, 0.8)
+                wf_c.append({"year": int(yr), "n": int(te.sum()), "top20_ret_pct": round(float(rr[top].mean()), 2),
+                             "all_ret_pct": round(float(rr.mean()), 2), "lift_pct": round(float(rr[top].mean() - rr.mean()), 2)})
+            conf_model["test"]["by_year"] = wf_c
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"conf_wf: {type(e).__name__}: {str(e)[:80]}")
         if better:
             C = Cm
         # bet sizing (meta-labeling, Lopez de Prado): same picks, the slice scaled by the IS model's score
@@ -430,6 +465,15 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         hold_tests.append({"max_hold": mh, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                            "win_rate_pct": r.get("win_rate_pct"), "cagr_pct": r.get("cagr_pct"),
                            "max_drawdown_pct": r.get("max_drawdown_pct")})
+    # is 12 days really better than 10, or one lucky setting? same picks over the stop/target grid
+    hold_grid = []
+    for mh in (10, 12):
+        for sm in (1.0, 1.5, 2.0):
+            for tm in (2.0, 2.5, 3.0):
+                r = _real(stocks, mkt, kb, knowledge.exit_variant(stocks, C, sm, tm, max_hold=mh), cap_eval, sl_x,
+                          n_random=5, industry=imap)
+                hold_grid.append({"max_hold": mh, "stop_atr": sm, "target_atr": tm, "cagr_pct": r.get("cagr_pct"),
+                                  "max_drawdown_pct": r.get("max_drawdown_pct")})
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
@@ -487,7 +531,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
                        exit_tests={"capital": cap_eval, "rows": exit_tests},
-                       hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
+                       hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), system_reference=brief(ref),
