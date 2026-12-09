@@ -280,6 +280,21 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     else:
         symbols = [f"S{i}.CA" for i in range(30)]
     dfs, _, _, errors = data.fetch_universe(provider, period, symbols, with_index=False)
+    # Yahoo's daily bar for today often arrives hours after the close (sometimes the next day). After the close,
+    # TradingView's session bar IS the final daily bar, so build today's bar from it: the after-close decision
+    # then comes right after 2:30 instead of the next morning. Yahoo's bar replaces it on later runs.
+    cn = now.astimezone(ZoneInfo("Africa/Cairo"))
+    if provider == "yahoo" and dfs and cn.weekday() in (6, 0, 1, 2, 3) and cn.time() >= dt.time(14, 50):
+        missing = [s_ for s_, d_ in dfs.items() if d_.index[-1].date() < cn.date()]
+        if len(missing) > 0.5 * len(dfs):
+            try:
+                bars = data.tradingview_live(missing, cn.date())
+                for s_, b_ in bars.items():
+                    dfs[s_] = data.with_live_bar(dfs[s_], cn.date(), b_)
+                if bars:
+                    errors.append(f"today's bar from TradingView for {len(bars)} stocks (Yahoo not out yet)")
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"close bars: {type(e).__name__}: {str(e)[:80]}")
     scout = Scout().run(dfs, liquid=set(liquid) if liquid and provider == "yahoo" else None)
     analyst = Analyst(kb).run(scout)
     validated = strategy_validated(out_dir)
