@@ -261,6 +261,8 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
                 base_r, j, risk_i, gain_i = float(st["ret"][i]), int(st["jx"][i]), float(st["risk"][i]), float(st["gain"][i])
             eq = equity()
             budget = min(eq / max_pos, cash)
+            if C.get("sizes") is not None:  # bet sizing (meta-labeling): stronger setups get a bigger slice
+                budget = min(budget * float(C["sizes"][st["sym"]][i]), cash)
             gross = base_r + 2 * fee
             if capital:
                 adv = float(st["value"][i]) if st["value"][i] == st["value"][i] else None

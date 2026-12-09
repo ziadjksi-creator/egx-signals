@@ -325,7 +325,10 @@ def train(stocks, mkt, kb_is, kb_full, split):
     except ImportError:
         pass
     for kind in kinds:
-        m = _variant(kind, rows["X"], rows, is_m)
+        try:
+            m = _variant(kind, rows["X"], rows, is_m)
+        except Exception:  # noqa: BLE001 - e.g. too little data for the trees: skip that trial
+            continue
         p = predict(m, rows["X"][~is_m])
         y, r = rows["y"][~is_m], rows["ret"][~is_m]
         top = p >= np.quantile(p, 0.8)

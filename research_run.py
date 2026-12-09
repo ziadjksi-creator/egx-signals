@@ -343,6 +343,20 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         conf_model["rank_by_model"] = better
         if better:
             C = Cm
+        # bet sizing (meta-labeling, Lopez de Prado): same picks, the slice scaled by the IS model's score
+        # percentile (bottom third 50%, middle 75%, top third 100% of a normal slot)
+        try:
+            allp = np.concatenate([v for v in scores.values()])
+            q1, q2 = np.nanquantile(allp, [1 / 3, 2 / 3])
+            sizes = {k_: np.where(v >= q2, 1.0, np.where(v >= q1, 0.75, 0.5)) for k_, v in scores.items()}
+            Cs = dict(C, sizes=sizes)
+            rsz = _real(stocks, mkt, kb, Cs, cap_eval, sl_e, n_random=20, industry=imap)
+            rb2 = _real(stocks, mkt, kb, C, cap_eval, sl_e, n_random=20, industry=imap)
+            model_test["sizing"] = {"flat": pick(rb2), "sized": pick(rsz),
+                                    "better": bool((rsz.get("cagr_pct") or -99) / max(1, abs(rsz.get("max_drawdown_pct") or 99))
+                                                   > (rb2.get("cagr_pct") or -99) / max(1, abs(rb2.get("max_drawdown_pct") or 99)))}
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"sizing: {type(e).__name__}: {str(e)[:80]}")
     # second strategy: monthly momentum (weeks-to-months), fixed rules, judged on the full history and the
     # same unseen years as the pattern system, at several capitals, plus a robustness grid
     mom = None
