@@ -1,6 +1,6 @@
 {
- "version": "0.5.6",
- "generated_at": "2026-12-09T10:29:51Z",
+ "version": "0.6.0",
+ "generated_at": "2026-12-09T10:35:12Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -15,35 +15,50 @@
    "high": 11.9,
    "low": 11.77,
    "close": 11.85,
-   "volume": 210294.0,
+   "volume": 220294.0,
    "source": "tradingview",
-   "at": "2026-12-09T12:30+02:00"
+   "at": "2026-12-09T12:35+02:00"
   },
   "JUFO.CA": {
    "open": 22.0,
    "high": 22.04,
    "low": 21.84,
-   "close": 21.93,
-   "volume": 93802.0,
+   "close": 21.94,
+   "volume": 96611.0,
    "source": "tradingview",
-   "at": "2026-12-09T12:30+02:00"
+   "at": "2026-12-09T12:32+02:00"
   }
  },
- "universe_size": 139,
+ "universe_size": 140,
  "capital": 1000.0,
  "market": {
-  "stocks_scanned": 139,
-  "liquid": 139,
+  "stocks_scanned": 140,
+  "liquid": 140,
   "regime": "bear",
-  "breadth50": 30.9,
-  "breadth200": 41.7,
+  "breadth50": 30.7,
+  "breadth200": 41.4,
   "advancers": 31,
-  "decliners": 105,
-  "index_change_pct": -0.94
+  "decliners": 106,
+  "index_change_pct": -1.01
+ },
+ "money": {
+  "slots": 2,
+  "risk_cap": 0.02,
+  "min_gain_cost": 3.0,
+  "slippage_pct": 0.1,
+  "kill_dd": 0.1,
+  "capital": 1000.0,
+  "free_slots": 0
+ },
+ "account": {
+  "paused_until": null,
+  "drawdown_pct": null,
+  "active": 2,
+  "slots": 2
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و30.9% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 105.",
+   "summary_ar": "فحصت 140 سهم (140 سيولتهم كويسة). الاتجاه العام هابط، و30.7% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 106.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
@@ -110,7 +125,7 @@
     {
      "name": "bearish_engulfing",
      "ar": "الابتلاع البيعي",
-     "count": 31
+     "count": 32
     },
     {
      "name": "shooting_star",
@@ -187,7 +202,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.1,
+     "score": 53.4,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -213,7 +228,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 51.9,
+     "score": 52.2,
      "bear_recent_ar": []
     },
     {
@@ -236,7 +251,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.4,
+     "score": 42.7,
      "bear_recent_ar": []
     }
    ],
@@ -488,7 +503,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.1,
+     "score": 53.4,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -516,7 +531,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 51.9,
+     "score": 52.2,
      "bear_recent_ar": [],
      "action": "راقب",
      "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
@@ -541,7 +556,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.4,
+     "score": 42.7,
      "bear_recent_ar": [],
      "action": "راقب",
      "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
@@ -553,6 +568,9 @@
     "وقف الخسارة لا يزيد عن 8% من سعر الدخول",
     "العائد المتوقع ضعف المخاطرة تقريبًا (1.5 على الأقل)",
     "أقصى صفقتين في نفس الوقت، ورأس المال مقسوم عليهم",
+    "أقصى خسارة لو الوقف اتضرب 2% من رأس المال",
+    "متدخلش لو هدف الصفقة أقل من 3 أضعاف عمولتها (عمولات ثاندر الحقيقية)",
+    "إيقاف مؤقت للدخول بعد خسارة 10% من أعلى رصيد",
     "متدخلش لو السهم فتح فوق حد الدخول بأكتر من 1.5%",
     "اخرج عند الهدف أو الوقف أو بعد 10 جلسات"
    ]
@@ -623,6 +641,8 @@
    "win_rate_pct": null,
    "avg_ret_pct": null,
    "total_pct": null,
+   "drawdown_pct": null,
+   "avg_cost_pct": null,
    "open": 2,
    "pending": 0,
    "skipped": 0,
@@ -671,8 +691,8 @@
     "entry_price": 22.0,
     "stop_price": 20.9506,
     "target_price": 23.749,
-    "last_price": 21.93,
-    "unrealized_pct": -0.52,
+    "last_price": 21.94,
+    "unrealized_pct": -0.47,
     "days": 1,
     "due_today": false
    }
@@ -680,9 +700,7 @@
   "history": []
  },
  "picks": [],
- "errors": [
-  "GTWL.CA: no data"
- ],
+ "errors": [],
  "kb_date": "2026-12-09T10:14:11Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
