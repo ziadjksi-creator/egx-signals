@@ -3,7 +3,7 @@ docs/patterns.json (what works on EGX), docs/backtest.json (3-agent system on un
 import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
-from engine import confidence, costs, data, knowledge, money, strategy, universe
+from engine import confidence, momentum, costs, data, knowledge, money, strategy, universe
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -342,6 +342,29 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         conf_model["rank_by_model"] = better
         if better:
             C = Cm
+    # second strategy: monthly momentum (weeks-to-months), fixed rules, judged on the full history and the
+    # same unseen years as the pattern system, at several capitals, plus a robustness grid
+    mom = None
+    try:
+        mom = {"rules_ar": "مرة في الشهر: أقوى الأسهم صعودًا في آخر 6 شهور (من الأسهم السايلة اللي فوق متوسط 200 يوم)، "
+                           "وكاش في صندوق نقدي لو السوق كله تحت متوسط 200 يوم",
+               "by_capital": [], "grid": []}
+        for capm in (1000, 5000, 25000):
+            for kk in ((1, 2) if capm <= 5000 else (2,)):
+                r = momentum.backtest(stocks, mkt, capital=capm, k=kk, bank_rate=BANK_RATE_PCT)
+                ro = momentum.backtest(stocks, mkt, capital=capm, k=kk, bank_rate=BANK_RATE_PCT, start=kb["_split"])
+                if r:
+                    mom["by_capital"].append(dict({x: r[x] for x in r if x not in ("recent_trades", "curve")},
+                                                  oos_cagr_pct=ro and ro["cagr_pct"], oos_dd_pct=ro and ro["max_drawdown_pct"],
+                                                  curve=r["curve"], recent_trades=r["recent_trades"]))
+        for lk in (63, 126, 252):
+            for kk in (1, 2, 3):
+                r = momentum.backtest(stocks, mkt, capital=25000, k=kk, look=lk, bank_rate=BANK_RATE_PCT)
+                if r:
+                    mom["grid"].append({"look": lk, "k": kk, "cagr_pct": r["cagr_pct"], "max_drawdown_pct": r["max_drawdown_pct"]})
+        mom["now"] = momentum.current_picks(stocks, mkt)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"momentum: {type(e).__name__}: {str(e)[:120]}")
     # exit management: move the stop to break-even / trail it, judged at the evaluation capital
     exit_tests = []
     sl_x = best_slots(grid, cap_eval)
@@ -406,7 +429,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       exit_tests={"capital": cap_eval, "rows": exit_tests}, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
+                       exit_tests={"capital": cap_eval, "rows": exit_tests}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), system_reference=brief(ref),
@@ -431,6 +454,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
     print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
     print("EXIT TESTS:", exit_tests)
+    print("MOMENTUM:", mom and [(r["capital"], r["k"], r["cagr_pct"], r["max_drawdown_pct"], r["oos_cagr_pct"], r["trades_per_year"]) for r in mom["by_capital"]],
+          mom and [(g["look"], g["k"], g["cagr_pct"]) for g in mom["grid"]])
     print("CONFIDENCE:", (conf_model or {}).get("test"), "| rank test:", model_test)
     print("verdict:", verdict_ar(sysr, capital))
     return {"kb": kb, "system": sysr, "liquid": liquid}

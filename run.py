@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import confidence, data, events, knowledge, news, universe, journal as jr
+from engine import confidence, data, events, knowledge, momentum, news, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -307,6 +307,18 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     dfs, kb, today_cairo, news_map, bool(exe.get("gate_closed")))
     except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
+    mom_now = None
+    try:  # the monthly strategy's current ranking (it trades once a month; the page shows what it would hold)
+        sts = []
+        for s_, df_ in dfs.items():
+            try:
+                sts.append(knowledge.prepare(s_, df_))
+            except Exception:  # noqa: BLE001
+                pass
+        if len(sts) >= 10:
+            mom_now = momentum.current_picks(sts, knowledge.market(sts))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"momentum: {type(e).__name__}: {str(e)[:80]}")
     if ((kb or {}).get("confidence") or {}).get("rank_by_model"):
         exe["eligible"].sort(key=lambda e: -(e.get("conf_base") or 0))
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
@@ -325,7 +337,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date,
-           "decision_date": final["date"], "live": live, "quotes": quotes, "news_status": news_status,
+           "decision_date": final["date"], "live": live, "quotes": quotes, "momentum_now": mom_now, "news_status": news_status,
            "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "money": exe["money"],

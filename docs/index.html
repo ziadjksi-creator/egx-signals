@@ -137,6 +137,8 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
     <div class="cards" id="decisions"><div class="skel"></div><div class="skel"></div></div>
     <h2>تحت المراقبة <small>ممكن تتحول لفرصة</small></h2>
     <div class="cards" id="watch"></div>
+    <h2>📅 الاستثمار الشهري <small>صفقات أطول، مرة في الشهر</small></h2>
+    <div id="mom"></div>
   </section>
 
   <section class="view" id="v-mine">
@@ -174,7 +176,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.9.3';
+const UI_VERSION='0.10.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -473,6 +475,26 @@ function fillForm(sellId){
     saveFills(A);closeSheet();renderReal();renderOps();toast('اتحفظت ✓')};
 }
 
+/* ---------- monthly momentum strategy ---------- */
+function renderMom(){
+  const N=DATA.momentum_now,B=BT&&BT.momentum;if(!N&&!B){$('mom').innerHTML='';return}
+  const c=cap(),R=(B&&B.by_capital)||[];
+  const pick=R.filter(r=>r.capital<=c).sort((a,b)=>b.capital-a.capital||b.cagr_pct-a.cagr_pct)[0]||R[0];
+  const k=pick?pick.k:2,bank=(BT&&BT.money||{}).bank_rate_pct||20;
+  const nx=N?new Date(N.next_rebalance+'T12:00:00Z').toLocaleDateString('ar-EG',{month:'long'}):'';
+  $('mom').innerHTML=`${pick?`<div class="glass note ${pick.cagr_pct>bank&&pick.max_drawdown_pct>-30?'ok':pick.cagr_pct>0?'':'bad'}">
+     <b>${esc(B.rules_ar)}</b>
+     <div class="kpis" style="margin-top:10px"><div class="glass kpi"><b class="${pick.cagr_pct>0?'up':'dn'}">${pick.cagr_pct>0?'+':''}${pick.cagr_pct}%</b><span>في السنة (${pick.years} سنة)</span></div>
+      <div class="glass kpi"><b class="dn">${pick.max_drawdown_pct}%</b><span>أقصى نزول</span></div>
+      <div class="glass kpi"><b>${pick.trades_per_year}</b><span>عملية في السنة</span></div></div>
+     <div class="m" style="margin-top:8px">على ${num(pick.capital)} ج بـ${k===1?'سهم واحد':k+' أسهم'} • آخر ${L(f((BT.system||{}).years||3))} سنين (ما اتدربش عليها): ${pc(pick.oos_cagr_pct,0)} في السنة • المؤشر ${pc(pick.index_cagr_pct,0)} • البنك ${L(bank+'%')} • العمولات أكلت ${L(pick.fees_pct_of_capital+'%')} من رأس المال في الفترة كلها</div></div>`:''}
+   ${N?(N.market_ok?`<div class="cards">${N.picks.slice(0,Math.max(k,2)).map((p,i)=>{const q=Q(p.symbol),px=q&&q.price||p.price;return `<div class="glass sc" style="animation-delay:${i*70}ms;cursor:default;--accent:rgba(34,211,238,.6)">
+      <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div><div><div class="px">${f(px)}</div><div class="ch up">▲ ${p.mom_pct}% في 6 شهور</div></div></div>
+      <div class="status" style="margin-top:10px">${i<k?`✅ ده اللي هيتشال في الشهر الجاي لو فضل في المركز ده`:`احتياطي لو سهم من اللي فوق نزل`} • التنفيذ أول جلسة في ${esc(nx)} • ${(()=>{const sl=c/k,n=Math.floor(sl/px);return n>0?`رشّح ${n} سهم ≈ ${num(n*px)} ج`:'رأس المال مش كفاية'})()}</div></div>`}).join('')}</div>`
+     :`<div class="glass note warn">🏦 السوق كله تحت متوسط 200 يوم: الاستراتيجية دي بتقول خليك كاش في صندوق نقدي لحد ما السوق يتعدل.</div>`):''}
+   <div class="m" style="margin:8px 4px">الفلوس اللي مش في صفقة متسيبهاش فاضية: صندوق نقدي (Money Market) بيدي قريب من فايدة البنك وتقدر تسحب منه في أي وقت.</div>`;
+}
+
 /* ---------- market ---------- */
 function renderMarket(){
   const M=DATA.market||{},RG={bull:['صاعد','up'],neutral:['محايد',''],bear:['هابط','dn']}[DATA.regime]||['—',''];
@@ -520,6 +542,9 @@ function renderTrust(){
    ${BT.exit_tests?`<details class="glass note"><summary><b>🚪 إدارة الخروج: اتجرب إيه؟</b></summary><div class="m" style="margin:8px 0">نفس الصفقات بطرق خروج مختلفة على ${num(BT.exit_tests.capital)} ج:</div>
     ${BT.exit_tests.rows.map(r=>`<div class="row"><span>${esc(r.label_ar)}</span><b class="ltr ${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,0)} سنويًا • نزول ${pc(r.max_drawdown_pct,0)}</b></div>`).join('')}
     <div class="m" style="margin-top:6px">${(()=>{const R=BT.exit_tests.rows,b=R.reduce((a,x)=>(x.cagr_pct||-99)>(a.cagr_pct||-99)?x:a,R[0]);return b.mode==='fixed'?'الوقف الثابت هو الأحسن، فالبرنامج سايبه.':`"${esc(b.label_ar)}" كسب في الاختبار. هيتراجع أكتر قبل ما يتعمد.`})()}</div></details>`:''}
+   ${BT.momentum&&BT.momentum.grid&&BT.momentum.grid.length?`<details class="glass note"><summary><b>📅 الاستثمار الشهري: النتيجة ثابتة ولا حظ؟</b></summary><div class="m" style="margin:8px 0">نفس القاعدة بفترات وعدد أسهم مختلفين (على 25,000 ج، 10 سنين):</div>
+    <table><tr><th>الفترة</th><th>سهم</th><th>سهمين</th><th>3 أسهم</th></tr>${[63,126,252].map(l=>`<tr><td>${l===63?'3 شهور':l===126?'6 شهور':'سنة'}</td>${[1,2,3].map(kk=>{const g=BT.momentum.grid.find(x=>x.look===l&&x.k===kk);return `<td class="${g&&g.cagr_pct>0?'up':'dn'} ltr">${g?g.cagr_pct+'%':'-'}</td>`}).join('')}</tr>`).join('')}</table>
+    <div class="m" style="margin-top:6px">لو أغلب الخانات خضرا، يبقى الميزة مش معتمدة على إعداد واحد محظوظ.</div></details>`:''}
    <details class="glass note"><summary><b>⚖️ حدود النظام بصراحة</b></summary><div class="m" style="margin-top:8px;line-height:1.9">
     • مفيش نظام بيكسب 100%. حتى الأقوى عنده سنين وحشة، واحتمال تخسر في أي صفقة حوالي 50%.<br>
     • البيانات من ياهو للتاريخ ومن TradingView للحظي (متأخرة 15 دقيقة).<br>
@@ -620,7 +645,7 @@ async function load(manual){
   const sig=x=>(x.watchlist||[]).map(w=>w.symbol).join('|')+'#'+x.decision_date;
   if(DATA&&sig(DATA)!==sig(d)){toast('🔔 قرار اليوم اتحدث');buzz();setTimeout(buzz,250)}
   DATA=d;BT=b||BT;UNI=u||UNI;
-  if(changed||manual){renderHead();renderOps();renderMine();renderReal();renderMarket();renderTrust();flashPrices();strongNotify();syncApp()}
+  if(changed||manual){renderHead();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();flashPrices();strongNotify();syncApp()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
