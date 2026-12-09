@@ -54,6 +54,7 @@ svg text{font-size:10px;fill:var(--muted)}
  <div id="extra" style="margin-top:8px"></div>
 </div>
 <div id="banner"></div>
+<div id="stale"></div>
 <div id="exits"></div>
 
 <h2>📈 خطتك</h2>
@@ -87,7 +88,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.5.3';
+const UI_VERSION='0.5.4';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -308,6 +309,9 @@ async function load(){
   [DATA,KB,BT]=await Promise.all([getJSON('signals.json'),getJSON('patterns.json'),getJSON('backtest.json')]);
   if(!DATA){$('meta').textContent='لا توجد بيانات بعد، أول تشغيل على GitHub لسه ما خلصش.';renderKB();renderBT();renderPlan();return}
   const M=DATA.market||{};
+  const age=(Date.now()-new Date(DATA.generated_at))/36e5,cd=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),hm=cd.getHours()*60+cd.getMinutes();
+  const staleNow=age>3&&[0,1,2,3,4].includes(cd.getDay())&&hm>=660&&hm<=960;
+  $('stale').innerHTML=staleNow?`<div class="card warn">⚠️ آخر تحديث من ${n(Math.round(age))} ${Math.round(age)<=10?'ساعات':'ساعة'}. السيرفر متأخر، متعتمدش على الإشارات النهارده لحد ما يرجع.</div>`:'';
   $('meta').innerHTML=`حالة السوق: ${RG[DATA.regime]||'-'} • ${M.breadth50??'-'}% فوق متوسط 50 • ${DATA.session==='open'?'الجلسة شغالة':'السوق مقفول'} • آخر تحديث: ${new Date(DATA.generated_at).toLocaleString('ar-EG')}`;
   $('ver').textContent=`واجهة v${UI_VERSION} • محرك v${DATA.version}`+(APP?` • تطبيق v${appVer()}`:'');
   render();renderKB();renderBT();if(!EDIT)renderPlan();webNotify();

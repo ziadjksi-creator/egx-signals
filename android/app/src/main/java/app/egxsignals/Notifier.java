@@ -190,6 +190,21 @@ final class Notifier {
         return out;
     }
 
+    /** True on a trading day (Sun-Thu) between 11:00 and 16:00 Cairo when the last update is > 3 h old:
+     *  the server stopped, so the user must not rely on silence. */
+    static boolean stale(String generatedAt, long nowMs) {
+        try {
+            long gen = java.time.Instant.parse(generatedAt).toEpochMilli();
+            java.time.ZonedDateTime t = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.of("Africa/Cairo"));
+            int dow = t.getDayOfWeek().getValue();  // Mon=1 .. Sun=7
+            boolean tradingDay = dow == 7 || dow <= 4;
+            int hm = t.getHour() * 60 + t.getMinute();
+            return tradingDay && hm >= 11 * 60 && hm <= 16 * 60 && nowMs - gen > 3 * 3600_000L;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     static void checkAndNotify(Context c) throws Exception {
         JSONObject d = new JSONObject(fetch(MainActivity.SITE + "signals.json?t=" + System.currentTimeMillis()));
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -202,6 +217,11 @@ final class Notifier {
         JSONArray alerts = d.optJSONArray("alerts");
         if (alerts != null) {  // v0.5.1+: the server sends ready-made alarm events
             int rung = processAlerts(c, alerts);
+            if (stale(d.optString("generated_at"), System.currentTimeMillis())) {
+                String day = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+                ringOnce(c, "stale:" + day, "البيانات واقفة",
+                        "آخر تحديث للإشارات من أكتر من 3 ساعات. متعتمدش على المنبه النهارده لحد ما يرجع.");
+            }
             sp.edit().putString("last_check", d.optString("generated_at")).apply();
             Log.i(TAG, "checked v" + d.optString("version") + " alerts=" + alerts.length() + " rung=" + rung
                     + " alarm=" + alarmOn(c));
