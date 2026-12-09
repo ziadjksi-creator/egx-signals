@@ -1,41 +1,41 @@
 {
- "version": "0.9.0",
- "generated_at": "2026-12-09T13:17:22Z",
+ "version": "0.11.0",
+ "generated_at": "2026-12-09T13:42:32Z",
  "provider": "yahoo",
  "period_requested": "10y",
- "universe_size": 199,
+ "universe_size": 250,
  "period": {
-  "start": "2017-01-09",
-  "end": "2026-12-07"
+  "start": "2013-04-01",
+  "end": "2026-12-08"
  },
- "split_date": "2023-11-26",
+ "split_date": "2022-11-13",
  "baseline": {
   "is": {
-   "n": 223043,
-   "avg_ret_pct": 0.094,
-   "win_rate_pct": 44.8
+   "n": 210823,
+   "avg_ret_pct": -0.142,
+   "win_rate_pct": 43.1
   },
   "oos": {
-   "n": 101893,
-   "avg_ret_pct": 0.413,
-   "win_rate_pct": 48.2
+   "n": 159186,
+   "avg_ret_pct": 0.59,
+   "win_rate_pct": 49.1
   }
  },
  "tested": 63,
  "live_selection": {
-  "bullish_marubozu": 0.384,
-  "macd_cross": 0.248,
-  "bb_squeeze_breakout": 1.134,
-  "high_52w_breakout": 0.926,
-  "donchian_breakout": 0.554,
-  "volume_breakout": 0.661,
-  "double_bottom": 0.531,
-  "triple_bottom": 0.547,
-  "inv_head_shoulders": 0.724,
-  "asc_triangle": 0.507,
-  "sym_triangle": 0.414,
-  "resistance_breakout": 0.566,
-  "bull_flag": 0.611
+  "inverted_hammer": 0.131,
+  "bullish_marubozu": 0.446,
+  "bb_squeeze_breakout": 0.964,
+  "high_52w_breakout": 0.949,
+  "donchian_breakout": 0.603,
+  "volume_breakout": 0.715,
+  "double_bottom": 0.57,
+  "triple_bottom": 0.612,
+  "inv_head_shoulders": 0.674,
+  "asc_triangle": 0.557,
+  "sym_triangle": 0.388,
+  "resistance_breakout": 0.519,
+  "bull_flag": 0.596
  },
  "live_veto": [
   "bearish_engulfing",
@@ -60,232 +60,243 @@
    "atrp",
    "hi252",
    "rr",
-   "liq"
+   "liq",
+   "sector"
   ],
   "kind": "ridge",
   "w": [
-   0.796274,
-   -0.11418,
-   0.179771,
-   0.231758,
-   -0.002822,
-   0.099492,
-   0.109164,
-   -0.04926,
-   0.14654,
-   0.025582,
-   -0.023754,
-   0.246145,
-   -0.084294,
-   0.074418,
-   -0.163535
+   0.802921,
+   -0.288521,
+   0.327629,
+   0.202203,
+   -0.007312,
+   0.004192,
+   0.218875,
+   -0.046091,
+   0.171487,
+   0.089173,
+   -0.151616,
+   0.250622,
+   0.04807,
+   0.098727,
+   -0.186173,
+   0.053044
   ],
   "mu": [
-   0.890825,
-   0.75187,
-   0.605516,
-   0.62771,
-   0.097922,
-   0.064677,
-   0.005929,
-   0.059572,
-   0.343782,
-   0.616982,
-   0.032375,
-   -0.202353,
-   1.651765,
-   0.663571
+   0.880886,
+   0.657509,
+   0.611908,
+   0.655452,
+   0.100324,
+   0.063553,
+   -0.003859,
+   0.04852,
+   0.297223,
+   0.607021,
+   0.032343,
+   -0.202783,
+   1.651203,
+   0.664543,
+   0.000652
   ],
   "sd": [
-   0.791276,
-   1.17766,
-   0.214073,
-   0.483415,
-   0.214572,
-   0.105044,
-   0.1986,
-   0.060745,
-   1.091444,
-   0.135937,
-   0.00749,
-   0.164595,
-   0.037891,
-   0.205916
+   0.818665,
+   1.099151,
+   0.206,
+   0.475221,
+   0.213931,
+   0.105956,
+   0.204144,
+   0.068653,
+   1.047005,
+   0.145797,
+   0.007667,
+   0.163843,
+   0.038576,
+   0.202819,
+   0.135619
   ],
   "target": "return",
   "calibration": [
    {
-    "lo": -1000000000.83977,
-    "hi": 0.25203,
-    "n": 2820,
-    "pred_pct": 36.118,
-    "win_pct": 52.7,
-    "avg_ret_pct": 0.95
+    "lo": -1000000000.96139,
+    "hi": 0.05157,
+    "n": 4333,
+    "pred_pct": 37.266,
+    "win_pct": 51.5,
+    "avg_ret_pct": 0.84
    },
    {
-    "lo": 0.25203,
-    "hi": 0.50808,
-    "n": 2820,
-    "pred_pct": 58.8,
-    "win_pct": 48.4,
-    "avg_ret_pct": 0.42
+    "lo": 0.05157,
+    "hi": 0.29507,
+    "n": 4333,
+    "pred_pct": 59.826,
+    "win_pct": 49.9,
+    "avg_ret_pct": 0.78
    },
    {
-    "lo": 0.50808,
-    "hi": 0.71206,
-    "n": 2820,
-    "pred_pct": 77.354,
-    "win_pct": 48.5,
-    "avg_ret_pct": 0.74
+    "lo": 0.29507,
+    "hi": 0.5288,
+    "n": 4334,
+    "pred_pct": 76.844,
+    "win_pct": 50.0,
+    "avg_ret_pct": 0.93
    },
    {
-    "lo": 0.71206,
-    "hi": 0.98859,
-    "n": 2820,
-    "pred_pct": 96.194,
-    "win_pct": 48.2,
-    "avg_ret_pct": 0.73
+    "lo": 0.5288,
+    "hi": 0.84055,
+    "n": 4332,
+    "pred_pct": 93.608,
+    "win_pct": 52.1,
+    "avg_ret_pct": 1.23
    },
    {
-    "lo": 0.98859,
-    "hi": 1000000002.45712,
-    "n": 2820,
-    "pred_pct": 133.196,
-    "win_pct": 51.0,
+    "lo": 0.84055,
+    "hi": 1000000002.74118,
+    "n": 4334,
+    "pred_pct": 127.128,
+    "win_pct": 51.3,
     "avg_ret_pct": 1.67
    }
   ],
   "hold": [
    {
     "atr_lo": 0.0,
-    "atr_hi": 0.0275,
-    "n": 2533,
+    "atr_hi": 0.0274,
+    "n": 2813,
     "p25": 3,
     "median": 5,
     "p75": 10
    },
    {
-    "atr_lo": 0.0275,
-    "atr_hi": 0.0333,
-    "n": 2532,
+    "atr_lo": 0.0274,
+    "atr_hi": 0.0334,
+    "n": 2813,
     "p25": 3,
     "median": 6,
     "p75": 10
    },
    {
-    "atr_lo": 0.0333,
-    "atr_hi": 0.0385,
-    "n": 2532,
+    "atr_lo": 0.0334,
+    "atr_hi": 0.0386,
+    "n": 2813,
     "p25": 3,
     "median": 6,
     "p75": 10
    },
    {
-    "atr_lo": 0.0385,
+    "atr_lo": 0.0386,
     "atr_hi": 1.0,
-    "n": 2533,
+    "n": 2813,
     "p25": 3,
     "median": 6,
     "p75": 10
    }
   ],
   "score_q": [
-   -0.76054,
-   0.11822,
-   0.24961,
-   0.35198,
-   0.43272,
-   0.49827,
-   0.55867,
-   0.61481,
-   0.67355,
-   0.72623,
-   0.78171,
-   0.83668,
-   0.89465,
-   0.95243,
-   1.0168,
-   1.08683,
-   1.16699,
-   1.25854,
-   1.37823,
-   1.55445,
-   2.58553
+   -0.80027,
+   0.11505,
+   0.25351,
+   0.35346,
+   0.43018,
+   0.49528,
+   0.55579,
+   0.60994,
+   0.66387,
+   0.71656,
+   0.77094,
+   0.82487,
+   0.88016,
+   0.93794,
+   1.0019,
+   1.0676,
+   1.14151,
+   1.22835,
+   1.34019,
+   1.51237,
+   2.64717
   ],
   "test": {
-   "train_rows": 23665,
-   "test_rows": 14100,
+   "train_rows": 20977,
+   "test_rows": 21666,
    "target": "return",
-   "auc": 0.494,
-   "base_win_pct": 49.8,
-   "top20_win_pct": 51.0,
+   "auc": 0.504,
+   "base_win_pct": 50.9,
+   "top20_win_pct": 51.3,
    "top20_ret_pct": 1.67,
-   "bottom20_ret_pct": 0.95,
-   "all_ret_pct": 0.91,
-   "lift_pct": 0.77,
+   "bottom20_ret_pct": 0.84,
+   "all_ret_pct": 1.09,
+   "lift_pct": 0.58,
    "skill": true,
    "trials": {
     "win": {
-     "auc_win": 0.487,
-     "top20_win_pct": 49.4,
-     "top20_ret_pct": 1.43,
-     "bottom20_ret_pct": 0.99,
-     "lift_pct": 0.52
+     "auc_win": 0.498,
+     "top20_win_pct": 50.0,
+     "top20_ret_pct": 1.51,
+     "bottom20_ret_pct": 0.94,
+     "lift_pct": 0.42
     },
     "target": {
-     "auc_win": 0.485,
-     "top20_win_pct": 48.5,
-     "top20_ret_pct": 1.22,
-     "bottom20_ret_pct": 0.91,
-     "lift_pct": 0.32
+     "auc_win": 0.505,
+     "top20_win_pct": 51.1,
+     "top20_ret_pct": 1.51,
+     "bottom20_ret_pct": 0.93,
+     "lift_pct": 0.42
     },
     "return": {
-     "auc_win": 0.494,
-     "top20_win_pct": 51.0,
+     "auc_win": 0.504,
+     "top20_win_pct": 51.3,
      "top20_ret_pct": 1.67,
-     "bottom20_ret_pct": 0.95,
-     "lift_pct": 0.77
+     "bottom20_ret_pct": 0.84,
+     "lift_pct": 0.58
+    },
+    "boost": {
+     "auc_win": 0.512,
+     "top20_win_pct": 52.7,
+     "top20_ret_pct": 1.34,
+     "bottom20_ret_pct": 0.94,
+     "lift_pct": 0.25
     }
    },
    "calibration_is_model": [
     {
-     "lo": -1000000000.83977,
-     "hi": 0.25203,
-     "n": 2820,
-     "pred_pct": 0.1,
-     "win_pct": 52.7,
-     "avg_ret_pct": 0.95
+     "lo": -1000000000.96139,
+     "hi": 0.05157,
+     "n": 4333,
+     "pred_pct": -16.4,
+     "win_pct": 51.5,
+     "avg_ret_pct": 0.84
     },
     {
-     "lo": 0.25203,
-     "hi": 0.50808,
-     "n": 2820,
-     "pred_pct": 39.0,
-     "win_pct": 48.4,
-     "avg_ret_pct": 0.42
+     "lo": 0.05157,
+     "hi": 0.29507,
+     "n": 4333,
+     "pred_pct": 17.8,
+     "win_pct": 49.9,
+     "avg_ret_pct": 0.78
     },
     {
-     "lo": 0.50808,
-     "hi": 0.71206,
-     "n": 2820,
-     "pred_pct": 60.9,
-     "win_pct": 48.5,
-     "avg_ret_pct": 0.74
+     "lo": 0.29507,
+     "hi": 0.5288,
+     "n": 4334,
+     "pred_pct": 41.0,
+     "win_pct": 50.0,
+     "avg_ret_pct": 0.93
     },
     {
-     "lo": 0.71206,
-     "hi": 0.98859,
-     "n": 2820,
-     "pred_pct": 84.1,
-     "win_pct": 48.2,
-     "avg_ret_pct": 0.73
+     "lo": 0.5288,
+     "hi": 0.84055,
+     "n": 4332,
+     "pred_pct": 67.1,
+     "win_pct": 52.1,
+     "avg_ret_pct": 1.23
     },
     {
-     "lo": 0.98859,
-     "hi": 1000000002.45712,
-     "n": 2820,
-     "pred_pct": 129.9,
-     "win_pct": 51.0,
+     "lo": 0.84055,
+     "hi": 1000000002.74118,
+     "n": 4334,
+     "pred_pct": 118.7,
+     "win_pct": 51.3,
      "avg_ret_pct": 1.67
     }
    ]
@@ -296,14 +307,14 @@
   "bb_squeeze_breakout",
   "high_52w_breakout",
   "volume_breakout",
+  "triple_bottom",
   "donchian_breakout",
   "double_bottom",
-  "macd_cross"
+  "bullish_marubozu"
  ],
  "validated_bearish": [
-  "bearish_engulfing",
-  "bearish_marubozu",
   "rising_wedge",
+  "bearish_marubozu",
   "desc_triangle"
  ],
  "patterns": [
@@ -313,32 +324,32 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 899,
-    "n_dates": 532,
-    "win_rate_pct": 48.5,
-    "avg_ret_pct": 0.98,
-    "edge_pct": 1.182,
-    "t": 5.61
+    "n": 819,
+    "n_dates": 483,
+    "win_rate_pct": 46.0,
+    "avg_ret_pct": 0.608,
+    "edge_pct": 1.061,
+    "t": 4.25
    },
    "oos": {
-    "n": 459,
-    "n_dates": 259,
-    "win_rate_pct": 50.8,
-    "avg_ret_pct": 1.669,
-    "edge_pct": 1.041,
-    "t": 1.36
+    "n": 762,
+    "n_dates": 422,
+    "win_rate_pct": 51.7,
+    "avg_ret_pct": 1.633,
+    "edge_pct": 0.859,
+    "t": 2.0
    },
    "full": {
-    "n": 1358,
-    "n_dates": 791,
-    "win_rate_pct": 49.3,
-    "avg_ret_pct": 1.213,
-    "edge_pct": 1.134,
-    "t": 4.5
+    "n": 1581,
+    "n_dates": 905,
+    "win_rate_pct": 48.8,
+    "avg_ret_pct": 1.102,
+    "edge_pct": 0.964,
+    "t": 4.03
    },
    "is_selected": true,
    "validated": true,
-   "confidence": "متوسط",
+   "confidence": "قوي",
    "fdr_ok": true
   },
   {
@@ -347,28 +358,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 1541,
-    "n_dates": 664,
-    "win_rate_pct": 54.5,
-    "avg_ret_pct": 1.604,
-    "edge_pct": 1.001,
-    "t": 5.03
+    "n": 1136,
+    "n_dates": 547,
+    "win_rate_pct": 54.3,
+    "avg_ret_pct": 1.644,
+    "edge_pct": 1.445,
+    "t": 5.76
    },
    "oos": {
-    "n": 1219,
-    "n_dates": 477,
-    "win_rate_pct": 51.6,
-    "avg_ret_pct": 1.238,
-    "edge_pct": 0.83,
-    "t": 3.42
+    "n": 2001,
+    "n_dates": 702,
+    "win_rate_pct": 53.3,
+    "avg_ret_pct": 1.424,
+    "edge_pct": 0.667,
+    "t": 3.0
    },
    "full": {
-    "n": 2760,
-    "n_dates": 1141,
-    "win_rate_pct": 53.2,
-    "avg_ret_pct": 1.442,
-    "edge_pct": 0.926,
-    "t": 6.04
+    "n": 3137,
+    "n_dates": 1249,
+    "win_rate_pct": 53.7,
+    "avg_ret_pct": 1.504,
+    "edge_pct": 0.949,
+    "t": 6.1
    },
    "is_selected": true,
    "validated": true,
@@ -381,32 +392,66 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 3812,
-    "n_dates": 1211,
-    "win_rate_pct": 50.1,
-    "avg_ret_pct": 1.151,
-    "edge_pct": 0.675,
-    "t": 5.66
+    "n": 3342,
+    "n_dates": 1085,
+    "win_rate_pct": 49.1,
+    "avg_ret_pct": 0.996,
+    "edge_pct": 0.789,
+    "t": 5.72
    },
    "oos": {
-    "n": 2047,
-    "n_dates": 593,
-    "win_rate_pct": 50.9,
-    "avg_ret_pct": 1.26,
-    "edge_pct": 0.635,
-    "t": 2.44
+    "n": 3242,
+    "n_dates": 836,
+    "win_rate_pct": 52.4,
+    "avg_ret_pct": 1.475,
+    "edge_pct": 0.638,
+    "t": 3.74
    },
    "full": {
-    "n": 5859,
-    "n_dates": 1804,
-    "win_rate_pct": 50.4,
-    "avg_ret_pct": 1.189,
-    "edge_pct": 0.661,
-    "t": 5.87
+    "n": 6584,
+    "n_dates": 1921,
+    "win_rate_pct": 50.7,
+    "avg_ret_pct": 1.232,
+    "edge_pct": 0.715,
+    "t": 6.72
    },
    "is_selected": true,
    "validated": true,
    "confidence": "قوي",
+   "fdr_ok": true
+  },
+  {
+   "name": "triple_bottom",
+   "ar": "القاع الثلاثي",
+   "group": "نماذج",
+   "direction": 1,
+   "is": {
+    "n": 403,
+    "n_dates": 303,
+    "win_rate_pct": 47.4,
+    "avg_ret_pct": 0.94,
+    "edge_pct": 0.65,
+    "t": 2.08
+   },
+   "oos": {
+    "n": 325,
+    "n_dates": 245,
+    "win_rate_pct": 56.3,
+    "avg_ret_pct": 1.686,
+    "edge_pct": 0.565,
+    "t": 1.26
+   },
+   "full": {
+    "n": 728,
+    "n_dates": 548,
+    "win_rate_pct": 51.4,
+    "avg_ret_pct": 1.273,
+    "edge_pct": 0.612,
+    "t": 2.34
+   },
+   "is_selected": true,
+   "validated": true,
+   "confidence": "متوسط",
    "fdr_ok": true
   },
   {
@@ -415,28 +460,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 5908,
-    "n_dates": 1348,
-    "win_rate_pct": 50.3,
-    "avg_ret_pct": 1.13,
-    "edge_pct": 0.612,
-    "t": 5.96
+    "n": 5230,
+    "n_dates": 1229,
+    "win_rate_pct": 49.2,
+    "avg_ret_pct": 0.995,
+    "edge_pct": 0.751,
+    "t": 6.62
    },
    "oos": {
-    "n": 2999,
-    "n_dates": 631,
-    "win_rate_pct": 49.8,
-    "avg_ret_pct": 1.021,
-    "edge_pct": 0.44,
-    "t": 2.27
+    "n": 4827,
+    "n_dates": 888,
+    "win_rate_pct": 51.7,
+    "avg_ret_pct": 1.268,
+    "edge_pct": 0.442,
+    "t": 2.56
    },
    "full": {
-    "n": 8907,
-    "n_dates": 1979,
-    "win_rate_pct": 50.2,
-    "avg_ret_pct": 1.093,
-    "edge_pct": 0.554,
-    "t": 6.05
+    "n": 10057,
+    "n_dates": 2117,
+    "win_rate_pct": 50.4,
+    "avg_ret_pct": 1.126,
+    "edge_pct": 0.603,
+    "t": 6.53
    },
    "is_selected": true,
    "validated": true,
@@ -449,28 +494,28 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 696,
-    "n_dates": 477,
-    "win_rate_pct": 50.6,
-    "avg_ret_pct": 0.973,
-    "edge_pct": 0.625,
-    "t": 2.7
+    "n": 643,
+    "n_dates": 451,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.767,
+    "edge_pct": 0.706,
+    "t": 2.41
    },
    "oos": {
-    "n": 358,
-    "n_dates": 257,
-    "win_rate_pct": 51.7,
-    "avg_ret_pct": 1.204,
-    "edge_pct": 0.35,
-    "t": 1.16
+    "n": 556,
+    "n_dates": 363,
+    "win_rate_pct": 53.2,
+    "avg_ret_pct": 1.4,
+    "edge_pct": 0.413,
+    "t": 1.6
    },
    "full": {
-    "n": 1054,
-    "n_dates": 734,
-    "win_rate_pct": 50.9,
-    "avg_ret_pct": 1.051,
-    "edge_pct": 0.531,
-    "t": 2.83
+    "n": 1199,
+    "n_dates": 814,
+    "win_rate_pct": 50.5,
+    "avg_ret_pct": 1.061,
+    "edge_pct": 0.57,
+    "t": 2.89
    },
    "is_selected": true,
    "validated": true,
@@ -478,67 +523,67 @@
    "fdr_ok": true
   },
   {
-   "name": "macd_cross",
-   "ar": "تقاطع الماكد",
-   "group": "مؤشرات",
+   "name": "bullish_marubozu",
+   "ar": "ماروبوزو صاعد",
+   "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 7567,
-    "n_dates": 1546,
-    "win_rate_pct": 47.6,
-    "avg_ret_pct": 0.579,
-    "edge_pct": 0.267,
-    "t": 2.23
+    "n": 8240,
+    "n_dates": 1428,
+    "win_rate_pct": 47.9,
+    "avg_ret_pct": 0.801,
+    "edge_pct": 0.507,
+    "t": 5.93
    },
    "oos": {
-    "n": 3515,
-    "n_dates": 658,
-    "win_rate_pct": 51.0,
-    "avg_ret_pct": 0.984,
-    "edge_pct": 0.206,
-    "t": 1.51
+    "n": 5814,
+    "n_dates": 880,
+    "win_rate_pct": 53.5,
+    "avg_ret_pct": 1.362,
+    "edge_pct": 0.359,
+    "t": 2.75
    },
    "full": {
-    "n": 11082,
-    "n_dates": 2204,
-    "win_rate_pct": 48.7,
-    "avg_ret_pct": 0.707,
-    "edge_pct": 0.248,
-    "t": 2.69
+    "n": 14054,
+    "n_dates": 2308,
+    "win_rate_pct": 50.2,
+    "avg_ret_pct": 1.033,
+    "edge_pct": 0.446,
+    "t": 6.27
    },
    "is_selected": true,
    "validated": true,
-   "confidence": "متوسط",
+   "confidence": "قوي",
    "fdr_ok": true
   },
   {
-   "name": "bearish_engulfing",
-   "ar": "الابتلاع البيعي",
-   "group": "شموع",
+   "name": "rising_wedge",
+   "ar": "الوتد الصاعد",
+   "group": "نماذج",
    "direction": -1,
    "is": {
-    "n": 8375,
-    "n_dates": 1403,
-    "win_rate_pct": 44.0,
-    "avg_ret_pct": -0.124,
-    "edge_pct": -0.085,
-    "t": -2.13
+    "n": 776,
+    "n_dates": 505,
+    "win_rate_pct": 35.6,
+    "avg_ret_pct": -1.406,
+    "edge_pct": -0.666,
+    "t": -3.24
    },
    "oos": {
-    "n": 4515,
-    "n_dates": 635,
-    "win_rate_pct": 44.6,
-    "avg_ret_pct": -0.081,
-    "edge_pct": -0.128,
-    "t": -1.14
+    "n": 696,
+    "n_dates": 423,
+    "win_rate_pct": 41.5,
+    "avg_ret_pct": -0.258,
+    "edge_pct": -0.321,
+    "t": -1.4
    },
    "full": {
-    "n": 12890,
-    "n_dates": 2038,
-    "win_rate_pct": 44.2,
-    "avg_ret_pct": -0.109,
-    "edge_pct": -0.1,
-    "t": -2.41
+    "n": 1472,
+    "n_dates": 928,
+    "win_rate_pct": 38.4,
+    "avg_ret_pct": -0.863,
+    "edge_pct": -0.503,
+    "t": -3.31
    },
    "is_selected": true,
    "validated": true,
@@ -551,62 +596,28 @@
    "group": "شموع",
    "direction": -1,
    "is": {
-    "n": 7852,
-    "n_dates": 1425,
-    "win_rate_pct": 40.0,
-    "avg_ret_pct": -0.684,
-    "edge_pct": -0.167,
-    "t": -3.98
+    "n": 8246,
+    "n_dates": 1412,
+    "win_rate_pct": 39.8,
+    "avg_ret_pct": -0.7,
+    "edge_pct": -0.124,
+    "t": -2.78
    },
    "oos": {
-    "n": 1634,
-    "n_dates": 477,
-    "win_rate_pct": 44.9,
-    "avg_ret_pct": -0.316,
-    "edge_pct": -0.352,
-    "t": -3.06
+    "n": 2450,
+    "n_dates": 723,
+    "win_rate_pct": 45.1,
+    "avg_ret_pct": -0.363,
+    "edge_pct": -0.633,
+    "t": -4.81
    },
    "full": {
-    "n": 9486,
-    "n_dates": 1902,
-    "win_rate_pct": 40.9,
-    "avg_ret_pct": -0.62,
-    "edge_pct": -0.199,
-    "t": -5.02
-   },
-   "is_selected": true,
-   "validated": true,
-   "confidence": "تحذير مؤكد",
-   "fdr_ok": false
-  },
-  {
-   "name": "rising_wedge",
-   "ar": "الوتد الصاعد",
-   "group": "نماذج",
-   "direction": -1,
-   "is": {
-    "n": 874,
-    "n_dates": 573,
-    "win_rate_pct": 37.2,
-    "avg_ret_pct": -1.078,
-    "edge_pct": -0.537,
-    "t": -2.87
-   },
-   "oos": {
-    "n": 463,
-    "n_dates": 289,
-    "win_rate_pct": 41.7,
-    "avg_ret_pct": -0.348,
-    "edge_pct": -0.416,
-    "t": -1.31
-   },
-   "full": {
-    "n": 1337,
-    "n_dates": 862,
-    "win_rate_pct": 38.7,
-    "avg_ret_pct": -0.825,
-    "edge_pct": -0.495,
-    "t": -3.09
+    "n": 10696,
+    "n_dates": 2135,
+    "win_rate_pct": 41.0,
+    "avg_ret_pct": -0.623,
+    "edge_pct": -0.241,
+    "t": -5.44
    },
    "is_selected": true,
    "validated": true,
@@ -619,28 +630,28 @@
    "group": "نماذج",
    "direction": -1,
    "is": {
-    "n": 390,
-    "n_dates": 268,
-    "win_rate_pct": 30.5,
-    "avg_ret_pct": -1.764,
-    "edge_pct": -0.887,
-    "t": -3.88
+    "n": 376,
+    "n_dates": 262,
+    "win_rate_pct": 30.1,
+    "avg_ret_pct": -1.79,
+    "edge_pct": -0.823,
+    "t": -3.69
    },
    "oos": {
-    "n": 154,
-    "n_dates": 102,
-    "win_rate_pct": 44.2,
-    "avg_ret_pct": -0.554,
-    "edge_pct": -0.714,
-    "t": -1.23
+    "n": 229,
+    "n_dates": 144,
+    "win_rate_pct": 40.6,
+    "avg_ret_pct": -0.979,
+    "edge_pct": -0.981,
+    "t": -2.15
    },
    "full": {
-    "n": 544,
-    "n_dates": 370,
-    "win_rate_pct": 34.4,
-    "avg_ret_pct": -1.421,
-    "edge_pct": -0.838,
-    "t": -3.67
+    "n": 605,
+    "n_dates": 406,
+    "win_rate_pct": 34.0,
+    "avg_ret_pct": -1.483,
+    "edge_pct": -0.883,
+    "t": -4.08
    },
    "is_selected": true,
    "validated": true,
@@ -653,28 +664,28 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 3,
-    "n_dates": 3,
-    "win_rate_pct": 33.3,
-    "avg_ret_pct": -3.692,
-    "edge_pct": 0.442,
-    "t": null
+    "n": 12,
+    "n_dates": 12,
+    "win_rate_pct": 25.0,
+    "avg_ret_pct": -3.403,
+    "edge_pct": -0.924,
+    "t": -0.7
    },
    "oos": {
-    "n": 5,
-    "n_dates": 2,
-    "win_rate_pct": 60.0,
-    "avg_ret_pct": 3.969,
-    "edge_pct": 5.357,
-    "t": null
+    "n": 13,
+    "n_dates": 10,
+    "win_rate_pct": 61.5,
+    "avg_ret_pct": 4.589,
+    "edge_pct": 4.415,
+    "t": 1.6
    },
    "full": {
-    "n": 8,
-    "n_dates": 5,
-    "win_rate_pct": 50.0,
-    "avg_ret_pct": 1.096,
-    "edge_pct": 3.514,
-    "t": 0.62
+    "n": 25,
+    "n_dates": 22,
+    "win_rate_pct": 44.0,
+    "avg_ret_pct": 0.753,
+    "edge_pct": 1.852,
+    "t": 0.84
    },
    "is_selected": false,
    "validated": false,
@@ -691,7 +702,7 @@
     "n_dates": 2,
     "win_rate_pct": 50.0,
     "avg_ret_pct": 2.586,
-    "edge_pct": 4.412,
+    "edge_pct": 4.275,
     "t": null
    },
    "oos": {
@@ -699,7 +710,7 @@
     "n_dates": 3,
     "win_rate_pct": 100.0,
     "avg_ret_pct": 5.521,
-    "edge_pct": 2.695,
+    "edge_pct": 2.612,
     "t": null
    },
    "full": {
@@ -707,8 +718,8 @@
     "n_dates": 5,
     "win_rate_pct": 80.0,
     "avg_ret_pct": 4.347,
-    "edge_pct": 3.382,
-    "t": 1.64
+    "edge_pct": 3.277,
+    "t": 1.62
    },
    "is_selected": false,
    "validated": false,
@@ -716,33 +727,33 @@
    "fdr_ok": false
   },
   {
-   "name": "mfi_oversold_bounce",
-   "ar": "MFI يخرج من التشبع",
-   "group": "مؤشرات",
+   "name": "inv_head_shoulders",
+   "ar": "الرأس والكتفين المقلوب",
+   "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 2900,
-    "n_dates": 1114,
-    "win_rate_pct": 45.7,
-    "avg_ret_pct": 0.168,
-    "edge_pct": -0.018,
-    "t": -0.65
+    "n": 271,
+    "n_dates": 222,
+    "win_rate_pct": 47.6,
+    "avg_ret_pct": 0.876,
+    "edge_pct": 0.766,
+    "t": 1.42
    },
    "oos": {
-    "n": 837,
-    "n_dates": 375,
-    "win_rate_pct": 55.1,
-    "avg_ret_pct": 1.77,
-    "edge_pct": 0.88,
-    "t": 1.38
+    "n": 269,
+    "n_dates": 209,
+    "win_rate_pct": 51.7,
+    "avg_ret_pct": 1.396,
+    "edge_pct": 0.581,
+    "t": 1.47
    },
    "full": {
-    "n": 3737,
-    "n_dates": 1489,
-    "win_rate_pct": 47.8,
-    "avg_ret_pct": 0.527,
-    "edge_pct": 0.183,
-    "t": 0.77
+    "n": 540,
+    "n_dates": 431,
+    "win_rate_pct": 49.6,
+    "avg_ret_pct": 1.135,
+    "edge_pct": 0.674,
+    "t": 2.04
    },
    "is_selected": false,
    "validated": false,
@@ -755,28 +766,96 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 1220,
-    "n_dates": 745,
-    "win_rate_pct": 46.5,
-    "avg_ret_pct": 0.589,
-    "edge_pct": 0.203,
-    "t": 0.72
+    "n": 1090,
+    "n_dates": 664,
+    "win_rate_pct": 46.3,
+    "avg_ret_pct": 0.485,
+    "edge_pct": 0.296,
+    "t": 1.2
    },
    "oos": {
-    "n": 620,
-    "n_dates": 369,
-    "win_rate_pct": 52.4,
-    "avg_ret_pct": 1.416,
-    "edge_pct": 0.83,
-    "t": 2.7
+    "n": 1012,
+    "n_dates": 560,
+    "win_rate_pct": 50.1,
+    "avg_ret_pct": 1.14,
+    "edge_pct": 0.487,
+    "t": 1.69
    },
    "full": {
-    "n": 1840,
+    "n": 2102,
+    "n_dates": 1224,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.801,
+    "edge_pct": 0.388,
+    "t": 2.04
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "mfi_oversold_bounce",
+   "ar": "MFI يخرج من التشبع",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 2984,
     "n_dates": 1114,
-    "win_rate_pct": 48.5,
-    "avg_ret_pct": 0.868,
-    "edge_pct": 0.414,
-    "t": 2.21
+    "win_rate_pct": 43.3,
+    "avg_ret_pct": -0.102,
+    "edge_pct": -0.046,
+    "t": -1.07
+   },
+   "oos": {
+    "n": 1439,
+    "n_dates": 583,
+    "win_rate_pct": 55.0,
+    "avg_ret_pct": 1.551,
+    "edge_pct": 0.447,
+    "t": 0.74
+   },
+   "full": {
+    "n": 4423,
+    "n_dates": 1697,
+    "win_rate_pct": 47.1,
+    "avg_ret_pct": 0.436,
+    "edge_pct": 0.114,
+    "t": 0.05
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "kumo_breakout",
+   "ar": "اختراق سحابة الإيشيموكو",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 3789,
+    "n_dates": 1207,
+    "win_rate_pct": 44.3,
+    "avg_ret_pct": 0.228,
+    "edge_pct": 0.178,
+    "t": 0.13
+   },
+   "oos": {
+    "n": 3258,
+    "n_dates": 864,
+    "win_rate_pct": 51.2,
+    "avg_ret_pct": 1.268,
+    "edge_pct": 0.384,
+    "t": 0.89
+   },
+   "full": {
+    "n": 7047,
+    "n_dates": 2071,
+    "win_rate_pct": 47.5,
+    "avg_ret_pct": 0.709,
+    "edge_pct": 0.273,
+    "t": 0.77
    },
    "is_selected": false,
    "validated": false,
@@ -789,130 +868,28 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 185,
-    "n_dates": 161,
-    "win_rate_pct": 45.9,
-    "avg_ret_pct": 0.825,
-    "edge_pct": 0.524,
-    "t": 1.04
+    "n": 171,
+    "n_dates": 149,
+    "win_rate_pct": 43.3,
+    "avg_ret_pct": 0.583,
+    "edge_pct": 0.625,
+    "t": 1.26
    },
    "oos": {
-    "n": 87,
-    "n_dates": 74,
-    "win_rate_pct": 57.5,
-    "avg_ret_pct": 1.681,
-    "edge_pct": 0.555,
-    "t": 0.76
+    "n": 151,
+    "n_dates": 129,
+    "win_rate_pct": 53.6,
+    "avg_ret_pct": 1.431,
+    "edge_pct": 0.368,
+    "t": 0.81
    },
    "full": {
-    "n": 272,
-    "n_dates": 235,
-    "win_rate_pct": 49.6,
-    "avg_ret_pct": 1.099,
-    "edge_pct": 0.534,
-    "t": 1.28
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "triple_bottom",
-   "ar": "القاع الثلاثي",
-   "group": "نماذج",
-   "direction": 1,
-   "is": {
-    "n": 420,
-    "n_dates": 314,
-    "win_rate_pct": 49.0,
-    "avg_ret_pct": 1.173,
-    "edge_pct": 0.551,
-    "t": 1.96
-   },
-   "oos": {
-    "n": 216,
-    "n_dates": 173,
-    "win_rate_pct": 55.1,
-    "avg_ret_pct": 1.378,
-    "edge_pct": 0.537,
-    "t": 1.13
-   },
-   "full": {
-    "n": 636,
-    "n_dates": 487,
-    "win_rate_pct": 51.1,
-    "avg_ret_pct": 1.243,
-    "edge_pct": 0.547,
-    "t": 2.2
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "inv_head_shoulders",
-   "ar": "الرأس والكتفين المقلوب",
-   "group": "نماذج",
-   "direction": 1,
-   "is": {
-    "n": 319,
-    "n_dates": 257,
-    "win_rate_pct": 49.5,
-    "avg_ret_pct": 1.115,
-    "edge_pct": 0.843,
-    "t": 1.8
-   },
-   "oos": {
-    "n": 170,
-    "n_dates": 136,
-    "win_rate_pct": 51.8,
-    "avg_ret_pct": 1.293,
-    "edge_pct": 0.502,
-    "t": 1.06
-   },
-   "full": {
-    "n": 489,
-    "n_dates": 393,
-    "win_rate_pct": 50.3,
-    "avg_ret_pct": 1.177,
-    "edge_pct": 0.724,
-    "t": 2.08
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "kumo_breakout",
-   "ar": "اختراق سحابة الإيشيموكو",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 4113,
-    "n_dates": 1317,
-    "win_rate_pct": 45.9,
-    "avg_ret_pct": 0.491,
-    "edge_pct": 0.148,
-    "t": 0.38
-   },
-   "oos": {
-    "n": 2067,
-    "n_dates": 613,
-    "win_rate_pct": 50.4,
-    "avg_ret_pct": 1.188,
-    "edge_pct": 0.445,
-    "t": 0.75
-   },
-   "full": {
-    "n": 6180,
-    "n_dates": 1930,
-    "win_rate_pct": 47.4,
-    "avg_ret_pct": 0.725,
-    "edge_pct": 0.247,
-    "t": 0.82
+    "n": 322,
+    "n_dates": 278,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.981,
+    "edge_pct": 0.504,
+    "t": 1.49
    },
    "is_selected": false,
    "validated": false,
@@ -925,28 +902,62 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 737,
-    "n_dates": 469,
-    "win_rate_pct": 51.2,
-    "avg_ret_pct": 1.445,
-    "edge_pct": 0.717,
-    "t": 2.53
+    "n": 586,
+    "n_dates": 383,
+    "win_rate_pct": 50.7,
+    "avg_ret_pct": 1.455,
+    "edge_pct": 0.953,
+    "t": 2.99
    },
    "oos": {
-    "n": 446,
-    "n_dates": 271,
-    "win_rate_pct": 47.5,
-    "avg_ret_pct": 0.854,
-    "edge_pct": 0.436,
-    "t": 0.69
+    "n": 721,
+    "n_dates": 411,
+    "win_rate_pct": 49.5,
+    "avg_ret_pct": 0.99,
+    "edge_pct": 0.307,
+    "t": 0.44
    },
    "full": {
-    "n": 1183,
-    "n_dates": 740,
-    "win_rate_pct": 49.8,
-    "avg_ret_pct": 1.222,
-    "edge_pct": 0.611,
-    "t": 2.44
+    "n": 1307,
+    "n_dates": 794,
+    "win_rate_pct": 50.0,
+    "avg_ret_pct": 1.198,
+    "edge_pct": 0.596,
+    "t": 2.38
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "rsi_oversold_bounce",
+   "ar": "RSI يخرج من التشبع البيعي",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 3065,
+    "n_dates": 888,
+    "win_rate_pct": 47.9,
+    "avg_ret_pct": 0.632,
+    "edge_pct": 0.376,
+    "t": 2.17
+   },
+   "oos": {
+    "n": 1415,
+    "n_dates": 417,
+    "win_rate_pct": 57.7,
+    "avg_ret_pct": 1.645,
+    "edge_pct": 0.29,
+    "t": -0.71
+   },
+   "full": {
+    "n": 4480,
+    "n_dates": 1305,
+    "win_rate_pct": 51.0,
+    "avg_ret_pct": 0.952,
+    "edge_pct": 0.349,
+    "t": 1.17
    },
    "is_selected": true,
    "validated": false,
@@ -959,28 +970,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 3613,
-    "n_dates": 1258,
-    "win_rate_pct": 46.4,
-    "avg_ret_pct": 0.533,
-    "edge_pct": 0.04,
-    "t": 0.04
+    "n": 3375,
+    "n_dates": 1155,
+    "win_rate_pct": 44.8,
+    "avg_ret_pct": 0.35,
+    "edge_pct": 0.074,
+    "t": 0.71
    },
    "oos": {
-    "n": 1529,
-    "n_dates": 529,
-    "win_rate_pct": 49.9,
-    "avg_ret_pct": 0.945,
-    "edge_pct": 0.346,
-    "t": 0.6
+    "n": 2467,
+    "n_dates": 781,
+    "win_rate_pct": 50.7,
+    "avg_ret_pct": 1.048,
+    "edge_pct": 0.287,
+    "t": 1.26
    },
    "full": {
-    "n": 5142,
-    "n_dates": 1787,
-    "win_rate_pct": 47.5,
-    "avg_ret_pct": 0.656,
-    "edge_pct": 0.131,
-    "t": 0.38
+    "n": 5842,
+    "n_dates": 1936,
+    "win_rate_pct": 47.3,
+    "avg_ret_pct": 0.645,
+    "edge_pct": 0.164,
+    "t": 1.36
    },
    "is_selected": false,
    "validated": false,
@@ -988,135 +999,33 @@
    "fdr_ok": false
   },
   {
-   "name": "tk_cross",
-   "ar": "تقاطع تنكن وكيجن فوق السحابة",
+   "name": "macd_cross",
+   "ar": "تقاطع الماكد",
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 2058,
-    "n_dates": 865,
-    "win_rate_pct": 47.5,
-    "avg_ret_pct": 0.705,
-    "edge_pct": 0.381,
-    "t": 2.06
+    "n": 7200,
+    "n_dates": 1462,
+    "win_rate_pct": 45.6,
+    "avg_ret_pct": 0.297,
+    "edge_pct": 0.206,
+    "t": 0.62
    },
    "oos": {
-    "n": 1220,
-    "n_dates": 444,
-    "win_rate_pct": 49.3,
-    "avg_ret_pct": 1.174,
-    "edge_pct": 0.307,
-    "t": 0.25
+    "n": 5483,
+    "n_dates": 921,
+    "win_rate_pct": 52.1,
+    "avg_ret_pct": 1.173,
+    "edge_pct": 0.272,
+    "t": 1.83
    },
    "full": {
-    "n": 3278,
-    "n_dates": 1309,
-    "win_rate_pct": 48.2,
-    "avg_ret_pct": 0.879,
-    "edge_pct": 0.354,
-    "t": 1.64
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "adx_trend_start",
-   "ar": "بداية ترند قوي ADX",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 2269,
-    "n_dates": 997,
-    "win_rate_pct": 47.1,
-    "avg_ret_pct": 0.681,
-    "edge_pct": 0.175,
-    "t": 0.97
-   },
-   "oos": {
-    "n": 1097,
-    "n_dates": 477,
-    "win_rate_pct": 48.1,
-    "avg_ret_pct": 1.022,
-    "edge_pct": 0.307,
-    "t": 0.59
-   },
-   "full": {
-    "n": 3366,
-    "n_dates": 1474,
-    "win_rate_pct": 47.4,
-    "avg_ret_pct": 0.792,
-    "edge_pct": 0.218,
-    "t": 1.04
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "rsi_oversold_bounce",
-   "ar": "RSI يخرج من التشبع البيعي",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 3031,
-    "n_dates": 877,
-    "win_rate_pct": 49.8,
-    "avg_ret_pct": 0.847,
-    "edge_pct": 0.351,
-    "t": 1.77
-   },
-   "oos": {
-    "n": 914,
-    "n_dates": 261,
-    "win_rate_pct": 55.4,
-    "avg_ret_pct": 1.308,
-    "edge_pct": 0.259,
-    "t": 0.16
-   },
-   "full": {
-    "n": 3945,
-    "n_dates": 1138,
-    "win_rate_pct": 51.1,
-    "avg_ret_pct": 0.954,
-    "edge_pct": 0.33,
-    "t": 1.56
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "ma_cross_20_50",
-   "ar": "متوسط 20 يعبر فوق 50",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 2494,
-    "n_dates": 1050,
-    "win_rate_pct": 45.1,
-    "avg_ret_pct": 0.257,
-    "edge_pct": 0.011,
-    "t": -0.37
-   },
-   "oos": {
-    "n": 1038,
-    "n_dates": 454,
-    "win_rate_pct": 50.2,
-    "avg_ret_pct": 1.003,
-    "edge_pct": 0.252,
-    "t": 0.36
-   },
-   "full": {
-    "n": 3532,
-    "n_dates": 1504,
-    "win_rate_pct": 46.6,
-    "avg_ret_pct": 0.477,
-    "edge_pct": 0.082,
-    "t": -0.03
+    "n": 12683,
+    "n_dates": 2383,
+    "win_rate_pct": 48.4,
+    "avg_ret_pct": 0.676,
+    "edge_pct": 0.235,
+    "t": 1.67
    },
    "is_selected": false,
    "validated": false,
@@ -1129,28 +1038,96 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 3508,
-    "n_dates": 1244,
-    "win_rate_pct": 50.6,
-    "avg_ret_pct": 1.187,
-    "edge_pct": 0.736,
-    "t": 4.95
+    "n": 3068,
+    "n_dates": 1119,
+    "win_rate_pct": 48.3,
+    "avg_ret_pct": 0.857,
+    "edge_pct": 0.781,
+    "t": 4.13
    },
    "oos": {
-    "n": 1874,
-    "n_dates": 592,
-    "win_rate_pct": 49.9,
-    "avg_ret_pct": 0.936,
+    "n": 2967,
+    "n_dates": 844,
+    "win_rate_pct": 51.8,
+    "avg_ret_pct": 1.218,
     "edge_pct": 0.247,
-    "t": 0.54
+    "t": 0.69
    },
    "full": {
-    "n": 5382,
-    "n_dates": 1836,
-    "win_rate_pct": 50.4,
-    "avg_ret_pct": 1.1,
-    "edge_pct": 0.566,
-    "t": 3.99
+    "n": 6035,
+    "n_dates": 1963,
+    "win_rate_pct": 50.0,
+    "avg_ret_pct": 1.035,
+    "edge_pct": 0.519,
+    "t": 3.39
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "adx_trend_start",
+   "ar": "بداية ترند قوي ADX",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 2002,
+    "n_dates": 890,
+    "win_rate_pct": 45.3,
+    "avg_ret_pct": 0.433,
+    "edge_pct": 0.184,
+    "t": 0.54
+   },
+   "oos": {
+    "n": 1752,
+    "n_dates": 684,
+    "win_rate_pct": 49.5,
+    "avg_ret_pct": 1.119,
+    "edge_pct": 0.241,
+    "t": 0.71
+   },
+   "full": {
+    "n": 3754,
+    "n_dates": 1574,
+    "win_rate_pct": 47.3,
+    "avg_ret_pct": 0.754,
+    "edge_pct": 0.211,
+    "t": 0.89
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "tk_cross",
+   "ar": "تقاطع تنكن وكيجن فوق السحابة",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 1849,
+    "n_dates": 801,
+    "win_rate_pct": 46.1,
+    "avg_ret_pct": 0.525,
+    "edge_pct": 0.434,
+    "t": 2.08
+   },
+   "oos": {
+    "n": 1907,
+    "n_dates": 662,
+    "win_rate_pct": 49.9,
+    "avg_ret_pct": 1.113,
+    "edge_pct": 0.237,
+    "t": 0.07
+   },
+   "full": {
+    "n": 3756,
+    "n_dates": 1463,
+    "win_rate_pct": 48.0,
+    "avg_ret_pct": 0.823,
+    "edge_pct": 0.334,
+    "t": 1.42
    },
    "is_selected": true,
    "validated": false,
@@ -1163,135 +1140,33 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 6269,
-    "n_dates": 1468,
-    "win_rate_pct": 44.6,
-    "avg_ret_pct": 0.187,
-    "edge_pct": 0.075,
-    "t": 1.0
+    "n": 5916,
+    "n_dates": 1364,
+    "win_rate_pct": 42.2,
+    "avg_ret_pct": -0.118,
+    "edge_pct": 0.032,
+    "t": 0.36
    },
    "oos": {
-    "n": 2879,
-    "n_dates": 632,
-    "win_rate_pct": 50.2,
-    "avg_ret_pct": 0.947,
-    "edge_pct": 0.172,
-    "t": 0.88
+    "n": 4377,
+    "n_dates": 877,
+    "win_rate_pct": 51.7,
+    "avg_ret_pct": 1.144,
+    "edge_pct": 0.2,
+    "t": 1.25
    },
    "full": {
-    "n": 9148,
-    "n_dates": 2100,
-    "win_rate_pct": 46.4,
-    "avg_ret_pct": 0.426,
-    "edge_pct": 0.106,
-    "t": 1.33
+    "n": 10293,
+    "n_dates": 2241,
+    "win_rate_pct": 46.2,
+    "avg_ret_pct": 0.418,
+    "edge_pct": 0.103,
+    "t": 1.13
    },
    "is_selected": false,
    "validated": false,
    "confidence": "",
    "fdr_ok": false
-  },
-  {
-   "name": "bullish_marubozu",
-   "ar": "ماروبوزو صاعد",
-   "group": "شموع",
-   "direction": 1,
-   "is": {
-    "n": 8727,
-    "n_dates": 1462,
-    "win_rate_pct": 49.2,
-    "avg_ret_pct": 0.99,
-    "edge_pct": 0.483,
-    "t": 5.97
-   },
-   "oos": {
-    "n": 3948,
-    "n_dates": 630,
-    "win_rate_pct": 51.3,
-    "avg_ret_pct": 0.978,
-    "edge_pct": 0.165,
-    "t": 0.99
-   },
-   "full": {
-    "n": 12675,
-    "n_dates": 2092,
-    "win_rate_pct": 49.9,
-    "avg_ret_pct": 0.986,
-    "edge_pct": 0.384,
-    "t": 5.3
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "falling_wedge",
-   "ar": "الوتد الهابط",
-   "group": "نماذج",
-   "direction": 1,
-   "is": {
-    "n": 580,
-    "n_dates": 433,
-    "win_rate_pct": 48.1,
-    "avg_ret_pct": 0.917,
-    "edge_pct": 0.619,
-    "t": 2.46
-   },
-   "oos": {
-    "n": 248,
-    "n_dates": 176,
-    "win_rate_pct": 48.4,
-    "avg_ret_pct": 0.496,
-    "edge_pct": 0.158,
-    "t": -0.21
-   },
-   "full": {
-    "n": 828,
-    "n_dates": 609,
-    "win_rate_pct": 48.2,
-    "avg_ret_pct": 0.791,
-    "edge_pct": 0.481,
-    "t": 1.57
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "asc_triangle",
-   "ar": "المثلث الصاعد",
-   "group": "نماذج",
-   "direction": 1,
-   "is": {
-    "n": 338,
-    "n_dates": 272,
-    "win_rate_pct": 49.7,
-    "avg_ret_pct": 0.982,
-    "edge_pct": 0.703,
-    "t": 2.32
-   },
-   "oos": {
-    "n": 185,
-    "n_dates": 145,
-    "win_rate_pct": 45.4,
-    "avg_ret_pct": 0.591,
-    "edge_pct": 0.151,
-    "t": 0.68
-   },
-   "full": {
-    "n": 523,
-    "n_dates": 417,
-    "win_rate_pct": 48.2,
-    "avg_ret_pct": 0.843,
-    "edge_pct": 0.507,
-    "t": 2.26
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
   },
   {
    "name": "macd_cross_below0",
@@ -1299,28 +1174,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 4774,
-    "n_dates": 1267,
-    "win_rate_pct": 47.0,
-    "avg_ret_pct": 0.418,
-    "edge_pct": 0.059,
-    "t": -0.73
+    "n": 4697,
+    "n_dates": 1236,
+    "win_rate_pct": 44.7,
+    "avg_ret_pct": 0.096,
+    "edge_pct": -0.0,
+    "t": -1.78
    },
    "oos": {
-    "n": 1878,
-    "n_dates": 496,
-    "win_rate_pct": 51.7,
-    "avg_ret_pct": 0.943,
-    "edge_pct": 0.057,
-    "t": -0.76
+    "n": 2910,
+    "n_dates": 711,
+    "win_rate_pct": 53.2,
+    "avg_ret_pct": 1.264,
+    "edge_pct": 0.165,
+    "t": -0.43
    },
    "full": {
-    "n": 6652,
-    "n_dates": 1763,
-    "win_rate_pct": 48.3,
-    "avg_ret_pct": 0.566,
-    "edge_pct": 0.059,
-    "t": -1.04
+    "n": 7607,
+    "n_dates": 1947,
+    "win_rate_pct": 47.9,
+    "avg_ret_pct": 0.543,
+    "edge_pct": 0.063,
+    "t": -1.5
    },
    "is_selected": false,
    "validated": false,
@@ -1328,33 +1203,33 @@
    "fdr_ok": false
   },
   {
-   "name": "hammer",
-   "ar": "المطرقة",
-   "group": "شموع",
+   "name": "desc_channel_breakout",
+   "ar": "اختراق القناة الهابطة",
+   "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 1749,
-    "n_dates": 869,
-    "win_rate_pct": 41.6,
-    "avg_ret_pct": -0.284,
-    "edge_pct": -0.197,
-    "t": -1.52
+    "n": 750,
+    "n_dates": 475,
+    "win_rate_pct": 46.7,
+    "avg_ret_pct": 0.544,
+    "edge_pct": 0.156,
+    "t": 0.79
    },
    "oos": {
-    "n": 812,
-    "n_dates": 314,
-    "win_rate_pct": 52.8,
-    "avg_ret_pct": 0.84,
-    "edge_pct": 0.011,
-    "t": -1.29
+    "n": 444,
+    "n_dates": 284,
+    "win_rate_pct": 52.3,
+    "avg_ret_pct": 1.138,
+    "edge_pct": 0.146,
+    "t": 0.06
    },
    "full": {
-    "n": 2561,
-    "n_dates": 1183,
-    "win_rate_pct": 45.1,
-    "avg_ret_pct": 0.072,
-    "edge_pct": -0.131,
-    "t": -1.98
+    "n": 1194,
+    "n_dates": 759,
+    "win_rate_pct": 48.7,
+    "avg_ret_pct": 0.765,
+    "edge_pct": 0.152,
+    "t": 0.63
    },
    "is_selected": false,
    "validated": false,
@@ -1367,28 +1242,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 4969,
-    "n_dates": 1093,
-    "win_rate_pct": 46.5,
-    "avg_ret_pct": 0.349,
-    "edge_pct": 0.151,
-    "t": -1.3
+    "n": 4889,
+    "n_dates": 1104,
+    "win_rate_pct": 45.0,
+    "avg_ret_pct": 0.12,
+    "edge_pct": 0.19,
+    "t": -0.18
    },
    "oos": {
-    "n": 1907,
-    "n_dates": 418,
-    "win_rate_pct": 54.1,
-    "avg_ret_pct": 1.005,
-    "edge_pct": 0.009,
-    "t": -1.99
+    "n": 2955,
+    "n_dates": 593,
+    "win_rate_pct": 53.8,
+    "avg_ret_pct": 1.204,
+    "edge_pct": 0.128,
+    "t": -1.35
    },
    "full": {
-    "n": 6876,
-    "n_dates": 1511,
-    "win_rate_pct": 48.6,
-    "avg_ret_pct": 0.531,
-    "edge_pct": 0.112,
-    "t": -2.21
+    "n": 7844,
+    "n_dates": 1697,
+    "win_rate_pct": 48.3,
+    "avg_ret_pct": 0.529,
+    "edge_pct": 0.167,
+    "t": -1.06
    },
    "is_selected": false,
    "validated": false,
@@ -1396,33 +1271,33 @@
    "fdr_ok": false
   },
   {
-   "name": "rsi_bull_divergence",
-   "ar": "دايفرجنس إيجابي على RSI",
-   "group": "نماذج",
+   "name": "ma_cross_20_50",
+   "ar": "متوسط 20 يعبر فوق 50",
+   "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 581,
-    "n_dates": 322,
-    "win_rate_pct": 47.3,
-    "avg_ret_pct": 0.555,
-    "edge_pct": 0.222,
-    "t": 1.37
+    "n": 2308,
+    "n_dates": 972,
+    "win_rate_pct": 43.3,
+    "avg_ret_pct": 0.0,
+    "edge_pct": 0.07,
+    "t": 0.34
    },
    "oos": {
-    "n": 195,
-    "n_dates": 99,
-    "win_rate_pct": 55.4,
-    "avg_ret_pct": 1.209,
-    "edge_pct": 0.002,
-    "t": -0.03
+    "n": 1690,
+    "n_dates": 663,
+    "win_rate_pct": 51.2,
+    "avg_ret_pct": 1.066,
+    "edge_pct": 0.112,
+    "t": 0.32
    },
    "full": {
-    "n": 776,
-    "n_dates": 421,
-    "win_rate_pct": 49.4,
-    "avg_ret_pct": 0.719,
-    "edge_pct": 0.167,
-    "t": 1.15
+    "n": 3998,
+    "n_dates": 1635,
+    "win_rate_pct": 46.6,
+    "avg_ret_pct": 0.451,
+    "edge_pct": 0.088,
+    "t": 0.47
    },
    "is_selected": false,
    "validated": false,
@@ -1435,28 +1310,96 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 2217,
-    "n_dates": 806,
-    "win_rate_pct": 44.7,
-    "avg_ret_pct": 0.195,
-    "edge_pct": 0.018,
-    "t": -0.31
+    "n": 2150,
+    "n_dates": 784,
+    "win_rate_pct": 43.0,
+    "avg_ret_pct": -0.109,
+    "edge_pct": -0.04,
+    "t": -0.39
    },
    "oos": {
-    "n": 994,
-    "n_dates": 333,
-    "win_rate_pct": 50.3,
-    "avg_ret_pct": 0.572,
-    "edge_pct": 0.001,
-    "t": -1.29
+    "n": 1496,
+    "n_dates": 485,
+    "win_rate_pct": 51.9,
+    "avg_ret_pct": 0.964,
+    "edge_pct": 0.104,
+    "t": -0.58
    },
    "full": {
-    "n": 3211,
-    "n_dates": 1139,
-    "win_rate_pct": 46.4,
-    "avg_ret_pct": 0.312,
-    "edge_pct": 0.013,
-    "t": -0.98
+    "n": 3646,
+    "n_dates": 1269,
+    "win_rate_pct": 46.7,
+    "avg_ret_pct": 0.331,
+    "edge_pct": 0.019,
+    "t": -0.67
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "falling_wedge",
+   "ar": "الوتد الهابط",
+   "group": "نماذج",
+   "direction": 1,
+   "is": {
+    "n": 572,
+    "n_dates": 420,
+    "win_rate_pct": 47.2,
+    "avg_ret_pct": 0.821,
+    "edge_pct": 0.664,
+    "t": 2.48
+   },
+   "oos": {
+    "n": 377,
+    "n_dates": 262,
+    "win_rate_pct": 49.3,
+    "avg_ret_pct": 0.545,
+    "edge_pct": 0.042,
+    "t": -0.48
+   },
+   "full": {
+    "n": 949,
+    "n_dates": 682,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.711,
+    "edge_pct": 0.417,
+    "t": 1.3
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "hammer",
+   "ar": "المطرقة",
+   "group": "شموع",
+   "direction": 1,
+   "is": {
+    "n": 1782,
+    "n_dates": 891,
+    "win_rate_pct": 38.9,
+    "avg_ret_pct": -0.635,
+    "edge_pct": -0.2,
+    "t": -1.43
+   },
+   "oos": {
+    "n": 1229,
+    "n_dates": 466,
+    "win_rate_pct": 53.1,
+    "avg_ret_pct": 0.952,
+    "edge_pct": 0.019,
+    "t": -1.48
+   },
+   "full": {
+    "n": 3011,
+    "n_dates": 1357,
+    "win_rate_pct": 44.7,
+    "avg_ret_pct": 0.013,
+    "edge_pct": -0.11,
+    "t": -2.04
    },
    "is_selected": false,
    "validated": false,
@@ -1469,28 +1412,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 7728,
-    "n_dates": 1481,
-    "win_rate_pct": 44.2,
-    "avg_ret_pct": -0.042,
-    "edge_pct": 0.108,
-    "t": -1.46
+    "n": 7444,
+    "n_dates": 1400,
+    "win_rate_pct": 43.5,
+    "avg_ret_pct": -0.148,
+    "edge_pct": 0.147,
+    "t": -0.73
    },
    "oos": {
-    "n": 3654,
-    "n_dates": 626,
-    "win_rate_pct": 49.6,
-    "avg_ret_pct": 0.52,
-    "edge_pct": -0.011,
-    "t": -1.12
+    "n": 5363,
+    "n_dates": 869,
+    "win_rate_pct": 49.4,
+    "avg_ret_pct": 0.544,
+    "edge_pct": -0.018,
+    "t": -1.73
    },
    "full": {
-    "n": 11382,
-    "n_dates": 2107,
-    "win_rate_pct": 45.9,
-    "avg_ret_pct": 0.139,
-    "edge_pct": 0.07,
-    "t": -1.84
+    "n": 12807,
+    "n_dates": 2269,
+    "win_rate_pct": 46.0,
+    "avg_ret_pct": 0.142,
+    "edge_pct": 0.078,
+    "t": -1.77
    },
    "is_selected": false,
    "validated": false,
@@ -1503,135 +1446,33 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 8678,
-    "n_dates": 1435,
-    "win_rate_pct": 49.1,
-    "avg_ret_pct": 0.756,
-    "edge_pct": 0.46,
-    "t": 2.38
+    "n": 7879,
+    "n_dates": 1281,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.601,
+    "edge_pct": 0.527,
+    "t": 3.28
    },
    "oos": {
-    "n": 5003,
-    "n_dates": 650,
-    "win_rate_pct": 49.4,
-    "avg_ret_pct": 0.667,
-    "edge_pct": -0.031,
-    "t": -1.34
+    "n": 7227,
+    "n_dates": 898,
+    "win_rate_pct": 50.3,
+    "avg_ret_pct": 0.825,
+    "edge_pct": -0.032,
+    "t": -2.42
    },
    "full": {
-    "n": 13681,
-    "n_dates": 2085,
+    "n": 15106,
+    "n_dates": 2179,
     "win_rate_pct": 49.2,
-    "avg_ret_pct": 0.724,
-    "edge_pct": 0.28,
-    "t": 1.13
+    "avg_ret_pct": 0.708,
+    "edge_pct": 0.26,
+    "t": 0.92
    },
    "is_selected": true,
    "validated": false,
    "confidence": "",
    "fdr_ok": true
-  },
-  {
-   "name": "fib_bounce",
-   "ar": "ارتداد فيبوناتشي 50-61.8%",
-   "group": "نماذج",
-   "direction": 1,
-   "is": {
-    "n": 1587,
-    "n_dates": 785,
-    "win_rate_pct": 46.6,
-    "avg_ret_pct": 0.401,
-    "edge_pct": 0.285,
-    "t": 1.33
-   },
-   "oos": {
-    "n": 959,
-    "n_dates": 425,
-    "win_rate_pct": 48.4,
-    "avg_ret_pct": 0.292,
-    "edge_pct": -0.059,
-    "t": -0.34
-   },
-   "full": {
-    "n": 2546,
-    "n_dates": 1210,
-    "win_rate_pct": 47.3,
-    "avg_ret_pct": 0.36,
-    "edge_pct": 0.155,
-    "t": 0.87
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "rsi_50_cross",
-   "ar": "RSI يعبر 50",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 8786,
-    "n_dates": 1515,
-    "win_rate_pct": 47.7,
-    "avg_ret_pct": 0.656,
-    "edge_pct": 0.307,
-    "t": 2.79
-   },
-   "oos": {
-    "n": 4303,
-    "n_dates": 671,
-    "win_rate_pct": 48.1,
-    "avg_ret_pct": 0.427,
-    "edge_pct": -0.132,
-    "t": -0.92
-   },
-   "full": {
-    "n": 13089,
-    "n_dates": 2186,
-    "win_rate_pct": 47.8,
-    "avg_ret_pct": 0.581,
-    "edge_pct": 0.163,
-    "t": 1.49
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "desc_channel_breakout",
-   "ar": "اختراق القناة الهابطة",
-   "group": "نماذج",
-   "direction": 1,
-   "is": {
-    "n": 776,
-    "n_dates": 503,
-    "win_rate_pct": 48.1,
-    "avg_ret_pct": 0.752,
-    "edge_pct": 0.237,
-    "t": 1.31
-   },
-   "oos": {
-    "n": 296,
-    "n_dates": 193,
-    "win_rate_pct": 50.7,
-    "avg_ret_pct": 0.671,
-    "edge_pct": -0.151,
-    "t": -0.53
-   },
-   "full": {
-    "n": 1072,
-    "n_dates": 696,
-    "win_rate_pct": 48.8,
-    "avg_ret_pct": 0.73,
-    "edge_pct": 0.13,
-    "t": 0.71
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
   },
   {
    "name": "inverted_hammer",
@@ -1639,28 +1480,232 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 3748,
-    "n_dates": 1227,
-    "win_rate_pct": 46.9,
-    "avg_ret_pct": 0.208,
-    "edge_pct": 0.299,
-    "t": 3.03
+    "n": 3168,
+    "n_dates": 1114,
+    "win_rate_pct": 45.0,
+    "avg_ret_pct": -0.06,
+    "edge_pct": 0.404,
+    "t": 3.65
    },
    "oos": {
-    "n": 3641,
-    "n_dates": 644,
-    "win_rate_pct": 46.9,
-    "avg_ret_pct": 0.108,
-    "edge_pct": -0.162,
-    "t": -1.28
+    "n": 5202,
+    "n_dates": 892,
+    "win_rate_pct": 48.5,
+    "avg_ret_pct": 0.422,
+    "edge_pct": -0.035,
+    "t": -0.37
    },
    "full": {
-    "n": 7389,
-    "n_dates": 1871,
+    "n": 8370,
+    "n_dates": 2006,
+    "win_rate_pct": 47.2,
+    "avg_ret_pct": 0.239,
+    "edge_pct": 0.131,
+    "t": 2.37
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "asc_triangle",
+   "ar": "المثلث الصاعد",
+   "group": "نماذج",
+   "direction": 1,
+   "is": {
+    "n": 311,
+    "n_dates": 247,
+    "win_rate_pct": 50.5,
+    "avg_ret_pct": 1.066,
+    "edge_pct": 1.068,
+    "t": 3.56
+   },
+   "oos": {
+    "n": 268,
+    "n_dates": 208,
+    "win_rate_pct": 46.6,
+    "avg_ret_pct": 0.701,
+    "edge_pct": -0.036,
+    "t": -0.11
+   },
+   "full": {
+    "n": 579,
+    "n_dates": 455,
+    "win_rate_pct": 48.7,
+    "avg_ret_pct": 0.897,
+    "edge_pct": 0.557,
+    "t": 2.5
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "rsi_50_cross",
+   "ar": "RSI يعبر 50",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 8273,
+    "n_dates": 1450,
+    "win_rate_pct": 46.4,
+    "avg_ret_pct": 0.474,
+    "edge_pct": 0.336,
+    "t": 2.83
+   },
+   "oos": {
+    "n": 6640,
+    "n_dates": 925,
+    "win_rate_pct": 49.2,
+    "avg_ret_pct": 0.664,
+    "edge_pct": -0.059,
+    "t": -0.83
+   },
+   "full": {
+    "n": 14913,
+    "n_dates": 2375,
+    "win_rate_pct": 47.7,
+    "avg_ret_pct": 0.559,
+    "edge_pct": 0.16,
+    "t": 1.36
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "dmi_cross",
+   "ar": "تقاطع DMI",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 3150,
+    "n_dates": 1112,
+    "win_rate_pct": 47.2,
+    "avg_ret_pct": 0.445,
+    "edge_pct": 0.298,
+    "t": 1.09
+   },
+   "oos": {
+    "n": 2363,
+    "n_dates": 736,
+    "win_rate_pct": 50.4,
+    "avg_ret_pct": 0.63,
+    "edge_pct": -0.115,
+    "t": -1.17
+   },
+   "full": {
+    "n": 5513,
+    "n_dates": 1848,
+    "win_rate_pct": 48.6,
+    "avg_ret_pct": 0.524,
+    "edge_pct": 0.121,
+    "t": 0.24
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "pullback_ema20",
+   "ar": "ارتداد من متوسط 20 في ترند صاعد",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 3105,
+    "n_dates": 977,
+    "win_rate_pct": 44.9,
+    "avg_ret_pct": 0.129,
+    "edge_pct": 0.481,
+    "t": 1.87
+   },
+   "oos": {
+    "n": 4723,
+    "n_dates": 902,
+    "win_rate_pct": 47.8,
+    "avg_ret_pct": 0.438,
+    "edge_pct": -0.119,
+    "t": -1.03
+   },
+   "full": {
+    "n": 7828,
+    "n_dates": 1879,
+    "win_rate_pct": 46.7,
+    "avg_ret_pct": 0.315,
+    "edge_pct": 0.119,
+    "t": 0.8
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
+  },
+  {
+   "name": "rsi_bull_divergence",
+   "ar": "دايفرجنس إيجابي على RSI",
+   "group": "نماذج",
+   "direction": 1,
+   "is": {
+    "n": 628,
+    "n_dates": 345,
+    "win_rate_pct": 45.1,
+    "avg_ret_pct": 0.2,
+    "edge_pct": 0.078,
+    "t": 0.57
+   },
+   "oos": {
+    "n": 283,
+    "n_dates": 153,
+    "win_rate_pct": 53.4,
+    "avg_ret_pct": 1.163,
+    "edge_pct": -0.125,
+    "t": -0.42
+   },
+   "full": {
+    "n": 911,
+    "n_dates": 498,
+    "win_rate_pct": 47.6,
+    "avg_ret_pct": 0.499,
+    "edge_pct": 0.015,
+    "t": 0.21
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "fib_bounce",
+   "ar": "ارتداد فيبوناتشي 50-61.8%",
+   "group": "نماذج",
+   "direction": 1,
+   "is": {
+    "n": 1430,
+    "n_dates": 719,
+    "win_rate_pct": 47.2,
+    "avg_ret_pct": 0.466,
+    "edge_pct": 0.448,
+    "t": 2.14
+   },
+   "oos": {
+    "n": 1462,
+    "n_dates": 600,
     "win_rate_pct": 46.9,
-    "avg_ret_pct": 0.159,
-    "edge_pct": 0.072,
-    "t": 1.41
+    "avg_ret_pct": 0.239,
+    "edge_pct": -0.167,
+    "t": -0.51
+   },
+   "full": {
+    "n": 2892,
+    "n_dates": 1319,
+    "win_rate_pct": 47.0,
+    "avg_ret_pct": 0.351,
+    "edge_pct": 0.137,
+    "t": 1.25
    },
    "is_selected": true,
    "validated": false,
@@ -1673,64 +1718,30 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 3175,
-    "n_dates": 1147,
-    "win_rate_pct": 46.8,
-    "avg_ret_pct": 0.453,
-    "edge_pct": 0.362,
-    "t": 2.2
+    "n": 2916,
+    "n_dates": 1079,
+    "win_rate_pct": 45.4,
+    "avg_ret_pct": 0.228,
+    "edge_pct": 0.371,
+    "t": 1.91
    },
    "oos": {
-    "n": 2218,
-    "n_dates": 570,
-    "win_rate_pct": 45.6,
-    "avg_ret_pct": 0.153,
-    "edge_pct": -0.198,
-    "t": -1.96
+    "n": 3390,
+    "n_dates": 798,
+    "win_rate_pct": 46.9,
+    "avg_ret_pct": 0.359,
+    "edge_pct": -0.168,
+    "t": -1.99
    },
    "full": {
-    "n": 5393,
-    "n_dates": 1717,
-    "win_rate_pct": 46.3,
-    "avg_ret_pct": 0.33,
-    "edge_pct": 0.132,
-    "t": 0.64
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "pullback_ema20",
-   "ar": "ارتداد من متوسط 20 في ترند صاعد",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 3769,
-    "n_dates": 1108,
-    "win_rate_pct": 46.7,
-    "avg_ret_pct": 0.374,
-    "edge_pct": 0.4,
-    "t": 2.16
-   },
-   "oos": {
-    "n": 3067,
-    "n_dates": 650,
+    "n": 6306,
+    "n_dates": 1877,
     "win_rate_pct": 46.2,
-    "avg_ret_pct": 0.166,
-    "edge_pct": -0.273,
-    "t": -1.74
+    "avg_ret_pct": 0.299,
+    "edge_pct": 0.082,
+    "t": 0.19
    },
-   "full": {
-    "n": 6836,
-    "n_dates": 1758,
-    "win_rate_pct": 46.5,
-    "avg_ret_pct": 0.281,
-    "edge_pct": 0.098,
-    "t": 0.73
-   },
-   "is_selected": true,
+   "is_selected": false,
    "validated": false,
    "confidence": "",
    "fdr_ok": true
@@ -1741,130 +1752,28 @@
    "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 3584,
-    "n_dates": 1300,
-    "win_rate_pct": 48.9,
-    "avg_ret_pct": 0.7,
-    "edge_pct": 0.206,
-    "t": 0.76
+    "n": 3460,
+    "n_dates": 1161,
+    "win_rate_pct": 47.7,
+    "avg_ret_pct": 0.517,
+    "edge_pct": 0.213,
+    "t": 1.13
    },
    "oos": {
-    "n": 1428,
-    "n_dates": 558,
-    "win_rate_pct": 48.5,
-    "avg_ret_pct": 0.346,
-    "edge_pct": -0.308,
-    "t": -1.41
+    "n": 2106,
+    "n_dates": 775,
+    "win_rate_pct": 49.4,
+    "avg_ret_pct": 0.553,
+    "edge_pct": -0.237,
+    "t": -1.88
    },
    "full": {
-    "n": 5012,
-    "n_dates": 1858,
-    "win_rate_pct": 48.8,
-    "avg_ret_pct": 0.6,
-    "edge_pct": 0.059,
-    "t": -0.15
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "dmi_cross",
-   "ar": "تقاطع DMI",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 3359,
-    "n_dates": 1185,
-    "win_rate_pct": 49.1,
-    "avg_ret_pct": 0.681,
-    "edge_pct": 0.244,
-    "t": 1.49
-   },
-   "oos": {
-    "n": 1474,
-    "n_dates": 502,
-    "win_rate_pct": 47.4,
-    "avg_ret_pct": 0.039,
-    "edge_pct": -0.374,
-    "t": -1.99
-   },
-   "full": {
-    "n": 4833,
-    "n_dates": 1687,
-    "win_rate_pct": 48.6,
-    "avg_ret_pct": 0.485,
-    "edge_pct": 0.056,
-    "t": 0.3
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "pullback_sma50",
-   "ar": "ارتداد من متوسط 50 في ترند صاعد",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 3246,
-    "n_dates": 1071,
-    "win_rate_pct": 46.3,
-    "avg_ret_pct": 0.41,
-    "edge_pct": 0.227,
-    "t": 1.84
-   },
-   "oos": {
-    "n": 2568,
-    "n_dates": 638,
-    "win_rate_pct": 45.7,
-    "avg_ret_pct": 0.086,
-    "edge_pct": -0.392,
-    "t": -2.3
-   },
-   "full": {
-    "n": 5814,
-    "n_dates": 1709,
-    "win_rate_pct": 46.0,
-    "avg_ret_pct": 0.267,
-    "edge_pct": -0.047,
-    "t": 0.17
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": true
-  },
-  {
-   "name": "golden_cross",
-   "ar": "التقاطع الذهبي 50/200",
-   "group": "مؤشرات",
-   "direction": 1,
-   "is": {
-    "n": 608,
-    "n_dates": 426,
-    "win_rate_pct": 44.7,
-    "avg_ret_pct": 0.196,
-    "edge_pct": -0.028,
-    "t": 0.48
-   },
-   "oos": {
-    "n": 280,
-    "n_dates": 211,
-    "win_rate_pct": 45.4,
-    "avg_ret_pct": 0.257,
-    "edge_pct": -0.426,
-    "t": -1.72
-   },
-   "full": {
-    "n": 888,
-    "n_dates": 637,
-    "win_rate_pct": 44.9,
-    "avg_ret_pct": 0.215,
-    "edge_pct": -0.154,
-    "t": -0.61
+    "n": 5566,
+    "n_dates": 1936,
+    "win_rate_pct": 48.3,
+    "avg_ret_pct": 0.531,
+    "edge_pct": 0.042,
+    "t": -0.32
    },
    "is_selected": false,
    "validated": false,
@@ -1877,33 +1786,67 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 4,
-    "n_dates": 4,
-    "win_rate_pct": 50.0,
-    "avg_ret_pct": 0.19,
-    "edge_pct": -0.395,
-    "t": null
+    "n": 26,
+    "n_dates": 26,
+    "win_rate_pct": 46.2,
+    "avg_ret_pct": -0.758,
+    "edge_pct": -0.737,
+    "t": -0.58
    },
    "oos": {
-    "n": 43,
-    "n_dates": 3,
-    "win_rate_pct": 48.8,
-    "avg_ret_pct": -3.051,
-    "edge_pct": -0.482,
-    "t": null
+    "n": 81,
+    "n_dates": 38,
+    "win_rate_pct": 50.6,
+    "avg_ret_pct": -0.974,
+    "edge_pct": -0.272,
+    "t": -0.08
    },
    "full": {
-    "n": 47,
-    "n_dates": 7,
-    "win_rate_pct": 48.9,
-    "avg_ret_pct": -2.776,
-    "edge_pct": -0.475,
-    "t": 0.97
+    "n": 107,
+    "n_dates": 64,
+    "win_rate_pct": 49.5,
+    "avg_ret_pct": -0.922,
+    "edge_pct": -0.385,
+    "t": -0.45
    },
    "is_selected": false,
    "validated": false,
    "confidence": "",
    "fdr_ok": false
+  },
+  {
+   "name": "pullback_sma50",
+   "ar": "ارتداد من متوسط 50 في ترند صاعد",
+   "group": "مؤشرات",
+   "direction": 1,
+   "is": {
+    "n": 2687,
+    "n_dates": 934,
+    "win_rate_pct": 45.3,
+    "avg_ret_pct": 0.231,
+    "edge_pct": 0.389,
+    "t": 2.4
+   },
+   "oos": {
+    "n": 3964,
+    "n_dates": 889,
+    "win_rate_pct": 47.0,
+    "avg_ret_pct": 0.313,
+    "edge_pct": -0.28,
+    "t": -2.11
+   },
+   "full": {
+    "n": 6651,
+    "n_dates": 1823,
+    "win_rate_pct": 46.3,
+    "avg_ret_pct": 0.28,
+    "edge_pct": -0.01,
+    "t": 0.35
+   },
+   "is_selected": true,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": true
   },
   {
    "name": "asc_channel_bounce",
@@ -1911,28 +1854,28 @@
    "group": "نماذج",
    "direction": 1,
    "is": {
-    "n": 601,
-    "n_dates": 433,
-    "win_rate_pct": 45.9,
-    "avg_ret_pct": 0.292,
-    "edge_pct": 0.264,
-    "t": 1.25
+    "n": 546,
+    "n_dates": 396,
+    "win_rate_pct": 44.5,
+    "avg_ret_pct": -0.061,
+    "edge_pct": 0.136,
+    "t": 0.35
    },
    "oos": {
-    "n": 382,
-    "n_dates": 261,
-    "win_rate_pct": 40.6,
-    "avg_ret_pct": -0.437,
-    "edge_pct": -0.582,
-    "t": -1.54
+    "n": 587,
+    "n_dates": 384,
+    "win_rate_pct": 44.6,
+    "avg_ret_pct": 0.131,
+    "edge_pct": -0.307,
+    "t": -0.84
    },
    "full": {
-    "n": 983,
-    "n_dates": 694,
-    "win_rate_pct": 43.8,
-    "avg_ret_pct": 0.009,
-    "edge_pct": -0.065,
-    "t": 0.02
+    "n": 1133,
+    "n_dates": 780,
+    "win_rate_pct": 44.6,
+    "avg_ret_pct": 0.039,
+    "edge_pct": -0.093,
+    "t": -0.38
    },
    "is_selected": false,
    "validated": false,
@@ -1940,33 +1883,33 @@
    "fdr_ok": false
   },
   {
-   "name": "dragonfly_doji",
-   "ar": "دوجي اليعسوب",
-   "group": "شموع",
+   "name": "golden_cross",
+   "ar": "التقاطع الذهبي 50/200",
+   "group": "مؤشرات",
    "direction": 1,
    "is": {
-    "n": 2392,
-    "n_dates": 1058,
-    "win_rate_pct": 30.0,
-    "avg_ret_pct": -1.864,
-    "edge_pct": -1.427,
-    "t": -10.65
+    "n": 549,
+    "n_dates": 375,
+    "win_rate_pct": 41.9,
+    "avg_ret_pct": -0.187,
+    "edge_pct": -0.099,
+    "t": 0.1
    },
    "oos": {
-    "n": 239,
-    "n_dates": 159,
-    "win_rate_pct": 50.2,
-    "avg_ret_pct": -0.124,
-    "edge_pct": -0.94,
-    "t": -1.57
+    "n": 460,
+    "n_dates": 332,
+    "win_rate_pct": 47.4,
+    "avg_ret_pct": 0.479,
+    "edge_pct": -0.457,
+    "t": -2.06
    },
    "full": {
-    "n": 2631,
-    "n_dates": 1217,
-    "win_rate_pct": 31.9,
-    "avg_ret_pct": -1.706,
-    "edge_pct": -1.383,
-    "t": -10.01
+    "n": 1009,
+    "n_dates": 707,
+    "win_rate_pct": 44.4,
+    "avg_ret_pct": 0.117,
+    "edge_pct": -0.262,
+    "t": -1.38
    },
    "is_selected": false,
    "validated": false,
@@ -1979,13 +1922,96 @@
    "group": "شموع",
    "direction": 1,
    "is": {
-    "n": 0
+    "n": 1,
+    "n_dates": 1,
+    "win_rate_pct": 100.0,
+    "avg_ret_pct": 9.8,
+    "edge_pct": 14.028,
+    "t": null
    },
    "oos": {
-    "n": 0
+    "n": 12,
+    "n_dates": 12,
+    "win_rate_pct": 50.0,
+    "avg_ret_pct": -0.008,
+    "edge_pct": -0.75,
+    "t": -0.26
    },
    "full": {
-    "n": 0
+    "n": 13,
+    "n_dates": 13,
+    "win_rate_pct": 53.8,
+    "avg_ret_pct": 0.746,
+    "edge_pct": 0.386,
+    "t": 0.14
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "dragonfly_doji",
+   "ar": "دوجي اليعسوب",
+   "group": "شموع",
+   "direction": 1,
+   "is": {
+    "n": 2652,
+    "n_dates": 1078,
+    "win_rate_pct": 29.3,
+    "avg_ret_pct": -1.926,
+    "edge_pct": -1.336,
+    "t": -9.65
+   },
+   "oos": {
+    "n": 685,
+    "n_dates": 368,
+    "win_rate_pct": 41.2,
+    "avg_ret_pct": -0.954,
+    "edge_pct": -1.782,
+    "t": -4.62
+   },
+   "full": {
+    "n": 3337,
+    "n_dates": 1446,
+    "win_rate_pct": 31.7,
+    "avg_ret_pct": -1.726,
+    "edge_pct": -1.428,
+    "t": -10.34
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "head_shoulders",
+   "ar": "الرأس والكتفين",
+   "group": "نماذج",
+   "direction": -1,
+   "is": {
+    "n": 255,
+    "n_dates": 204,
+    "win_rate_pct": 33.3,
+    "avg_ret_pct": -1.434,
+    "edge_pct": -0.485,
+    "t": -0.89
+   },
+   "oos": {
+    "n": 216,
+    "n_dates": 169,
+    "win_rate_pct": 44.0,
+    "avg_ret_pct": 1.99,
+    "edge_pct": 2.042,
+    "t": 1.16
+   },
+   "full": {
+    "n": 471,
+    "n_dates": 373,
+    "win_rate_pct": 38.2,
+    "avg_ret_pct": 0.136,
+    "edge_pct": 0.674,
+    "t": 0.97
    },
    "is_selected": false,
    "validated": false,
@@ -1998,232 +2024,28 @@
    "group": "نماذج",
    "direction": -1,
    "is": {
-    "n": 1602,
-    "n_dates": 756,
-    "win_rate_pct": 35.0,
-    "avg_ret_pct": -1.131,
-    "edge_pct": -0.333,
-    "t": -2.49
+    "n": 1605,
+    "n_dates": 718,
+    "win_rate_pct": 34.3,
+    "avg_ret_pct": -1.263,
+    "edge_pct": -0.234,
+    "t": -1.55
    },
    "oos": {
-    "n": 427,
-    "n_dates": 262,
-    "win_rate_pct": 51.1,
-    "avg_ret_pct": 1.708,
-    "edge_pct": 1.184,
-    "t": 1.22
+    "n": 721,
+    "n_dates": 418,
+    "win_rate_pct": 51.6,
+    "avg_ret_pct": 1.546,
+    "edge_pct": 0.768,
+    "t": 1.38
    },
    "full": {
-    "n": 2029,
-    "n_dates": 1018,
-    "win_rate_pct": 38.3,
-    "avg_ret_pct": -0.534,
-    "edge_pct": -0.014,
-    "t": -1.0
-   },
-   "is_selected": true,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "head_shoulders",
-   "ar": "الرأس والكتفين",
-   "group": "نماذج",
-   "direction": -1,
-   "is": {
-    "n": 286,
-    "n_dates": 231,
-    "win_rate_pct": 35.7,
-    "avg_ret_pct": -1.058,
-    "edge_pct": -0.344,
-    "t": -0.7
-   },
-   "oos": {
-    "n": 141,
-    "n_dates": 112,
-    "win_rate_pct": 44.0,
-    "avg_ret_pct": 0.322,
-    "edge_pct": 0.589,
-    "t": 1.34
-   },
-   "full": {
-    "n": 427,
-    "n_dates": 343,
-    "win_rate_pct": 38.4,
-    "avg_ret_pct": -0.602,
-    "edge_pct": -0.036,
-    "t": 0.2
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "shooting_star",
-   "ar": "الشهاب",
-   "group": "شموع",
-   "direction": -1,
-   "is": {
-    "n": 3270,
-    "n_dates": 1100,
-    "win_rate_pct": 48.7,
-    "avg_ret_pct": 0.632,
-    "edge_pct": 0.289,
-    "t": 2.6
-   },
-   "oos": {
-    "n": 3771,
-    "n_dates": 635,
-    "win_rate_pct": 48.2,
-    "avg_ret_pct": 0.547,
-    "edge_pct": 0.169,
-    "t": -0.17
-   },
-   "full": {
-    "n": 7041,
-    "n_dates": 1735,
-    "win_rate_pct": 48.5,
-    "avg_ret_pct": 0.586,
-    "edge_pct": 0.225,
-    "t": 2.04
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "gravestone_doji",
-   "ar": "دوجي شاهد القبر",
-   "group": "شموع",
-   "direction": -1,
-   "is": {
-    "n": 1556,
-    "n_dates": 846,
-    "win_rate_pct": 51.0,
-    "avg_ret_pct": 0.882,
-    "edge_pct": 0.571,
-    "t": 4.27
-   },
-   "oos": {
-    "n": 1121,
-    "n_dates": 488,
-    "win_rate_pct": 46.7,
-    "avg_ret_pct": 0.548,
-    "edge_pct": 0.048,
-    "t": -0.08
-   },
-   "full": {
-    "n": 2677,
-    "n_dates": 1334,
-    "win_rate_pct": 49.2,
-    "avg_ret_pct": 0.742,
-    "edge_pct": 0.352,
-    "t": 3.27
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "doji",
-   "ar": "دوجي",
-   "group": "شموع",
-   "direction": 0,
-   "is": {
-    "n": 26175,
-    "n_dates": 1707,
-    "win_rate_pct": 43.3,
-    "avg_ret_pct": -0.089,
-    "edge_pct": -0.17,
-    "t": -4.87
-   },
-   "oos": {
-    "n": 9295,
-    "n_dates": 733,
-    "win_rate_pct": 48.7,
-    "avg_ret_pct": 0.472,
-    "edge_pct": -0.009,
-    "t": 0.21
-   },
-   "full": {
-    "n": 35470,
-    "n_dates": 2440,
-    "win_rate_pct": 44.7,
-    "avg_ret_pct": 0.058,
-    "edge_pct": -0.128,
-    "t": -3.8
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "hanging_man",
-   "ar": "الرجل المشنوق",
-   "group": "شموع",
-   "direction": -1,
-   "is": {
-    "n": 1622,
-    "n_dates": 935,
-    "win_rate_pct": 43.5,
-    "avg_ret_pct": 0.081,
-    "edge_pct": -0.089,
-    "t": -0.87
-   },
-   "oos": {
-    "n": 813,
-    "n_dates": 393,
-    "win_rate_pct": 46.1,
-    "avg_ret_pct": 0.343,
-    "edge_pct": -0.017,
-    "t": 0.78
-   },
-   "full": {
-    "n": 2435,
-    "n_dates": 1328,
-    "win_rate_pct": 44.4,
-    "avg_ret_pct": 0.169,
-    "edge_pct": -0.065,
-    "t": -0.27
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "tweezer_top",
-   "ar": "قمة الملقاط",
-   "group": "شموع",
-   "direction": -1,
-   "is": {
-    "n": 2740,
-    "n_dates": 1082,
-    "win_rate_pct": 46.7,
-    "avg_ret_pct": 0.335,
-    "edge_pct": 0.25,
-    "t": 2.33
-   },
-   "oos": {
-    "n": 1949,
-    "n_dates": 566,
-    "win_rate_pct": 45.7,
-    "avg_ret_pct": 0.085,
-    "edge_pct": -0.065,
-    "t": -0.57
-   },
-   "full": {
-    "n": 4689,
-    "n_dates": 1648,
-    "win_rate_pct": 46.3,
-    "avg_ret_pct": 0.231,
-    "edge_pct": 0.119,
-    "t": 1.55
+    "n": 2326,
+    "n_dates": 1136,
+    "win_rate_pct": 39.6,
+    "avg_ret_pct": -0.393,
+    "edge_pct": 0.076,
+    "t": -0.01
    },
    "is_selected": false,
    "validated": false,
@@ -2236,28 +2058,62 @@
    "group": "شموع",
    "direction": -1,
    "is": {
-    "n": 10,
-    "n_dates": 7,
-    "win_rate_pct": 50.0,
-    "avg_ret_pct": 0.794,
-    "edge_pct": 0.855,
-    "t": 0.46
+    "n": 32,
+    "n_dates": 29,
+    "win_rate_pct": 46.9,
+    "avg_ret_pct": 0.88,
+    "edge_pct": 1.553,
+    "t": 1.4
    },
    "oos": {
-    "n": 25,
-    "n_dates": 3,
-    "win_rate_pct": 44.0,
-    "avg_ret_pct": 0.176,
-    "edge_pct": -0.11,
-    "t": null
+    "n": 78,
+    "n_dates": 56,
+    "win_rate_pct": 52.6,
+    "avg_ret_pct": 1.171,
+    "edge_pct": 0.513,
+    "t": 0.92
    },
    "full": {
-    "n": 35,
-    "n_dates": 10,
-    "win_rate_pct": 45.7,
-    "avg_ret_pct": 0.353,
-    "edge_pct": 0.165,
-    "t": 0.53
+    "n": 110,
+    "n_dates": 85,
+    "win_rate_pct": 50.9,
+    "avg_ret_pct": 1.086,
+    "edge_pct": 0.815,
+    "t": 1.59
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "gravestone_doji",
+   "ar": "دوجي شاهد القبر",
+   "group": "شموع",
+   "direction": -1,
+   "is": {
+    "n": 1492,
+    "n_dates": 816,
+    "win_rate_pct": 49.3,
+    "avg_ret_pct": 0.599,
+    "edge_pct": 0.564,
+    "t": 3.93
+   },
+   "oos": {
+    "n": 1690,
+    "n_dates": 686,
+    "win_rate_pct": 49.2,
+    "avg_ret_pct": 0.823,
+    "edge_pct": 0.195,
+    "t": 1.51
+   },
+   "full": {
+    "n": 3182,
+    "n_dates": 1502,
+    "win_rate_pct": 49.2,
+    "avg_ret_pct": 0.718,
+    "edge_pct": 0.368,
+    "t": 3.86
    },
    "is_selected": false,
    "validated": false,
@@ -2270,28 +2126,28 @@
    "group": "شموع",
    "direction": -1,
    "is": {
-    "n": 2522,
-    "n_dates": 970,
-    "win_rate_pct": 43.3,
-    "avg_ret_pct": -0.12,
-    "edge_pct": 0.18,
-    "t": 0.57
+    "n": 2361,
+    "n_dates": 909,
+    "win_rate_pct": 41.6,
+    "avg_ret_pct": -0.393,
+    "edge_pct": 0.094,
+    "t": 0.33
    },
    "oos": {
-    "n": 1050,
-    "n_dates": 429,
-    "win_rate_pct": 45.0,
-    "avg_ret_pct": -0.008,
-    "edge_pct": -0.2,
-    "t": -1.0
+    "n": 1662,
+    "n_dates": 627,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.549,
+    "edge_pct": 0.174,
+    "t": -0.12
    },
    "full": {
-    "n": 3572,
-    "n_dates": 1399,
-    "win_rate_pct": 43.8,
-    "avg_ret_pct": -0.087,
-    "edge_pct": 0.068,
-    "t": -0.2
+    "n": 4023,
+    "n_dates": 1536,
+    "win_rate_pct": 44.3,
+    "avg_ret_pct": -0.004,
+    "edge_pct": 0.127,
+    "t": 0.17
    },
    "is_selected": false,
    "validated": false,
@@ -2299,101 +2155,33 @@
    "fdr_ok": false
   },
   {
-   "name": "double_top",
-   "ar": "القمة المزدوجة",
-   "group": "نماذج",
-   "direction": -1,
-   "is": {
-    "n": 654,
-    "n_dates": 375,
-    "win_rate_pct": 35.8,
-    "avg_ret_pct": -1.186,
-    "edge_pct": -0.319,
-    "t": -1.73
-   },
-   "oos": {
-    "n": 293,
-    "n_dates": 159,
-    "win_rate_pct": 47.1,
-    "avg_ret_pct": 0.335,
-    "edge_pct": -0.462,
-    "t": -2.0
-   },
-   "full": {
-    "n": 947,
-    "n_dates": 534,
-    "win_rate_pct": 39.3,
-    "avg_ret_pct": -0.715,
-    "edge_pct": -0.363,
-    "t": -2.59
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "asc_channel_breakdown",
-   "ar": "كسر القناة الصاعدة",
-   "group": "نماذج",
-   "direction": -1,
-   "is": {
-    "n": 792,
-    "n_dates": 521,
-    "win_rate_pct": 41.2,
-    "avg_ret_pct": -0.61,
-    "edge_pct": -0.282,
-    "t": -1.45
-   },
-   "oos": {
-    "n": 435,
-    "n_dates": 278,
-    "win_rate_pct": 40.9,
-    "avg_ret_pct": -0.888,
-    "edge_pct": -0.856,
-    "t": -2.9
-   },
-   "full": {
-    "n": 1227,
-    "n_dates": 799,
-    "win_rate_pct": 41.1,
-    "avg_ret_pct": -0.708,
-    "edge_pct": -0.485,
-    "t": -2.98
-   },
-   "is_selected": false,
-   "validated": false,
-   "confidence": "",
-   "fdr_ok": false
-  },
-  {
-   "name": "dark_cloud_cover",
-   "ar": "الغطاء السحابي الداكن",
+   "name": "shooting_star",
+   "ar": "الشهاب",
    "group": "شموع",
    "direction": -1,
    "is": {
-    "n": 3,
-    "n_dates": 3,
-    "win_rate_pct": 0.0,
-    "avg_ret_pct": -4.928,
-    "edge_pct": -4.482,
-    "t": null
+    "n": 2362,
+    "n_dates": 966,
+    "win_rate_pct": 45.9,
+    "avg_ret_pct": 0.21,
+    "edge_pct": 0.358,
+    "t": 3.15
    },
    "oos": {
-    "n": 6,
-    "n_dates": 4,
-    "win_rate_pct": 16.7,
-    "avg_ret_pct": -3.055,
-    "edge_pct": -2.733,
-    "t": null
+    "n": 5614,
+    "n_dates": 884,
+    "win_rate_pct": 49.6,
+    "avg_ret_pct": 0.716,
+    "edge_pct": 0.164,
+    "t": -0.24
    },
    "full": {
-    "n": 9,
-    "n_dates": 7,
-    "win_rate_pct": 11.1,
-    "avg_ret_pct": -3.679,
-    "edge_pct": -3.316,
-    "t": -2.4
+    "n": 7976,
+    "n_dates": 1850,
+    "win_rate_pct": 48.5,
+    "avg_ret_pct": 0.566,
+    "edge_pct": 0.222,
+    "t": 2.27
    },
    "is_selected": false,
    "validated": false,
@@ -2406,13 +2194,266 @@
    "group": "شموع",
    "direction": -1,
    "is": {
-    "n": 0
+    "n": 3,
+    "n_dates": 3,
+    "win_rate_pct": 33.3,
+    "avg_ret_pct": -0.327,
+    "edge_pct": -0.145,
+    "t": null
    },
    "oos": {
-    "n": 0
+    "n": 6,
+    "n_dates": 6,
+    "win_rate_pct": 66.7,
+    "avg_ret_pct": -0.14,
+    "edge_pct": 0.146,
+    "t": 0.04
    },
    "full": {
-    "n": 0
+    "n": 9,
+    "n_dates": 9,
+    "win_rate_pct": 55.6,
+    "avg_ret_pct": -0.202,
+    "edge_pct": 0.049,
+    "t": 0.02
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "tweezer_top",
+   "ar": "قمة الملقاط",
+   "group": "شموع",
+   "direction": -1,
+   "is": {
+    "n": 2417,
+    "n_dates": 975,
+    "win_rate_pct": 43.5,
+    "avg_ret_pct": -0.081,
+    "edge_pct": 0.135,
+    "t": 1.43
+   },
+   "oos": {
+    "n": 2946,
+    "n_dates": 788,
+    "win_rate_pct": 48.4,
+    "avg_ret_pct": 0.44,
+    "edge_pct": 0.079,
+    "t": 0.1
+   },
+   "full": {
+    "n": 5363,
+    "n_dates": 1763,
+    "win_rate_pct": 46.2,
+    "avg_ret_pct": 0.205,
+    "edge_pct": 0.104,
+    "t": 1.16
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "hanging_man",
+   "ar": "الرجل المشنوق",
+   "group": "شموع",
+   "direction": -1,
+   "is": {
+    "n": 1610,
+    "n_dates": 912,
+    "win_rate_pct": 41.4,
+    "avg_ret_pct": -0.156,
+    "edge_pct": -0.103,
+    "t": -0.84
+   },
+   "oos": {
+    "n": 1265,
+    "n_dates": 578,
+    "win_rate_pct": 48.1,
+    "avg_ret_pct": 0.61,
+    "edge_pct": 0.009,
+    "t": 0.49
+   },
+   "full": {
+    "n": 2875,
+    "n_dates": 1490,
+    "win_rate_pct": 44.3,
+    "avg_ret_pct": 0.181,
+    "edge_pct": -0.053,
+    "t": -0.29
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "bearish_engulfing",
+   "ar": "الابتلاع البيعي",
+   "group": "شموع",
+   "direction": -1,
+   "is": {
+    "n": 7664,
+    "n_dates": 1254,
+    "win_rate_pct": 42.5,
+    "avg_ret_pct": -0.369,
+    "edge_pct": -0.125,
+    "t": -1.84
+   },
+   "oos": {
+    "n": 6592,
+    "n_dates": 888,
+    "win_rate_pct": 46.4,
+    "avg_ret_pct": 0.2,
+    "edge_pct": -0.056,
+    "t": -2.37
+   },
+   "full": {
+    "n": 14256,
+    "n_dates": 2142,
+    "win_rate_pct": 44.3,
+    "avg_ret_pct": -0.106,
+    "edge_pct": -0.093,
+    "t": -2.94
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "doji",
+   "ar": "دوجي",
+   "group": "شموع",
+   "direction": 0,
+   "is": {
+    "n": 25341,
+    "n_dates": 1848,
+    "win_rate_pct": 41.5,
+    "avg_ret_pct": -0.33,
+    "edge_pct": -0.185,
+    "t": -3.26
+   },
+   "oos": {
+    "n": 15561,
+    "n_dates": 986,
+    "win_rate_pct": 49.0,
+    "avg_ret_pct": 0.56,
+    "edge_pct": -0.079,
+    "t": -1.61
+   },
+   "full": {
+    "n": 40902,
+    "n_dates": 2834,
+    "win_rate_pct": 44.3,
+    "avg_ret_pct": 0.009,
+    "edge_pct": -0.145,
+    "t": -3.62
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "double_top",
+   "ar": "القمة المزدوجة",
+   "group": "نماذج",
+   "direction": -1,
+   "is": {
+    "n": 631,
+    "n_dates": 361,
+    "win_rate_pct": 36.0,
+    "avg_ret_pct": -1.139,
+    "edge_pct": -0.226,
+    "t": -1.0
+   },
+   "oos": {
+    "n": 426,
+    "n_dates": 223,
+    "win_rate_pct": 45.5,
+    "avg_ret_pct": 0.09,
+    "edge_pct": -0.397,
+    "t": -2.69
+   },
+   "full": {
+    "n": 1057,
+    "n_dates": 584,
+    "win_rate_pct": 39.8,
+    "avg_ret_pct": -0.644,
+    "edge_pct": -0.295,
+    "t": -2.49
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "asc_channel_breakdown",
+   "ar": "كسر القناة الصاعدة",
+   "group": "نماذج",
+   "direction": -1,
+   "is": {
+    "n": 737,
+    "n_dates": 478,
+    "win_rate_pct": 40.7,
+    "avg_ret_pct": -0.702,
+    "edge_pct": -0.163,
+    "t": -0.68
+   },
+   "oos": {
+    "n": 629,
+    "n_dates": 399,
+    "win_rate_pct": 42.6,
+    "avg_ret_pct": -0.451,
+    "edge_pct": -0.621,
+    "t": -2.48
+   },
+   "full": {
+    "n": 1366,
+    "n_dates": 877,
+    "win_rate_pct": 41.6,
+    "avg_ret_pct": -0.587,
+    "edge_pct": -0.374,
+    "t": -2.27
+   },
+   "is_selected": false,
+   "validated": false,
+   "confidence": "",
+   "fdr_ok": false
+  },
+  {
+   "name": "dark_cloud_cover",
+   "ar": "الغطاء السحابي الداكن",
+   "group": "شموع",
+   "direction": -1,
+   "is": {
+    "n": 9,
+    "n_dates": 9,
+    "win_rate_pct": 11.1,
+    "avg_ret_pct": -3.144,
+    "edge_pct": -3.456,
+    "t": -1.59
+   },
+   "oos": {
+    "n": 21,
+    "n_dates": 19,
+    "win_rate_pct": 38.1,
+    "avg_ret_pct": 0.104,
+    "edge_pct": -1.203,
+    "t": -0.84
+   },
+   "full": {
+    "n": 30,
+    "n_dates": 28,
+    "win_rate_pct": 30.0,
+    "avg_ret_pct": -0.87,
+    "edge_pct": -1.879,
+    "t": -1.64
    },
    "is_selected": false,
    "validated": false,
