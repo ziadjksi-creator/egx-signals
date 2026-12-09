@@ -1,6 +1,6 @@
 {
- "version": "0.30.0",
- "generated_at": "2026-12-09T18:56:14Z",
+ "version": "0.31.0",
+ "generated_at": "2026-12-09T19:09:09Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 241,
@@ -4613,6 +4613,47 @@
   },
   "variants": 36,
   "trials_counted": 134
+ },
+ "passive": {
+  "from": "2022-12",
+  "to": "2026-12",
+  "rows": [
+   {
+    "key": "system",
+    "ar": "صفقات النظام (على 5,000 ج، بالعمولات)",
+    "cagr_pct": 47.3,
+    "max_dd_pct": -20.5,
+    "months": 49
+   },
+   {
+    "key": "egx30",
+    "ar": "مؤشر EGX30 (من غير توزيعات ولا مصاريف صندوق)",
+    "cagr_pct": 39.0,
+    "max_dd_pct": -15.6,
+    "months": 49
+   },
+   {
+    "key": "mix",
+    "ar": "نص في صفقات النظام ونص في EGX30",
+    "cagr_pct": 44.4,
+    "max_dd_pct": -15.8,
+    "months": 49
+   },
+   {
+    "key": "ew",
+    "ar": "كل الأسهم السايلة بالتساوي (من غير عمولات)",
+    "cagr_pct": 48.3,
+    "max_dd_pct": -21.2,
+    "months": 49
+   },
+   {
+    "key": "cash",
+    "ar": "صندوق نقدي (18% ثابت، تقدير)",
+    "cagr_pct": 18.0,
+    "max_dd_pct": 0.0,
+    "months": 49
+   }
+  ]
  },
  "hold_tests": {
   "capital": 2500,
@@ -12197,278 +12238,303 @@
   "oos_start": "2022-11-15",
   "entry_rule": "skip if open > close +1.5%",
   "money": {
-   "capital": null,
+   "capital": 5000,
    "slots": 2,
-   "slippage_pct": 0.0,
-   "risk_cap": null,
-   "min_gain_cost": null,
-   "kill_dd": null,
-   "trend": null,
+   "slippage_pct": 0.1,
+   "risk_cap": 0.02,
+   "min_gain_cost": 3.0,
+   "kill_dd": 0.1,
+   "trend": "sma100",
    "industry_guard": false,
-   "cost_model": "fixed 0.1%/side"
+   "cost_model": "thndr"
   },
-  "trades": 372,
-  "win_rate_pct": 53.5,
-  "avg_ret_pct": 1.797,
-  "avg_cost_pct": 0.2,
-  "avg_value_egp": null,
-  "reference_avg_ret_pct": 1.797,
-  "edge_pct": 1.206,
-  "t": 3.46,
-  "total_return_pct": 2073.6,
-  "cagr_pct": 113.4,
-  "max_drawdown_pct": -34.4,
+  "trades": 359,
+  "win_rate_pct": 53.8,
+  "avg_ret_pct": 1.347,
+  "avg_cost_pct": 0.706,
+  "avg_value_egp": 5304.7,
+  "reference_avg_ret_pct": 1.853,
+  "edge_pct": 1.173,
+  "t": 3.24,
+  "total_return_pct": 414.1,
+  "cagr_pct": 49.6,
+  "max_drawdown_pct": -24.1,
   "years": 4.06,
   "index_buy_hold_pct": 443.7,
   "index_cagr_pct": 51.7,
-  "random_avg_ret_pct": 0.573,
+  "random_avg_ret_pct": 0.726,
   "beats_random_pct": 100.0,
-  "trades_per_month": 7.63,
-  "breaker_pauses": [],
-  "profit_factor": 1.82,
-  "expectancy_pct": 1.797,
-  "avg_win_pct": 7.45,
-  "avg_loss_pct": -4.7,
-  "sharpe": 3.98,
+  "trades_per_month": 7.36,
+  "breaker_pauses": [
+   [
+    "2023-03-13 00:00:00",
+    "2023-03-27 00:00:00"
+   ],
+   [
+    "2024-03-11 00:00:00",
+    "2024-03-25 00:00:00"
+   ],
+   [
+    "2024-10-02 00:00:00",
+    "2024-10-16 00:00:00"
+   ],
+   [
+    "2025-02-11 00:00:00",
+    "2025-02-25 00:00:00"
+   ],
+   [
+    "2026-03-01 00:00:00",
+    "2026-03-15 00:00:00"
+   ],
+   [
+    "2026-12-08 00:00:00",
+    "2026-12-22 00:00:00"
+   ]
+  ],
+  "profit_factor": 1.56,
+  "expectancy_pct": 1.347,
+  "avg_win_pct": 6.97,
+  "avg_loss_pct": -5.2,
+  "sharpe": 2.69,
   "monthly_eq": [
    [
     "2022-11",
-    1.09016
+    1.0585
    ],
    [
     "2022-12",
-    1.24162
+    1.1118
    ],
    [
     "2023-01",
-    1.24271
+    1.08215
    ],
    [
     "2023-02",
-    1.22361
+    1.0426
    ],
    [
     "2023-03",
-    1.13966
+    1.00143
    ],
    [
     "2023-04",
-    1.13854
+    0.96461
    ],
    [
     "2023-05",
-    1.57201
+    1.09939
    ],
    [
     "2023-06",
-    1.77882
+    1.12027
    ],
    [
     "2023-07",
-    1.83157
+    1.08443
    ],
    [
     "2023-08",
-    2.45457
+    1.22843
    ],
    [
     "2023-09",
-    2.4943
+    1.3836
    ],
    [
     "2023-10",
-    2.87916
+    1.46173
    ],
    [
     "2023-11",
-    3.3758
+    1.65784
    ],
    [
     "2023-12",
-    4.46187
+    2.00725
    ],
    [
     "2024-01",
-    5.35429
+    2.24888
    ],
    [
     "2024-02",
-    6.57024
+    2.63649
    ],
    [
     "2024-03",
-    5.35689
+    2.29833
    ],
    [
     "2024-04",
-    5.05657
+    2.20934
    ],
    [
     "2024-05",
-    5.05657
+    2.20934
    ],
    [
     "2024-06",
-    4.88883
+    2.16018
    ],
    [
     "2024-07",
-    5.12799
+    2.51248
    ],
    [
     "2024-08",
-    4.90083
+    2.44211
    ],
    [
     "2024-09",
-    4.60839
+    2.35158
    ],
    [
     "2024-10",
-    5.1835
+    2.23697
    ],
    [
     "2024-11",
-    5.75499
+    2.4149
    ],
    [
     "2024-12",
-    6.01731
+    2.4624
    ],
    [
     "2025-01",
-    5.93795
+    2.3876
    ],
    [
     "2025-02",
-    5.25239
+    2.24405
    ],
    [
     "2025-03",
-    5.08798
+    2.09598
    ],
    [
     "2025-04",
-    5.60837
+    2.18231
    ],
    [
     "2025-05",
-    5.67057
+    2.31318
    ],
    [
     "2025-06",
-    5.94325
+    2.32358
    ],
    [
     "2025-07",
-    7.19603
+    2.6372
    ],
    [
     "2025-08",
-    8.37047
+    2.96072
    ],
    [
     "2025-09",
-    8.54374
+    3.01313
    ],
    [
     "2025-10",
-    9.95145
+    3.31927
    ],
    [
     "2025-11",
-    11.539
+    3.72898
    ],
    [
     "2025-12",
-    12.44518
+    3.75515
    ],
    [
     "2026-01",
-    13.964
+    4.50794
    ],
    [
     "2026-02",
-    12.96333
+    4.29346
    ],
    [
     "2026-03",
-    14.14464
+    3.82855
    ],
    [
     "2026-04",
-    14.88306
+    3.98574
    ],
    [
     "2026-05",
-    14.2772
+    3.89423
    ],
    [
     "2026-06",
-    15.2221
+    4.32103
    ],
    [
     "2026-07",
-    19.76722
+    5.19416
    ],
    [
     "2026-08",
-    23.5556
+    5.77429
    ],
    [
     "2026-09",
-    22.36118
+    5.56661
    ],
    [
     "2026-10",
-    22.64484
+    5.47904
    ],
    [
     "2026-11",
-    22.04094
+    5.35191
    ],
    [
     "2026-12",
-    21.73589
+    5.14109
    ]
   ],
   "without_top5": {
-   "total_pct": 1681.8,
-   "cagr_pct": 103.2
+   "total_pct": 340.2,
+   "cagr_pct": 44.0
   },
   "top_trades": [
    {
     "date": "2025-07-27",
     "symbol": "ETEL.CA",
-    "ret": 11.7,
+    "ret": 11.2,
     "gross": 11.9
    },
    {
-    "date": "2024-01-23",
-    "symbol": "ARAB.CA",
-    "ret": 9.8,
-    "gross": 10.0
+    "date": "2023-08-29",
+    "symbol": "ISMQ.CA",
+    "ret": 8.8,
+    "gross": 9.6
    },
    {
-    "date": "2025-08-31",
-    "symbol": "GIHD.CA",
-    "ret": 9.8,
-    "gross": 10.0
+    "date": "2023-09-18",
+    "symbol": "MOED.CA",
+    "ret": 9.3,
+    "gross": 10.1
    },
    {
-    "date": "2025-09-30",
-    "symbol": "DAPH.CA",
-    "ret": 9.8,
-    "gross": 10.0
+    "date": "2026-08-12",
+    "symbol": "KRDI.CA",
+    "ret": 8.6,
+    "gross": 9.3
    },
    {
-    "date": "2025-07-17",
-    "symbol": "GIHD.CA",
-    "ret": 9.8,
-    "gross": 10.0
+    "date": "2026-07-08",
+    "symbol": "MAAL.CA",
+    "ret": 8.8,
+    "gross": 9.4
    }
   ],
-  "top5_share_pct": 3.5,
+  "top5_share_pct": 3.4,
   "validated": true
  },
  "system_without_gap_rule": {
@@ -12725,8 +12791,8 @@
     "gross": 11.9
    },
    {
-    "date": "2024-01-23",
-    "symbol": "ARAB.CA",
+    "date": "2025-09-30",
+    "symbol": "DAPH.CA",
     "ret": 9.8,
     "gross": 10.0
    },
@@ -12737,8 +12803,8 @@
     "gross": 10.0
    },
    {
-    "date": "2025-09-30",
-    "symbol": "DAPH.CA",
+    "date": "2024-01-23",
+    "symbol": "ARAB.CA",
     "ret": 9.8,
     "gross": 10.0
    },
@@ -12804,5 +12870,5 @@
   "dropped, broken price history (impossible jumps): ALEX.CA:38, SMPP.CA:35, NCGC.CA:23, NBKE.CA:16, SUCE.CA:14, GTHE.CA:11, PACH.CA:8, CRST.CA:5, DCRC.CA:5",
   "price jumps beyond EGX limits (windows excluded): ACGC.CA:1, ADCI.CA:1, ADIB.CA:1, ADPC.CA:2, AIFI.CA:2, ALCN.CA:1, AMES.CA:3, AMII.CA:1, AMPI.CA:2, APPC.CA:2, ARAB.CA:1, AREH.CA:1, ASPI.CA:1, ATQA.CA:3, BIGP.CA:1, BIOC.CA:1, BTFH.CA:1, CANA.CA:1, CCRS.CA:2, CICH.CA:1, CIRA.CA:1, COPR.CA:4, COSG.CA:3, DCCC.CA:1, DGTZ.CA:1, DSCW.CA:2, DTPP.CA:1, EAST.CA:1, EFID.CA:1, EHDR.CA:2, ELKA.CA:1, ELSH.CA:1, ENGC.CA:1, FERC.CA:1, FNAR.CA:1, GDWA.CA:1, GPIM.CA:2, GTWL.CA:1, HDBK.CA:1, HELI.CA:1, IBCT.CA:1, ICFC.CA:2, ICID.CA:1, ICLE.CA:2, IDRE.CA:1, IFAP.CA:1, IRAX.CA:4, KRDI.CA:1, LKGP.CA:2, LUTS.CA:1, MBEG.CA:2, MCQE.CA:2, MCRO.CA:1, MFPC.CA:1, MHOT.CA:2, MPCI.CA:1, MPCO.CA:1, NARE.CA:1, NDRL.CA:1, NHPS.CA:1, NIPH.CA:1, OCDI.CA:1, OCPH.CA:2, ODIN.CA:1, OIH.CA:1, ORHD.CA:1, PHGC.CA:1, POUL.CA:2, QNBE.CA:1, RAYA.CA:2, RKAZ.CA:1, SMFR.CA:1, SPHT.CA:1, UNIP.CA:1, VERT.CA:1, WKOL.CA:1, ZMID.CA:3"
  ],
- "runtime_s": 252
+ "runtime_s": 399
 }
