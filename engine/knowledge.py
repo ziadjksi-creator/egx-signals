@@ -390,6 +390,13 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
         dr = np.diff(np.r_[1.0, eq]) / np.r_[1.0, eq][:-1]
         ex = dr - (1.20 ** (1 / 248) - 1)
         res["sharpe"] = round(float(ex.mean() / ex.std() * math.sqrt(248)), 2) if ex.std() > 0 else None
+    # month-end account value (1.0 at the start of the test): what the overfitting checks compare across variants
+    if A["curve"]:
+        cs = pd.Series([e for _, e in A["curve"]], index=pd.DatetimeIndex([d for d, _ in A["curve"]])) / A["start"]
+        cs = cs[~cs.index.duplicated(keep="last")].sort_index()
+        months = pd.period_range(split, end, freq="M")
+        me = cs.groupby(cs.index.to_period("M")).last().reindex(months).ffill().fillna(1.0)
+        res["monthly_eq"] = [[str(k), round(float(v), 5)] for k, v in me.items()]
     # how much of the result comes from a handful of trades: the account compounded without the 5 biggest winners
     contrib = np.array([x["ret"] / 100 * x["weight"] for x in trades])
     top = np.argsort(-contrib)[:5]

@@ -685,3 +685,37 @@ def test_jump_mask_counts_impossible_days():
     o = np.array([10, 10.4, 10.3, 29.0, 29.5, 10.2, 10.0])
     m = knowledge.jump_mask(o, c)
     assert list(np.flatnonzero(m)) == [3, 5]
+
+
+def test_overfitting_checks():
+    import numpy as np
+    import pandas as pd
+    from engine import overfit
+    rng = np.random.default_rng(3)
+    noise = pd.DataFrame(rng.normal(0, 0.05, (64, 20)))
+    p_noise = overfit.pbo(noise)["pbo"]
+    good = noise.copy()
+    good[0] = good[0] + 0.04                       # one variant with a real, steady edge
+    p_good = overfit.pbo(good)["pbo"]
+    assert p_good < 0.2 and p_noise > p_good
+    srs = [overfit.sharpe(noise[c]) for c in noise]
+    d_noise = overfit.deflated_sharpe(noise[int(np.argmax(srs))], 100, float(np.var(srs, ddof=1)))["dsr"]
+    d_good = overfit.deflated_sharpe(good[0], 5, float(np.var(srs, ddof=1)))["dsr"]
+    assert d_good > 0.95 and d_noise < d_good
+    assert abs(overfit._norm_ppf(0.975) - 1.959964) < 1e-4
+
+
+def test_backtest_keeps_monthly_equity():
+    from engine import data, knowledge
+    dfs, _, _, _ = data.fetch_universe("synthetic", "5y", [f"S{i}.CA" for i in range(20)], with_index=False)
+    st = [knowledge.prepare(s, d) for s, d in dfs.items()]
+    mkt = knowledge.market(st)
+    kb = knowledge.build_kb(st, mkt)
+    for p in kb["patterns"]:
+        if p["direction"] > 0 and p["is"].get("n", 0) >= 30:
+            p["is_selected"] = True
+    r = knowledge.system_backtest(st, mkt, kb, capital=10000, n_random=5)
+    if r.get("trades"):
+        me = r["monthly_eq"]
+        assert len(me) >= 12 and me[0][1] > 0
+        assert abs(me[-1][1] - (1 + r["total_return_pct"] / 100)) < 0.05

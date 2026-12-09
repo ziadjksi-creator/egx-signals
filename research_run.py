@@ -3,7 +3,7 @@ docs/patterns.json (what works on EGX), docs/backtest.json (3-agent system on un
 import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
-from engine import archive, confidence, momentum, costs, data, knowledge, money, strategy, universe
+from engine import archive, confidence, momentum, overfit, costs, data, knowledge, money, strategy, universe
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -112,6 +112,14 @@ def usd_view(sysr, kb, provider):
     return {"egp_per_usd_start": round(float(f0.iloc[0]), 2), "egp_per_usd_end": round(float(f0.iloc[-1]), 2),
             "system_total_usd_pct": round(tot * 100, 1), "system_cagr_usd_pct": round(((1 + tot) ** (1 / yrs) - 1) * 100, 1),
             "index_total_usd_pct": round(idx * 100, 1)}
+
+
+VARIANT_EQ = {}   # every system variant judged this run -> month-end equity (for the overfitting checks)
+
+
+def _keep(key, r):
+    if r and r.get("monthly_eq"):
+        VARIANT_EQ[key] = r["monthly_eq"]
 
 
 def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
@@ -239,7 +247,7 @@ def luck(stocks, mkt, kb, C, capital, slots, industry=None, n=30):
             "dd_median": q(dd, 50), "dd_p10": q(dd, 10), "share_above_bank_pct": round(float(np.nanmean(cg > BANK_RATE_PCT) * 100), 1)}
 
 
-def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None):
+def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None, ov=None):
     """Plain pass/fail list an experienced trader would ask for before risking real money."""
     out = []
 
@@ -276,6 +284,11 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None):
             "النتيجة مش معتمدة على كام صفقة",
             f"من غير أكبر 5 صفقات: العائد السنوي {wo.get('cagr_pct')}%، والـ5 دول لوحدهم جابوا "
             f"{sysr.get('top5_share_pct')}% من المكسب")
+    if ov and ov.get("pbo") and ov.get("dsr"):
+        P, D = ov["pbo"]["pbo"], ov["dsr"]["dsr"]
+        add("overfit", P < 0.5 and D >= 0.95, "مش أحسن إعداد بالصدفة",
+            f"احتمال إن الإعداد المختار محظوظ (PBO): {P * 100:.0f}% من {ov['pbo']['splits']} تقسيمة • "
+            f"احتمال إن الميزة حقيقية بعد حساب {ov['dsr']['trials']} تجربة (Deflated Sharpe): {D * 100:.0f}%")
     add("fdr", fdr_n > 0, "اختبار الصدفة الإحصائية",
         f"{fdr_n} نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة")
     add("capital", min_cap is not None and capital >= min_cap, "كفاية رأس المال للعمولات",
@@ -494,6 +507,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                      ("trail", "وقف متحرك ورا أعلى إقفال")):
         Cx = C if mode == "fixed" else knowledge.exit_managed(stocks, C, mode)
         r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+        _keep(f"exit_{mode}", r)
         exit_tests.append({"mode": mode, "label_ar": ar, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                            "win_rate_pct": r.get("win_rate_pct"), "cagr_pct": r.get("cagr_pct"),
                            "max_drawdown_pct": r.get("max_drawdown_pct")})
@@ -502,6 +516,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     for mh in (5, 7, 10, 12, 15):
         Cx = C if mh == knowledge.MAX_HOLD else knowledge.hold_variant(stocks, C, mh)
         r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+        _keep(f"hold_{mh}", r)
         hold_tests.append({"max_hold": mh, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                            "win_rate_pct": r.get("win_rate_pct"), "cagr_pct": r.get("cagr_pct"),
                            "max_drawdown_pct": r.get("max_drawdown_pct")})
@@ -512,6 +527,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             for tm in (2.0, 2.5, 3.0):
                 r = _real(stocks, mkt, kb, knowledge.exit_variant(stocks, C, sm, tm, max_hold=mh), cap_eval, sl_x,
                           n_random=5, industry=imap)
+                _keep(f"grid_{mh}_{sm}_{tm}", r)
                 hold_grid.append({"max_hold": mh, "stop_atr": sm, "target_atr": tm, "cagr_pct": r.get("cagr_pct"),
                                   "max_drawdown_pct": r.get("max_drawdown_pct")})
     # volatility-scaled size (calmer stock -> fuller slot) and panic-rebound entries, each vs the current system
@@ -523,9 +539,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         vsz = {k_: np.clip(medv / np.where(v > 0, v, np.nan), 0.5, 1.0) for k_, v in atrp.items()}
         vsz = {k_: np.where(np.isfinite(v), v, 1.0) for k_, v in vsz.items()}
         base_r = _real(stocks, mkt, kb, C, cap_eval, sl_x, n_random=10, industry=imap)
+        _keep("base", base_r)
         for key, ar, Cx in (("vol_size", "حجم الصفقة حسب تذبذب السهم", dict(C, sizes=vsz)),
                             ("rebound", "الدخول في الارتداد بعد الذعر حتى لو السوق هابط", dict(C, rebound=True))):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            _keep(key, r)
             extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                                 "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
                                 "base_dd_pct": base_r.get("max_drawdown_pct"),
@@ -541,6 +559,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                             ("liq_rising", "بس الأسهم اللي سيولتها بتزيد (متوسط 20 يوم أعلى من 10 أيام فاتوا)", liq_up),
                             ("liq_top50", "بس أعلى 50% من الأسهم في التداول (بدل 70%)", liq_top)):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            _keep(key, r)
             extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                                 "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
                                 "base_dd_pct": base_r.get("max_drawdown_pct"),
@@ -554,6 +573,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         if thr_lv:
             low_vol = _filt(lambda t, c_: stocks[c_[1]]["atr"][c_[2]] / stocks[c_[1]]["close"][c_[2]] <= thr_lv)
             r = _real(stocks, mkt, kb, low_vol, cap_eval, sl_x, n_random=10, industry=imap)
+            _keep("low_vol", r)
             extra_tests.append({"key": "low_vol", "label_ar": f"بس الأسهم الهادية (تذبذب يومي أقل من {thr_lv * 100:.1f}%، نص السوق الأهدى)",
                                 "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                                 "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
@@ -563,6 +583,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         Rm = pd.DataFrame({st["sym"]: pd.Series(st["close"], index=st["dates"]) for st in stocks}).sort_index().pct_change()
         for key, ar, Cx in (("corr_guard", "متدخلش في سهم بيتحرك مع سهم ماسكه (ارتباط فوق 0.7)", dict(C, corr=Rm, corr_max=0.7)),):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            _keep(key, r)
             extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                                 "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
                                 "base_dd_pct": base_r.get("max_drawdown_pct"),
@@ -572,6 +593,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         for key, ar, Cx in (("veto_exit", "خروج بدري لو ظهر نمط هبوطي أثناء الصفقة", knowledge.exit_on_veto(stocks, C, C["bear"])),
                             ("per_pattern", "هدف ووقف خاص بكل نمط (متختار على السنين القديمة)", Cp)):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+            _keep(key, r)
             extra_tests.append({"key": key, "label_ar": ar, "cagr_pct": r.get("cagr_pct"), "max_drawdown_pct": r.get("max_drawdown_pct"),
                                 "trades": r.get("trades"), "base_cagr_pct": base_r.get("cagr_pct"),
                                 "base_dd_pct": base_r.get("max_drawdown_pct"),
@@ -580,6 +602,18 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                                 **({"params": pp_params} if key == "per_pattern" else {})})
     except Exception as e:  # noqa: BLE001
         errors.append(f"extra_tests: {type(e).__name__}: {str(e)[:80]}")
+    # overfitting: how likely the chosen setup is just the luckiest of everything tried on this history
+    ov = None
+    try:
+        R = pd.DataFrame({k: overfit.monthly_returns(v) for k, v in VARIANT_EQ.items()})
+        if R.shape[1] >= 4:
+            srs = [overfit.sharpe(R[c]) for c in R]
+            n_trials = len(kb["patterns"]) + R.shape[1] + len(VARIANTS)
+            ov = {"pbo": overfit.pbo(R), "dsr": overfit.deflated_sharpe(R["base"] if "base" in R else R.iloc[:, 0],
+                                                                         n_trials, float(np.var(srs, ddof=1))),
+                  "variants": int(R.shape[1]), "trials_counted": int(n_trials)}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"overfit: {type(e).__name__}: {str(e)[:80]}")
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
@@ -593,7 +627,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         rob_c = robustness(stocks, mkt, kb, C, cap, sl, industry=imap)
         lk_c = luck(stocks, mkt, kb, C, cap, sl, industry=imap)
         return {"capital": cap, "slots": sl, "walk_forward": wf_c, "monte_carlo": mc_c, "robustness": rob_c, "luck": lk_c,
-                "trust": trust_checks(sysr_c, wf_c, mc_c, rob_c, stress_c, len(fdr_names), cap, min_cap, lk_c)}
+                "trust": trust_checks(sysr_c, wf_c, mc_c, rob_c, stress_c, len(fdr_names), cap, min_cap, lk_c, ov)}
 
     mine = suite(capital, slots, sysr, stress)
     wf, mc, rob, trust, lk = mine["walk_forward"], mine["monte_carlo"], mine["robustness"], mine["trust"], mine["luck"]
@@ -639,7 +673,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval,
+                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval, overfit=ov,
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),

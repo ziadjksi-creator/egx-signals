@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.29.2';
+const UI_VERSION='0.30.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -253,6 +253,8 @@ const GL={"احتمال تقفل مكسب":"من الفرص اللي شبه دي
  "تصريف":"الفلوس بتخرج من السهم والسعر لسه ماسك. أحيانا بيسبق النزول.",
  "درجة الفهم":"النظام عنده معلومات كفاية عن السهم ده قد إيه: طول تاريخه، سيولته، نظافة بياناته، أرقام الشركة، وعدد الإشارات اللي اتجربت عليه. عالية يعني البيانات كفاية، مش معناها إنه هيكسب.",
  "درجة التنبؤ":"إشارات النظام على السهم ده بالذات صدقت كام في المية في التاريخ (بعد العمولة). لو الإشارات قليلة، الرقم بيتسحب ناحية متوسط كل الأسهم عشان ما يخدعكش.",
+ "PBO":"احتمال الإفراط في التوفيق: لو جربت إعدادات كتير واخترت أحسنها، قد إيه ده اختيار حقيقي ولا مجرد أكتر واحد اتحظ. أقل من 50% كويس، وكل ما يقل أحسن.",
+ "Deflated Sharpe":"مقياس للربح قدام المخاطرة، بيتخصم منه أثر عدد التجارب وطول الفترة. لو 95% أو أكتر، يبقى الربح صعب يكون صدفة.",
  "صندوق نقدي":"صندوق في البنك أو ثاندر بيدي قريب من فايدة البنك وتقدر تسحب منه أي وقت. مكان الفلوس اللي مش في صفقة."};
 function qq(term){return `<span class="q" data-q="${esc(term)}">؟</span>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(!t)return;e.stopPropagation();const el=$('toast');el.textContent=GL[t.dataset.q]||'';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),6000)},true);
@@ -654,6 +656,7 @@ function readyBox(){
    [tk_('stress'),'لسه كسبان لو التنفيذ أسوأ 2.5 مرة',''],
    [tk_('random'),'أحسن من الاختيار العشوائي بفرق مؤكد إحصائيًا',''],
    [sys.cagr_pct!=null&&sys.index_cagr_pct!=null&&sys.cagr_pct-sys.index_cagr_pct>=5,'أحسن من إنك تشتري السوق كله وتسيبه بـ5% في السنة على الأقل',sys.index_cagr_pct!=null?`النظام ${sys.cagr_pct}% • السوق ${sys.index_cagr_pct}%`:''],
+   [BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr&&BT.overfit.pbo.pbo<0.5&&BT.overfit.dsr.dsr>=0.95,'مش أحسن إعداد بالصدفة (من بين كل اللي اتجرب)',BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr?`احتمال الحظ ${Math.round(BT.overfit.pbo.pbo*100)}% • احتمال الميزة حقيقية ${Math.round(BT.overfit.dsr.dsr*100)}%`:'لسه'],
    [(J.closed||0)>=20,'20 صفقة ورقية على الأقل اتقفلت في الواقع',`${J.closed||0} من 20`],
    [(J.closed||0)>=20&&(J.avg_ret_pct||0)>0&&bt!=null&&(J.avg_ret_pct||0)>=bt/2,'الصفقات الورقية ماشية زي الاختبار (نص متوسطه على الأقل)',J.avg_ret_pct!=null?`الواقع ${J.avg_ret_pct}% • الاختبار ${bt}%`:'لسه'],
    [(J.closed||0)>=20&&(J.drawdown_pct||0)>-15,'السجل الورقي ما نزلش أكتر من 15%',J.drawdown_pct!=null?`${J.drawdown_pct}%`:'لسه']];
@@ -695,6 +698,13 @@ function renderTrust(){
     <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
     ${(CT.calibration_is_model||[]).map((r,i,arr)=>{const mx=Math.max(...arr.map(x=>Math.abs(x.avg_ret_pct)))||1;return `<div class="row" style="border:0;padding:3px 0"><span>${['الأقل','','الوسط','','الأعلى'][i]||''} ثقة</span><b class="ltr ${r.avg_ret_pct>0?'up':'dn'}">${r.avg_ret_pct>0?'+':''}${r.avg_ret_pct}% • كسب ${r.win_pct}%</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.avg_ret_pct)/mx*100}" style="width:0;background:${r.avg_ret_pct>0?'var(--g)':'var(--r)'}"></i></div>`}).join('')}
     <div class="m" style="margin-top:8px">${CT.skill?'النموذج بيفرق في حجم الربح أكتر من نسبة الكسب: نسبة الكسب حوالي 50% في كل المستويات.':'النموذج لسه مش بيفرق كفاية بين الفرص.'}${MT?` • الترتيب بيه ${MT.adopted?'اتعمد':'ما اتعمدش'} (${pc(MT.model_rank.cagr_pct,0)} مقابل ${pc(MT.patterns_rank.cagr_pct,0)} سنويًا).`:''}${MT&&MT.blend_rank?` • الترتيب المدمج (أنماط + نموذج): ${pc(MT.blend_rank.cagr_pct,0)} ونزول ${pc(MT.blend_rank.max_drawdown_pct,0)} ${MT.blend_rank.better?'✅ اتعمد':'(ما اتعمدش)'}.`:''}${CT.by_year&&CT.by_year.length?`<div style="margin-top:6px">ثبات النموذج سنة بسنة (اتدرب على اللي قبلها بس): ${CT.by_year.map(y=>`${y.year}: <b class="${y.lift_pct>0?'up':'dn'} ltr">${y.lift_pct>0?'+':''}${y.lift_pct}%</b>`).join(' • ')}</div>`:''}${MT&&MT.sizing?` • حجم الصفقة حسب الثقة (Meta-labeling): ${pc(MT.sizing.sized.cagr_pct,0)} ونزول ${pc(MT.sizing.sized.max_drawdown_pct,0)}، مقابل حجم ثابت ${pc(MT.sizing.flat.cagr_pct,0)} ونزول ${pc(MT.sizing.flat.max_drawdown_pct,0)}: ${MT.sizing.better?'أحسن، وهيتعمد بعد تأكيد':'مش أحسن، فالحجم فاضل ثابت'}.`:''}</div></details>`:''}
+   ${(()=>{const O=BT.overfit;if(!O||!O.pbo||!O.dsr)return'';const P=Math.round(O.pbo.pbo*100),D=Math.round(O.dsr.dsr*100);
+     return `<details class="glass note"><summary><b>🎲 النتيجة دي شطارة ولا حظ؟</b></summary>
+     <div class="m" style="margin:8px 0;line-height:1.9">جربنا ${L(O.trials_counted)} نمط وإعداد على نفس التاريخ، وده لوحده بيخلي واحد منهم يبان كويس بالصدفة. اختبارين علميين بيقيسوا ده:</div>
+     <div class="row"><span>احتمال إن الإعداد المختار محظوظ (PBO) ${qq('PBO')}</span><b class="${P<50?'up':'dn'}">${L(P+'%')}</b></div>
+     <div class="m">قسمنا الشهور ${L(O.pbo.splits)} تقسيمة مختلفة. في كل مرة اخترنا الأحسن من نص، وشفنا ترتيبه في النص التاني. ${P<50?'الأحسن غالبًا فضل فوق المتوسط.':'الأحسن كتير وقع تحت المتوسط، يعني الاختيار قريب من الحظ.'}</div>
+     <div class="row"><span>احتمال إن الميزة حقيقية بعد حساب كل التجارب (Deflated Sharpe) ${qq('Deflated Sharpe')}</span><b class="${D>=95?'up':'dn'}">${L(D+'%')}</b></div>
+     <div class="m">العلماء بيعتبروا الميزة مؤكدة لو الرقم ده 95% أو أكتر. ${D>=95?'وصلنا.':'لسه ما وصلناش.'}</div></details>`})()}
    ${BT.exit_tests?`<details class="glass note"><summary><b>🚪 إدارة الخروج: اتجرب إيه؟</b></summary><div class="m" style="margin:8px 0">نفس الصفقات بطرق خروج مختلفة على ${num(BT.exit_tests.capital)} ج:</div>
     ${BT.exit_tests.rows.map(r=>`<div class="row"><span>${esc(r.label_ar)}</span><b class="ltr ${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,0)} سنويًا • نزول ${pc(r.max_drawdown_pct,0)}</b></div>`).join('')}
     <div class="m" style="margin-top:6px">${(()=>{const R=BT.exit_tests.rows,b=R.reduce((a,x)=>(x.cagr_pct||-99)>(a.cagr_pct||-99)?x:a,R[0]);return b.mode==='fixed'?'الوقف الثابت هو الأحسن، فالبرنامج سايبه.':`"${esc(b.label_ar)}" كسب في الاختبار. هيتراجع أكتر قبل ما يتعمد.`})()}</div></details>`:''}
