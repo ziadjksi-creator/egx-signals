@@ -2,6 +2,8 @@
 import time
 import zlib
 import numpy as np
+import os
+
 import pandas as pd
 
 from .universe import ALL as DEFAULT_SYMBOLS  # every EGX stock; failures are reported in "errors"
@@ -177,8 +179,36 @@ def equal_weight_index(dfs) -> pd.DataFrame:
 SYNTH_BARS = {"1y": 260, "2y": 520, "3y": 780, "5y": 1300, "10y": 1600}
 
 
-def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True):
-    """Returns (dfs, index_df, index_source, errors)."""
+def _cache_path(cache_dir, s):
+    return os.path.join(cache_dir, s.replace(".", "_") + ".csv.gz")
+
+
+def _cache_save(cache_dir, s, d):
+    try:
+        os.makedirs(cache_dir, exist_ok=True)
+        d.to_csv(_cache_path(cache_dir, s), compression="gzip", float_format="%.5f")
+    except Exception:  # noqa: BLE001 - a cache is a convenience
+        pass
+
+
+def _cache_load(cache_dir, s, max_age_days=10):
+    """The last good history of a stock, if it isn't older than max_age_days (a source hiccup shouldn't change
+    which stocks the research sees, but a stock that stopped trading must eventually drop out)."""
+    try:
+        p = _cache_path(cache_dir, s)
+        if not os.path.exists(p):
+            return None
+        d = pd.read_csv(p, index_col=0, parse_dates=True, compression="gzip")
+        if (pd.Timestamp.now().normalize() - d.index[-1]).days > max_age_days:
+            return None
+        return _clean(d)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True, cache_dir=None):
+    """Returns (dfs, index_df, index_source, errors). cache_dir: keep each good history and fall back to it when
+    both sources fail on a run, so one flaky download doesn't change the universe the research works on."""
     symbols = list(symbols or DEFAULT_SYMBOLS)
     if provider == "yahoo":
         get, get_index = yahoo, (lambda: yahoo(INDEX_SYMBOL, period))
@@ -205,8 +235,13 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True)
                 d = d[d.index.date < today]  # like Yahoo: no bar for today's unfinished session
                 dfs[s] = _clean(d)
                 errors.append(f"{s}: from TradingView ({len(d)} bars)")
+            elif cache_dir and (c_ := _cache_load(cache_dir, s)) is not None and len(c_) >= 60:
+                dfs[s] = c_
+                errors.append(f"{s}: from cache (sources failed this run)")
             else:
                 errors.append(f"{s}: {str(e)[:100]}")
+        if cache_dir and s in dfs and not any(x.startswith(f"{s}: from cache") for x in errors[-1:]):
+            _cache_save(cache_dir, s, dfs[s])
     index_df, src = None, "none"
     if not with_index:
         return dfs, None, src, errors

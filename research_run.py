@@ -302,13 +302,20 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
     syms = symbols or (universe.ALL if provider == "yahoo" else [f"S{i}.CA" for i in range(30)])
     if provider == "yahoo" and not symbols:  # every listed EGX stock TradingView knows, not just our fixed list
+        sym_cache = os.path.join(ROOT, ".cache", "prices", "_symbols.json")
         try:
             tv = data.tradingview_profiles()
             extra = [s for s, p in tv.items() if re.fullmatch(r"[A-Z]{2,6}\.CA", s) and p.get("market_cap_basic")]
             syms = list(dict.fromkeys(list(syms) + sorted(extra)))
-        except Exception:  # noqa: BLE001
-            pass
-    dfs, _, _, errors = data.fetch_universe(provider, period, syms, with_index=False)
+            os.makedirs(os.path.dirname(sym_cache), exist_ok=True)
+            json.dump(syms, open(sym_cache, "w"))
+        except Exception:  # noqa: BLE001 - the list from the last good run, so the universe doesn't shrink
+            try:
+                syms = list(dict.fromkeys(list(syms) + json.load(open(sym_cache))))
+            except Exception:  # noqa: BLE001
+                pass
+    dfs, _, _, errors = data.fetch_universe(provider, period, syms, with_index=False,
+                                            cache_dir=os.path.join(ROOT, ".cache", "prices") if provider == "yahoo" else None)
     stocks = []
     for s, df in dfs.items():
         try:
@@ -642,6 +649,35 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         at_min["system"] = brief(r2)
         at_min["system"]["per_year"] = knowledge.per_year(r2.get("trade_list", []))
         at_min["trust_score"] = f"{sum(t['ok'] for t in at_min['trust'])}/{len(at_min['trust'])}"
+    # trading vs simply holding: the official EGX30, every liquid stock equally, and a 50/50 mix (monthly rebalance)
+    passive = None
+    try:
+        ref = r2 if alt else sysr
+        sm = overfit.monthly_returns(ref.get("monthly_eq"))
+        rows = []
+        if len(sm) >= 12:
+            months = sm.index
+            ew_m = mkt["ew"].groupby(mkt["ew"].index.to_period("M")).last().pct_change()
+            ew_m.index = ew_m.index.astype(str)
+            rows.append({"key": "system", "ar": f"صفقات النظام (على {ref.get('money', {}).get('capital') or capital:,.0f} ج، بالعمولات)",
+                         **(overfit.curve_stats(sm) or {})})
+            if provider == "yahoo":
+                from engine import tvhist
+                h = tvhist.history("EGX30.CA", 2000)
+                if h is not None and len(h) > 100:
+                    ix = data._clean(h)["close"]
+                    ix_m = ix.groupby(ix.index.to_period("M")).last().pct_change()
+                    ix_m.index = ix_m.index.astype(str)
+                    ix_m = ix_m.reindex(months)
+                    rows.append({"key": "egx30", "ar": "مؤشر EGX30 (من غير توزيعات ولا مصاريف صندوق)", **(overfit.curve_stats(ix_m) or {})})
+                    mix = 0.5 * sm + 0.5 * ix_m.fillna(0)
+                    rows.append({"key": "mix", "ar": "نص في صفقات النظام ونص في EGX30", **(overfit.curve_stats(mix) or {})})
+            rows.append({"key": "ew", "ar": "كل الأسهم السايلة بالتساوي (من غير عمولات)", **(overfit.curve_stats(ew_m.reindex(months)) or {})})
+            rows.append({"key": "cash", "ar": f"صندوق نقدي ({BANK_RATE_PCT * 0.9:g}% ثابت، تقدير)",
+                         **(overfit.curve_stats(pd.Series([(1 + BANK_RATE_PCT * 0.9 / 100) ** (1 / 12) - 1] * len(months), index=months)) or {})})
+            passive = {"from": str(months[0]), "to": str(months[-1]), "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None]}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"passive: {type(e).__name__}: {str(e)[:80]}")
     sys_fdr = _real(stocks, mkt, kb, knowledge._candidates(stocks, kb, True, only=fdr_names), capital, slots,
                     n_random=50) if fdr_names else {"trades": 0}
     sysr["usd"] = usd_view(sysr, kb, provider)
@@ -673,7 +709,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval, overfit=ov,
+                       exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval, overfit=ov, passive=passive,
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),

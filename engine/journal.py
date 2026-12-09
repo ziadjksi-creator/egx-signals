@@ -258,3 +258,29 @@ def by_factor(journal):
             "committee": grp(lambda a: a.get("committee")),
             "news": grp(lambda a: None if a.get("news") is None else ("positive" if a["news"] > 0.2 else "negative" if a["news"] < -0.2 else "neutral")),
             "rank": grp(lambda a: None if a.get("beats_pct") is None else ("top" if a["beats_pct"] >= 70 else "rest"))}
+
+
+DRIFT_MIN_TRADES = 10
+DRIFT_Z = -2.0
+
+
+def drift(journal, bt_trades):
+    """Is live (paper) trading doing what the backtest said? Compares the closed paper trades' average with the
+    backtest's trade distribution at the same account size. After DRIFT_MIN_TRADES trades, an average more than
+    2 standard errors below the backtest's pauses new entries until it recovers above -1."""
+    rets = [p["ret"] for p in journal["positions"] if p["status"] in ("win", "loss") and p.get("ret") is not None]
+    bt = [t["r"] for t in (bt_trades or []) if t.get("r") is not None]
+    out = {"n": len(rets), "min_trades": DRIFT_MIN_TRADES, "live_mean": round(sum(rets) / len(rets), 2) if rets else None,
+           "bt_mean": round(sum(bt) / len(bt), 2) if bt else None, "z": None, "status": "collecting", "pause": False}
+    if len(bt) < 30 or len(rets) < DRIFT_MIN_TRADES:
+        return out
+    m = sum(bt) / len(bt)
+    sd = (sum((x - m) ** 2 for x in bt) / (len(bt) - 1)) ** 0.5
+    z = (out["live_mean"] - m) / (sd / len(rets) ** 0.5) if sd > 0 else 0.0
+    out["z"] = round(z, 2)
+    prev = journal.get("drift_pause", False)
+    pause = z < DRIFT_Z or (prev and z < -1.0)          # hysteresis: stay paused until clearly recovered
+    journal["drift_pause"] = pause
+    out["pause"] = pause
+    out["status"] = "worse" if z < DRIFT_Z else ("better" if z > 2 else "in_line")
+    return out

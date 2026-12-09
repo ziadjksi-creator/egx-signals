@@ -184,7 +184,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.30.0';
+const UI_VERSION='0.31.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -405,6 +405,19 @@ $('sbg').onclick=closeSheet;$('sx').onclick=closeSheet;
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('اتنسخ ✓')}
 
 /* ---------- my trades ---------- */
+function execBox(){
+  // your real fills against the plan: how much worse (or better) than the planned prices you actually bought and sold
+  const F=fills().filter(x=>x.plan_entry>0&&x.buy>0);if(!F.length)return'';
+  const ent=F.map(x=>(x.buy/x.plan_entry-1)*100),avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+  const over=F.filter(x=>x.plan_max&&x.buy>x.plan_max*1.0001).length;
+  const ex=F.filter(x=>x.sell>0&&(x.plan_target||x.plan_stop)).map(x=>{const t=x.plan_target*(x.buy/x.plan_entry),st=x.plan_stop*(x.buy/x.plan_entry);
+    const ref=Math.abs(x.sell-t)<Math.abs(x.sell-st)?t:st;return (x.sell/ref-1)*100});
+  const e=avg(ent),model=0.1;
+  return `<div class="glass note ${e>0.3?'warn':''}"><b>🎯 تنفيذك الحقيقي قدام الخطة</b>
+   <div class="row" style="border:0;padding:3px 0"><span>متوسط سعر شرائك قدام سعر الإشارة (${F.length} صفقة)</span><b class="${e>0?'dn':'up'}">${pc(e,2)}</b></div>
+   ${ex.length?`<div class="row" style="border:0;padding:3px 0"><span>متوسط سعر بيعك قدام الهدف أو الوقف (${ex.length})</span><b class="${avg(ex)<0?'dn':'up'}">${pc(avg(ex),2)}</b></div>`:''}
+   ${over?`<div class="row" style="border:0;padding:3px 0"><span>مرات اشتريت فوق حد الدخول</span><b class="dn">${L(over)}</b></div>`:''}
+   <div class="m" style="margin-top:4px">الاختبار بيفترض إن الفرق ${L(model+'%')} بس. ${e>0.3?'تنفيذك أغلى من الافتراض، وده بياكل من الربح: استخدم أمر محدد (Limit) عند حد الدخول أو أقل.':'تنفيذك قريب من الافتراض.'}</div></div>`}
 function renderMine(){
   const A=DATA.alerts||[],now=Date.now();
   const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
@@ -432,6 +445,9 @@ function renderMine(){
    <div class="glass kpi"><b>${S.closed||0}</b><span>صفقة اتقفلت</span></div>
    <div class="glass kpi"><b>${S.win_rate_pct==null?'—':S.win_rate_pct+'%'}</b><span>نسبة الكسب</span></div>
    <div class="glass kpi"><b class="${S.total_pct>0?'up':S.total_pct<0?'dn':''}">${S.total_pct==null?'—':(S.total_pct>0?'+':'')+S.total_pct+'%'}</b><span>الإجمالي</span></div></div>
+   ${execBox()}
+   ${(()=>{const D=DATA.drift;if(!D)return'';const st={collecting:['⏳',`بيجمع: ${D.n} من ${D.min_trades} صفقات قبل أول حكم`,''],in_line:['✅','الواقع ماشي زي الاختبار','ok'],better:['🚀','الواقع أحسن من الاختبار','ok'],worse:['🛑','الواقع أوحش من الاختبار بفرق مش صدفة: الدخول متوقف','bad']}[D.status]||['','',''];
+     return `<div class="glass note ${st[2]}"><b>${st[0]} مراقبة الأداء الحقيقي</b><div class="m" style="margin-top:4px">${st[1]}${D.live_mean!=null?` • متوسط الصفقة الورقية ${pc(D.live_mean,2)} مقابل ${pc(D.bt_mean,2)} في الاختبار`:''}${D.z!=null?` • الفرق ${L(D.z)} خطأ معياري`:''}</div><div class="m" style="margin-top:4px">لو الواقع بقى أوحش من الاختبار بأكتر من خطأين معياريين بعد 10 صفقات، النظام بيوقف الدخول لوحده لحد ما يرجع.</div></div>`})()}
    <p class="m" style="margin:10px 4px">بعد حوالي 20 صفقة مقفولة هنعرف هل الواقع ماشي زي الاختبار.</p>
    ${(J.history||[]).length?`<details class="glass note"><summary><b>📒 صفقات النظام الورقية اللي اتقفلت (${L((J.history||[]).length)})</b></summary>
     ${(J.history||[]).slice().reverse().map(p=>`<div class="row"><span>${tk(p.symbol)} <span class="m">من ${L(esc(p.entry_date||'-'))} لـ ${L(esc(p.exit_date||'-'))}</span></span><b class="${(p.ret||0)>0?'up':'dn'}">${pc(p.ret,2)} <span class="m">${esc(p.status==='skipped'?'ما اتنفذتش':({stop:'وقف',target:'هدف',time:'انتهت المدة',timeout:'انتهت المدة'})[p.exit_reason]||'')}</span></b></div>`).join('')}
@@ -473,7 +489,7 @@ function startAsk(p){
     const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<870?c.date:addTD(c.date,1),due=addTD(start,9);
     const k=b/(p.entry||b);  // keep the plan's distances if you bought at another price
     const A=fills();A.push({id:String(Date.now()),sym:tk(p.symbol),buy:b,q,stop:+(p.stop*k).toFixed(3),target:+(p.target*k).toFixed(3),
-      start,due,due_ms:cairoMs(due,14,0),date:c.date,conf:p.conf,exp_ret:p.exp_ret});
+      start,due,due_ms:cairoMs(due,14,0),date:c.date,conf:p.conf,exp_ret:p.exp_ret,plan_entry:p.entry,plan_max:lim,plan_stop:p.stop,plan_target:p.target});
     saveFills(A);closeSheet();buzz();undoToast(A[A.length-1].id);
     setTimeout(()=>toast(`مهم: حط أمر بيع عند الوقف ${f(+(p.stop*k).toFixed(3))} في ثاندر دلوقتي`),7500);
     document.querySelector('nav button[data-v="mine"]').click();renderReal()};
@@ -698,6 +714,11 @@ function renderTrust(){
     <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
     ${(CT.calibration_is_model||[]).map((r,i,arr)=>{const mx=Math.max(...arr.map(x=>Math.abs(x.avg_ret_pct)))||1;return `<div class="row" style="border:0;padding:3px 0"><span>${['الأقل','','الوسط','','الأعلى'][i]||''} ثقة</span><b class="ltr ${r.avg_ret_pct>0?'up':'dn'}">${r.avg_ret_pct>0?'+':''}${r.avg_ret_pct}% • كسب ${r.win_pct}%</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.avg_ret_pct)/mx*100}" style="width:0;background:${r.avg_ret_pct>0?'var(--g)':'var(--r)'}"></i></div>`}).join('')}
     <div class="m" style="margin-top:8px">${CT.skill?'النموذج بيفرق في حجم الربح أكتر من نسبة الكسب: نسبة الكسب حوالي 50% في كل المستويات.':'النموذج لسه مش بيفرق كفاية بين الفرص.'}${MT?` • الترتيب بيه ${MT.adopted?'اتعمد':'ما اتعمدش'} (${pc(MT.model_rank.cagr_pct,0)} مقابل ${pc(MT.patterns_rank.cagr_pct,0)} سنويًا).`:''}${MT&&MT.blend_rank?` • الترتيب المدمج (أنماط + نموذج): ${pc(MT.blend_rank.cagr_pct,0)} ونزول ${pc(MT.blend_rank.max_drawdown_pct,0)} ${MT.blend_rank.better?'✅ اتعمد':'(ما اتعمدش)'}.`:''}${CT.by_year&&CT.by_year.length?`<div style="margin-top:6px">ثبات النموذج سنة بسنة (اتدرب على اللي قبلها بس): ${CT.by_year.map(y=>`${y.year}: <b class="${y.lift_pct>0?'up':'dn'} ltr">${y.lift_pct>0?'+':''}${y.lift_pct}%</b>`).join(' • ')}</div>`:''}${MT&&MT.sizing?` • حجم الصفقة حسب الثقة (Meta-labeling): ${pc(MT.sizing.sized.cagr_pct,0)} ونزول ${pc(MT.sizing.sized.max_drawdown_pct,0)}، مقابل حجم ثابت ${pc(MT.sizing.flat.cagr_pct,0)} ونزول ${pc(MT.sizing.flat.max_drawdown_pct,0)}: ${MT.sizing.better?'أحسن، وهيتعمد بعد تأكيد':'مش أحسن، فالحجم فاضل ثابت'}.`:''}</div></details>`:''}
+   ${(()=>{const P=BT.passive;if(!P||!P.rows||!P.rows.length)return'';const mx=Math.max(...P.rows.map(r=>Math.abs(r.cagr_pct)))||1;
+     return `<details class="glass note" open><summary><b>🧺 صفقات ولا صندوق مؤشر؟</b></summary>
+     <div class="m" style="margin:8px 0">نفس الفترة (${L(esc(P.from))} لـ ${L(esc(P.to))})، العائد في السنة وأسوأ نزول:</div>
+     ${P.rows.map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(r.ar)}</span><b class="${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,1)} <span class="m">نزول ${pc(r.max_dd_pct,0)}</span></b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.cagr_pct)/mx*100}" style="width:0;background:${r.key==='system'?'linear-gradient(90deg,#7c8cff,#22d3ee)':r.key==='cash'?'#64748b':'#a78bfa'}"></i></div>`).join('')}
+     <div class="m" style="margin-top:8px;line-height:1.8">في ثاندر فيه: <b>EGX30 ETF</b> (من بلتون، بيتشترى زي السهم بنفس العمولة)، وصندوق <b>CI EGX30 Capped</b> (أقصى وزن للشركة 15%)، وصندوق <b>BMM</b> اللي بيتبع EGX100. ده مقارنة بالأرقام، مش توصية: القرار ليك.</div></details>`})()}
    ${(()=>{const O=BT.overfit;if(!O||!O.pbo||!O.dsr)return'';const P=Math.round(O.pbo.pbo*100),D=Math.round(O.dsr.dsr*100);
      return `<details class="glass note"><summary><b>🎲 النتيجة دي شطارة ولا حظ؟</b></summary>
      <div class="m" style="margin:8px 0;line-height:1.9">جربنا ${L(O.trials_counted)} نمط وإعداد على نفس التاريخ، وده لوحده بيخلي واحد منهم يبان كويس بالصدفة. اختبارين علميين بيقيسوا ده:</div>
@@ -782,6 +803,7 @@ function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="marg
   $('sheet-c').querySelectorAll('[id^="s_"]').forEach(el=>el.id=el.id.slice(2));$('settings').innerHTML='';bindSettings();
   $('sheet-c').insertAdjacentHTML('beforeend',`<div class="m" style="margin:14px 0 6px">حجم الخط</div><div class="btns" style="margin-top:0">${[1,1.15,1.3].map(z=>`<button class="btn ${(+store.get('zoom',1))===z?'':'ghost'}" data-z="${z}">${z===1?'عادي':z===1.15?'كبير':'أكبر'}</button>`).join('')}</div>
    ${APP&&APP.status?`<h3>🩺 فحص التطبيق</h3><div id="ack">${appCheck()}</div><div class="btns"><button class="btn ghost" id="ckn">افحص دلوقتي</button><button class="btn ghost" id="nset">إعدادات الإشعارات</button></div>`:''}
+   ${DATA&&DATA.push_topic?`<h3>📲 تنبيهات من السيرفر (احتياطي)</h3><div class="m" style="line-height:1.9">لو أندرويد بيقفل التطبيق في الخلفية والمنبه بيتأخر: ثبّت تطبيق <b>ntfy</b> من Google Play، ودوس + واكتب اسم القناة دي:<br><b class="ltr" style="font-size:15px;color:var(--tx)">${esc(DATA.push_topic)}</b><br>كل قرار وكل تنبيه خروج هيوصلك منه حتى لو التطبيق مقفول. القناة فيها قرارات النظام بس (نفس اللي في الصفحة)، وصفقاتك ورأس مالك مش بيتبعتوا.</div><div class="btns"><button class="btn ghost" id="ptc">انسخ اسم القناة</button><a class="btn ghost" href="https://ntfy.sh/${esc(DATA.push_topic)}" target="_blank" rel="noopener">افتح القناة</a></div>`:''}
    <h3>📤 تصدير السجل</h3><div class="m">صفقاتك وصفقات النظام الورقية كملف CSV يفتح في Excel.</div><div class="btns"><button class="btn ghost" id="csv1">صفقاتي</button><button class="btn ghost" id="csv2">صفقات النظام الورقية</button></div>
    <h3>🔒 بياناتك فين؟</h3><div class="m" style="line-height:1.9">رأس مالك وصفقاتك متخزنين على موبايلك بس، ومش بيتبعتوا لأي سيرفر. التطبيق بيقرا ملف الإشارات العام من GitHub ومش بيبعت حاجة. مفيش حسابات ولا مفاتيح سرية جوه التطبيق. لو مسحت التطبيق، صفقاتك بتتمسح، فاعمل نسخة احتياطية من فوق.<br>ده تحليل آلي، مش توصية استثمارية، والقرار والتنفيذ مسؤوليتك.</div>
    <h3>معنى الكلمات</h3>${Object.entries(GL).map(([k,v])=>`<div class="row" style="display:block"><b>${esc(k)}</b><div class="m">${esc(v)}</div></div>`).join('')}
@@ -790,6 +812,7 @@ function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="marg
   $('onbAgain').onclick=()=>{closeSheet();onboarding(true)};
   if($('ckn'))$('ckn').onclick=()=>{try{APP.checkNow()}catch(_){}$('ack').innerHTML='<div class="m">بيفحص…</div>';setTimeout(()=>{if($('ack'))$('ack').innerHTML=appCheck()},5000)};
   if($('nset'))$('nset').onclick=()=>{try{APP.openNotificationSettings()}catch(_){}};
+  if($('ptc'))$('ptc').onclick=()=>{copy(DATA.push_topic);toast('اتنسخ')};
   $('csv1').onclick=()=>exportCSV('my-trades.csv',fills());
   $('csv2').onclick=()=>exportCSV('paper-trades.csv',((DATA&&DATA.journal)||{}).history||[]);
   $('sbg').classList.add('on');$('sheet').classList.add('on')}
@@ -859,7 +882,7 @@ function renderHead(){
   let N='';
   if(offline)N+=`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت (${ago}). الأسعار والإشارات ممكن تكون اتغيرت، فمتاخدش قرار غير لما النت يرجع.</div>`;
   else if(stale)N+=`<div class="glass note bad">⚠️ آخر تحديث ${ago} والمفروض يتحدث كل 15 دقيقة. ممكن مصدر البيانات أو GitHub متأخر: متعتمدش على الإشارات لحد ما يرجع.</div>`;
-  if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.</div>`;
+  if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=N;
   $('ver').innerHTML=`واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;

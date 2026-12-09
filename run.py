@@ -305,15 +305,37 @@ def strategy_validated(out_dir):
     return bool(b and b.get("validated") is True)
 
 
-def notify(dec):
-    """Optional server push via ntfy topic in env NTFY_TOPIC. The Android app polls on its own."""
-    topic = os.environ.get("NTFY_TOPIC")
-    if not topic:
-        return
-    msg = f"ادخل {dec['symbol']} لحد {dec['entry_max']} | وقف {dec['stop']} | هدف {dec['target']}"
-    req = urllib.request.Request(f"https://ntfy.sh/{topic}", data=msg.encode("utf-8"),
-                                 headers={"Title": "EGX signal", "Tags": "chart_with_upwards_trend"})
-    urllib.request.urlopen(req, timeout=15)
+# server push (ntfy.sh): reaches the phone even when Android has stopped the app. The alerts carry only the
+# system's public decisions (the same as signals.json); your own trades and capital never leave the phone.
+DEFAULT_NTFY_TOPIC = "egx-signals-58254d5ee5"
+PRIO = {"exit": 5, "risk": 4, "entry": 4, "decision": 3}
+
+
+def push_topic():
+    return os.environ.get("NTFY_TOPIC") or DEFAULT_NTFY_TOPIC
+
+
+def push_alerts(alerts, state, now_ms, errors):
+    """Send every alert that is due and not sent before (ids remembered in state['pushed'])."""
+    topic = push_topic()
+    sent = state.setdefault("pushed", [])
+    n = 0
+    for a in alerts:
+        if a.get("at") and a["at"] > now_ms or a["id"] in sent:
+            continue
+        body = json.dumps({"topic": topic, "title": a.get("title") or "EGX", "message": a.get("body") or "",
+                           "priority": PRIO.get(a.get("type"), 3), "tags": ["chart_with_upwards_trend"],
+                           "click": "https://ziadjksi-creator.github.io/egx-signals/"}, ensure_ascii=False).encode("utf-8")
+        try:
+            urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/", data=body,
+                                                          headers={"Content-Type": "application/json"}), timeout=15)
+            sent.append(a["id"])
+            n += 1
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"push: {type(e).__name__}: {str(e)[:60]}")
+            break
+    state["pushed"] = sent[-300:]
+    return n
 
 
 def _bootstrap_final(state, prev):
@@ -378,6 +400,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     act = jr.active(journal)
     account = {"active": len(act), "held": [p["symbol"] for p in act], "paused_until": jr.paused_until(journal, today_cairo),
                "today": str(today_cairo)}
+    drift = jr.drift(journal, (bt.get("system") or {}).get("trade_list"))
+    if drift["pause"] and not account["paused_until"]:   # live trading clearly worse than the backtest: stop new entries
+        account["paused_until"] = "مراجعة الأداء"
+        account["pause_reason"] = (f"الصفقات الورقية ({drift['n']}) متوسطها {drift['live_mean']:+.2f}% مقابل {drift['bt_mean']:+.2f}% "
+                                   "في الاختبار، وده فرق مش صدفة. الدخول متوقف لحد ما الأداء يرجع قريب من الاختبار.")
     exe = Executive(kb).run(analyst, scout, capital, validated, money_cfg=money_cfg, account=account,
                             profiles=(uni or {}).get("profiles") or {})
     slots = exe["money"]["slots"]
@@ -530,7 +557,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "stock_track_test": (kb or {}).get("stock_track_test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "money": exe["money"],
-           "account": {"paused_until": jr.paused_until(journal, today_cairo), "drawdown_pct": jsum.get("drawdown_pct"),
+           "account": {"paused_until": account.get("paused_until"), "pause_reason": account.get("pause_reason"),
+                       "drawdown_pct": jsum.get("drawdown_pct"),
                        "active": len(jr.active(journal)), "slots": slots},
            "agents": {
                "scout": {"summary_ar": scout["summary_ar"], "patterns_today": scout["patterns_today"],
@@ -544,25 +572,21 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                state.get("final"), exe, session) + decision_alert(state, state.get("final"), now) + (
                [{"id": "pause:" + account["paused_until"], "type": "risk", "symbol": "", "at": 0,
                  "title": "إيقاف مؤقت للدخول",
-                 "body": f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. مفيش صفقات جديدة لحد "
-                         f"{account['paused_until']}، والصفقات المفتوحة بتكمل على خطتها."}]
+                 "body": (account.get("pause_reason") or f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. "
+                          f"مفيش صفقات جديدة لحد {account['paused_until']}") + "، والصفقات المفتوحة بتكمل على خطتها."}]
                if account.get("paused_until") else []),
+           "drift": drift, "push_topic": push_topic(),
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
-    if session == "closed":
-        for p in final["watchlist"][:slots]:
-            key = f"{final['date']}:{p['symbol']}"
-            if key not in state["sent"]:
-                try:
-                    notify(p)
-                except Exception as e:
-                    out["errors"].append(f"notify: {e!r}"[:120])
-                state["sent"].append(key)
-    state["sent"] = state["sent"][-200:]
+    if provider == "yahoo":
+        if "pushed" not in state:   # first run with server push: don't replay alerts that were already due
+            state["pushed"] = [a["id"] for a in out["alerts"] if not a.get("at") or a["at"] <= int(now.timestamp() * 1000)]
+        out["pushed"] = push_alerts(out["alerts"], state, int(now.timestamp() * 1000), out["errors"])
+    state["sent"] = state.get("sent", [])[-200:]
     _save(os.path.join(out_dir, "signals.json"), out)
     _save(state_p, state)
     _save(journal_p, journal)

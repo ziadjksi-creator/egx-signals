@@ -719,3 +719,58 @@ def test_backtest_keeps_monthly_equity():
         me = r["monthly_eq"]
         assert len(me) >= 12 and me[0][1] > 0
         assert abs(me[-1][1] - (1 + r["total_return_pct"] / 100)) < 0.05
+
+
+def test_drift_monitor_pauses_and_recovers():
+    from engine import journal as jr
+    bt = [{"r": x} for x in ([3.0, -2.0] * 40)]                 # mean +0.5
+    J = {"positions": [{"status": "loss", "ret": -2.5} for _ in range(12)]}
+    d = jr.drift(J, bt)
+    assert d["status"] == "worse" and d["pause"] and J["drift_pause"]
+    J["positions"] += [{"status": "win", "ret": 3.0} for _ in range(20)]
+    d2 = jr.drift(J, bt)
+    assert not d2["pause"]
+    few = jr.drift({"positions": [{"status": "loss", "ret": -5}] * 3}, bt)
+    assert few["status"] == "collecting" and not few["pause"]
+
+
+def test_push_alerts_dedupes_and_waits_for_due_time(monkeypatch=None):
+    import run
+    calls = []
+    orig = run.urllib.request.urlopen
+    run.urllib.request.urlopen = lambda req, timeout=15: calls.append(req.data) or None
+    try:
+        state, errs = {"pushed": []}, []
+        alerts = [{"id": "a", "type": "exit", "title": "اخرج", "body": "x", "at": 0},
+                  {"id": "b", "type": "entry", "title": "بكرة", "body": "y", "at": 10_000}]
+        assert run.push_alerts(alerts, state, 5_000, errs) == 1
+        assert run.push_alerts(alerts, state, 5_000, errs) == 0          # already sent
+        assert run.push_alerts(alerts, state, 20_000, errs) == 1         # now due
+        assert len(calls) == 2 and "اخرج".encode() in calls[0] and not errs
+    finally:
+        run.urllib.request.urlopen = orig
+
+
+def test_curve_stats():
+    import pandas as pd
+    from engine import overfit
+    st = overfit.curve_stats(pd.Series([0.01] * 24))
+    assert abs(st["cagr_pct"] - 12.7) < 0.1 and st["max_dd_pct"] == 0.0
+    st2 = overfit.curve_stats(pd.Series([0.1, -0.5, 0.2, 0.0]))
+    assert st2["max_dd_pct"] == -50.0
+
+
+def test_price_cache_roundtrip():
+    import tempfile
+    import pandas as pd
+    from engine import data
+    d = data.synthetic("S1", n=120, seed=1)
+    d.index = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=len(d))
+    t = tempfile.mkdtemp()
+    data._cache_save(t, "S1.CA", d)
+    back = data._cache_load(t, "S1.CA")
+    assert back is not None and len(back) == len(d) and abs(back["close"].iloc[-1] - d["close"].iloc[-1]) < 1e-3
+    old = d.copy()
+    old.index = old.index - pd.Timedelta(days=60)
+    data._cache_save(t, "S2.CA", old)
+    assert data._cache_load(t, "S2.CA") is None          # stale cache is not used

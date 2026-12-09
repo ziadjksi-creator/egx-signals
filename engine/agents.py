@@ -270,7 +270,8 @@ class Executive:
                 d.update(action="راقب", reason=f"عندك صفقة في نفس القطاع ({ind(d['symbol'])})")
                 continue
             if paused:
-                d.update(action="راقب", reason=f"إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}%")
+                d.update(action="راقب", reason=account.get("pause_reason")
+                         or f"إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}%")
                 continue
             if d["symbol"] in held:
                 d.update(action="راقب", reason="عندك صفقة مفتوحة على نفس السهم")
@@ -297,7 +298,8 @@ class Executive:
         if gate:
             summary = "القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده."
         elif paused and eligible:
-            summary = f"القرار: انتظار. إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}% من أعلى رصيد."
+            summary = ("القرار: انتظار. " + account["pause_reason"]) if account.get("pause_reason") else \
+                f"القرار: انتظار. إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}% من أعلى رصيد."
         elif n_in:
             summary = f"القرار: {n_in} صفقة مناسبة لرأس المال ({capital:,.0f} جنيه) بعد حساب العمولات."
         elif eligible:

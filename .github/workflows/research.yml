@@ -20,6 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install pandas numpy yfinance websocket-client scikit-learn
+      - name: Price-history cache (a flaky download must not change the universe between runs)
+        uses: actions/cache@v4
+        with:
+          path: .cache/prices
+          key: prices-${{ github.run_id }}
+          restore-keys: prices-
       - name: Unit tests
         run: python tests/test_engine.py
       - name: Whole market, 10 years

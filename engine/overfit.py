@@ -95,3 +95,15 @@ def monthly_returns(monthly_eq):
         return pd.Series(dtype=float)
     s = pd.Series({k: v for k, v in monthly_eq}, dtype=float).sort_index()
     return s.pct_change().iloc[1:]
+
+
+def curve_stats(monthly_rets):
+    """CAGR and max drawdown (%) from monthly returns."""
+    r = pd.Series(monthly_rets).dropna()
+    if len(r) < 3:
+        return None
+    eq = (1 + r).cumprod()
+    years = len(r) / 12
+    dd = float((eq / eq.cummax() - 1).min() * 100)
+    return {"cagr_pct": round(float(eq.iloc[-1] ** (1 / years) - 1) * 100, 1), "max_dd_pct": round(dd, 1),
+            "months": int(len(r))}
