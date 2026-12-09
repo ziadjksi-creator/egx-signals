@@ -338,7 +338,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     jumps = {st["sym"]: st.get("jumps") for st in stocks if st.get("jumps")}
     if jumps:  # these windows are left out of every test
         errors.append("price jumps beyond EGX limits (windows excluded): " + ", ".join(f"{s}:{len(v)}" for s, v in sorted(jumps.items())))
-    capital = float(os.environ.get("CAPITAL", 1000))
+    capital = float(os.environ.get("CAPITAL") or 5000)
     brief = lambda r: {k: v for k, v in r.items() if k not in ("recent_trades", "trade_list")}
     C = knowledge._candidates(stocks, kb, gap_rule=True)
     ref = knowledge.system_backtest(stocks, mkt, kb, cands=C)               # old model: fixed 0.10%/side, 2 slots
@@ -649,10 +649,13 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         at_min["system"] = brief(r2)
         at_min["system"]["per_year"] = knowledge.per_year(r2.get("trade_list", []))
         at_min["trust_score"] = f"{sum(t['ok'] for t in at_min['trust'])}/{len(at_min['trust'])}"
+    # the account the extra checks describe: the configured capital when it is big enough, else the minimum one
+    use_main = bool(not min_cap or capital >= min_cap or not alt)
+    ref_sys = sysr if use_main else r2
     # trading vs simply holding: the official EGX30, every liquid stock equally, and a 50/50 mix (monthly rebalance)
     passive = None
     try:
-        ref = r2 if alt else sysr
+        ref = ref_sys
         sm = overfit.monthly_returns(ref.get("monthly_eq"))
         rows = []
         if len(sm) >= 12:
@@ -681,7 +684,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     # stop-fill stress: EGX limit-down days can keep a stop from filling, so every stop exit costs 2% more
     stop_stress = None
     try:
-        ref = r2 if alt else sysr
+        ref = ref_sys
         tl = ref.get("trade_list") or []
         if tl and ref.get("years"):
             stop = [abs(t["g"]) >= 0.9 * t["k"] and t["g"] < 0 for t in tl]
@@ -695,6 +698,24 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 stop_stress[key] = _cagr([t["r"] - extra if is_stop else t["r"] for t, is_stop in zip(tl, stop)])
     except Exception as e:  # noqa: BLE001
         errors.append(f"stop_stress: {type(e).__name__}: {str(e)[:80]}")
+    # trade guardian: how trades that were in a given state (session, open profit/loss) finally ended
+    guard = None
+    try:
+        from engine import guardian
+        ref_g = ref_sys
+        guard = guardian.path_table(stocks, ref_g.get("trade_list") or [])
+        guard["capital"] = ref_g.get("money", {}).get("capital")
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"guardian: {type(e).__name__}: {str(e)[:80]}")
+    # does the TradingView-style technical rating shown on every stock predict the next 10 sessions on EGX?
+    rating_test = None
+    try:
+        from engine import stock_view
+        rating_test = stock_view.rating_backtest(dfs, skip=set(bad))
+        if rating_test:
+            rating_test["oos"] = stock_view.rating_backtest(dfs, skip=set(bad), since=kb["_split"])
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"rating_test: {type(e).__name__}: {str(e)[:80]}")
     sys_fdr = _real(stocks, mkt, kb, knowledge._candidates(stocks, kb, True, only=fdr_names), capital, slots,
                     n_random=50) if fdr_names else {"trades": 0}
     if stop_stress and stop_stress.get("cagr_stop_1pct") is not None:   # the biggest execution weakness, as a check
@@ -702,7 +723,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                "label_ar": "لسه أحسن من البنك لو الوقف اتنفذ أوحش",
                "detail_ar": f"{stop_stress['share_pct']:g}% من الصفقات بتخرج على الوقف. لو كل وقف كلّف 1% زيادة: "
                             f"العائد حوالي {stop_stress['cagr_stop_1pct']:g}% في السنة (2% زيادة: {stop_stress['cagr_stressed_approx']:g}%)"}
-        target = at_min if alt and at_min else None
+        target = at_min if (not use_main and at_min) else None
         (target["trust"] if target else trust).append(chk)
         if target:
             target["trust_score"] = f"{sum(t['ok'] for t in target['trust'])}/{len(target['trust'])}"
@@ -755,7 +776,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
                        exit_tests={"capital": cap_eval, "rows": exit_tests}, extra_tests=extra_tests, archive_eval=arc_eval, overfit=ov, passive=passive,
-                       stop_stress=stop_stress, run_check=run_check,
+                       stop_stress=stop_stress, run_check=run_check, guardian=guard, rating_test=rating_test,
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),

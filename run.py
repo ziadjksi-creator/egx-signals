@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import archive, confidence, data, events, knowledge, market_view, momentum, news, universe, journal as jr
+from engine import archive, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -353,7 +353,7 @@ def _bootstrap_final(state, prev):
 def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out_dir = out_dir or DOCS
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
-    capital = float(capital or os.environ.get("CAPITAL", 1000))
+    capital = float(capital or os.environ.get("CAPITAL") or 5000)
     now = now or dt.datetime.now(dt.timezone.utc)
     os.makedirs(out_dir, exist_ok=True)
     kb = _load(os.path.join(out_dir, "patterns.json"))
@@ -498,6 +498,23 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 levels[s_] = dict(market_view.levels(dfs[s_]), **market_view.beta_rs(dfs[s_], idx))
             except Exception as e:  # noqa: BLE001
                 errors.append(f"levels {s_}: {type(e).__name__}: {str(e)[:60]}")
+    # every stock's page (technical rating, fundamental checks, tips, system stop/target) for the stocks list,
+    # the plan calculator and the stock sheet: a separate file so the 15-minute signals file stays small
+    try:
+        prof = (uni or {}).get("profiles") or {}
+        med = stock_view.medians(prof, list(dfs))
+        stocks = {}
+        for s_, df_ in dfs.items():
+            try:
+                snap = stock_view.snapshot(s_, df_, prof.get(s_), med, idx, today_cairo)
+                if snap:
+                    stocks[s_] = snap
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"stock_view {s_}: {type(e).__name__}: {str(e)[:60]}")
+        _save(os.path.join(out_dir, "stocks.json"), {"version": version, "generated_at": now.isoformat(),
+                                                     "bar_date": bar_date, "medians": med, "stocks": stocks})
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"stocks.json: {type(e).__name__}: {str(e)[:80]}")
     mom_now = None
     try:  # the monthly strategy's current ranking (it trades once a month; the page shows what it would hold)
         sts = []

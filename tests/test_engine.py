@@ -774,3 +774,55 @@ def test_price_cache_roundtrip():
     old.index = old.index - pd.Timedelta(days=60)
     data._cache_save(t, "S2.CA", old)
     assert data._cache_load(t, "S2.CA") is None          # stale cache is not used
+
+
+def _walk(n=320, seed=5, px=10.0):
+    import numpy as np
+    import pandas as pd
+    rng = np.random.default_rng(seed)
+    c = pd.Series(px * np.exp(np.cumsum(rng.normal(0, 0.02, n))), index=pd.bdate_range("2024-01-01", periods=n))
+    return pd.DataFrame({"open": c.shift().fillna(c), "high": c * 1.01, "low": c * 0.99, "close": c,
+                         "volume": rng.integers(100000, 900000, n).astype(float)})
+
+
+def test_tech_rating_bounds_and_causal():
+    from engine import stock_view as sv
+    df = _walk()
+    r = sv.tech_rating(df)
+    v = r["all"].dropna()
+    assert len(v) > 100 and v.between(-1, 1).all()
+    r2 = sv.tech_rating(df.iloc[:250])          # same bars, no future -> same values (causal)
+    assert abs(r2["all"].iloc[-1] - r["all"].iloc[249]) < 1e-9
+    assert sv.label(0.6) == "شراء قوي" and sv.label(-0.6) == "بيع قوي" and sv.label(0.0) == "محايد"
+
+
+def test_fund_checks_skip_missing_and_banks():
+    from engine import stock_view as sv
+    med = {"market": {"price_earnings_ttm": 10, "pb": 2, "dividends_yield": 4}, "sector": {}}
+    F = sv.fund_checks({"price_earnings_ttm": 8, "debt_to_equity": 0.5, "current_ratio": 2, "sector": "Industrials"}, med)
+    assert F["value"][1] >= 1 and F["growth"][1] == 0 and F["health"][0] == 2
+    B = sv.fund_checks({"debt_to_equity": 7, "current_ratio": 0.3, "sector": "Finance"}, med)
+    assert B["health"][1] == 0                  # bank ratios are not judged
+
+
+def test_snapshot_stop_target_follow_system_exits():
+    import datetime as dt
+    from engine import stock_view as sv
+    s = sv.snapshot("X.CA", _walk(), {}, {"market": {}, "sector": {}}, None, dt.date(2025, 3, 1))
+    assert s["stop"] < s["c"] < s["target"]
+    assert abs((1 - s["stop"] / s["c"]) * 100 - s["risk_pct"]) < 0.05
+    assert s["gain_pct"] <= 10.0001
+
+
+def test_guardian_path_table_counts_open_days_only():
+    import numpy as np
+    from engine import guardian, knowledge
+    df = _walk(200, seed=9)
+    st = knowledge.prepare("X.CA", df)
+    d = st["dates"]
+    tl = [{"s": "X.CA", "d": str(d[i].date()), "x": str(d[i + 6].date()), "r": 1.0, "g": 1.2, "k": 4.0, "t": 6.0}
+          for i in range(30, 170, 1)]
+    g = guardian.path_table([st], tl)
+    assert g["trades"] == len(tl)
+    assert sum(r["n"] for r in g["rows"]) <= len(tl) * 5   # at most 5 open closes per 6-day trade
+    assert all(r["n"] >= guardian.MIN_N for r in g["rows"])

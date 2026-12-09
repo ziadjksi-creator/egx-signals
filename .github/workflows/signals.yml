@@ -29,9 +29,9 @@ jobs:
       - run: pip install pandas numpy yfinance websocket-client scikit-learn
       - run: python run.py yahoo
         env:
-          CAPITAL: ${{ vars.CAPITAL || '1000' }}   # your trading capital (EGP): the alarms pick trades you can afford
+          CAPITAL: ${{ vars.CAPITAL || '5000' }}   # your trading capital (EGP): the alarms pick trades you can afford
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # optional: news check on the cards (repo secret)
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Commit
         run: |
-          scripts/commit_outputs.sh "update signals" docs/signals.json docs/state.json docs/journal.json docs/news.json data/archive
+          scripts/commit_outputs.sh "update signals" docs/signals.json docs/stocks.json docs/state.json docs/journal.json docs/news.json data/archive

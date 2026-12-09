@@ -375,7 +375,8 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
                 "random_avg_ret_pct": round(float(np.mean(rand_means)), 3), "beats_random_pct": round(pct, 1),
                 "trades_per_month": round(s["n"] / max((end - split).days / 30.44, 1e-9), 2),
                 "breaker_pauses": A["pauses"],
-                "trade_list": [{"d": str(x["date"].date()), "r": round(x["ret"], 3), "g": round(x["gross"], 3),
+                "trade_list": [{"d": str(x["date"].date()), "x": str(x["exit"].date()), "s": x["symbol"],
+                                "r": round(x["ret"], 3), "g": round(x["gross"], 3),
                                 "w": round(x["weight"], 3), "p": round(x["price"], 3), "k": round(x["risk"], 2),
                                 "t": round(x["gain"], 2)} for x in trades],
                 "recent_trades": [{"date": str(x["date"].date()), "symbol": x["symbol"], "ret": round(x["ret"], 2)}
