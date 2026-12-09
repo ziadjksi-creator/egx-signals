@@ -29,7 +29,7 @@ def _frames(stocks):
 
 
 def backtest(stocks, mkt, capital=10000, k=2, look=126, skip=5, bank_rate=20.0, slippage=0.10, start=None,
-             liq_min=0.5):
+             liq_min=0.5, max_mom=None):
     close, opn, sma = _frames(stocks)
     liq = mkt["liq"].reindex(close.index)
     ew = mkt["ew"].reindex(close.index).ffill()
@@ -51,6 +51,8 @@ def backtest(stocks, mkt, capital=10000, k=2, look=126, skip=5, bank_rate=20.0, 
         if t in mi and i > 0:
             sig = dates[i - 1]                          # decided on the previous close, traded at today's open
             eligible = (liq.loc[sig] >= liq_min) & (close.loc[sig] > sma.loc[sig]) & (close.loc[sig] >= 1.0)
+            if max_mom is not None:  # skip parabolic runs (on EGX these are often pumps that collapse)
+                eligible = eligible & (score.loc[sig] <= max_mom)
             sc = score.loc[sig].where(eligible).dropna().sort_values(ascending=False)
             want = list(sc.index[:k]) if bool(ew_ok.loc[sig]) else []
             keep_zone = set(sc.index[:2 * k]) if want else set()
@@ -114,7 +116,7 @@ def backtest(stocks, mkt, capital=10000, k=2, look=126, skip=5, bank_rate=20.0, 
             "curve": [[str(d.date()), round(float(e), 0)] for d, e in eqs.iloc[::21].items()]}
 
 
-def current_picks(stocks, mkt, k=2, look=126, skip=5, liq_min=0.5):
+def current_picks(stocks, mkt, k=2, look=126, skip=5, liq_min=0.5, max_mom=None):
     """What the strategy would hold from the next monthly rebalance, ranked."""
     close, _, sma = _frames(stocks)
     liq = mkt["liq"].reindex(close.index)
@@ -123,6 +125,8 @@ def current_picks(stocks, mkt, k=2, look=126, skip=5, liq_min=0.5):
     ok = bool(ew.iloc[-1] > ew.rolling(200, min_periods=150).mean().iloc[-1])
     score = (close.shift(skip) / close.shift(look) - 1).loc[t]
     elig = (liq.loc[t] >= liq_min) & (close.loc[t] > sma.loc[t]) & (close.loc[t] >= 1.0)
+    if max_mom is not None:
+        elig = elig & (score <= max_mom)
     sc = score.where(elig).dropna().sort_values(ascending=False)
     nxt = (t + pd.offsets.MonthBegin(1)).date()
     return {"as_of": str(t.date()), "next_rebalance": str(nxt), "market_ok": ok,

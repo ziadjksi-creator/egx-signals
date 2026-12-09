@@ -40,7 +40,7 @@ def mom_paper(state, mom_now, quotes, dfs, now, session):
             r = (sum(rets) / len(rets) if rets else 0.0) - _c.round_trip_pct(2500) / 100
             cur.update(closed=True, ret_pct=round(r * 100, 2))
             rec["equity"] = round(rec["equity"] * (1 + r), 2)
-        picks = [{"symbol": p_["symbol"], "entry": price(p_["symbol"])} for p_ in mom_now["picks"][:2]] if mom_now.get("market_ok") else []
+        picks = [{"symbol": p_["symbol"], "entry": price(p_["symbol"])} for p_ in mom_now["picks"][:3]] if mom_now.get("market_ok") else []
         rec["months"].append({"month": month, "date": str(cairo.date()), "picks": [p_ for p_ in picks if p_["entry"]],
                               "cash": not picks})
         rec["months"] = rec["months"][-24:]
@@ -349,8 +349,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 sts.append(knowledge.prepare(s_, df_))
             except Exception:  # noqa: BLE001
                 pass
+        mp = ((bt.get("momentum") or {}).get("params")) or {}
         if len(sts) >= 10:
-            mom_now = momentum.current_picks(sts, knowledge.market(sts))
+            mom_now = dict(momentum.current_picks(sts, knowledge.market(sts), k=3, **mp),
+                           active=bool((bt.get("momentum") or {}).get("active")))
     except Exception as e:  # noqa: BLE001
         errors.append(f"momentum: {type(e).__name__}: {str(e)[:80]}")
     try:

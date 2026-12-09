@@ -347,23 +347,40 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     # same unseen years as the pattern system, at several capitals, plus a robustness grid
     mom = None
     try:
+        mm_rate = BANK_RATE_PCT * momentum.CASH_YIELD
+        variants = [("base", "الكل السايل (نص السوق الأعلى تداولًا)", dict(liq_min=0.5, max_mom=None)),
+                    ("large", "الأسهم الكبيرة بس (أعلى 15% تداولًا) ومن غير الطلعات الصاروخية (+100%)",
+                     dict(liq_min=0.85, max_mom=1.0))]
+        rows_v, chosen = [], None
+        for key, ar, kw in variants:
+            full = momentum.backtest(stocks, mkt, capital=25000, k=3, bank_rate=BANK_RATE_PCT, **kw)
+            oos = momentum.backtest(stocks, mkt, capital=25000, k=3, bank_rate=BANK_RATE_PCT, start=kb["_split"], **kw)
+            if not full:
+                continue
+            ok = bool(full["cagr_pct"] > mm_rate and oos and oos["cagr_pct"] > mm_rate and full["max_drawdown_pct"] > -35)
+            rows_v.append({"key": key, "label_ar": ar, "cagr_pct": full["cagr_pct"], "max_drawdown_pct": full["max_drawdown_pct"],
+                           "oos_cagr_pct": oos and oos["cagr_pct"], "per_year": full["per_year"], "passed": ok})
+            if ok and chosen is None:
+                chosen = (key, kw)
         mom = {"rules_ar": "مرة في الشهر: أقوى الأسهم صعودًا في آخر 6 شهور (من الأسهم السايلة اللي فوق متوسط 200 يوم)، "
                            "وكاش في صندوق نقدي لو السوق كله تحت متوسط 200 يوم",
-               "by_capital": [], "grid": []}
+               "variants": rows_v, "active": bool(chosen), "chosen": chosen and chosen[0], "by_capital": [], "grid": []}
+        kw = chosen[1] if chosen else variants[0][2]
         for capm in (1000, 5000, 25000):
-            for kk in ((1, 2) if capm <= 5000 else (2,)):
-                r = momentum.backtest(stocks, mkt, capital=capm, k=kk, bank_rate=BANK_RATE_PCT)
-                ro = momentum.backtest(stocks, mkt, capital=capm, k=kk, bank_rate=BANK_RATE_PCT, start=kb["_split"])
+            for kk in ((1, 2, 3) if capm <= 5000 else (2, 3)):
+                r = momentum.backtest(stocks, mkt, capital=capm, k=kk, bank_rate=BANK_RATE_PCT, **kw)
+                ro = momentum.backtest(stocks, mkt, capital=capm, k=kk, bank_rate=BANK_RATE_PCT, start=kb["_split"], **kw)
                 if r:
                     mom["by_capital"].append(dict({x: r[x] for x in r if x not in ("recent_trades", "curve")},
                                                   oos_cagr_pct=ro and ro["cagr_pct"], oos_dd_pct=ro and ro["max_drawdown_pct"],
                                                   curve=r["curve"], recent_trades=r["recent_trades"]))
         for lk in (63, 126, 252):
             for kk in (1, 2, 3):
-                r = momentum.backtest(stocks, mkt, capital=25000, k=kk, look=lk, bank_rate=BANK_RATE_PCT)
+                r = momentum.backtest(stocks, mkt, capital=25000, k=kk, look=lk, bank_rate=BANK_RATE_PCT, **kw)
                 if r:
                     mom["grid"].append({"look": lk, "k": kk, "cagr_pct": r["cagr_pct"], "max_drawdown_pct": r["max_drawdown_pct"]})
-        mom["now"] = momentum.current_picks(stocks, mkt)
+        mom["now"] = momentum.current_picks(stocks, mkt, k=3, **kw)
+        mom["params"] = kw
     except Exception as e:  # noqa: BLE001
         errors.append(f"momentum: {type(e).__name__}: {str(e)[:120]}")
     # exit management: move the stop to break-even / trail it, judged at the evaluation capital
@@ -457,6 +474,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
     print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
     print("EXIT TESTS:", exit_tests)
+    print("MOMENTUM variants:", mom and [(v["key"], v["cagr_pct"], v["max_drawdown_pct"], v["oos_cagr_pct"], v["passed"]) for v in mom["variants"]])
     print("MOMENTUM:", mom and [(r["capital"], r["k"], r["cagr_pct"], r["max_drawdown_pct"], r["oos_cagr_pct"], r["trades_per_year"]) for r in mom["by_capital"]],
           mom and [(g["look"], g["k"], g["cagr_pct"]) for g in mom["grid"]])
     print("CONFIDENCE:", (conf_model or {}).get("test"), "| rank test:", model_test)

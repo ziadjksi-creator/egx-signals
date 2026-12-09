@@ -177,7 +177,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.11.1';
+const UI_VERSION='0.11.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -480,6 +480,7 @@ function fillForm(sellId){
 function stratAt(kind,c){
   if(!BT)return null;
   if(kind==='short'){const G=(BT.capital_analysis||[]).filter(r=>r.best&&r.capital<=c).sort((a,b)=>b.capital-a.capital)[0];return G?{cagr:G.cagr_pct,dd:G.max_drawdown_pct,cap:G.capital}:{cagr:-99,dd:-99,cap:c}}
+  if(BT.momentum&&BT.momentum.active===false)return{cagr:-99,dd:-99,cap:c};
   const R=((BT.momentum||{}).by_capital||[]).filter(r=>r.capital<=c).sort((a,b)=>b.capital-a.capital||(b.oos_cagr_pct??b.cagr_pct)-(a.oos_cagr_pct??a.cagr_pct))[0];
   return R?{cagr:Math.min(R.cagr_pct,R.oos_cagr_pct??R.cagr_pct),dd:R.max_drawdown_pct,cap:R.capital}:{cagr:-99,dd:-99,cap:c}}
 function allocPlan(c){
@@ -508,15 +509,18 @@ function renderMom(){
   const N=DATA.momentum_now,B=BT&&BT.momentum;if(!N&&!B){$('mom').innerHTML='';return}
   const c=cap(),R=(B&&B.by_capital)||[];
   const pick=R.filter(r=>r.capital<=c).sort((a,b)=>b.capital-a.capital||b.cagr_pct-a.cagr_pct)[0]||R[0];
-  const k=pick?pick.k:2,bank=(BT&&BT.money||{}).bank_rate_pct||20;
+  const k=pick?pick.k:3,bank=(BT&&BT.money||{}).bank_rate_pct||20;
   const nx=N?new Date(N.next_rebalance+'T12:00:00Z').toLocaleDateString('ar-EG',{month:'long'}):'';
-  $('mom').innerHTML=`${pick?`<div class="glass note ${pick.cagr_pct>bank&&pick.max_drawdown_pct>-30?'ok':pick.cagr_pct>0?'':'bad'}">
+  $('mom').innerHTML=`${pick&&B.active!==false?`<div class="glass note ${pick.cagr_pct>bank&&pick.max_drawdown_pct>-30?'ok':pick.cagr_pct>0?'':'bad'}">
      <b>${esc(B.rules_ar)}</b>
      <div class="kpis" style="margin-top:10px"><div class="glass kpi"><b class="${pick.cagr_pct>0?'up':'dn'}">${pick.cagr_pct>0?'+':''}${pick.cagr_pct}%</b><span>في السنة (${pick.years} سنة)</span></div>
       <div class="glass kpi"><b class="dn">${pick.max_drawdown_pct}%</b><span>أقصى نزول</span></div>
       <div class="glass kpi"><b>${pick.trades_per_year}</b><span>عملية في السنة</span></div></div>
      <div class="m" style="margin-top:8px">على ${num(pick.capital)} ج بـ${k===1?'سهم واحد':k+' أسهم'} • آخر ${L(f((BT.system||{}).years||3))} سنين (ما اتدربش عليها): ${pc(pick.oos_cagr_pct,0)} في السنة • المؤشر ${pc(pick.index_cagr_pct,0)} • البنك ${L(bank+'%')} • العمولات أكلت ${L(pick.fees_pct_of_capital+'%')} من رأس المال في الفترة كلها</div></div>`:''}
-   ${N?(N.market_ok?`<div class="cards">${N.picks.slice(0,Math.max(k,2)).map((p,i)=>{const q=Q(p.symbol),px=q&&q.price||p.price;return `<div class="glass sc" style="animation-delay:${i*70}ms;cursor:default;--accent:rgba(34,211,238,.6)">
+   ${B&&B.active===false?`<div class="glass note bad">❌ <b>الاستراتيجية دي فشلت في الاختبار على البورصة المصرية</b>، فالبرنامج مش بيرشحها ومش بيحط فيها فلوس.
+     ${(B.variants||[]).map(v=>`<div class="row"><span>${esc(v.label_ar)}</span><b class="ltr dn">${pc(v.cagr_pct,0)} سنويًا • نزول ${pc(v.max_drawdown_pct,0)}</b></div>`).join('')}
+     <div class="m" style="margin-top:6px">السبب: أكتر الأسهم طلوعًا في البورصة المصرية غالبًا بتكون مضاربات بتنهار بعدها. هتفضل التجربة تتعاد كل يوم، ولو بقت بتكسب هتظهر هنا لوحدها.</div></div>`
+   :N?(N.market_ok?`<div class="cards">${N.picks.slice(0,Math.max(k,2)).map((p,i)=>{const q=Q(p.symbol),px=q&&q.price||p.price;return `<div class="glass sc" style="animation-delay:${i*70}ms;cursor:default;--accent:rgba(34,211,238,.6)">
       <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div><div><div class="px">${f(px)}</div><div class="ch up">▲ ${p.mom_pct}% في 6 شهور</div></div></div>
       <div class="status" style="margin-top:10px">${i<k?`✅ ده اللي هيتشال في الشهر الجاي لو فضل في المركز ده`:`احتياطي لو سهم من اللي فوق نزل`} • التنفيذ أول جلسة في ${esc(nx)} • ${(()=>{const sl=c/k,n=Math.floor(sl/px);return n>0?`رشّح ${n} سهم ≈ ${num(n*px)} ج`:'رأس المال مش كفاية'})()}</div></div>`}).join('')}</div>`
      :`<div class="glass note warn">🏦 السوق كله تحت متوسط 200 يوم: الاستراتيجية دي بتقول خليك كاش في صندوق نقدي لحد ما السوق يتعدل.</div>`):''}
