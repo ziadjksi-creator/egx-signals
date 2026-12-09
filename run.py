@@ -398,7 +398,12 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date,
-           "decision_date": final["date"], "live": live, "quotes": quotes, "momentum_now": mom_now, "momentum_paper": paper_m, "news_status": news_status,
+           "decision_date": final["date"], "live": live, "quotes": quotes,
+           "spark": {s_: [round(float(x), 3) for x in dfs[s_]["close"].iloc[-63:]] for s_ in show if s_ in dfs
+                     and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
+                                   + [w["symbol"] for w in final.get("watchlist", [])]
+                                   + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])},
+           "selected": sorted(((kb or {}).get("live_selection") or {}).keys()), "momentum_now": mom_now, "momentum_paper": paper_m, "news_status": news_status,
            "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "money": exe["money"],

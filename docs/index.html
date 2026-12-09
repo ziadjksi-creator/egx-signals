@@ -8,8 +8,8 @@
 <link rel="icon" href="icon-192.png">
 <title>إشارات البورصة المصرية</title>
 <style>
-:root{--bg:#070b14;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.09);--tx:#eef2ff;--m:#8b93ad;
---g:#22c55e;--r:#f43f5e;--y:#f59e0b;--a:#7c8cff;--a2:#22d3ee;--rad:20px}
+:root{--bg:#070b14;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.09);--tx:#eef2ff;--m:#aab2cb;
+--g:#22c55e;--r:#f43f5e;--m2:#a9b0c8;--y:#f59e0b;--a:#7c8cff;--a2:#22d3ee;--rad:20px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 body{min-height:100vh;overflow-x:hidden;padding-bottom:84px}
@@ -48,7 +48,7 @@ h2 small{font-weight:400;font-size:12px}
 @keyframes in{to{opacity:1;transform:none}}
 .sc .h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 .sym{font-size:20px;font-weight:800;letter-spacing:.3px}
-.nm{font-size:12px;color:var(--m);max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nm{font-size:12px;color:var(--m);max-width:200px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .px{font-size:18px;font-weight:700;direction:ltr;text-align:left;transition:color .3s}
 .ch{font-size:12px;direction:ltr;text-align:left}
 .up{color:var(--g)}.dn{color:var(--r)}
@@ -117,6 +117,14 @@ label.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;
 .score{font-size:42px;font-weight:800;direction:ltr;text-align:center;margin:6px 0 2px}
 .chk{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
 .chk i{font-style:normal}
+.verdict{display:flex;align-items:center;gap:8px;margin:-2px -2px 12px;padding:10px 12px;border-radius:14px;font-weight:800;font-size:15px}
+.verdict small{font-weight:500;font-size:12px;opacity:.9;display:block}
+.v-buy{background:rgba(34,197,94,.16);color:#bbf7d0}.v-wait{background:rgba(124,140,255,.14);color:#dbe1ff}.v-no{background:rgba(244,63,94,.13);color:#fecdd3}
+.spark{width:100%;height:38px;margin:4px 0 6px}
+.q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.12);font-size:11px;margin-right:4px;cursor:pointer;vertical-align:middle}
+.onb{position:fixed;inset:0;z-index:30;background:rgba(7,11,20,.92);display:grid;place-items:center;padding:24px}
+.onb .glass{max-width:380px;padding:22px;text-align:center}
+.onb .big{font-size:44px}
 footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 </style>
 </head>
@@ -125,7 +133,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <header>
   <div class="top">
     <h1><span>إشارات</span> البورصة المصرية</h1>
-    <button class="ib" id="rf" aria-label="تحديث">⟳</button>
+    <div style="display:flex;gap:8px"><button class="ib" id="cfg" aria-label="الإعدادات">⚙️</button><button class="ib" id="rf" aria-label="تحديث">⟳</button></div>
   </div>
   <div class="pills" id="pills"><span class="pill"><span class="dot"></span>بيحمّل…</span></div>
 </header>
@@ -158,8 +166,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
   <section class="view" id="v-trust">
     <h2>قد إيه تقدر تعتمد عليه؟</h2>
     <div id="trust"></div>
-    <h2>الإعدادات</h2>
-    <div class="glass note" id="settings"></div>
+    <div id="settings" style="display:none"></div>
   </section>
   <footer id="ver"></footer>
 </main>
@@ -176,7 +183,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.23.0';
+const UI_VERSION='0.24.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -223,6 +230,25 @@ const Q=s=>(DATA&&DATA.quotes||{})[s]||null;
 function livePrice(s,fallback){const q=Q(s);return q&&q.price?q.price:fallback}
 function name(s){const p=((UNI&&UNI.profiles)||{})[s]||{};return p.description||''}
 
+/* ---------- glossary: tap ؟ next to a term ---------- */
+const GL={"احتمال تقفل مكسب":"من الفرص اللي شبه دي في السنين اللي النموذج ما شافهاش، النسبة دي اللي قفلت مكسب. حوالي 50% طبيعي: الربح جاي من إن الكسبانة أكبر من الخسرانة.",
+ "متوسط ربح الشبيهة":"متوسط ربح الصفقة (بعد العمولة) للفرص اللي النموذج اداها درجة قريبة. لما الأرقام تتشابه على كذا كارت، ده معناه إن النموذج شايفهم في نفس المستوى.",
+ "وقف":"السعر اللي لو السهم نزل له تبيع على طول عشان الخسارة ما تكبرش. حطه أمر بيع في ثاندر أول ما تشتري.",
+ "ادخل لحد":"أعلى سعر تشتري بيه. حطه أمر شراء محدد (Limit) في ثاندر، ولو السهم فتح فوقه متشتريش.",
+ "هدف":"السعر اللي تبيع عنده وتاخد مكسبك.",
+ "اللجنة":"3 خبراء: المضارب (حركة السعر)، والمحلل المالي (أرقام الشركة)، ومدير المخاطر (حالة السوق). الشراء لو مفيش حد رافض واتنين موافقين.",
+ "المدة المتوقعة":"الصفقات الكسبانة اللي شبه دي أخدت المدة دي لحد ما وصلت الهدف. أقصى مدة 10 أيام تداول وبعدها تبيع.",
+ "صندوق نقدي":"صندوق في البنك أو ثاندر بيدي قريب من فايدة البنك وتقدر تسحب منه أي وقت. مكان الفلوس اللي مش في صفقة."};
+function qq(term){return `<span class="q" data-q="${esc(term)}">؟</span>`}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(!t)return;e.stopPropagation();const el=$('toast');el.textContent=GL[t.dataset.q]||'';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),6000)},true);
+function spark(sym){const a=(DATA.spark||{})[sym];if(!a||a.length<5)return'';const mn=Math.min(...a),mx=Math.max(...a),W=300,H=38,sp=(mx-mn)||1;
+  const pts=a.map((v,i)=>`${(i/(a.length-1)*W).toFixed(1)},${(H-2-(v-mn)/sp*(H-4)).toFixed(1)}`).join(' '),up=a[a.length-1]>=a[0],col=up?'#22c55e':'#f43f5e';
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="direction:ltr"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><div class="m" style="margin-top:-4px;font-size:11px">آخر 3 شهور: ${up?'طالع':'نازل'} ${L(((a[a.length-1]/a[0]-1)*100).toFixed(1)+'%')}</div>`}
+function verdictOf(p,kind){const C=p.committee||{};
+  if(C.verdict==='ابعد'){const why=(C.votes||[]).filter(v=>v.vote==='no').map(v=>v.why)[0]||'';return{cls:'v-no',t:'❌ ابعد عنه دلوقتي',w:why}}
+  if(kind==='dec'&&p.go&&C.verdict!=='راقب'){return{cls:'v-buy',t:'✅ اشتري'+(DATA.validated?'':' (تجريبي)'),w:'اللجنة موافقة والسعر في منطقة الدخول'}}
+  return{cls:'v-wait',t:'👀 استنى وراقب',w:kind==='dec'?(p.why||'لسه مش مكتملة'):'قريبة تبقى فرصة، بس لسه مش مكتملة'}}
+
 /* ---------- confidence ring ---------- */
 function ring(v){
   const r=31,C=2*Math.PI*r,val=v==null?0:Math.max(0,Math.min(100,v));
@@ -241,7 +267,7 @@ const WHO={spec:['🎯','المضارب'],fund:['📊','المحلل المال�
 function cmRow(p){const C=p.committee;if(!C)return'';const col=C.verdict==='ادخل'?'go':C.verdict==='ابعد'?'no':'wt';
   return `<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:0 0 10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.04)">
    <div style="display:flex;gap:10px">${C.votes.map(v=>`<span title="${esc(WHO[v.who][1])}" style="font-size:13px">${WHO[v.who][0]}${VI[v.vote]}</span>`).join('')}</div>
-   <span class="tag ${col}">${C.verdict==='ابعد'?'❌ ابعد عنه دلوقتي':C.verdict==='ادخل'?'✅ اللجنة موافقة':'👀 راقب'} • ${C.agree} من 3 موافقين</span></div>`}
+   <span class="tag ${col}">اللجنة: ${C.agree} من 3 موافقين ${qq('اللجنة')}</span></div>`}
 
 /* where is the live price against the plan */
 function where(p){
@@ -256,20 +282,22 @@ function where(p){
 
 function card(p,i,kind){
   const q=Q(p.symbol),px=q&&q.price,chg=q&&q.change_pct;
-  const tag=kind==='dec'?(p.go?`<span class="tag go">ادخل${DATA.validated?'':' • تجريبي'}</span>`:`<span class="tag wt">راقب</span>`):`<span class="tag wt">مرشح</span>`;
+  const V=verdictOf(p,kind);
   const W=where(p),accent=p.conf>=55?'rgba(34,197,94,.7)':p.conf>=45?'rgba(124,140,255,.6)':'rgba(244,63,94,.5)';
   return `<div class="glass sc" style="animation-delay:${i*70}ms;--accent:${accent}" data-k="${kind}" data-i="${i}">
+   <div class="verdict ${V.cls}"><div>${V.t}<small>${esc(V.w)}</small></div></div>
    <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div>
-    <div><div class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</div><div class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':'سعر الإقفال'}</div></div></div>
+    <div><div class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</div><div class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':'سعر الإقفال'}</div><div class="m" style="font-size:10px;text-align:left">متأخر 15 د</div></div></div>
+   ${spark(p.symbol)}
    <div class="mid">${ring(p.conf)}
-    <div class="facts"><div><span>احتمال تقفل مكسب</span>${tag}</div>
-     <div><span>المدة المتوقعة</span><b>${holdTxt(p.hold)}</b></div>
-     <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة':'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
+    <div class="facts"><div><span>احتمال تقفل مكسب ${qq('احتمال تقفل مكسب')}</span></div>
+     <div><span>المدة المتوقعة ${qq('المدة المتوقعة')}</span><b>${holdTxt(p.hold)}</b></div>
+     <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة '+qq('متوسط ربح الشبيهة'):'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
    ${cmRow(p)}
    ${(()=>{const R=rec(p);return R.q>0?`<div class="m" style="margin:-2px 0 8px">💰 رشّح: <b style="color:var(--tx)">${R.q} سهم ≈ ${num(R.v)} ج</b> من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}</div>`:`<div class="m" style="margin:-2px 0 8px">💰 رأس مالك مش كفاية لسهم واحد</div>`})()}
    <div class="lvl"><div><small>وقف</small><b class="dn">${f(p.stop)}</b></div><div><small>ادخل لحد</small><b>${f(p.entry_max||p.entry)}</b></div><div><small>هدف</small><b class="up">${f(p.target)}</b></div></div>
    ${px?`<div class="track"><i style="right:${100-W.pos}%"></i></div>`:''}
-   <div class="status">${W.t||''}</div></div>`}
+   <div class="status">${V.cls==='v-buy'?(W.t||''):(V.cls==='v-no'?'':(W.t||'').replace('✅ ','').replace('جوه منطقة الدخول','قريب من منطقة الدخول'))}</div></div>`}
 
 let SETS={};
 function renderOps(){
@@ -297,7 +325,7 @@ function openSheet(p){
   $('sheet-c').innerHTML=`
    <div class="h" style="display:flex;justify-content:space-between;align-items:center;margin-left:40px">
     <div><div class="sym">${tk(p.symbol)}</div><div class="m">${esc(name(p.symbol))} ${pr.industry?'• '+esc(pr.industry):''}</div></div>${ring(p.conf)}</div>
-   ${q?`<div class="m" style="margin-top:6px">آخر سعر ${L(f(q.price))} ${q.change_pct!=null?'('+pc(q.change_pct,2)+')':''} • ${esc(q.at?new Date(q.at).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'}):'')} • متأخر 15 دقيقة</div>`:''}
+   ${q?`<div class="m" style="margin-top:6px">آخر سعر ${L(f(q.price))} ${q.change_pct!=null?'('+pc(q.change_pct,2)+')':''} • ${esc(q.at?new Date(q.at).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}):'')} • متأخر 15 دقيقة</div>`:''}
    <h3>ليه الثقة ${p.conf!=null?L(p.conf+'%'):''}؟</h3>
    <div class="chips">${(p.why_up||[]).map(x=>`<span class="chip g">＋ ${esc(x)}</span>`).join('')}${(p.why_down||[]).map(x=>`<span class="chip r">－ ${esc(x)}</span>`).join('')}</div>
    ${(p.conf_notes||[]).length?`<div class="m" style="margin-top:6px">تعديلات: ${esc(p.conf_notes.join(' • '))} (من ${L(p.conf_base+'%')})</div>`:''}
@@ -306,6 +334,7 @@ function openSheet(p){
    ${p.committee?`<h3>رأي اللجنة: ${esc(p.committee.verdict)} (${p.committee.agree} من 3 موافقين)</h3>
    ${p.committee.votes.map(v=>`<div class="row" style="align-items:flex-start"><span style="white-space:nowrap">${WHO[v.who][0]} ${WHO[v.who][1]}</span><b style="text-align:left;font-weight:500">${VI[v.vote]} ${esc(v.why)}</b></div>`).join('')}
    <div class="m" style="margin-top:6px">كل خبير بيبص من ناحية مختلفة. الدخول لو مفيش حد رافض، واتنين على الأقل موافقين. رأي المضارب بس هو اللي اتختبر على التاريخ، والاتنين التانيين قواعد خبرة.</div>`:''}
+   ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a>
    <h3>الخطة</h3>
    <div class="row"><span>ادخل بأمر محدد لحد</span><b class="ltr">${f(p.entry_max||p.entry)}</b></div>
    <div class="row"><span>الهدف</span><b class="up ltr">${f(p.target)} (${(+p.gain_pct).toFixed(1)}%+)</b></div>
@@ -339,7 +368,7 @@ function renderMine(){
   const A=DATA.alerts||[],now=Date.now();
   const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
   $('alerts').innerHTML=cur.map(a=>`<div class="glass note ${a.type==='risk'?'warn':a.type==='exit'?'bad':'ok'}">${a.type==='exit'?'🔔':a.type==='risk'?'⚠️':'🟢'} <b>${esc(a.title)}</b><br>${esc(a.body)}</div>`).join('')
-    +(next.length?`<div class="glass note m">⏰ ${next.map(a=>`${esc(a.title)} ${new Date(a.at).toLocaleString('ar-EG',{weekday:'long',hour:'numeric',minute:'2-digit'})}`).join(' • ')}</div>`:'');
+    +(next.length?`<div class="glass note m">⏰ ${next.map(a=>`${esc(a.title)} ${new Date(a.at).toLocaleString('ar-EG-u-nu-latn',{weekday:'long',hour:'numeric',minute:'2-digit'})}`).join(' • ')}</div>`:'');
   const J=DATA.journal||{},act=J.active||[];
   $('positions').innerHTML=act.length?act.map(p=>{
     const last=livePrice(p.symbol,p.last_price),e=p.entry_price,t=p.target_price,s=p.stop_price;
@@ -379,12 +408,12 @@ function tdBetween(a,b){let n=0,d=new Date(a+'T12:00:00Z');const e=new Date(b+'T
 /* epoch ms of a Cairo wall-clock time (handles Egypt's summer time) */
 function cairoMs(ds,h,m){const guess=Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10),h,m);const p=cairoParts(new Date(guess));
   const diff=(p.date===ds?p.hm:(p.date>ds?p.hm+1440:p.hm-1440))-(h*60+m);return guess-diff*60000}
-const localT=ms=>new Date(ms).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+const localT=ms=>new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
 function sessionInfo(){const now=new Date(),c=cairoParts(now),td=isTD(c.date);
   const open=cairoMs(c.date,10,0),close=cairoMs(c.date,14,30);
   if(td&&c.hm>=600&&c.hm<870)return{on:true,t:`🟢 الجلسة شغالة • بتقفل الساعة 2:30 بتوقيت مصر (${localT(close)} عندك)`};
   let nd=td&&c.hm<600?c.date:addTD(c.date,1);if(!isTD(nd))nd=addTD(nd,0);
-  return{on:false,t:`🔴 السوق مقفول • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر (${localT(cairoMs(nd,10,0))} عندك) وبتقفل 2:30`}}
+  return{on:false,t:`🔴 السوق مقفول • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر (${localT(cairoMs(nd,10,0))} عندك) وبتقفل 2:30`}}
 function syncApp(a){try{APP&&APP.setTrades&&APP.setTrades(JSON.stringify((a||fills()).filter(x=>!(x.sell>0)&&x.stop).map(x=>({id:x.id,sym:x.sym,buy:x.buy,q:x.q,stop:x.stop,target:x.target,due_ms:x.due_ms}))))}catch(e){}}
 
 function startAsk(p){
@@ -402,6 +431,7 @@ function startAsk(p){
     const A=fills();A.push({id:String(Date.now()),sym:tk(p.symbol),buy:b,q,stop:+(p.stop*k).toFixed(3),target:+(p.target*k).toFixed(3),
       start,due,due_ms:cairoMs(due,14,0),date:c.date,conf:p.conf,exp_ret:p.exp_ret});
     saveFills(A);closeSheet();buzz();undoToast(A[A.length-1].id);
+    setTimeout(()=>toast(`مهم: حط أمر بيع عند الوقف ${f(+(p.stop*k).toFixed(3))} في ثاندر دلوقتي`),7500);
     document.querySelector('nav button[data-v="mine"]').click();renderReal()};
 }
 
@@ -449,6 +479,7 @@ function renderReal(){
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
      ${x.stop?`<div class="lvl" style="margin-top:10px"><div><small>وقف</small><b class="dn">${f(x.stop)}</b></div><div><small>آخر يوم</small><b>${esc(x.due||'-')}</b></div><div><small>هدف</small><b class="up">${f(x.target)}</b></div></div>`:''}
      ${prog!=null?`<div class="track"><i style="right:${100-prog}%"></i></div>`:''}${st}
+     ${x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🛡️ اتأكد إنك حاطط أمر بيع عند الوقف ${L(f(x.stop))} في ثاندر.</div>`:''}
      <div class="btns"><button class="btn" data-sell="${x.id}">✅ قفلت الصفقة</button><button class="btn ghost" data-cancel="${x.id}" style="color:#fda4af">✖ إلغاء (غلطة)</button></div></div>`}).join('');
   $('real').innerHTML=`<div class="glass note">${S.t}</div>
    <div class="kpis" style="margin-bottom:10px"><div class="glass kpi"><b>${num(cap())}</b><span>رأس مالك دلوقتي</span></div>
@@ -515,7 +546,7 @@ function renderMom(){
   const c=cap(),R=(B&&B.by_capital)||[];
   const pick=R.filter(r=>r.capital<=c).sort((a,b)=>b.capital-a.capital||b.cagr_pct-a.cagr_pct)[0]||R[0];
   const k=pick?pick.k:3,bank=(BT&&BT.money||{}).bank_rate_pct||20;
-  const nx=N?new Date(N.next_rebalance+'T12:00:00Z').toLocaleDateString('ar-EG',{month:'long'}):'';
+  const nx=N?new Date(N.next_rebalance+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{month:'long'}):'';
   $('mom').innerHTML=`${pick&&B.active!==false?`<div class="glass note ${pick.cagr_pct>bank&&pick.max_drawdown_pct>-30?'ok':pick.cagr_pct>0?'':'bad'}">
      <b>${esc(B.rules_ar)}</b>
      <div class="kpis" style="margin-top:10px"><div class="glass kpi"><b class="${pick.cagr_pct>0?'up':'dn'}">${pick.cagr_pct>0?'+':''}${pick.cagr_pct}%</b><span>في السنة (${pick.years} سنة)</span></div>
@@ -545,7 +576,8 @@ function renderMarket(){
    <div class="glass kpi"><b class="${M.index_change_pct>0?'up':M.index_change_pct<0?'dn':''}">${M.index_change_pct!=null?(M.index_change_pct>0?'+':'')+M.index_change_pct+'%':'—'}</b><span>السوق آخر يوم</span></div></div>
    <div class="glass note" style="margin-top:10px">⬆️ ${M.advancers??'-'} سهم طلع • ⬇️ ${M.decliners??'-'} نزل • من ${M.stocks_scanned??'-'} سهم</div>
    <h2>أكتر إشارات ظهرت النهارده</h2>
-   <div class="glass note"><div class="chips">${(S.patterns_today||[]).slice(0,8).map(p=>`<span class="chip g">${esc(p.ar)} ${L(p.count)}</span>`).join('')}</div>
+   <div class="glass note"><div class="chips">${(S.patterns_today||[]).slice(0,10).map(p=>{const ok=(DATA.selected||[]).includes(p.name);return `<span class="chip ${ok?'g':''}" style="${ok?'':'opacity:.6'}">${ok?'✔ ':''}${esc(p.ar)} ${L(p.count)}</span>`}).join('')}</div>
+   <div class="m" style="margin-top:6px">✔ الأخضر = إشارة اتأكد نجاحها في الاختبار وبتدخل في القرار. الباهت = بتظهر بس ما أثبتتش نفسها.</div>
    <div class="chips" style="margin-top:8px">${(S.bearish_today||[]).slice(0,6).map(p=>`<span class="chip r">${esc(p.ar)} ${L(p.count)}</span>`).join('')}</div></div>`;
 }
 
@@ -610,6 +642,8 @@ function renderTrust(){
     $('tc-b1').style.background=(r.cagr_pct||0)<0?'var(--r)':'linear-gradient(90deg,#7c8cff,#22d3ee)';
     const yrs=BT.system&&BT.system.years||3,end=c*Math.pow(1+(r.cagr_pct||0)/100,1);
     $('tc-yr').innerHTML=`لو حطيت ${num(c)} ج: بعد سنة يبقوا حوالي <b style="color:var(--tx)">${num(end)} ج</b> (البنك: ${num(c*(1+bank/100))} ج) • حوالي ${Math.round((r.trades||0)/yrs)} صفقة في السنة • ${r.slots===1?'صفقة واحدة في نفس الوقت':'صفقتين في نفس الوقت'}`;
+    const MC=c===((BT.money||{}).capital)?BT.monte_carlo:(BT.at_recommended_capital&&c===BT.at_recommended_capital.capital?BT.at_recommended_capital.monte_carlo:null);
+    if(MC)$('tc-yr').innerHTML+=`<br>📊 المدى المتوقع في سنة (8 من كل 10 مرات في المحاكاة): من ${pc(MC.p10_pct,0)} لـ ${pc(MC.p90_pct,0)} • احتمال تخسر في السنة ${L(MC.p_loss_pct+'%')}`;
     buzz()};
   $('tc-r').oninput=upd;upd();
   document.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>{TR.set=b.dataset.set;buzz();renderTrust()});
@@ -637,6 +671,33 @@ function renderTrustSet(){
   document.querySelectorAll('[data-yr]').forEach(el=>el.onclick=()=>{const w=W[+el.dataset.yr];buzz();
     $('yr-info').innerHTML=`<b>${w.year}${w.partial?' (لسه مكملتش)':''}</b>: الحساب ${pc(w.account_pct,1)} • المؤشر ${pc(w.index_pct,1)} • ${w.trades} صفقة • كسب ${L(w.win_rate_pct+'%')} • أقصى نزول ${pc(w.max_drawdown_pct,0)} • أحسن من ${L(w.beats_random_pct+'%')} من الاختيار العشوائي`;
     document.querySelectorAll('[data-yr]').forEach(x=>x.style.opacity=x===el?1:.45)});
+}
+function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="margin-top:4px">⚙️ الإعدادات</h3>'+$('settings').innerHTML.replace(/id="/g,'id="s_');
+  $('sheet-c').querySelectorAll('[id^="s_"]').forEach(el=>el.id=el.id.slice(2));$('settings').innerHTML='';bindSettings();
+  $('sheet-c').insertAdjacentHTML('beforeend',`<div class="m" style="margin:14px 0 6px">حجم الخط</div><div class="btns" style="margin-top:0">${[1,1.15,1.3].map(z=>`<button class="btn ${(+store.get('zoom',1))===z?'':'ghost'}" data-z="${z}">${z===1?'عادي':z===1.15?'كبير':'أكبر'}</button>`).join('')}</div>
+   <h3>معنى الكلمات</h3>${Object.entries(GL).map(([k,v])=>`<div class="row" style="display:block"><b>${esc(k)}</b><div class="m">${esc(v)}</div></div>`).join('')}
+   <div class="btns"><button class="btn ghost" id="onbAgain">اعرض الشرح من الأول</button></div>`);
+  $('sheet-c').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{store.set('zoom',b.dataset.z);applyZoom();openSettings()});
+  $('onbAgain').onclick=()=>{closeSheet();onboarding(true)};
+  $('sbg').classList.add('on');$('sheet').classList.add('on')}
+function applyZoom(){document.body.style.zoom=store.get('zoom',1)}
+function onboarding(force){if(!force&&store.get('onb','')==='1')return;let i=0;
+  const S=[['🎯','كل كارت = سهم','فوق كل كارت قرار واحد: ✅ اشتري، 👀 استنى، أو ❌ ابعد. ودوس على الكارت عشان التفاصيل والكمية المناسبة لفلوسك.'],
+   ['🛡️','لجنة من 3 خبراء','المضارب والمحلل المالي ومدير المخاطر. لو حد رافض، القرار "ابعد". في السوق الهابط الانتظار هو القرار الصح.'],
+   ['🔔','المنبه بيرن لوحده','لما تيجي فرصة، أو الصفقة توصل الهدف أو الوقف، أو آخر يوم. حط رأس مالك من ⚙️ فوق، ومتنساش تحط أمر الوقف في ثاندر.']];
+  const el=document.createElement('div');el.className='onb';document.body.appendChild(el);
+  const draw=()=>{const [ic,t,b]=S[i];el.innerHTML=`<div class="glass"><div class="big">${ic}</div><h2 style="justify-content:center;color:var(--tx);font-size:19px">${t}</h2><p style="color:var(--m2);line-height:1.8">${b}</p>
+   <div class="btns"><button class="btn" id="onx">${i<S.length-1?'التالي':'يلا نبدأ'}</button></div><div class="m" style="margin-top:8px">${i+1} من ${S.length}</div></div>`;
+   $('onx').onclick=()=>{if(i<S.length-1){i++;draw()}else{store.set('onb','1');el.remove()}}};draw()}
+function bindSettings(){
+  if($('cap'))$('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderAlloc();renderOps();renderMom();renderReal()}};
+  if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'المنبه شغال':'المنبه اتقفل')};
+  if($('ta'))$('ta').onclick=()=>{try{APP.testAlarm()}catch(_){}};
+  if($('bf'))$('bf').onclick=()=>{try{APP.askBatteryFree()}catch(_){}};
+  if($('nb'))$('nb').onclick=()=>Notification.requestPermission().then(()=>{strongNotify();toast('تمام')});
+  if($('bx'))$('bx').onclick=()=>{const t=JSON.stringify({v:1,cap:startCap(),fills:fills()});copy(t);$('bkz').innerHTML='<div class="m" style="margin-top:6px">اتنسخت النسخة. الصقها في ملاحظة أو ابعتها لنفسك على واتساب.</div>'};
+  if($('bi'))$('bi').onclick=()=>{$('bkz').innerHTML='<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
+    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);if(!Array.isArray(o.fills))throw 0;store.set('cap',o.cap||startCap());saveFills(o.fills);closeSheet();if(DATA){renderOps();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
 }
 function renderSettings(){
   let al='';
@@ -699,6 +760,8 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
   window.scrollTo({top:0,behavior:'smooth'});if(b.dataset.v==='ops')animateRings(document)});
 $('rf').onclick=()=>{buzz();load(true)};
+$('cfg').onclick=()=>{buzz();openSettings()};
+applyZoom();setTimeout(()=>onboarding(false),1200);
 renderSettings();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(APP)renderSettings()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
