@@ -55,16 +55,26 @@ public class MainActivity extends Activity {
         setContentView(web);
         if (state != null) web.restoreState(state);
         else web.loadUrl(SITE);
-        if (getIntent() != null && getIntent().getBooleanExtra("egx_selftest", false)) {
-            final Context app = getApplicationContext();
-            new Thread(() -> {
-                try {
-                    Log.i(Notifier.TAG, Notifier.selfTest(app));
-                } catch (Exception e) {
-                    Log.e(Notifier.TAG, "selftest FAIL", e);
-                }
-            }).start();
-        }
+        maybeSelfTest(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {  // `am start` reuses the running instance
+        super.onNewIntent(intent);
+        setIntent(intent);
+        maybeSelfTest(intent);
+    }
+
+    private void maybeSelfTest(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra("egx_selftest", false)) return;
+        final Context app = getApplicationContext();
+        new Thread(() -> {
+            try {
+                Log.i(Notifier.TAG, Notifier.selfTest(app));
+            } catch (Exception e) {
+                Log.e(Notifier.TAG, "selftest FAIL", e);
+            }
+        }).start();
     }
 
     @Override

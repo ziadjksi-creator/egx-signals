@@ -23,7 +23,7 @@ sleep 3
 adb exec-out screencap -p > "$OUT/screen_notifications.png"
 adb shell cmd statusbar collapse
 adb logcat -d > "$OUT/logcat_all.txt"
-grep -E " EGX|FATAL EXCEPTION|Process: $PKG|chromium" "$OUT/logcat_all.txt" | tail -80 > "$OUT/logcat.txt" || true
+grep -E " EGX|FATAL EXCEPTION|Process: $PKG" "$OUT/logcat_all.txt" | tail -120 > "$OUT/logcat.txt" || true
 grep -A3 "FATAL EXCEPTION" "$OUT/logcat_all.txt" | grep -q "Process: $PKG" && CRASH=yes || CRASH=no
 rm -f "$OUT/logcat_all.txt"
 PID=$(adb shell pidof "$PKG" | tr -d '\r')
@@ -34,7 +34,7 @@ PID=$(adb shell pidof "$PKG" | tr -d '\r')
   grep -q "job scheduled: 1" "$OUT/logcat.txt" && echo "job_scheduled=yes" || echo "job_scheduled=not-seen"
   grep -q "checked v" "$OUT/logcat.txt" && echo "background_check=ran" || echo "background_check=not-seen"
   grep "checked v" "$OUT/logcat.txt" | tail -1
-  grep -o "selftest rung.*" "$OUT/logcat.txt" | tail -1 || echo "selftest=not-seen"
+  grep -q "selftest" "$OUT/logcat.txt" && grep -o "selftest.*" "$OUT/logcat.txt" | head -2 || echo "selftest=not-seen"
   grep -q "alarm selftest:fire" "$OUT/logcat.txt" && echo "alarm_receiver=fired" || echo "alarm_receiver=not-seen"
 } > "$OUT/summary.txt"
 cat "$OUT/summary.txt"
