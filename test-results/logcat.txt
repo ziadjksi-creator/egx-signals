@@ -1,38 +1,36 @@
-12-09 09:16:38.032  1045  1296 W HeterodyneSyncer: 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
-12-09 09:16:38.188  3242  3242 I EGX     : job scheduled: 1
-12-09 09:16:38.792  3242  3334 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
-12-09 09:16:38.801   483  2355 I ActivityManager: Start proc 3366:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.egxsignals/org.chromium.content.app.SandboxedProcessService0:0}
-12-09 09:16:39.409  3366  3366 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
-12-09 09:16:39.539   483   516 I ActivityManager: Start proc 3442:com.google.android.webview:webview_apk/u0a123 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
-12-09 09:16:40.554  3442  3519 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-09 09:16:40.655  3442  3520 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-09 09:16:40.655  3442  3520 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-09 09:16:40.703  3442  3519 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
-12-09 09:16:40.852  3242  3480 I EGX     : checked v0.5.4 alerts=0 rung=0 alarm=true
-12-09 09:16:50.805  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-09 09:16:50.805  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-09 09:16:50.805  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.805  2540  2735 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.815  2540  2735 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
-12-09 09:16:50.816  2540  2735 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
-12-09 09:16:51.564  2540  4384 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@6c25104
-12-09 09:16:55.217  1045  1296 E bwfc    : 	at org.chromium.net.impl.CronetUrlRequest.onError(:com.google.android.gms.dynamite_cronetdynamite@231818047@23.18.18 (190800-0):5)
-12-09 09:17:16.089  3242  5765 I EGX     : checked v0.5.4 alerts=0 rung=0 alarm=true
+12-09 09:20:33.634  2934  2934 I EGX     : job scheduled: 1
+12-09 09:20:34.198  2934  3098 W chromium: [WARNING:dns_config_service_android.cc(115)] Failed to read DnsConfig.
+12-09 09:20:34.449   492   525 I ActivityManager: Start proc 3123:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {app.egxsignals/org.chromium.content.app.SandboxedProcessService0:0}
+12-09 09:20:34.680   492   525 I ActivityManager: Start proc 3152:com.google.android.webview:webview_apk/u0a123 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-09 09:20:35.521  2934  3205 I EGX     : checked v0.5.4 alerts=0 rung=0 alarm=true
+12-09 09:20:35.534  3123  3123 I cr_WebViewApkApp: Launched version=109.0.5414.123 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-09 09:20:36.365  3152  3311 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-09 09:20:36.598  3152  3305 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-09 09:20:36.598  3152  3311 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-09 09:20:36.692  3152  3312 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-541412337:48)
+12-09 09:20:55.657  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-09 09:20:55.657  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-09 09:20:55.657  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.657  3376  3437 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.662  3376  3437 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.664  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-09 09:20:55.664  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-09 09:20:55.664  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.664  3376  3437 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.665  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-09 09:20:55.665  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-09 09:20:55.665  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.665  3376  3437 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.666  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.getEnabledCronetProviders(PG:5)
+12-09 09:20:55.666  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.createBuilderDelegate(PG:2)
+12-09 09:20:55.666  3376  3437 D StrictMode: 	at org.chromium.net.CronetEngine$Builder.<init>(PG:1)
+12-09 09:20:55.666  3376  3437 D StrictMode: 	at org.chromium.net.ExperimentalCronetEngine$Builder.<init>(PG:1)
+12-09 09:20:56.132  3376  4814 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@5a01fb5
+12-09 09:21:10.835  2934  5362 I EGX     : checked v0.5.4 alerts=0 rung=0 alarm=true
