@@ -5,14 +5,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0f1a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <title>إشارات البورصة المصرية</title>
 <style>
-:root{--bg:#070b14;--card:rgba(255,255,255,.055);--line:rgba(255,255,255,.09);--tx:#eef2ff;--m:#aab2cb;
---g:#22c55e;--r:#f43f5e;--m2:#a9b0c8;--y:#f59e0b;--a:#7c8cff;--a2:#22d3ee;--rad:20px}
+:root{--bg:#0a1220;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.085);--tx:#e9eef7;--m:#98a3b8;
+--g:#2bb673;--r:#e5484d;--m2:#a3adc2;--y:#e8a33d;--a:#7c8cff;--a2:#22d3ee;--au:#d6b25e;--sl:#8b95a8;--rad:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+.px,.lvl b,.kpi b,.ltr,.lad-l b,.wr-q,.ins b{font-variant-numeric:tabular-nums}
 body{min-height:100vh;overflow-x:hidden;padding-bottom:84px}
 .bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
 .bgfx i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(80px);opacity:.28;animation:drift 22s ease-in-out infinite alternate}
@@ -79,6 +82,7 @@ h2 small{font-weight:400;font-size:12px}
 .status b{color:var(--tx)}
 .ltr{direction:ltr;display:inline-block;unicode-bidi:isolate}
 .empty{padding:22px;text-align:center;color:var(--m)}
+.empty.calm{display:flex;gap:12px;align-items:center;text-align:right;padding:16px 18px;color:var(--tx)}.empty.calm .big{font-size:30px;margin:0}
 .empty .big{font-size:34px;margin-bottom:6px}
 .skel{height:170px;border-radius:var(--rad);background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.3s infinite}
 @keyframes sh{to{background-position:-200% 0}}
@@ -119,15 +123,45 @@ label.sw{display:flex;justify-content:space-between;align-items:center;gap:10px;
 .chk{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13.5px}
 .chk i{font-style:normal}
 .verdict{display:flex;align-items:center;gap:8px;margin:-2px -2px 12px;padding:10px 12px;border-radius:14px;font-weight:800;font-size:15px}
-.ins{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-4px -2px 8px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:12px;color:var(--m)}.ins b{font-size:13px;color:var(--tx)}.ins b.up{color:var(--g)}.ins b.dn{color:var(--r)}
+.ins{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:-4px -2px 8px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:12px;color:var(--m)}.ins b{font-size:13px;color:var(--tx)}.ins b.up{color:var(--g)}.ins b.dn{color:var(--y)}
 .verdict small{font-weight:500;font-size:12px;opacity:.9;display:block}
-.v-buy{background:rgba(34,197,94,.16);color:#bbf7d0}.v-wait{background:rgba(124,140,255,.14);color:#dbe1ff}.v-no{background:rgba(244,63,94,.13);color:#fecdd3}
+.v-buy{background:rgba(43,182,115,.16);color:#c3f0d8}.v-wait{background:rgba(232,163,61,.13);color:#f6dfb8}.v-no{background:rgba(139,149,168,.14);color:#d5dbe6}
 .spark{width:100%;height:38px;margin:4px 0 6px}
 .q{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.12);font-size:11px;margin-right:4px;cursor:pointer;vertical-align:middle}
 .onb{position:fixed;inset:0;z-index:30;background:rgba(7,11,20,.92);display:grid;place-items:center;padding:24px}
 .onb .glass{max-width:380px;padding:22px;text-align:center}
 .onb .big{font-size:44px}
 footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
+
+/* trade ladder: the plan on one price scale (low price left) */
+.lad{direction:ltr;margin:6px 2px 2px;padding:24px 0 44px;position:relative}
+.lad-t{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.06)}
+.lad-t i{position:absolute;top:0;height:8px}
+.lad-risk{background:rgba(229,72,77,.32);border-radius:4px 0 0 4px}
+.lad-zone{background:var(--au);box-shadow:0 0 0 1px rgba(214,178,94,.35)}
+.lad-gain{background:rgba(43,182,115,.32);border-radius:0 4px 4px 0}
+.lad-tick{top:-4px!important;height:16px!important;width:2px;background:var(--sl);opacity:.7}
+.lad-px{position:absolute;top:-5px;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:var(--tx);border:3px solid var(--bg);box-shadow:0 0 0 1px rgba(255,255,255,.35);transition:left .8s cubic-bezier(.2,.8,.2,1)}
+.lad-now{position:absolute;top:0;transform:translateX(-50%);font-size:11.5px;color:var(--tx);white-space:nowrap}
+.lad-now b{font-weight:700}
+.lad-l{position:absolute;top:40px;left:0;right:0;height:32px}
+.lad-l span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:11px;color:var(--m);line-height:1.25}
+.lad-l span.first{transform:none}.lad-l span.last{transform:translateX(-100%)}
+.lad-l b{display:block;font-size:12.5px;color:var(--tx);font-weight:600}
+.lad-l .dn b{color:#f0a3a5}.lad-l .up b{color:#9fe0bf}.lad-l .au b{color:var(--au)}
+.sc.dec{border-color:rgba(214,178,94,.45)}
+/* watch list: one surface, rows split by hairlines (not a stack of identical cards) */
+.wlist{padding:2px 14px}
+.wrow{padding:14px 0;cursor:pointer;opacity:1;transform:none;animation:none;border-bottom:1px solid var(--line);border-radius:0;background:none;overflow:visible}
+.wrow:last-child{border-bottom:0}
+.wr-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.wr-id{min-width:0}.wr-id .sym{font-size:17px}.wr-id .nm{font-size:11.5px;-webkit-line-clamp:1}
+.wr-q{text-align:left;direction:ltr;white-space:nowrap}.wr-q .px{font-size:16px;display:inline}.wr-q .ch{font-size:12px;margin-left:6px;display:inline}
+.wrow .ins{margin:0 0 8px;font-size:12px}
+.wr-f{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--m)}
+.wr-f b{color:var(--tx);font-weight:600}
+.wr-tag{font-size:12px;color:#f6dfb8;margin-top:6px}
+.gate{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;margin-bottom:10px;border-radius:14px;background:rgba(139,149,168,.12);color:#d5dbe6;font-size:13.5px;line-height:1.7}
 </style>
 </head>
 <body>
@@ -143,11 +177,11 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <main>
   <section class="view on" id="v-ops">
     <div id="notes"></div>
-    <div id="alloc"></div>
     <h2>قرار اليوم <small id="dec-when"></small></h2>
     <div class="cards" id="decisions"><div class="skel"></div><div class="skel"></div></div>
     <h2>تحت المراقبة <small>ممكن تتحول لفرصة</small></h2>
-    <div class="cards" id="watch"></div>
+    <div id="watch"></div>
+    <div id="alloc" style="margin-top:18px"></div>
     <div id="mom" style="display:none"></div>
   </section>
 
@@ -185,7 +219,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.32.1';
+const UI_VERSION='0.33.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -270,7 +304,7 @@ function verdictOf(p,kind){const C=p.committee||{};
 /* ---------- confidence ring ---------- */
 function ring(v){
   const r=31,C=2*Math.PI*r,val=v==null?0:Math.max(0,Math.min(100,v));
-  const col=v==null?'#475569':val>=60?'#22c55e':val>=50?'#a3e635':val>=42?'#f59e0b':'#f43f5e';
+  const col=v==null?'#475569':val>=60?'#2bb673':val>=50?'#9cc97a':val>=42?'#e8a33d':'#8b95a8';
   return `<div class="ring"><svg width="74" height="74"><circle class="bgc" cx="37" cy="37" r="${r}"/>
   <circle class="fg" cx="37" cy="37" r="${r}" stroke="${col}" stroke-dasharray="${C}" stroke-dashoffset="${C}" data-off="${C*(1-val/100)}"/></svg>
   <b style="color:${col}">${v==null?'—':v+'%'}</b></div>`}
@@ -308,11 +342,35 @@ function insightBox(p){const I=p.insight;if(!I)return'';const P=I.parts||{},T=(D
    <h3>🎯 التنبؤ بالسهم ده</h3>
    <div class="m">${I.n?`إشارات النظام على ${tk(p.symbol)} صدقت ${L(I.raw_win+'%')} من ${L(I.n)} مرة في التاريخ. متوسط كل الأسهم ${L(I.market_win+'%')}. بعد التعديل ناحية المتوسط عشان العدد: <b>${L(I.predict+'%')}</b>، ومتوسط الصفقة حوالي ${pc(I.avg,2)}.`:'مفيش إشارات كفاية على السهم ده في التاريخ، فالتنبؤ هو متوسط السوق.'}</div>
    ${T&&T.stocks?`<div class="m" style="margin-top:6px">${T.useful?`✅ اتأكدنا إن سجل السهم القديم بيتوقع أداءه بعد كده (على ${L(T.stocks)} سهم).`:`⚠️ لما جربنا: سجل السهم القديم ما توقعش أداءه بعد كده بشكل واضح (على ${L(T.stocks)} سهم). فالرقم ده معلومة، مش ضمان.`}</div>`:''}`}
+function ladder(p){
+  // stop, entry limit, target, today's price and support/resistance on one price scale
+  const px=livePrice(p.symbol,null),now=px||p.entry,st=+p.stop,tg=+p.target,e1=+p.entry,e2=+(p.entry_max||p.entry);
+  if(!(st>0&&tg>st))return'';
+  const lv=(DATA.levels||{})[p.symbol]||{};
+  const lo=Math.min(st,now)*0.997,hi=Math.max(tg,now)*1.003,X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
+  const seg=(a,b)=>`left:${X(a).toFixed(2)}%;width:${Math.max(0.8,X(b)-X(a)).toFixed(2)}%`;
+  const tick=v=>v>lo&&v<hi?`<i class="lad-tick" style="left:${X(v).toFixed(2)}%"></i>`:'';
+  const where=now<=st?'تحت الوقف':now>=tg?'عند الهدف':now>e2?'فوق حد الدخول':now>=e1*0.995?'في منطقة الدخول':'تحت منطقة الدخول';
+  return `<div class="lad" role="img" aria-label="وقف ${f(st)}، دخول لحد ${f(e2)}، هدف ${f(tg)}، السعر ${f(now)}">
+   <div class="lad-now" style="left:${X(now).toFixed(2)}%">${px?'دلوقتي':'إقفال'} <b>${f(now)}</b> • ${where}</div>
+   <div class="lad-t"><i class="lad-risk" style="${seg(st,e1)}"></i><i class="lad-zone" style="${seg(e1,e2)}"></i><i class="lad-gain" style="${seg(e2,tg)}"></i>${tick(lv.support)}${tick(lv.resistance)}<b class="lad-px" style="left:${X(now).toFixed(2)}%"></b></div>
+   <div class="lad-l"><span class="dn first" style="left:${X(st).toFixed(2)}%">وقف<b>${f(st)}</b></span><span class="au" style="left:${X(e2).toFixed(2)}%">دخول لحد<b>${f(e2)}</b></span><span class="up last" style="left:${X(tg).toFixed(2)}%">هدف<b>${f(tg)}</b></span></div></div>`}
+function watchRow(p,i){
+  const q=Q(p.symbol),px=q&&q.price,chg=q&&q.change_pct,V=verdictOf(p,'watch'),I=p.insight||{},C=p.committee||{};
+  const gate=DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed;
+  const special=V.cls==='v-no'&&!(gate&&/السوق هابط/.test(V.w||''));   // a reason of its own, not the market's
+  return `<div class="sc wrow" data-k="watch" data-i="${i}">
+   ${insightStrip(p)}
+   <div class="wr-h"><div class="wr-id"><span class="sym">${tk(p.symbol)}</span> <span class="nm">${esc(name(p.symbol))}</span></div>
+    <div class="wr-q"><span class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</span><span class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':''}</span></div></div>
+   ${ladder(p)}
+   <div class="wr-f"><span>ثقة <b>${p.conf!=null?L(p.conf+'%'):'—'}</b></span><span>لجنة <b>${C.agree!=null?L(C.agree+'/3'):'—'}</b></span><span>مدة <b>${holdTxt(p.hold)}</b></span></div>
+   ${special?`<div class="wr-tag">${esc(V.w)}</div>`:''}</div>`}
 function card(p,i,kind){
   const q=Q(p.symbol),px=q&&q.price,chg=q&&q.change_pct;
   const V=verdictOf(p,kind);
-  const W=where(p),accent=p.conf>=55?'rgba(34,197,94,.7)':p.conf>=45?'rgba(124,140,255,.6)':'rgba(244,63,94,.5)';
-  return `<div class="glass sc" style="animation-delay:${i*70}ms;--accent:${accent}" data-k="${kind}" data-i="${i}">
+  const W=where(p),accent=kind==='dec'?'rgba(214,178,94,.8)':p.conf>=55?'rgba(43,182,115,.6)':'rgba(139,149,168,.5)';
+  return `<div class="glass sc${kind==='dec'?' dec':''}" style="animation-delay:${i*70}ms;--accent:${accent}" data-k="${kind}" data-i="${i}">
    ${insightStrip(p)}
    <div class="verdict ${V.cls}"><div>${V.t}<small>${esc(V.w)}</small></div></div>
    <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div>
@@ -324,8 +382,7 @@ function card(p,i,kind){
      <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة '+qq('متوسط ربح الشبيهة'):'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
    ${cmRow(p)}
    ${(()=>{const R=rec(p);return R.q>0?`<div class="m" style="margin:-2px 0 8px">💰 رشّح: <b style="color:var(--tx)">${R.q} سهم ≈ ${num(R.v)} ج</b> من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}</div>`:`<div class="m" style="margin:-2px 0 8px">💰 رأس مالك مش كفاية لسهم واحد</div>`})()}
-   <div class="lvl"><div><small>وقف</small><b class="dn">${f(p.stop)}</b></div><div><small>ادخل لحد</small><b>${f(p.entry_max||p.entry)}</b></div><div><small>هدف</small><b class="up">${f(p.target)}</b></div></div>
-   ${px?`<div class="track"><i style="right:${100-W.pos}%"></i></div>`:''}
+   ${ladder(p)}
    <div class="status">${V.cls==='v-buy'?(W.t||''):(V.cls==='v-no'?'':(W.t||'').replace('✅ ','').replace('جوه منطقة الدخول','قريب من منطقة الدخول'))}</div></div>`}
 
 let SETS={};
@@ -335,12 +392,13 @@ function renderOps(){
   const dec=DATA.final?`قرار إقفال ${DATA.decision_date||''} • نفّذ الافتتاح`:(DATA.decision_date?`قرار إقفال ${DATA.decision_date} • للتنفيذ النهارده`:'');
   $('dec-when').textContent=dec;
   $('decisions').innerHTML=P.length?P.map((p,i)=>card(p,i,'dec')).join(''):
-    `<div class="glass empty"><div class="big">🧘</div>مفيش صفقة في القرار ده.<br><span class="m">${esc(reasonNone())}</span></div>`;
+    `<div class="glass empty calm"><span class="big">🧘</span><div><b>مفيش صفقة النهارده.</b><br><span class="m">${esc(reasonNone())}</span></div></div>`;
   const inDec=new Set(final.map(p=>p.symbol));
   const W=((DATA.session==='open'?DATA.preview:[])||[]).concat((DATA.agents.executive.decisions||[]).filter(d=>d.action==='راقب'))
      .filter((p,i,a)=>!inDec.has(p.symbol)&&a.findIndex(x=>x.symbol===p.symbol)===i).sort(byConf).slice(0,6);
   SETS.watch=W;
-  $('watch').innerHTML=W.length?W.map((p,i)=>card(p,i,'watch')).join(''):'<div class="glass empty m">مفيش أسهم قريبة من الدخول دلوقتي</div>';
+  const gate=DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed;
+  $('watch').innerHTML=W.length?`${gate?`<div class="gate">⏸️ <div>للمراقبة بس لحد ما السوق يتحسن. ساعتها أقربها للدخول هيتحول لفرصة.</div></div>`:''}<div class="glass wlist">${W.map((p,i)=>watchRow(p,i)).join('')}</div>`:'<div class="glass empty m">مفيش أسهم قريبة من الدخول دلوقتي</div>';
   document.querySelectorAll('.sc').forEach(el=>el.onclick=()=>{buzz();openSheet(SETS[el.dataset.k][+el.dataset.i])});
   animateRings(document);
 }
@@ -376,6 +434,7 @@ function openSheet(p){
    <div class="m" style="margin-top:6px">كل خبير بيبص من ناحية مختلفة. الدخول لو مفيش حد رافض، واتنين على الأقل موافقين. رأي المضارب بس هو اللي اتختبر على التاريخ، والاتنين التانيين قواعد خبرة.</div>`:''}
    ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a>
    <h3>الخطة</h3>
+   ${ladder(p)}
    <div class="row"><span>ادخل بأمر محدد لحد</span><b class="ltr">${f(p.entry_max||p.entry)}</b></div>
    <div class="row"><span>الهدف</span><b class="up ltr">${f(p.target)} (${(+p.gain_pct).toFixed(1)}%+)</b></div>
    <div class="row"><span>وقف الخسارة</span><b class="dn ltr">${f(p.stop)} (${(+p.risk_pct).toFixed(1)}%-)</b></div>
