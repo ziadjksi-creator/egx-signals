@@ -1,6 +1,6 @@
 {
- "version": "0.30.0",
- "generated_at": "2026-12-09T18:56:50Z",
+ "version": "0.31.0",
+ "generated_at": "2026-12-09T19:01:36Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -2567,40 +2567,6 @@
   ]
  },
  "levels": {
-  "BQDC.CA": {
-   "support": 4.0,
-   "resistance": 5.42,
-   "pivot": {
-    "p": 5.3,
-    "r1": 5.38,
-    "s1": 5.18
-   },
-   "poc": 5.349
-  },
-  "FERC.CA": {
-   "support": 61.0,
-   "resistance": 68.39,
-   "pivot": {
-    "p": 65.823,
-    "r1": 68.597,
-    "s1": 63.257
-   },
-   "poc": 63.743,
-   "beta": 1.66,
-   "rs_pct": -12.3
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
-   },
-   "poc": 11.191,
-   "beta": 0.42,
-   "rs_pct": 13.3
-  },
   "CSAG.CA": {
    "support": 36.5,
    "resistance": 37.36,
@@ -2612,18 +2578,6 @@
    "poc": 38.109,
    "beta": 1.12,
    "rs_pct": 2.2
-  },
-  "ASCM.CA": {
-   "support": 44.25,
-   "resistance": 59.98,
-   "pivot": {
-    "p": 54.167,
-    "r1": 64.033,
-    "s1": 46.433
-   },
-   "poc": 55.599,
-   "beta": 2.0,
-   "rs_pct": -4.6
   },
   "GIHD.CA": {
    "support": 47.0,
@@ -2637,41 +2591,17 @@
    "beta": 2.36,
    "rs_pct": -25.6
   },
-  "ETEL.CA": {
-   "support": 134.1,
-   "resistance": 140.0,
+  "FERC.CA": {
+   "support": 61.0,
+   "resistance": 68.39,
    "pivot": {
-    "p": 133.227,
-    "r1": 136.983,
-    "s1": 126.963
+    "p": 65.823,
+    "r1": 68.597,
+    "s1": 63.257
    },
-   "poc": 134.85,
-   "beta": 1.33,
-   "rs_pct": 15.7
-  },
-  "ETRS.CA": {
-   "support": 10.75,
-   "resistance": 11.58,
-   "pivot": {
-    "p": 11.033,
-    "r1": 11.317,
-    "s1": 10.717
-   },
-   "poc": 11.025,
-   "beta": 0.9,
-   "rs_pct": 11.7
-  },
-  "JUFO.CA": {
-   "support": 21.7,
-   "resistance": 22.7,
-   "pivot": {
-    "p": 22.167,
-    "r1": 22.623,
-    "s1": 21.633
-   },
-   "poc": 21.851,
-   "beta": 1.33,
-   "rs_pct": -11.4
+   "poc": 63.743,
+   "beta": 1.66,
+   "rs_pct": -12.3
   },
   "INFI.CA": {
    "support": 143.01,
@@ -2685,6 +2615,18 @@
    "beta": 1.26,
    "rs_pct": 17.0
   },
+  "JUFO.CA": {
+   "support": 21.7,
+   "resistance": 22.7,
+   "pivot": {
+    "p": 22.167,
+    "r1": 22.623,
+    "s1": 21.633
+   },
+   "poc": 21.851,
+   "beta": 1.33,
+   "rs_pct": -11.4
+  },
   "SCTS.CA": {
    "support": 470.0,
    "resistance": 547.9,
@@ -2696,6 +2638,64 @@
    "poc": 515.857,
    "beta": 0.44,
    "rs_pct": -9.6
+  },
+  "BQDC.CA": {
+   "support": 4.0,
+   "resistance": 5.42,
+   "pivot": {
+    "p": 5.3,
+    "r1": 5.38,
+    "s1": 5.18
+   },
+   "poc": 5.349
+  },
+  "ASCM.CA": {
+   "support": 44.25,
+   "resistance": 59.98,
+   "pivot": {
+    "p": 54.167,
+    "r1": 64.033,
+    "s1": 46.433
+   },
+   "poc": 55.599,
+   "beta": 2.0,
+   "rs_pct": -4.6
+  },
+  "ETEL.CA": {
+   "support": 134.1,
+   "resistance": 140.0,
+   "pivot": {
+    "p": 133.227,
+    "r1": 136.983,
+    "s1": 126.963
+   },
+   "poc": 134.85,
+   "beta": 1.33,
+   "rs_pct": 15.7
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
+   },
+   "poc": 11.191,
+   "beta": 0.42,
+   "rs_pct": 13.3
+  },
+  "ETRS.CA": {
+   "support": 10.75,
+   "resistance": 11.58,
+   "pivot": {
+    "p": 11.033,
+    "r1": 11.317,
+    "s1": 10.717
+   },
+   "poc": 11.025,
+   "beta": 0.9,
+   "rs_pct": 11.7
   }
  },
  "market_extra": {
@@ -3096,7 +3096,7 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3806.3,
+    "last": 3806.4,
     "d1": 0.24,
     "d20": -5.6,
     "date": "2026-12-09"
@@ -3104,9 +3104,9 @@
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 87.92,
-    "d1": -3.12,
-    "d20": -3.9,
+    "last": 87.99,
+    "d1": -3.04,
+    "d20": -3.8,
     "date": "2026-12-09"
    }
   ]
@@ -3383,6 +3383,7 @@
  },
  "account": {
   "paused_until": null,
+  "pause_reason": null,
   "drawdown_pct": null,
   "active": 2,
   "slots": 1
@@ -4884,6 +4885,16 @@
    "body": "قرار اليوم بقى: مفيش صفقات. الانتظار أحسن دلوقتي."
   }
  ],
+ "drift": {
+  "n": 0,
+  "min_trades": 10,
+  "live_mean": null,
+  "bt_mean": 1.09,
+  "z": null,
+  "status": "collecting",
+  "pause": false
+ },
+ "push_topic": "egx-signals-58254d5ee5",
  "journal": {
   "summary": {
    "since": "2026-12-08",
@@ -4982,5 +4993,6 @@
   "today's bar from TradingView for 167 stocks (Yahoo not out yet)"
  ],
  "kb_date": "2026-12-09T18:56:14Z",
- "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
+ "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
+ "pushed": 0
 }
