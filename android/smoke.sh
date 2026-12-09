@@ -28,7 +28,7 @@ sleep 3
 adb exec-out screencap -p > "$OUT/screen_notifications.png"
 adb shell cmd statusbar collapse
 adb logcat -d > "$OUT/logcat_all.txt"
-grep -E " EGX|FATAL EXCEPTION|Process: $PKG" "$OUT/logcat_all.txt" | tail -120 > "$OUT/logcat.txt" || true
+grep -E " EGX|AndroidRuntime|FATAL EXCEPTION|Process: $PKG" "$OUT/logcat_all.txt" | tail -160 > "$OUT/logcat.txt" || true
 grep -A3 "FATAL EXCEPTION" "$OUT/logcat_all.txt" | grep -q "Process: $PKG" && CRASH=yes || CRASH=no
 rm -f "$OUT/logcat_all.txt"
 PID=$(adb shell pidof "$PKG" | tr -d '\r')

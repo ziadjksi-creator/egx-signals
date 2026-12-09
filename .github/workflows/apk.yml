@@ -57,11 +57,23 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:   # Android 13, 14, 15 with the new build; plus the previously published APK on 14 (regression check)
+          - { api: 33, apk: new }
+          - { api: 34, apk: new }
+          - { api: 35, apk: new }
+          - { api: 34, apk: published }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk }
+      - name: Pick the APK under test
+        run: |
+          if [ "${{ matrix.apk }}" = published ]; then cp docs/egx-signals.apk under-test.apk; else cp app-release.apk under-test.apk; fi
+          ls -la under-test.apk
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -72,23 +84,24 @@ jobs:
         continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash android/smoke.sh app-release.apk
+          script: bash android/smoke.sh under-test.apk
       - name: Retry once (SDK downloads sometimes drop)
         if: steps.emu.outcome == 'failure'
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 33
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: bash android/smoke.sh app-release.apk
+          script: bash android/smoke.sh under-test.apk
       - name: Commit results
         if: always()
         run: |
-          mkdir -p test-results
-          cp -f smoke/* test-results/ 2>/dev/null || true
-          scripts/commit_outputs.sh "android smoke test results" test-results
+          d=test-results/api-${{ matrix.api }}-${{ matrix.apk }}
+          mkdir -p "$d"
+          cp -f smoke/* "$d"/ 2>/dev/null || true
+          scripts/commit_outputs.sh "android smoke test results (API ${{ matrix.api }}, ${{ matrix.apk }})" "$d"

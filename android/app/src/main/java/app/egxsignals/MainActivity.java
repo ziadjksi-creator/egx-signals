@@ -2,6 +2,10 @@ package app.egxsignals;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.SharedPreferences;
 import android.app.job.JobInfo;
 import android.app.job.JobScheduler;
 import android.content.ComponentName;
@@ -19,6 +23,11 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 /** Thin native shell: shows the GitHub Pages app (so UI updates need no reinstall) and schedules the background check. */
 public class MainActivity extends Activity {
@@ -28,13 +37,32 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        Notifier.ensureChannel(this);
-        scheduleJob(this);
-        if (Build.VERSION.SDK_INT >= 33
-                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+        installCrashLog(getApplicationContext());
+        // nothing optional may take the app down: each setup step fails on its own and is logged
+        try {
+            Notifier.ensureChannel(this);
+        } catch (Exception e) {
+            Log.w(Notifier.TAG, "channel", e);
         }
-        web = new WebView(this);
+        try {
+            scheduleJob(this);
+        } catch (Exception e) {
+            Log.w(Notifier.TAG, "job not scheduled", e);
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+            }
+        } catch (Exception e) {
+            Log.w(Notifier.TAG, "permission request", e);
+        }
+        try {
+            web = new WebView(this);
+        } catch (Exception e) {  // no/broken "Android System WebView" on the phone
+            showText("الصفحة مش راضية تفتح على موبايلك.\n\nحدّث تطبيق Android System WebView من Google Play وافتح التطبيق تاني.\n\n" + e);
+            return;
+        }
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -56,6 +84,59 @@ public class MainActivity extends Activity {
         if (state != null) web.restoreState(state);
         else web.loadUrl(SITE);
         maybeSelfTest(getIntent());
+        showLastCrash();
+    }
+
+    /** Keeps the stack trace of any crash so the next start can show it (and the user can send it). */
+    static void installCrashLog(final Context app) {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        if (prev != null && prev.getClass().getName().startsWith(MainActivity.class.getName())) return;
+        Thread.setDefaultUncaughtExceptionHandler(new Thread.UncaughtExceptionHandler() {
+            @Override
+            public void uncaughtException(Thread t, Throwable e) {
+                try {
+                    StringWriter sw = new StringWriter();
+                    e.printStackTrace(new PrintWriter(sw));
+                    String head = "v" + new Bridge(app).version() + " • Android " + Build.VERSION.RELEASE
+                            + " (API " + Build.VERSION.SDK_INT + ") • " + Build.MANUFACTURER + " " + Build.MODEL + "\n";
+                    app.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit()
+                            .putString("last_crash", head + sw).commit();
+                } catch (Throwable ignored) {
+                }
+                if (prev != null) prev.uncaughtException(t, e);
+            }
+        });
+    }
+
+    private void showLastCrash() {
+        final SharedPreferences sp = getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE);
+        final String crash = sp.getString("last_crash", null);
+        if (crash == null) return;
+        sp.edit().remove("last_crash").apply();
+        try {
+            new AlertDialog.Builder(this)
+                    .setTitle("التطبيق وقف المرة اللي فاتت")
+                    .setMessage("ابعت التقرير ده لـ Claude عشان يصلّحه:\n\n" + crash.substring(0, Math.min(crash.length(), 1500)))
+                    .setPositiveButton("انسخ التقرير", (d, w) -> {
+                        ClipboardManager cm = getSystemService(ClipboardManager.class);
+                        if (cm != null) cm.setPrimaryClip(ClipData.newPlainText("EGX crash", crash));
+                    })
+                    .setNegativeButton("تمام", null)
+                    .show();
+        } catch (Exception e) {
+            Log.w(Notifier.TAG, "crash dialog", e);
+        }
+    }
+
+    private void showText(String msg) {
+        TextView tv = new TextView(this);
+        tv.setText(msg);
+        tv.setTextSize(17);
+        tv.setPadding(48, 96, 48, 48);
+        tv.setTextIsSelectable(true);
+        ScrollView sv = new ScrollView(this);
+        sv.addView(tv);
+        setContentView(sv);
     }
 
     @Override
@@ -80,12 +161,12 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        web.saveState(out);
+        if (web != null) web.saveState(out);
     }
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack();
+        if (web != null && web.canGoBack()) web.goBack();
         else super.onBackPressed();
     }
 
