@@ -393,6 +393,14 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         exit_tests.append({"mode": mode, "label_ar": ar, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
                            "win_rate_pct": r.get("win_rate_pct"), "cagr_pct": r.get("cagr_pct"),
                            "max_drawdown_pct": r.get("max_drawdown_pct")})
+    # time limit: the user caps a trade at 15 days; which limit up to 15 works best?
+    hold_tests = []
+    for mh in (5, 7, 10, 12, 15):
+        Cx = C if mh == knowledge.MAX_HOLD else knowledge.hold_variant(stocks, C, mh)
+        r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
+        hold_tests.append({"max_hold": mh, "trades": r.get("trades", 0), "avg_ret_pct": r.get("avg_ret_pct"),
+                           "win_rate_pct": r.get("win_rate_pct"), "cagr_pct": r.get("cagr_pct"),
+                           "max_drawdown_pct": r.get("max_drawdown_pct")})
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
@@ -449,7 +457,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
-                       exit_tests={"capital": cap_eval, "rows": exit_tests}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
+                       exit_tests={"capital": cap_eval, "rows": exit_tests},
+                       hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), system_reference=brief(ref),
@@ -474,6 +483,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
     print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
     print("EXIT TESTS:", exit_tests)
+    print("HOLD TESTS:", [(h["max_hold"], h["cagr_pct"], h["max_drawdown_pct"], h["avg_ret_pct"]) for h in hold_tests])
     print("MOMENTUM variants:", mom and [(v["key"], v["cagr_pct"], v["max_drawdown_pct"], v["oos_cagr_pct"], v["passed"]) for v in mom["variants"]])
     print("MOMENTUM:", mom and [(r["capital"], r["k"], r["cagr_pct"], r["max_drawdown_pct"], r["oos_cagr_pct"], r["trades_per_year"]) for r in mom["by_capital"]],
           mom and [(g["look"], g["k"], g["cagr_pct"]) for g in mom["grid"]])

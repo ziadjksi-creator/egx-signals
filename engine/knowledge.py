@@ -401,3 +401,18 @@ def exit_managed(stocks, C, mode, max_hold=MAX_HOLD, fee=FEE_PCT_PER_SIDE):
             if r is not None:
                 out[t].append((sc, si, i, r, j, st["risk"][i], st["gain"][i]))
     return dict(C, cands=out)
+
+
+def hold_variant(stocks, C, max_hold, fee=FEE_PCT_PER_SIDE):
+    """Same picks, same stop and target, a different time limit (sessions)."""
+    out = defaultdict(list)
+    for t, lst in C["cands"].items():
+        for cand in lst:
+            sc, si, i = cand[:3]
+            st = stocks[si]
+            if i + 1 >= len(st["close"]):
+                continue
+            r, j = _sim(st["open"], st["high"], st["low"], st["close"], i, st["risk"][i], st["gain"][i], max_hold, fee)
+            if r is not None:
+                out[t].append((sc, si, i, r, j, st["risk"][i], st["gain"][i]))
+    return dict(C, cands=out)
