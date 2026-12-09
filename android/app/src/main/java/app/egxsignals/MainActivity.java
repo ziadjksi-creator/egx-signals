@@ -236,6 +236,12 @@ public class MainActivity extends Activity {
             Notifier.ringOnce(ctx, "test:" + System.currentTimeMillis(), "تجربة المنبه", "ده صوت المنبه اللي هيرن مع كل صفقة.");
         }
 
+        /** The trades the user started from the page, so the background check can alarm on them. */
+        @JavascriptInterface
+        public void setTrades(String json) {
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("my_trades", json).apply();
+        }
+
         @JavascriptInterface
         public void setCapital(String v) {
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("capital", v).apply();

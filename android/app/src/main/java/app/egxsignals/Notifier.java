@@ -127,6 +127,30 @@ final class Notifier {
         return rung;
     }
 
+    /** Trades the user started from the page ("نبدأ"): stop / target hit (from the server's 15-min-delayed quotes)
+     *  and the last-day reminder, added to the server's alarms so one processAlerts call schedules them all. */
+    static void mine(Context c, JSONArray alerts, JSONObject quotes) throws Exception {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        JSONArray t = new JSONArray(sp.getString("my_trades", "[]"));
+        for (int i = 0; i < t.length(); i++) {
+            JSONObject x = t.getJSONObject(i);
+            String id = x.optString("id"), sym = x.optString("sym");
+            double stop = x.optDouble("stop", 0), tgt = x.optDouble("target", 0), buy = x.optDouble("buy", 0);
+            long due = x.optLong("due_ms", 0);
+            if (due > 0) alerts.put(new JSONObject().put("id", "mine:due:" + id).put("at", due)
+                    .put("title", "آخر يوم لصفقتك: " + sym).put("body", "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."));
+            JSONObject q = quotes == null ? null : quotes.optJSONObject(sym + ".CA");
+            if (q == null) continue;
+            double px = q.optDouble("price", 0);
+            if (px <= 0) continue;
+            String res = buy > 0 ? String.format(Locale.US, " (%+.2f%%)", (px - buy) / buy * 100) : "";
+            if (stop > 0 && px <= stop) alerts.put(new JSONObject().put("id", "mine:stop:" + id).put("at", 0)
+                    .put("title", "اخرج من " + sym + ": ضرب الوقف").put("body", "السعر " + fmt(px) + res + " وصل وقف الخسارة " + fmt(stop) + ". بيع دلوقتي عشان الخسارة ما تكبرش."));
+            else if (tgt > 0 && px >= tgt) alerts.put(new JSONObject().put("id", "mine:tgt:" + id).put("at", 0)
+                    .put("title", "🎯 " + sym + " وصل الهدف").put("body", "السعر " + fmt(px) + res + " وصل الهدف " + fmt(tgt) + ". بيع وخد مكسبك."));
+        }
+    }
+
     /** Emulator self-test of the alarm machinery (launched by the CI smoke test): rings one alarm now,
      *  fires one through AlarmManager -> AlarmReceiver in 20 s, and checks that an alarm whose event
      *  disappeared is cancelled. Uses its own ids; real alarms are re-scheduled by the next check. */
@@ -235,6 +259,13 @@ final class Notifier {
             capital = 100;
         }
         JSONArray alerts = d.optJSONArray("alerts");
+        if (alerts != null) {
+            try {
+                mine(c, alerts, d.optJSONObject("quotes"));
+            } catch (Exception e) {
+                Log.w(TAG, "my trades: " + e);
+            }
+        }
         if (alerts != null) {  // v0.5.1+: the server sends ready-made alarm events
             int rung = processAlerts(c, alerts);
             if (stale(d.optString("generated_at"), System.currentTimeMillis())) {

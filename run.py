@@ -16,6 +16,26 @@ KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "r
         "warn", "profile", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes")
 
 
+STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
+
+
+def strong_alerts(final, exe, session):
+    """A phone alarm when a final decision is among the strongest setups the model has seen (top 10% on the
+    unseen years, similar setups averaged >= 1.5% a trade) AND the executive let it through. Nothing here is
+    guaranteed; it's the best the tested system can rank."""
+    if session != "closed" or not final or exe.get("gate_closed"):
+        return []
+    out = []
+    for w in final.get("watchlist") or []:
+        if all((w.get(k) or 0) >= v for k, v in STRONG.items()):
+            sym = w["symbol"].replace(".CA", "")
+            out.append({"id": f"strong:{final['date']}:{w['symbol']}", "type": "entry", "symbol": w["symbol"], "at": 0,
+                        "title": f"⭐ فرصة قوية: {sym}",
+                        "body": f"من أقوى {100 - w['beats_pct']}% من الفرص في الاختبار. الشبيهة كسبت {w['exp_ret']:+.2f}% في المتوسط. "
+                                f"ادخل لحد {w.get('entry_max')} • وقف {w.get('stop')} • هدف {w.get('target')}. مفيش صفقة مضمونة."})
+    return out
+
+
 def score_cards(cards, dfs, kb, today=None, news_map=None):
     """Attach the confidence model (patterns + market + trend + strength + volume + ... -> calibrated chance
     of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
@@ -185,6 +205,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     show = list(dict.fromkeys([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
                               + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")]
                               + [w["symbol"] for w in (state.get("final") or {}).get("watchlist", [])]))
+    # plus every liquid stock, so a trade you started yourself from the page always has a live price
+    show = list(dict.fromkeys(show + sorted(dfs)))
     if provider == "yahoo" and show:
         try:
             quotes = data.tradingview_quotes(show)
@@ -234,7 +256,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "watchlist": final["watchlist"],               # FINAL decision: what the phone notifies
            "preview": eligible[:4] if session == "open" else [],
            "exits": exits,
-           "alerts": jr.alerts(journal, session, bar_date, int(now.timestamp() * 1000)) + (
+           "alerts": jr.alerts(journal, session, bar_date, int(now.timestamp() * 1000)) + strong_alerts(
+               state.get("final"), exe, session) + (
                [{"id": "pause:" + account["paused_until"], "type": "risk", "symbol": "", "at": 0,
                  "title": "إيقاف مؤقت للدخول",
                  "body": f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. مفيش صفقات جديدة لحد "
