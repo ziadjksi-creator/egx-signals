@@ -64,12 +64,42 @@ def tradingview_live(symbols, day) -> dict:
     return out
 
 
+def tradingview_quotes(symbols) -> dict:
+    """Last price of every stock on the cards (15-min delayed during the session, the close after it), with the
+    day's change and the time of the quote. One request. {"SNFC.CA": {price, change_pct, open, high, low,
+    volume, prev_close, day, at}}"""
+    import json
+    import urllib.request
+    from zoneinfo import ZoneInfo
+    if not symbols:
+        return {}
+    cols = ["close", "change", "open", "high", "low", "volume", "time", "update_time"]
+    body = {"symbols": {"tickers": ["EGX:" + s.replace(".CA", "") for s in symbols]}, "columns": cols}
+    req = urllib.request.Request(TV_SCAN, data=json.dumps(body).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    cairo, out = ZoneInfo("Africa/Cairo"), {}
+    for r in json.load(urllib.request.urlopen(req, timeout=20)).get("data", []):
+        d = dict(zip(cols, r.get("d") or []))
+        c = d.get("close")
+        if not c or c <= 0:
+            continue
+        t = d.get("update_time") or d.get("time")
+        ch = d.get("change")
+        out[r["s"].split(":", 1)[1] + ".CA"] = {
+            "price": float(c), "change_pct": round(float(ch), 2) if ch is not None else None,
+            "open": d.get("open"), "high": d.get("high"), "low": d.get("low"), "volume": d.get("volume"),
+            "prev_close": round(float(c) / (1 + float(ch) / 100), 3) if ch is not None else None,
+            "day": str(pd.Timestamp(d["time"], unit="s", tz="UTC").tz_convert(cairo).date()) if d.get("time") else None,
+            "at": pd.Timestamp(t, unit="s", tz="UTC").tz_convert(cairo).isoformat(timespec="minutes") if t else None}
+    return out
+
+
 def tradingview_profiles() -> dict:
     """Sector, industry, next earnings date and a few fundamentals for every EGX stock (one request).
     Used for the one-position-per-industry guard and as warnings on the decision cards."""
     import json
     import urllib.request
-    cols = ["sector", "industry", "earnings_release_next_date", "earnings_release_date", "price_earnings_ttm",
+    cols = ["description", "sector", "industry", "earnings_release_next_date", "earnings_release_date", "price_earnings_ttm",
             "return_on_equity", "debt_to_equity", "net_income", "dividends_yield", "market_cap_basic"]
     req = urllib.request.Request(TV_SCAN, data=json.dumps({"columns": cols, "range": [0, 600]}).encode(),
                                  headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})

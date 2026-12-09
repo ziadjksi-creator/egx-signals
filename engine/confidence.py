@@ -1,0 +1,273 @@
+"""Confidence model: how likely a setup is to end in profit (after fees), learned from history.
+
+Every candidate stock-day (a selected bullish pattern fired, stop <= 8%, reward/risk >= 1.5, liquid) gets
+14 features that join the pieces of the analysis: the patterns and their edge, the market (regime, breadth),
+the stock's own trend, its strength against the market, momentum, volume, RSI, volatility, distance from the
+52-week high, reward/risk and liquidity. A regularised logistic regression (numpy only) maps them to the
+probability that the standard trade (enter next open, 1.5 ATR stop, 2.5 ATR target, max 10 days) ends positive.
+
+Honesty rules:
+- The model is trained on the in-sample years only and scored on the later, unseen years (AUC, calibration);
+  the confidence shown on a card is mapped through that unseen-years calibration table, so "60%" means
+  setups scored like this won about 60% of the time on data the model never saw.
+- The live model is then refit on all years (same features, same settings).
+- Expected holding days come from how long winning trades with a similar volatility actually took.
+"""
+import math
+import numpy as np
+import pandas as pd
+
+FEATS = [  # key, Arabic reason when it pushes confidence up, Arabic reason when it pushes it down
+    ("edge", "الأنماط دي تاريخيًا كسبانة", "الأنماط ميزتها ضعيفة"),
+    ("npat", "أكتر من نمط بيأكدوا بعض", "نمط واحد بس"),
+    ("breadth", "أغلب السوق صاعد", "أغلب السوق هابط"),
+    ("bull", "اتجاه السوق العام صاعد", "اتجاه السوق العام مش صاعد"),
+    ("t200", "السهم فوق متوسط 200 يوم", "السهم تحت متوسط 200 يوم"),
+    ("t50", "السهم فوق متوسط 50 يوم", "السهم تحت متوسط 50 يوم"),
+    ("rs60", "السهم أقوى من السوق آخر 3 شهور", "السهم أضعف من السوق آخر 3 شهور"),
+    ("r5", "زخم قصير المدى", "نزل الأيام اللي فاتت"),
+    ("vol", "حجم تداول أعلى من المعتاد", "حجم تداول ضعيف"),
+    ("rsi", "RSI في منطقة قوة", "RSI ضعيف"),
+    ("atrp", "تذبذب مناسب", "تذبذب عالي"),
+    ("hi252", "قريب من أعلى سعر في سنة", "بعيد عن أعلى سعر في سنة"),
+    ("rr", "العائد للمخاطرة كويس", "العائد للمخاطرة محدود"),
+    ("liq", "سيولة عالية", "سيولة أقل"),
+]
+KEYS = [k for k, _, _ in FEATS]
+
+
+def _shift(a, k):
+    out = np.full_like(a, np.nan, dtype=float)
+    if k < len(a):
+        out[k:] = a[:-k]
+    return out
+
+
+def matrix(st, mkt, sel):
+    """Feature matrix (n_bars x 14) for one prepared stock, plus the pattern score/count arrays."""
+    c = st["close"]
+    n = len(c)
+    edge, cnt = np.zeros(n), np.zeros(n)
+    for name, e in sel.items():
+        f = st["flags"].get(name)
+        if f is not None:
+            edge += f * e
+            cnt += f
+    d = st["dates"]
+    ew = mkt["ew"].reindex(d).to_numpy(float)
+    breadth = mkt["breadth"].reindex(d).to_numpy(float)
+    bull = (mkt["regime"].reindex(d) == "bull").to_numpy(float)
+    liq = mkt["liq"][st["sym"]].reindex(d).to_numpy(float) if st["sym"] in mkt["liq"] else np.full(n, np.nan)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        r60 = c / _shift(c, 60) - 1
+        ew60 = ew / _shift(ew, 60) - 1
+        hi = pd.Series(st["high"]).rolling(252, min_periods=60).max().to_numpy()
+        X = np.column_stack([
+            edge, np.maximum(cnt - 1, 0), breadth, bull,
+            np.clip(c / st["sma200"] - 1, -0.6, 0.6), np.clip(c / st["sma50"] - 1, -0.4, 0.4),
+            np.clip(r60 - ew60, -0.8, 0.8), np.clip(c / _shift(c, 5) - 1, -0.3, 0.3),
+            np.log(np.clip(st["vol_ratio"], 0.05, 20)), st["rsi"] / 100,
+            np.clip(st["atr"] / c, 0, 0.2), np.clip(c / hi - 1, -0.9, 0),
+            np.clip(st["gain"] / st["risk"], 0, 5), liq])
+    return X, edge, cnt
+
+
+def candidate_rows(stocks, mkt, sel, bear):
+    """All historical candidate stock-days: X, y (trade ended positive), held bars, ret, date, atr%."""
+    Xs, ys, hs, rs, ds = [], [], [], [], []
+    for st in stocks:
+        X, edge, cnt = matrix(st, mkt, sel)
+        b = np.zeros(len(edge), bool)
+        for name in bear:
+            if name in st["flags"]:
+                b |= st["flags"][name]
+        recent = b | np.r_[False, b[:-1]] | np.r_[False, False, b[:-2]]
+        with np.errstate(invalid="ignore"):
+            ok = st["valid"] & (cnt > 0) & ~recent & (st["risk"] <= 8) & (st["gain"] / st["risk"] >= 1.5)
+        idx = np.flatnonzero(ok)
+        if not len(idx):
+            continue
+        Xs.append(X[idx])
+        ys.append(st["ret"][idx] > 0)
+        hs.append(st["jx"][idx] - idx)
+        rs.append(st["ret"][idx])
+        ds.append(st["dates"][idx])
+    if not Xs:
+        return None
+    return {"X": np.vstack(Xs), "y": np.concatenate(ys).astype(float), "held": np.concatenate(hs),
+            "ret": np.concatenate(rs), "date": pd.DatetimeIndex(np.concatenate([x.values for x in ds]))}
+
+
+def fit(X, y, lam=2.0, iters=25):
+    """L2 logistic regression by Newton/IRLS on standardised features. NaN -> feature mean."""
+    mu = np.nanmean(X, axis=0)
+    sd = np.nanstd(X, axis=0)
+    sd[~(sd > 1e-9)] = 1.0
+    Z = np.nan_to_num((X - mu) / sd)
+    Z1 = np.column_stack([np.ones(len(Z)), Z])
+    w = np.zeros(Z1.shape[1])
+    w[0] = math.log(max(y.mean(), 1e-6) / max(1 - y.mean(), 1e-6))
+    R = lam * np.eye(len(w))
+    R[0, 0] = 0
+    for _ in range(iters):
+        p = 1 / (1 + np.exp(-np.clip(Z1 @ w, -30, 30)))
+        g = Z1.T @ (p - y) + R @ w
+        H = (Z1 * (p * (1 - p))[:, None]).T @ Z1 + R
+        step = np.linalg.solve(H, g)
+        w -= step
+        if np.abs(step).max() < 1e-7:
+            break
+    return {"keys": KEYS, "w": [round(float(x), 5) for x in w], "mu": [round(float(x), 6) for x in mu],
+            "sd": [round(float(x), 6) for x in sd]}
+
+
+def predict(model, X):
+    mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
+    Z = np.nan_to_num((np.atleast_2d(X) - mu) / sd)
+    return 1 / (1 + np.exp(-np.clip(w[0] + Z @ w[1:], -30, 30)))
+
+
+def auc(p, y):
+    """Probability a random winner is scored above a random loser (0.5 = no skill)."""
+    order = np.argsort(p)
+    ranks = np.empty(len(p))
+    ranks[order] = np.arange(1, len(p) + 1)
+    pos = y > 0.5
+    npos, nneg = pos.sum(), (~pos).sum()
+    if not npos or not nneg:
+        return None
+    return float((ranks[pos].sum() - npos * (npos + 1) / 2) / (npos * nneg))
+
+
+def calibration(p, y, ret, bins=5):
+    """Quantile buckets of the score: average predicted vs actual win rate and average trade return."""
+    edges = np.quantile(p, np.linspace(0, 1, bins + 1))
+    edges[0], edges[-1] = 0.0, 1.0
+    rows = []
+    for a, b in zip(edges[:-1], edges[1:]):
+        m = (p >= a) & (p <= b) if b == 1.0 else (p >= a) & (p < b)
+        if m.sum() < 20:
+            continue
+        rows.append({"lo": round(float(a), 4), "hi": round(float(b), 4), "n": int(m.sum()),
+                     "pred_pct": round(float(p[m].mean() * 100), 1), "win_pct": round(float(y[m].mean() * 100), 1),
+                     "avg_ret_pct": round(float(ret[m].mean()), 2)})
+    return rows
+
+
+def hold_table(rows, bins=4):
+    """Bars to exit for WINNING trades by volatility (ATR%) bucket: median and the middle half."""
+    win = rows["y"] > 0.5
+    atrp = rows["X"][:, KEYS.index("atrp")]
+    qs = np.nanquantile(atrp[win], np.linspace(0, 1, bins + 1))
+    qs[0], qs[-1] = 0.0, 1.0
+    out = []
+    for a, b in zip(qs[:-1], qs[1:]):
+        m = win & (atrp >= a) & (atrp < b if b < 1 else atrp <= b)
+        h = rows["held"][m]
+        if len(h) < 10:
+            continue
+        out.append({"atr_lo": round(float(a), 4), "atr_hi": round(float(b), 4), "n": int(len(h)),
+                    "p25": int(np.percentile(h, 25)), "median": int(np.median(h)), "p75": int(np.percentile(h, 75))})
+    return out
+
+
+def calibrated(model_or_cal, p):
+    """Map a raw score to the unseen-years win rate of its bucket (piecewise-linear between bucket centres)."""
+    cal = model_or_cal.get("calibration") if isinstance(model_or_cal, dict) else model_or_cal
+    if not cal:
+        return float(p)
+    xs = [r["pred_pct"] / 100 for r in cal]
+    return float(np.interp(p, xs, _pav([r["win_pct"] / 100 for r in cal], [r["n"] for r in cal])))
+
+
+def _pav(ys, ws):
+    """Isotonic (pool-adjacent-violators): a higher score never maps to a lower win rate, and buckets that
+    disagree are averaged instead of the best one being copied upward. No skill -> a flat line."""
+    blocks = [[y, w, 1] for y, w in zip(ys, ws)]
+    i = 0
+    while i < len(blocks) - 1:
+        if blocks[i][0] > blocks[i + 1][0]:
+            a, b = blocks[i], blocks[i + 1]
+            blocks[i] = [(a[0] * a[1] + b[0] * b[1]) / (a[1] + b[1]), a[1] + b[1], a[2] + b[2]]
+            del blocks[i + 1]
+            i = max(i - 1, 0)
+        else:
+            i += 1
+    out = []
+    for y, _, k in blocks:
+        out += [y] * k
+    return out
+
+
+def hold_days(model, atrp):
+    for r in model.get("hold") or []:
+        if atrp is not None and r["atr_lo"] <= atrp <= r["atr_hi"]:
+            return r
+    h = model.get("hold") or []
+    return h[len(h) // 2] if h else None
+
+
+def reasons(model, x, top=3):
+    """The features that moved this setup's score most, as Arabic phrases (positive first)."""
+    mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
+    z = np.nan_to_num((np.asarray(x, float) - mu) / sd)
+    contrib = w[1:] * z
+    order = np.argsort(-np.abs(contrib))
+    up, down = [], []
+    for j in order[:8]:
+        # only features whose learned direction matches the phrase (higher value -> higher chance), so the
+        # text never says "the market is up" as a reason against a trade
+        if abs(contrib[j]) < 0.05 or w[1 + j] <= 0:
+            continue
+        (up if contrib[j] > 0 else down).append(FEATS[j][1] if contrib[j] > 0 else FEATS[j][2])
+    return up[:top], down[:2]
+
+
+def train(stocks, mkt, kb_is, kb_full, split):
+    """IS-trained model scored on OOS (the honest numbers), then the live model refit on everything.
+    kb_is / kb_full: pattern selections {name: edge} and vetoes chosen on IS data / all data."""
+    rows = candidate_rows(stocks, mkt, kb_is["sel"], kb_is["bear"])
+    if rows is None or len(rows["y"]) < 500:
+        return None
+    is_m = np.asarray(rows["date"] < split)
+    m_is = fit(rows["X"][is_m], rows["y"][is_m])
+    p_oos = predict(m_is, rows["X"][~is_m])
+    y_oos, r_oos = rows["y"][~is_m], rows["ret"][~is_m]
+    cal = calibration(p_oos, y_oos, r_oos)
+    top = p_oos >= np.quantile(p_oos, 0.8) if len(p_oos) else np.array([], bool)
+    full_rows = candidate_rows(stocks, mkt, kb_full["sel"], kb_full["bear"]) or rows
+    live = fit(full_rows["X"], full_rows["y"])
+    # the calibration table was measured with the IS model; shift it to the live model's score scale by rank
+    p_live_oos = predict(live, rows["X"][~is_m])
+    live_cal = []
+    for r in cal:
+        m = (p_oos >= r["lo"]) & (p_oos <= r["hi"])
+        if m.sum():
+            live_cal.append(dict(r, pred_pct=round(float(p_live_oos[m].mean() * 100), 1)))
+    live_cal.sort(key=lambda r: r["pred_pct"])
+    return dict(live, calibration=live_cal, hold=hold_table(full_rows),
+                score_q=[round(float(q), 4) for q in np.quantile(p_live_oos, np.linspace(0, 1, 21))],
+                test={"train_rows": int(is_m.sum()), "test_rows": int((~is_m).sum()),
+                      "auc": round(auc(p_oos, y_oos) or 0.5, 3),
+                      "base_win_pct": round(float(y_oos.mean() * 100), 1),
+                      "top20_win_pct": round(float(y_oos[top].mean() * 100), 1) if top.any() else None,
+                      "top20_ret_pct": round(float(r_oos[top].mean()), 2) if top.any() else None,
+                      "all_ret_pct": round(float(r_oos.mean()), 2), "calibration_is_model": cal},
+                _is_model=m_is)
+
+
+def percentile(model, p):
+    """Share of historical setups (unseen years) this score beats, 0-100."""
+    q = model.get("score_q")
+    if not q:
+        return None
+    return int(round(float(np.interp(p, q, np.linspace(0, 100, len(q))))))
+
+
+def card(model, x, atrp):
+    """Everything a decision card shows about confidence for one setup."""
+    p = float(predict(model, x)[0])
+    up, down = reasons(model, x)
+    h = hold_days(model, atrp)
+    return {"conf": int(round(calibrated(model, p) * 100)), "beats_pct": percentile(model, p),
+            "hold": {k: h[k] for k in ("p25", "median", "p75")} if h else None, "why_up": up, "why_down": down}

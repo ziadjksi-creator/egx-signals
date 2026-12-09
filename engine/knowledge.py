@@ -39,7 +39,7 @@ def prepare(sym, df):
     st = {"sym": sym, "dates": d.index, "flags": flags,
           "value": d["value_avg20"].to_numpy(float),
           "above50": np.where(d["sma50"].notna(), (d["close"] > d["sma50"]).astype(float), np.nan)}
-    for k in ("open", "high", "low", "close", "atr", "sma100", "sma200"):
+    for k in ("open", "high", "low", "close", "atr", "sma50", "sma100", "sma200", "rsi", "vol_ratio"):
         st[k] = d[k].to_numpy(float)
     return st
 
@@ -163,11 +163,12 @@ def build_kb(stocks, mkt, fee=FEE_PCT_PER_SIDE):
             "patterns": patterns, "_base": base, "_split": split}
 
 
-def _candidates(stocks, kb, gap_rule=True, end=None, only=None, trend=None):
+def _candidates(stocks, kb, gap_rule=True, end=None, only=None, trend=None, scores=None):
     """Every OOS day (from the KB split up to `end`): the stocks the analyst would rank (IS-selected patterns,
     no recent bearish veto, stop <= 8%, reward/risk >= 1.5), plus the pool of all tradable stock-days for the
     random benchmark. only: restrict to a subset of pattern names (e.g. the FDR survivors).
-    trend: 'sma200' / 'sma100' = only stocks closing above that average (the stock's own uptrend)."""
+    trend: 'sma200' / 'sma100' = only stocks closing above that average (the stock's own uptrend).
+    scores: {symbol: array} = rank by these (e.g. the confidence model) instead of the pattern edges."""
     split = kb["_split"]
     sel = {p["name"]: p["is"]["edge_pct"] for p in kb["patterns"]
            if p["direction"] > 0 and p["is_selected"] and (only is None or p["name"] in only)}
@@ -201,7 +202,8 @@ def _candidates(stocks, kb, gap_rule=True, end=None, only=None, trend=None):
             # same ranking as the live analyst: sum of the patterns' edges, +0.1 per extra pattern,
             # ties broken by liquidity (the more traded stock fills closer to the planned price)
             tie = 1e-6 * math.log10(max(float(st["value"][i]) if st["value"][i] == st["value"][i] else 1.0, 1.0))
-            cands[st["dates"][i]].append((score[i] + 0.1 * (cnt[i] - 1) + tie, si, i))
+            sc = scores[st["sym"]][i] if scores is not None else score[i] + 0.1 * (cnt[i] - 1)
+            cands[st["dates"][i]].append((sc + tie, si, i))
     return {"cands": cands, "pool": pool, "sel": sel, "bear": bear, "end": end, "trend": trend}
 
 

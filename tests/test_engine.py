@@ -488,3 +488,32 @@ if __name__ == "__main__":
             except Exception as e:
                 failed += 1; print("FAIL", n, repr(e)[:300])
     sys.exit(1 if failed else 0)
+
+
+def test_confidence_model_learns_and_calibrates():
+    import numpy as np
+    from engine import confidence as cf
+    rng = np.random.default_rng(1)
+    X = rng.normal(size=(4000, len(cf.KEYS)))
+    y = (rng.random(4000) < 1 / (1 + np.exp(-(0.9 * X[:, 0] - 0.5 * X[:, 6])))).astype(float)
+    m = cf.fit(X[:3000], y[:3000])
+    p = cf.predict(m, X[3000:])
+    assert cf.auc(p, y[3000:]) > 0.65
+    cal = cf.calibration(p, y[3000:], y[3000:] - 0.5)
+    m["calibration"] = cal
+    assert cf.calibrated(m, 0.9) >= cf.calibrated(m, 0.1)
+    assert cf._pav([0.5, 0.4, 0.45], [1, 1, 1]) == sorted(cf._pav([0.5, 0.4, 0.45], [1, 1, 1]))
+
+
+def test_news_parse_and_no_key():
+    import tempfile
+    from engine import news
+    got = news._parse('كلام {"SNFC": {"score": 2, "summary": "نتائج قوية", "date": "2026-12-01"}} كلام')
+    assert got["SNFC.CA"]["score"] == 1.0
+    old = os.environ.pop("GEMINI_API_KEY", None)
+    try:
+        items, status = news.check(["SNFC.CA"], os.path.join(tempfile.mkdtemp(), "n.json"))
+    finally:
+        if old is not None:
+            os.environ["GEMINI_API_KEY"] = old
+    assert status == "no_key" and items == {}

@@ -1,0 +1,109 @@
+"""News check for the stocks on the cards, through Gemini with Google Search grounding.
+
+Needs the repository secret GEMINI_API_KEY (passed to the workflow as an env var); without it nothing runs.
+One request covers all card symbols, and the result is cached for a few hours in docs/news.json so the
+15-minute runs don't spend the quota. News can't be backtested, so its effect on confidence is small
+(at most +-8 points) and always written on the card.
+"""
+import datetime as dt
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+
+MODELS = [os.environ.get("GEMINI_MODEL") or "gemini-2.5-flash", "gemini-flash-latest"]
+API = "https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent"
+TTL_H = 3
+
+
+def _prompt(symbols, names):
+    lines = "\n".join(f"- {s.replace('.CA', '')} ({names.get(s, '')})" for s in symbols)
+    return (
+        "أنت محلل أخبار للبورصة المصرية. ابحث في جوجل عن أخبار آخر 7 أيام لكل سهم من دول (البورصة المصرية EGX):\n"
+        f"{lines}\n\n"
+        "لكل سهم: هل في خبر مهم ممكن يأثر على السعر في الأسبوعين الجايين (نتائج أعمال، توزيعات، استحواذ، "
+        "زيادة رأس مال، قضايا، تغيير إدارة، عقود كبيرة)؟\n"
+        "رد بـ JSON بس بالشكل ده من غير أي كلام تاني:\n"
+        '{"SYMBOL": {"score": رقم من -1 (سلبي جدًا) لـ 1 (إيجابي جدًا)، 0 لو مفيش أخبار مهمة, '
+        '"summary": "جملة واحدة بالعامية المصرية", "date": "YYYY-MM-DD لآخر خبر أو null"}}\n'
+        "لو مش متأكد خلّي score صفر. متخترعش أخبار.")
+
+
+def _call(key, text):
+    body = json.dumps({"contents": [{"parts": [{"text": text}]}], "tools": [{"google_search": {}}],
+                       "generationConfig": {"temperature": 0.1}}).encode()
+    last = None
+    for m in MODELS:
+        for how in ("header", "query"):
+            url = API.format(m=m) + (f"?key={key}" if how == "query" else "")
+            hdr = {"Content-Type": "application/json"}
+            if how == "header":
+                hdr["x-goog-api-key"] = key
+            try:
+                r = json.load(urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdr), timeout=90))
+                parts = r["candidates"][0]["content"]["parts"]
+                return "".join(p.get("text", "") for p in parts), m
+            except urllib.error.HTTPError as e:
+                last = f"{m}/{how}: HTTP {e.code} {e.read()[:160]!r}"
+                if e.code == 404:
+                    break  # model name unknown: try the next model
+            except Exception as e:  # noqa: BLE001
+                last = f"{m}/{how}: {type(e).__name__}: {str(e)[:120]}"
+    raise RuntimeError(last or "no response")
+
+
+def _parse(text):
+    m = re.search(r"\{.*\}", text, re.S)
+    if not m:
+        return {}
+    try:
+        raw = json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return {}
+    out = {}
+    for k, v in raw.items():
+        if not isinstance(v, dict):
+            continue
+        sym = k.upper().replace("EGX:", "").split(".")[0] + ".CA"
+        try:
+            score = max(-1.0, min(1.0, float(v.get("score") or 0)))
+        except (TypeError, ValueError):
+            score = 0.0
+        out[sym] = {"score": round(score, 2), "summary": str(v.get("summary") or "")[:200], "date": v.get("date")}
+    return out
+
+
+def check(symbols, cache_path, names=None, now=None, errors=None):
+    """{symbol: {score, summary, date, at}} for the given symbols, from cache when fresh."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    try:
+        cache = json.load(open(cache_path, encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        cache = {"items": {}}
+    items = cache.get("items", {})
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    fresh = lambda s: s in items and (now - dt.datetime.fromisoformat(items[s]["at"])).total_seconds() < TTL_H * 3600
+    need = [s for s in dict.fromkeys(symbols) if not fresh(s)][:8]
+    status = "ok"
+    if need and key:
+        try:
+            text, model = _call(key, _prompt(need, names or {}))
+            got = _parse(text)
+            stamp = now.isoformat(timespec="seconds")
+            for s in need:
+                items[s] = dict(got.get(s) or {"score": 0.0, "summary": "مفيش أخبار مهمة", "date": None}, at=stamp)
+            cache["model"] = model
+        except Exception as e:  # noqa: BLE001 - news must never break the run
+            status = f"error: {str(e)[:200]}".replace(key, "***")
+            if errors is not None:
+                errors.append(f"news: {status}"[:200])
+    elif need:
+        status = "no_key"
+    cache.update(items=items, status=status, checked_at=now.isoformat(timespec="seconds"))
+    try:
+        with open(cache_path, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False, indent=1)
+    except Exception:  # noqa: BLE001
+        pass
+    return {s: items[s] for s in symbols if s in items}, status

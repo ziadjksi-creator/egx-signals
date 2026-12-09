@@ -3,7 +3,7 @@ docs/patterns.json (what works on EGX), docs/backtest.json (3-agent system on un
 import json, os, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
-from engine import costs, data, knowledge, money, strategy, universe
+from engine import confidence, costs, data, knowledge, money, strategy, universe
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -308,6 +308,33 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     trend, imap = adopted["trend"], (industry_map if adopted["industry_guard"] else None)
     if trend or imap:
         C = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend)
+    # confidence model: trained on the in-sample years, judged on the unseen years
+    today = mkt["ew"].index[-1] + pd.Timedelta(days=1)
+    live_tab = knowledge.pattern_table(stocks, kb["_base"], today)
+    live_selection = {p["name"]: p["is"]["edge_pct"] for p in live_tab if p["direction"] > 0 and p["is_selected"]}
+    live_veto = [p["name"] for p in live_tab if p["direction"] < 0 and p["is_selected"]]
+    conf_model, model_test = None, None
+    try:
+        conf_model = confidence.train(stocks, mkt, {"sel": C["sel"], "bear": C["bear"]},
+                                      {"sel": live_selection, "bear": live_veto}, kb["_split"])
+    except Exception as e:  # noqa: BLE001 - the research must still publish everything else
+        errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
+    if conf_model:
+        is_m = conf_model.pop("_is_model")
+        scores = {st["sym"]: confidence.predict(is_m, confidence.matrix(st, mkt, C["sel"])[0]) for st in stocks}
+        Cm = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend, scores=scores)
+        sl_e = best_slots(grid, cap_eval)
+        rb = _real(stocks, mkt, kb, C, cap_eval, sl_e, n_random=50, industry=imap)
+        rm = _real(stocks, mkt, kb, Cm, cap_eval, sl_e, n_random=50, industry=imap)
+        pick = lambda r: {k: r.get(k) for k in ("trades", "avg_ret_pct", "win_rate_pct", "cagr_pct", "max_drawdown_pct")}
+        better = bool((rm.get("cagr_pct") or -99) > (rb.get("cagr_pct") or -99)
+                      and (rm.get("avg_ret_pct") or -99) > (rb.get("avg_ret_pct") or -99)
+                      and (rm.get("max_drawdown_pct") or -99) >= (rb.get("max_drawdown_pct") or -99) - 2)
+        model_test = {"capital": cap_eval, "slots": sl_e, "patterns_rank": pick(rb), "model_rank": pick(rm),
+                      "adopted": better}
+        conf_model["rank_by_model"] = better
+        if better:
+            C = Cm
     # official: the user's capital, real Thndr costs and the same money rules as the live executive
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
@@ -348,16 +375,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     liq_last = mkt["liq"].iloc[-1]
     liquid = sorted(s for s, v in liq_last.items() if v >= knowledge.LIQ_PCT and s in recent)
     pats = kb["patterns"]
-    today = mkt["ew"].index[-1] + pd.Timedelta(days=1)
-    live_tab = knowledge.pattern_table(stocks, kb["_base"], today)
-    live_selection = {p["name"]: p["is"]["edge_pct"] for p in live_tab if p["direction"] > 0 and p["is_selected"]}
-    live_veto = [p["name"] for p in live_tab if p["direction"] < 0 and p["is_selected"]]
     common = {"version": version, "generated_at": _now(), "provider": provider, "period_requested": period,
               "universe_size": len(stocks), "period": kb["period"], "split_date": kb["split_date"]}
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "patterns.json"), "w", encoding="utf-8") as f:
         json.dump(dict(common, baseline=kb["baseline"], tested=len(pats), live_selection=live_selection,
-                       live_veto=live_veto,
+                       live_veto=live_veto, confidence=conf_model,
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
                        validated_bearish=[p["name"] for p in pats if p["validated"] and p["direction"] < 0],
                        patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)
@@ -366,6 +389,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
+                       confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), system_reference=brief(ref),
@@ -389,6 +413,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("ROBUSTNESS:", [(r["stop_atr"], r["target_atr"], r["cagr_pct"]) for r in rob])
     print("TRUST:", [(t["key"], t["ok"]) for t in trust])
     print("FILTER TESTS:", [(r["name"], r["cagr_pct"], r["max_drawdown_pct"], r["wf_positive"], r["wf_total_pct"], r["robust"]) for r in ab], "->", adopted["name"])
+    print("CONFIDENCE:", (conf_model or {}).get("test"), "| rank test:", model_test)
     print("verdict:", verdict_ar(sysr, capital))
     return {"kb": kb, "system": sysr, "liquid": liquid}
 

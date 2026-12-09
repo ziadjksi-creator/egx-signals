@@ -6,14 +6,61 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import data, universe, journal as jr
+from engine import confidence, data, knowledge, news, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
-        "warn", "profile")
+        "warn", "profile", "conf", "conf_base", "beats_pct", "hold", "why_up", "why_down", "news", "conf_notes")
+
+
+def score_cards(cards, dfs, kb, today=None, news_map=None):
+    """Attach the confidence model (patterns + market + trend + strength + volume + ... -> calibrated chance
+    of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
+    test (news, earnings soon, a loss-making company), each written next to the card."""
+    model = (kb or {}).get("confidence")
+    if not model or not cards:
+        return
+    syms = {c["symbol"] for c in cards}
+    stocks = []
+    for s, df in dfs.items():
+        try:
+            st = knowledge.prepare(s, df)
+            st["risk"], st["gain"] = knowledge.exits(st["close"], st["atr"])
+            stocks.append(st)
+        except Exception:  # noqa: BLE001
+            continue
+    if not stocks:
+        return
+    mkt = knowledge.market(stocks)
+    sel = kb.get("live_selection") or {}
+    for st in stocks:
+        if st["sym"] not in syms:
+            continue
+        X, _, _ = confidence.matrix(st, mkt, sel)
+        x = X[-1].copy()
+        atrp = float(st["atr"][-1] / st["close"][-1]) if st["close"][-1] > 0 else None
+        for c in cards:
+            if c["symbol"] != st["sym"]:
+                continue
+            if c.get("gain_pct") and c.get("risk_pct"):
+                x[confidence.KEYS.index("rr")] = min(c["gain_pct"] / c["risk_pct"], 5)
+            info = confidence.card(model, x, atrp)
+            notes, conf = [], info["conf"]
+            for w in c.get("warn") or []:
+                if "نتائج" in w:
+                    conf -= 5; notes.append("-5 نتائج أعمال قريبة")
+                elif "خسار" in w:
+                    conf -= 5; notes.append("-5 الشركة بتخسر")
+            nw = (news_map or {}).get(st["sym"])
+            if nw and nw.get("score") is not None:
+                adj = int(round(max(-1, min(1, nw["score"])) * 8))
+                if adj:
+                    conf += adj; notes.append(f"{adj:+d} الأخبار")
+                c["news"] = nw
+            c.update(info, conf_base=info["conf"], conf=int(max(1, min(99, conf))), conf_notes=notes)
 
 
 def _jsonable(o):
@@ -130,6 +177,26 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 jr.evaluate(pos, df, final_bar=not partial)
 
     follow()
+    # accurate prices on every card: TradingView's last price for every stock we show (Yahoo lags a day)
+    quotes = {}
+    show = list(dict.fromkeys([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
+                              + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")]
+                              + [w["symbol"] for w in (state.get("final") or {}).get("watchlist", [])]))
+    if provider == "yahoo" and show:
+        try:
+            quotes = data.tradingview_quotes(show)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"quotes: {type(e).__name__}: {str(e)[:80]}")
+    names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
+    news_map, news_status = news.check([e["symbol"] for e in exe["eligible"][:6]], os.path.join(out_dir, "news.json"),
+                                       names, now, errors) if provider == "yahoo" else ({}, "off")
+    try:
+        score_cards(exe["eligible"] + exe["decisions"], dfs, kb, today_cairo, news_map)
+    except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
+        errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
+    if ((kb or {}).get("confidence") or {}).get("rank_by_model"):
+        exe["eligible"].sort(key=lambda e: -(e.get("conf_base") or 0))
+    eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
     if session == "closed" and bar_date:
         state["final"] = {"date": bar_date, "watchlist": eligible[:4],
                           "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
@@ -145,7 +212,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date,
-           "decision_date": final["date"], "live": live,
+           "decision_date": final["date"], "live": live, "quotes": quotes, "news_status": news_status,
+           "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),
            "universe_size": scout["market"]["stocks_scanned"], "capital": capital, "market": scout["market"],
            "money": exe["money"],
            "account": {"paused_until": jr.paused_until(journal, today_cairo), "drawdown_pct": jsum.get("drawdown_pct"),
