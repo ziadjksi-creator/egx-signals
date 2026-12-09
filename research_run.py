@@ -689,14 +689,23 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 eq = float(np.prod([1 + r_ / 100 * t["w"] for r_, t in zip(rs, tl)]))
                 return round((eq ** (1 / ref["years"]) - 1) * 100, 1) if eq > 0 else -100.0
             base_rs = [t["r"] for t in tl]
-            stressed = [t["r"] - 2.0 if is_stop else t["r"] for t, is_stop in zip(tl, stop)]
             stop_stress = {"capital": ref.get("money", {}).get("capital"), "stop_exits": int(sum(stop)),
-                           "share_pct": round(100 * sum(stop) / len(tl), 1), "cagr_approx": _cagr(base_rs),
-                           "cagr_stressed_approx": _cagr(stressed)}
+                           "share_pct": round(100 * sum(stop) / len(tl), 1), "cagr_approx": _cagr(base_rs)}
+            for extra, key in ((0.5, "cagr_stop_half_pct"), (1.0, "cagr_stop_1pct"), (2.0, "cagr_stressed_approx")):
+                stop_stress[key] = _cagr([t["r"] - extra if is_stop else t["r"] for t, is_stop in zip(tl, stop)])
     except Exception as e:  # noqa: BLE001
         errors.append(f"stop_stress: {type(e).__name__}: {str(e)[:80]}")
     sys_fdr = _real(stocks, mkt, kb, knowledge._candidates(stocks, kb, True, only=fdr_names), capital, slots,
                     n_random=50) if fdr_names else {"trades": 0}
+    if stop_stress and stop_stress.get("cagr_stop_1pct") is not None:   # the biggest execution weakness, as a check
+        chk = {"key": "stop_fill", "ok": bool(stop_stress["cagr_stop_1pct"] > BANK_RATE_PCT),
+               "label_ar": "لسه أحسن من البنك لو الوقف اتنفذ أوحش",
+               "detail_ar": f"{stop_stress['share_pct']:g}% من الصفقات بتخرج على الوقف. لو كل وقف كلّف 1% زيادة: "
+                            f"العائد حوالي {stop_stress['cagr_stop_1pct']:g}% في السنة (2% زيادة: {stop_stress['cagr_stressed_approx']:g}%)"}
+        target = at_min if alt and at_min else None
+        (target["trust"] if target else trust).append(chk)
+        if target:
+            target["trust_score"] = f"{sum(t['ok'] for t in target['trust'])}/{len(target['trust'])}"
     sysr["usd"] = usd_view(sysr, kb, provider)
     sysr["beats_bank"] = bool((sysr.get("cagr_pct") or -99) > BANK_RATE_PCT)
     money_cfg = {"capital": capital, "slots": slots, "trend": trend, "industry_guard": bool(imap),

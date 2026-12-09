@@ -185,7 +185,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.32.0';
+const UI_VERSION='0.32.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -687,6 +687,7 @@ function readyBox(){
    [wo!=null&&wo>bank,'كسبان أكتر من البنك من غير أكبر 5 صفقات',wo!=null?`${wo}% في السنة`:'لسه'],
    [tk_('stress'),'لسه كسبان لو التنفيذ أسوأ 2.5 مرة',''],
    [tk_('random'),'أحسن من الاختيار العشوائي بفرق مؤكد إحصائيًا',''],
+   [tk_('stop_fill'),'لسه أحسن من البنك لو كل وقف اتنفذ أوحش بـ1%',BT.stop_stress&&BT.stop_stress.cagr_stop_1pct!=null?`${BT.stop_stress.cagr_stop_1pct}% في السنة`:''],
    [sys.cagr_pct!=null&&sys.index_cagr_pct!=null&&sys.cagr_pct-sys.index_cagr_pct>=5,'أحسن من إنك تشتري السوق كله وتسيبه بـ5% في السنة على الأقل',sys.index_cagr_pct!=null?`النظام ${sys.cagr_pct}% • السوق ${sys.index_cagr_pct}%`:''],
    [BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr&&BT.overfit.pbo.pbo<0.5&&BT.overfit.dsr.dsr>=0.95,'مش أحسن إعداد بالصدفة (من بين كل اللي اتجرب)',BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr?`احتمال الحظ ${Math.round(BT.overfit.pbo.pbo*100)}% • احتمال الميزة حقيقية ${Math.round(BT.overfit.dsr.dsr*100)}%`:'لسه'],
    [(J.closed||0)>=20,'20 صفقة ورقية على الأقل اتقفلت في الواقع',`${J.closed||0} من 20`],
