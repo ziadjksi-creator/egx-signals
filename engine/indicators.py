@@ -105,6 +105,8 @@ def add_all(df: pd.DataFrame) -> pd.DataFrame:
         d[f"sma{n}"] = sma(c, n)
     d["ema20"], d["ema50"] = ema(c, 20), ema(c, 50)
     d["rsi"] = rsi(c)
+    from .signals import trend_scan
+    d["tscan"] = trend_scan(c)
     d["macd"], d["macd_sig"], d["hist"] = macd(c)
     d["atr"] = atr(d)
     d["vol_avg20"] = sma(d["volume"], 20)

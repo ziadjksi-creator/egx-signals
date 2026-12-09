@@ -322,6 +322,14 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     live_veto = [p["name"] for p in live_tab if p["direction"] < 0 and p["is_selected"]]
     conf_model, model_test = None, None
     mkt = confidence.add_sectors(stocks, mkt, industry_map)
+    hmm_params = None
+    try:  # hidden market regime, fitted on the in-sample years only
+        ew_ = mkt["ew"]
+        r_ = np.log(ew_ / ew_.shift(1))
+        hmm_params = confidence.fit_hmm(r_[r_.index < kb["_split"]].to_numpy())
+        mkt = confidence.add_hmm(mkt, hmm_params)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"hmm: {type(e).__name__}: {str(e)[:80]}")
     try:
         conf_model = confidence.train(stocks, mkt, {"sel": C["sel"], "bear": C["bear"]},
                                       {"sel": live_selection, "bear": live_veto}, kb["_split"])
@@ -329,6 +337,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
     if conf_model:
         is_m = conf_model.pop("_is_model")
+        conf_model["hmm"] = hmm_params
         scores = {st["sym"]: confidence.predict(is_m, confidence.matrix(st, mkt, C["sel"])[0]) for st in stocks}
         Cm = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend, scores=scores)
         sl_e = best_slots(grid, cap_eval)

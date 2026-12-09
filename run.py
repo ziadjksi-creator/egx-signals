@@ -173,6 +173,7 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
         return
     mkt = knowledge.market(stocks)
     mkt = confidence.add_sectors(stocks, mkt, {s: p.get("industry") for s, p in (profiles or {}).items() if p.get("industry")})
+    mkt = confidence.add_hmm(mkt, model.get("hmm"))
     sel = kb.get("live_selection") or {}
     for st in stocks:
         if st["sym"] not in syms:

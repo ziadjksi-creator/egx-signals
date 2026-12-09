@@ -48,7 +48,7 @@ def test_ichimoku_cloud_uses_values_from_26_bars_ago():
 def test_all_patterns_and_indicators_have_no_lookahead():
     df = data.synthetic("CAUSAL.CA", n=650, seed=11, drift=0.0008)
     d, F, _, _ = features.compute(df)
-    assert len(F) == len(features.NAMES) == 63
+    assert len(F) == len(features.NAMES) == 66
     for i in (260, 333, 420, 517, 649):
         d2, F2, _, _ = features.compute(df.iloc[: i + 1])
         for k in F:
@@ -131,7 +131,7 @@ def _universe(n_stocks=12, bars=900):
 def test_knowledge_base_shape_and_no_false_edges_on_random_data():
     stocks, mkt = _universe()
     kb = knowledge.build_kb(stocks, mkt)
-    assert len(kb["patterns"]) == 63 and kb["baseline"]["is"]["n"] > 1000
+    assert len(kb["patterns"]) == 66 and kb["baseline"]["is"]["n"] > 1000
     assert not any(p["validated"] for p in kb["patterns"] if p["direction"] > 0)
 
 

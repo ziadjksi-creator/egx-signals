@@ -33,7 +33,63 @@ FEATS = [  # key, Arabic reason when it pushes confidence up, Arabic reason when
     ("rr", "العائد للمخاطرة كويس", "العائد للمخاطرة محدود"),
     ("liq", "سيولة عالية", "سيولة أقل"),
     ("sector", "قطاعه من أقوى القطاعات دلوقتي", "قطاعه ضعيف دلوقتي"),
+    ("tscan", "ترند صاعد ثابت إحصائيًا", "مفيش ترند واضح"),
+    ("hmm", "حالة السوق الخفية هادية وصاعدة (HMM)", "حالة السوق الخفية متقلبة (HMM)"),
 ]
+
+
+def fit_hmm(r, iters=60):
+    """2-state Gaussian hidden Markov model of the market's daily returns (Baum-Welch, numpy). One state ends
+    up calm/rising, the other volatile/falling. Fitted on the in-sample years only."""
+    r = np.asarray(r, float)
+    r = r[np.isfinite(r)]
+    mu = np.array([np.percentile(r, 70), np.percentile(r, 30)])
+    var = np.array([r.var() * 0.5, r.var() * 2.0])
+    A = np.array([[0.97, 0.03], [0.05, 0.95]])
+    pi = np.array([0.5, 0.5])
+    for _ in range(iters):
+        B = np.exp(-0.5 * (r[:, None] - mu) ** 2 / var) / np.sqrt(2 * np.pi * var) + 1e-300
+        n = len(r)
+        al, c = np.zeros((n, 2)), np.zeros(n)
+        al[0] = pi * B[0]; c[0] = al[0].sum(); al[0] /= c[0]
+        for t in range(1, n):
+            al[t] = (al[t - 1] @ A) * B[t]; c[t] = al[t].sum(); al[t] /= c[t]
+        be = np.ones((n, 2))
+        for t in range(n - 2, -1, -1):
+            be[t] = (A @ (B[t + 1] * be[t + 1])) / c[t + 1]
+        g = al * be
+        g /= g.sum(1, keepdims=True)
+        xi = (al[:-1, :, None] * A[None] * (B[1:] * be[1:])[:, None, :]) / c[1:, None, None]
+        A = xi.sum(0) / xi.sum((0, 2))[:, None]
+        pi = g[0]
+        mu = (g * r[:, None]).sum(0) / g.sum(0)
+        var = np.maximum((g * (r[:, None] - mu) ** 2).sum(0) / g.sum(0), 1e-10)
+    bull = int(np.argmax(mu / np.sqrt(var)))
+    return {"mu": mu.tolist(), "var": var.tolist(), "A": A.tolist(), "bull": bull}
+
+
+def hmm_filter(params, r):
+    """Causal (forward-only) probability of being in the calm/rising state each day."""
+    mu, var, A = (np.asarray(params[k], float) for k in ("mu", "var", "A"))
+    r = np.asarray(r, float)
+    p = np.array([0.5, 0.5])
+    out = np.full(len(r), np.nan)
+    for t in range(len(r)):
+        p = p @ A
+        if np.isfinite(r[t]):
+            b = np.exp(-0.5 * (r[t] - mu) ** 2 / var) / np.sqrt(2 * np.pi * var) + 1e-300
+            p = p * b
+            p /= p.sum()
+        out[t] = p[params["bull"]]
+    return out
+
+
+def add_hmm(mkt, params):
+    if not params:
+        return mkt
+    ew = mkt["ew"]
+    r = np.log(ew / ew.shift(1)).to_numpy()
+    return dict(mkt, hmm=pd.Series(hmm_filter(params, r), index=ew.index))
 KEYS = [k for k, _, _ in FEATS]
 
 
@@ -92,7 +148,9 @@ def matrix(st, mkt, sel):
             np.clip(st["atr"] / c, 0, 0.2), np.clip(c / hi - 1, -0.9, 0),
             np.clip(st["gain"] / st["risk"], 0, 5), liq,
             np.clip(mkt["sector_rs"][st["sym"]].reindex(d).to_numpy(float), -0.5, 0.5)
-            if "sector_rs" in mkt and st["sym"] in mkt["sector_rs"] else np.full(n, np.nan)])
+            if "sector_rs" in mkt and st["sym"] in mkt["sector_rs"] else np.full(n, np.nan),
+            np.clip(st["tscan"], -10, 10) if "tscan" in st else np.full(n, np.nan),
+            mkt["hmm"].reindex(d).to_numpy(float) if "hmm" in mkt else np.full(n, np.nan)])
     return X, edge, cnt
 
 
