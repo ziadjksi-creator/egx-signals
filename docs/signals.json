@@ -1,6 +1,6 @@
 {
- "version": "0.9.0",
- "generated_at": "2026-12-09T13:17:55Z",
+ "version": "0.9.1",
+ "generated_at": "2026-12-09T13:21:37Z",
  "provider": "yahoo",
  "validated": false,
  "mode": "trial",
@@ -777,17 +777,6 @@
    "prev_close": 31.76,
    "day": "2026-12-09",
    "at": "2026-12-09T14:25+02:00"
-  },
-  "GTWL.CA": {
-   "price": 50.61,
-   "change_pct": 3.56,
-   "open": 48.87,
-   "high": 53.45,
-   "low": 47.7,
-   "volume": 3011132,
-   "prev_close": 48.87,
-   "day": "2026-12-09",
-   "at": "2026-12-09T14:29+02:00"
   },
   "HDBK.CA": {
    "price": 99.95,
@@ -1650,17 +1639,17 @@
    }
   ]
  },
- "universe_size": 140,
+ "universe_size": 139,
  "capital": 1000.0,
  "market": {
-  "stocks_scanned": 140,
-  "liquid": 140,
+  "stocks_scanned": 139,
+  "liquid": 139,
   "regime": "bear",
-  "breadth50": 30.7,
-  "breadth200": 41.4,
+  "breadth50": 30.9,
+  "breadth200": 41.7,
   "advancers": 31,
-  "decliners": 106,
-  "index_change_pct": -1.01
+  "decliners": 105,
+  "index_change_pct": -0.94
  },
  "money": {
   "slots": 2,
@@ -1681,7 +1670,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 140 سهم (140 سيولتهم كويسة). الاتجاه العام هابط، و30.7% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 106.",
+   "summary_ar": "فحصت 139 سهم (139 سيولتهم كويسة). الاتجاه العام هابط، و30.9% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 105.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
@@ -1748,7 +1737,7 @@
     {
      "name": "bearish_engulfing",
      "ar": "الابتلاع البيعي",
-     "count": 32
+     "count": 31
     },
     {
      "name": "shooting_star",
@@ -1804,7 +1793,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 52.2,
+     "score": 51.9,
      "bear_recent_ar": [],
      "adv": 12545896
     },
@@ -1830,7 +1819,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 33.0,
+     "score": 32.7,
      "bear_recent_ar": [],
      "adv": 8950254
     },
@@ -1854,7 +1843,7 @@
      "best_pattern": "الرأس والكتفين المقلوب",
      "hist_win_rate": 51.8,
      "hist_trades": 489,
-     "score": 32.6,
+     "score": 32.2,
      "bear_recent_ar": [],
      "adv": 8535184
     },
@@ -1878,7 +1867,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 78.1,
+     "score": 77.7,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "ماروبوزو هابط"
@@ -1953,7 +1942,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 42.7,
+     "score": 42.4,
      "bear_recent_ar": [],
      "adv": 20411480
     },
@@ -1977,7 +1966,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.4,
+     "score": 53.1,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -2028,7 +2017,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.7,
+     "score": 42.4,
      "bear_recent_ar": [],
      "adv": 15661691
     }
@@ -2258,7 +2247,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 52.2,
+     "score": 51.9,
      "bear_recent_ar": [],
      "adv": 12545896,
      "action": "راقب",
@@ -2292,7 +2281,28 @@
       "أغلب السوق هابط"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.70%"
+       },
+       {
+        "who": "fund",
+        "vote": "caution",
+        "why": "بيانات القوائم المالية ناقصة"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 1
+     }
     },
     {
      "symbol": "ALCN.CA",
@@ -2316,7 +2326,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 33.0,
+     "score": 32.7,
      "bear_recent_ar": [],
      "adv": 8950254,
      "action": "راقب",
@@ -2345,7 +2355,28 @@
       "نزل الأيام اللي فاتت"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.69%"
+       },
+       {
+        "who": "fund",
+        "vote": "ok",
+        "why": "مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 2
+     }
     },
     {
      "symbol": "TALM.CA",
@@ -2367,7 +2398,7 @@
      "best_pattern": "الرأس والكتفين المقلوب",
      "hist_win_rate": 51.8,
      "hist_trades": 489,
-     "score": 32.6,
+     "score": 32.2,
      "bear_recent_ar": [],
      "adv": 8535184,
      "action": "راقب",
@@ -2395,7 +2426,28 @@
       "نزل الأيام اللي فاتت"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.68%"
+       },
+       {
+        "who": "fund",
+        "vote": "ok",
+        "why": "مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 2
+     }
     },
     {
      "symbol": "CIEB.CA",
@@ -2417,7 +2469,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 78.1,
+     "score": 77.7,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "ماروبوزو هابط"
@@ -2455,7 +2507,28 @@
       "أغلب السوق هابط"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "caution",
+        "why": "الإشارة موجودة بس أضعف من 86% من الفرص اللي اتجربت"
+       },
+       {
+        "who": "fund",
+        "vote": "ok",
+        "why": "مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 1
+     }
     },
     {
      "symbol": "AMES.CA",
@@ -2505,7 +2578,28 @@
       "نزل الأيام اللي فاتت"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "caution",
+        "why": "الإشارة موجودة بس أضعف من 97% من الفرص اللي اتجربت"
+       },
+       {
+        "who": "fund",
+        "vote": "caution",
+        "why": "بيانات القوائم المالية ناقصة"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 0
+     }
     },
     {
      "symbol": "CCRS.CA",
@@ -2563,7 +2657,28 @@
       "أغلب السوق هابط"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.72%"
+       },
+       {
+        "who": "fund",
+        "vote": "caution",
+        "why": "بيانات القوائم المالية ناقصة"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 1
+     }
     },
     {
      "symbol": "NCCW.CA",
@@ -2585,7 +2700,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 42.7,
+     "score": 42.4,
      "bear_recent_ar": [],
      "adv": 20411480,
      "action": "راقب",
@@ -2604,7 +2719,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 26,
+     "beats_pct": 27,
      "exp_ret": 0.68,
      "hold": {
       "p25": 3,
@@ -2619,7 +2734,28 @@
       "أغلب السوق هابط"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.68%"
+       },
+       {
+        "who": "fund",
+        "vote": "caution",
+        "why": "بيانات القوائم المالية ناقصة"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 1
+     }
     },
     {
      "symbol": "COMI.CA",
@@ -2641,7 +2777,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.4,
+     "score": 53.1,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -2679,7 +2815,28 @@
       "أغلب السوق هابط"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "caution",
+        "why": "الإشارة موجودة بس أضعف من 99% من الفرص اللي اتجربت"
+       },
+       {
+        "who": "fund",
+        "vote": "ok",
+        "why": "مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 1
+     }
     },
     {
      "symbol": "SAUD.CA",
@@ -2723,7 +2880,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 44,
+     "beats_pct": 45,
      "exp_ret": 0.72,
      "hold": {
       "p25": 3,
@@ -2738,7 +2895,28 @@
       "نمط واحد بس"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.72%"
+       },
+       {
+        "who": "fund",
+        "vote": "ok",
+        "why": "مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 2
+     }
     },
     {
      "symbol": "RMDA.CA",
@@ -2760,7 +2938,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.7,
+     "score": 42.4,
      "bear_recent_ar": [],
      "adv": 15661691,
      "action": "راقب",
@@ -2789,7 +2967,28 @@
       "نزل الأيام اللي فاتت"
      ],
      "conf_base": 49,
-     "conf_notes": []
+     "conf_notes": [],
+     "committee": {
+      "votes": [
+       {
+        "who": "spec",
+        "vote": "ok",
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.68%"
+       },
+       {
+        "who": "fund",
+        "vote": "caution",
+        "why": "مش كويس في: مكرر الربحية معقول"
+       },
+       {
+        "who": "risk",
+        "vote": "no",
+        "why": "السوق هابط واتساعه ضعيف"
+       }
+      ],
+      "verdict": "ابعد",
+      "agree": 1
+     }
     }
    ],
    "rules": [
@@ -2878,7 +3077,9 @@
   "history": []
  },
  "picks": [],
- "errors": [],
+ "errors": [
+  "GTWL.CA: no data"
+ ],
  "kb_date": "2026-12-09T13:17:22Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
