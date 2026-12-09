@@ -258,7 +258,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.34.0';
+const UI_VERSION='0.35.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -389,11 +389,11 @@ function ladder(p){
   const lo=Math.min(st,now)*0.997,hi=Math.max(tg,now)*1.003,X=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
   const seg=(a,b)=>`left:${X(a).toFixed(2)}%;width:${Math.max(0.8,X(b)-X(a)).toFixed(2)}%`;
   const tick=v=>v>lo&&v<hi?`<i class="lad-tick" style="left:${X(v).toFixed(2)}%"></i>`:'';
-  const where=now<=st?'تحت الوقف':now>=tg?'عند الهدف':now>e2?'فوق حد الدخول':now>=e1*0.995?'في منطقة الدخول':'تحت منطقة الدخول';
+  const where=p.bought?(now<=st?'تحت الوقف':now>=tg?'عند الهدف':now>=e1?'فوق سعر الشراء':'تحت سعر الشراء'):now<=st?'تحت الوقف':now>=tg?'عند الهدف':now>e2?'فوق حد الدخول':now>=e1*0.995?'في منطقة الدخول':'تحت منطقة الدخول';
   return `<div class="lad" role="img" aria-label="وقف ${f(st)}، دخول لحد ${f(e2)}، هدف ${f(tg)}، السعر ${f(now)}">
    <div class="lad-now" style="left:${X(now).toFixed(2)}%">${px?'دلوقتي':'إقفال'} <b>${f(now)}</b> • ${where}</div>
    <div class="lad-t"><i class="lad-risk" style="${seg(st,e1)}"></i><i class="lad-zone" style="${seg(e1,e2)}"></i><i class="lad-gain" style="${seg(e2,tg)}"></i>${tick(lv.support)}${tick(lv.resistance)}<b class="lad-px" style="left:${X(now).toFixed(2)}%"></b></div>
-   <div class="lad-l"><span class="dn first" style="left:${X(st).toFixed(2)}%">وقف<b>${f(st)}</b></span><span class="au" style="left:${X(e2).toFixed(2)}%">دخول لحد<b>${f(e2)}</b></span><span class="up last" style="left:${X(tg).toFixed(2)}%">هدف<b>${f(tg)}</b></span></div></div>`}
+   <div class="lad-l"><span class="dn first" style="left:${X(st).toFixed(2)}%">وقف<b>${f(st)}</b></span><span class="au" style="left:${X(e2).toFixed(2)}%">${p.bought===2?'الشراء':p.bought?'اشتريت':'دخول لحد'}<b>${f(e2)}</b></span><span class="up last" style="left:${X(tg).toFixed(2)}%">هدف<b>${f(tg)}</b></span></div></div>`}
 function watchRow(p,i){
   const q=Q(p.symbol),px=q&&q.price,chg=q&&q.change_pct,V=verdictOf(p,'watch'),I=p.insight||{},C=p.committee||{};
   const gate=DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed;
@@ -637,8 +637,9 @@ function renderReal(){
     return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center">
       <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
-     ${x.stop?`<div class="lvl" style="margin-top:10px"><div><small>وقف</small><b class="dn">${f(x.stop)}</b></div><div><small>آخر يوم</small><b>${esc(x.due||'-')}</b></div><div><small>هدف</small><b class="up">${f(x.target)}</b></div></div>`:''}
-     ${prog!=null?`<div class="track"><i style="right:${100-prog}%"></i></div>`:''}${st}
+     ${x.stop&&x.target?ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1}):''}
+     ${x.due?`<div class="m" style="margin-top:-4px">آخر يوم في الخطة: ${esc(x.due)}</div>`:''}
+     ${guardBox(x)}
      ${x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🛡️ اتأكد إنك حاطط أمر بيع عند الوقف ${L(f(x.stop))} في ثاندر.</div>`:''}
      <div class="btns"><button class="btn" data-sell="${x.id}">✅ قفلت الصفقة</button><button class="btn ghost" data-edit="${x.id}">✏️ تعديل</button><button class="btn ghost" data-cancel="${x.id}" style="color:#fda4af">🗑️ مسح</button></div></div>`}).join('');
   $('real').innerHTML=`<div class="glass note">${S.t}</div>
@@ -654,6 +655,7 @@ function renderReal(){
   document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{buzz();cancelAsk(b.dataset.cancel)});
   document.querySelectorAll('[data-delc]').forEach(b=>b.onclick=()=>{buzz();cancelAsk(b.dataset.delc)});
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{buzz();editTrade(b.dataset.edit)});
+  document.querySelectorAll('[data-sellchk]').forEach(b=>b.onclick=()=>{buzz();sellCheck(b.dataset.sellchk)});
 }
 function fillForm(sellId){
   const x=sellId?fills().find(y=>y.id===sellId):null;
@@ -1055,6 +1057,7 @@ function openStock(sym){
    ${(S.tips||[]).length?`<h3>💡 حاجات تعرفها</h3>${S.tips.map(([k,t])=>`<div class="tip"><i>${{up:'🟢',dn:'🔴',warn:'⚠️',info:'ℹ️'}[k]||'•'}</i>${esc(t)}</div>`).join('')}`:''}
    <h3>📐 لو دخلت بقواعد النظام</h3>${ladder(p)}
    <div class="m">وقف 1.5 مرة متوسط الحركة اليومية (${pc(-S.risk_pct,1)})، وهدف 2.5 مرة لحد 10% (${pc(S.gain_pct,1)})، ولحد 10 أيام تداول.</div>
+   ${alertBox(s)}
    <h3>أرقام</h3>
    <div class="row"><span>أعلى / أقل سعر في سنة</span><b class="ltr">${f(S.hi52)} / ${f(S.lo52)}</b></div>
    <div class="row"><span>التغير: أسبوع • شهر • 3 شهور</span><b class="ltr">${pc(S.ch5)} • ${pc(S.ch20)} • ${pc(S.ch60)}</b></div>
@@ -1065,6 +1068,7 @@ function openStock(sym){
    <div class="btns"><button class="btn" id="toPlan">📐 احسب خطة</button><a class="btn ghost" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(s)}" target="_blank" rel="noopener">📈 الشارت</a></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   $('toPlan').onclick=()=>{closeSheet();planFor(s)};
+  bindAlertBox(s,px);
   if($('openCard'))$('openCard').onclick=()=>openSheet(card);
   $('favB').onclick=()=>{toggleFav(s);$('favB').textContent=favList().includes(s)?'★':'☆';buzz();if($('v-mkt').classList.contains('on'))renderStocks()}}
 function favList(){try{return JSON.parse(store.get('favs','[]'))}catch(e){return[]}}
@@ -1102,7 +1106,7 @@ function renderPlan(){
      <div class="big3"><div><b>${num(q)}</b><span>سهم</span></div><div><b>${num(Math.round(val+fee))}</b><span>هتدفع (بالعمولة)</span></div><div><b class="dn">${num(Math.round(lose))}</b><span>لو ضرب الوقف</span></div></div>
      <div class="big3"><div><b class="up">+${num(Math.round(win))}</b><span>لو وصل الهدف</span></div><div><b>${be?f(be):'—'}</b><span>سعر التعادل</span></div><div><b>${lose<0?(win/-lose).toFixed(1):'—'}</b><span>المكسب للخسارة</span></div></div>
      <div class="why">الكمية محدودة بـ${bind}. العمولة متحسبة زي ثاندر في الشراء والبيع. المخاطرة ${L((-lose/T*100).toFixed(2)+'%')} من رأس مالك.</div>
-     ${ladder({symbol:s,entry,entry_max:entry,stop,target:tgt})}
+     ${ladder({symbol:s,entry,entry_max:entry,stop,target:tgt,bought:2})}
      ${warn.length?`<div class="note warn" style="margin:8px 0 0">${warn.map(esc).join('<br>')}</div>`:''}
      <div class="btns"><button class="btn" id="plAdd" ${q>0?'':'disabled'}>💼 اشتريت فعلًا: سجّلها</button><button class="btn ghost" id="plSave">💾 احفظ الخطة</button></div></div>`}
   else if(sym&&!S)out=`<div class="glass empty m">مش لاقي ${esc(sym)}. اكتب رمز السهم زي COMI.</div>`;
@@ -1201,6 +1205,70 @@ const LESSONS=[['يعني إيه وقف خسارة؟','سعر بتحدده قب�
 function learnBox(){return `<h2>📚 اتعلم ومصادر</h2><div class="glass note lesson">${LESSONS.map(([t,b])=>`<details><summary>${t}</summary><p>${b}</p></details>`).join('')}</div>
   <div class="glass note links" style="margin-top:10px">${LINKS.map(([t,u,d])=>`<a href="${u}" target="_blank" rel="noopener">${t}<span>${d}</span></a>`).join('')}</div>`}
 
+
+/* ================= v0.35: trade guardian, sell check, price alerts ================= */
+function gRow(day,ret){const G=BT&&BT.guardian;if(!G||!G.rows)return null;
+  return G.rows.find(r=>day>=r.d0&&day<=r.d1&&ret>=r.r0&&ret<r.r1)||null}
+function tradeState(x){/* live state of one of my trades */
+  const px=livePrice(x.sym+'.CA',null),today=cairoParts(new Date()).date;
+  const day=x.start?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
+  const gross=px?(px/x.buy-1)*100:null,net=px?netAt(x.q,x.buy,px):null,netPct=px?net/(x.buy*x.q)*100:null;
+  if(px&&(!x.peak||px>x.peak)){x.peak=px;const A=fills(),y=A.find(z=>z.id===x.id);if(y){y.peak=px;store.set('fills',JSON.stringify(A))}}
+  const peakPct=x.peak?(x.peak/x.buy-1)*100:null;
+  const W=[];
+  if(px&&x.stop&&px<=x.stop)W.push(['bad','⛔ ضرب الوقف: الخطة بتقول بيع دلوقتي.']);
+  else if(px&&x.target&&px>=x.target)W.push(['ok','🎯 وصل الهدف: الخطة بتقول بيع وخد مكسبك.']);
+  else{
+    if(px&&x.stop&&x.stop<x.buy&&(px-x.stop)/(x.buy-x.stop)<0.3)W.push(['bad',`⚠️ قرب من الوقف: فاضل ${L(((px/x.stop-1)*100).toFixed(1)+'%')} بس. اتأكد إن أمر الوقف متحط في ثاندر.`]);
+    if(px&&x.target&&x.target>x.buy&&(x.target-px)/(x.target-x.buy)<0.25)W.push(['ok',`🎯 قرب من الهدف: فاضل ${L(((x.target/px-1)*100).toFixed(1)+'%')}.`]);
+    if(peakPct!=null&&peakPct>=3&&gross!=null&&gross>0&&gross<=peakPct/2)W.push(['warn',`↩️ كان كسبان ${L(peakPct.toFixed(1)+'%')} ورجّع نص المكسب.`]);
+    if(gross!=null&&gross<0&&net<0&&peakPct!=null&&peakPct>=2)W.push(['warn','↩️ الصفقة كانت كسبانة وقلبت خسارة.']);
+  }
+  if(x.due&&today>=x.due)W.push(['warn',`⏰ النهارده آخر يوم في الخطة: بيع قبل 2:30 بتوقيت مصر (${localT(cairoMs(x.due,14,30))} عندك).`]);
+  const S=SK(x.sym);if(S&&(S.tr??0)<-0.5)W.push(['info',`📉 التقييم الفني للسهم بقى "${RLAB(S.tr)[0]}".`]);
+  if(DATA&&DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed)W.push(['info','🌧️ السوق هابط واتساعه ضعيف دلوقتي. الوقف هو حمايتك.']);
+  return {px,day,gross,net,netPct,peakPct,W,H:(day&&gross!=null)?gRow(Math.min(Math.max(day,1),10),gross):null}}
+function histLine(H,gross){if(!H)return '';const better=H.final_avg_pct-gross;
+  return `<div class="note" style="margin:8px 0 0;font-size:12.5px;line-height:1.8">📚 في الاختبار، <b>${num(H.n)}</b> مرة صفقات النظام كانت في نفس حالتك (${esc(H.day)}، ${esc(H.state)}): خلصت في المتوسط عند ${pc(H.final_avg_pct,2)}، و${L(H.final_win_pct+'%')} منها كسبت، و${L(H.stop_pct+'%')} ضربت الوقف.
+   ${Math.abs(better)<0.3?'يعني الاستمرار مع الخطة والبيع دلوقتي كانوا قريبين من بعض.':better>0?'<b>يعني الصبر لحد الوقف أو الهدف كان أحسن في المتوسط من البيع بدري.</b>':'<b>يعني صفقات زي دي غالبًا خلصت أوحش من دلوقتي، فالبيع بدري مش غلط.</b>'}</div>`}
+function guardBox(x){const T=tradeState(x);
+  return `${T.W.map(([k,t])=>`<div class="glass note ${k==='info'?'':k}" style="margin:8px 0 0">${t}</div>`).join('')}${histLine(T.H,T.gross)}
+   ${T.px?`<button class="btn ghost" data-sellchk="${x.id}" style="width:100%;margin-top:8px">🤔 عايز أبيع دلوقتي؟</button>`:''}`}
+function sellCheck(id){const x=fills().find(y=>y.id===id);if(!x)return;const T=tradeState(x),S=SK(x.sym),H=T.H;
+  let v,cls;
+  if(x.stop&&T.px<=x.stop){v='اخرج: السعر عند الوقف أو تحته. الخطة اتعملت للحظة دي بالظبط.';cls='bad'}
+  else if(x.target&&T.px>=x.target){v='خد مكسبك: السعر وصل الهدف.';cls='ok'}
+  else if(H&&H.final_avg_pct-T.gross>0.3){v=`التاريخ بيقول استنى: صفقات في نفس حالتك خلصت في المتوسط عند ${pc(H.final_avg_pct,2)}، أحسن من بيع دلوقتي (${pc(T.gross,2)} قبل العمولة).`;cls='ok'}
+  else if(H&&H.final_avg_pct-T.gross<-0.3){v=`التاريخ بيقول البيع مش غلط: صفقات في نفس حالتك خلصت في المتوسط عند ${pc(H.final_avg_pct,2)}، أوحش من دلوقتي.`;cls='warn'}
+  else{v='مفيش فرق كبير بين البيع والاستمرار في التاريخ. الأسلم تلتزم بالخطة: الوقف والهدف وآخر يوم.';cls=''}
+  $('sheet-c').innerHTML=`<h3>🤔 أبيع ${esc(x.sym)} دلوقتي؟</h3>
+   <div class="big3"><div><b class="${T.net>0?'up':T.net<0?'dn':''}">${T.net!=null?(T.net>0?'+':'')+num(T.net):'—'}</b><span>لو بعت دلوقتي (ج، صافي)</span></div><div><b>${T.day??'—'}</b><span>يوم من 10</span></div><div><b>${T.peakPct!=null?pc(T.peakPct,1):'—'}</b><span>أحسن نقطة وصلها</span></div></div>
+   <div class="glass note ${cls}" style="margin:0">${v}</div>${histLine(H,T.gross)}
+   <h3>الخطة</h3>${ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1})}
+   ${S?`<h3>السهم دلوقتي</h3><div class="row"><span>التقييم الفني</span><b>${(RLAB(S.tr)||['—'])[0]}</b></div>${S.rsi!=null?`<div class="row"><span>مؤشر القوة النسبية</span><b class="ltr">${S.rsi}</b></div>`:''}${S.sup?`<div class="row"><span>أقرب دعم</span><b class="ltr">${f(S.sup)}</b></div>`:''}${S.res?`<div class="row"><span>أقرب مقاومة</span><b class="ltr">${f(S.res)}</b></div>`:''}`:''}
+   <div class="why" style="margin-top:10px">ده تحليل من نتايج الاختبار، مش أمر. القرار قرارك. لو بتبيع عشان خايف، افتكر إن الوقف موجود عشان يحميك من الخسارة الكبيرة.</div>
+   <div class="btns"><button class="btn" id="scSell">✅ بعت فعلًا: سجّل البيع</button><button class="btn ghost" id="scNo">هستنى</button></div>`;
+  $('sbg').classList.add('on');$('sheet').classList.add('on');
+  $('scNo').onclick=closeSheet;$('scSell').onclick=()=>{closeSheet();fillForm(id)}}
+
+/* price alerts on any stock (the Android app rings them in the background) */
+function pAlerts(){try{return JSON.parse(store.get('palerts','[]'))}catch(e){return[]}}
+function savePAlerts(a){store.set('palerts',JSON.stringify(a));try{APP&&APP.setPriceAlerts&&APP.setPriceAlerts(JSON.stringify(a))}catch(e){}}
+function alertBox(s){const sym=tk(s),mine=pAlerts().filter(a=>a.sym===sym);
+  return `<h3>🔔 تنبيه سعر</h3><div style="display:flex;gap:8px"><input type="number" id="paV" step="0.001" placeholder="السعر"><button class="btn" id="paAdd" style="white-space:nowrap">نبهني</button></div>
+   ${mine.map((a,i)=>`<div class="row"><span>لما ${a.up?'يطلع لـ':'ينزل لـ'} ${L(f(a.price))}</span><button class="ib" data-pad="${a.price}|${a.up?1:0}">🗑️</button></div>`).join('')}
+   <div class="why">${APP&&APP.setPriceAlerts?'التطبيق هيرن حتى لو مقفول (الأسعار متأخرة حوالي 15 دقيقة).':'هيظهر لك تنبيه لما تفتح الصفحة. التنبيه في الخلفية محتاج تطبيق أندرويد.'}</div>`}
+function bindAlertBox(s,px){const sym=tk(s);
+  $('paAdd').onclick=()=>{const v=parseFloat($('paV').value);if(!(v>0))return toast('اكتب السعر');const a=pAlerts();
+    a.push({sym,price:+v.toFixed(3),up:v>px});savePAlerts(a);buzz();toast(`هنبهك لما ${sym} ${v>px?'يطلع':'ينزل'} لـ ${f(v)}`);openStock(s)};
+  document.querySelectorAll('[data-pad]').forEach(b=>b.onclick=()=>{const [p,u]=b.dataset.pad.split('|');savePAlerts(pAlerts().filter(a=>!(a.sym===sym&&String(a.price)===p&&(a.up?1:0)===+u)));openStock(s)})}
+function checkPAlerts(){/* page-side ring for price alerts (when the page is open) */
+  const fired=JSON.parse(store.get('pa_fired','[]')||'[]');let ch=false;
+  pAlerts().forEach(a=>{const q=Q(a.sym+'.CA');if(!q||!q.price)return;const id=a.sym+':'+a.price+':'+(a.up?1:0);
+    if(!fired.includes(id)&&(a.up?q.price>=a.price:q.price<=a.price)){fired.push(id);ch=true;toast(`🔔 ${a.sym} ${a.up?'طلع لـ':'نزل لـ'} ${f(a.price)} (دلوقتي ${f(q.price)})`);buzz();
+      try{if('Notification' in window&&Notification.permission==='granted')new Notification('🔔 '+a.sym,{body:`السعر ${f(q.price)} وصل التنبيه ${f(a.price)}`})}catch(e){}}});
+  if(ch)store.set('pa_fired',JSON.stringify(fired.slice(-100)))}
+
 /* ---------- header + notes ---------- */
 function renderHead(){
   const open=DATA.session==='open',age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -1244,7 +1312,7 @@ async function load(manual){
   DATA=d;BT=b||BT;UNI=u||UNI;
   if(changed||manual||!STK){const k=await getJSON('stocks.json');if(k&&k.stocks){STK=k;try{store.set('last_stocks',JSON.stringify(k))}catch(e){}}
     else if(!STK){try{STK=JSON.parse(store.get('last_stocks','null'))}catch(e){}}}
-  if(changed||manual){renderHead();renderAlloc();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();renderPlan();flashPrices();strongNotify();syncApp();syncFavs()}
+  if(changed||manual){renderHead();renderAlloc();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();renderPlan();flashPrices();strongNotify();syncApp();syncFavs();checkPAlerts()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();

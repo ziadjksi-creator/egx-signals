@@ -144,10 +144,53 @@ final class Notifier {
             double px = q.optDouble("price", 0);
             if (px <= 0) continue;
             String res = buy > 0 ? String.format(Locale.US, " (%+.2f%%)", (px - buy) / buy * 100) : "";
+            // best price seen while the trade was open (for the "gave back half the gain" warning)
+            String pk = "peak_" + id;
+            double peak = Math.max(sp.getFloat(pk, 0f), (float) px);
+            sp.edit().putFloat(pk, (float) peak).apply();
+            String day = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString();
             if (stop > 0 && px <= stop) alerts.put(new JSONObject().put("id", "mine:stop:" + id).put("at", 0)
                     .put("title", "اخرج من " + sym + ": ضرب الوقف").put("body", "السعر " + fmt(px) + res + " وصل وقف الخسارة " + fmt(stop) + ". بيع دلوقتي عشان الخسارة ما تكبرش."));
             else if (tgt > 0 && px >= tgt) alerts.put(new JSONObject().put("id", "mine:tgt:" + id).put("at", 0)
                     .put("title", "🎯 " + sym + " وصل الهدف").put("body", "السعر " + fmt(px) + res + " وصل الهدف " + fmt(tgt) + ". بيع وخد مكسبك."));
+            else {
+                String w = guard(buy, stop, tgt, px, peak);
+                if (w != null) {
+                    String kind = w.substring(0, w.indexOf('|'));
+                    alerts.put(new JSONObject().put("id", "mine:" + kind + ":" + id + ":" + day).put("at", 0)
+                            .put("title", (kind.equals("near") ? "⚠️ " : kind.equals("tnear") ? "🎯 " : "↩️ ") + sym + ": " + w.substring(w.indexOf('|') + 1))
+                            .put("body", "السعر " + fmt(px) + res + ". افتح التطبيق وشوف \"عايز أبيع؟\" عشان تعرف صفقات زي دي خلصت إزاي."));
+                }
+            }
+        }
+        priceAlerts(c, alerts, quotes);
+    }
+
+    /** One early warning per trade per day: close to the stop, close to the target, or half the gain given back.
+     *  Returns "kind|text" or null. */
+    static String guard(double buy, double stop, double tgt, double px, double peak) {
+        if (buy <= 0 || px <= 0) return null;
+        if (stop > 0 && stop < buy && px > stop && (px - stop) / (buy - stop) < 0.3) return "near|قرب من الوقف";
+        if (tgt > buy && px < tgt && (tgt - px) / (tgt - buy) < 0.25) return "tnear|قرب من الهدف";
+        if (peak >= buy * 1.03 && px > buy && px <= buy + (peak - buy) / 2) return "give|رجّع نص المكسب";
+        return null;
+    }
+
+    /** Price alerts the user set on any stock: rings once when the price crosses the level. */
+    static void priceAlerts(Context c, JSONArray alerts, JSONObject quotes) throws Exception {
+        if (quotes == null) return;
+        JSONArray a = new JSONArray(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("price_alerts", "[]"));
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject x = a.getJSONObject(i);
+            String sym = x.optString("sym");
+            double lv = x.optDouble("price", 0);
+            boolean up = x.optBoolean("up", true);
+            JSONObject q = quotes.optJSONObject(sym + ".CA");
+            if (q == null || lv <= 0) continue;
+            double px = q.optDouble("price", 0);
+            if (px <= 0) continue;
+            if (up ? px >= lv : px <= lv) alerts.put(new JSONObject().put("id", "px:" + sym + ":" + fmt(lv) + ":" + (up ? "u" : "d")).put("at", 0)
+                    .put("title", "🔔 " + sym + (up ? " طلع لـ " : " نزل لـ ") + fmt(lv)).put("body", "السعر دلوقتي " + fmt(px) + ". ده التنبيه اللي انت حاطه."));
         }
     }
 
@@ -168,7 +211,10 @@ final class Notifier {
         boolean exact = am != null && schedule(am, now + 20_000L,
                 alarmIntent(c, "selftest:fire:" + now, "اختبار المنبه", "المنبه المتأجل اشتغل في ميعاده", PendingIntent.FLAG_UPDATE_CURRENT));
         String st = staleCheck();
-        boolean ok = rung == 1 && scheduled && cancelled && st.endsWith("ok");
+        boolean g = "near|قرب من الوقف".equals(guard(100, 95, 110, 96, 100)) && "tnear|قرب من الهدف".equals(guard(100, 95, 110, 108, 108))
+                && "give|رجّع نص المكسب".equals(guard(100, 95, 110, 101.5, 104)) && guard(100, 95, 110, 102, 102) == null;
+        st = st + " guard=" + (g ? "ok" : "FAIL");
+        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.endsWith("guard=ok");
         return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }
 

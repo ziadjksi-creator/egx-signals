@@ -291,6 +291,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setPriceAlerts(String json) {
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("price_alerts", json).apply();
+        }
+
+        @JavascriptInterface
+        public void setFavs(String json) {
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("favs", json).apply();
+        }
+
+        @JavascriptInterface
         public void setCapital(String v) {
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("capital", v).apply();
         }
