@@ -136,7 +136,29 @@ def fit_ridge(X, y, lam=50.0):
             "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd]}
 
 
+_BOOST = {}
+
+
+def fit_boost(X, y):
+    """Gradient-boosted trees (scikit-learn), shallow and regularised: catches non-linear mixes (e.g. a
+    pattern that only works in a rising market) that the linear models can't. Stored as base64 pickle."""
+    import base64
+    import pickle
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    m = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=200, min_samples_leaf=200,
+                                      l2_regularization=1.0, random_state=0).fit(X, y)
+    return {"keys": KEYS, "kind": "boost", "pkl": base64.b64encode(pickle.dumps(m)).decode(),
+            "explain": fit_ridge(X, y)}
+
+
 def predict(model, X):
+    if model.get("kind") == "boost":
+        key = model["pkl"][:64] + str(len(model["pkl"]))
+        if key not in _BOOST:
+            import base64
+            import pickle
+            _BOOST[key] = pickle.loads(base64.b64decode(model["pkl"]))
+        return _BOOST[key].predict(np.atleast_2d(np.asarray(X, float)))
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
     Z = np.nan_to_num((np.atleast_2d(X) - mu) / sd)
     z = w[0] + Z @ w[1:]
@@ -235,6 +257,8 @@ def hold_days(model, atrp):
 
 def reasons(model, x, top=3):
     """The features that moved this setup's score most, as Arabic phrases (positive first)."""
+    if model.get("kind") == "boost":
+        model = model["explain"]
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
     z = np.nan_to_num((np.asarray(x, float) - mu) / sd)
     contrib = w[1:] * z
@@ -254,6 +278,8 @@ def _variant(kind, X, rows, mask):
         return fit(X[mask], rows["y"][mask])
     if kind == "target":
         return fit(X[mask], rows["hit"][mask])
+    if kind == "boost":
+        return fit_boost(X[mask], np.clip(rows["ret"][mask], -15, 15))
     return fit_ridge(X[mask], np.clip(rows["ret"][mask], -15, 15))
 
 
@@ -267,7 +293,13 @@ def train(stocks, mkt, kb_is, kb_full, split):
         return None
     is_m = np.asarray(rows["date"] < split)
     trials = {}
-    for kind in ("win", "target", "return"):
+    kinds = ["win", "target", "return"]
+    try:
+        import sklearn  # noqa: F401
+        kinds.append("boost")
+    except ImportError:
+        pass
+    for kind in kinds:
         m = _variant(kind, rows["X"], rows, is_m)
         p = predict(m, rows["X"][~is_m])
         y, r = rows["y"][~is_m], rows["ret"][~is_m]
