@@ -143,8 +143,10 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
     <div id="alerts"></div>
     <h2>صفقاتي المفتوحة</h2>
     <div id="positions"></div>
-    <h2>الأداء الحقيقي <small>سجل النظام نفسه</small></h2>
+    <h2>الأداء <small>سجل النظام نفسه</small></h2>
     <div id="perf"></div>
+    <h2>صفقاتي الحقيقية في ثاندر <small>بتتحفظ على جهازك</small></h2>
+    <div id="real"></div>
   </section>
 
   <section class="view" id="v-mkt">
@@ -334,6 +336,51 @@ function renderMine(){
    <p class="m" style="margin:10px 4px">بعد حوالي 20 صفقة مقفولة هنعرف هل الواقع ماشي زي الاختبار.</p>`;
 }
 
+/* ---------- real fills: what you actually bought and sold, against the backtest ---------- */
+function fills(){try{return JSON.parse(store.get('fills','[]'))}catch(e){return[]}}
+function saveFills(a){store.set('fills',JSON.stringify(a))}
+function fillNet(x){if(!(x.sell>0))return null;const b=x.buy*x.q,s=x.sell*x.q;return (s-b-orderCost(b)-orderCost(s))/b*100}
+function renderReal(){
+  const A=fills(),done=A.filter(x=>x.sell>0),nets=done.map(fillNet);
+  const avg=nets.length?nets.reduce((a,b)=>a+b,0)/nets.length:null,wins=nets.filter(v=>v>0).length;
+  const bt=BT&&BT.at_recommended_capital&&BT.at_recommended_capital.system?BT.at_recommended_capital.system.avg_ret_pct:(BT&&BT.system&&BT.system.avg_ret_pct);
+  let drift='';
+  if(nets.length>=8&&bt!=null){const gap=avg-bt;
+    drift=gap<-1.5?`<div class="glass note bad">🚨 نتايجك الحقيقية (${pc(avg,2)} للصفقة) أسوأ من الاختبار (${pc(bt,2)}) بفرق كبير. وقّف الدخول وراجع التنفيذ: أسعار الشراء، التأخير، أو العمولة.</div>`
+      :gap<-0.5?`<div class="glass note warn">⚠️ نتايجك أقل من الاختبار شوية (${pc(avg,2)} مقابل ${pc(bt,2)}). كمّل بحذر وراقب.</div>`
+      :`<div class="glass note ok">✅ نتايجك الحقيقية ماشية زي الاختبار أو أحسن (${pc(avg,2)} مقابل ${pc(bt,2)}).</div>`}
+  else if(bt!=null)drift=`<div class="m" style="margin:0 4px 8px">بعد 8 صفقات مقفولة البرنامج هيقارن نتيجتك بالاختبار (${pc(bt,2)} للصفقة) وينبهك لو في فرق.</div>`;
+  $('real').innerHTML=drift+(done.length?`<div class="kpis" style="margin-bottom:10px"><div class="glass kpi"><b>${done.length}</b><span>صفقة مقفولة</span></div>
+    <div class="glass kpi"><b>${Math.round(wins/done.length*100)}%</b><span>نسبة الكسب</span></div>
+    <div class="glass kpi"><b class="${avg>0?'up':'dn'}">${(avg>0?'+':'')+avg.toFixed(2)}%</b><span>متوسط الصفقة صافي</span></div></div>`:'')+
+   A.slice().reverse().map(x=>{const v=fillNet(x);return `<div class="glass pos" style="padding:12px"><div style="display:flex;justify-content:space-between;align-items:center">
+    <div><b>${esc(x.sym)}</b> <span class="m">${x.q} سهم • ${esc(x.date||'')}</span></div>
+    <div>${v==null?`<button class="btn ghost" style="padding:6px 12px" data-sell="${x.id}">سجّل البيع</button>`:`<b class="${v>0?'up':'dn'} ltr">${(v>0?'+':'')+v.toFixed(2)}%</b>`}
+    <button class="ib" style="width:30px;height:30px;font-size:12px;display:inline-grid" data-del="${x.id}">🗑</button></div></div>
+    <div class="m">شراء ${L(f(x.buy))}${x.sell?` • بيع ${L(f(x.sell))}`:''}</div></div>`}).join('')+
+   `<button class="btn" id="addf" style="width:100%;margin-top:6px">＋ سجّل صفقة شراء</button>`;
+  $('addf').onclick=()=>fillForm();
+  document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>fillForm(b.dataset.sell));
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(b.dataset.ok){saveFills(fills().filter(x=>x.id!==b.dataset.del));renderReal();toast('اتمسحت')}else{b.dataset.ok=1;b.textContent='؟';toast('دوس تاني للتأكيد')}});
+}
+function fillForm(sellId){
+  const x=sellId?fills().find(y=>y.id===sellId):null;
+  const syms=[...new Set([...(DATA.watchlist||[]),...((DATA.journal||{}).active||[])].map(p=>tk(p.symbol)))];
+  $('sheet-c').innerHTML=x?`<h3>بيع ${esc(x.sym)}</h3><div class="m">اشتريت ${x.q} سهم بـ ${L(f(x.buy))}</div>
+    <div class="m" style="margin:12px 0 6px">سعر البيع الفعلي</div><input type="number" step="0.001" id="fs" value="${f(livePrice(x.sym+'.CA',x.buy))}">
+    <div class="btns"><button class="btn" id="fok">حفظ</button></div>`
+   :`<h3>صفقة شراء حقيقية</h3><div class="m" style="margin-bottom:6px">السهم</div><input id="fy" list="fyl" placeholder="SNFC" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;direction:ltr"><datalist id="fyl">${syms.map(s=>`<option value="${s}">`).join('')}</datalist>
+    <div class="m" style="margin:12px 0 6px">سعر الشراء الفعلي</div><input type="number" step="0.001" id="fb">
+    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" step="1" id="fq">
+    <div class="btns"><button class="btn" id="fok">حفظ</button></div>`;
+  $('sbg').classList.add('on');$('sheet').classList.add('on');
+  $('fok').onclick=()=>{const A=fills();
+    if(x){const v=parseFloat($('fs').value);if(!(v>0))return toast('اكتب سعر البيع');const y=A.find(z=>z.id===x.id);y.sell=v;y.sold=new Date().toISOString().slice(0,10)}
+    else{const sym=($('fy').value||'').trim().toUpperCase().replace('.CA',''),b=parseFloat($('fb').value),q=parseInt($('fq').value);
+      if(!sym||!(b>0)||!(q>0))return toast('كمّل البيانات');A.push({id:String(Date.now()),sym,buy:b,q,date:new Date().toISOString().slice(0,10)})}
+    saveFills(A);closeSheet();renderReal();toast('اتحفظت ✓')};
+}
+
 /* ---------- market ---------- */
 function renderMarket(){
   const M=DATA.market||{},RG={bull:['صاعد','up'],neutral:['محايد',''],bear:['هابط','dn']}[DATA.regime]||['—',''];
@@ -409,7 +456,7 @@ async function load(manual){
   if(!d){if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';if(manual)toast('مفيش اتصال');return}
   const changed=!DATA||d.generated_at!==DATA.generated_at;
   DATA=d;BT=b||BT;UNI=u||UNI;
-  if(changed||manual){renderHead();renderOps();renderMine();renderMarket();renderTrust();flashPrices()}
+  if(changed||manual){renderHead();renderOps();renderMine();renderReal();renderMarket();renderTrust();flashPrices()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();

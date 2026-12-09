@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import confidence, data, knowledge, news, universe, journal as jr
+from engine import confidence, data, events, knowledge, news, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -21,6 +21,9 @@ def score_cards(cards, dfs, kb, today=None, news_map=None):
     of a profitable trade), the expected holding days, and the judgement adjustments the backtest can't
     test (news, earnings soon, a loss-making company), each written next to the card."""
     model = (kb or {}).get("confidence")
+    ev = events.warnings(today) if today else []
+    for c in cards:
+        c["warn"] = list(dict.fromkeys((c.get("warn") or []) + ev))
     if not model or not cards:
         return
     syms = {c["symbol"] for c in cards}
