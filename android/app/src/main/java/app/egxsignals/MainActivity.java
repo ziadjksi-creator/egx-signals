@@ -10,6 +10,9 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.net.Uri;
+import android.provider.Settings;
 import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
@@ -102,6 +105,29 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean alarmEnabled() {
             return Notifier.alarmOn(ctx);
+        }
+
+        @JavascriptInterface
+        public boolean exactAlarm() {
+            return Notifier.exactAllowed(ctx);
+        }
+
+        /** True when Android won't hold back the 15-minute checks while the phone sleeps. */
+        @JavascriptInterface
+        public boolean batteryFree() {
+            PowerManager pm = ctx.getSystemService(PowerManager.class);
+            return pm == null || pm.isIgnoringBatteryOptimizations(ctx.getPackageName());
+        }
+
+        @JavascriptInterface
+        public void askBatteryFree() {
+            try {
+                Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:" + ctx.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                ctx.startActivity(i);
+            } catch (Exception e) {
+                Log.w("EGX", "battery settings", e);
+            }
         }
 
         @JavascriptInterface

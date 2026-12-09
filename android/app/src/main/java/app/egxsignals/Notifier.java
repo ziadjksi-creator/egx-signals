@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
+import android.os.Build;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -109,13 +110,32 @@ final class Notifier {
                 Intent it = new Intent(c, AlarmReceiver.class).putExtra("id", id).putExtra("title", title).putExtra("body", body);
                 PendingIntent pi = PendingIntent.getBroadcast(c, id.hashCode(), it,
                         PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-                if (am != null) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                if (am != null) schedule(am, at, pi);
             } else if (at == 0 || now - at < 4 * 3600_000L) {  // missed a scheduled time by < 4h: still ring
                 ringOnce(c, id, title, body);
                 rung++;
             }
         }
         return rung;
+    }
+
+    /** Exact when allowed (the 09:55 alarm must not drift into the session), inexact otherwise. */
+    static boolean schedule(AlarmManager am, long at, PendingIntent pi) {
+        try {
+            if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+                return true;
+            }
+        } catch (SecurityException e) {
+            Log.w("EGX", "exact alarm refused, using inexact", e);
+        }
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        return false;
+    }
+
+    static boolean exactAllowed(Context c) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        return am != null && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
     }
 
     static String fetch(String url) throws Exception {
