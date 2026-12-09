@@ -1,6 +1,6 @@
 {
- "version": "0.17.0",
- "generated_at": "2026-12-09T14:47:01Z",
+ "version": "0.18.0",
+ "generated_at": "2026-12-09T15:05:36Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 250,
@@ -1875,10 +1875,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.36,
-   "egp_per_usd_end": 54.03,
+   "egp_per_usd_end": 54.06,
    "system_total_usd_pct": -33.1,
    "system_cagr_usd_pct": -9.4,
-   "index_total_usd_pct": 150.3
+   "index_total_usd_pct": 150.2
   },
   "beats_bank": false
  },
@@ -3390,6 +3390,104 @@
    "base_cagr_pct": 44.0,
    "base_dd_pct": -17.7,
    "better": false
+  },
+  {
+   "key": "veto_exit",
+   "label_ar": "خروج بدري لو ظهر نمط هبوطي أثناء الصفقة",
+   "cagr_pct": 43.1,
+   "max_drawdown_pct": -28.5,
+   "trades": 359,
+   "base_cagr_pct": 44.0,
+   "base_dd_pct": -17.7,
+   "better": false
+  },
+  {
+   "key": "per_pattern",
+   "label_ar": "هدف ووقف خاص بكل نمط (متختار على السنين القديمة)",
+   "cagr_pct": 8.2,
+   "max_drawdown_pct": -36.7,
+   "trades": 277,
+   "base_cagr_pct": 44.0,
+   "base_dd_pct": -17.7,
+   "better": false,
+   "params": {
+    "bb_squeeze_breakout": [
+     1.5,
+     3.5
+    ],
+    "high_52w_breakout": [
+     2.0,
+     4.0
+    ],
+    "volume_breakout": [
+     2.0,
+     4.0
+    ],
+    "triple_bottom": [
+     2.0,
+     4.0
+    ],
+    "donchian_breakout": [
+     2.0,
+     4.0
+    ],
+    "double_bottom": [
+     2.0,
+     4.0
+    ],
+    "bullish_marubozu": [
+     2.0,
+     4.0
+    ],
+    "cusum_up": [
+     2.0,
+     4.0
+    ],
+    "bull_flag": [
+     1.5,
+     3.5
+    ],
+    "rsi_oversold_bounce": [
+     1.0,
+     2.0
+    ],
+    "resistance_breakout": [
+     2.0,
+     4.0
+    ],
+    "tk_cross": [
+     2.0,
+     4.0
+    ],
+    "falling_wedge": [
+     1.5,
+     3.5
+    ],
+    "bullish_engulfing": [
+     1.0,
+     3.0
+    ],
+    "inverted_hammer": [
+     1.0,
+     3.0
+    ],
+    "asc_triangle": [
+     1.5,
+     3.5
+    ],
+    "rsi_50_cross": [
+     2.0,
+     4.0
+    ],
+    "fib_bounce": [
+     1.5,
+     2.5
+    ],
+    "pullback_sma50": [
+     1.5,
+     3.5
+    ]
+   }
   }
  ],
  "hold_tests": {
@@ -10636,5 +10734,5 @@
   "UTOP.CA: from TradingView (2599 bars)",
   "VERT.CA: from TradingView (2599 bars)"
  ],
- "runtime_s": 233
+ "runtime_s": 299
 }
