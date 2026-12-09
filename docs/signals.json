@@ -1,6 +1,6 @@
 {
- "version": "0.6.1",
- "generated_at": "2026-12-09T11:45:45Z",
+ "version": "0.6.2",
+ "generated_at": "2026-12-09T11:56:15Z",
  "provider": "yahoo",
  "validated": false,
  "mode": "trial",
@@ -14,19 +14,19 @@
    "open": 11.79,
    "high": 11.9,
    "low": 11.77,
-   "close": 11.8,
-   "volume": 543233.0,
+   "close": 11.78,
+   "volume": 573133.0,
    "source": "tradingview",
-   "at": "2026-12-09T13:45+02:00"
+   "at": "2026-12-09T13:47+02:00"
   },
   "JUFO.CA": {
    "open": 22.0,
    "high": 22.04,
    "low": 21.71,
-   "close": 21.72,
-   "volume": 215030.0,
+   "close": 21.74,
+   "volume": 233806.0,
    "source": "tradingview",
-   "at": "2026-12-09T13:46+02:00"
+   "at": "2026-12-09T13:56+02:00"
   }
  },
  "universe_size": 139,
@@ -47,6 +47,8 @@
   "min_gain_cost": 3.0,
   "slippage_pct": 0.1,
   "kill_dd": 0.1,
+  "trend": null,
+  "industry_guard": false,
   "capital": 1000.0,
   "free_slots": 0
  },
@@ -160,29 +162,6 @@
    "good_patterns": 6,
    "setups": [
     {
-     "symbol": "SAUD.CA",
-     "entry": 23.5,
-     "entry_max": 23.852,
-     "stop": 22.221,
-     "target": 25.631,
-     "target2": null,
-     "risk_pct": 5.44,
-     "gain_pct": 9.07,
-     "rr": 1.67,
-     "patterns": [
-      "macd_cross"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد"
-     ],
-     "expected_edge": 0.255,
-     "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 50.9,
-     "hist_trades": 11019,
-     "score": 73.5,
-     "bear_recent_ar": []
-    },
-    {
      "symbol": "COMI.CA",
      "entry": 126.11,
      "entry_max": 128.002,
@@ -209,15 +188,15 @@
      ]
     },
     {
-     "symbol": "ATLC.CA",
-     "entry": 5.44,
-     "entry_max": 5.522,
-     "stop": 4.939,
-     "target": 5.984,
+     "symbol": "SAUD.CA",
+     "entry": 23.5,
+     "entry_max": 23.852,
+     "stop": 22.221,
+     "target": 25.631,
      "target2": null,
-     "risk_pct": 9.21,
-     "gain_pct": 10.0,
-     "rr": 1.09,
+     "risk_pct": 5.44,
+     "gain_pct": 9.07,
+     "rr": 1.67,
      "patterns": [
       "macd_cross"
      ],
@@ -228,7 +207,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 50.9,
      "hist_trades": 11019,
-     "score": 51.9,
+     "score": 73.5,
      "bear_recent_ar": []
     },
     {
@@ -252,6 +231,29 @@
      "hist_win_rate": 50.9,
      "hist_trades": 11019,
      "score": 42.4,
+     "bear_recent_ar": []
+    },
+    {
+     "symbol": "ATLC.CA",
+     "entry": 5.44,
+     "entry_max": 5.522,
+     "stop": 4.939,
+     "target": 5.984,
+     "target2": null,
+     "risk_pct": 9.21,
+     "gain_pct": 10.0,
+     "rr": 1.09,
+     "patterns": [
+      "macd_cross"
+     ],
+     "patterns_ar": [
+      "تقاطع الماكد"
+     ],
+     "expected_edge": 0.255,
+     "best_pattern": "تقاطع الماكد",
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
+     "score": 51.9,
      "bear_recent_ar": []
     }
    ],
@@ -459,31 +461,6 @@
    "gate_closed": true,
    "decisions": [
     {
-     "symbol": "SAUD.CA",
-     "entry": 23.5,
-     "entry_max": 23.852,
-     "stop": 22.221,
-     "target": 25.631,
-     "target2": null,
-     "risk_pct": 5.44,
-     "gain_pct": 9.07,
-     "rr": 1.67,
-     "patterns": [
-      "macd_cross"
-     ],
-     "patterns_ar": [
-      "تقاطع الماكد"
-     ],
-     "expected_edge": 0.255,
-     "best_pattern": "تقاطع الماكد",
-     "hist_win_rate": 50.9,
-     "hist_trades": 11019,
-     "score": 73.5,
-     "bear_recent_ar": [],
-     "action": "راقب",
-     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
-    },
-    {
      "symbol": "COMI.CA",
      "entry": 126.11,
      "entry_max": 128.002,
@@ -509,18 +486,19 @@
       "قمة الملقاط"
      ],
      "action": "راقب",
-     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+     "warn": []
     },
     {
-     "symbol": "ATLC.CA",
-     "entry": 5.44,
-     "entry_max": 5.522,
-     "stop": 4.939,
-     "target": 5.984,
+     "symbol": "SAUD.CA",
+     "entry": 23.5,
+     "entry_max": 23.852,
+     "stop": 22.221,
+     "target": 25.631,
      "target2": null,
-     "risk_pct": 9.21,
-     "gain_pct": 10.0,
-     "rr": 1.09,
+     "risk_pct": 5.44,
+     "gain_pct": 9.07,
+     "rr": 1.67,
      "patterns": [
       "macd_cross"
      ],
@@ -531,10 +509,11 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 50.9,
      "hist_trades": 11019,
-     "score": 51.9,
+     "score": 73.5,
      "bear_recent_ar": [],
      "action": "راقب",
-     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+     "warn": []
     },
     {
      "symbol": "RMDA.CA",
@@ -559,7 +538,34 @@
      "score": 42.4,
      "bear_recent_ar": [],
      "action": "راقب",
-     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+     "warn": []
+    },
+    {
+     "symbol": "ATLC.CA",
+     "entry": 5.44,
+     "entry_max": 5.522,
+     "stop": 4.939,
+     "target": 5.984,
+     "target2": null,
+     "risk_pct": 9.21,
+     "gain_pct": 10.0,
+     "rr": 1.09,
+     "patterns": [
+      "macd_cross"
+     ],
+     "patterns_ar": [
+      "تقاطع الماكد"
+     ],
+     "expected_edge": 0.255,
+     "best_pattern": "تقاطع الماكد",
+     "hist_win_rate": 50.9,
+     "hist_trades": 11019,
+     "score": 51.9,
+     "bear_recent_ar": [],
+     "action": "راقب",
+     "reason": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+     "warn": []
     }
    ],
    "rules": [
@@ -668,8 +674,8 @@
     "entry_price": 11.79,
     "stop_price": 11.3974,
     "target_price": 12.4432,
-    "last_price": 11.8,
-    "unrealized_pct": -0.12,
+    "last_price": 11.78,
+    "unrealized_pct": -0.28,
     "days": 1,
     "due_today": false
    },
@@ -691,8 +697,8 @@
     "entry_price": 22.0,
     "stop_price": 20.9506,
     "target_price": 23.749,
-    "last_price": 21.72,
-    "unrealized_pct": -1.47,
+    "last_price": 21.74,
+    "unrealized_pct": -1.38,
     "days": 1,
     "due_today": false
    }
