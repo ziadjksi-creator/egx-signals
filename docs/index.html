@@ -352,7 +352,7 @@ function renderMine(){
     :'<div class="glass empty"><div class="big">💤</div>مفيش صفقات مفتوحة</div>';
   const S=J.summary||{};
   const wk=Date.now()-7*864e5,H=(J.history||[]).filter(p=>p.exit_date&&new Date(p.exit_date)>=wk),W=H.filter(p=>p.status==='win').length;
-  const mine=fills().filter(x=>x.sell>0&&x.sold&&new Date(x.sold)>=wk),mw=mine.filter(x=>fillNet(x)>0).length,bt=(BT&&BT.system||{}).avg_ret_pct;
+  const mine=fills().filter(x=>x.sell>0&&x.sold&&new Date(x.sold)>=wk),mw=mine.filter(x=>fillNet(x)>0).length,bt=((BT&&BT.at_recommended_capital&&BT.at_recommended_capital.system)||(BT&&BT.system)||{}).avg_ret_pct;
   const F=J.by_factor;
   $('perf').innerHTML=`<div class="glass note"><b>🗓️ مراجعة آخر 7 أيام</b>
    <div class="row"><span>صفقات النظام اللي اتقفلت</span><b>${H.length}${H.length?` • كسب ${W}`:''}${H.length?` • متوسط ${pc(H.reduce((a,p)=>a+(p.ret||0),0)/H.length,2)}`:''}</b></div>
