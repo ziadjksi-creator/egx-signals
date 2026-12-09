@@ -68,7 +68,7 @@ def _bootstrap_final(state, prev):
 def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out_dir = out_dir or DOCS
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
-    capital = float(capital or os.environ.get("CAPITAL", 100))
+    capital = float(capital or os.environ.get("CAPITAL", 1000))
     now = now or dt.datetime.now(dt.timezone.utc)
     os.makedirs(out_dir, exist_ok=True)
     kb = _load(os.path.join(out_dir, "patterns.json"))

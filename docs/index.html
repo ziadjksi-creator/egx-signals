@@ -88,7 +88,7 @@ svg text{font-size:10px;fill:var(--muted)}
 <p class="m">تحليل فني آلي وليس نصيحة مالية. التنفيذ يتم يدويًا من تطبيق ثاندر.</p>
 </main>
 <script>
-const UI_VERSION='0.5.5';
+const UI_VERSION='0.5.6';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const RG={bull:'صاعد 🟢',neutral:'محايد 🟡',bear:'هابط 🔴',unknown:'غير معروف'};
@@ -102,7 +102,7 @@ const num=v=>Math.round(v).toLocaleString('en-US');
 const egp=v=>n(num(v))+' ج';
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-function getCap(){const v=parseFloat($('cap').value);return v>0?v:100}
+function getCap(){const v=parseFloat($('cap').value);return v>0?v:1000}
 function appVer(){try{return APP&&APP.version?APP.version():''}catch(e){return''}}
 async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
 
@@ -227,7 +227,7 @@ function renderJournal(){
   $('journal').innerHTML=`<div class="card"><div class="grid">
    <div class="kv">اتقفلت<b>${S.closed}</b></div><div class="kv">نسبة الربح<b>${S.win_rate_pct==null?'-':n(S.win_rate_pct+'%')}</b></div><div class="kv">متوسط الصفقة<b>${S.avg_ret_pct==null?'-':n(S.avg_ret_pct+'%')}</b></div>
    <div class="kv">الإجمالي<b>${S.total_pct==null?'-':n(S.total_pct+'%')}</b></div><div class="kv">مفتوحة/منتظرة<b>${S.open}/${S.pending}</b></div><div class="kv">الاختبار/صفقة<b>${S.backtest_avg_ret_pct==null?'-':n(S.backtest_avg_ret_pct+'%')}</b></div></div>
-   <p class="m">${S.since?`من ${n(S.since)}. `:''}سجل النظام نفسه (صفقتين بحد أقصى، برأس مال يكفي أي سهم). بعد شهر تقريبًا هنعرف هل الواقع شبه الاختبار.${S.skipped?` اتلغت ${S.skipped} لأنها فتحت فوق حد الدخول.`:''}</p></div>
+   <p class="m">${S.since?`من ${n(S.since)}. `:''}سجل النظام نفسه (صفقتين بحد أقصى، على رأس مال ${n(DATA.capital||1000)} جنيه، وهو نفس اللي المنبه شغال عليه). بعد شهر تقريبًا هنعرف هل الواقع شبه الاختبار.${S.skipped?` اتلغت ${S.skipped} لأنها فتحت فوق حد الدخول.`:''}</p></div>
    ${A.map(p=>`<div class="card"><div class="row"><span class="sym">${tk(p.symbol)}</span><span class="tag">${st(p)}</span></div>
      ${p.entry_price?`<div class="row"><span>دخلت عند</span><b>${n(f(p.entry_price))}</b></div><div class="row"><span class="r">وقف</span><b class="r">${n(f(p.stop_price))}</b><span class="g">هدف</span><b class="g">${n(f(p.target_price))}</b></div>
      <div class="row"><span>دلوقتي</span><b>${n(f(p.last_price))} ${pc(p.unrealized_pct,2)}</b></div>${prog(p)}${DATA.live&&DATA.live[p.symbol]?`<div class="m">سعر الجلسة متأخر 15 دقيقة • آخر تحديث ${n(String(DATA.live[p.symbol].at||'').slice(11,16))}</div>`:''}`:`<div class="m">حد الدخول ${n(f(p.entry_max))} • إشارة ${n(p.signal_date)}</div>`}</div>`).join('')}
@@ -322,7 +322,7 @@ async function load(){
   $('ver').textContent=`واجهة v${UI_VERSION} • محرك v${DATA.version}`+(APP?` • تطبيق v${appVer()}`:'');
   render();renderKB();renderBT();if(!EDIT)renderPlan();webNotify();
 }
-$('cap').value=store.get('cap',100);
+$('cap').value=store.get('cap',1000);
 $('cap').oninput=()=>{render();if(!EDIT)renderPlan()};
 $('ver').textContent='v'+UI_VERSION+(APP?' • تطبيق v'+appVer():'');
 setupExtra();

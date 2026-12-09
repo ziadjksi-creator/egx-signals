@@ -29,7 +29,7 @@ jobs:
       - run: pip install pandas numpy yfinance
       - run: python run.py yahoo
         env:
-          CAPITAL: ${{ vars.CAPITAL || '100' }}
+          CAPITAL: ${{ vars.CAPITAL || '1000' }}   # your trading capital (EGP): the alarms pick trades you can afford
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Commit
         run: |
