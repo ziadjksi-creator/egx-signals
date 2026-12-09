@@ -1,6 +1,6 @@
 {
- "version": "0.9.2",
- "generated_at": "2026-12-09T13:26:23Z",
+ "version": "0.9.3",
+ "generated_at": "2026-12-09T13:29:17Z",
  "provider": "yahoo",
  "validated": false,
  "mode": "trial",
@@ -778,6 +778,17 @@
    "day": "2026-12-09",
    "at": "2026-12-09T15:24+02:00"
   },
+  "GTWL.CA": {
+   "price": 50.61,
+   "change_pct": 3.56,
+   "open": 48.87,
+   "high": 53.45,
+   "low": 47.7,
+   "volume": 3011132,
+   "prev_close": 48.87,
+   "day": "2026-12-09",
+   "at": "2026-12-09T14:29+02:00"
+  },
   "HDBK.CA": {
    "price": 99.95,
    "change_pct": 1.0,
@@ -1405,6 +1416,28 @@
    "day": "2026-12-09",
    "at": "2026-12-09T14:29+02:00"
   },
+  "SCEM.CA": {
+   "price": 93.9,
+   "change_pct": -2.08,
+   "open": 95.89,
+   "high": 95.95,
+   "low": 93.01,
+   "volume": 237218,
+   "prev_close": 95.89,
+   "day": "2026-12-09",
+   "at": "2026-12-09T14:29+02:00"
+  },
+  "SCTS.CA": {
+   "price": 502.55,
+   "change_pct": -1.64,
+   "open": 510.93,
+   "high": 539,
+   "low": 500.02,
+   "volume": 14909,
+   "prev_close": 510.93,
+   "day": "2026-12-09",
+   "at": "2026-12-09T15:24+02:00"
+  },
   "SDTI.CA": {
    "price": 88.37,
    "change_pct": -0.43,
@@ -1617,17 +1650,17 @@
    }
   ]
  },
- "universe_size": 137,
+ "universe_size": 140,
  "capital": 1000.0,
  "market": {
-  "stocks_scanned": 137,
-  "liquid": 137,
+  "stocks_scanned": 140,
+  "liquid": 140,
   "regime": "bear",
-  "breadth50": 29.9,
-  "breadth200": 41.6,
-  "advancers": 30,
-  "decliners": 104,
-  "index_change_pct": -0.97
+  "breadth50": 30.7,
+  "breadth200": 41.4,
+  "advancers": 31,
+  "decliners": 106,
+  "index_change_pct": -1.01
  },
  "money": {
   "slots": 2,
@@ -1648,7 +1681,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 137 سهم (137 سيولتهم كويسة). الاتجاه العام هابط، و29.9% من الأسهم فوق متوسط 50 يوم. صاعد 30 / هابط 104.",
+   "summary_ar": "فحصت 140 سهم (140 سيولتهم كويسة). الاتجاه العام هابط، و30.7% من الأسهم فوق متوسط 50 يوم. صاعد 31 / هابط 106.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
@@ -1658,7 +1691,7 @@
     {
      "name": "obv_accumulation",
      "ar": "تجميع على OBV",
-     "count": 9
+     "count": 10
     },
     {
      "name": "kumo_breakout",
@@ -1715,7 +1748,7 @@
     {
      "name": "bearish_engulfing",
      "ar": "الابتلاع البيعي",
-     "count": 31
+     "count": 32
     },
     {
      "name": "shooting_star",
@@ -1745,7 +1778,7 @@
    ]
   },
   "analyst": {
-   "summary_ar": "لقيت 10 فرصة اكتملت اليوم و105 نقطة دخول قريبة (من 159 نموذج لسه بيتكوّن). الاعتماد على: أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة (13 نمط).",
+   "summary_ar": "لقيت 10 فرصة اكتملت اليوم و106 نقطة دخول قريبة (من 162 نموذج لسه بيتكوّن). الاعتماد على: أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة (13 نمط).",
    "basis": "walk_forward",
    "good_patterns": 13,
    "setups": [
@@ -1771,7 +1804,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 52.0,
+     "score": 52.2,
      "bear_recent_ar": [],
      "adv": 12545896
     },
@@ -1797,7 +1830,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 32.8,
+     "score": 33.0,
      "bear_recent_ar": [],
      "adv": 8950254
     },
@@ -1821,7 +1854,7 @@
      "best_pattern": "الرأس والكتفين المقلوب",
      "hist_win_rate": 51.8,
      "hist_trades": 489,
-     "score": 32.4,
+     "score": 32.6,
      "bear_recent_ar": [],
      "adv": 8535184
     },
@@ -1845,7 +1878,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 77.8,
+     "score": 78.1,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "ماروبوزو هابط"
@@ -1920,7 +1953,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 42.5,
+     "score": 42.7,
      "bear_recent_ar": [],
      "adv": 20411480
     },
@@ -1944,7 +1977,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.2,
+     "score": 53.4,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -1995,7 +2028,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.5,
+     "score": 42.7,
      "bear_recent_ar": [],
      "adv": 15661691
     }
@@ -2225,7 +2258,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 52.0,
+     "score": 52.2,
      "bear_recent_ar": [],
      "adv": 12545896,
      "action": "راقب",
@@ -2244,7 +2277,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 38,
+     "beats_pct": 39,
      "exp_ret": 0.7,
      "hold": {
       "p25": 3,
@@ -2304,7 +2337,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 32.8,
+     "score": 33.0,
      "bear_recent_ar": [],
      "adv": 8950254,
      "action": "راقب",
@@ -2320,7 +2353,7 @@
       "earnings_release_next_date": "2027-03-03"
      },
      "conf": 49,
-     "beats_pct": 33,
+     "beats_pct": 34,
      "exp_ret": 0.69,
      "hold": {
       "p25": 3,
@@ -2376,7 +2409,7 @@
      "best_pattern": "الرأس والكتفين المقلوب",
      "hist_win_rate": 51.8,
      "hist_trades": 489,
-     "score": 32.4,
+     "score": 32.6,
      "bear_recent_ar": [],
      "adv": 8535184,
      "action": "راقب",
@@ -2391,7 +2424,7 @@
       "return_on_equity": 29.127
      },
      "conf": 49,
-     "beats_pct": 31,
+     "beats_pct": 32,
      "exp_ret": 0.68,
      "hold": {
       "p25": 3,
@@ -2447,7 +2480,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5382,
-     "score": 77.8,
+     "score": 78.1,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "ماروبوزو هابط"
@@ -2472,7 +2505,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 13,
+     "beats_pct": 14,
      "exp_ret": 0.68,
      "hold": {
       "p25": 3,
@@ -2481,8 +2514,8 @@
      },
      "why_up": [],
      "why_down": [
-      "أغلب السوق هابط",
-      "تذبذب عالي"
+      "تذبذب عالي",
+      "أغلب السوق هابط"
      ],
      "conf_base": 49,
      "conf_notes": [],
@@ -2491,7 +2524,7 @@
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 87% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 86% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -2618,7 +2651,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 43,
+     "beats_pct": 45,
      "exp_ret": 0.72,
      "hold": {
       "p25": 3,
@@ -2678,7 +2711,7 @@
      "best_pattern": "المثلث المتماثل",
      "hist_win_rate": 52.4,
      "hist_trades": 1840,
-     "score": 42.5,
+     "score": 42.7,
      "bear_recent_ar": [],
      "adv": 20411480,
      "action": "راقب",
@@ -2697,7 +2730,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 25,
+     "beats_pct": 26,
      "exp_ret": 0.68,
      "hold": {
       "p25": 3,
@@ -2755,7 +2788,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 53.2,
+     "score": 53.4,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -2858,7 +2891,7 @@
       "at": "2026-12-09T12:32:49+00:00"
      },
      "conf": 49,
-     "beats_pct": 43,
+     "beats_pct": 44,
      "exp_ret": 0.72,
      "hold": {
       "p25": 3,
@@ -2916,7 +2949,7 @@
      "best_pattern": "تقاطع الماكد",
      "hist_win_rate": 51.0,
      "hist_trades": 11082,
-     "score": 42.5,
+     "score": 42.7,
      "bear_recent_ar": [],
      "adv": 15661691,
      "action": "راقب",
@@ -2932,7 +2965,7 @@
       "earnings_release_next_date": "2027-03-03"
      },
      "conf": 49,
-     "beats_pct": 30,
+     "beats_pct": 31,
      "exp_ret": 0.68,
      "hold": {
       "p25": 3,
@@ -3055,11 +3088,7 @@
   "history": []
  },
  "picks": [],
- "errors": [
-  "GTWL.CA: no data",
-  "SCEM.CA: Failed to perform, curl: (28) Operation timed out after 30001 milliseconds with 0 bytes received. Se",
-  "SCTS.CA: no data"
- ],
+ "errors": [],
  "kb_date": "2026-12-09T13:17:22Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية"
 }
