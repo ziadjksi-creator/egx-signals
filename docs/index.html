@@ -176,7 +176,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.19.0';
+const UI_VERSION='0.20.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -351,7 +351,14 @@ function renderMine(){
      <div class="lvl" style="margin-top:10px"><div><small>وقف</small><b class="dn">${f(s||p.stop_ref)}</b></div><div><small>دخلت</small><b>${f(e||p.entry_ref)}</b></div><div><small>هدف</small><b class="up">${f(t||p.target_ref)}</b></div></div>${bar}</div>`}).join('')
     :'<div class="glass empty"><div class="big">💤</div>مفيش صفقات مفتوحة</div>';
   const S=J.summary||{};
-  $('perf').innerHTML=`<div class="kpis">
+  const wk=Date.now()-7*864e5,H=(J.history||[]).filter(p=>p.exit_date&&new Date(p.exit_date)>=wk),W=H.filter(p=>p.status==='win').length;
+  const mine=fills().filter(x=>x.sell>0&&x.sold&&new Date(x.sold)>=wk),mw=mine.filter(x=>fillNet(x)>0).length,bt=(BT&&BT.system||{}).avg_ret_pct;
+  const F=J.by_factor;
+  $('perf').innerHTML=`<div class="glass note"><b>🗓️ مراجعة آخر 7 أيام</b>
+   <div class="row"><span>صفقات النظام اللي اتقفلت</span><b>${H.length}${H.length?` • كسب ${W}`:''}${H.length?` • متوسط ${pc(H.reduce((a,p)=>a+(p.ret||0),0)/H.length,2)}`:''}</b></div>
+   <div class="row"><span>صفقاتك اللي قفلتها</span><b>${mine.length}${mine.length?` • كسب ${mw} • ${(mine.reduce((a,x)=>a+fillEGP(x),0)>0?'+':'')+num(mine.reduce((a,x)=>a+fillEGP(x),0))} ج`:''}</b></div>
+   <div class="m">الاختبار بيقول متوسط الصفقة ${pc(bt,2)}. بعد كام أسبوع المقارنة دي هتقولك هل الواقع ماشي زي الاختبار.</div>
+   ${F&&F.closed>=5?`<div class="m" style="margin-top:6px">قرار اللجنة وقت الدخول: ${Object.entries(F.committee||{}).map(([k,v])=>`${esc(k)} ${pc(v.avg_ret_pct,2)} (${v.n})`).join(' • ')}<br>الأخبار: ${Object.entries(F.news||{}).map(([k,v])=>`${({positive:'إيجابية',negative:'سلبية',neutral:'محايدة'})[k]||k} ${pc(v.avg_ret_pct,2)} (${v.n})`).join(' • ')}</div>`:'<div class="m" style="margin-top:6px">البرنامج بيسجل رأي اللجنة والأخبار وقت كل دخول، وبعد 5 صفقات هيوريك أنهي إشارة فرقت فعلًا في الواقع.</div>'}</div>`+`<div class="kpis">
    <div class="glass kpi"><b>${S.closed||0}</b><span>صفقة اتقفلت</span></div>
    <div class="glass kpi"><b>${S.win_rate_pct==null?'—':S.win_rate_pct+'%'}</b><span>نسبة الكسب</span></div>
    <div class="glass kpi"><b class="${S.total_pct>0?'up':S.total_pct<0?'dn':''}">${S.total_pct==null?'—':(S.total_pct>0?'+':'')+S.total_pct+'%'}</b><span>الإجمالي</span></div></div>

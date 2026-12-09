@@ -419,7 +419,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                  "body": f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. مفيش صفقات جديدة لحد "
                          f"{account['paused_until']}، والصفقات المفتوحة بتكمل على خطتها."}]
                if account.get("paused_until") else []),
-           "journal": {"summary": jsum,
+           "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],

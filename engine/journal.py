@@ -41,6 +41,10 @@ def record(journal, eligible, signal_date, max_pos=MAX_POS, capital=None):
                "patterns_ar": d.get("patterns_ar", []), "status": "pending"}
         if d.get("shares") and capital:
             pos.update(shares=int(d["shares"]), capital=float(capital))
+        # what the system thought at entry, so live results can later show which signals really matter
+        pos["at_entry"] = {"conf": d.get("conf"), "exp_ret": d.get("exp_ret"), "beats_pct": d.get("beats_pct"),
+                           "news": (d.get("news") or {}).get("score"),
+                           "committee": (d.get("committee") or {}).get("verdict")}
         journal["positions"].append(pos)
         added.append(pos)
         held.add(d["symbol"])
@@ -232,3 +236,24 @@ def last_trading_day(local_date):
     while d.weekday() in (4, 5):  # Fri, Sat
         d -= pd.Timedelta(days=1)
     return str(d.date())
+
+
+def by_factor(journal):
+    """Live check of the extra signals (can't be backtested): average result of closed trades split by the
+    committee verdict, the news tone and the model's ranking at entry."""
+    rows = [p for p in journal["positions"] if p.get("status") in ("win", "loss") and p.get("ret") is not None and p.get("at_entry")]
+    if not rows:
+        return {"closed": 0}
+    def grp(fn):
+        g = {}
+        for p in rows:
+            k = fn(p["at_entry"])
+            if k is None:
+                continue
+            g.setdefault(k, []).append(p["ret"])
+        return {k: {"n": len(v), "avg_ret_pct": round(sum(v) / len(v), 2), "win_pct": round(100 * sum(x > 0 for x in v) / len(v))}
+                for k, v in g.items()}
+    return {"closed": len(rows),
+            "committee": grp(lambda a: a.get("committee")),
+            "news": grp(lambda a: None if a.get("news") is None else ("positive" if a["news"] > 0.2 else "negative" if a["news"] < -0.2 else "neutral")),
+            "rank": grp(lambda a: None if a.get("beats_pct") is None else ("top" if a["beats_pct"] >= 70 else "rest"))}
