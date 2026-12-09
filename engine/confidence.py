@@ -35,6 +35,7 @@ FEATS = [  # key, Arabic reason when it pushes confidence up, Arabic reason when
     ("sector", "قطاعه من أقوى القطاعات دلوقتي", "قطاعه ضعيف دلوقتي"),
     ("tscan", "ترند صاعد ثابت إحصائيًا", "مفيش ترند واضح"),
     ("hmm", "حالة السوق الخفية هادية وصاعدة (HMM)", "حالة السوق الخفية متقلبة (HMM)"),
+    ("rs_high", "قوته قدام السوق في أعلى مستوى في 3 شهور", "قوته قدام السوق مش في القمة"),
     ("tom", "توقيت آخر/أول الشهر (السيولة بتدخل)", "نص الشهر"),
     ("ramadan", "موسم رمضان", "برا موسم رمضان"),
     ("dow", "يوم الأسبوع ده تاريخيًا أحسن للدخول", "يوم الأسبوع ده تاريخيًا أضعف للدخول"),
@@ -139,6 +140,13 @@ def add_sectors(stocks, mkt, industry_map):
     return dict(mkt, sector_rs=out)
 
 
+def _rs_high(c, ew):
+    """1 when the stock's price relative to the market is at its highest in 60 sessions (RS-line breakout)."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rs = pd.Series(c / ew)
+    return (rs >= rs.rolling(60, min_periods=40).max()).astype(float).to_numpy()
+
+
 def matrix(st, mkt, sel):
     """Feature matrix (n_bars x 14) for one prepared stock, plus the pattern score/count arrays."""
     c = st["close"]
@@ -169,6 +177,7 @@ def matrix(st, mkt, sel):
             if "sector_rs" in mkt and st["sym"] in mkt["sector_rs"] else np.full(n, np.nan),
             np.clip(st["tscan"], -10, 10) if "tscan" in st else np.full(n, np.nan),
             mkt["hmm"].reindex(d).to_numpy(float) if "hmm" in mkt else np.full(n, np.nan),
+            _rs_high(c, ew),
             seasonal(d)])
     return X, edge, cnt
 
