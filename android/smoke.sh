@@ -13,8 +13,13 @@ sleep 35
 adb exec-out screencap -p > "$OUT/screen.png"
 adb shell cmd jobscheduler run -f "$PKG" 4242 > "$OUT/job.txt" 2>&1
 sleep 25
-adb shell am start -n "$PKG/.MainActivity" --ez egx_selftest true >> "$OUT/start.txt" 2>&1
-sleep 40   # the self-test schedules an alarm 20 s ahead: wait for AlarmReceiver to ring it
+# a plain `am start` only brings the running app to front; --activity-single-top delivers the extra (onNewIntent)
+adb shell am start --activity-single-top -n "$PKG/.MainActivity" --ez egx_selftest true >> "$OUT/start.txt" 2>&1
+sleep 8
+if ! adb logcat -d | grep -q "selftest"; then   # fallback: cold start (onCreate)
+  adb shell am start -S -n "$PKG/.MainActivity" --ez egx_selftest true >> "$OUT/start.txt" 2>&1
+fi
+sleep 35   # the self-test schedules an alarm 20 s ahead: wait for AlarmReceiver to ring it
 adb shell dumpsys notification --noredact > "$OUT/notif_all.txt" 2>&1
 grep -A6 "pkg=$PKG" "$OUT/notif_all.txt" > "$OUT/notifications.txt" || true
 rm -f "$OUT/notif_all.txt"
