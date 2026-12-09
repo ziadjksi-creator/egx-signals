@@ -174,7 +174,7 @@ footer{text-align:center;color:var(--m);font-size:11.5px;padding:22px 10px 8px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.9.1';
+const UI_VERSION='0.9.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -617,6 +617,8 @@ async function load(manual){
   rf.classList.remove('spin');
   if(!d){if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';if(manual)toast('مفيش اتصال');return}
   const changed=!DATA||d.generated_at!==DATA.generated_at;
+  const sig=x=>(x.watchlist||[]).map(w=>w.symbol).join('|')+'#'+x.decision_date;
+  if(DATA&&sig(DATA)!==sig(d)){toast('🔔 قرار اليوم اتحدث');buzz();setTimeout(buzz,250)}
   DATA=d;BT=b||BT;UNI=u||UNI;
   if(changed||manual){renderHead();renderOps();renderMine();renderReal();renderMarket();renderTrust();flashPrices();strongNotify();syncApp()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');

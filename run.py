@@ -19,6 +19,29 @@ KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "r
 STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
 
 
+def decision_alert(state, final, now):
+    """Phone alarm whenever "today's decision" changes (a new decision, stocks added or removed). The alert stays in the feed for 6 hours with a stable id, so each phone rings once."""
+    wl = (final or {}).get("watchlist") or []
+    sig = "|".join(w["symbol"] for w in wl)  # symbols only: intraday prices can't make it ring again
+    sig = f"{(final or {}).get('date')}#{sig}"
+    if state.get("decision_sig") != sig:
+        first = "decision_sig" not in state
+        state["decision_sig"], state["decision_changed_at"] = sig, now.isoformat(timespec="seconds")
+        if first:  # first run with this feature: remember, don't ring for the old decision
+            state["decision_changed_at"] = "2000-01-01T00:00:00+00:00"
+    t = dt.datetime.fromisoformat(state["decision_changed_at"])
+    if (now - t).total_seconds() > 6 * 3600:
+        return []
+    import hashlib
+    hid = hashlib.md5(sig.encode()).hexdigest()[:10]
+    if wl:
+        parts = [f"{w['symbol'].replace('.CA', '')} ({(w.get('committee') or {}).get('verdict') or 'راقب'})" for w in wl]
+        body = "قرار اليوم بقى: " + "، ".join(parts) + ". افتح التطبيق وشوف التفاصيل."
+    else:
+        body = "قرار اليوم بقى: مفيش صفقات. الانتظار أحسن دلوقتي."
+    return [{"id": f"decision:{hid}", "type": "entry", "symbol": "", "at": 0, "title": "🔔 قرار اليوم اتحدث", "body": body}]
+
+
 def committee(c, gate_closed):
     """Three independent experts look at the same card from different sides; each votes ok / caution / no.
     The speculator reads price action (the tested system), the fundamental analyst reads the company's books,
@@ -317,7 +340,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "preview": eligible[:4] if session == "open" else [],
            "exits": exits,
            "alerts": jr.alerts(journal, session, bar_date, int(now.timestamp() * 1000)) + strong_alerts(
-               state.get("final"), exe, session) + (
+               state.get("final"), exe, session) + decision_alert(state, state.get("final"), now) + (
                [{"id": "pause:" + account["paused_until"], "type": "risk", "symbol": "", "at": 0,
                  "title": "إيقاف مؤقت للدخول",
                  "body": f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. مفيش صفقات جديدة لحد "

@@ -529,3 +529,16 @@ def test_liquidity_cap_and_managed_stop():
     l[5], c[5] = 9.6, 9.6
     r_be, _ = _sim_managed(o, h, l, c, 0, 5, 30, 5, 0.0, "be")
     assert abs(r_be) < 1e-9  # the stop moved to entry after a 1R close: the dip to 9.6 exits at break-even
+
+
+def test_decision_change_rings_once():
+    import datetime as dt
+    import run
+    st, now = {}, dt.datetime(2026, 12, 9, 13, 0, tzinfo=dt.timezone.utc)
+    f1 = {"date": "2026-12-08", "watchlist": [{"symbol": "SNFC.CA"}]}
+    assert run.decision_alert(st, f1, now) == []          # first run: remember only
+    f2 = {"date": "2026-12-09", "watchlist": [{"symbol": "JUFO.CA"}]}
+    a = run.decision_alert(st, f2, now)
+    assert len(a) == 1 and "JUFO" in a[0]["body"]
+    assert run.decision_alert(st, f2, now + dt.timedelta(hours=1))[0]["id"] == a[0]["id"]   # same id -> rings once
+    assert run.decision_alert(st, f2, now + dt.timedelta(hours=7)) == []
