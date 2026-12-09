@@ -1,6 +1,6 @@
 {
- "version": "0.22.0",
- "generated_at": "2026-12-09T16:03:54Z",
+ "version": "0.23.0",
+ "generated_at": "2026-12-09T16:06:29Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -1872,6 +1872,12 @@
     "sma200": 199.22
    },
    {
+    "symbol": "GTWL.CA",
+    "mom_pct": 134.1,
+    "price": 50.61,
+    "sma200": 36.032
+   },
+   {
     "symbol": "AJWA.CA",
     "mom_pct": 111.5,
     "price": 305.82,
@@ -1912,12 +1918,6 @@
     "mom_pct": 50.9,
     "price": 93.9,
     "sma200": 75.895
-   },
-   {
-    "symbol": "AMOC.CA",
-    "mom_pct": 48.3,
-    "price": 11.37,
-    "sma200": 10.145
    }
   ],
   "active": false
@@ -2083,8 +2083,8 @@
   "stocks_scanned": 168,
   "liquid": 168,
   "regime": "bear",
-  "breadth50": 28.6,
-  "breadth200": 39.2,
+  "breadth50": 29.2,
+  "breadth200": 39.8,
   "advancers": 33,
   "decliners": 134,
   "index_change_pct": -1.08
@@ -2108,7 +2108,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 168 سهم (168 سيولتهم كويسة). الاتجاه العام هابط، و28.6% من الأسهم فوق متوسط 50 يوم. صاعد 33 / هابط 134.",
+   "summary_ar": "فحصت 168 سهم (168 سيولتهم كويسة). الاتجاه العام هابط، و29.2% من الأسهم فوق متوسط 50 يوم. صاعد 33 / هابط 134.",
    "patterns_today": [
     {
      "name": "hammer",
@@ -2151,6 +2151,11 @@
      "count": 5
     },
     {
+     "name": "trend_scan_up",
+     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
+     "count": 4
+    },
+    {
      "name": "stoch_oversold_cross",
      "ar": "تقاطع الاستوكاستك من التشبع",
      "count": 4
@@ -2161,13 +2166,8 @@
      "count": 4
     },
     {
-     "name": "trend_scan_up",
-     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
-     "count": 3
-    },
-    {
-     "name": "bullish_harami",
-     "ar": "هارامي شرائي",
+     "name": "macd_hist_turn",
+     "ar": "هيستوجرام الماكد قلب لفوق في ترند صاعد",
      "count": 3
     }
    ],
@@ -2193,13 +2193,13 @@
      "count": 5
     },
     {
-     "name": "hanging_man",
-     "ar": "الرجل المشنوق",
-     "count": 3
-    },
-    {
      "name": "bearish_marubozu",
      "ar": "ماروبوزو هابط",
+     "count": 4
+    },
+    {
+     "name": "hanging_man",
+     "ar": "الرجل المشنوق",
      "count": 3
     }
    ]
@@ -2361,7 +2361,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 35.6,
+     "score": 35.4,
      "bear_recent_ar": [],
      "adv": 6460321
     },
@@ -2385,7 +2385,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 20.8,
+     "score": 20.7,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -3021,7 +3021,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 35.6,
+     "score": 35.4,
      "bear_recent_ar": [],
      "adv": 6460321,
      "action": "راقب",
@@ -3098,7 +3098,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 48.4,
      "hist_trades": 8359,
-     "score": 20.8,
+     "score": 20.7,
      "bear_recent_ar": [
       "الابتلاع البيعي",
       "قمة الملقاط"
@@ -3114,7 +3114,7 @@
       "industry": "Chemicals: Agricultural"
      },
      "conf": 47,
-     "beats_pct": 26,
+     "beats_pct": 28,
      "exp_ret": 0.56,
      "hold": {
       "p25": 3,
@@ -3263,6 +3263,7 @@
   "GGRN.CA: from TradingView (435 bars)",
   "GOUR.CA: from TradingView (201 bars)",
   "GPIM.CA: from TradingView (519 bars)",
+  "GTWL.CA: from TradingView (519 bars)",
   "KORA.CA: from TradingView (124 bars)",
   "KRDI.CA: from TradingView (519 bars)",
   "NAPR.CA: from TradingView (331 bars)",
