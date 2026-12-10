@@ -15,5 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install pandas numpy yfinance
+      - run: pip install websocket-client
       - run: python tools/probe.py "${{ inputs.period }}" "${{ inputs.limit }}"
-      - run: scripts/commit_outputs.sh "probe" docs/probe.json
+      - run: python tools/corp_probe.py
+      - run: scripts/commit_outputs.sh "probe" docs/probe.json docs/corp_probe.json
