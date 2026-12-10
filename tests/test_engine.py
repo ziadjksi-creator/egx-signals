@@ -774,7 +774,7 @@ def test_price_cache_roundtrip():
     import pandas as pd
     from engine import data
     d = data.synthetic("S1", n=120, seed=1)
-    d.index = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=len(d))
+    d.index = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=len(d), freq="C", weekmask="Sun Mon Tue Wed Thu")
     t = tempfile.mkdtemp()
     data._cache_save(t, "S1.CA", d)
     back = data._cache_load(t, "S1.CA")
@@ -783,6 +783,26 @@ def test_price_cache_roundtrip():
     old.index = old.index - pd.Timedelta(days=60)
     data._cache_save(t, "S2.CA", old)
     assert data._cache_load(t, "S2.CA") is None          # stale cache is not used
+    fake = d.copy()
+    fake.index = pd.bdate_range(end=pd.Timestamp.now().normalize(), periods=len(d))   # Mon-Fri: not an EGX feed
+    data._cache_save(t, "S3.CA", fake)
+    assert data._cache_load(t, "S3.CA") is None          # test data in the cache never reaches the research
+
+
+def test_price_cache_is_not_in_git_and_holds_only_real_feeds():
+    import os
+    import subprocess
+    from engine import data
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    assert ".cache/" in open(os.path.join(root, ".gitignore")).read()
+    try:
+        tracked = subprocess.run(["git", "ls-files", ".cache"], cwd=root, capture_output=True, text=True).stdout
+    except OSError:
+        tracked = ""
+    assert not tracked.strip()    # a tracked copy is restored by `git reset --hard` before the cache is saved
+    t = __import__("tempfile").mkdtemp()
+    data.fetch_universe("synthetic", "1y", ["S1.CA"], with_index=False, cache_dir=t)
+    assert not os.listdir(t)
 
 
 def _walk(n=320, seed=5, px=10.0):
@@ -1254,7 +1274,10 @@ def test_employee_life_works_for_real_and_only_proposes(tmp_path):
 
 def test_research_keeps_a_stock_on_yahoo_when_yahoo_misses_once(tmp_path, monkeypatch):
     from engine import data
+    import pandas as pd
     df = data.synthetic("X", n=200)
+    df.index = pd.bdate_range(end=pd.Timestamp.now().normalize() - pd.Timedelta(days=1), periods=len(df),
+                              freq="C", weekmask="Sun Mon Tue Wed Thu")   # EGX trading days, like the real feed
     calls = {"n": 0}
 
     def flaky(s, period=None):

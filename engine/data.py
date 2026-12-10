@@ -204,6 +204,13 @@ def _cache_save(cache_dir, s, d, src=None):
         pass
 
 
+def egx_calendar(index, max_off=0.05):
+    """EGX trades Sunday to Thursday. A history with many Friday/Saturday bars isn't a real EGX feed (test data
+    once got committed into the price cache and fed the research a fake 2-year history for one stock)."""
+    idx = pd.DatetimeIndex(index)
+    return bool(len(idx)) and float(idx.day_of_week.isin([4, 5]).mean()) <= max_off
+
+
 def _cache_load(cache_dir, s, max_age_days=10):
     """The last good history of a stock, if it isn't older than max_age_days (a source hiccup shouldn't change
     which stocks the research sees, but a stock that stopped trading must eventually drop out)."""
@@ -213,6 +220,8 @@ def _cache_load(cache_dir, s, max_age_days=10):
             return None
         d = pd.read_csv(p, index_col=0, parse_dates=True, compression="gzip")
         if (pd.Timestamp.now().normalize() - d.index[-1]).days > max_age_days:
+            return None
+        if not egx_calendar(d.index):
             return None
         return _clean(d)
     except Exception:  # noqa: BLE001
@@ -284,7 +293,7 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True,
             dfs[s], acts = corp.adjust(dfs[s])
             if acts:
                 errors.append(f"{s}: adjusted " + ", ".join(f"{a['date']} x{a['as_fraction']}" for a in acts))
-        if cache_dir and s in dfs and not cached:
+        if cache_dir and provider == "yahoo" and s in dfs and not cached:   # only real feeds go in the cache
             _cache_save(cache_dir, s, dfs[s], src="tv" if any(x.startswith(f"{s}: from TradingView") for x in errors[-2:]) else provider)
     index_df, src = None, "none"
     if not with_index:

@@ -281,7 +281,8 @@ def main(out_dir=None, provider="yahoo"):
     problems, health = check(sig, bt)
     fixed = repair(problems)
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
-    dfs, _, _, errs = data.fetch_universe(provider, "2y", syms, with_index=False, cache_dir=CACHE)
+    dfs, _, _, errs = data.fetch_universe(provider, "2y", syms, with_index=False,
+                                          cache_dir=CACHE if provider == "yahoo" else None)  # never cache test data
     prev = _load(os.path.join(out_dir, "learned.json")) or {}
     rolled = roll_up_library()
     rows = _library()
