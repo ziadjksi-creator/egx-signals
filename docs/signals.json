@@ -1,6 +1,6 @@
 {
- "version": "0.64.2",
- "generated_at": "2026-12-10T23:12:56Z",
+ "version": "0.65.0",
+ "generated_at": "2026-12-10T23:20:00Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -3594,18 +3594,6 @@
   ]
  },
  "levels": {
-  "TAQA.CA": {
-   "support": 13.2,
-   "resistance": 13.9,
-   "pivot": {
-    "p": 13.537,
-    "r1": 13.773,
-    "s1": 13.173
-   },
-   "poc": 16.747,
-   "beta": 0.85,
-   "rs_pct": -7.7
-  },
   "AIDC.CA": {
    "support": 0.453,
    "resistance": 0.525,
@@ -3617,102 +3605,6 @@
    "poc": 0.553,
    "beta": 2.32,
    "rs_pct": -21.1
-  },
-  "ETEL.CA": {
-   "support": 134.1,
-   "resistance": 140.0,
-   "pivot": {
-    "p": 133.227,
-    "r1": 136.983,
-    "s1": 126.963
-   },
-   "poc": 134.85,
-   "beta": 1.33,
-   "rs_pct": 15.7
-  },
-  "GIHD.CA": {
-   "support": 47.0,
-   "resistance": 52.5,
-   "pivot": {
-    "p": 49.077,
-    "r1": 51.833,
-    "s1": 45.653
-   },
-   "poc": 47.978,
-   "beta": 2.36,
-   "rs_pct": -25.6
-  },
-  "GPIM.CA": {
-   "support": 1.54,
-   "resistance": 1.67,
-   "pivot": {
-    "p": 1.653,
-    "r1": 1.757,
-    "s1": 1.587
-   },
-   "poc": 1.682,
-   "beta": 1.43,
-   "rs_pct": 11.3
-  },
-  "INFI.CA": {
-   "support": 143.01,
-   "resistance": 160.0,
-   "pivot": {
-    "p": 135.01,
-    "r1": 146.02,
-    "s1": 120.19
-   },
-   "poc": 148.211,
-   "beta": 1.26,
-   "rs_pct": 17.0
-  },
-  "SCTS.CA": {
-   "support": 470.0,
-   "resistance": 547.9,
-   "pivot": {
-    "p": 512.36,
-    "r1": 574.11,
-    "s1": 461.72
-   },
-   "poc": 515.857,
-   "beta": 0.44,
-   "rs_pct": -9.6
-  },
-  "AMII.CA": {
-   "support": 7.74,
-   "resistance": 10.78,
-   "pivot": {
-    "p": 8.193,
-    "r1": 8.517,
-    "s1": 7.767
-   },
-   "poc": 9.692,
-   "beta": 2.99,
-   "rs_pct": -25.6
-  },
-  "FERC.CA": {
-   "support": 61.0,
-   "resistance": 68.39,
-   "pivot": {
-    "p": 65.823,
-    "r1": 68.597,
-    "s1": 63.257
-   },
-   "poc": 63.743,
-   "beta": 1.66,
-   "rs_pct": -12.3
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
-   },
-   "poc": 11.191,
-   "beta": 0.42,
-   "rs_pct": 13.2
   },
   "JUFO.CA": {
    "support": 21.7,
@@ -3726,6 +3618,18 @@
    "beta": 1.33,
    "rs_pct": -11.4
   },
+  "TAQA.CA": {
+   "support": 13.2,
+   "resistance": 13.9,
+   "pivot": {
+    "p": 13.537,
+    "r1": 13.773,
+    "s1": 13.173
+   },
+   "poc": 16.747,
+   "beta": 0.85,
+   "rs_pct": -7.7
+  },
   "RAYA.CA": {
    "support": 5.72,
    "resistance": 6.75,
@@ -3738,29 +3642,101 @@
    "beta": 1.7,
    "rs_pct": -3.5
   },
-  "PHGC.CA": {
-   "support": 0.08,
-   "resistance": 0.082,
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
    "pivot": {
-    "p": 0.078,
-    "r1": 0.079,
-    "s1": 0.075
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
    },
-   "poc": 0.081,
-   "beta": 0.51,
-   "rs_pct": -0.5
+   "poc": 11.191,
+   "beta": 0.42,
+   "rs_pct": 13.2
   },
-  "CSAG.CA": {
-   "support": 36.5,
-   "resistance": 37.36,
+  "ETEL.CA": {
+   "support": 134.1,
+   "resistance": 140.0,
    "pivot": {
-    "p": 36.367,
-    "r1": 38.313,
-    "s1": 33.733
+    "p": 133.227,
+    "r1": 136.983,
+    "s1": 126.963
    },
-   "poc": 38.109,
-   "beta": 1.12,
-   "rs_pct": 2.2
+   "poc": 134.85,
+   "beta": 1.33,
+   "rs_pct": 15.7
+  },
+  "INFI.CA": {
+   "support": 143.01,
+   "resistance": 160.0,
+   "pivot": {
+    "p": 135.01,
+    "r1": 146.02,
+    "s1": 120.19
+   },
+   "poc": 148.211,
+   "beta": 1.26,
+   "rs_pct": 17.0
+  },
+  "GPIM.CA": {
+   "support": 1.54,
+   "resistance": 1.67,
+   "pivot": {
+    "p": 1.653,
+    "r1": 1.757,
+    "s1": 1.587
+   },
+   "poc": 1.682,
+   "beta": 1.43,
+   "rs_pct": 11.3
+  },
+  "FERC.CA": {
+   "support": 61.0,
+   "resistance": 68.39,
+   "pivot": {
+    "p": 65.823,
+    "r1": 68.597,
+    "s1": 63.257
+   },
+   "poc": 63.743,
+   "beta": 1.66,
+   "rs_pct": -12.3
+  },
+  "SCTS.CA": {
+   "support": 470.0,
+   "resistance": 547.9,
+   "pivot": {
+    "p": 512.36,
+    "r1": 574.11,
+    "s1": 461.72
+   },
+   "poc": 515.857,
+   "beta": 0.44,
+   "rs_pct": -9.6
+  },
+  "GIHD.CA": {
+   "support": 47.0,
+   "resistance": 52.5,
+   "pivot": {
+    "p": 49.077,
+    "r1": 51.833,
+    "s1": 45.653
+   },
+   "poc": 47.978,
+   "beta": 2.36,
+   "rs_pct": -25.6
+  },
+  "AMII.CA": {
+   "support": 7.74,
+   "resistance": 10.78,
+   "pivot": {
+    "p": 8.193,
+    "r1": 8.517,
+    "s1": 7.767
+   },
+   "poc": 9.692,
+   "beta": 2.99,
+   "rs_pct": -25.6
   },
   "GOUR.CA": {
    "support": 13.87,
@@ -3774,17 +3750,17 @@
    "beta": 1.34,
    "rs_pct": -11.1
   },
-  "ETRS.CA": {
-   "support": 10.75,
-   "resistance": 11.58,
+  "CSAG.CA": {
+   "support": 36.5,
+   "resistance": 37.36,
    "pivot": {
-    "p": 11.033,
-    "r1": 11.317,
-    "s1": 10.717
+    "p": 36.367,
+    "r1": 38.313,
+    "s1": 33.733
    },
-   "poc": 11.025,
-   "beta": 0.9,
-   "rs_pct": 11.7
+   "poc": 38.109,
+   "beta": 1.12,
+   "rs_pct": 2.2
   },
   "ASCM.CA": {
    "support": 44.25,
@@ -3797,6 +3773,30 @@
    "poc": 55.599,
    "beta": 2.0,
    "rs_pct": -4.6
+  },
+  "ETRS.CA": {
+   "support": 10.75,
+   "resistance": 11.58,
+   "pivot": {
+    "p": 11.033,
+    "r1": 11.317,
+    "s1": 10.717
+   },
+   "poc": 11.025,
+   "beta": 0.9,
+   "rs_pct": 11.7
+  },
+  "PHGC.CA": {
+   "support": 0.08,
+   "resistance": 0.082,
+   "pivot": {
+    "p": 0.078,
+    "r1": 0.079,
+    "s1": 0.075
+   },
+   "poc": 0.081,
+   "beta": 0.51,
+   "rs_pct": -0.5
   }
  },
  "market_extra": {
@@ -4202,17 +4202,17 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3709.2,
-    "d1": -2.44,
+    "last": 3710.2,
+    "d1": -2.41,
     "d20": -7.3,
     "date": "2026-12-10"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 89.45,
-    "d1": -0.28,
-    "d20": -3.6,
+    "last": 89.53,
+    "d1": -0.19,
+    "d20": -3.5,
     "date": "2026-12-10"
    }
   ]
@@ -6941,7 +6941,14 @@
   "TWSA.CA: from TradingView (263 bars)",
   "TYCN.CA: from TradingView (520 bars)",
   "VALU.CA: from TradingView (360 bars)",
-  "VLMRA.CA: from TradingView (520 bars)"
+  "VLMRA.CA: from TradingView (520 bars)",
+  "news desk (البورصة المصرية تداولات): HTTPError: HTTP Error 503: Service Unavailable",
+  "news desk (مؤشر EGX30): HTTPError: HTTP Error 503: Service Unavailable",
+  "news desk (البنك المركزي المصري أسعار الفائدة قرار): HTTPError: HTTP Error 503: Service Unavailable",
+  "news desk (إفصاح شركة البورصة المصرية): HTTPError: HTTP Error 503: Service Unavailable",
+  "news desk (نتائج أعمال شركة البورصة المصرية): HTTPError: HTTP Error 503: Service Unavailable",
+  "news desk (توزيعات أرباح البورصة المصرية): HTTPError: HTTP Error 503: Service Unavailable",
+  "news desk (البورصة المصرية إجازة رسمية تعطيل العمل): HTTPError: HTTP Error 503: Service Unavailable"
  ],
  "kb_date": "2026-12-10T22:58:56Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
