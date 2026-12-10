@@ -377,7 +377,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             except Exception:  # noqa: BLE001
                 pass
     dfs, _, _, errors = data.fetch_universe(provider, period, syms, with_index=False,
-                                            cache_dir=os.path.join(ROOT, ".cache", "prices") if provider == "yahoo" else None)
+                                            cache_dir=os.path.join(ROOT, ".cache", "prices") if provider == "yahoo" else None,
+                                            stable_source=True)
     stocks = []
     for s, df in dfs.items():
         try:

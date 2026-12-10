@@ -193,10 +193,13 @@ def _cache_path(cache_dir, s):
     return os.path.join(cache_dir, s.replace(".", "_") + ".csv.gz")
 
 
-def _cache_save(cache_dir, s, d):
+def _cache_save(cache_dir, s, d, src=None):
     try:
         os.makedirs(cache_dir, exist_ok=True)
         d.to_csv(_cache_path(cache_dir, s), compression="gzip", float_format="%.5f")
+        if src:   # which feed the copy came from (the research keeps a stock on the same feed between runs)
+            with open(_cache_path(cache_dir, s) + ".src", "w") as f:
+                f.write(src)
     except Exception:  # noqa: BLE001 - a cache is a convenience
         pass
 
@@ -216,7 +219,15 @@ def _cache_load(cache_dir, s, max_age_days=10):
         return None
 
 
-def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True, cache_dir=None):
+def _cache_src(cache_dir, s):
+    try:
+        with open(_cache_path(cache_dir, s) + ".src") as f:
+            return f.read().strip()
+    except OSError:
+        return None
+
+
+def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True, cache_dir=None, stable_source=False):
     """Returns (dfs, index_df, index_source, errors). cache_dir: keep each good history and fall back to it when
     both sources fail on a run, so one flaky download doesn't change the universe the research works on."""
     symbols = list(symbols or DEFAULT_SYMBOLS)
@@ -240,11 +251,19 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True,
             dfs[s] = d
         except Exception as e:  # keep going; report which symbols failed
             d = None
-            if provider == "yahoo":  # Yahoo doesn't carry every EGX stock: try TradingView's chart history
+            if (stable_source and provider == "yahoo" and cache_dir and _cache_src(cache_dir, s) == "yahoo"
+                    and (c_ := _cache_load(cache_dir, s, max_age_days=3)) is not None and len(c_) >= 60):
+                # research: a stock Yahoo served last time keeps Yahoo's history when Yahoo misses once, instead of
+                # switching to TradingView's (a different history moved the whole backtest by 11 points)
+                dfs[s] = c_
+                errors.append(f"{s}: from cache (Yahoo missed this run)")
+            elif provider == "yahoo":  # Yahoo doesn't carry every EGX stock: try TradingView's chart history
                 from . import tvhist
                 bars = {"1y": 260, "2y": 520, "5y": 1300, "10y": 2600}.get(period, 520)
                 d = tvhist.history(s, bars)
-            if d is not None and len(d) >= 60:
+            if s in dfs:
+                pass
+            elif d is not None and len(d) >= 60:
                 import datetime as _dt
                 from zoneinfo import ZoneInfo
                 today = _dt.datetime.now(ZoneInfo("Africa/Cairo")).date()
@@ -266,7 +285,7 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True,
             if acts:
                 errors.append(f"{s}: adjusted " + ", ".join(f"{a['date']} x{a['as_fraction']}" for a in acts))
         if cache_dir and s in dfs and not cached:
-            _cache_save(cache_dir, s, dfs[s])
+            _cache_save(cache_dir, s, dfs[s], src="tv" if any(x.startswith(f"{s}: from TradingView") for x in errors[-2:]) else provider)
     index_df, src = None, "none"
     if not with_index:
         return dfs, None, src, errors

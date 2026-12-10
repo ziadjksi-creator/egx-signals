@@ -1238,3 +1238,21 @@ def test_employee_life_works_for_real_and_only_proposes(tmp_path):
     st2 = {"experiments": [{"title": "فكرة", "verdict": "أيوه", "t": 4.0, "diff_pct": 0.5, "n": 900}], "whatif": []}
     out = E.draft_ideas(st2, [], "", "2026-12-11")
     assert out and out[0]["status"] == "pending" and "الظل" in out[0]["test"]       # proposes, never applies
+
+
+def test_research_keeps_a_stock_on_yahoo_when_yahoo_misses_once(tmp_path, monkeypatch):
+    from engine import data
+    df = data.synthetic("X", n=200)
+    calls = {"n": 0}
+
+    def flaky(s, period=None):
+        calls["n"] += 1
+        if calls["n"] > 1:
+            raise ValueError("no data")
+        return df.copy()
+    monkeypatch.setattr(data, "yahoo", flaky)
+    monkeypatch.setattr(data.time, "sleep", lambda *_: None)
+    d1, _, _, e1 = data.fetch_universe("yahoo", symbols=["X.CA"], with_index=False, cache_dir=str(tmp_path), stable_source=True)
+    assert "X.CA" in d1 and not any("TradingView" in x for x in e1)
+    d2, _, _, e2 = data.fetch_universe("yahoo", symbols=["X.CA"], with_index=False, cache_dir=str(tmp_path), stable_source=True)
+    assert "X.CA" in d2 and any("Yahoo missed" in x for x in e2)                   # same feed, no switch
