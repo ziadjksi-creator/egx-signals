@@ -1,0 +1,19 @@
+name: probe
+on:
+  workflow_dispatch:
+    inputs:
+      period: {description: history length, default: '5y'}
+      limit: {description: how many symbols (blank = all), default: ''}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install pandas numpy yfinance
+      - run: python tools/probe.py "${{ inputs.period }}" "${{ inputs.limit }}"
+      - run: scripts/commit_outputs.sh "probe" docs/probe.json
