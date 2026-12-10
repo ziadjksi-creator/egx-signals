@@ -86,9 +86,12 @@ def research_open(key, question, prompt_tail):
     if not src:
         raise RuntimeError("no open source answered")
     blocks = "\n\n".join(f"[{i + 1}] {t}\n{x}" for i, (t, _, x) in enumerate(src))
-    text, m = news._call(key, news_persona() + "دي نصوص من مصادر حقيقية عن السؤال (اعتمد عليها بس، ولو مش كفاية قول كده):\n"
-                         + blocks + "\n\n" + prompt_tail, search=False)
-    return text, [{"title": t[:90], "uri": u} for t, u, _ in src], m + " (مصادر مفتوحة)"
+    text, m = news._call(key, news_persona() + "دي نصوص من مصادر حقيقية عن السؤال. اعتمد بس على اللي ليه علاقة بالسؤال، "
+                         "وتجاهل أي نص مالوش علاقة، ولو مش كفاية قول كده:\n" + blocks + "\n\n" + prompt_tail
+                         + '\nضيف في الـ JSON "used": [أرقام المصادر اللي استخدمتها فعلاً].', search=False)
+    used = _json(text).get("used")
+    keep = [i for i in range(len(src)) if isinstance(used, list) and (i + 1) in used] if used else list(range(len(src)))
+    return text, [{"title": src[i][0][:90], "uri": src[i][1]} for i in keep], m + " (مصادر مفتوحة)"
 
 
 def research(key, question):
@@ -131,17 +134,20 @@ def research(key, question):
 
 def news_persona():
     return ("إنت شادي، محلل صغير طموح في برنامج إشارات للبورصة المصرية، بتحب تتعلم وبتسأل كتير، "
-            "بس بتصدق الأرقام والمصادر بس. بتكتب بالعامية المصرية.\n")
+            "بس بتصدق الأرقام والمصادر بس. بتكتب بالعامية المصرية، وبتدخل في الموضوع على طول من غير تحية ولا ألقاب.\n")
 
 
 def _json(text):
-    m = re.search(r"\{.*\}", text or "", re.S)
+    text = re.sub(r"```(?:json)?", "", text or "")
+    m = re.search(r"\{.*\}", text, re.S)
     if not m:
-        return {}
+        sm = re.search(r'"summary"\s*:\s*"((?:[^"\\]|\\.)*)', text)
+        return {"summary": sm.group(1)} if sm else {}
     try:
         return json.loads(m.group(0))
     except json.JSONDecodeError:
-        return {}
+        sm = re.search(r'"summary"\s*:\s*"((?:[^"\\]|\\.)*)', text)
+        return {"summary": sm.group(1)} if sm else {}
 
 
 # ---------- what the owner teaches him from the app (ntfy topic, read once a day) ----------
