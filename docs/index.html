@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.42.1';
+const UI_VERSION='0.42.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -958,6 +958,8 @@ function renderTrustSet(){
     $('yr-info').innerHTML=`<b>${w.year}${w.partial?' (لسه مكملتش)':''}</b>: الحساب ${pc(w.account_pct,1)} • المؤشر ${pc(w.index_pct,1)} • ${w.trades} صفقة • كسب ${L(w.win_rate_pct+'%')} • أقصى نزول ${pc(w.max_drawdown_pct,0)} • أحسن من ${L(w.beats_random_pct+'%')} من الاختيار العشوائي`;
     document.querySelectorAll('[data-yr]').forEach(x=>x.style.opacity=x===el?1:.45)});
 }
+function settingsOpen(){return $('sheet').classList.contains('on')&&!!$('sheet-c').querySelector('#bkz')}
+function refreshSettings(){if(settingsOpen())openSettings();else $('settings').innerHTML=''}
 function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="margin-top:4px">⚙️ الإعدادات</h3>'+$('settings').innerHTML.replace(/id="/g,'id="s_');
   $('sheet-c').querySelectorAll('[id^="s_"]').forEach(el=>el.id=el.id.slice(2));$('settings').innerHTML='';bindSettings();
   $('sheet-c').insertAdjacentHTML('beforeend',`<div class="m" style="margin:14px 0 6px">حجم الخط</div><div class="btns" style="margin-top:0">${[1,1.15,1.3].map(z=>`<button class="btn ${(+store.get('zoom',1))===z?'':'ghost'}" data-z="${z}">${z===1?'عادي':z===1.15?'كبير':'أكبر'}</button>`).join('')}</div>
@@ -1012,7 +1014,7 @@ function bindSettings(){
   if($('bi'))$('bi').onclick=()=>{$('bkz').innerHTML=(APP&&APP.lastBackup?'<button class="btn" id="blast" style="width:100%;margin-top:8px">📂 استرجع آخر نسخة حفظها التطبيق</button>':'')+'<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
     if($('blast'))$('blast').onclick=()=>{let t='';try{t=APP.lastBackup()||''}catch(e){}
       if(!t)return toast('مفيش نسخة محفوظة من التطبيق');
-      try{applyBackup(JSON.parse(t));renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}buzz();toast('رجّعت آخر نسخة ✓')}catch(e){toast('النسخة مش مظبوطة')}};
+      try{applyBackup(JSON.parse(t));refreshSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}buzz();toast('رجّعت آخر نسخة ✓')}catch(e){toast('النسخة مش مظبوطة')}};
     $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);applyBackup(o);closeSheet();if(DATA){renderOps();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
 }
 function renderSettings(){
@@ -1024,12 +1026,12 @@ function renderSettings(){
   const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div>${backupWarn()}<div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس.${APP&&APP.saveBackup?' التطبيق بياخد نسخة لوحده كل يوم في مجلد التنزيلات، والنسخة بتفضل حتى لو مسحت التطبيق.':' خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.'}</div><div id="bkz"></div>`;
   $('settings').innerHTML=`<label class="sw" style="margin-bottom:10px"><span>🙂 وضع بسيط: القرار والخطة بس من غير تفاصيل</span><input type="checkbox" id="simp" ${store.get('simple','')==='1'?'checked':''}></label><div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">
    <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
-  $('bx').onclick=()=>{const m=saveBackup(true);buzz();$('bkz').innerHTML=`<div class="m" style="margin-top:6px">${esc(m||'ما قدرتش أحفظ النسخة')}</div>`;renderSettings()};
+  $('bx').onclick=()=>{const m=saveBackup(true);buzz();$('bkz').innerHTML=`<div class="m" style="margin-top:6px">${esc(m||'ما قدرتش أحفظ النسخة')}</div>`};
   $('bi').onclick=()=>{$('bkz').innerHTML=(APP&&APP.lastBackup?'<button class="btn" id="blast" style="width:100%;margin-top:8px">📂 استرجع آخر نسخة حفظها التطبيق</button>':'')+'<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
     if($('blast'))$('blast').onclick=()=>{let t='';try{t=APP.lastBackup()||''}catch(e){}
       if(!t)return toast('مفيش نسخة محفوظة من التطبيق');
-      try{applyBackup(JSON.parse(t));renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}buzz();toast('رجّعت آخر نسخة ✓')}catch(e){toast('النسخة مش مظبوطة')}};
-    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);applyBackup(o);renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
+      try{applyBackup(JSON.parse(t));refreshSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}buzz();toast('رجّعت آخر نسخة ✓')}catch(e){toast('النسخة مش مظبوطة')}};
+    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);applyBackup(o);refreshSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
   $('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderAlloc();renderOps();renderMom();renderReal()}};
   if($('simp'))$('simp').onchange=e=>{store.set('simple',e.target.checked?'1':'');applySimple();buzz()};
   if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'هيرن كمنبه لحد ما تفتحه':'إشعار عادي بنغمة بسيطة')};
@@ -1308,7 +1310,7 @@ function alertBox(s){const sym=tk(s),mine=pAlerts().filter(a=>a.sym===sym);
    ${mine.map((a,i)=>`<div class="row"><span>لما ${a.up?'يطلع لـ':'ينزل لـ'} ${L(f(a.price))}</span><button class="ib" data-pad="${a.price}|${a.up?1:0}">🗑️</button></div>`).join('')}
    <div class="why">${APP&&APP.setPriceAlerts?'التطبيق هيرن حتى لو مقفول (الأسعار متأخرة حوالي 15 دقيقة).':'هيظهر لك تنبيه لما تفتح الصفحة. التنبيه في الخلفية محتاج تطبيق أندرويد.'}</div>`}
 function bindAlertBox(s,px){const sym=tk(s);
-  $('paAdd').onclick=()=>{const v=parseFloat($('paV').value);if(!(v>0))return toast('اكتب السعر');const a=pAlerts();
+  $('paAdd').onclick=()=>{const el=$('paV');if(!el)return;const v=parseFloat(el.value);if(!(v>0))return toast('اكتب السعر');const a=pAlerts();
     a.push({sym,price:+v.toFixed(3),up:v>px});savePAlerts(a);buzz();toast(`هنبهك لما ${sym} ${v>px?'يطلع':'ينزل'} لـ ${f(v)}`);openStock(s)};
   document.querySelectorAll('[data-pad]').forEach(b=>b.onclick=()=>{const [p,u]=b.dataset.pad.split('|');savePAlerts(pAlerts().filter(a=>!(a.sym===sym&&String(a.price)===p&&(a.up?1:0)===+u)));openStock(s)})}
 function checkPAlerts(){/* page-side ring for price alerts (when the page is open) */
@@ -1516,8 +1518,9 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
 $('rf').onclick=()=>{buzz();load(true)};
 $('cfg').onclick=()=>{buzz();openSettings()};
 applyZoom();applySimple();setTimeout(()=>{try{autoBackup()}catch(e){}},4000);setTimeout(()=>onboarding(false),1200);
-renderSettings();
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(APP)renderSettings()}});
+renderSettings();$('settings').innerHTML='';
+if(APP){try{syncApp();APP.setPriceAlerts&&APP.setPriceAlerts(JSON.stringify(pAlerts()));syncFavs()}catch(e){}}  // the background alarms always know the trades the page has
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(APP&&settingsOpen())openSettings()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.addEventListener('offline',()=>{if(DATA)renderHead()});window.addEventListener('online',()=>{NETFAIL=false;load()});
 load();setInterval(load,60000);

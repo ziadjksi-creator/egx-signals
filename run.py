@@ -422,6 +422,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
               "from_tv": sum(1 for e in errors if ": from TradingView" in e),
               "from_cache": sum(1 for e in errors if ": from cache" in e)}
     health["failed"] = max(0, health["asked"] - health["got"])
+    # bonus issues / splits the feed left unadjusted and engine/corp.py repaired: information, not errors
+    health["adjusted"] = [e.split(": adjusted ")[0] + " " + e.split(": adjusted ")[1] for e in errors if ": adjusted " in e]
+    errors = [e for e in errors if ": adjusted " not in e]
     health["stale_days"] = None
     if bar_date:
         import datetime as _d
