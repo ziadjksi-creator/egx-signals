@@ -246,6 +246,7 @@ input.inp{width:100%}
   <section class="view" id="v-trust">
     <h2>قد إيه تقدر تعتمد عليه؟</h2>
     <div id="trust"></div>
+    <div id="learned"></div>
     <div id="settings" style="display:none"></div>
   </section>
   <footer id="ver"></footer>
@@ -264,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.37.1';
+const UI_VERSION='0.38.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -807,6 +808,7 @@ function readyBox(){
    <div class="m" style="margin:6px 0">شروط لازم تعدي كلها قبل أي فلوس حقيقية (محسوبة على ${num(cp)} ج):</div>
    ${C.map(c=>`<div class="row" style="align-items:flex-start"><span>${c[0]?'✅':'⏳'} ${c[1]}</span><b class="m" style="font-weight:500">${c[2]?esc(c[2]):''}</b></div>`).join('')}
    <div class="glass note warn" style="margin-top:8px">حتى لو كله عدّى: ادخل بمبلغ تقدر تخسره كله من غير ما حياتك تتأثر. مش آخر فلوس، ومش فلوس سلف. أي نظام ممكن يخسر.</div></details>`}
+function renderLearned(){const el=$('learned');if(el)el.innerHTML=learnedBox()}
 function renderTrust(){
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
   const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
@@ -1363,6 +1365,29 @@ function healthNote(){ /* says it plainly when today's prices did not all come f
   if(tv>=H.asked*0.5)return `<div class="m" style="margin:6px 0">معظم الأسعار النهارده جت من المصدر الاحتياطي.</div>`;
   return ''}
 
+
+/* ---------- what the program taught itself ---------- */
+let LRN=null;
+function evRow(e,k){const d=e['d'+k];if(!d||!d.n)return '';
+  return `<div class="row"><span>${esc(e.event)} <span class="m">(${L(d.n)} مرة)</span></span><b class="${!d.enough?'m':d.avg>0?'up':d.avg<0?'dn':''}">${d.enough?pc(d.avg,2):'لسه قليل'}</b></div>`}
+function learnedBox(){if(!LRN)return '';
+  const E=(LRN.events||{}).events||[],C=LRN.calibration||{},P=LRN.problems||[],R=LRN.repaired||[];
+  const ready=E.filter(e=>(e.d5||{}).enough);
+  return `<h2>🤖 اللي البرنامج اتعلمه لوحده</h2>
+   <div class="glass note">
+    <div class="m">البرنامج بيفحص نفسه كل يوم بعد الإقفال، وبيقيس اللي حصل فعلًا من البيانات اللي جمّعها. آخر مرة: ${agoAr(LRN.at)}.</div>
+    ${P.length?`<div class="note warn" style="margin-top:8px">${P.map(x=>esc(x.what)).join('<br>')}</div>`:'<div class="note ok" style="margin-top:8px">كل حاجة شغالة.</div>'}
+    ${R.length?`<div class="m" style="margin-top:6px">صلّح لوحده: ${R.map(esc).join('، ')}</div>`:''}
+    <h3>📰 الأخبار بتعمل إيه في السهم؟</h3>
+    ${E.length?`<div class="m">متوسط حركة السهم بعد الخبر بـ5 جلسات، بعد ما نشيل حركة السوق:</div>${E.map(e=>evRow(e,5)).join('')}
+      <div class="why">${ready.length?'الأرقام اللي عليها عدد كفاية بس هي اللي ظاهرة برقم.':`لسه محتاج ${L(LRN.events.min_n)} خبر على الأقل لكل نوع قبل ما الرقم يبقى له معنى.`} جمّع لحد دلوقتي ${L(LRN.events.headlines||0)} خبر، والعدد بيزيد كل يوم.</div>`
+     :'<div class="m">لسه بيجمّع. الأرقام هتبان بعد كام أسبوع.</div>'}
+    <h3>🎯 الثقة اللي على الكارت بتطلع صح؟</h3>
+    ${C.closed?`${(C.rows||[]).filter(r=>r.n).map(r=>`<div class="row"><span>ثقة ${esc(r.band)} <span class="m">(${L(r.n)} صفقة)</span></span><b class="${r.avg>0?'up':'dn'}">${pc(r.avg,2)}</b></div>`).join('')}
+      <div class="why">${C.enough?'العدد بقى كفاية للمقارنة.':`لسه ${L(C.closed)} صفقة مقفولة من ${L(C.min_n)}. قبل كده الأرقام دي مش بتقول حاجة.`}</div>`
+     :'<div class="m">لسه مفيش صفقات ورقية مقفولة. دي أهم حاجة البرنامج مستنيها عشان يتعلم من الواقع.</div>'}
+   </div>`}
+
 /* ---------- header + notes ---------- */
 function renderHead(){
   const open=DATA.session==='open',age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -1404,10 +1429,10 @@ async function load(manual){
   const sig=x=>(x.watchlist||[]).map(w=>w.symbol).join('|')+'#'+x.decision_date;
   if(DATA&&sig(DATA)!==sig(d)){toast('🔔 قرار اليوم اتحدث');buzz();setTimeout(buzz,250)}
   DATA=d;BT=b||BT;UNI=u||UNI;
-  if(changed||manual||!STK){const [k,nw]=await Promise.all([getJSON('stocks.json'),getJSON('news_feed.json')]);if(nw&&nw.items)NEWS=nw;
+  if(changed||manual||!STK){const [k,nw,lr]=await Promise.all([getJSON('stocks.json'),getJSON('news_feed.json'),getJSON('learned.json')]);if(nw&&nw.items)NEWS=nw;if(lr&&lr.at)LRN=lr;
     if(k&&k.stocks){STK=k;try{store.set('last_stocks',JSON.stringify(k))}catch(e){}}
     else if(!STK){try{STK=JSON.parse(store.get('last_stocks','null'))}catch(e){}}}
-  if(changed||manual){renderHead();renderAlloc();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();renderPlan();flashPrices();strongNotify();syncApp();syncFavs();checkPAlerts()}
+  if(changed||manual){renderHead();renderAlloc();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();renderLearned();renderPlan();flashPrices();strongNotify();syncApp();syncFavs();checkPAlerts()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();

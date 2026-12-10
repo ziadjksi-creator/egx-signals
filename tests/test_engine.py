@@ -902,3 +902,57 @@ def test_live_run_reports_data_health(tmp_path):
     assert h["asked"] >= h["got"] > 0
     assert h["failed"] == h["asked"] - h["got"]
     assert h["stale_days"] is not None and h["stale_days"] >= 0
+
+
+def _flat(sym, n=80, start="2026-06-01"):
+    import numpy as np
+    import pandas as pd
+    idx = pd.bdate_range(start, periods=n)
+    c = pd.Series(np.full(n, 10.0), index=idx)
+    return pd.DataFrame({"open": c, "high": c, "low": c, "close": c, "volume": np.full(n, 1e5)})
+
+
+def test_event_study_measures_excess_over_the_market():
+    import autopilot
+    dfs = {f"S{i}.CA": _flat(f"S{i}.CA") for i in range(12)}
+    # the stock with the headline rises 4% over the 5 sessions after it; the market stays flat
+    d = dfs["S0.CA"]
+    day = d.index[30].date()
+    d.iloc[32:, :4] = 10.4      # entry is the next open (still 10.0); the move comes after it
+    rows = [{"s": "S0.CA", "ev": "توزيعات", "at": f"{day}T09:00+00:00", "t": "x"}]
+    out = autopilot.event_study(rows, dfs)
+    ev = next(e for e in out["events"] if e["event"] == "توزيعات")
+    assert ev["d5"]["n"] == 1 and ev["d5"]["enough"] is False     # one sample is never "enough"
+    assert 3.5 < ev["d5"]["avg"] < 4.5                            # ~4% above a flat market
+    assert ev["d5"]["win"] == 100.0
+
+
+def test_event_study_ignores_headlines_it_cannot_price():
+    import autopilot
+    dfs = {"S1.CA": _flat("S1.CA")}
+    rows = [{"s": "NOPE.CA", "ev": "نتايج", "at": "2026-06-10T09:00+00:00"},
+            {"s": "S1.CA", "ev": None, "at": "2026-06-10T09:00+00:00"},
+            {"s": "S1.CA", "ev": "نتايج", "at": "2030-01-01T09:00+00:00"}]
+    assert autopilot.event_study(rows, dfs)["events"] == []
+
+
+def test_calibration_groups_closed_paper_trades_by_confidence():
+    import autopilot
+    j = {"positions": [{"status": "win", "ret": 3.0, "at_entry": {"conf": 60}},
+                       {"status": "loss", "ret": -2.0, "at_entry": {"conf": 58}},
+                       {"status": "win", "ret": 1.0, "at_entry": {"conf": 40}},
+                       {"status": "open", "ret": None, "at_entry": {"conf": 60}}]}
+    c = autopilot.calibration(j)
+    assert c["closed"] == 3 and c["enough"] is False
+    high = next(r for r in c["rows"] if r["band"] == "55+")
+    assert high["n"] == 2 and high["avg"] == 0.5 and high["win"] == 50.0
+
+
+def test_autopilot_never_touches_trading_rules():
+    """The repair step may only delete cached price files - never a rule, a parameter or an output."""
+    import inspect
+    import autopilot
+    src = inspect.getsource(autopilot.repair)
+    assert "os.remove" in src and ".cache" in autopilot.CACHE
+    for forbidden in ("knowledge.", "patterns", "VERSION", "backtest.json", "signals.json"):
+        assert forbidden not in src

@@ -19,7 +19,7 @@ jobs:
         with: {python-version: '3.11'}
       - run: pip install -q ruff
       - name: lint
-        run: ruff check engine run.py research_run.py tests --select E9,F,B --ignore E501,B905,B007 --line-length 140
+        run: ruff check engine run.py research_run.py autopilot.py tests --select E9,F,B --ignore E501,B905,B007 --line-length 140
       - name: the page's version must match the VERSION file
         run: |
           v=$(cat VERSION)
