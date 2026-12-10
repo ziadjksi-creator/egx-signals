@@ -1638,3 +1638,15 @@ def test_night_round_only_outside_work(tmp_path):
     assert st and st["shadia"]["rounds"] == 1 and st["handoff"] and st["caps"][2]["open"] is True
     assert employee_life.night_round(str(tmp_path), dfs, now=brk + dt.timedelta(minutes=10)) is None   # too soon
     assert employee_life.night_round(str(tmp_path), dfs, now=dt.datetime(2026, 12, 11, 23, 30, tzinfo=z))["shadia"]["rounds"] == 2
+
+
+def test_shadia_profile_is_computed_from_her_real_work():
+    from engine import shadia
+    empty = shadia.profile({})
+    assert empty["xp"] == 0 and empty["n"] == 1 and len(empty["traits"]) == 5
+    st = {"shadia": {"rounds": 3, "tests_total": 40},
+          "pipeline": [{"status": "ثابتة"}, {"status": "مش ثابتة"}, {"status": "جديدة"}]}
+    p = shadia.profile(st, {"closed": 1, "open": 1})
+    assert p["xp"] == 3 * 10 + 2 * 20 + 1 * 40
+    t = {x["name"]: x["v"] for x in p["traits"]}
+    assert t["صارمة"] == 50 and t["متابِعة"] == 40 and t["كشّافة شموع"] == 10

@@ -420,6 +420,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None)
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
     st["mind"] = shadia.mind(st, forward)
+    st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])
     meta.update(date=today, block=sh["block"], last_round=now.isoformat(timespec="seconds"),
                 rounds_today=int(meta.get("rounds_today", 0)) + 1, rounds_total=int(meta.get("rounds_total", 0)) + 1)
@@ -472,6 +473,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None):
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
     st["mind"] = shadia.mind(st, forward)
+    st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])
     st["level"], st["traits"] = level(st["xp"]), traits(st)
     st["today"] = {"date": today, "log": log[-100:]}

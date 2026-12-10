@@ -307,3 +307,32 @@ def idea_signals(pipeline, dfs, gated=False, top=4):
     for r in rows:
         r.pop("_v", None)
     return rows[:top]
+
+
+# ---------- her own level and character (only from what she actually did) ----------
+LEVELS = [(0, "متدربة"), (100, "مساعدة باحثة"), (300, "باحثة"), (700, "باحثة أولى"), (1500, "رئيسة الفحص"), (3000, "خبيرة تحقق")]
+XP_ROUND, XP_CHECK, XP_STABLE = 10, 20, 40          # per round / per idea she checked / per idea that survived
+
+
+def profile(st, forward=None):
+    sd = st.get("shadia") or {}
+    pipe = st.get("pipeline", [])
+    checked = [p for p in pipe if p["status"] != "جديدة"]
+    ok = [p for p in checked if p["status"] in ("ثابتة", "متابعة")]
+    rounds, tests = int(sd.get("rounds", 0)), int(sd.get("tests_total", 0))
+    xp = rounds * XP_ROUND + len(checked) * XP_CHECK + len(ok) * XP_STABLE
+    cur = [x for x in LEVELS if xp >= x[0]][-1]
+    nxt = next((x for x in LEVELS if x[0] > xp), None)
+    fwd = (forward or {})
+    followed = int(fwd.get("closed") or 0) + int(fwd.get("open") or 0)
+    killed = len(checked) - len(ok)
+    return {"n": LEVELS.index(cur) + 1, "title": cur[1], "xp": xp, "from": cur[0], "to": nxt[0] if nxt else None,
+            "next_title": nxt[1] if nxt else None,
+            "traits": [
+                {"name": "فاحصة", "v": min(100, 20 * len(checked)), "why": f"فحصت {len(checked)} فكرة فحص كامل"},
+                {"name": "كشّافة شموع", "v": min(100, tests // 4), "why": f"{tests} اختبار على أشكال الشموع"},
+                {"name": "صارمة", "v": round(100 * killed / len(checked)) if checked else 50,
+                 "why": (f"أسقطت {killed} من {len(checked)}" if checked else "لسه مفيش فحص كامل")},
+                {"name": "منتظمة", "v": min(100, rounds * 4), "why": f"اشتغلت {rounds} جولة"},
+                {"name": "متابِعة", "v": min(100, 20 * followed), "why": f"{followed} فكرة تحت المتابعة على الورق" if followed else "مفيش فكرة اتتابعت لسه"},
+            ]}
