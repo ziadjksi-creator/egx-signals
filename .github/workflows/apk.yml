@@ -68,7 +68,7 @@ jobs:
           - { api: 34, apk: published }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: apk }
       - name: Pick the APK under test
         run: |
