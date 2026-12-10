@@ -1061,3 +1061,62 @@ def test_qualified_signals_are_marked_before_account_limits_apply():
     mark = src.index('d["shadow_ok"] = True')
     for later in ('chosen >= free', 'in used_ind', 'مفيش مكان لصفقة جديدة'):
         assert src.index(later) > mark
+
+
+def _series(n=200, seed=4):
+    import numpy as np
+    import pandas as pd
+    idx = pd.bdate_range("2025-01-01", periods=n)
+    rng = np.random.default_rng(seed)
+    c = pd.Series(100 * np.exp(np.cumsum(rng.normal(0, 0.015, n))), index=idx)
+    return pd.DataFrame({"open": c * 0.999, "high": c * 1.01, "low": c * 0.99, "close": c,
+                         "volume": np.full(n, 1e5)})
+
+
+def _apply_action(df, ratio, at):
+    d = df.copy()
+    for col in ("open", "high", "low", "close"):
+        d.iloc[at:, d.columns.get_loc(col)] = d[col].iloc[at:] * ratio
+    return d
+
+
+def test_corp_repairs_a_bonus_issue_and_keeps_returns_continuous():
+    import numpy as np
+    from engine import corp
+    from engine.knowledge import jump_mask
+    df = _series()
+    for ratio, frac, at in ((0.5, "1/2", 120), (1 / 3, "1/3", 80), (2.0, "2/1", 90)):
+        d = _apply_action(df, ratio, at)
+        assert jump_mask(d["open"].to_numpy(float), d["close"].to_numpy(float)).sum() == 1
+        fixed, acts = corp.adjust(d)
+        assert [a["as_fraction"] for a in acts] == [frac]
+        assert jump_mask(fixed["open"].to_numpy(float), fixed["close"].to_numpy(float)).sum() == 0
+        r_fixed = np.diff(np.log(fixed["close"].to_numpy(float)))
+        r_true = np.diff(np.log(df["close"].to_numpy(float)))
+        assert np.max(np.abs(r_fixed - r_true)) < 1e-6      # every daily return is the true one
+
+
+def test_corp_leaves_alone_what_it_cannot_prove_is_an_action():
+    from engine import corp
+    df = _series()
+    assert corp.find(df) == []                               # a clean series has nothing to repair
+    one_bad_bar = df.copy()                                  # a single wrong print that snaps back
+    one_bad_bar.iloc[150, one_bad_bar.columns.get_loc("open")] = df["close"].iloc[149] * 0.6
+    one_bad_bar.iloc[150, one_bad_bar.columns.get_loc("close")] = df["close"].iloc[149] * 0.53
+    assert corp.find(one_bad_bar) == []
+    crash = df.copy()                                        # a real fall the market traded through
+    crash.iloc[150:, crash.columns.get_loc("close")] *= 0.75
+    crash.iloc[150:, crash.columns.get_loc("open")] *= 0.75
+    assert corp.find(crash) == []                            # inside what a day can do: not an action
+    # a gap that is near a simple fraction IS repaired, and the repair never breaks the series
+    bonus = _apply_action(df, 0.47, 120)                     # 1-for-1 bonus plus the day's own move
+    fixed, acts = corp.adjust(bonus)
+    assert [a["as_fraction"] for a in acts] == ["1/2"]
+    assert len(fixed) == len(bonus) and (fixed[["open", "high", "low", "close"]] > 0).all().all()
+
+
+def test_corp_adjust_returns_the_frame_untouched_when_there_is_nothing_to_do():
+    from engine import corp
+    df = _series()
+    out, acts = corp.adjust(df)
+    assert acts == [] and out is df
