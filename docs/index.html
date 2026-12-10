@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.38.0';
+const UI_VERSION='0.38.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -1388,6 +1388,14 @@ function learnedBox(){if(!LRN)return '';
      :'<div class="m">لسه مفيش صفقات ورقية مقفولة. دي أهم حاجة البرنامج مستنيها عشان يتعلم من الواقع.</div>'}
    </div>`}
 
+
+function appUpdateNote(){ /* a newer app exists and this phone is still on the old one */
+  if(!APP||!APP.version)return '';
+  const pub=DATA&&DATA.app;if(!pub||!pub.code)return '';
+  let mine=0,myName='';try{mine=APP.versionCode?+APP.versionCode():0;myName=APP.version()||''}catch(e){}
+  if(mine?pub.code<=mine:(!pub.name||pub.name===myName))return '';   // older apps have no versionCode(): compare the name
+  return `<div class="note warn" style="margin-top:8px">📲 فيه نسخة جديدة من التطبيق (${esc(pub.name||'')}). <a href="egx-signals.apk" style="color:var(--au)">نزّلها</a> وثبّتها فوق القديمة، صفقاتك وإعداداتك هتفضل زي ما هي.</div>`}
+
 /* ---------- header + notes ---------- */
 function renderHead(){
   const open=DATA.session==='open',age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -1404,7 +1412,7 @@ function renderHead(){
   if(BT&&BT.generated_at){const rd=(Date.now()-new Date(BT.generated_at))/864e5;if(rd>3)N+=`<div class="glass note warn">🧮 آخر حسبة أساسية (الأنماط والاختبار) من ${Math.floor(rd)} أيام. الإشارات شغالة على نتايج قديمة لحد ما الحسبة ترجع.</div>`}
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
-  $('notes').innerHTML=healthNote()+N;
+  $('notes').innerHTML=appUpdateNote()+healthNote()+N;
   $('ver').innerHTML=`واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
 }
 function strongNotify(){

@@ -52,6 +52,14 @@ def mom_paper(state, mom_now, quotes, dfs, now, session):
     return out
 
 
+def _load_json(path):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:  # noqa: BLE001
+        return None
+
+
 def decision_alert(state, final, now):
     """Phone alarm whenever "today's decision" changes (a new decision, stocks added or removed). The alert stays in the feed for 6 hours with a stable id, so each phone rings once."""
     wl = (final or {}).get("watchlist") or []
@@ -573,6 +581,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date, "health": health,
+           "app": _load_json(os.path.join(DOCS, "apk.json")),   # so the phone knows a newer app exists
+
            "decision_date": final["date"], "live": live, "quotes": quotes,
            "spark": {s_: [round(float(x), 3) for x in dfs[s_]["close"].iloc[-63:]] for s_ in show if s_ in dfs
                      and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]

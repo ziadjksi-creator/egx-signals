@@ -248,6 +248,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public int versionCode() {
+            try {
+                return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionCode;
+            } catch (Exception e) {
+                return 0;
+            }
+        }
+
+        @JavascriptInterface
         public String version() {
             try {
                 return ctx.getPackageManager().getPackageInfo(ctx.getPackageName(), 0).versionName;

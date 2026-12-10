@@ -347,6 +347,21 @@ final class Notifier {
         return "stale=" + (ok ? "ok" : "FAIL");
     }
 
+    /** A newer app was published: say so once, so the user does not have to go looking. */
+    static void appUpdate(Context c, JSONObject app) {
+        if (app == null) return;
+        int published = app.optInt("code", 0);
+        if (published <= 0) return;
+        int mine = 0;
+        try {
+            mine = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionCode;
+        } catch (Exception ignored) {
+        }
+        if (mine <= 0 || published <= mine) return;
+        ringOnce(c, "app:" + published, "📲 فيه نسخة جديدة من التطبيق (" + app.optString("name", "") + ")",
+                "افتح التطبيق ومن الإعدادات نزّل النسخة الجديدة. صفقاتك وإعداداتك هتفضل زي ما هي.");
+    }
+
     /** Remember how the last background check went (shown on the page's app check). */
     static void recordCheck(Context c, boolean ok, String err) {
         SharedPreferences.Editor e = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
@@ -384,6 +399,7 @@ final class Notifier {
                         "آخر تحديث للإشارات من أكتر من " + STALE_MIN + " دقيقة والسوق شغال. متعتمدش على المنبه لحد ما يرجع.");
             }
             sp.edit().putString("last_check", d.optString("generated_at")).apply();
+            appUpdate(c, d.optJSONObject("app"));
             Log.i(TAG, "checked v" + d.optString("version") + " alerts=" + alerts.length() + " rung=" + rung
                     + " alarm=" + alarmOn(c));
             return;

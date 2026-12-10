@@ -52,7 +52,11 @@ jobs:
       - name: Publish to Pages
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk docs/egx-signals.apk
-          scripts/commit_outputs.sh "apk build ${GITHUB_SHA::7}" docs/egx-signals.apk docs/apk-cert.txt
+          name=$(grep -o "versionName '[^']*'" android/app/build.gradle | cut -d"'" -f2)
+          code=$(grep -o 'versionCode [0-9]*' android/app/build.gradle | awk '{print $2}')
+          printf '{"name":"%s","code":%s,"sha":"%s","at":"%s"}\n' \
+            "$name" "$code" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > docs/apk.json
+          scripts/commit_outputs.sh "apk build ${GITHUB_SHA::7}" docs/egx-signals.apk docs/apk-cert.txt docs/apk.json
 
   smoke:
     needs: build
