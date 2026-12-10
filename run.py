@@ -373,7 +373,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         symbols = list(dict.fromkeys((liquid or universe.ALL) + [p["symbol"] for p in jr.active(journal)]))
     else:
         symbols = [f"S{i}.CA" for i in range(30)]
-    dfs, _, _, errors = data.fetch_universe(provider, period, symbols, with_index=False)
+    cache_dir = os.path.join(ROOT, ".cache", "prices") if provider == "yahoo" else None
+    dfs, _, _, errors = data.fetch_universe(provider, period, symbols, with_index=False, cache_dir=cache_dir)
     # Yahoo's daily bar for today often arrives hours after the close (sometimes the next day). After the close,
     # TradingView's session bar IS the final daily bar, so build today's bar from it: the after-close decision
     # then comes right after 2:30 instead of the next morning. Yahoo's bar replaces it on later runs.
@@ -409,6 +410,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                             profiles=(uni or {}).get("profiles") or {})
     slots = exe["money"]["slots"]
     bar_date = str(max(df.index[-1] for df in dfs.values()).date()) if dfs else None
+    health = {"asked": len(symbols), "got": len(dfs),
+              "from_tv": sum(1 for e in errors if ": from TradingView" in e),
+              "from_cache": sum(1 for e in errors if ": from cache" in e)}
+    health["failed"] = max(0, health["asked"] - health["got"])
+    health["stale_days"] = None
+    if bar_date:
+        import datetime as _d
+        health["stale_days"] = (today_cairo - _d.date.fromisoformat(bar_date)).days
     session = jr.market_session(now)
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
 
@@ -563,7 +572,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
 
     out = {"version": version, "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
-           "session": session, "final": session == "closed", "bar_date": bar_date,
+           "session": session, "final": session == "closed", "bar_date": bar_date, "health": health,
            "decision_date": final["date"], "live": live, "quotes": quotes,
            "spark": {s_: [round(float(x), 3) for x in dfs[s_]["close"].iloc[-63:]] for s_ in show if s_ in dfs
                      and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]

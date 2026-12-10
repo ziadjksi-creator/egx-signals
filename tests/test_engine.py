@@ -892,3 +892,13 @@ def test_arabic_names_file_is_consistent():
             key = agency._norm(n)
             assert key not in seen or seen[key] == sym, f"{n} maps to {seen.get(key)} and {sym}"
             seen[key] = sym
+
+
+def test_live_run_reports_data_health(tmp_path):
+    import json
+    import run
+    run.main("synthetic", out_dir=str(tmp_path))
+    h = json.load(open(tmp_path / "signals.json", encoding="utf-8"))["health"]
+    assert h["asked"] >= h["got"] > 0
+    assert h["failed"] == h["asked"] - h["got"]
+    assert h["stale_days"] is not None and h["stale_days"] >= 0

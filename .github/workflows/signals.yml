@@ -26,6 +26,12 @@ jobs:
           key: egx-release-key-v1
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
+      - name: Last good prices (so one flaky download can't change today's decision)
+        uses: actions/cache@v4
+        with:
+          path: .cache/prices
+          key: live-prices-${{ github.run_id }}
+          restore-keys: live-prices-
       - run: pip install pandas numpy yfinance websocket-client scikit-learn
       - run: python run.py yahoo
         env:
