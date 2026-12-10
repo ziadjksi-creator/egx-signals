@@ -265,13 +265,15 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.44.0';
+const UI_VERSION='0.44.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
 let DATA=null,BT=null,UNI=null,PREV={};
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const tk=s=>String(s||'').replace('.CA','');
+/* the company's official disclosures, viewed on the exchange's own site (nothing is copied or stored here) */
+const egxDisc=s=>`https://www.egx.com.eg/ar/NewsSearch.aspx?com=&word=${encodeURIComponent(tk(s)+'.CA')}&from=&to=&isin=&sec_id=20`;
 const f=v=>v==null||isNaN(v)?'-':(+v<2?(+v).toFixed(3):(+v).toFixed(2));
 const L=v=>`<span class="ltr">${v}</span>`;
 const pc=(v,d=1)=>v==null||isNaN(v)?'-':L((+v>0?'+':'')+(+v).toFixed(d)+'%');
@@ -499,7 +501,7 @@ function openSheet(p){
    ${p.committee?`<h3>رأي اللجنة: ${esc(p.committee.verdict)} (${p.committee.agree} من 3 موافقين)</h3>
    ${p.committee.votes.map(v=>`<div class="row" style="align-items:flex-start"><span style="white-space:nowrap">${WHO[v.who][0]} ${WHO[v.who][1]}</span><b style="text-align:left;font-weight:500">${VI[v.vote]} ${esc(v.why)}</b></div>`).join('')}
    <div class="m" style="margin-top:6px">كل خبير بيبص من ناحية مختلفة. الدخول لو مفيش حد رافض، واتنين على الأقل موافقين. رأي المضارب بس هو اللي اتختبر على التاريخ، والاتنين التانيين قواعد خبرة.</div>`:''}
-   ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a>
+   ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a><a class="btn ghost" style="width:100%;margin-top:6px" href="${egxDisc(p.symbol)}" target="_blank" rel="noopener">📄 إفصاحات الشركة الرسمية (البورصة المصرية)</a>
    <h3>الخطة</h3>
    ${ladder(p)}
    <h3>هتحط كام وهيرجع بكام</h3>${outcome(p,true)}
@@ -1150,7 +1152,7 @@ function openStock(sym){
    ${S.rsi!=null?`<div class="row"><span>مؤشر القوة النسبية ${qq('RSI')}</span><b class="ltr">${S.rsi}</b></div>`:''}
    ${S.beta!=null?`<div class="row"><span>بيتا قدام EGX30 • القوة النسبية 3 شهور</span><b class="ltr">${S.beta} • ${pc(S.rs60)}</b></div>`:''}
    ${S.sup||S.res?`<div class="row"><span>أقرب دعم / مقاومة</span><b class="ltr">${f(S.sup)} / ${f(S.res)}</b></div>`:''}
-   <div class="btns"><button class="btn" id="toPlan">📐 احسب خطة</button><a class="btn ghost" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(s)}" target="_blank" rel="noopener">📈 الشارت</a></div>`;
+   <div class="btns"><button class="btn" id="toPlan">📐 احسب خطة</button><a class="btn ghost" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(s)}" target="_blank" rel="noopener">📈 الشارت</a><a class="btn ghost" href="${egxDisc(s)}" target="_blank" rel="noopener">📄 الإفصاحات</a></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   $('toPlan').onclick=()=>{closeSheet();planFor(s)};
   bindAlertBox(s,px);
