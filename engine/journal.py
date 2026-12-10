@@ -6,6 +6,12 @@ import pandas as pd
 from .strategy import FEE_PCT_PER_SIDE
 from . import costs, money
 from .calendar_egx import Calendar
+from zoneinfo import ZoneInfo
+
+
+def cairo_today():
+    """Today's date in Cairo (the runners' clock is UTC: just after midnight in Cairo it is still yesterday there)."""
+    return dt.datetime.now(ZoneInfo("Africa/Cairo")).date()
 
 CAL = Calendar()          # run.py replaces it with the learned calendar (news + data)
 
@@ -180,7 +186,7 @@ def next_open_ms(after_date):
 
 
 def _close_txt(day=None):
-    h, m = CAL.close_time(day or dt.date.today())
+    h, m = CAL.close_time(day or cairo_today())
     return f"بيع قبل نهاية الجلسة الساعة {h - 12 if h > 12 else h}:{m:02d} بتوقيت مصر، حسب الخطة."
 
 
@@ -218,7 +224,7 @@ def alerts(journal, session, bar_date, now_ms):
             elif p.get("days") == MAX_HOLD - 1 and session == "closed" and bar_date:
                 out.append({"id": "due-am:" + pid, "type": "exit", "symbol": p["symbol"], "at": next_open_ms(bar_date),
                             "title": f"النهارده آخر يوم: {sym}", "body": _close_txt(next_trading_day(bar_date))})
-    for x in recent_exits(journal, bar_date or dt.date.today().isoformat(), days=3):
+    for x in recent_exits(journal, bar_date or cairo_today().isoformat(), days=3):
         sym = x["symbol"].replace(".CA", "")
         res = f" ({x['ret']:+.2f}%)" if x.get("ret") is not None else ""
         body = {"target": f"وصل الهدف عند {_f(x['price'])}{res}. لو ما حطيتش أمر بيع عند الهدف، بيع دلوقتي.",

@@ -440,8 +440,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.61.0';
+const CHANGES=[["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.61.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -796,15 +796,17 @@ function todayBanner(P){
   // the whole day in three lines: what to do, your open trades, and whether the live record still matches the test
   const fills=(()=>{try{return JSON.parse(store.get('fills','[]'))||[]}catch(e){return[]}})().filter(x=>!x.sell);
   const J=((DATA.journal||{}).summary)||{},act=(((DATA.journal||{}).active)||[]);
-  const due=act.filter(a=>a.due_today).map(a=>a.symbol.replace('.CA',''));
+  const tday=cairoParts(new Date()).date;
+  const due=[...new Set(fills.filter(x=>x.due&&tday>=x.due).map(x=>x.sym).concat(act.filter(a=>a.due_today).map(a=>a.symbol.replace('.CA',''))))];
   const gate=DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed;
-  const verb=P.length?`✅ ادخل ${L(P.length)} ${P.length>1?'صفقات':'صفقة'} (تحت)`:gate?'⏸️ استنى: مفيش دخول جديد النهارده':'⏸️ مفيش دخول جديد النهارده';
+  const verb=P.length?`✅ ادخل ${L(P.length)} ${P.length>1?'صفقات':'صفقة'} (تحت)`
+    :`${gate?'⏸️ استنى: مفيش دخول جديد النهارده':'⏸️ مفيش دخول جديد النهارده'}</b><div class="m" style="margin-top:4px;font-size:12.5px">🧘 ${esc(reasonNone())}</div><b>`;
   const live=J.closed>=20&&J.avg_ret_pct!=null&&J.backtest_avg_ret_pct!=null
     ?(J.avg_ret_pct<J.backtest_avg_ret_pct-1?`<div class="note warn" style="margin:6px 0 0">⚠️ بعد ${L(J.closed)} صفقة حقيقية، متوسطها ${pc(J.avg_ret_pct,2)} وأقل من الاختبار (${pc(J.backtest_avg_ret_pct,2)}) بأكتر من نقطة. وقّف أي دخول جديد لحد ما نراجع.</div>`
       :`<div class="m" style="margin-top:4px;font-size:12.5px">📒 الصفقات الحقيقية لحد دلوقتي (${L(J.closed)}): متوسط ${pc(J.avg_ret_pct,2)} مقابل ${pc(J.backtest_avg_ret_pct,2)} في الاختبار.</div>`)
     :`<div class="m" style="margin-top:4px;font-size:12.5px">📒 السجل الحقيقي: ${L(J.closed||0)} صفقة اتقفلت من 20 محتاجينها عشان نقارن بالاختبار بجد.</div>`;
   const S=(DATA.journal||{}).signals,SB=(S&&S.bench)||{};
-  const fast=S?`<div class="m" style="margin-top:4px;font-size:12.5px">📋 دفتر كل الإشارات (الطريق الأسرع): ${L(S.closed||0)} اتقفلت من 60${S.open?` و${L(S.open)} مفتوحة`:''}${S.closed?` • متوسطها ${pc(S.avg_gross_pct,2)} قبل العمولة مقابل ${SB.avg_gross_pct!=null?pc(SB.avg_gross_pct,2):'—'} في الاختبار`:''}.</div>`:'';
+  const fast=S?`<div class="m" style="margin-top:4px;font-size:12.5px">📋 دفتر كل الإشارات (الطريق الأسرع): ${L(S.closed||0)} اتقفلت من 60${S.open?` و${L(S.open)} مفتوحة`:''}${S.closed>=5?` • متوسطها ${pc(S.avg_gross_pct,2)} قبل العمولة مقابل ${SB.avg_gross_pct!=null?pc(SB.avg_gross_pct,2):'—'} في الاختبار`:S.closed?' • لسه بدري على أي حكم':''}.</div>`:'';
   const minc=(BT&&BT.money||{}).recommended_min_capital,c=cap();
   return `<div class="glass note" style="margin-bottom:10px"><b style="font-size:16px">${verb}</b>
    ${fills.length||act.length?`<div class="m" style="margin-top:4px;font-size:12.5px">💼 ${fills.length?`صفقاتك المفتوحة: ${L(fills.length)}`:`صفقات النظام المفتوحة: ${L(act.length)}`}${due.length?` • لازم تتقفل النهارده: ${esc(due.join('، '))}`:''}</div>`:''}
@@ -816,8 +818,7 @@ function renderOps(){
   const P=plan(c,final).sort(sorter());SETS.dec=P;
   const dec=DATA.final?`قرار إقفال ${DATA.decision_date||''} • نفّذ الافتتاح`:(DATA.decision_date?`قرار إقفال ${DATA.decision_date} • للتنفيذ النهارده`:'');
   $('dec-when').textContent=dec;
-  $('decisions').innerHTML=todayBanner(P)+(P.length?P.map((p,i)=>card(p,i,'dec')).join(''):
-    `<div class="glass empty calm"><span class="big">🧘</span><div><b>مفيش صفقة النهارده.</b><br><span class="m">${esc(reasonNone())}</span></div></div>`);
+  $('decisions').innerHTML=todayBanner(P)+P.map((p,i)=>card(p,i,'dec')).join('');
   const inDec=new Set(final.map(p=>p.symbol));
   const W=((DATA.session==='open'?DATA.preview:[])||[]).concat((DATA.agents.executive.decisions||[]).filter(d=>d.action==='راقب'))
      .filter((p,i,a)=>!inDec.has(p.symbol)&&a.findIndex(x=>x.symbol===p.symbol)===i).sort(byConf).slice(0,6).sort(sorter());
@@ -1132,10 +1133,6 @@ function renderReal(){
   const tracker=open.map(x=>{
     const px=livePrice(x.sym+'.CA',null),dv=fillDiv(x),pnl=px?(px*x.q-x.buy*x.q-orderCost(x.buy*x.q)-orderCost(px*x.q)+dv):null,pp=pnl!=null?pnl/(x.buy*x.q)*100:null;
     const day=x.start?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
-    let st='';if(px&&x.stop&&px<=x.stop)st=`<div class="glass note bad" style="margin:8px 0 0">⛔ ضرب الوقف: بيع دلوقتي</div>`;
-    else if(px&&x.target&&px>=x.target)st=`<div class="glass note ok" style="margin:8px 0 0">🎯 وصل الهدف: بيع وخد مكسبك</div>`;
-    else if(x.due&&today>=x.due)st=`<div class="glass note warn" style="margin:8px 0 0">⏰ النهارده آخر يوم: بيع قبل ${closeTxt(x.due)} بتوقيت مصر (${localT(cairoMs(x.due,...closeHM(x.due)))} عندك)</div>`;
-    const prog=px&&x.stop&&x.target?Math.max(0,Math.min(100,(px-x.stop)/(x.target-x.stop)*100)):null;
     return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center">
       <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
@@ -1277,16 +1274,17 @@ function countUp(el,to,dec=0,suf=''){const t0=performance.now(),from=+(el.datase
 function trustSummary(){
   // the three numbers that answer "can I rely on it?" before any detail
   const A0=BT.at_recommended_capital,A=useRec()?A0:null,sys=(A&&A.system)||BT.system||{},O=BT.overfit,RC=BT.run_check;
-  const E=edgeOverHold(),edge=E?E.pct:null,dsr=O&&O.dsr?Math.round(O.dsr.dsr*100):null;
+  const E=edgeOverHold(),edge=E?E.pct:null,dsr=O&&O.dsr?pct100(O.dsr.dsr):null;
   const box=(v,t,ok)=>`<div class="glass kpi"><b class="${ok==null?'':ok?'up':'dn'}">${v}</b><span>${t}</span></div>`;
   return `${RC&&RC.alarm?`<div class="glass note warn">⚠️ النتايج اتحركت ${L(RC.max_cagr_move+' نقطة')} عن الحسبة اللي قبلها${RC.changed&&RC.changed.length?` بسبب: ${esc(RC.changed.join('، '))}`:''}. أرقام بتتهز بالشكل ده معناها إن الميزة رفيعة.</div>`:''}
    <div class="glass note"><b>الخلاصة في 3 أرقام</b><div class="kpis" style="margin-top:8px">
    ${box(readyCount(),'شروط 🚦 عدّت',null)}
    ${box(edge==null?'—':(edge>0?'+':'')+edge.toFixed(1)+'%','عن شراء واستنى',edge==null?null:edge>=5)}
    ${box(dsr==null?'—':dsr+'%','احتمال الميزة حقيقية',dsr==null?null:dsr>=95)}</div>
+   <div class="m" style="margin-top:6px;font-size:12px">⚠️ الاختبار على الأسهم المقيدة دلوقتي بس: الشركات اللي اتشطبت أو وقفت تداول من سنين مش موجودة في البيانات، وده بيخلي أرقام الاختبار أحلى من الحقيقة شوية.</div>
    ${O&&O.trials_counted?`<div class="m" style="margin-top:6px;font-size:12px">🧾 سجل التجارب: اتجرب ${L(O.trials_counted)} نمط وقاعدة على نفس التاريخ عشان نوصل للنظام ده، والرقم ده محسوب في "احتمال الميزة حقيقية": كل تجربة زيادة بتصعّب إن الكسب يتحسب حقيقي.</div>`:''}
    <div class="m" style="margin-top:6px">على ${num((A&&A.capital)||(BT.money||{}).capital||1000)} ج، مقارنة بـ${E?esc(E.hold.ar):'السوق'} — ده اللي تقدر تشتريه فعلًا من ثاندر. الأخضر محتاج: الشروط كلها، و5% أو أكتر عن الشراء والاستنى، و95% أو أكتر للميزة.</div>
-   ${(()=>{const W=ewHold(),sys=sysRef();if(!W||sys.cagr_pct==null)return '';const d=sys.cagr_pct-W.cagr_pct;
+   ${(()=>{const W=ewHold(),sys={cagr_pct:sysSameWindow()};if(!W||sys.cagr_pct==null)return '';const d=+(sys.cagr_pct-W.cagr_pct).toFixed(1);
      return `<div class="note ${d>=0?'':'warn'}" style="margin:8px 0 0">${d>=0?'✅':'⚠️'} سلة فيها كل الأسهم السايلة بالتساوي عملت ${pc(W.cagr_pct,1)} في السنة، يعني النظام ${d>=0?'أحسن منها بـ'+pc(d,1):'أقل منها بـ'+pc(Math.abs(d),1)}. السلة دي مش هتقدر تشتريها فعلًا بمبلغ صغير (محتاجة إعادة توزيع شهرية على ${L(167)} سهم والعمولة مش محسوبة)، بس هي أصدق مقياس إن كان التعب في الصفقات بيجيب حاجة ولا لأ.</div>`})()}</div>`}
 function readyCount(){try{const h=readyBox(),m=h.match(/عدّى الشروط|لسه \((\d+) من (\d+)\)/);if(!m)return '—';return m[1]?`${m[1]}/${m[2]}`:'كلها'}catch(e){return '—'}}
 function readyBox(){
@@ -1300,7 +1298,7 @@ function readyBox(){
    [tk_('random'),'أحسن من الاختيار العشوائي بفرق مؤكد إحصائيًا',''],
    [tk_('stop_fill'),'لسه أحسن من البنك لو كل وقف اتنفذ أوحش بـ1%',BT.stop_stress&&BT.stop_stress.cagr_stop_1pct!=null?`${BT.stop_stress.cagr_stop_1pct}% في السنة`:''],
    [(edgeOverHold()||{}).pct>=5,'أحسن من إنك تشتري وتستنى بـ5% في السنة على الأقل',(()=>{const E=edgeOverHold();return E?`النظام ${E.sys}% • ${esc(E.hold.ar)} ${E.hold.pct}%`:''})()],
-   [BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr&&BT.overfit.pbo.pbo<0.5&&BT.overfit.dsr.dsr>=0.95,'مش أحسن إعداد بالصدفة (من بين كل اللي اتجرب)',BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr?`احتمال الحظ ${Math.round(BT.overfit.pbo.pbo*100)}% • احتمال الميزة حقيقية ${Math.round(BT.overfit.dsr.dsr*100)}%`:'لسه'],
+   [BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr&&BT.overfit.pbo.pbo<0.5&&BT.overfit.dsr.dsr>=0.95,'مش أحسن إعداد بالصدفة (من بين كل اللي اتجرب)',BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr?`احتمال الحظ ${Math.round(BT.overfit.pbo.pbo*100)}% • احتمال الميزة حقيقية ${pct100(BT.overfit.dsr.dsr)}%`:'لسه'],
    // the forward record: the account's own 20 trades, OR (faster, many more trades) 60 closed signals of the
    // all-signals paper book compared with the backtest's per-signal average before costs
    ...(()=>{const S=(DATA.journal||{}).signals||{},B=S.bench||{},sOK=(S.closed||0)>=60,aOK=(J.closed||0)>=20;
@@ -1399,7 +1397,7 @@ function renderTrust(){
      <div class="m" style="margin:8px 0">${L(S.share_pct+'%')} من الصفقات بتخرج على الوقف. العائد في السنة لو كل خروج كلّف زيادة:</div>
      ${r('cagr_approx','زي ما هو محسوب')}${r('cagr_stop_half_pct','زيادة 0.5%')}${r('cagr_stop_1pct','زيادة 1%')}${r('cagr_stressed_approx','زيادة 2%')}
      <div class="m">للمقارنة: الصندوق النقدي حوالي ${L('18%')} في السنة.</div>${limitsNote()}</details>`})()}
-   ${(()=>{const O=BT.overfit;if(!O||!O.pbo||!O.dsr)return'';const P=Math.round(O.pbo.pbo*100),D=Math.round(O.dsr.dsr*100);
+   ${(()=>{const O=BT.overfit;if(!O||!O.pbo||!O.dsr)return'';const P=Math.round(O.pbo.pbo*100),D=pct100(O.dsr.dsr);
      return `<details class="glass note"><summary><b>🎲 النتيجة دي شطارة ولا حظ؟</b></summary>
      <div class="m" style="margin:8px 0;line-height:1.9">جربنا ${L(O.trials_counted)} نمط وإعداد على نفس التاريخ، وده لوحده بيخلي واحد منهم يبان كويس بالصدفة. اختبارين علميين بيقيسوا ده:</div>
      <div class="row"><span>احتمال إن الإعداد المختار محظوظ (PBO) ${qq('PBO')}</span><b class="${P<50?'up':'dn'}">${L(P+'%')}</b></div>
@@ -1723,7 +1721,7 @@ function renderPlan(){
 }
 function plans(){try{return JSON.parse(store.get('plans','[]'))}catch(e){return[]}}
 function shortNote(){const H=BT&&BT.hold_tests;if(!H||!H.rows)return '';const r=k=>H.rows.find(x=>x.max_hold===k);const a=r(5),b=r(H.current||10);if(!a||!b)return '';
-  return `<div class="glass note" style="margin-top:10px"><b>⚡ صفقات أقصر؟</b><div class="why" style="font-size:13px">اتجرب نفس النظام بمدة أقصاها 5 أيام بدل ${b.max_hold}: العائد ${pc(a.cagr_pct,1)} في السنة مقابل ${pc(b.cagr_pct,1)}، وأسوأ نزول ${pc(a.max_drawdown_pct,1)} مقابل ${pc(b.max_drawdown_pct,1)}. ${a.cagr_pct<b.cagr_pct?'يعني الأقصر كان أوحش، فالبرنامج مش بيقترحه.':'الأقصر كان أحسن هنا، بس محتاج يثبت في الحسبات الجاية قبل ما يتعمد.'} التداول في نفس اليوم (T+0) محتاج أسعار لحظية تاريخية مش متاحة، فما اتختبرش.</div></div>`}
+  return `<div class="glass note" style="margin-top:10px"><b>⚡ صفقات أقصر؟</b><div class="why" style="font-size:13px">اتجرب نفس النظام (على ${num(H.capital||0)} ج، للمقارنة بين المدتين بس، مش اللي هتكسبه على مبلغك) بمدة أقصاها 5 أيام بدل ${b.max_hold}: العائد ${pc(a.cagr_pct,1)} في السنة مقابل ${pc(b.cagr_pct,1)}، وأسوأ نزول ${pc(a.max_drawdown_pct,1)} مقابل ${pc(b.max_drawdown_pct,1)}. ${a.cagr_pct<b.cagr_pct?'يعني الأقصر كان أوحش، فالبرنامج مش بيقترحه.':'الأقصر كان أحسن هنا، بس محتاج يثبت في الحسبات الجاية قبل ما يتعمد.'} التداول في نفس اليوم (T+0) محتاج أسعار لحظية تاريخية مش متاحة، فما اتختبرش.</div></div>`}
 
 /* ---------- edit any of my trades ---------- */
 function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
@@ -1978,8 +1976,13 @@ function ewHold(){ /* a basket of every liquid stock: did better, but needs mont
   return ['ew_tr','ew'].map(k=>R.find(r=>r.key===k&&r.cagr_pct!=null)).find(Boolean)||null}
 function sysRef(){const A=BT&&useRec()?BT.at_recommended_capital:null,S=(A&&A.system)||(BT&&BT.system)||{};const c=A?A.capital:((BT&&BT.money||{}).capital);
   const T=typical(c,S.cagr_pct,S.max_drawdown_pct);return Object.assign({},S,{cagr_pct:T.cagr,max_drawdown_pct:T.dd,cagr_single:T.single})}
-function edgeOverHold(){const sys=sysRef(),h=bestHold();
-  return (sys.cagr_pct!=null&&h)?{pct:sys.cagr_pct-h.pct,hold:h,sys:sys.cagr_pct}:null}
+function pct100(x){/* a probability as a % that never reads a flat 100 (or 0) */const v=x*100;return v>=99.5?Math.min(99.9,+v.toFixed(1)):v<=0.5?Math.max(0.1,+v.toFixed(1)):Math.round(v)}
+function sysSameWindow(){ /* the system over EXACTLY the months of the buy-and-hold rows, same run: the only fair
+  comparison with them (the luck-median number covers a different window and would flatter the system) */
+  const R=((BT&&BT.passive)||{}).rows||[],r=R.find(x=>x.key==='system'&&x.cagr_pct!=null);
+  return r?r.cagr_pct:sysRef().cagr_pct}
+function edgeOverHold(){const sys=sysSameWindow(),h=bestHold();
+  return (sys!=null&&h)?{pct:+(sys-h.pct).toFixed(1),hold:h,sys:sys}:null}
 
 
 function limitsNote(){ /* measured, not assumed: how often the exchange's own limits could block an exit */

@@ -24,6 +24,7 @@ import sys
 import numpy as np
 
 from engine import employee, employee_life, agency, data
+from engine import journal as jr
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
@@ -44,7 +45,7 @@ def _load(path, default=None):
 
 def check(sig, bt):
     """Everything that could be wrong, in the user's words. Each problem says whether the program can fix it."""
-    problems, today = [], dt.date.today()
+    problems, today = [], jr.cairo_today()
     if not sig:
         return [{"what": "ملف الإشارات مش موجود", "fix": "no"}], {}
     h = sig.get("health") or {}
@@ -95,7 +96,7 @@ def repair(problems):
 def roll_up_library(today=None):
     """Days of past months are finished: gzip each once (the reader takes both forms), so the working tree
     stays small while git keeps one compressed copy per day instead of one per 15-minute run."""
-    month = (today or dt.date.today()).strftime("%Y/%m")
+    month = (today or jr.cairo_today()).strftime("%Y/%m")
     done = 0
     for f in glob.glob(os.path.join(LIB, "**", "*.jsonl"), recursive=True):
         rel = os.path.relpath(f, LIB).replace(os.sep, "/")
