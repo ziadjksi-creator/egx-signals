@@ -422,6 +422,24 @@ def _bootstrap_final(state, prev):
     return day
 
 
+def source_check(dfs, quotes, tol=2.0):
+    """Stocks whose Yahoo close and TradingView price for the same day differ by more than tol %."""
+    out, compared = [], 0
+    for s_, q in (quotes or {}).items():
+        df = dfs.get(s_)
+        if df is None or not q.get("price") or not q.get("day") or str(df.index[-1].date()) != q["day"]:
+            continue
+        y, t = float(df["close"].iloc[-1]), float(q["price"])
+        if y <= 0:
+            continue
+        compared += 1
+        d = (y / t - 1) * 100
+        if abs(d) > tol:
+            out.append({"symbol": s_, "yahoo": round(y, 3), "tradingview": round(t, 3), "diff_pct": round(d, 1)})
+    out.sort(key=lambda x: -abs(x["diff_pct"]))
+    return {"compared": compared, "mismatch": out[:20], "tol_pct": tol}
+
+
 def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out_dir = out_dir or DOCS
     version = open(os.path.join(ROOT, "VERSION")).read().strip()
@@ -557,6 +575,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             quotes = data.tradingview_quotes(show)
         except Exception as e:  # noqa: BLE001
             errors.append(f"quotes: {type(e).__name__}: {str(e)[:80]}")
+    # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
+    # means one of them is wrong (bad tick, unadjusted split, stale bar): say which stocks, so no card or trade
+    # silently rests on a wrong price
+    health["source_check"] = source_check(dfs, quotes)
     names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
     # cards first, then open trades, then the stocks being watched (at most 8 per request, cached 3 h)
     news_syms = list(dict.fromkeys([e["symbol"] for e in exe["eligible"][:4]]

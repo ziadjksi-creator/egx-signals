@@ -440,7 +440,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.58.0';
+const UI_VERSION='0.59.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -1904,6 +1904,8 @@ function healthNote(){ /* says it plainly when today's prices did not all come f
   const part=x=>Math.round(x/H.asked*100);
   if(H.stale_days>=3)return `<div class="note warn">⚠️ آخر أسعار عند البرنامج من ${L(H.stale_days)} يوم (${esc(DATA.bar_date||'')}). متعتمدش على الأرقام دي لحد ما يرجع.</div>`;
   if(bad>=Math.max(8,H.asked*0.15))return `<div class="note warn">⚠️ ${L(bad)} سهم من ${L(H.asked)} ما وصلتش أسعارهم النهارده${fall?` (${L(fall)} اتاخدوا من آخر نسخة محفوظة)`:''}. القرار النهارده مبني على بيانات ناقصة.</div>`;
+  const sc=H.source_check||{},mm=(sc.mismatch||[]),mine=mm.filter(m=>allCards().some(c=>c.symbol===m.symbol)||JSON.parse(store.get('fills','[]')).some(f=>(f.sym||'')+'.CA'===m.symbol));
+  if(mine.length)return `<div class="note warn">⚠️ سعر ${mine.map(m=>esc(m.symbol.replace('.CA',''))).join('، ')} مختلف بين المصدرين (Yahoo و TradingView) بأكتر من ${L(sc.tol_pct)}%: ${mine.map(m=>`${esc(m.symbol.replace('.CA',''))} ${L(m.yahoo)} مقابل ${L(m.tradingview)}`).join('، ')}. اتأكد من السعر في ثاندر قبل ما تعمل أي حاجة.</div>`;
   if(tv>=H.asked*0.5)return `<div class="m" style="margin:6px 0">معظم الأسعار النهارده جت من المصدر الاحتياطي.</div>`;
   return ''}
 

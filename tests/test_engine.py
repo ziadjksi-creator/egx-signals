@@ -1403,3 +1403,13 @@ def test_momentum_burst_forward_test_picks_real_bursts_and_holds_three_days():
                          index=pd.bdate_range(idx[-1] + pd.Timedelta(days=1), periods=5))
     jr.evaluate(pos, pd.concat([dfs["GOOD.CA"], later]))
     assert pos["status"] in ("win", "loss") and pos["exit_reason"] == "timeout" and pos["days"] == 3
+
+
+def test_two_sources_are_cross_checked():
+    import run
+    idx = pd.bdate_range("2026-12-01", periods=3)
+    dfs = {"A.CA": pd.DataFrame({"close": [10, 10, 10.0]}, index=idx), "B.CA": pd.DataFrame({"close": [5, 5, 5.0]}, index=idx)}
+    q = {"A.CA": {"price": 10.05, "day": str(idx[-1].date())}, "B.CA": {"price": 2.5, "day": str(idx[-1].date())},
+         "C.CA": {"price": 1, "day": "2026-12-03"}}
+    out = run.source_check(dfs, q)
+    assert out["compared"] == 2 and [m["symbol"] for m in out["mismatch"]] == ["B.CA"] and out["mismatch"][0]["diff_pct"] == 100.0
