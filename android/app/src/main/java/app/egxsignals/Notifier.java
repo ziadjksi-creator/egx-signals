@@ -73,11 +73,30 @@ final class Notifier {
     /** Ring once per id: keeps sounding (insistent) until the user opens or swipes it. */
     static synchronized void ringOnce(Context c, String id, String title, String body) {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        Set<String> seen = new HashSet<>(sp.getStringSet("seen", new HashSet<String>()));
+        // rung ids with the time they rang; ids older than 30 days are dropped so the list can't grow forever
+        // (server alerts live 6-24 hours, so an id never comes back after that)
+        JSONObject rung;
+        try {
+            rung = new JSONObject(sp.getString("rung_ids", "{}"));
+        } catch (Exception e) {
+            rung = new JSONObject();
+        }
+        Set<String> legacy = sp.getStringSet("seen", null);
         String key = "alert:" + id;
-        if (seen.contains(key)) return;
-        seen.add(key);
-        sp.edit().putStringSet("seen", seen).apply();
+        if (rung.has(key) || (legacy != null && legacy.contains(key))) return;
+        long now = System.currentTimeMillis();
+        try {
+            rung.put(key, now);
+            java.util.Iterator<String> it = rung.keys();
+            java.util.List<String> old = new java.util.ArrayList<>();
+            while (it.hasNext()) {
+                String k = it.next();
+                if (now - rung.optLong(k, now) > 30L * 86_400_000L) old.add(k);
+            }
+            for (String k : old) rung.remove(k);
+        } catch (Exception ignored) {
+        }
+        sp.edit().putString("rung_ids", rung.toString()).apply();
         boolean loud = alarmOn(c);
         if (loud) ensureAlarmChannel(c); else ensureChannel(c);
         PendingIntent pi = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class),
@@ -242,16 +261,26 @@ final class Notifier {
         return am != null && (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
     }
 
+    static final int MAX_BYTES = 4 * 1024 * 1024;
+
     static String fetch(String url) throws Exception {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
         con.setConnectTimeout(15000);
         con.setReadTimeout(20000);
         con.setUseCaches(false);
+        int code = con.getResponseCode();
+        if (code != 200) {
+            con.disconnect();
+            throw new Exception("HTTP " + code);
+        }
         try (InputStream in = con.getInputStream()) {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            while ((n = in.read(buf)) > 0) {
+                out.write(buf, 0, n);
+                if (out.size() > MAX_BYTES) throw new Exception("response too big");
+            }
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         } finally {
             con.disconnect();
@@ -328,8 +357,10 @@ final class Notifier {
         e.apply();
     }
 
-    static void checkAndNotify(Context c) throws Exception {
+    /** synchronized: the 15-minute job and the page's check-now button can't run two checks at once. */
+    static synchronized void checkAndNotify(Context c) throws Exception {
         JSONObject d = new JSONObject(fetch(MainActivity.SITE + "signals.json?t=" + System.currentTimeMillis()));
+        if (!d.has("generated_at") || !d.has("version")) throw new Exception("signals.json: missing generated_at/version");
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         double capital;
         try {

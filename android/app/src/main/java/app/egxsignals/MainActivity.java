@@ -69,6 +69,11 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(getApplicationContext()), "AndroidApp");
         web.setWebViewClient(new WebViewClient() {
             @Override
+            public void onPageStarted(WebView view, String url, android.graphics.Bitmap favicon) {
+                Bridge.onSite = url != null && url.startsWith(SITE);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 String url = req.getUrl().toString();
                 if (url.startsWith(SITE) && !url.endsWith(".apk")) return false;
@@ -184,6 +189,7 @@ public class MainActivity extends Activity {
     /** Exposed to the page as window.AndroidApp. */
     public static final class Bridge {
         private final Context ctx;
+        static volatile boolean onSite = true;   // false while the WebView shows anything but our own pages
 
         Bridge(Context c) {
             ctx = c;
@@ -216,6 +222,7 @@ public class MainActivity extends Activity {
         /** "Check now": the same background check, run immediately (result lands in status()). */
         @JavascriptInterface
         public void checkNow() {
+            if (!onSite) return;
             final Context app = ctx;
             new Thread(() -> {
                 try {
@@ -229,6 +236,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void openNotificationSettings() {
+            if (!onSite) return;
             try {
                 ctx.startActivity(new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
                         .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -248,6 +256,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setAlarm(boolean on) {
+            if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putBoolean("alarm", on).apply();
         }
 
@@ -270,6 +279,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void askBatteryFree() {
+            if (!onSite) return;
             try {
                 Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
                         Uri.parse("package:" + ctx.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -281,27 +291,32 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void testAlarm() {
+            if (!onSite) return;
             Notifier.ringOnce(ctx, "test:" + System.currentTimeMillis(), "تجربة المنبه", "ده صوت المنبه اللي هيرن مع كل صفقة.");
         }
 
         /** The trades the user started from the page, so the background check can alarm on them. */
         @JavascriptInterface
         public void setTrades(String json) {
+            if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("my_trades", json).apply();
         }
 
         @JavascriptInterface
         public void setPriceAlerts(String json) {
+            if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("price_alerts", json).apply();
         }
 
         @JavascriptInterface
         public void setFavs(String json) {
+            if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("favs", json).apply();
         }
 
         @JavascriptInterface
         public void setCapital(String v) {
+            if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("capital", v).apply();
         }
     }
