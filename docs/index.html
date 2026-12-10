@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.39.1';
+const UI_VERSION='0.39.2';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -514,7 +514,7 @@ async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const
 /* ---------- my trades ---------- */
 function execBox(){
   // your real fills against the plan: how much worse (or better) than the planned prices you actually bought and sold
-  const F=fills().filter(x=>x.plan_entry>0&&x.buy>0);if(!F.length)return'';
+  const F=fills().filter(x=>x.plan_entry>0&&x.buy>0&&!x.plan_manual);if(!F.length)return'';
   const ent=F.map(x=>(x.buy/x.plan_entry-1)*100),avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
   const over=F.filter(x=>x.plan_max&&x.buy>x.plan_max*1.0001).length;
   const ex=F.filter(x=>x.sell>0&&(x.plan_target||x.plan_stop)).map(x=>{const t=x.plan_target*(x.buy/x.plan_entry),st=x.plan_stop*(x.buy/x.plan_entry);
@@ -1161,7 +1161,8 @@ function renderPlan(){
     a.unshift({sym,entry,stop,tgt,B,q,date:cairoParts(new Date()).date});store.set('plans',JSON.stringify(a.slice(0,20)));buzz();toast('اتحفظت ✓');renderPlan()};
   if($('plAdd'))$('plAdd').onclick=()=>{const q=PLQ;if(!(q>0))return;
     const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<870?c.date:addTD(c.date,1),due=addTD(start,9),A=fills();
-    A.push({id:String(Date.now()),sym,buy:+entry,q,stop:+stop,target:+tgt,start,due,due_ms:cairoMs(due,14,0),date:c.date,src:'plan'});
+    A.push({id:String(Date.now()),sym,buy:+entry,q,stop:+stop,target:+tgt,start,due,due_ms:cairoMs(due,14,0),date:c.date,src:'plan',
+            plan_entry:+entry,plan_max:+entry,plan_stop:+stop,plan_target:+tgt});
     saveFills(A);buzz();toast(`اتسجلت ✓ حط أمر بيع عند الوقف ${f(stop)} في ثاندر`);document.querySelector('nav button[data-v="mine"]').click();renderReal()};
 }
 function plans(){try{return JSON.parse(store.get('plans','[]'))}catch(e){return[]}}
@@ -1184,6 +1185,7 @@ function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
     const st=parseFloat(g('stop')),tg=parseFloat(g('target'));y.stop=st>0?st:undefined;y.target=tg>0?tg:undefined;
     if(g('start'))y.start=g('start');if(g('due')){y.due=g('due');y.due_ms=cairoMs(y.due,14,0)}
     const sv=parseFloat(g('sell'));if(sv>0){y.sell=sv;y.sold=g('sold')||y.sold||cairoParts(new Date()).date}else{delete y.sell;delete y.sold}
+    if(!(y.plan_entry>0)){y.plan_entry=buy;y.plan_stop=y.stop;y.plan_target=y.target;y.plan_max=buy;y.plan_manual=1}
     saveFills(A);closeSheet();renderReal();renderOps();buzz();toast('اتعدّلت ✓')};
   $('etDel').onclick=()=>cancelAsk(id)}
 
