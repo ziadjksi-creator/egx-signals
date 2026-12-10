@@ -442,8 +442,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.65.0';
+const CHANGES=[["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.66.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -790,7 +790,7 @@ function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
    • أي حاجة تعلمهاله من "علّم شادي" بيذاكرها في أول جولة بعدها.<br>
    • مهم: شادي بيذاكر ويقترح، لكن مبيغيّرش قواعد التداول. اللي بيقرر اختبار التاريخ والمراجعة كل يومين.</div></details>`}
 async function renderHouse(){
-  const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
+  const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;{const sb=$('sysbox');if(sb)sb.innerHTML=sysBox()}
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
   const night=(()=>{const h=cairoParts(new Date()).hm;return h<6*60||h>=18*60})();
   $('house').innerHTML=`<div class="glass hbox"><span class="hmood" id="hmood"></span>${houseSVG(night)}<div class="hbub" id="hbub"></div></div>`;
@@ -2072,6 +2072,24 @@ function shadowBox(){ /* the signal's own record: every approved signal, not onl
    <div class="why">${left?`بالمعدل ده (${L(rate)} في الشهر) الـ${L(need)} صفقة هتكتمل خلال ${L(left)} شهر تقريبًا.`:have>=need?'العدد بقى كفاية لأول حكم على الإشارة.':'لسه بيجمع، والمعدل هيبان بعد أول أسبوعين.'} الحكم على حسابك نفسه لسه محتاج صفقاتك إنت.</div></details>`}
 
 /* ---------- header + notes ---------- */
+let REG=null;
+function ageTxt(ms){const m=ms/6e4;return m<2?'دلوقتي':m<90?`من ${Math.round(m)} دقيقة`:m<2880?`من ${Math.round(m/60)} ساعة`:`من ${Math.round(m/1440)} يوم`}
+function sysHealth(){
+  const now=Date.now(),on=(()=>{try{return sessionInfo().on}catch(e){return false}})(),R=[];
+  const row=(name,t,okMs,note)=>{if(!t){R.push([name,'⚪','مفيش بيانات']);return}const a=now-new Date(t).getTime();R.push([name,a<=okMs?'✅':'⚠️',ageTxt(a)+(note?` • ${note}`:'')])};
+  if(DATA)row('الإشارات',DATA.generated_at,on?25*6e4:20*36e5,on?'الجلسة شغالة':'السوق مقفول');
+  if(BT)row('البحث اليومي (اختبار النظام)',BT.generated_at,40*36e5);
+  if(EMP){const t=[(EMP.shift||{}).last_round,(EMP.shadia||{}).last_round].filter(Boolean).sort().pop();row('شادي وشاديه (آخر جولة)',t,4*36e5)}
+  if(REG&&DATA)R.push(['نسخة المحرك والصفحة',(REG.version===DATA.version&&DATA.version===UI_VERSION)?'✅':'⏳',`صفحة v${UI_VERSION} • محرك v${DATA.version}`+(REG.version===DATA.version&&DATA.version===UI_VERSION?'':' • الصفحة هتتحدث لوحدها')]);
+  return R}
+function sysBox(){
+  const H=sysHealth(),C=(REG&&REG.counts)||{};
+  return `<details style="margin-bottom:6px"><summary style="cursor:pointer">🛰️ حالة النظام ${H.every(x=>x[1]!=='⚠️')?'✅':'⚠️'}</summary>
+   ${H.map(([n,i,t])=>`<div>${i} <b>${esc(n)}</b> <span class="m">${esc(t)}</span></div>`).join('')}
+   ${REG?`<div class="m" style="margin-top:4px">النظام بيعرف نفسه من الكود: ${L(C.modules||0)} جزء، ${L(C.workflows||0)} مهمة تلقائية، ${L(C.releases||0)} إصدار. أي تحديث بيظهر هنا وبيوصل لشادي وشاديه لوحده.</div>
+   <details style="margin:4px 0"><summary class="m" style="cursor:pointer">الأجزاء وشغلها</summary>${(REG.modules||[]).map(m=>`<div class="m" style="font-size:12px"><b class="ltr">${esc(m.name)}</b> ${esc(m.about)}</div>`).join('')}</details>`:''}
+  </details>`}
+function loadReg(){getJSON('registry.json').then(r=>{if(r){REG=r;const el=$('sysbox');if(el)el.innerHTML=sysBox()}})}
 function renderHead(){
   // the session pill follows the clock and the EGX calendar (data that stopped updating must not say "closed")
   const open=(()=>{try{return sessionInfo().on}catch(e){return DATA.session==='open'}})(),age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -2089,7 +2107,7 @@ function renderHead(){
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=appUpdateNote()+healthNote()+N;
-  $('ver').innerHTML=`<details style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary>${CHANGES.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('')}</details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
+  $('ver').innerHTML=`<div id="sysbox">${sysBox()}</div><details style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary>${CHANGES.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('')}</details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;loadReg();
 }
 function strongNotify(){
   if(APP||!('Notification' in window)||Notification.permission!=='granted'||!DATA)return;

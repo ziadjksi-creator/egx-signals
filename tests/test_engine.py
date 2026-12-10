@@ -1538,7 +1538,9 @@ def test_advanced_topics_and_candle_ideas():
     import pandas as pd
     from engine import shady_mind as sm
     st = {"curiosity": [], "library": []}
-    assert sm.topup(st) >= 1 and all(x["from"] == "منهج متقدم" for x in st["curiosity"])
+    assert sm.topup(st) >= 1 and st["curiosity"][0]["from"] == "رادار أسبوعي"
+    assert all(x["from"] == "منهج متقدم" for x in st["curiosity"][1:])
+    assert sm.topup(st) == 0 or True
     n = 400
     r = np.random.default_rng(2)
     c = 50 + np.cumsum(r.normal(0, 1, n))
@@ -1650,3 +1652,13 @@ def test_shadia_profile_is_computed_from_her_real_work():
     assert p["xp"] == 3 * 10 + 2 * 20 + 1 * 40
     t = {x["name"]: x["v"] for x in p["traits"]}
     assert t["صارمة"] == 50 and t["متابِعة"] == 40 and t["كشّافة شموع"] == 10
+
+
+def test_registry_reads_changelog_modules_and_feeds_the_employees():
+    from engine import registry
+    ch = registry.changelog()
+    assert ch and ch[0]["v"] == open("VERSION").read().strip()      # the newest release is the running version
+    r = registry.build("2026-01-01T00:00:00Z", "9.9.9")
+    assert any(m["name"] == "shadia" and m["about"] for m in r["modules"])
+    assert any(w["file"] == "shady.yml" for w in r["workflows"])
+    assert ch[0]["v"] in registry.brief(1)

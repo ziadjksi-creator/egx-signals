@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, burst, shadia, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, burst, registry, shadia, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine import safejson
 from engine.agents import Scout, Analyst, Executive
 
@@ -669,6 +669,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     stocks[s_] = snap
             except Exception as e:  # noqa: BLE001
                 errors.append(f"stock_view {s_}: {type(e).__name__}: {str(e)[:60]}")
+        with open(os.path.join(out_dir, "registry.json"), "w", encoding="utf-8") as f:   # what the system is + what changed
+            safejson.dump(registry.build(now.isoformat(timespec="seconds").replace("+00:00", "Z"), version), f,
+                          ensure_ascii=False, separators=(",", ":"))
         with open(os.path.join(out_dir, "stocks.json"), "w", encoding="utf-8") as f:   # compact: the page downloads it
             safejson.dump({"version": version, "generated_at": now.isoformat(), "bar_date": bar_date, "medians": med,
                        "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"), default=_jsonable)
