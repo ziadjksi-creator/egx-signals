@@ -1,0 +1,7 @@
+# One source of truth for lint: the same rules CI runs, so a local `ruff check` and CI always agree.
+line-length = 140
+target-version = "py312"
+
+[lint]
+select = ["E9", "F", "B"]
+ignore = ["E501", "B905", "B007"]
