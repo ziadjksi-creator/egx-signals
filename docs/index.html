@@ -292,6 +292,17 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 .brief .bb p{margin:9px 0;font-size:13.5px;line-height:1.75;color:var(--m2)}
 .brief .bb b,.brief .bl b{color:var(--tx)}
 .brief>div.m{padding:0 15px 12px}
+
+.fab{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;height:48px;padding:0 16px;border-radius:24px;border:1px solid rgba(127,211,192,.35);
+ background:var(--s2);color:var(--tx);font:inherit;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s var(--ease)}
+.fab:active{transform:scale(.95)}
+.fab svg{width:20px;height:20px;stroke:var(--a2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.chl{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
+.cm{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.75}
+.cm.u{align-self:flex-start;background:rgba(227,176,75,.14);border:1px solid rgba(227,176,75,.25);border-bottom-right-radius:6px}
+.cm.a{align-self:flex-end;background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:6px}
+.cm.err{color:#f6aaa2}.cm.wait{opacity:.6}
+.chin{display:flex;gap:8px;margin-top:6px}.chin input{flex:1}.chin .btn{width:48px;padding:0;font-size:18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -350,6 +361,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
   <footer id="ver"></footer>
 </main>
 
+<button class="fab" id="fab" aria-label="اسأل الموظف"><svg viewBox="0 0 24 24"><path d="M5 18.5 3.5 21l3.6-1.2A8.5 8.5 0 1 0 5 18.5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>اسأل الموظف</button>
 <nav>
   <button class="on" data-v="ops"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>الفرص</button>
   <button data-v="plan"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M4 20h16"/><path d="M8 20v-2M12 20v-3M16 20v-2"/></svg>خطة</button>
@@ -363,7 +375,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.46.0';
+const UI_VERSION='0.47.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -644,6 +656,73 @@ function openSheet(p){
   if($('cp'))$('cp').onclick=()=>copy(`شراء ${tk(p.symbol)} | أمر محدد بسعر لا يزيد عن ${f(p.entry_max)} | الكمية ${rec(p).q} سهم | وقف ${f(p.stop)} | هدف ${f(p.target)} | خروج بعد 10 جلسات لو ما وصلش`);
   $('sbg').classList.add('on');$('sheet').classList.add('on');animateRings($('sheet'));
 }
+/* ---------- the employee you can talk to (Gemini, with YOUR key kept on this phone only) ---------- */
+const GM=['gemini-3.5-flash-lite','gemini-flash-lite-latest','gemini-flash-latest'];
+const gKey=()=>store.get('gkey','');
+function chatHist(){try{return JSON.parse(store.get('chat','[]'))}catch(e){return[]}}
+function saveChat(h){store.set('chat',JSON.stringify(h.slice(-20)))}
+function stockFacts(sym){const S=STK&&STK.stocks&&STK.stocks[sym];if(!S)return null;
+  return {السهم:tk(sym),الاسم:name(sym),آخر_سعر:livePrice(sym,S.c),تغير_يوم:S.ch1,تغير_أسبوع:S.ch5,تغير_شهر:S.ch20,أعلى_سنة:S.hi52,أقل_سنة:S.lo52,
+    مؤشر_القوة_RSI:S.rsi,التقييم_الفني_من_سالب1_لموجب1:S.tr,أقرب_دعم:S.sup,أقرب_مقاومة:S.res,وقف_النظام_لو_دخلت:S.stop,هدف_النظام:S.target,
+    القوائم_المالية:S.fund||null,ملاحظات:(S.tips||[]).map(t=>Array.isArray(t)?t[1]:t).slice(0,6)}}
+function chatFacts(q){
+  const D=DATA||{},mk=D.market||{},ex=((D.agents||{}).executive)||{},today=cairoParts(new Date()).date;
+  const mine=fills().filter(x=>!(x.sell>0)).map(x=>{const px=livePrice(x.sym+'.CA',null),pnl=px?(px*x.q-x.buy*x.q-orderCost(x.buy*x.q)-orderCost(px*x.q)+fillDiv(x)):null;
+    return {السهم:x.sym,الكمية:x.q,سعر_الشراء:x.buy,الوقف:x.stop,الهدف:x.target,آخر_سعر:px,المكسب_أو_الخسارة_بالجنيه_بعد_العمولة:pnl!=null?Math.round(pnl):null,
+      يوم_رقم:x.start?Math.min(10,tdBetween(x.start,today)):null,آخر_يوم_في_الخطة:x.due}});
+  const syms=[...new Set((q.toUpperCase().match(/\b[A-Z]{3,5}\b/g)||[]).map(t=>t+'.CA').filter(s=>STK&&STK.stocks&&STK.stocks[s]))].slice(0,3);
+  return {النهارده:today,السوق_مفتوح:sessionInfo().on,اتجاه_السوق:mk.regime,نسبة_الأسهم_فوق_متوسط_50_يوم:mk.breadth50,الدخول_متوقف_بسبب_ضعف_السوق:!!ex.gate_closed,
+    قرار_النظام:ex.summary_ar,الأسهم_في_قرار_النظام:(D.watchlist||[]).map(w=>({السهم:tk(w.symbol),اشتري_لحد:w.entry_max,الوقف:w.stop,الهدف:w.target,الثقة:w.conf,رأي_اللجنة:(w.committee||{}).verdict})),
+    تحت_المراقبة:((D.preview||[]).concat((ex.decisions||[]).filter(d=>d.action==='راقب'))).slice(0,6).map(w=>({السهم:tk(w.symbol),السبب:w.reason||''})),
+    رأس_مالي:cap(),صفقاتي_المفتوحة:mine,صفقاتي_المقفولة:fills().filter(x=>x.sell>0).slice(-5).map(x=>({السهم:x.sym,النتيجة_بالمية:+(fillNet(x)||0).toFixed(2)})),
+    تقرير_آخر_النهار:(D.brief||{}).text||null,بيانات_الأسهم_المذكورة:syms.map(stockFacts),
+    نتائج_الاختبار_التاريخي:BT&&BT.system?{عائد_سنوي:BT.system.cagr_pct,متوسط_الصفقة:BT.system.avg_ret_pct,نسبة_الكسب:BT.system.win_rate_pct}:null}}
+const CHAT_RULES=`إنت "الموظف": مساعد جوه تطبيق إشارات للبورصة المصرية، بتكلم صاحب التطبيق بالعامية المصرية، ردود قصيرة وواضحة (أقل من 120 كلمة إلا لو طلب تفاصيل).
+قواعد:
+- اعتمد على الحقايق اللي في JSON بس. لو المعلومة مش موجودة قول "مش عندي البيانات دي" ومتخمنش أسعار ولا أخبار.
+- متدّيش توصية شراء أو بيع من عندك. لو سأل "أشتري/أبيع؟" قوله خطة النظام وقواعد صفقته (الوقف والهدف وآخر يوم) واللي الأرقام بتقوله، وإن القرار قراره.
+- لو رأيك مختلف عن النظام قول صراحة إنه رأي مش مختبر.
+- متستخدمش كلمات إنجليزي ولا أسماء الحقول.
+- لو السؤال عن حاجة خطيرة على فلوسه (رافعة مالية، قروض، كل الفلوس في سهم واحد) نبّهه بهدوء.`;
+async function askGemini(q){
+  const key=gKey();if(!key)throw new Error('nokey');
+  const H=chatHist().slice(-8).map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]}));
+  const body={systemInstruction:{parts:[{text:CHAT_RULES}]},contents:H.concat([{role:'user',parts:[{text:'الحقايق دلوقتي:\n'+JSON.stringify(chatFacts(q))+'\n\nالسؤال: '+q}]}]),generationConfig:{temperature:0.3,maxOutputTokens:700}};
+  let last='';
+  for(const m of [store.get('gmodel','')].concat(GM).filter(Boolean)){
+    try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>({}));
+      if(r.ok){const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];const out=t.map(p=>p.text||'').join('').trim();if(out){store.set('gmodel',m);return out}last='رد فاضي';continue}
+      last=(j.error&&j.error.message)||('HTTP '+r.status);if(r.status===400&&/API key/i.test(last))throw new Error('badkey');if(r.status===403)throw new Error('badkey')}
+    catch(e){if(e.message==='badkey')throw e;last=e.message}}
+  throw new Error(last||'مفيش رد')}
+function chatMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function openChat(){buzz();const key=gKey();
+  if(!key){$('sheet-c').innerHTML=`<h3 style="margin-top:4px">💬 اسأل الموظف</h3>
+    <div class="m" style="line-height:1.9">الصق مفتاح Gemini اللي عملته من AI Studio. المفتاح بيتحفظ على الموبايل ده بس، ومش بيتبعت لأي مكان غير جوجل، ومش بيدخل في النسخة الاحتياطية.</div>
+    <input type="password" id="gki" placeholder="AIza…" autocomplete="off" style="margin-top:10px;direction:ltr">
+    <div class="btns"><button class="btn" id="gks">احفظ وجرّب</button></div><div id="gkm" class="m" style="margin-top:8px"></div>`;
+    $('sbg').classList.add('on');$('sheet').classList.add('on');
+    $('gks').onclick=async()=>{const v=($('gki').value||'').trim();if(v.length<20)return toast('المفتاح مش كامل');store.set('gkey',v);$('gkm').textContent='بجرّب…';
+      try{await askGemini('قول "تمام" بس');$('gkm').textContent='';toast('المفتاح شغال ✓');openChat()}
+      catch(e){store.set('gkey','');$('gkm').textContent=e.message==='badkey'?'المفتاح مش شغال. اتأكد إنك نسخته كامل.':'ما قدرتش أوصل لـGemini: '+e.message}};
+    return}
+  const H=chatHist();
+  $('sheet-c').innerHTML=`<h3 style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">💬 اسأل الموظف <button class="ib" id="chx" aria-label="امسح المحادثة" style="width:32px;height:32px;font-size:13px">🧹</button></h3>
+   <div id="chl" class="chl">${H.length?H.map(m=>`<div class="cm ${m.r}">${chatMd(m.t)}</div>`).join(''):`<div class="m">اسأل عن صفقاتك، أو سهم معين (اكتب الكود زي COMI)، أو ليه النظام قرر كده. الموظف بيشوف نفس أرقام التطبيق.</div>
+    <div class="chips" style="margin-top:8px">${['صفقاتي عاملة إيه؟','ليه مفيش صفقات النهارده؟','اشرحلي تقرير النهارده ببساطة'].map(t=>`<span class="chip" data-q="${esc(t)}" style="cursor:pointer">${esc(t)}</span>`).join('')}</div>`}</div>
+   <div class="chin"><input type="text" id="chq" placeholder="اكتب سؤالك…" autocomplete="off"><button class="btn" id="chs" aria-label="ابعت">↑</button></div>
+   <div class="m" style="font-size:11px;margin-top:6px">تحليل آلي مش نصيحة مالية. <a href="#" id="chk" style="color:var(--m)">غيّر المفتاح</a></div>`;
+  $('sbg').classList.add('on');$('sheet').classList.add('on');
+  const box=$('chl');box.scrollTop=box.scrollHeight;
+  const send=async q=>{q=(q||'').trim();if(!q)return;if(!box.querySelector('.cm'))box.innerHTML='';const h=chatHist();h.push({r:'u',t:q});saveChat(h);
+    box.insertAdjacentHTML('beforeend',`<div class="cm u">${chatMd(q)}</div><div class="cm a wait">…</div>`);box.scrollTop=box.scrollHeight;$('chq').value='';
+    try{const a=await askGemini(q);const h2=chatHist();h2.push({r:'a',t:a});saveChat(h2);box.querySelector('.wait').outerHTML=`<div class="cm a">${chatMd(a)}</div>`}
+    catch(e){box.querySelector('.wait').outerHTML=`<div class="cm a err">${e.message==='badkey'?'المفتاح مبقاش شغال. دوس "غيّر المفتاح".':'ما قدرتش أوصل للموظف دلوقتي ('+esc(e.message).slice(0,80)+')'}</div>`}
+    box.scrollTop=box.scrollHeight};
+  $('chs').onclick=()=>send($('chq').value);$('chq').onkeydown=e=>{if(e.key==='Enter')send($('chq').value)};
+  box.querySelectorAll('[data-q]').forEach(c=>c.onclick=()=>{box.innerHTML='';send(c.dataset.q)});
+  $('chx').onclick=()=>{saveChat([]);openChat()};$('chk').onclick=e=>{e.preventDefault();store.set('gkey','');openChat()}}
 function closeSheet(){$('sbg').classList.remove('on');$('sheet').classList.remove('on')}
 $('sbg').onclick=closeSheet;$('sx').onclick=closeSheet;
 (function(){let y0=null;const s=$('sheet');s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
@@ -1675,6 +1754,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
   window.scrollTo({top:0,behavior:'smooth'});if(b.dataset.v==='ops')animateRings(document);if(b.dataset.v==='plan'&&DATA)renderPlan()});
 $('rf').onclick=()=>{buzz();load(true)};
 $('cfg').onclick=()=>{buzz();openSettings()};
+$('fab').onclick=openChat;
 applyZoom();applySimple();setTimeout(()=>{try{autoBackup()}catch(e){}},4000);setTimeout(()=>onboarding(false),1200);
 renderSettings();$('settings').innerHTML='';
 if(APP){try{syncApp();APP.setPriceAlerts&&APP.setPriceAlerts(JSON.stringify(pAlerts()));syncFavs()}catch(e){}}  // the background alarms always know the trades the page has
