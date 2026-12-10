@@ -44,6 +44,12 @@ def verdict_ar(sysr, capital=None):
             v += f" لكن بعد عمولات ثاندر الحقيقية على {capital:,.0f} جنيه، عائده السنوي ({c:g}%) أقل من فايدة البنك ({BANK_RATE_PCT:g}%)."
         else:
             v += f" وبعد عمولات ثاندر الحقيقية على {capital:,.0f} جنيه، عائده السنوي في الاختبار {c:g}% مقابل {BANK_RATE_PCT:g}% في البنك."
+        ix = sysr.get("index_cagr_pct")
+        if ix is not None and c is not None and ix > c:
+            v += (f" لكن لازم تعرف إن شراء كل الأسهم بالتساوي والاحتفاظ بيها في نفس الفترة عمل {ix:g}% في السنة، يعني أعلى من النظام. "
+                  f"المقارنة بالتفصيل في تاب الثقة.")
+        elif ix is not None and c is not None:
+            v += f" والسوق كله في نفس الفترة عمل {ix:g}% في السنة."
     return v
 
 
@@ -317,7 +323,7 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None, ov
         P, D = ov["pbo"]["pbo"], ov["dsr"]["dsr"]
         add("overfit", P < 0.5 and D >= 0.95, "مش أحسن إعداد بالصدفة",
             f"احتمال إن الإعداد المختار محظوظ (PBO): {P * 100:.0f}% من {ov['pbo']['splits']} تقسيمة • "
-            f"احتمال إن الميزة حقيقية بعد حساب {ov['dsr']['trials']} تجربة (Deflated Sharpe): {D * 100:.0f}%")
+            f"احتمال إن الميزة حقيقية بعد حساب {ov['dsr']['trials']} تجربة (Deflated Sharpe): {int(D * 1000) / 10:g}%")
     add("fdr", fdr_n > 0, "اختبار الصدفة الإحصائية",
         f"{fdr_n} نمط عدّى اختبار الاكتشافات الكاذبة (Benjamini-Hochberg) من الأنماط المختارة")
     add("capital", min_cap is not None and capital >= min_cap, "كفاية رأس المال للعمولات",

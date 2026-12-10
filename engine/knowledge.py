@@ -409,12 +409,19 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
     top = np.argsort(-contrib)[:5]
     rest = np.delete(contrib, top)
     eq_wo = float(np.prod(1 + rest)) if len(rest) else 1.0
+    # the product of per-trade contributions ignores overlap between the open slots (it read 432% where the real
+    # account made 415%): scale by the real account result so "without the top 5" is compared on the same base
+    _eq_prod = float(np.prod(1 + contrib)) if len(contrib) else 1.0
+    if _eq_prod > 0 and total is not None and (1 + total / 100) > 0:
+        eq_wo = eq_wo * (1 + total / 100) / _eq_prod
     res["without_top5"] = {"total_pct": round((eq_wo - 1) * 100, 1),
                            "cagr_pct": round((eq_wo ** (1 / years) - 1) * 100, 1) if eq_wo > 0 else -100.0}
     res["top_trades"] = [{"date": str(trades[i]["date"].date()), "symbol": trades[i]["symbol"],
                           "ret": round(trades[i]["ret"], 1), "gross": round(trades[i]["gross"], 1)} for i in top]
-    pos = contrib[contrib > 0].sum()
-    res["top5_share_pct"] = round(float(contrib[top].clip(min=0).sum() / pos * 100), 1) if pos > 0 else None
+    # share of the compounded gain the 5 biggest trades produced (the same arithmetic as without_top5 above, so the
+    # two numbers shown together agree: a plain sum of contributions said 3% while removing them cut 415% to 345%)
+    eq_all = 1 + total / 100 if total is not None else _eq_prod
+    res["top5_share_pct"] = round((eq_all - eq_wo) / (eq_all - 1) * 100, 1) if eq_all > 1 else None
     res["validated"] = bool(s["n"] >= 30 and s["edge_pct"] > 0 and (s["t"] or 0) >= 2 and pct >= 90)
     return res
 

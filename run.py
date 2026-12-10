@@ -594,6 +594,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
     # means one of them is wrong (bad tick, unadjusted split, stale bar): say which stocks, so no card or trade
     # silently rests on a wrong price
+    # up/down count on the same prices the cards (and Thndr) show: raw close vs raw previous close. The bar-based
+    # count uses dividend-adjusted closes, which flips a few stocks on ex-dividend days and gave 85/82 vs 82/78
+    qd = [v.get("change_pct") for v in (quotes or {}).values()
+          if isinstance(v, dict) and isinstance(v.get("change_pct"), (int, float)) and v.get("day") == bar_date]
+    if bar_date and len(qd) >= 0.9 * max(1, scout["market"].get("stocks_scanned") or 0):
+        scout["market"]["advancers"] = sum(1 for x in qd if x > 0)
+        scout["market"]["decliners"] = sum(1 for x in qd if x < 0)
+        scout["market"]["breadth_source"] = "quotes"
     health["source_check"] = source_check({k: v for k, v in dfs.items() if k not in tv_bar}, quotes)
     names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
     # cards first, then open trades, then the stocks being watched (at most 8 per request, cached 3 h)

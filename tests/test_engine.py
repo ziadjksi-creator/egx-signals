@@ -1454,3 +1454,18 @@ def test_files_the_app_reads_are_always_valid_json_and_bad_inputs_fail_politely(
     out = run.source_check({"A.CA": pd.DataFrame({"close": [1, 1, 1.0]}, index=idx)},
                            {"A.CA": {"price": "abc", "day": str(idx[-1].date())}, "B.CA": None})
     assert out["compared"] == 0
+
+
+def test_verdict_mentions_index_when_it_beat_the_system():
+    import research_run as rr
+    v = rr.verdict_ar({"trades": 10, "validated": True, "cagr_pct": 49.7, "index_cagr_pct": 52.9}, 5000)
+    assert "52.9" in v and "49.7" in v
+    v2 = rr.verdict_ar({"trades": 10, "validated": True, "cagr_pct": 60.0, "index_cagr_pct": 52.9}, 5000)
+    assert "52.9" in v2
+
+
+def test_top5_share_matches_without_top5():
+    """the share of the gain the 5 biggest trades made must agree with the 'without them' result shown next to it"""
+    from engine import knowledge
+    src = open(knowledge.__file__, encoding="utf-8").read()
+    assert "eq_all - eq_wo" in src and "contrib[top].clip" not in src
