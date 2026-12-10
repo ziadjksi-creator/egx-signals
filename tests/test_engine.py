@@ -1256,3 +1256,20 @@ def test_research_keeps_a_stock_on_yahoo_when_yahoo_misses_once(tmp_path, monkey
     assert "X.CA" in d1 and not any("TradingView" in x for x in e1)
     d2, _, _, e2 = data.fetch_universe("yahoo", symbols=["X.CA"], with_index=False, cache_dir=str(tmp_path), stable_source=True)
     assert "X.CA" in d2 and any("Yahoo missed" in x for x in e2)                   # same feed, no switch
+
+
+def test_shady_studies_on_his_own_and_tests_ideas_safely(tmp_path, monkeypatch):
+    from engine import data, shady_mind as M
+    dfs = {f"S{i}.CA": data.synthetic(f"S{i}", n=500, seed=i) for i in range(10)}
+    ans = ('{"summary": "الزخم بيستمر شوية", "points": ["الأسهم القوية بتكمل"], "questions": ["طب في مصر؟"],'
+           ' "idea": {"title": "الطالع 5 أيام بيكمل", "when": [{"f": "ret5", "op": ">", "v": 3}, {"f": "hack", "op": "<", "v": 1}], "horizon": 5}}')
+    monkeypatch.setattr(M, "research", lambda key, q: (ans, [{"title": "مصدر", "uri": "https://example.org"}], "m"))
+    monkeypatch.setattr(M, "inbox", lambda *a, **k: [{"id": "t1", "text": "علّمني عن التوزيعات"}])
+    st, log = {}, []
+    M.study(st, "KEY", dfs, lambda k, t, x=0, p="": log.append(k), "2026-12-10", max_topics=1)
+    assert st["library"][0]["topic"] == "علّمني عن التوزيعات"                        # the owner's lesson comes first
+    assert st["library"][0]["sources"][0]["uri"].startswith("https://")
+    assert any(q["from"] == "فضوله" for q in st["curiosity"])                          # he wrote his own next question
+    e = st["experiments"][-1]
+    assert e["author"] == "شادي" and [w["f"] for w in e["when"]] == ["ret5"] and e["n"] > 0   # unknown names dropped
+    assert "study" in log and "experiment" in log

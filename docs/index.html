@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com https://ntfy.sh; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#0b1416">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -331,6 +331,12 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 .rv{margin-top:6px;font-size:12.5px;padding:6px 10px;border-radius:10px;background:var(--s2)}
 .rv.accepted,.rv.testing{background:rgba(52,201,139,.1)}.rv.rejected{background:rgba(242,118,107,.1)}
 nav button{font-size:10.5px}
+
+.lib{padding:8px 0;border-bottom:1px solid var(--line)}.lib:last-child{border-bottom:0}
+.lib summary{cursor:pointer;list-style:none;font-size:13.5px;line-height:1.6}.lib summary::-webkit-details-marker{display:none}
+.lib p{font-size:13px;line-height:1.8;color:var(--m2);margin:8px 0}.lib ul{margin:0 0 8px;padding-inline-start:18px;font-size:13px;color:var(--m2)}
+.src{display:block;font-size:12px;color:var(--a2);margin:4px 0;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hlive .hr{grid-template-columns:auto 1fr}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -394,7 +400,7 @@ nav button{font-size:10.5px}
   <footer id="ver"></footer>
 </main>
 
-<button class="fab" id="fab" aria-label="اسأل الموظف"><svg viewBox="0 0 24 24"><path d="M5 18.5 3.5 21l3.6-1.2A8.5 8.5 0 1 0 5 18.5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span class="fl">اسأل الموظف</span></button>
+<button class="fab" id="fab" aria-label="كلّم شادي"><svg viewBox="0 0 24 24"><path d="M5 18.5 3.5 21l3.6-1.2A8.5 8.5 0 1 0 5 18.5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span class="fl">كلّم شادي</span></button>
 <nav>
   <button class="on" data-v="ops"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>الفرص</button>
   <button data-v="plan"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M4 20h16"/><path d="M8 20v-2M12 20v-3M16 20v-2"/></svg>خطة</button>
@@ -409,7 +415,7 @@ nav button{font-size:10.5px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.49.2';
+const UI_VERSION='0.50.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -615,7 +621,7 @@ function renderChamp(){const el=$('champ');if(!el)return;const C=DATA&&DATA.cham
    ${(C.history||[]).length>1?`<div class="m" style="margin-top:8px;font-size:12px">${C.history.slice().reverse().map(h=>`${esc(h.date)}: ${ev[h.event]||esc(h.event)}`).join('<br>')}</div>`:''}
    <div class="m" style="margin-top:8px;font-size:12px">أي تغيير بيقترحه البحث بيتجرّب على أسعار حقيقية جنب القواعد الشغالة، ومابيتطبقش غير لما يكسبها في ${L(20)} صفقة مقفولة على الأقل. كده البرنامج بيتطور من غير ما يضحك على نفسه بالتاريخ.</div></div>`}
 /* ---------- the house: Shady, the employee, doing what the log says he did ---------- */
-let EMP=null,EMR=null,HPLAY=null;
+let EMP=null,EMR=null,HPLAY=null,SLIVE=null,HLIVE=null;
 const PLACE={door:300,shelf:58,desk:178,screen:178,board:262,bed:40};
 function shadySVG(){return `<g id="sh" style="transform:translate(178px,0)"><g class="sh-body">
   <ellipse class="sh-sd" cx="0" cy="186" rx="18" ry="4" fill="rgba(0,0,0,.35)"/>
@@ -643,6 +649,7 @@ function setShady(place,mode,say){const g=document.getElementById('sh');if(!g)re
   g.style.transform=`translate(${x}px,0px)`;g.setAttribute('class','m-'+mode);const bd=g.querySelector('.sh-body');if(mode==='sleep'){bd.style.transformOrigin='0 0';bd.setAttribute('transform','translate(8 -4) rotate(-90 0 160)')}else{bd.style.transformOrigin='';bd.removeAttribute('transform')}
   const b=$('hbub');if(b&&say!=null){b.textContent=say;b.classList.toggle('on',!!say)}}
 function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date;
+  const lt=SLIVE&&SLIVE.date===c.date&&(SLIVE.ticks||[]).slice(-1)[0];if(lt&&Date.now()-Date.parse(lt.t)<25*60000)return['screen','type',`${localT(Date.parse(lt.t))} • ${lt.text}`];
   if(hm<7*60||hm>=23*60)return['bed','sleep','نايم… بيحلم بالشموع الخضرا'];
   if(td&&hm>=600&&hm<ch*60+cm)return['screen','type','بيتابع الجلسة دلوقتي مع النظام'];
   if(td&&!T&&hm>=ch*60+cm)return['desk','type','مستني الإقفال يتأكد عشان يبدأ مذاكرته'];
@@ -654,7 +661,8 @@ function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP
     const x=L[i];setShady(x.place,modeOf(x.kind),x.text);markRow(i);i++};step();HPLAY=setInterval(step,2600)}
 function markRow(i){document.querySelectorAll('#hlog .hr').forEach((r,k)=>r.classList.toggle('on',k===i))}
 async function renderHouse(){
-  const [e,r]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json')]);if(e)EMP=e;if(r)EMR=r;
+  const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
+  clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
   const night=(()=>{const h=cairoParts(new Date()).hm;return h<6*60||h>=18*60})();
   $('house').innerHTML=`<div class="glass hbox">${houseSVG(night)}<div class="hbub" id="hbub"></div></div>`;
   if(!EMP){$('hpanel').innerHTML='<div class="glass note">شادي لسه ما بدأش شغله. أول يوم ليه بيبدأ بعد إقفال الجلسة الجاية.</div>';const n=shadyNow();setShady(n[0],n[1],n[2]);return}
@@ -666,6 +674,15 @@ async function renderHouse(){
    <div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">شادي • ${esc(lv.title||'')}</b><span class="m ltr">${L(lv.xp||0)} XP</span></div>
     <div class="xpb"><i style="width:${pct}%"></i></div><div class="m" style="font-size:12px">${lv.next_title?`فاضل ${L((lv.to||0)-(lv.xp||0))} نقطة ويبقى ${esc(lv.next_title)}`:'وصل لأعلى مستوى'} • النقط بييجي بس من شغل حقيقي</div>
     <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div></div>
+   <h2>🎓 علّم شادي</h2><div class="glass note"><div class="m" style="font-size:12.5px;margin-bottom:8px">اكتب موضوع أو سؤال أو رابط عايزه يتعلمه. هيدوّر عليه على النت في أول جلسة مذاكرة (بعد الإقفال) ويكتبلك ملخص بمصادره.</div>
+    <div class="chin"><input type="text" id="tch" maxlength="280" placeholder="مثلاً: إزاي أقرا تقرير الأرباح؟" autocomplete="off"><button class="btn" id="tchs" aria-label="ابعت لشادي">↑</button></div>
+    ${(JSON.parse(store.get('taught','[]'))||[]).slice(-3).reverse().map(t=>`<div class="m" style="font-size:12px;margin-top:6px">📨 ${esc(t.text)} <small>(${esc(t.date)})</small></div>`).join('')}</div>
+   ${SLIVE&&SLIVE.date===cairoParts(new Date()).date&&(SLIVE.ticks||[]).length?`<h2>👀 بيتابع الجلسة معاك</h2><div class="glass note" id="hlive">${SLIVE.ticks.slice().reverse().slice(0,8).map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span></div>`).join('')}</div>`:''}
+   <h2>🧠 عايز يتعلم إيه</h2><div class="glass note">${(EMP.curiosity||[]).slice(0,7).map((x,i)=>`<div class="row" style="display:block"><div>${i===0?'⏭️ ':''}${esc(x.q)}</div><small class="m">${esc(x.from||'')}${x.why?' • '+esc(x.why):''}</small></div>`).join('')||'<div class="m">هيكتب أسئلته بعد أول جلسة مذاكرة.</div>'}
+    <div class="m" style="font-size:12px;margin-top:6px">الأسئلة دي هو اللي بيكتبها من اللي بيذاكره وبيجربه. محدش بيحددله غير اللي انت تعلّمهوله.</div></div>
+   <h2>📚 مكتبته (اللي ذاكره من النت)</h2><div class="glass note">${(EMP.library||[]).slice().reverse().slice(0,8).map(x=>`<details class="lib"><summary><b>${esc(x.topic)}</b> <small class="m">${esc(x.date)} • ${L((x.sources||[]).length)} مصدر</small></summary>
+     <p>${esc(x.summary)}</p>${(x.points||[]).length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+     ${(x.sources||[]).map(u=>`<a class="src" href="${esc(u.uri)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(u.title||'مصدر')}</a>`).join('')}</details>`).join('')||'<div class="m">لسه ما ذاكرش من النت. أول جلسة بعد الإقفال.</div>'}</div>
    <h2>عمل إيه النهارده <small><button class="btn ghost" id="hplay" style="padding:5px 10px;font-size:12px">▶ اتفرج على يومه</button></small></h2>
    <div class="glass note" id="hlog">${LOG.length?LOG.map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span>${x.xp?`<b class="ltr">+${x.xp}</b>`:''}</div>`).join(''):'<div class="m">لسه ما اشتغلش النهارده (بيبدأ بعد الإقفال).</div>'}</div>
    <h2>📝 المسودة: أفكاره وملاحظاته</h2>
@@ -678,7 +695,13 @@ async function renderHouse(){
     <div class="m" style="font-size:12px;margin-top:6px">التجارب للتعلّم بس ومش بتغيّر قواعد التداول.</div></div>
    <h2>🔁 لو كنت دخلت</h2><div class="glass note">${(EMP.whatif||[]).filter(w=>w.lesson).slice().reverse().slice(0,8).map(w=>`<div class="row"><span>${esc(w.lesson)}</span></div>`).join('')||'<div class="m">بيتابع الأسهم اللي النظام سابها، والنتيجة بتظهر لما تخلص.</div>'}</div>
    <h2>📚 الكشكول</h2><div class="glass note">${(EMP.notebook||[]).slice().reverse().slice(0,10).map(x=>`<div class="row" style="display:block"><small class="m">${esc(x.date)} • ${esc(x.from)}</small><div>${esc(x.lesson)}</div></div>`).join('')||'<div class="m">—</div>'}</div>`;
-  $('hplay').onclick=()=>{buzz();window.scrollTo({top:0,behavior:'smooth'});replayDay()}}
+  $('hplay').onclick=()=>{buzz();window.scrollTo({top:0,behavior:'smooth'});replayDay()};
+  const sh=document.getElementById('sh');if(sh){sh.style.cursor='pointer';sh.addEventListener('click',()=>openChat())}
+  $('tchs').onclick=async()=>{const t=($('tch').value||'').trim();if(t.length<4)return toast('اكتب الموضوع الأول');
+    const topic=(DATA&&DATA.shady_teach_topic)||'egx-shady-teach-7f3a91c2';
+    try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(topic),{method:'POST',body:t});if(!r.ok)throw 0;
+      const a=JSON.parse(store.get('taught','[]'));a.push({text:t,date:cairoParts(new Date()).date});store.set('taught',JSON.stringify(a.slice(-20)));
+      buzz();toast('وصلت لشادي ✓ هيذاكرها في أول جلسة');renderHouse()}catch(e){toast('ما وصلتش، جرّب تاني')}}}
 function renderOps(){
   try{renderBrief()}catch(e){}
   try{renderChamp()}catch(e){}
@@ -774,9 +797,11 @@ function chatFacts(q){
     قرار_النظام:ex.summary_ar,الأسهم_في_قرار_النظام:(D.watchlist||[]).map(w=>({السهم:tk(w.symbol),اشتري_لحد:w.entry_max,الوقف:w.stop,الهدف:w.target,الثقة:w.conf,رأي_اللجنة:(w.committee||{}).verdict})),
     تحت_المراقبة:((D.preview||[]).concat((ex.decisions||[]).filter(d=>d.action==='راقب'))).slice(0,6).map(w=>({السهم:tk(w.symbol),السبب:w.reason||''})),
     رأس_مالي:cap(),صفقاتي_المفتوحة:mine,صفقاتي_المقفولة:fills().filter(x=>x.sell>0).slice(-5).map(x=>({السهم:x.sym,النتيجة_بالمية:+(fillNet(x)||0).toFixed(2)})),
-    تقرير_آخر_النهار:(D.brief||{}).text||null,بيانات_الأسهم_المذكورة:syms.map(stockFacts),
+    تقرير_آخر_النهار:(D.brief||{}).text||null,
+    اللي_شادي_ذاكره_مؤخرًا:((EMP&&EMP.library)||[]).slice(-4).map(x=>({الموضوع:x.topic,الملخص:x.summary,المصادر:(x.sources||[]).map(u=>u.title).slice(0,3)})),
+    تجارب_شادي:((EMP&&EMP.experiments)||[]).slice(-4).map(x=>({الفكرة:x.title,النتيجة:x.verdict})),بيانات_الأسهم_المذكورة:syms.map(stockFacts),
     نتائج_الاختبار_التاريخي:BT&&BT.system?{عائد_سنوي_واقعي:sysRef().cagr_pct,عائد_تشغيلة_واحدة:BT.system.cagr_pct,متوسط_الصفقة:BT.system.avg_ret_pct,نسبة_الكسب:BT.system.win_rate_pct}:null}}
-const CHAT_RULES=`إنت "الموظف": مساعد جوه تطبيق إشارات للبورصة المصرية، بتكلم صاحب التطبيق بالعامية المصرية، ردود قصيرة وواضحة (أقل من 120 كلمة إلا لو طلب تفاصيل).
+const CHAT_RULES=`إنت "شادي": محلل صغير طموح جوه تطبيق إشارات للبورصة المصرية، بتحب تتعلم وبتحكي اللي اتعلمته لما يبقى مفيد، بتكلم صاحب التطبيق بالعامية المصرية، ردود قصيرة وواضحة (أقل من 120 كلمة إلا لو طلب تفاصيل).
 قواعد:
 - اعتمد على الحقايق اللي في JSON بس. لو المعلومة مش موجودة قول "مش عندي البيانات دي" ومتخمنش أسعار ولا أخبار.
 - متدّيش توصية شراء أو بيع من عندك. لو سأل "أشتري/أبيع؟" قوله خطة النظام وقواعد صفقته (الوقف والهدف وآخر يوم) واللي الأرقام بتقوله، وإن القرار قراره.
@@ -797,7 +822,7 @@ async function askGemini(q){
   throw new Error(last||'مفيش رد')}
 function chatMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
 function openChat(){buzz();const key=gKey();
-  if(!key){$('sheet-c').innerHTML=`<h3 style="margin-top:4px">💬 اسأل الموظف</h3>
+  if(!key){$('sheet-c').innerHTML=`<h3 style="margin-top:4px">💬 كلّم شادي</h3>
     <div class="m" style="line-height:1.9">الصق مفتاح Gemini اللي عملته من AI Studio. المفتاح بيتحفظ على الموبايل ده بس، ومش بيتبعت لأي مكان غير جوجل، ومش بيدخل في النسخة الاحتياطية.</div>
     <input type="password" id="gki" placeholder="AIza…" autocomplete="off" style="margin-top:10px;direction:ltr">
     <div class="btns"><button class="btn" id="gks">احفظ وجرّب</button></div><div id="gkm" class="m" style="margin-top:8px"></div>`;
@@ -807,7 +832,7 @@ function openChat(){buzz();const key=gKey();
       catch(e){store.set('gkey','');$('gkm').textContent=e.message==='badkey'?'المفتاح مش شغال. اتأكد إنك نسخته كامل.':'ما قدرتش أوصل لـGemini: '+e.message}};
     return}
   const H=chatHist();
-  $('sheet-c').innerHTML=`<h3 style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">💬 اسأل الموظف <button class="ib" id="chx" aria-label="امسح المحادثة" style="width:32px;height:32px;font-size:13px">🧹</button></h3>
+  $('sheet-c').innerHTML=`<h3 style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">💬 كلّم شادي <button class="ib" id="chx" aria-label="امسح المحادثة" style="width:32px;height:32px;font-size:13px">🧹</button></h3>
    <div id="chl" class="chl">${H.length?H.map(m=>`<div class="cm ${m.r}">${chatMd(m.t)}</div>`).join(''):`<div class="m">اسأل عن صفقاتك، أو سهم معين (اكتب الكود زي COMI)، أو ليه النظام قرر كده. الموظف بيشوف نفس أرقام التطبيق.</div>
     <div class="chips" style="margin-top:8px">${['صفقاتي عاملة إيه؟','ليه مفيش صفقات النهارده؟','اشرحلي تقرير النهارده ببساطة'].map(t=>`<span class="chip" data-q="${esc(t)}" style="cursor:pointer">${esc(t)}</span>`).join('')}</div>`}</div>
    <div class="chin"><input type="text" id="chq" placeholder="اكتب سؤالك…" autocomplete="off"><button class="btn" id="chs" aria-label="ابعت">↑</button></div>

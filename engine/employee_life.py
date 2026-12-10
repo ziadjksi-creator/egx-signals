@@ -19,11 +19,12 @@ import os
 import numpy as np
 
 from . import journal as jr
+from . import shady_mind
 from . import news
 
 LEVELS = [(0, "متدرب"), (150, "مساعد محلل"), (450, "محلل مبتدئ"), (1000, "محلل"), (2000, "محلل أول"),
           (3500, "كبير المحللين"), (6000, "خبير سوق"), (10000, "أسطورة الصالة")]
-XP = {"headline": 2, "lesson": 6, "review": 15, "whatif": 5, "experiment": 25}
+XP = {"headline": 2, "lesson": 6, "review": 15, "whatif": 5, "experiment": 25}   # study/curious XP: shady_mind
 
 
 def level(xp):
@@ -152,6 +153,8 @@ def traits(st):
     return [
         {"name": "فضولي", "v": min(100, 10 + 6 * len(ex) + c.get("lesson", 0)), "why": f"{len(ex)} تجربة و{c.get('lesson', 0)} درس"},
         {"name": "قارئ", "v": min(100, c.get("headline", 0) // 3), "why": f"قرا {c.get('headline', 0)} خبر"},
+        {"name": "باحث", "v": min(100, 8 * len(st.get("library", []))),
+         "why": f"ذاكر {len(st.get('library', []))} موضوع من {sum(len(x.get('sources', [])) for x in st.get('library', []))} مصدر"},
         {"name": "منضبط", "v": round(skip_right) if skip_right is not None else 50,
          "why": (f"{round(skip_right)}% من {len(wi)} فرصة اتسابت كانت هتخسر فعلاً" if skip_right is not None else "لسه بيجمّع")},
         {"name": "شكّاك", "v": min(100, 20 + 10 * (len(ex) - sig_ex)), "why": f"{len(ex) - sig_ex} فكرة طلعت مالهاش أساس"},
@@ -257,6 +260,11 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
         for line in [x.strip(" -•*") for x in txt.splitlines() if x.strip().startswith(("-", "•", "*"))][:2]:
             st["notebook"].append({"date": today, "from": "الأخبار", "lesson": line[:220]})
             act("lesson", f"كتب في الكشكول: {line[:90]}", XP["lesson"], "desk")
+    # 1b) his own study: topics he chose (or you taught him), researched on the open web with sources
+    try:
+        shady_mind.study(st, key, dfs, act, today)
+    except Exception as e:  # noqa: BLE001 - a bad study day must not lose the rest of his work
+        act("search_fail", f"جلسة المذاكرة وقفت ({type(e).__name__})", 0, "shelf")
     # 2) review closed trades
     since = st.get("last_run", "0000")[:10]
     for p in _closed_since(journal or {}, since)[:6]:

@@ -286,6 +286,41 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
         c["committee"] = committee(c, gate_closed)
 
 
+def shady_tick(out_dir, now, session, scout, exe, quotes, alerts):
+    """Shady during the session: one real observation per run (biggest liquid mover, breadth, new alerts),
+    so his room shows what he is doing now. Kept for today only, in docs/shady_live.json."""
+    p = os.path.join(out_dir, "shady_live.json")
+    live_ = _load(p) or {}
+    today = now.astimezone(ZoneInfo("Africa/Cairo")).date().isoformat()
+    if live_.get("date") != today:
+        live_ = {"date": today, "ticks": []}
+    m = scout.get("market") or {}
+    obs = []
+    movers = [(s_, (quotes.get(s_) or {}).get("change_pct")) for s_ in quotes]
+    movers = [x for x in movers if isinstance(x[1], (int, float))]
+    if movers:
+        up = max(movers, key=lambda x: x[1])
+        dn = min(movers, key=lambda x: x[1])
+        obs.append(f"{up[0].replace('.CA', '')} أكتر سهم طالع ({up[1]:+.1f}%)، و{dn[0].replace('.CA', '')} أكتر نازل ({dn[1]:+.1f}%)")
+    prev = live_["ticks"][-1] if live_["ticks"] else {}
+    b = m.get("breadth50")
+    if b is not None:
+        d_ = f" ({b - prev['breadth']:+.1f} من آخر مرة)" if prev.get("breadth") is not None else ""
+        obs.append(f"{b}% من الأسهم فوق متوسط 50 يوم{d_}")
+    new_alerts = [a.get("title") for a in alerts if a.get("id") not in set(prev.get("alert_ids", []))][:2]
+    if new_alerts:
+        obs.append("تنبيه جديد: " + "، ".join(t for t in new_alerts if t))
+    kind = "watch" if session == "open" else "decide"
+    if session != "open":
+        obs.insert(0, exe.get("summary_ar") or "")
+    live_["ticks"].append({"t": now.isoformat(timespec="minutes"), "kind": kind, "place": "screen",
+                           "text": " • ".join(o for o in obs if o)[:300], "breadth": b,
+                           "alert_ids": [a.get("id") for a in alerts][:80]})
+    live_["ticks"] = live_["ticks"][-60:]
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(live_, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def _brief(out_dir):
     """The employee's latest daily report (docs/brief.json, written by the autopilot after the close)."""
     b = _load(os.path.join(out_dir, "brief.json")) or {}
@@ -707,6 +742,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             state["pushed"] = [a["id"] for a in out["alerts"] if not a.get("at") or a["at"] <= int(now.timestamp() * 1000)]
         out["pushed"] = push_alerts(out["alerts"], state, int(now.timestamp() * 1000), out["errors"])
     state["sent"] = state.get("sent", [])[-200:]
+    try:   # Shady watches the session with you (his room shows it live)
+        cn_ = now.astimezone(ZoneInfo("Africa/Cairo"))
+        if cn_.weekday() in (6, 0, 1, 2, 3) and dt.time(9, 45) <= cn_.time() <= dt.time(15, 30):
+            shady_tick(out_dir, now, session, scout, exe, quotes or {}, out["alerts"])
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"shady: {type(e).__name__}: {str(e)[:60]}")
+    out["shady_teach_topic"] = "egx-shady-teach-7f3a91c2"
     if champ_st:
         champion.save(out_dir, champ_st)
     _save(os.path.join(out_dir, "signals.json"), out)

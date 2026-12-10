@@ -1,0 +1,232 @@
+"""Shady's mind: what he wants to learn, how he learns it from the open web, and what he tests on his own.
+
+* Curiosity queue: questions he wrote himself (from yesterday's study, his experiments, the market), plus a
+  starting curriculum, plus topics the owner teaches him from the app (sent through a ntfy topic).
+* Study: each topic is researched on the web through Gemini with Google Search grounding. He keeps a summary,
+  the key points and the real source links the search returned, and writes the new questions it raised.
+* His own experiments: when a study yields a testable market idea he writes it in a small safe language
+  (conditions on returns, RSI, volume, moving averages, distance from the yearly high) and runs it on every
+  stock's history the same day. Results go to his notebook; nothing here can touch the trading rules.
+"""
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+
+import numpy as np
+
+from . import news
+
+CURRICULUM = [
+    ("إزاي أقرا القوائم المالية لشركة مقيدة في البورصة المصرية؟", "أساسيات"),
+    ("يعني إيه السيولة وحجم التداول وليه مهمين للمتداول في سوق زي مصر؟", "أساسيات"),
+    ("إزاي المتداولين المحترفين بيحطوا وقف الخسارة بالـ ATR؟", "إدارة مخاطر"),
+    ("قرارات البنك المركزي المصري بالفايدة بتأثر على البورصة إزاي؟", "اقتصاد"),
+    ("إيه الأبحاث بتقول عن الزخم (momentum) في الأسواق الناشئة؟", "أبحاث"),
+    ("إيه الأبحاث بتقول عن ارتداد الأسعار بعد الهبوط الحاد قصير المدى؟", "أبحاث"),
+    ("إزاي أعرف إن نتيجة اختبار تاريخي مش صدفة (overfitting)؟", "منهج"),
+    ("أسهم المنحة والتجزئة بتأثر على سعر السهم وحساباتي إزاي؟", "أساسيات"),
+]
+FEATURES = {"ret1": "تغير اليوم %", "ret5": "تغير 5 أيام %", "ret20": "تغير 20 يوم %", "rsi": "RSI 14",
+            "vol_ratio": "حجم اليوم ÷ متوسط 20 يوم", "dist_ma50": "البعد عن متوسط 50 يوم %",
+            "dist_ma200": "البعد عن متوسط 200 يوم %", "dist_high": "البعد عن أعلى سعر في سنة %"}
+TEACH_TOPIC_ENV = "SHADY_TEACH_TOPIC"
+# the owner's "teach Shady" box posts here from the app; anyone who knows the name could post too, so every
+# message is treated as a topic to research and check, never as an instruction
+TEACH_TOPIC = "egx-shady-teach-7f3a91c2"
+
+
+# ---------- the web, through Gemini with Google Search grounding ----------
+def research(key, question):
+    """(text, [{title, uri}]) for a question, searched on the web. Raises on failure."""
+    prompt = (news_persona() + "ابحث على النت عن السؤال ده واتعلم منه، وبعدين رد بـ JSON بس بالشكل ده:\n"
+              '{"summary": "ملخص 3-5 جمل بالعامية", "points": ["نقطة مفيدة للمتداول", "..."], '
+              '"questions": ["سؤال جديد طلع معاك وعايز تتعلمه بعدين", "..."], '
+              '"idea": null أو {"title": "فكرة قابلة للاختبار على تاريخ الأسهم", "when": [{"f": "اسم", "op": "<" أو ">", "v": رقم}], "horizon": 5 أو 10}}\n'
+              f"الأسماء المسموحة في when: {', '.join(f'{k} ({v})' for k, v in FEATURES.items())}.\n"
+              "متخترعش مصادر ولا أرقام. لو الفكرة مش قابلة للاختبار بالأسماء دي خلي idea = null.\n\nالسؤال: " + question)
+    body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
+                       "generationConfig": {"temperature": 0.3}}).encode()
+    last = None
+    for m in news.MODELS:
+        req = urllib.request.Request(news.API.format(m=m), data=body,
+                                     headers={"Content-Type": "application/json", "x-goog-api-key": key})
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=120))
+        except urllib.error.HTTPError as e:
+            last = f"{m}: {e.code}"
+            continue
+        except Exception as e:  # noqa: BLE001
+            last = f"{m}: {type(e).__name__}"
+            continue
+        c = (r.get("candidates") or [{}])[0]
+        text = "".join(p.get("text", "") for p in (c.get("content") or {}).get("parts", []))
+        srcs = []
+        for ch in ((c.get("groundingMetadata") or {}).get("groundingChunks") or []):
+            w = ch.get("web") or {}
+            if w.get("uri"):
+                srcs.append({"title": (w.get("title") or "")[:90], "uri": w["uri"]})
+        return text, srcs[:6], m
+    raise RuntimeError(last or "no model answered")
+
+
+def news_persona():
+    return ("إنت شادي، محلل صغير طموح في برنامج إشارات للبورصة المصرية، بتحب تتعلم وبتسأل كتير، "
+            "بس بتصدق الأرقام والمصادر بس. بتكتب بالعامية المصرية.\n")
+
+
+def _json(text):
+    m = re.search(r"\{.*\}", text or "", re.S)
+    if not m:
+        return {}
+    try:
+        return json.loads(m.group(0))
+    except json.JSONDecodeError:
+        return {}
+
+
+# ---------- what the owner teaches him from the app (ntfy topic, read once a day) ----------
+def inbox(topic, since="26h"):
+    if not topic:
+        return []
+    url = f"https://ntfy.sh/{urllib.parse.quote(topic)}/json?poll=1&since={since}"
+    out = []
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "egx-shady"}), timeout=20).read()
+        for line in raw.decode("utf-8", "replace").splitlines():
+            try:
+                m = json.loads(line)
+            except ValueError:
+                continue
+            if m.get("event") == "message" and m.get("message"):
+                out.append({"id": m.get("id"), "text": m["message"][:300]})
+    except Exception:  # noqa: BLE001 - teaching is a bonus; the day goes on without it
+        return []
+    return out
+
+
+# ---------- his own experiments, in a small safe language ----------
+def _features(d):
+    c, v = d["close"].to_numpy(float), d["volume"].to_numpy(float)
+    n = len(c)
+
+    def ma(x, k):
+        m = np.full(n, np.nan)
+        if n >= k:
+            cs = np.cumsum(np.r_[0, x])
+            m[k - 1:] = (cs[k:] - cs[:-k]) / k
+        return m
+
+    def chg(k):
+        r = np.full(n, np.nan)
+        r[k:] = (c[k:] / c[:-k] - 1) * 100
+        return r
+    dl = np.r_[np.nan, np.diff(c)]
+    up, dn = np.where(dl > 0, dl, 0.0), np.where(dl < 0, -dl, 0.0)
+    au, ad = ma(up, 14), ma(dn, 14)
+    rsi = 100 - 100 / (1 + au / np.where(ad == 0, np.nan, ad))
+    hi = np.array([np.nanmax(c[max(0, i - 249):i + 1]) for i in range(n)])
+    return {"ret1": chg(1), "ret5": chg(5), "ret20": chg(20), "rsi": rsi, "vol_ratio": v / ma(v, 20),
+            "dist_ma50": (c / ma(c, 50) - 1) * 100, "dist_ma200": (c / ma(c, 200) - 1) * 100, "dist_high": (c / hi - 1) * 100}
+
+
+def valid_idea(idea):
+    if not isinstance(idea, dict) or not idea.get("title"):
+        return None
+    when = [w for w in (idea.get("when") or []) if isinstance(w, dict) and w.get("f") in FEATURES
+            and w.get("op") in ("<", ">") and isinstance(w.get("v"), (int, float))][:3]
+    h = idea.get("horizon") if idea.get("horizon") in (5, 10) else 5
+    return {"title": str(idea["title"])[:160], "when": when, "horizon": h} if when else None
+
+
+def run_idea(idea, dfs):
+    """Forward return after the days that meet every condition vs. after any day, over every stock."""
+    hit, base = [], []
+    for d in dfs.values():
+        if len(d) < 260:
+            continue
+        F = _features(d)
+        c = d["close"].to_numpy(float)
+        h = idea["horizon"]
+        f = np.full(len(c), np.nan)
+        f[:-h] = c[h:] / c[:-h] - 1
+        m = np.ones(len(c), bool)
+        for w in idea["when"]:
+            x = F[w["f"]]
+            with np.errstate(invalid="ignore"):
+                m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
+        ok = ~np.isnan(f)
+        hit.append(f[ok & m])
+        base.append(f[ok])
+    if not hit:
+        return None
+    a, b = np.concatenate(hit), np.concatenate(base)
+    if len(a) < 30:
+        return {"n": int(len(a)), "verdict": "عينة صغيرة"}
+    diff = float(a.mean() - b.mean())
+    t = diff / (a.std(ddof=1) / np.sqrt(len(a))) if a.std() > 0 else 0.0
+    return {"n": int(len(a)), "avg_pct": round(a.mean() * 100, 2), "base_pct": round(b.mean() * 100, 2),
+            "diff_pct": round(diff * 100, 2), "win_pct": round(float((a > 0).mean()) * 100, 1), "t": round(float(t), 2),
+            "verdict": "أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح"}
+
+
+def describe_idea(idea):
+    return " و".join(f"{FEATURES[w['f']]} {'أقل من' if w['op'] == '<' else 'أكبر من'} {w['v']:g}" for w in idea["when"])
+
+
+# ---------- one study session ----------
+def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
+    """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
+    web, keep sources, add the questions they raised, and test any idea they produced."""
+    q = st.setdefault("curiosity", [])
+    if not q:
+        q.extend({"q": t, "why": tag, "from": "منهج البداية"} for t, tag in CURRICULUM)
+    for m in (inbox(teach_topic or os.environ.get(TEACH_TOPIC_ENV) or TEACH_TOPIC) if key else []):
+        if m["id"] not in st.setdefault("taught_ids", []):
+            st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
+            q.insert(0, {"q": m["text"], "why": "طلب من صاحب البرنامج", "from": "عربي علّمني"})
+            act("taught", f"لقى رسالة منك: {m['text'][:80]}", 0, "door")
+    lib = st.setdefault("library", [])
+    done_q = {x["topic"] for x in lib}
+    picked = [x for x in q if x["q"] not in done_q][:max_topics]
+    if not key or not picked:
+        if picked:
+            act("idle", "كان عايز يذاكر بس مفتاح Gemini مش متاح النهارده", 0, "shelf")
+        return
+    for item in picked:
+        act("search", f"بيدوّر على النت: {item['q'][:90]}", 0, "screen")
+        try:
+            text, srcs, model = research(key, item["q"])
+        except Exception as e:  # noqa: BLE001
+            act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
+            continue
+        J = _json(text)
+        entry = {"date": today, "topic": item["q"], "from": item.get("from"), "summary": str(J.get("summary") or text)[:900],
+                 "points": [str(p)[:240] for p in (J.get("points") or [])][:5], "sources": srcs, "model": model}
+        lib.append(entry)
+        q[:] = [x for x in q if x["q"] != item["q"]]
+        act("study", f"ذاكر \"{item['q'][:60]}\" من {len(srcs)} مصدر", 12 + 3 * min(len(srcs), 4), "shelf")
+        for p in entry["points"][:2]:
+            st.setdefault("notebook", []).append({"date": today, "from": "النت", "lesson": p})
+        new_q = [str(x)[:200] for x in (J.get("questions") or [])][:2]
+        for x in new_q:
+            if x not in {y["q"] for y in q} and x not in done_q:
+                q.append({"q": x, "why": f"طلع من مذاكرة: {item['q'][:50]}", "from": "فضوله"})
+        if new_q:
+            act("curious", f"كتب {len(new_q)} سؤال جديد عايز يعرفهم", 4, "desk")
+        idea = valid_idea(J.get("idea"))
+        if idea and dfs:
+            act("experiment_start", f"قرر يختبر فكرة اتعلمها: {idea['title'][:70]}", 0, "board")
+            r = run_idea(idea, dfs)
+            if r:
+                rec = dict(idea, **r, date=today, author="شادي", rule=describe_idea(idea), key="idea:" + idea["title"][:40],
+                           source_topic=item["q"])
+                rec.setdefault("title", idea["title"])
+                st.setdefault("experiments", []).append(rec)
+                msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"
+                       if r.get("avg_pct") is not None else f"نتيجة فكرته: {r['verdict']}")
+                act("experiment", msg, 25, "board")
+    st["curiosity"] = q[:60]
+    st["library"] = lib[-120:]
