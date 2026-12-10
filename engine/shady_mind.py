@@ -147,7 +147,7 @@ def research_open(key, question, prompt_tail):
     return text, [{"title": src[i][0][:90], "uri": src[i][1]} for i in keep], m + " (مصادر مفتوحة)"
 
 
-def research(key, question):
+def research(key, question, lesson=None):
     """(text, [{title, uri}], model) for a question: Gemini with Google Search first, open sources if that
     search is out of quota. Raises on failure."""
     prompt = (news_persona() + "ابحث على النت عن السؤال ده واتعلم منه، وبعدين رد بـ JSON بس بالشكل ده:\n"
@@ -155,7 +155,8 @@ def research(key, question):
               '"questions": ["سؤال جديد طلع معاك وعايز تتعلمه بعدين", "..."], '
               '"idea": null أو {"title": "فكرة قابلة للاختبار على تاريخ الأسهم", "when": [{"f": "اسم", "op": "<" أو ">", "v": رقم}], "horizon": 5 أو 10}}\n'
               f"الأسماء المسموحة في when: {', '.join(f'{k} ({v})' for k, v in FEATURES.items())}.\n"
-              "متخترعش مصادر ولا أرقام. لو الفكرة مش قابلة للاختبار بالأسماء دي خلي idea = null.\n\nالسؤال: " + question)
+              "متخترعش مصادر ولا أرقام. لو الفكرة مش قابلة للاختبار بالأسماء دي خلي idea = null.\n"
+              + (f"ملاحظة عن أفكارك اللي فاتت (من أرقامك أنت): {lesson}\n" if lesson else "") + "\nالسؤال: " + question)
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
                        "generationConfig": {"temperature": 0.3}}).encode()
     last = None
@@ -452,7 +453,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
                 continue
         act("search", f"بيدوّر على النت: {item['q'][:90]}", 0, "screen")
         try:
-            text, srcs, model = research(key, item["q"])
+            lesson = (st.get("mind") or {}).get("lesson")
+            text, srcs, model = research(key, item["q"], lesson=lesson) if lesson else research(key, item["q"])
         except Exception as e:  # noqa: BLE001
             act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
             continue
@@ -503,6 +505,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
                            source_topic=item["q"], second_opinion=opinion)
                 rec.setdefault("title", idea["title"])
                 st.setdefault("experiments", []).append(rec)
+                from . import shadia   # late import: shadia reads this module's features
+                shadia.enqueue(st, rec, today)
                 msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"
                        if r.get("avg_pct") is not None else f"نتيجة فكرته: {r['verdict']}")
                 act("experiment", msg, 25, "board")

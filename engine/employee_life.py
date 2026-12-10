@@ -23,6 +23,7 @@ from . import journal as jr
 from . import shady_mind
 from . import news
 from . import safejson
+from . import shadia
 from . import shifts
 
 LEVELS = [(0, "متدرب"), (150, "مساعد محلل"), (450, "محلل مبتدئ"), (1000, "محلل"), (2000, "محلل أول"),
@@ -372,7 +373,7 @@ ROUND_GAP_MIN = 25     # a study round at most every ~25 minutes (the heartbeat 
 ROUND_TOPICS = 1
 
 
-def work_round(out_dir, sig, dfs, now=None, key=None, force=False):
+def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None):
     """One study round inside his working hours (engine/shifts.py): a topic from his queue (the advanced one
     about candles and heavier methods once the basics are done), tested on history when it gives a testable idea.
     Rest breaks and the night are skipped. Returns the employee state, or None when this is not a round."""
@@ -410,6 +411,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False):
         act("shift", f"بدأ وردية {sh['block']} ({sh['from']} - {sh['until']})" + ("" if first else " بعد نص ساعة راحة"), 0, "door")
         if meta.get("date") != today:
             meta["rounds_today"] = 0
+    shadia.read_handoff(st, act)   # he continues from what Shadia left in the night
     shady_mind.topup(st)
     try:
         if sig:
@@ -417,6 +419,8 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False):
         shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig)
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    st["mind"] = shadia.mind(st, forward)
+    st["caps"] = shadia.caps(level(st["xp"])["n"])
     meta.update(date=today, block=sh["block"], last_round=now.isoformat(timespec="seconds"),
                 rounds_today=int(meta.get("rounds_today", 0)) + 1, rounds_total=int(meta.get("rounds_total", 0)) + 1)
     st["today"] = {"date": today, "log": log[-100:]}
@@ -424,6 +428,53 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False):
     st["notebook"] = st.get("notebook", [])[-80:]
     st["experiments"] = st.get("experiments", [])[-40:]
     _brains(st)
+    with open(path, "w", encoding="utf-8") as f:
+        safejson.dump(st, f, ensure_ascii=False, indent=1)
+    return st
+
+
+NIGHT_GAP_MIN = 45
+
+
+def night_round(out_dir, dfs, now=None, force=False, forward=None):
+    """Shadia's round: while Shady rests or sleeps (outside his work blocks) she checks his ideas and scans candle
+    shapes, then leaves him the handoff note. Returns the state, or None when it is not her time or too soon."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    sh = shifts.state(now)
+    if sh["state"] == "work" and not force:
+        return None
+    path = os.path.join(out_dir, "employee.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:  # noqa: BLE001
+        return None      # nothing of his to continue from yet
+    meta = st.setdefault("shadia", {})
+    try:
+        last = dt.datetime.fromisoformat(meta["last_round"]) if meta.get("last_round") else None
+    except (ValueError, TypeError):
+        last = None
+    if last and not force and (now - last) < dt.timedelta(minutes=NIGHT_GAP_MIN):
+        return None
+    today = now.date().isoformat()
+    same_day = (st.get("today") or {}).get("date") == today
+    log = list((st.get("today") or {}).get("log", [])) if same_day else []
+    clock, t0 = [now], time.monotonic()
+
+    def act(kind, text, xp=0, place="desk"):
+        clock[0] = max(clock[0], now + dt.timedelta(seconds=time.monotonic() - t0))
+        log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": ("شاديه: " + text) if kind.startswith(("shadia", "scan", "promote")) else text, "xp": xp})
+        st["xp"] = st.get("xp", 0) + xp
+        st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
+
+    try:
+        shadia.round_(st, dfs, act, today, level(st["xp"])["n"], now_iso=now.isoformat(timespec="seconds"))
+    except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
+        act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    st["mind"] = shadia.mind(st, forward)
+    st["caps"] = shadia.caps(level(st["xp"])["n"])
+    st["level"], st["traits"] = level(st["xp"]), traits(st)
+    st["today"] = {"date": today, "log": log[-100:]}
     with open(path, "w", encoding="utf-8") as f:
         safejson.dump(st, f, ensure_ascii=False, indent=1)
     return st

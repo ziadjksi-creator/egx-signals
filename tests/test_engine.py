@@ -1550,3 +1550,91 @@ def test_advanced_topics_and_candle_ideas():
     assert 0 <= np.nanmin(F["close_pos"]) and np.nanmax(F["close_pos"]) <= 100 + 1e-6
     ok = sm.valid_idea({"title": "t", "when": [{"f": "lower_wick", "op": ">", "v": 50}], "horizon": 5})
     assert ok and sm.run_idea(ok, {"a": d})
+
+
+def _fake_market(n_stocks=30, n=900, edge=0.0, seed=3):
+    """Random-walk stocks; with edge > 0 a day with a long lower wick is followed by a real bounce (planted)."""
+    import numpy as np
+    import pandas as pd
+    r = np.random.default_rng(seed)
+    out = {}
+    for k in range(n_stocks):
+        ret = r.normal(0, 0.015, n)
+        o = np.full(n, 0.0)
+        c = np.full(n, 100.0)
+        for i in range(1, n):
+            o[i] = c[i - 1] * (1 + r.normal(0, 0.004))
+            c[i] = o[i] * (1 + ret[i])
+        h = np.maximum(o, c) * (1 + abs(r.normal(0, 0.004, n)))
+        lo = np.minimum(o, c) * (1 - abs(r.normal(0, 0.004, n)))
+        if edge:
+            wick = r.random(n) < 0.08
+            lo[wick] = np.minimum(o, c)[wick] * 0.96            # long lower wick
+            for i in np.where(wick)[0]:
+                if i + 5 < n:
+                    c[i + 1:i + 6] *= 1 + edge * np.arange(1, 6) / 5 * 0.2
+        out[f"S{k}.CA"] = pd.DataFrame({"open": o, "high": np.maximum(h, np.maximum(o, c)), "low": np.minimum(lo, np.minimum(o, c)),
+                                       "close": c, "volume": 1e6}, index=pd.bdate_range("2021-01-01", periods=n))
+    return out
+
+
+def test_shadia_kills_noise_and_keeps_a_planted_edge():
+    from engine import shadia
+    noise = _fake_market(edge=0.0)
+    idea = {"title": "x", "when": [{"f": "lower_wick", "op": ">", "v": 60}], "horizon": 5}
+    res = shadia.check(idea, noise, n_tested=20)
+    assert res["ok"] is False and any(not c["ok"] for c in res["checks"])
+    real = _fake_market(edge=0.5, seed=4)
+    res2 = shadia.check(idea, real, n_tested=20)
+    assert res2["t"] and res2["t"] > 3
+    assert shadia.t_required(1000) > shadia.t_required(10) >= 3      # the more tried, the higher the bar
+
+
+def test_shadia_pipeline_handoff_and_level_gates():
+    from engine import shadia
+    st = {"curiosity": [], "library": [], "experiments": []}
+    rec = {"title": "i", "when": [{"f": "lower_wick", "op": ">", "v": 60}], "horizon": 5, "n": 300, "t": 3.2, "diff_pct": 0.8}
+    assert shadia.enqueue(st, rec, "2026-12-11") and shadia.enqueue(st, rec, "2026-12-11") is None     # no duplicates
+    assert shadia.enqueue(st, dict(rec, t=1.0, when=[{"f": "rsi", "op": "<", "v": 30}]), "2026-12-11") is None   # not promising
+    log = []
+    act = lambda kind, text, xp=0, place="desk": log.append((kind, text, xp))   # noqa: E731
+    dfs = _fake_market(edge=0.0)
+    h = shadia.round_(st, dfs, act, "2026-12-11", level_n=1, now_iso="2026-12-11T01:00:00")
+    assert st["pipeline"][0]["status"] == "جديدة"                          # level 1: she does not check yet
+    h = shadia.round_(st, dfs, act, "2026-12-11", level_n=2, now_iso="2026-12-11T02:00:00")
+    assert st["pipeline"][0]["status"] in ("مش ثابتة", "ثابتة") and h["did"]
+    n_before = len(st["curiosity"])
+    act2 = lambda kind, text, xp=0, place="desk": log.append((kind, text, xp))   # noqa: E731
+    got = shadia.read_handoff(st, act2)
+    assert got and st["handoff"]["read_at"] and len(st["curiosity"]) >= n_before
+    assert shadia.read_handoff(st, act2) is None                         # read once
+    m = shadia.mind(st)
+    assert m["checked"] >= 1 and m["lesson"] and "ثبتت" in m["lesson"] or m["checked"] == 0
+    assert [c["open"] for c in shadia.caps(2)] == [True, True, False]
+
+
+def test_idea_signals_only_for_followed_ideas():
+    from engine import shadia
+    dfs = _fake_market()
+    pipe = [{"status": "ثابتة", "title": "a", "when": [{"f": "range_pct", "op": ">", "v": 0}], "horizon": 5}]
+    assert shadia.idea_signals(pipe, dfs) == []                          # stable but not promoted: not followed yet
+    pipe[0]["status"] = "متابعة"
+    rows = shadia.idea_signals(pipe, dfs, gated=True)
+    assert rows and all(r["max_hold"] == 5 and r["gated"] and r["entry_max"] > r["entry"] for r in rows)
+
+
+def test_night_round_only_outside_work(tmp_path):
+    import datetime as dt
+    import json
+    from zoneinfo import ZoneInfo
+    from engine import employee_life
+    z = ZoneInfo("Africa/Cairo")
+    (tmp_path / "employee.json").write_text(json.dumps({"xp": 500, "counts": {}, "experiments": [], "notebook": [], "reviews": [], "whatif": []}))
+    dfs = _fake_market(n_stocks=8, n=300)
+    day = dt.datetime(2026, 12, 11, 11, 0, tzinfo=z)
+    assert employee_life.night_round(str(tmp_path), dfs, now=day) is None            # he is working
+    brk = dt.datetime(2026, 12, 11, 12, 10, tzinfo=z)
+    st = employee_life.night_round(str(tmp_path), dfs, now=brk)
+    assert st and st["shadia"]["rounds"] == 1 and st["handoff"] and st["caps"][2]["open"] is True
+    assert employee_life.night_round(str(tmp_path), dfs, now=brk + dt.timedelta(minutes=10)) is None   # too soon
+    assert employee_life.night_round(str(tmp_path), dfs, now=dt.datetime(2026, 12, 11, 23, 30, tzinfo=z))["shadia"]["rounds"] == 2

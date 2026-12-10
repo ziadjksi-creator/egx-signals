@@ -1,0 +1,309 @@
+"""Shadia (شاديه): the night shift. She works while Shady sleeps or rests, and he continues from what she leaves.
+
+What she does, with real numbers and no model in the loop (so it costs no quota and cannot make things up):
+* checks every idea Shady found with a stricter test than he used: both halves of history, most years, after
+  trading costs, with its thresholds nudged +-20% and other holding periods, and against the number of ideas
+  tested so far (the more ideas tried, the higher the bar);
+* scans candle-shape conditions herself (one feature a round) and queues what survives the same bar;
+* writes him a handoff note: what held, what died and why, and what to read next.
+An idea that passes becomes "ثابتة". From level 3 it is also followed forward on paper (book "ideas" in the journal).
+Nothing here touches the trading rules or the account.
+"""
+import math
+
+import numpy as np
+
+from . import shady_mind as sm
+
+COST_PCT = 0.7          # round trip: ~0.47% fees on a 5,000 EGP position + slippage both ways
+MIN_N = 60
+UNLOCK_CHECK, UNLOCK_FORWARD = 2, 3     # levels: Shadia checks his ideas from 2, a stable idea is followed forward from 3
+CAPS = [(1, "بيذاكر ويجرّب أفكاره على تاريخ كل الأسهم"),
+        (2, "شاديه بتفحص أفكاره فحص صارم (نص التاريخ التاني، السنين، العمولات، تحريك الأرقام، وعدد الأفكار اللي اتجربت)"),
+        (3, "الفكرة اللي تثبت بتتحط تحت متابعة حقيقية على الورق في دفتر لوحدها، من غير فلوس")]
+
+
+def caps(level_n):
+    return [{"level": n, "text": t, "open": level_n >= n} for n, t in CAPS]
+
+
+_CACHE = {}
+
+
+def _feat(d):
+    """Features of one stock's history, computed once per run (the same stock is read for every variant)."""
+    k = (id(d), len(d))
+    if k not in _CACHE:
+        if len(_CACHE) > 400:
+            _CACHE.clear()
+        _CACHE[k] = sm._features(d)
+    return _CACHE[k]
+
+
+# ---------- observations ----------
+def _obs(idea, dfs, min_len=260):
+    """Forward returns after the days that meet the idea, and after every day: arrays of (ret, hit, year, order)."""
+    rets, hits, years, order = [], [], [], []
+    h = idea["horizon"]
+    for d in dfs.values():
+        if len(d) < min_len:
+            continue
+        F = _feat(d)
+        c = d["close"].to_numpy(float)
+        f = np.full(len(c), np.nan)
+        f[:-h] = c[h:] / c[:-h] - 1
+        m = np.ones(len(c), bool)
+        for w in idea["when"]:
+            x = F[w["f"]]
+            with np.errstate(invalid="ignore"):
+                m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
+        ok = ~np.isnan(f)
+        rets.append(f[ok])
+        hits.append(m[ok])
+        years.append(d.index.year.to_numpy()[ok])
+        order.append(np.arange(len(c))[ok] / max(len(c) - 1, 1))
+    if not rets:
+        return None
+    return np.concatenate(rets), np.concatenate(hits), np.concatenate(years), np.concatenate(order)
+
+
+def _diff(r, hit, mask=None):
+    sel = hit if mask is None else hit & mask
+    base = r if mask is None else r[mask]
+    a = r[sel]
+    if len(a) < 2:
+        return None
+    d = float(a.mean() - base.mean())
+    t = d / (a.std(ddof=1) / math.sqrt(len(a))) if a.std() > 0 else 0.0
+    return {"n": int(len(a)), "avg": float(a.mean()) * 100, "diff": d * 100, "t": float(t)}
+
+
+def t_required(n_tested):
+    """The bar for one idea when `n_tested` ideas were tried: 3, rising with the number of tries."""
+    return max(3.0, math.sqrt(2 * math.log(max(n_tested, 2))))
+
+
+def _variants(idea):
+    out = []
+    for k in range(len(idea["when"])):
+        for scale in (0.8, 1.2):
+            w = [dict(x) for x in idea["when"]]
+            v = w[k]["v"]
+            w[k]["v"] = v * scale if v else (1.0 if scale > 1 else -1.0)
+            out.append(dict(idea, when=w))
+    for hz in (5, 10):
+        if hz != idea["horizon"]:
+            out.append(dict(idea, horizon=hz))
+    return out
+
+
+def check(idea, dfs, n_tested):
+    """The strict test. Returns {ok, t, n, checks:[{key, ok, ar}]}; ok only when every check holds."""
+    base = _obs(idea, dfs)
+    if base is None:
+        return {"ok": False, "n": 0, "t": None, "checks": [{"key": "data", "ok": False, "ar": "مفيش بيانات كفاية للفحص"}]}
+    r, hit, yr, order = base
+    full = _diff(r, hit)
+    if not full or full["n"] < MIN_N:
+        return {"ok": False, "n": (full or {}).get("n", 0), "t": None,
+                "checks": [{"key": "n", "ok": False, "ar": f"عينة صغيرة ({(full or {}).get('n', 0)} حالة، المطلوب {MIN_N}+)"}]}
+    checks = []
+    need = t_required(n_tested)
+    checks.append({"key": "t", "ok": full["t"] >= need and full["diff"] > 0,
+                   "ar": f"الفرق عن أي يوم عادي {full['diff']:+.2f}% (t={full['t']:.1f}، المطلوب {need:.1f} عشان جرّبنا {n_tested} فكرة)"})
+    halves = [_diff(r, hit, order < .5), _diff(r, hit, order >= .5)]
+    hk = all(h and h["n"] >= 20 and h["diff"] > 0 for h in halves)
+    checks.append({"key": "halves", "ok": hk, "ar": "نص التاريخ الأول والتاني الاتنين كسبانين" if hk else
+                   "الفكرة مش ثابتة بين نص التاريخ الأول والتاني: " + " / ".join(f"{h['diff']:+.2f}%" if h else "؟" for h in halves)})
+    ys = [(y, _diff(r, hit, yr == y)) for y in sorted(set(yr.tolist()))]
+    ys = [(y, d) for y, d in ys if d and d["n"] >= 15]
+    pos = sum(1 for _, d in ys if d["diff"] > 0)
+    yk = len(ys) >= 3 and pos / len(ys) >= 0.6
+    checks.append({"key": "years", "ok": yk, "ar": f"كسبانة في {pos} من {len(ys)} سنة" + ("" if yk else " (المطلوب 60% من السنين)")})
+    net = full["avg"] - COST_PCT
+    checks.append({"key": "costs", "ok": net > 0, "ar": f"متوسط الصفقة {full['avg']:+.2f}% وبعد العمولات {net:+.2f}%"})
+    var = []
+    for v in _variants(idea):
+        o = _obs(v, dfs)
+        d = _diff(o[0], o[1]) if o else None
+        var.append(bool(d and d["n"] >= 30 and d["diff"] > 0))
+    rk = bool(var) and sum(var) / len(var) >= 0.75
+    checks.append({"key": "robust", "ok": rk, "ar": f"لما حرّكت أرقامها ±20% وغيّرت مدة الإمساك: {sum(var)} من {len(var)} فضلوا كسبانين"})
+    return {"ok": all(c["ok"] for c in checks), "n": full["n"], "t": round(full["t"], 2), "avg_pct": round(full["avg"], 2),
+            "diff_pct": round(full["diff"], 2), "checks": checks}
+
+
+# ---------- the pipeline ----------
+def enqueue(st, rec, today, by="شادي"):
+    """Put an idea he tested into the pipeline when it looks promising: enough cases, positive, t >= 2."""
+    when = rec.get("when") or []
+    if not when or rec.get("n") is None or (rec.get("t") or 0) < 2 or (rec.get("diff_pct") or 0) <= 0 or rec["n"] < MIN_N:
+        return None
+    pipe = st.setdefault("pipeline", [])
+    key = "|".join(f"{w['f']}{w['op']}{w['v']:g}" for w in when) + f"|{rec.get('horizon', 5)}"
+    if any(p["key"] == key for p in pipe):
+        return None
+    p = {"key": key, "title": str(rec.get("title") or rec.get("rule") or key)[:160], "when": when, "horizon": rec.get("horizon", 5),
+         "found_by": by, "date": today, "status": "جديدة", "first": {"n": rec["n"], "t": rec.get("t"), "diff_pct": rec.get("diff_pct")}}
+    pipe.append(p)
+    st["pipeline"] = pipe[-60:]
+    return p
+
+
+def scan_candles(dfs, st, k):
+    """One candle-shape feature a round: the extreme 20% on each side, held 5 and 10 sessions. Every hypothesis
+    counts in tests_total, so the bar rises with how many she has tried."""
+    names = [f for f in sm.FEATURES if f in ("body_pct", "upper_wick", "lower_wick", "close_pos", "gap_pct", "range_pct", "prev_body_pct")]
+    f = names[k % len(names)]
+    vals = []
+    for d in dfs.values():
+        if len(d) >= 260:
+            x = _feat(d)[f]
+            vals.append(x[np.isfinite(x)])
+    if not vals:
+        return f, []
+    pooled = np.concatenate(vals)
+    lo, hi = float(np.percentile(pooled, 20)), float(np.percentile(pooled, 80))
+    found = []
+    sh = st.setdefault("shadia", {})
+    for op, v in (("<", lo), (">", hi)):
+        for hz in (5, 10):
+            idea = {"title": f"{sm.FEATURES[f]} {'أقل من' if op == '<' else 'أكبر من'} {v:.2f} ويمسك {hz} يوم", "when": [{"f": f, "op": op, "v": round(v, 3)}], "horizon": hz}
+            sh["tests_total"] = int(sh.get("tests_total", 0)) + 1
+            o = _obs(idea, dfs)
+            d = _diff(o[0], o[1]) if o else None
+            if d and d["n"] >= MIN_N and d["diff"] > 0 and d["t"] >= t_required(sh["tests_total"]):
+                found.append(dict(idea, n=d["n"], t=round(d["t"], 2), diff_pct=round(d["diff"], 2)))
+    return f, found
+
+
+def round_(st, dfs, act, today, level_n, now_iso=None):
+    """One night round: check up to 2 new ideas, scan one candle feature, leave the handoff note."""
+    sh = st.setdefault("shadia", {})
+    pipe = st.setdefault("pipeline", [])
+    did, stable, killed = [], [], []
+    if level_n >= UNLOCK_CHECK:
+        for p in [p for p in pipe if p["status"] == "جديدة"][:2]:
+            tested = int(sh.get("tests_total", 0)) + len(st.get("experiments", []))
+            res = check(p, dfs, tested)
+            p["check"] = res
+            p["checked_at"] = today
+            if res["ok"]:
+                p["status"] = "ثابتة"
+                stable.append(p["title"])
+                act("shadia_check", f"شاديه فحصت فكرة \"{p['title'][:60]}\" وثبتت: كل الفحوصات عدّت", 8, "board")
+            else:
+                p["status"] = "مش ثابتة"
+                why = next((c["ar"] for c in res["checks"] if not c["ok"]), "")
+                killed.append((p["title"], why))
+                act("shadia_check", f"شاديه فحصت فكرة \"{p['title'][:50]}\" وماثبتتش: {why[:90]}", 4, "board")
+            did.append(p["title"])
+    f, found = scan_candles(dfs, st, int(sh.get("scan_k", 0)))
+    sh["scan_k"] = int(sh.get("scan_k", 0)) + 1
+    act("scan", f"شاديه فحصت شكل الشمعة ({sm.FEATURES[f][:40]}): طلع {len(found)} حاجة تستاهل", 3, "screen")
+    for rec in found:
+        if enqueue(st, rec, today, by="شاديه"):
+            did.append(rec["title"])
+    if level_n >= UNLOCK_FORWARD:
+        for p in pipe:
+            if p["status"] == "ثابتة":
+                p["status"] = "متابعة"
+                p["promoted_at"] = today
+                act("promote", f"فكرة \"{p['title'][:60]}\" بدأت تتتابع قدّام على الورق", 6, "board")
+    nxt = [{"q": f"ليه فكرة \"{t[:80]}\" ماثبتتش؟ ({w[:60]})", "why": "شاديه: فكرة سقطت", "from": "شاديه"} for t, w in killed[:2]]
+    nxt += [{"q": f"إيه الأساس النظري أو الأبحاث وراء فكرة \"{t[:80]}\"؟", "why": "شاديه: فكرة ثبتت", "from": "شاديه"} for t in stable[:1]]
+    st["handoff"] = {"from": "شاديه", "at": now_iso, "date": today, "did": did[:6], "stable": stable, "killed": [t for t, _ in killed],
+                     "next": nxt, "read_at": None}
+    sh.update(rounds=int(sh.get("rounds", 0)) + 1, last_round=now_iso, last_date=today)
+    return st["handoff"]
+
+
+def read_handoff(st, act):
+    """Shady reads what Shadia left and continues from it: her questions go to the front of his queue."""
+    h = st.get("handoff")
+    if not h or h.get("read_at") or not (h.get("did") or h.get("next")):
+        return None
+    q = st.setdefault("curiosity", [])
+    seen = {x["q"] for x in q} | {x["topic"] for x in st.get("library", [])}
+    new = [x for x in h.get("next", []) if x["q"] not in seen]
+    q[:0] = new
+    n_st = len(h.get("stable") or [])
+    act("handoff", f"قرا مذكرة شاديه: {len(h.get('did', []))} حاجة اتفحصت، {n_st} ثبتت، {len(h.get('killed') or [])} سقطت. ضاف {len(new)} سؤال للمذاكرة", 10 * n_st, "desk")
+    h["read_at"] = True
+    return h
+
+
+# ---------- awareness ----------
+def mind(st, forward=None):
+    """What he knows about his own track record, from the numbers (never written by a model)."""
+    pipe = st.get("pipeline", [])
+    checked = [p for p in pipe if p["status"] != "جديدة"]
+    ok = [p for p in checked if p["status"] in ("ثابتة", "متابعة")]
+    fails = {}
+    for p in checked:
+        for c in (p.get("check") or {}).get("checks", []):
+            if not c["ok"]:
+                fails[c["key"]] = fails.get(c["key"], 0) + 1
+    name = {"t": "الفرق مش قوي كفاية بعد عدد الأفكار اللي اتجربت", "halves": "الفكرة بتكسب في نص التاريخ وتخسر في التاني",
+            "years": "كسبانة في سنين قليلة بس", "costs": "المكسب بيختفي بعد العمولات", "robust": "بتتبوّظ لما الأرقام تتحرك شوية",
+            "n": "عينة صغيرة", "data": "مفيش بيانات"}
+    top = max(fails, key=fails.get) if fails else None
+    surv = round(100 * len(ok) / len(checked)) if checked else None
+    ex = st.get("experiments", [])
+    sig = sum(1 for e in ex if abs(e.get("t") or 0) >= 3)
+    m = {"ideas_found": len(pipe), "checked": len(checked), "stable": len(ok), "killed": len(checked) - len(ok),
+         "survival_pct": surv, "tests_total": int((st.get("shadia") or {}).get("tests_total", 0)) + len(ex), "main_weakness": name.get(top),
+         "first_pass_pct": round(100 * sig / len(ex)) if ex else None, "forward": forward}
+    if surv is None:
+        m["lesson"] = "لسه مفيش فكرة اتفحصت فحص كامل، فمش عارف أنا بغلط في إيه."
+    else:
+        m["lesson"] = (f"من {len(checked)} فكرة اتفحصت، {len(ok)} بس ثبتت ({surv}%). " +
+                       (f"أكتر حاجة بتوقّع أفكاري: {name.get(top)}. " if top else "") +
+                       "قبل ما أقترح فكرة جديدة لازم أتأكد منها دي.")
+    return m
+
+
+# ---------- the forward book ----------
+def idea_signals(pipeline, dfs, gated=False, top=4):
+    """Today's signals from the ideas under forward follow-up (status 'متابعة'): bought at the next open (skipped if
+    it opens 1.5% higher), stop 1.5 ATR, target min(2.5 ATR, 10%), out after the idea's holding period."""
+    from .indicators import atr
+    live = [p for p in pipeline or [] if p.get("status") == "متابعة"]
+    if not live or not dfs:
+        return []
+    vals = {s: float((d["close"] * d["volume"]).tail(20).mean()) for s, d in dfs.items() if len(d) >= 260}
+    if not vals:
+        return []
+    cut = np.percentile(list(vals.values()), 30)
+    rows = []
+    for s, v in vals.items():
+        if not v >= cut:
+            continue
+        d = dfs[s]
+        F = None
+        for p in live:
+            if F is None:
+                F = _feat(d)
+            ok = True
+            for w in p["when"]:
+                x = F[w["f"]][-1]
+                if not np.isfinite(x) or not ((x < w["v"]) if w["op"] == "<" else (x > w["v"])):
+                    ok = False
+                    break
+            if not ok:
+                continue
+            c = float(d["close"].iloc[-1])
+            a = float(atr(d).iloc[-1])
+            if not (np.isfinite(a) and a > 0 and c > 0.1):
+                continue
+            risk, gain = 1.5 * a / c * 100, min(2.5 * a, 0.10 * c) / c * 100
+            if risk > 8:
+                continue
+            rows.append({"symbol": s, "entry": round(c, 4), "entry_max": round(c * 1.015, 4), "risk_pct": round(risk, 2),
+                         "gain_pct": round(gain, 2), "max_hold": int(p["horizon"]), "gated": bool(gated), "_v": v,
+                         "idea": p["title"][:80]})
+            break
+    rows.sort(key=lambda x: -x["_v"])
+    for r in rows:
+        r.pop("_v", None)
+    return rows[:top]

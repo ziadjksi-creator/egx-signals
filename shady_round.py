@@ -1,5 +1,6 @@
-"""One study round of Shady's working day (see engine/shifts.py). Started by the heartbeat during his work blocks;
-it skips itself during a break, at night, or when the last round was less than ~25 minutes ago."""
+"""One round of the team's day (see engine/shifts.py). Started by the heartbeat every beat: in Shady's work blocks he
+studies; in his breaks and at night Shadia works (checks his ideas, scans candle shapes, leaves him a note).
+A round is skipped when the last one of the same worker was too recent."""
 import datetime as dt
 import os
 import sys
@@ -11,12 +12,12 @@ from engine import data, employee_life, shifts
 def main(force=False):
     now = dt.datetime.now(dt.timezone.utc)
     sh = shifts.state(now)
-    if sh["state"] != "work" and not force:
-        print(f"shady: {sh['state']} until {sh['until']} (Cairo) - no round")
-        return None
-    last = ((ap._load(os.path.join(ap.DOCS, "employee.json")) or {}).get("shift") or {}).get("last_round")
+    emp = ap._load(os.path.join(ap.DOCS, "employee.json")) or {}
+    work = sh["state"] == "work"
+    last = ((emp.get("shift") if work else emp.get("shadia")) or {}).get("last_round")
+    gap = employee_life.ROUND_GAP_MIN if work else employee_life.NIGHT_GAP_MIN
     try:   # skip before the (slow) price download when the last round was too recent
-        if last and not force and now - dt.datetime.fromisoformat(last) < dt.timedelta(minutes=employee_life.ROUND_GAP_MIN):
+        if last and not force and now - dt.datetime.fromisoformat(last) < dt.timedelta(minutes=gap):
             print("shady: too soon after the last round")
             return None
     except (ValueError, TypeError):
@@ -28,12 +29,17 @@ def main(force=False):
     sig = ap._load(os.path.join(ap.DOCS, "signals.json"))
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
     dfs, _, _, errs = data.fetch_universe("yahoo", "2y", syms, with_index=False, cache_dir=ap.CACHE)
-    st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force)
+    fwd = ((ap._load(os.path.join(ap.DOCS, "signals.json")) or {}).get("journal") or {}).get("ideas")
+    if sh["state"] == "work":
+        st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force, forward=fwd)
+    else:   # he is resting or asleep: Shadia works, and he continues from her note
+        st = employee_life.night_round(ap.DOCS, dfs, now=now, force=force, forward=fwd)
     if st is None:
-        print("shady: too soon after the last round")
+        print("shady/shadia: too soon after the last round")
         return None
     log = st["today"]["log"]
-    print(f"shady: block {sh['block']} round {st['shift']['rounds_today']} xp {st['xp']} log {len(log)}; last: {log[-1]['text'][:80] if log else ''}")
+    who = "shady" if sh["state"] == "work" else "shadia"
+    print(f"{who}: block {sh['block']} xp {st['xp']} log {len(log)}; last: {log[-1]['text'][:80] if log else ''}")
     return st
 
 

@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, burst, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, burst, shadia, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine import safejson
 from engine.agents import Scout, Analyst, Executive
 
@@ -572,6 +572,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         for pos in (journal["positions"] + (journal.get("shadow") or {}).get("positions", [])
                     + (journal.get("challenger") or {}).get("positions", [])
                     + (journal.get("burst") or {}).get("positions", [])
+                    + (journal.get("ideas") or {}).get("positions", [])
                     + (journal.get("signals") or {}).get("positions", [])):
             df = dfs.get(pos["symbol"])
             if df is not None:
@@ -716,6 +717,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             jr.record_shadow(journal, burst.candidates(fresh, scout["market"]), bar_date, book_name="burst")
         except Exception as e:  # noqa: BLE001
             errors.append(f"burst: {type(e).__name__}: {str(e)[:80]}")
+        try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
+            pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
+            mk = scout["market"]
+            closed_gate = mk.get("regime") == "bear" and (mk.get("breadth50") if mk.get("breadth50") is not None else 100) < burst.GATE_BREADTH
+            jr.record_shadow(journal, shadia.idea_signals(pipe, fresh, gated=closed_gate), bar_date, book_name="ideas")
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"ideas: {type(e).__name__}: {str(e)[:80]}")
         follow()  # a pick recorded today has no bars after it yet; harmless
         try:  # the day's point-in-time snapshot (what the system knew today), kept for long-term learning
             arc_root = os.environ.get("ARCHIVE_DIR") or (os.path.join(ROOT, "data", "archive") if out_dir == DOCS
@@ -779,6 +787,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "shadow": jr.shadow_summary(journal, (bt.get("system") or {}).get("avg_ret_pct")),
                        "burst": jr.shadow_summary(journal, book_name="burst"),
+                       "ideas": jr.shadow_summary(journal, book_name="ideas"),
                        "signals": jr.paper_summary(journal, "signals", (bt or {}).get("signals_bench")),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
