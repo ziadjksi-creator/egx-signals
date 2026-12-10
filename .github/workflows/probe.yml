@@ -2,6 +2,7 @@ name: probe
 on:
   workflow_dispatch:
     inputs:
+      task: {description: 'corp / movers / models / all', default: 'corp'}
       period: {description: history length, default: '5y'}
       limit: {description: how many symbols (blank = all), default: ''}
 permissions:
@@ -9,12 +10,30 @@ permissions:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q -r requirements.txt
-      - run: python tools/probe.py "${{ inputs.period }}" "${{ inputs.limit }}"
-      - run: python tools/corp_probe.py
-      - run: scripts/commit_outputs.sh "probe" docs/probe.json docs/corp_probe.json
+      - name: Price-history cache (read only, the research run owns it)
+        if: inputs.task == 'movers' || inputs.task == 'all'
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/prices
+          key: prices-none
+          restore-keys: prices-
+      - name: Corporate actions
+        if: inputs.task == 'corp' || inputs.task == 'all'
+        run: |
+          python tools/probe.py "${{ inputs.period }}" "${{ inputs.limit }}"
+          python tools/corp_probe.py
+      - name: Big daily risers - foresight and chasing
+        if: inputs.task == 'movers' || inputs.task == 'all'
+        run: python tools/movers_probe.py 10y
+      - name: Which Google models the key reaches
+        if: inputs.task == 'models' || inputs.task == 'all'
+        run: python tools/gemini_models.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - run: scripts/commit_outputs.sh "probe" docs/probe.json docs/corp_probe.json docs/movers.json docs/gemini_models.json
