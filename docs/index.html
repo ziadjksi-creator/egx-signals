@@ -364,6 +364,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .mvg{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.mvg th{font-weight:500;color:var(--m);font-size:11.5px;text-align:center;padding:3px}.mvg td{text-align:center;padding:5px 3px;border-top:1px solid rgba(255,255,255,.06)}.mvg td:first-child{text-align:start}
 /* ---------- v0.66 pro layer: elevation, KPI strip, semantic pills, desktop shell ---------- */
+@media(min-width:1024px){
 :root{--e1:0 1px 0 rgba(255,255,255,.04) inset,0 1px 2px rgba(0,0,0,.25);--e2:0 1px 0 rgba(255,255,255,.06) inset,0 8px 24px -8px rgba(0,0,0,.55);--rail:92px}
 html,body{font-variant-numeric:tabular-nums}
 body{background:radial-gradient(900px 420px at 85% -80px,rgba(227,176,75,.07),transparent 70%),radial-gradient(800px 380px at 0% 0,rgba(34,211,238,.05),transparent 70%),var(--bg);background-attachment:fixed}
@@ -392,8 +393,7 @@ h2 small{margin-inline-start:auto}
 .kp .bar i.g{background:var(--g)}.kp .bar i.r{background:var(--r)}.kp .bar i.a{background:var(--au)}
 .seg,.chips,.sortbar{border-radius:12px}
 tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{background:rgba(255,255,255,.03)}}
-@media(min-width:620px){.kpis{grid-template-columns:repeat(4,1fr)}}
-@media(min-width:1024px){
+
  body{padding-bottom:0;padding-inline-start:var(--rail)}
  header{padding-inline:28px}
  main{max-width:1120px;padding:20px 28px 0}
@@ -406,6 +406,7 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
  #decisions>.glass:first-child{grid-column:1/-1}
  .fab{bottom:24px;left:24px}
  .kp .v{font-size:28px}
+ .kpis{grid-template-columns:repeat(4,1fr)}
 }
 @media(min-width:1500px){main{max-width:1240px}}
 </style>
@@ -486,7 +487,7 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.66.0", "تصميم احترافي جديد: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، وعلى الشاشات الكبيرة القايمة بقت على الجنب والكروت بعرض أوسع."],
+const CHANGES=[["0.66.0", "تصميم احترافي للشاشات الكبيرة: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب والكروت بعرض أوسع."],
 ["0.65.0", "شادي وشاديه بقوا خوارزمية حية بتتطور: شاديه بتولّد أفكار من نفسها في جيل بعد جيل (تزاوج وطفرات وموت وذاكرة للأفكار الميتة ومزاج بيزهق لما التطور يقف)، وبتتعلم أنهي تغييرات بتفيد من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة. وفحص صارم جديد على تاريخ بعد تاريخ مقفول ما اتدربتش عليه. وإصلاح كاش بيرجّع مؤشرات سهم تاني."],
 ["0.64.1", "إصلاحات: كل خانة إدخال بقت ليها اسم يقرأه قارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وتحذير الاختبار بقى يطلع بس لو الحركة من غير سبب ظاهر، ونموذج الثقة بقى بيتخزن كبيانات مش كود."],
 ["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
