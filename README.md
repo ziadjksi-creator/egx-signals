@@ -26,3 +26,15 @@ The Android app (`android/`) shows the same page and checks for new decisions ev
 Fees assumed: 0.10% per side (0.05% stamp tax from law 153/2026 + 0.05% allowance for exchange/clearing fees).
 
 **Not financial advice.** Signals are analytical; trades are placed manually in Thndr.
+
+## Development
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest -q          # 190+ tests, ~90 s, no network needed (providers are mocked)
+ruff check .                 # rules live in ruff.toml and are the same ones CI runs
+```
+
+- Changing `docs/index.html`: bump `VERSION` and `UI_VERSION` together (CI checks they match) and add an entry to `CHANGES`.
+- `tests/test_page_accessibility.py` fails if a form control has no accessible name.
+- The boosted confidence model is stored as plain JSON trees, never pickle; loading a model file cannot run code.

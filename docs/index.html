@@ -440,8 +440,9 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.64.0';
+const CHANGES=[["0.64.1", "إصلاحات: كل خانة إدخال بقت ليها اسم يقرأه قارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وتحذير الاختبار بقى يطلع بس لو الحركة من غير سبب ظاهر، ونموذج الثقة بقى بيتخزن كبيانات مش كود."],
+["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.64.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -465,7 +466,7 @@ async function getJSON(u){let r;try{r=await fetch(u+'?t='+Date.now(),{cache:'no-
   try{return JSON.parse(t)}catch(e){ /* a bare NaN / Infinity value (not JSON) must not blank the whole app */
     try{return JSON.parse(t.replace(/([:\[,]\s*)(-?Infinity|NaN)(?=\s*[,\]}])/g,'$1null'))}catch(e2){return null}}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
-function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function buzz(){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(12)}catch(e){}}
 
 /* ---------- real Thndr costs and position size ---------- */
 function orderCost(v){if(!(v>0))return 0;return FEE.fixed+v*FEE.varPct/100+Math.min(Math.max(v*FEE.fraPct/100,FEE.fraMin),FEE.fraMax)}
@@ -1092,8 +1093,8 @@ function startAsk(p){
   $('go2').innerHTML=`<div class="glass note" style="margin-top:12px">
    ${px>lim?`<div class="note bad" style="margin:0 0 8px">⚠️ السعر دلوقتي ${L(f(px))} فوق حد الدخول ${L(f(lim))}. الخطة بتقول متشتريش غير لو نزل.</div>`:''}
    <b>نبدأ صفقة ${tk(p.symbol)}؟</b><div class="m">اكتب السعر والكمية اللي اشتريت بيهم فعلًا في ثاندر.</div>
-   <div class="m" style="margin:10px 0 4px">سعر الشراء</div><input type="number" step="0.001" id="sb" value="${f(buy)}">
-   <div class="m" style="margin:10px 0 4px">الكمية (المرشحة ${R.q})</div><input type="number" step="1" id="sq" value="${Math.max(R.q,0)}">
+   <div class="m" style="margin:10px 0 4px">سعر الشراء</div><input type="number" step="0.001" id="sb" aria-label="سعر الشراء" value="${f(buy)}">
+   <div class="m" style="margin:10px 0 4px">الكمية (المرشحة ${R.q})</div><input type="number" step="1" id="sq" aria-label="الكمية" value="${Math.max(R.q,0)}">
    <div class="btns"><button class="btn" id="yes" style="background:linear-gradient(135deg,#16a34a,#22c55e)">أيوه، نبدأ</button><button class="btn ghost" id="no">لأ</button></div></div>`;
   $('no').onclick=()=>{$('go2').innerHTML=''};
   $('yes').onclick=()=>{const b=parseFloat($('sb').value),q=parseInt($('sq').value);if(!(b>0)||!(q>0))return toast('اكتب السعر والكمية');
@@ -1187,12 +1188,12 @@ function renderReal(){
 function fillForm(sellId){
   const x=sellId?fills().find(y=>y.id===sellId):null;
   $('sheet-c').innerHTML=x?`<h3>قفلت صفقة ${esc(x.sym)}؟</h3><div class="m">اشتريت ${x.q} سهم بـ ${L(f(x.buy))}</div>
-    <div class="m" style="margin:12px 0 6px">بعت بكام؟</div><input type="number" step="0.001" id="fs" value="${f(livePrice(x.sym+'.CA',x.buy))}">
+    <div class="m" style="margin:12px 0 6px">بعت بكام؟</div><input type="number" step="0.001" id="fs" aria-label="سعر البيع" value="${f(livePrice(x.sym+'.CA',x.buy))}">
     <div class="btns"><button class="btn" id="fok">حفظ</button></div>`
    :`<h3>صفقة يدوي</h3><div class="m" style="margin-bottom:6px">السهم</div><input id="fy" placeholder="SNFC" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;direction:ltr">
-    <div class="m" style="margin:12px 0 6px">سعر الشراء</div><input type="number" step="0.001" id="fb">
-    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" step="1" id="fq">
-    <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" step="0.001" id="fs2">
+    <div class="m" style="margin:12px 0 6px">سعر الشراء</div><input type="number" step="0.001" id="fb" aria-label="سعر الشراء">
+    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" step="1" id="fq" aria-label="الكمية">
+    <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" step="0.001" id="fs2" aria-label="سعر البيع">
     <div class="btns"><button class="btn" id="fok">حفظ</button></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   $('fok').onclick=()=>{const A=fills(),today=cairoParts(new Date()).date;
@@ -1384,7 +1385,7 @@ function renderTrust(){
    <div class="glass note">
     <div class="m">حرّك الشريط وشوف النظام بيعمل إيه بكل مبلغ (اختبار على ${L(f(BT.system&&BT.system.years||3))} سنين ما اتدربش عليها، بعمولات ثاندر الحقيقية)</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><b style="font-size:22px" id="tc-cap"></b><span class="tag" id="tc-verd"></span></div>
-    <input type="range" id="tc-r" min="0" max="${caps.length-1}" step="1" value="${caps.indexOf(TR.cap)}" style="width:100%;accent-color:#7c8cff">
+    <input type="range" id="tc-r" aria-label="رأس المال" min="0" max="${caps.length-1}" step="1" value="${caps.indexOf(TR.cap)}" style="width:100%;accent-color:#7c8cff">
     <div style="display:flex;justify-content:space-between" class="m">${caps.map(c=>`<span>${c>=1000?c/1000+'k':c}</span>`).join('')}</div>
     <div style="margin-top:14px"><div class="row" style="border:0;padding:2px 0"><span>النظام في السنة</span><b id="tc-cagr" class="ltr" data-sign="1">0%</b></div>
      <div class="bar" style="height:10px"><i id="tc-b1" style="width:0;background:linear-gradient(90deg,#7c8cff,#22d3ee)"></i></div>
@@ -1570,8 +1571,8 @@ function renderSettings(){
     <div class="btns" style="margin-top:4px">${APP.testAlarm?'<button class="btn ghost" id="ta">جرّب الصوت</button>':''}${bf===false?'<button class="btn" id="bf">اسمح بالخلفية</button>':''}</div>`}
   else al='<a class="btn" href="egx-signals.apk" style="width:100%;margin-top:8px">📲 حمّل تطبيق أندرويد</a>'+('Notification' in window?'<button class="btn ghost" id="nb" style="width:100%;margin-top:8px">🔔 فعّل إشعارات المتصفح</button>':'');
   const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div>${backupWarn()}<div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس.${APP&&APP.saveBackup?' التطبيق بياخد نسخة لوحده كل يوم في مجلد التنزيلات، والنسخة بتفضل حتى لو مسحت التطبيق.':' خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.'}</div><div id="bkz"></div>`;
-  $('settings').innerHTML=`<label class="sw" style="margin-bottom:10px"><span>🙂 وضع بسيط: القرار والخطة بس من غير تفاصيل</span><input type="checkbox" id="simp" ${store.get('simple','')==='1'?'checked':''}></label><div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">
-   <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
+  $('settings').innerHTML=`<label class="sw" style="margin-bottom:10px"><span>🙂 وضع بسيط: القرار والخطة بس من غير تفاصيل</span><input type="checkbox" id="simp" ${store.get('simple','')==='1'?'checked':''}></label><div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" aria-label="رأس المال اللي بدأت بيه" min="100" step="100" value="${startCap()}">
+   <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" aria-label="نسبة صندوق المؤشر" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
   $('bx').onclick=()=>{const m=saveBackup(true);buzz();$('bkz').innerHTML=`<div class="m" style="margin-top:6px">${esc(m||'ما قدرتش أحفظ النسخة')}</div>`};
   $('bi').onclick=()=>{$('bkz').innerHTML=(APP&&APP.lastBackup?'<button class="btn" id="blast" style="width:100%;margin-top:8px">📂 استرجع آخر نسخة حفظها التطبيق</button>':'')+'<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
     if($('blast'))$('blast').onclick=()=>{let t='';try{t=APP.lastBackup()||''}catch(e){}
@@ -1615,7 +1616,7 @@ function sorter(){const k=store.get('sort','conf');
   return {conf:byConf,near:(a,b)=>dist(a)-dist(b),pred:(a,b)=>(I(b).predict??-1)-(I(a).predict??-1),know:(a,b)=>(I(b).know??-1)-(I(a).know??-1),
     gain:(a,b)=>(b.gain_pct??-1)-(a.gain_pct??-1),risk:(a,b)=>(a.risk_pct??99)-(b.risk_pct??99),cm:(a,b)=>Cm(b)-Cm(a)||byConf(a,b),chg:(a,b)=>ch(b)-ch(a)}[k]||byConf}
 function sortBar(){const k=store.get('sort','conf');
-  return `<div class="sortbar">رتّب حسب <select class="sel" id="sortSel">${Object.entries(SORTS).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></div>`}
+  return `<div class="sortbar">رتّب حسب <select class="sel" id="sortSel" aria-label="ترتيب القائمة">${Object.entries(SORTS).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></div>`}
 function bindSort(){const s=$('sortSel');if(s)s.onchange=e=>{store.set('sort',e.target.value);buzz();renderOps()}}
 
 /* ---------- simple mode ---------- */
@@ -1714,13 +1715,13 @@ function renderPlan(){
   else out=`<div class="glass empty m">اختار سهم، والبرنامج يحسبلك الكمية والعمولة والخسارة لو ضرب الوقف والمكسب لو وصل الهدف.</div>`;
   const saved=plans();
   $('plan').innerHTML=`<div class="glass note"><div class="pf">
-    <div><label>ميزانية الصفقة (ج)</label><input type="number" id="plB" value="${Math.round(B)}" min="100" step="100"></div>
-    <div><label>أقصى خسارة من رأس مالك (%)</label><input type="number" id="plR" value="${riskP}" min="0.5" max="10" step="0.5"></div>
+    <div><label for="plB">ميزانية الصفقة (ج)</label><input type="number" id="plB" value="${Math.round(B)}" min="100" step="100"></div>
+    <div><label for="plR">أقصى خسارة من رأس مالك (%)</label><input type="number" id="plR" value="${riskP}" min="0.5" max="10" step="0.5"></div>
     <div class="full"><label>السهم</label><input class="inp" id="plS" list="plList" value="${esc(sym)}" placeholder="COMI" style="direction:ltr;text-transform:uppercase"><datalist id="plList">${all.map(x=>`<option value="${tk(x)}">${esc(name(x))}</option>`).join('')}</datalist></div>
-    <div><label>سعر الشراء</label><input type="number" id="plE" step="0.001" value="${entry?f(entry):''}"></div><div></div>
-    <div><label>الوقف</label><input type="number" id="plSt" step="0.001" value="${stop?f(stop):''}">
+    <div><label for="plE">سعر الشراء</label><input type="number" id="plE" step="0.001" value="${entry?f(entry):''}"></div><div></div>
+    <div><label for="plSt">الوقف</label><input type="number" id="plSt" step="0.001" value="${stop?f(stop):''}">
      ${S?`<div class="qchips"><button data-pst="sys">النظام</button>${S.sup&&S.sup<entry?'<button data-pst="sup">تحت الدعم</button>':''}<button data-pst="5">-5%</button><button data-pst="8">-8%</button></div>`:''}</div>
-    <div><label>الهدف</label><input type="number" id="plT" step="0.001" value="${tgt?f(tgt):''}">
+    <div><label for="plT">الهدف</label><input type="number" id="plT" step="0.001" value="${tgt?f(tgt):''}">
      ${S?`<div class="qchips"><button data-ptg="sys">النظام</button>${S.res&&S.res>entry?'<button data-ptg="res">المقاومة</button>':''}<button data-ptg="2r">2 مرة المخاطرة</button><button data-ptg="10">+10%</button></div>`:''}</div>
    </div><div class="why">رأس مالك الكلي ${num(cap())} ج (من الإعدادات). الميزانية هي اللي هتحطه في الصفقة دي بس.</div></div>
    ${out}
@@ -1750,9 +1751,9 @@ function shortNote(){const H=BT&&BT.hold_tests;if(!H||!H.rows)return '';const r=
 
 /* ---------- edit any of my trades ---------- */
 function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
-  const I=(k,t,v,step,type)=>`<div><label>${t}</label><input type="${type||'number'}" id="et_${k}" ${step?`step="${step}"`:''} value="${v??''}"></div>`;
+  const I=(k,t,v,step,type)=>`<div><label for="et_${k}">${t}</label><input type="${type||'number'}" id="et_${k}" ${step?`step="${step}"`:''} value="${v??''}"></div>`;
   $('sheet-c').innerHTML=`<h3>✏️ تعديل صفقة ${esc(x.sym)}</h3><div class="pf" style="margin-top:8px">
-    <div class="full"><label>السهم</label><input class="inp" id="et_sym" value="${esc(x.sym)}" style="direction:ltr;text-transform:uppercase"></div>
+    <div class="full"><label for="et_sym">السهم</label><input class="inp" id="et_sym" value="${esc(x.sym)}" style="direction:ltr;text-transform:uppercase"></div>
     ${I('buy','سعر الشراء',x.buy,'0.001')}${I('q','الكمية',x.q,'1')}${I('stop','الوقف',x.stop,'0.001')}${I('target','الهدف',x.target,'0.001')}
     ${I('start','تاريخ الشراء',x.start||x.date,'','date')}${I('due','آخر يوم في الخطة',x.due,'','date')}
     ${I('sell','سعر البيع (فاضي لو لسه شغالة)',x.sell,'0.001')}${I('sold','تاريخ البيع',x.sold,'','date')}</div>
@@ -1784,8 +1785,8 @@ function renderStocks(){const el=$('stocks');if(!el)return;
      <div class="sq"><div class="ltr"><b>${f(px)}</b> <span class="${ch>0?'up':ch<0?'dn':''}" style="font-size:12px">${ch!=null?(ch>0?'+':'')+ch.toFixed(2)+'%':''}</span></div>${fs!=null?`<div class="m" style="font-size:11px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
-    <div><select class="sel" id="stSec" style="width:100%"><option value="">كل القطاعات</option>${secs.map(x=>`<option ${x===sec?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
-    <div><select class="sel" id="stSort" style="width:100%">${Object.entries(SSORT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>رتّب: ${t}</option>`).join('')}</select></div></div>
+    <div><select class="sel" id="stSec" style="width:100%" aria-label="القطاع"><option value="">كل القطاعات</option>${secs.map(x=>`<option ${x===sec?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+    <div><select class="sel" id="stSort" style="width:100%" aria-label="ترتيب الأسهم">${Object.entries(SSORT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>رتّب: ${t}</option>`).join('')}</select></div></div>
    <div class="glass wlist">${rows.slice(0,showAll?999:25).map(row).join('')||'<div class="m" style="padding:12px 0">مفيش نتايج</div>'}</div>
    ${rows.length>25&&!showAll?`<button class="btn ghost" id="stAll" style="width:100%;margin-top:8px">اعرض الـ${rows.length} سهم</button>`:''}
    <div class="why">بيانات على إقفال ${esc(STK.bar_date||'')}. التقييم الفني بنفس طريقة TradingView. دوس على أي سهم تشوف صفحته.</div>`;

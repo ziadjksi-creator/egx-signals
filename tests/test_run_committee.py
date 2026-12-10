@@ -97,3 +97,37 @@ def test_add_insight_and_score_cards_without_a_model():
     assert a["insight"]["raw_win"] == 60.0 and a["insight"]["parts"]["signals"] == 20
     assert b["insight"]["parts"]["fundamentals"] == 12 and a["insight"]["parts"]["fundamentals"] == 0 and "committee" in a and "committee" in b
     assert a["peers"]["pe_med"] is None and isinstance(a["warn"], list)
+
+
+def test_score_cards_live_path_applies_judgement_adjustments():
+    import numpy as np
+
+    from engine import confidence as cf
+    rng = np.random.default_rng(2)
+    X = rng.normal(size=(3000, len(cf.KEYS)))
+    y = (rng.random(3000) < 1 / (1 + np.exp(-0.8 * X[:, 0]))).astype(float)
+    model = cf.fit(X, y)
+    p = cf.predict(model, X)
+    model["calibration"] = cf.calibration(p, y, y - 0.5)
+    model["score_q"] = [float(v) for v in np.quantile(p, np.linspace(0, 1, 11))]
+    model["hold"] = cf.hold_table({"X": X, "y": y, "held": np.full(len(y), 4)})
+    dfs = {s: data.synthetic(s, n=400, seed=i) for i, s in enumerate(("A.CA", "B.CA", "C.CA", "D.CA"))}
+    kb = {"confidence": model, "live_selection": {}, "stock_track": {}, "stock_track_all": {}}
+
+    def cards():
+        return [{"symbol": "A.CA", "gain_pct": 6, "risk_pct": 3, "warn": []},
+                {"symbol": "B.CA", "gain_pct": 6, "risk_pct": 3, "warn": ["نتائج أعمال بعد 3 أيام"]},
+                {"symbol": "C.CA", "gain_pct": 6, "risk_pct": 3, "warn": []}]
+    plain = cards()
+    run.score_cards(plain, dfs, kb, gate_closed=False, profiles={})
+    news_map = {"A.CA": {"score": 0.5, "summary": "x"}, "C.CA": {"score": -2.0, "summary": "y"}}
+    adj = cards()
+    run.score_cards(adj, dfs, kb, news_map=news_map, gate_closed=False, profiles={})
+    a0, b0, c0 = plain
+    a1, b1, c1 = adj
+    for c in plain:
+        assert 1 <= c["conf"] <= 99 and c["conf_base"] == c["conf"] + (5 if c is b0 else 0) and c["committee"]["verdict"]
+    assert b0["conf_notes"] == ["-5 نتائج أعمال قريبة"]
+    assert a1["conf"] == a0["conf"] + 4 and "+4 الأخبار" in a1["conf_notes"] and a1["news"]["score"] == 0.5
+    assert c1["conf"] == max(1, c0["conf"] - 8) and "-8 الأخبار" in c1["conf_notes"]    # a score of -2 is clamped to -1
+    assert set(a0) >= {"conf", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "insight", "peers"}
