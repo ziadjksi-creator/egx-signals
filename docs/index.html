@@ -440,7 +440,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.56.0';
+const UI_VERSION='0.57.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -1315,6 +1315,7 @@ function moversBox(){
      const rows=U.rows.slice().sort((a,b)=>(b.cagr_pct??-99)-(a.cagr_pct??-99)).slice(0,6);
      return `<b style="font-size:13px">قواعد "Momentum Burst" (Stockbee): إقفال قرب القمة، حجم أعلى، ومدة أقصر:</b>
      <table class="mvg"><tr><th></th><th>يمسك</th><th>في السنة</th><th>أقصى نزول</th><th>صفقات</th></tr>${rows.map(r=>`<tr${B&&r.name===B.name&&r.hold===B.hold?' style="background:rgba(34,197,94,.08)"':''}><td style="font-size:11.5px">${esc(r.name)}</td><td>${L(r.hold)} يوم</td><td><span class="ltr">${pc(r.cagr_pct,1)}</span></td><td><span class="ltr">${pc(r.max_drawdown_pct,0)}</span></td><td>${L(r.trades)}</td></tr>`).join('')}</table>
+     ${(()=>{const J=((DATA||{}).journal||{}).burst;if(!J)return '';return `<div class="m" style="font-size:12.5px;margin-bottom:6px;line-height:1.8">🧪 تجربة حية على الورق (Momentum Burst + حجم 1.5×، 3 أيام، نفس البوابة): ${J.closed?`${L(J.closed)} صفقة اتقفلت، بتكسب في ${L(J.win_rate_pct)}%، ومتوسط الصفقة <b class="ltr ${J.avg_ret_pct>0?'up':'dn'}">${pc(J.avg_ret_pct,2)}</b> بعد العمولة`:'لسه ما اتقفلش فيها صفقات'}${J.open?`، و${L(J.open)} مفتوحة`:''}. دي مش فلوسك: لو أرقامها الحقيقية فضلت قريبة من الاختبار بعد 30 صفقة على الأقل، هنتكلم في إنها تدخل.</div>`})()}
      ${B&&B.luck&&SL?`<div class="m" style="font-size:12.5px;margin-bottom:10px;line-height:1.8">🎲 اختبار الحظ (30 تشغيلة، كل مرة بتفوت 10% من الإشارات): الأحسن هنا غالبًا <b style="color:var(--tx)">${pc(B.luck.cagr_median,0)}</b> في السنة (من ${pc(B.luck.cagr_p10,0)} لـ ${pc(B.luck.cagr_p90,0)})، ونظامنا غالبًا <b style="color:var(--tx)">${pc(SL.cagr_median,0)}</b> (من ${pc(SL.cagr_p10,0)} لـ ${pc(SL.cagr_p90,0)}). ${B.luck.cagr_p10>SL.cagr_median?'الأسوأ فيها أحسن من المتوسط عندنا: تستاهل تتجرب على صفقات ظل.':B.luck.cagr_median>SL.cagr_median?'أحسن شوية بس المديين متداخلين، فلسه مش مثبتة.':'مش أحسن من نظامنا، فمش هندخلها.'}</div>`:''}`})():''}
    ${gw&&go?`<b style="font-size:13px">بوابة السوق (مفيش دخول لما السوق هابط وأقل من ${L(G.gate_breadth_pct)}% من الأسهم فوق متوسط 50 يوم):</b>
     <table class="mvg"><tr><th></th><th>في السنة</th><th>أقصى نزول</th><th>صفقات</th></tr>

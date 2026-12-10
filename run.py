@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, burst, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -537,7 +537,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
 
     def follow():
         for pos in (journal["positions"] + (journal.get("shadow") or {}).get("positions", [])
-                    + (journal.get("challenger") or {}).get("positions", [])):
+                    + (journal.get("challenger") or {}).get("positions", [])
+                    + (journal.get("burst") or {}).get("positions", [])):
             df = dfs.get(pos["symbol"])
             if df is not None:
                 partial = session == "open" and df.index[-1].date() == today_cairo
@@ -661,6 +662,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         if exe_ch:
             jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe_ch["decisions"] if d.get("shadow_ok")],
                              bar_date, book_name="challenger")
+        try:   # forward test of the momentum-burst rule, paper only (its own book, never the account)
+            jr.record_shadow(journal, burst.candidates(dfs, scout["market"]), bar_date, book_name="burst")
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"burst: {type(e).__name__}: {str(e)[:80]}")
         follow()  # a pick recorded today has no bars after it yet; harmless
         try:  # the day's point-in-time snapshot (what the system knew today), kept for long-term learning
             arc_root = os.environ.get("ARCHIVE_DIR") or (os.path.join(ROOT, "data", "archive") if out_dir == DOCS
@@ -723,6 +728,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "drift": drift, "push_topic": push_topic(),
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "shadow": jr.shadow_summary(journal, (bt.get("system") or {}).get("avg_ret_pct")),
+                       "burst": jr.shadow_summary(journal, book_name="burst"),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],

@@ -95,10 +95,11 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
             pos.update(status="skipped", entry_date=str(after.index[0].date()), exit_reason="skipped")
             return "skipped"
         pos.update(status="open", entry_date=str(after.index[0].date()), entry_price=round(float(o[0]), 4))
+    mh = int(pos.get("max_hold") or MAX_HOLD)   # a book can hold shorter (the momentum-burst test: 3 sessions)
     entry = pos["entry_price"]
     stop, target = entry * (1 - pos["risk_pct"] / 100), entry * (1 + pos["gain_pct"] / 100)
     pos["stop_price"], pos["target_price"] = round(stop, 4), round(target, 4)
-    for k in range(min(MAX_HOLD, len(o))):
+    for k in range(min(mh, len(o))):
         if o[k] <= stop:
             return _close(pos, after.index[k], o[k], "stop", k, fee)
         if l[k] <= stop:
@@ -107,11 +108,11 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
             return _close(pos, after.index[k], o[k], "target", k, fee)
         if h[k] >= target:
             return _close(pos, after.index[k], target, "target", k, fee)
-    if len(o) > MAX_HOLD or (len(o) == MAX_HOLD and final_bar):
-        return _close(pos, after.index[MAX_HOLD - 1], c[MAX_HOLD - 1], "timeout", MAX_HOLD - 1, fee)
+    if len(o) > mh or (len(o) == mh and final_bar):
+        return _close(pos, after.index[mh - 1], c[mh - 1], "timeout", mh - 1, fee)
     pos.update(last_price=round(float(c[-1]), 4),
                unrealized_pct=round(float((c[-1] / entry - 1) * 100 - trade_cost_pct(pos, entry, c[-1], fee)), 2),
-               days=int(len(o)), due_today=bool(len(o) == MAX_HOLD and not final_bar))
+               days=int(len(o)), due_today=bool(len(o) == mh and not final_bar))
     return None
 
 
@@ -319,6 +320,8 @@ def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_n
                "shares": shares, "capital": capital, "status": "pending",
                "at_entry": {"conf": d.get("conf"), "exp_ret": d.get("exp_ret"), "beats_pct": d.get("beats_pct"),
                             "committee": (d.get("committee") or {}).get("verdict")}}
+        if d.get("max_hold"):
+            pos["max_hold"] = int(d["max_hold"])
         book["positions"].append(pos)
         added.append(pos)
         held.add(d["symbol"])
@@ -326,8 +329,8 @@ def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_n
     return added
 
 
-def shadow_summary(journal, backtest_avg=None):
-    book = journal.get("shadow") or {"positions": []}
+def shadow_summary(journal, backtest_avg=None, book_name="shadow"):
+    book = journal.get(book_name) or {"positions": []}
     closed = [p for p in book["positions"] if p["status"] in ("win", "loss") and p.get("ret") is not None]
     rets = [p["ret"] for p in closed]
     out = {"closed": len(closed), "open": sum(1 for p in book["positions"] if p["status"] in ("pending", "open")),

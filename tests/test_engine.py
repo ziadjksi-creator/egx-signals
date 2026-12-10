@@ -1380,3 +1380,26 @@ def test_shady_tours_the_whole_market_from_real_numbers_only(monkeypatch):
     t = st["tours"][0]
     assert [w["sym"] for w in t["watch"]] == ["GIHD"] and t["checked"].startswith("Gemma صحّحه")
     assert "tour" in log and M.tour(st, "KEY", sig, lambda *a, **k: None, "2026-12-10") is None   # once a day
+
+
+def test_momentum_burst_forward_test_picks_real_bursts_and_holds_three_days():
+    from engine import burst, journal as jr
+    idx = pd.bdate_range("2026-01-01", periods=80)
+    def mk(last_close, last_high, last_vol):
+        c = np.full(80, 10.0) + np.sin(np.arange(80)) * 0.05
+        df = pd.DataFrame({"open": c, "high": c * 1.01, "low": c * 0.99, "close": c, "volume": np.full(80, 1e6)}, index=idx)
+        df.iloc[-1, df.columns.get_loc("close")] = last_close
+        df.iloc[-1, df.columns.get_loc("high")] = last_high
+        df.iloc[-1, df.columns.get_loc("volume")] = last_vol
+        return df
+    dfs = {"GOOD.CA": mk(10.6, 10.62, 3e6), "FADE.CA": mk(10.45, 11.0, 3e6), "THIN.CA": mk(10.6, 10.62, 1.1e6)}
+    picks = burst.candidates(dfs, {"regime": "bull", "breadth50": 60})
+    assert [p["symbol"] for p in picks] == ["GOOD.CA"] and picks[0]["max_hold"] == 3   # fade and thin volume dropped
+    assert burst.candidates(dfs, {"regime": "bear", "breadth50": 20}) == []           # same market gate as the system
+    j = {}
+    jr.record_shadow(j, picks, str(idx[-1].date()), book_name="burst")
+    pos = j["burst"]["positions"][0]
+    later = pd.DataFrame({"open": [10.6] * 5, "high": [10.65] * 5, "low": [10.55] * 5, "close": [10.6] * 5, "volume": [1e6] * 5},
+                         index=pd.bdate_range(idx[-1] + pd.Timedelta(days=1), periods=5))
+    jr.evaluate(pos, pd.concat([dfs["GOOD.CA"], later]))
+    assert pos["status"] in ("win", "loss") and pos["exit_reason"] == "timeout" and pos["days"] == 3
