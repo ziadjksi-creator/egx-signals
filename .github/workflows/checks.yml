@@ -16,10 +16,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
-      - run: pip install -q ruff
+        with: {python-version: '3.12'}
+      - run: pip install -q -r requirements-dev.txt
+      - name: tests (the 85+ checks of the engine, the journal, the calendar, the employee...)
+        run: python -m pytest -q
       - name: lint
-        run: ruff check engine run.py research_run.py autopilot.py tests --select E9,F,B --ignore E501,B905,B007 --line-length 140
+        run: ruff check engine run.py research_run.py autopilot.py tools tests --select E9,F,B --ignore E501,B905,B007 --line-length 140
       - name: the page's version must match the VERSION file
         run: |
           v=$(cat VERSION)

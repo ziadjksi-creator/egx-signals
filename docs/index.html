@@ -4,6 +4,7 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-src 'none'">
 <meta name="theme-color" content="#0b1416">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -408,7 +409,7 @@ nav button{font-size:10.5px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.48.1';
+const UI_VERSION='0.49.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -774,7 +775,7 @@ function chatFacts(q){
     تحت_المراقبة:((D.preview||[]).concat((ex.decisions||[]).filter(d=>d.action==='راقب'))).slice(0,6).map(w=>({السهم:tk(w.symbol),السبب:w.reason||''})),
     رأس_مالي:cap(),صفقاتي_المفتوحة:mine,صفقاتي_المقفولة:fills().filter(x=>x.sell>0).slice(-5).map(x=>({السهم:x.sym,النتيجة_بالمية:+(fillNet(x)||0).toFixed(2)})),
     تقرير_آخر_النهار:(D.brief||{}).text||null,بيانات_الأسهم_المذكورة:syms.map(stockFacts),
-    نتائج_الاختبار_التاريخي:BT&&BT.system?{عائد_سنوي:BT.system.cagr_pct,متوسط_الصفقة:BT.system.avg_ret_pct,نسبة_الكسب:BT.system.win_rate_pct}:null}}
+    نتائج_الاختبار_التاريخي:BT&&BT.system?{عائد_سنوي_واقعي:sysRef().cagr_pct,عائد_تشغيلة_واحدة:BT.system.cagr_pct,متوسط_الصفقة:BT.system.avg_ret_pct,نسبة_الكسب:BT.system.win_rate_pct}:null}}
 const CHAT_RULES=`إنت "الموظف": مساعد جوه تطبيق إشارات للبورصة المصرية، بتكلم صاحب التطبيق بالعامية المصرية، ردود قصيرة وواضحة (أقل من 120 كلمة إلا لو طلب تفاصيل).
 قواعد:
 - اعتمد على الحقايق اللي في JSON بس. لو المعلومة مش موجودة قول "مش عندي البيانات دي" ومتخمنش أسعار ولا أخبار.
@@ -1204,7 +1205,7 @@ function renderTrust(){
    ${(()=>{const P=BT.passive;if(!P||!P.rows||!P.rows.length)return'';const mx=Math.max(...P.rows.map(r=>Math.abs(r.cagr_pct)))||1;
      return `<details class="glass note" open><summary><b>🧺 صفقات ولا صندوق مؤشر؟</b></summary>
      <div class="m" style="margin:8px 0">نفس الفترة (${L(esc(P.from))} لـ ${L(esc(P.to))})، العائد في السنة وأسوأ نزول:</div>
-     ${P.rows.map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(r.ar)}</span><b class="${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,1)} <span class="m">نزول ${pc(r.max_dd_pct,0)}</span></b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.cagr_pct)/mx*100}" style="width:0;background:${r.key==='system'?'linear-gradient(90deg,#7c8cff,#22d3ee)':r.key==='cash'?'#64748b':'#a78bfa'}"></i></div>`).join('')}
+     ${P.rows.map(r=>r.key==='system'?Object.assign({},r,{cagr_pct:typical((BT.money||{}).capital,r.cagr_pct).cagr,ar:r.ar+' (الرقم الواقعي)'}):r).map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(r.ar)}</span><b class="${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,1)} <span class="m">نزول ${pc(r.max_dd_pct,0)}</span></b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.cagr_pct)/mx*100}" style="width:0;background:${r.key==='system'?'linear-gradient(90deg,#7c8cff,#22d3ee)':r.key==='cash'?'#64748b':'#a78bfa'}"></i></div>`).join('')}
      <div class="m" style="margin-top:8px;line-height:1.8">في ثاندر فيه: <b>EGX30 ETF</b> (من بلتون، بيتشترى زي السهم بنفس العمولة)، وصندوق <b>CI EGX30 Capped</b> (أقصى وزن للشركة 15%)، وصندوق <b>BMM</b> اللي بيتبع EGX100. ده مقارنة بالأرقام، مش توصية: القرار ليك.</div></details>`})()}
    ${(()=>{const S=BT.stop_stress;if(!S||S.cagr_approx==null)return '';
      const r=(k,t)=>S[k]==null?'':`<div class="row" style="border:0;padding:4px 0"><span>${t}</span><b class="${S[k]>=18?'up':'dn'}">${pc(S[k],1)}</b></div>`;
@@ -1248,8 +1249,9 @@ function renderTrust(){
     • القرار والتنفيذ في الآخر قرارك إنت. ده تحليل آلي، مش نصيحة مالية.</div></details>
    <p class="m" style="margin:8px 4px">${esc(BT.verdict_ar||'')}</p>`;
   const upd=()=>{const c=caps[+$('tc-r').value];TR.cap=c;
-    const r=G.find(x=>x.capital===c&&x.best)||G.find(x=>x.capital===c)||{},bank=(BT.money||{}).bank_rate_pct||20;
+    let r=G.find(x=>x.capital===c&&x.best)||G.find(x=>x.capital===c)||{};const bank=(BT.money||{}).bank_rate_pct||20;
     $('tc-cap').textContent=num(c)+' ج';
+    const TY=typical(c,r.cagr_pct,r.max_drawdown_pct);r=Object.assign({},r,{cagr_pct:TY.cagr,max_drawdown_pct:TY.dd});
     const good=r.cagr_pct>bank&&r.max_drawdown_pct>-25,ok=r.cagr_pct>0;
     const v=$('tc-verd');v.className='tag '+(good?'go':ok?'wt':'no');v.textContent=good?'يستاهل':ok?'أقل من البنك':'خسران';
     countUp($('tc-cagr'),r.cagr_pct||0,1,'%');countUp($('tc-dd'),r.max_drawdown_pct||0,0,'%');countUp($('tc-win'),r.win_rate_pct||0,0,'%');countUp($('tc-cost'),r.avg_cost_pct||0,2,'%');
@@ -1263,6 +1265,7 @@ function renderTrust(){
     const yrs=BT.system&&BT.system.years||3,end=c*Math.pow(1+(r.cagr_pct||0)/100,1);
     $('tc-yr').innerHTML=`لو حطيت ${num(c)} ج: بعد سنة يبقوا حوالي <b style="color:var(--tx)">${num(end)} ج</b> (البنك: ${num(c*(1+bank/100))} ج) • حوالي ${Math.round((r.trades||0)/yrs)} صفقة في السنة • ${r.slots===1?'صفقة واحدة في نفس الوقت':'صفقتين في نفس الوقت'}`;
     const MC=c===((BT.money||{}).capital)?BT.monte_carlo:(BT.at_recommended_capital&&c===BT.at_recommended_capital.capital?BT.at_recommended_capital.monte_carlo:null);
+    if(TY.lo!=null)$('tc-yr').innerHTML+=`<br>🎲 الرقم الواقعي: غالبًا ${pc(TY.cagr,0)} في السنة، وبيتراوح من ${pc(TY.lo,0)} لـ ${pc(TY.hi,0)} حسب الصفقات اللي بتلحقها (التشغيلة الواحدة طلعت ${pc(TY.single,0)})${TY.scaled?' • مقدّر من رأس مال قريب':''}`;
     if(MC)$('tc-yr').innerHTML+=`<br>📊 المدى المتوقع في سنة (8 من كل 10 مرات في المحاكاة): من ${pc(MC.p10_pct,0)} لـ ${pc(MC.p90_pct,0)} • احتمال تخسر في السنة ${L(MC.p_loss_pct+'%')}`;
     buzz()};
   $('tc-r').oninput=upd;upd();
@@ -1380,6 +1383,15 @@ let STK=null,PLQ=0;
 const SK=s=>STK&&STK.stocks?STK.stocks[s.endsWith('.CA')?s:s+'.CA']:null;
 const RLAB=v=>v==null?null:v>0.5?['شراء قوي','sb']:v>0.1?['شراء','b']:v<-0.5?['بيع قوي','ss']:v<-0.1?['بيع','s']:['محايد','n'];
 const rbadge=v=>{const r=RLAB(v);return r?`<span class="rb ${r[1]}">${r[0]}</span>`:''};
+/* the realistic number: the median of the luck test (30 runs, each missing a random 10% of signals), not the
+   single backtest run, which is one lucky or unlucky trade sequence. Other capitals scale by the same ratio. */
+function luckAt(c){const M=(BT&&BT.money||{}).capital,A=BT&&BT.at_recommended_capital;
+  if(A&&A.luck&&c===A.capital)return{L:A.luck,base:(A.system||{}).cagr_pct,dd:(A.system||{}).max_drawdown_pct};
+  if(BT&&BT.luck)return{L:BT.luck,base:(BT.system||{}).cagr_pct,dd:(BT.system||{}).max_drawdown_pct,scaled:c!==M};return null}
+function typical(c,cg,dd){const T=luckAt(c);if(!T||T.base==null||!T.L||T.L.cagr_median==null||cg==null)return{cagr:cg,dd:dd,single:cg,lo:null,hi:null};
+  if(!T.scaled)return{cagr:T.L.cagr_median,dd:T.L.dd_median,lo:T.L.cagr_p10,hi:T.L.cagr_p90,single:T.base};
+  const k=T.base?T.L.cagr_median/T.base:1,kd=T.dd?T.L.dd_median/T.dd:1;
+  return{cagr:+(cg*k).toFixed(1),dd:dd!=null?+(dd*kd).toFixed(1):dd,lo:+(cg*T.L.cagr_p10/T.base).toFixed(1),hi:+(cg*T.L.cagr_p90/T.base).toFixed(1),single:cg,scaled:true}}
 function useRec(){/* the backtest account closest to (and not above) your capital */
   const A=BT&&BT.at_recommended_capital,M=(BT&&BT.money||{}).capital||0,c=cap();
   if(!A||!A.system)return false;if(!M)return c>=A.capital;
@@ -1776,7 +1788,8 @@ function ewHold(){ /* a basket of every liquid stock: did better, but needs mont
                       with no commission counted, so it is a yardstick and not something you can buy */
   const R=((BT&&BT.passive)||{}).rows||[];
   return ['ew_tr','ew'].map(k=>R.find(r=>r.key===k&&r.cagr_pct!=null)).find(Boolean)||null}
-function sysRef(){const A=BT&&useRec()?BT.at_recommended_capital:null;return (A&&A.system)||(BT&&BT.system)||{}}
+function sysRef(){const A=BT&&useRec()?BT.at_recommended_capital:null,S=(A&&A.system)||(BT&&BT.system)||{};const c=A?A.capital:((BT&&BT.money||{}).capital);
+  const T=typical(c,S.cagr_pct,S.max_drawdown_pct);return Object.assign({},S,{cagr_pct:T.cagr,max_drawdown_pct:T.dd,cagr_single:T.single})}
 function edgeOverHold(){const sys=sysRef(),h=bestHold();
   return (sys.cagr_pct!=null&&h)?{pct:sys.cagr_pct-h.pct,hold:h,sys:sys.cagr_pct}:null}
 

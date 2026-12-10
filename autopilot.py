@@ -251,9 +251,14 @@ def diary(out, prev, sig, bt, adjusted):
     if sh:
         L.append(f"- دفتر الظل: {sh.get('open', 0)} مفتوحة، {sh.get('closed', 0)} مقفولة"
                  + (f"، نسبة كسب {sh['win_rate_pct']}%" if sh.get("win_rate_pct") is not None else "") + ".")
-    s_ = (bt or {}).get("system") or {}
+    s_ = dict((bt or {}).get("system") or {})
+    lk = (bt or {}).get("luck") or {}
+    if lk.get("cagr_median") is not None:   # the realistic number (luck median), not one trade sequence
+        s_["cagr_pct"], s_["max_drawdown_pct"] = lk["cagr_median"], lk.get("dd_median", s_.get("max_drawdown_pct"))
     if s_.get("cagr_pct") is not None:
-        line = f"- آخر بحث: عائد سنوي تاريخي {s_['cagr_pct']}%، أقصى هبوط {s_.get('max_drawdown_pct')}%، ثقة {(bt or {}).get('trust_score')}."
+        line = (f"- آخر بحث: عائد سنوي واقعي {s_['cagr_pct']}%"
+                + (f" (من {lk['cagr_p10']}% لـ {lk['cagr_p90']}%)" if lk.get("cagr_p10") is not None else "")
+                + f"، أقصى هبوط {s_.get('max_drawdown_pct')}%، ثقة {(bt or {}).get('trust_score')}.")
         if prev.get("bt_cagr") is not None and abs(prev["bt_cagr"] - s_["cagr_pct"]) >= 2:
             line += f" (اتغيّر من {prev['bt_cagr']}%)"
         L.append(line)

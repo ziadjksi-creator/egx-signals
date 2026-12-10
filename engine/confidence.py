@@ -53,7 +53,7 @@ def seasonal(dates):
     for s0 in RAMADAN:
         a = pd.Timestamp(s0)
         ram[(d >= a) & (d < a + pd.Timedelta(days=30))] = 1.0
-    dow = d.dayofweek.to_numpy(float)   # Sun=6 ... Thu=3 on EGX; the model learns the effect per value
+    dow = d.day_of_week.to_numpy(float)   # Sun=6 ... Thu=3 on EGX; the model learns the effect per value
     return np.column_stack([tom, ram, dow])
 
 

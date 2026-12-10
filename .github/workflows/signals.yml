@@ -32,7 +32,7 @@ jobs:
           path: .cache/prices
           key: live-prices-${{ github.run_id }}
           restore-keys: live-prices-
-      - run: pip install pandas numpy yfinance websocket-client scikit-learn
+      - run: pip install -q -r requirements.txt
       - run: python run.py yahoo
         env:
           CAPITAL: ${{ vars.CAPITAL || '5000' }}   # your trading capital (EGP): the alarms pick trades you can afford

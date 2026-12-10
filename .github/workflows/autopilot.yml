@@ -21,7 +21,7 @@ jobs:
           path: .cache/prices
           key: live-prices-${{ github.run_id }}
           restore-keys: live-prices-
-      - run: pip install pandas numpy yfinance websocket-client
+      - run: pip install -q -r requirements.txt
       - run: python autopilot.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
