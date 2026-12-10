@@ -148,6 +148,32 @@ def event_of(title):
     return None
 
 
+def add_to_library(lib_dir, items, now):
+    """Append each headline ONCE (keyed by k) to data/library/YYYY/MM/DD.jsonl.
+    Plain text, append-only and without the ~1.3 KB Google redirect link: git stores each 15-minute run as a
+    small delta, where a rewritten .gz file was stored whole every time (the repo grew ~6 MB a day)."""
+    day = now.astimezone(dt.timezone(dt.timedelta(hours=2))).date()
+    d = os.path.join(lib_dir, f"{day:%Y}", f"{day:%m}")
+    os.makedirs(d, exist_ok=True)
+    path = os.path.join(d, f"{day:%d}.jsonl")
+    have = set()
+    for p_ in (path, path + ".gz"):          # today's earlier runs (and the old gzip format, read only)
+        if os.path.exists(p_):
+            opener = gzip.open if p_.endswith(".gz") else open
+            with opener(p_, "rt", encoding="utf-8") as fh:
+                for line in fh:
+                    try:
+                        have.add(json.loads(line).get("k"))
+                    except ValueError:
+                        continue
+    fresh = [h for h in items if h.get("k") and h["k"] not in have]
+    if fresh:
+        with open(path, "a", encoding="utf-8") as fh:
+            for h in fresh:
+                fh.write(json.dumps({k: v for k, v in h.items() if k != "u"}, ensure_ascii=False, separators=(",", ":")) + "\n")
+    return len(fresh)
+
+
 def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
     """Refresh the feed when stale; returns (feed dict, new alerts list)."""
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -224,13 +250,8 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
     except Exception:  # noqa: BLE001
         pass
     if new and lib_dir:
-        try:  # the library: every headline ever seen, one gzip file per day
-            day = now.astimezone(dt.timezone(dt.timedelta(hours=2))).date()
-            d = os.path.join(lib_dir, f"{day:%Y}", f"{day:%m}")
-            os.makedirs(d, exist_ok=True)
-            with gzip.open(os.path.join(d, f"{day:%d}.jsonl.gz"), "at", encoding="utf-8") as f:
-                for h in new:
-                    f.write(json.dumps(h, ensure_ascii=False) + "\n")
+        try:  # the library: every headline ever seen, one plain-text file per day
+            add_to_library(lib_dir, new, now)
         except Exception as e:  # noqa: BLE001
             if errors is not None:
                 errors.append(f"library: {type(e).__name__}: {str(e)[:60]}")

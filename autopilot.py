@@ -92,16 +92,39 @@ def repair(problems):
     return done
 
 
+def roll_up_library(today=None):
+    """Days of past months are finished: gzip each once (the reader takes both forms), so the working tree
+    stays small while git keeps one compressed copy per day instead of one per 15-minute run."""
+    month = (today or dt.date.today()).strftime("%Y/%m")
+    done = 0
+    for f in glob.glob(os.path.join(LIB, "**", "*.jsonl"), recursive=True):
+        rel = os.path.relpath(f, LIB).replace(os.sep, "/")
+        if rel.startswith(month):
+            continue
+        with open(f, "rb") as src, gzip.open(f + ".gz", "wb") as dst:
+            dst.write(src.read())
+        os.remove(f)
+        done += 1
+    return done
+
+
 def _library():
-    rows = []
-    for f in sorted(glob.glob(os.path.join(LIB, "**", "*.jsonl.gz"), recursive=True)):
+    """Every stored headline, once each (old days were .jsonl.gz with repeats, new days are plain .jsonl)."""
+    rows, seen = [], set()
+    files = glob.glob(os.path.join(LIB, "**", "*.jsonl.gz"), recursive=True) + glob.glob(os.path.join(LIB, "**", "*.jsonl"), recursive=True)
+    for f in sorted(files):
         try:
-            with gzip.open(f, "rt", encoding="utf-8") as fh:
+            with (gzip.open(f, "rt", encoding="utf-8") if f.endswith(".gz") else open(f, encoding="utf-8")) as fh:
                 for line in fh:
                     try:
-                        rows.append(json.loads(line))
+                        r = json.loads(line)
                     except ValueError:
                         continue
+                    k = r.get("k") or (r.get("t"), r.get("at"))
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    rows.append(r)
         except OSError:
             continue
     return rows
@@ -255,6 +278,7 @@ def main(out_dir=None, provider="yahoo"):
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
     dfs, _, _, errs = data.fetch_universe(provider, "2y", syms, with_index=False, cache_dir=CACHE)
     prev = _load(os.path.join(out_dir, "learned.json")) or {}
+    rolled = roll_up_library()
     rows = _library()
     idx = agency.name_index(((_load(os.path.join(DOCS, "universe.json")) or {}).get("profiles")) or {})
     out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -265,6 +289,8 @@ def main(out_dir=None, provider="yahoo"):
            "errors": [e for e in errs if "from TradingView" not in e][:20]}
     adjusted = [e.split(":")[0] + e.split("adjusted", 1)[1] for e in errs if "adjusted" in e]
     out["adjusted"] = adjusted
+    if rolled:
+        out["repaired"] = list(out["repaired"]) + [f"ضغط {rolled} يوم أخبار من الشهور اللي خلصت"]
     diary(out, prev, sig, bt, adjusted)
     with open(os.path.join(out_dir, "learned.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))

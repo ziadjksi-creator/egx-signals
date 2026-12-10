@@ -829,7 +829,6 @@ def test_guardian_path_table_counts_open_days_only():
 
 def test_news_desk_feed_alerts_and_library(tmp_path, monkeypatch):
     import datetime as dt
-    import gzip
     import json
     from engine import agency
     heads = [{"t": "البنك التجاري الدولي يعلن توزيع كوبون نقدي", "src": "مباشر", "u": "u1", "at": "2026-12-09T10:00+00:00"},
@@ -846,7 +845,7 @@ def test_news_desk_feed_alerts_and_library(tmp_path, monkeypatch):
     # after the TTL: the same headlines are not new, so no new alert and no duplicate in the library
     feed3, al3 = agency.run(str(tmp_path), str(tmp_path / "lib"), prof, {"COMI.CA"}, {"COMI.CA"}, now + dt.timedelta(hours=2))
     assert len(feed3["items"]) == 2 and [a["id"] for a in al3] == [a["id"] for a in al]
-    lines = gzip.open(tmp_path / "lib" / "2026" / "12" / "09.jsonl.gz", "rt", encoding="utf-8").read().strip().splitlines()
+    lines = (tmp_path / "lib" / "2026" / "12" / "09.jsonl").read_text(encoding="utf-8").strip().splitlines()
     assert len(lines) == 2 and json.loads(lines[0])["t"]
 
 
@@ -1150,3 +1149,27 @@ def test_autopilot_writes_a_readable_diary_and_ignores_adjustment_notes(tmp_path
     probs, _ = autopilot.check({"errors": [f"S{i}.CA: adjusted 2025-01-01 x1/2" for i in range(30)],
                                 "generated_at": "2099-01-01T00:00:00Z"}, {})
     assert not any("أخطاء" in p["what"] for p in probs)
+
+
+def test_news_library_stores_each_headline_once_without_the_long_link(tmp_path):
+    import datetime as dt
+    from engine import agency
+    now = dt.datetime(2026, 12, 10, 10, 0, tzinfo=dt.timezone.utc)
+    h = {"k": "a1", "t": "خبر", "u": "https://news.google.com/" + "x" * 1300, "s": None}
+    assert agency.add_to_library(str(tmp_path), [h], now) == 1
+    assert agency.add_to_library(str(tmp_path), [h, dict(h, k="b2")], now) == 1     # a1 is not written again
+    lines = (tmp_path / "2026" / "12" / "10.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 2 and all('"u"' not in x for x in lines)
+
+
+def test_autopilot_rolls_up_finished_months_and_reads_both_forms(tmp_path, monkeypatch):
+    import datetime as dt
+    import autopilot
+    monkeypatch.setattr(autopilot, "LIB", str(tmp_path))
+    (tmp_path / "2026" / "11").mkdir(parents=True)
+    (tmp_path / "2026" / "12").mkdir(parents=True)
+    (tmp_path / "2026" / "11" / "30.jsonl").write_text('{"k":"x","t":"a"}\n', encoding="utf-8")
+    (tmp_path / "2026" / "12" / "10.jsonl").write_text('{"k":"y","t":"b"}\n{"k":"y","t":"b"}\n', encoding="utf-8")
+    assert autopilot.roll_up_library(dt.date(2026, 12, 10)) == 1
+    assert (tmp_path / "2026" / "11" / "30.jsonl.gz").exists() and not (tmp_path / "2026" / "11" / "30.jsonl").exists()
+    assert sorted(r["k"] for r in autopilot._library()) == ["x", "y"]

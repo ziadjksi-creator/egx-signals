@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.42.2';
+const UI_VERSION='0.43.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -646,6 +646,23 @@ function equityChart(){
    <path d="${d} L${X(pts.length-1)} ${H-P} L${P} ${H-P} Z" fill="url(#eg)"/><path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" style="stroke-dasharray:1200;stroke-dashoffset:1200;animation:draw 1.4s forwards"/>
    ${pts.map((v,i)=>`<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="${col}"/>`).join('')}</svg><style>@keyframes draw{to{stroke-dashoffset:0}}</style>`}
 
+/* how far an open trade has gone: toward the target from the buy price, or toward the stop, plus the days used */
+function progBar(x,px,day){
+  if(!(px>0)||!(x.buy>0))return'';
+  const up=px>=x.buy,tg=+x.target,st=+x.stop;
+  let pct=null,txt='',col='';
+  if(up&&tg>x.buy){pct=Math.min(100,(px-x.buy)/(tg-x.buy)*100);col='var(--g)';
+    txt=pct>=100?'وصل الهدف':`قطعت ${L(Math.round(pct)+'%')} من الطريق للهدف • فاضل ${L(((tg/px-1)*100).toFixed(1)+'%')}`}
+  else if(!up&&st>0&&st<x.buy){pct=Math.min(100,(x.buy-px)/(x.buy-st)*100);col='var(--r)';
+    txt=pct>=100?'وصل الوقف':`نزلت ${L(Math.round(pct)+'%')} من المسافة للوقف • فاضل ${L(((px/st-1)*100).toFixed(1)+'%')} قبل الوقف`}
+  if(pct==null)return'';
+  const dd=day!=null?Math.min(10,day):null;
+  return `<div style="margin:8px 0 2px">
+   <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span>${up?'🟢':'🔴'} ${txt}</span></div>
+   <div style="height:10px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100">
+    <div style="height:100%;width:${pct.toFixed(1)}%;background:${col};border-radius:6px;transition:width .4s"></div></div>
+   ${dd!=null&&dd>0?`<div style="display:flex;align-items:center;gap:8px;margin-top:6px;font-size:11.5px;color:var(--m2,#8b95a8)"><span style="white-space:nowrap">⏱️ الوقت</span>
+    <div style="flex:1;height:5px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden"><div style="height:100%;width:${dd*10}%;background:${dd>=8?'#f59e0b':'rgba(255,255,255,.35)'}"></div></div><span class="ltr">${dd}/10</span></div>`:''}</div>`}
 function renderReal(){
   const A=fills(),open=A.filter(x=>!(x.sell>0)),done=A.filter(x=>x.sell>0),nets=done.map(fillNet);
   const avg=nets.length?nets.reduce((a,b)=>a+b,0)/nets.length:null,wins=nets.filter(v=>v>0).length;
@@ -666,6 +683,7 @@ function renderReal(){
     return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center">
       <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
+     ${progBar(x,px,day)}
      ${x.stop&&x.target?ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1}):''}
      ${x.due?`<div class="m" style="margin-top:-4px">آخر يوم في الخطة: ${esc(x.due)}</div>`:''}
      ${guardBox(x)}
