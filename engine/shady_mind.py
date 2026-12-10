@@ -63,6 +63,20 @@ def open_sources(question, per=2, kw=None):
             continue
         if len(out) >= per:
             break
+    if (kw or {}).get("en"):   # research papers (open abstracts) for the questions that ask what research says
+        try:
+            api = ("http://export.arxiv.org/api/query?max_results=2&sortBy=relevance&search_query="
+                   + urllib.parse.quote(f"all:{kw['en']} AND cat:q-fin*"))
+            root = ET.fromstring(_get(api, timeout=30))
+            ns = {"a": "http://www.w3.org/2005/Atom"}
+            for e in root.findall("a:entry", ns):
+                t = " ".join((e.findtext("a:title", "", ns) or "").split())
+                ab = " ".join((e.findtext("a:summary", "", ns) or "").split())
+                link = e.findtext("a:id", "", ns)
+                if t and ab:
+                    out.append((f"بحث (arXiv): {t}", link, ab[:1500]))
+        except Exception:  # noqa: BLE001
+            pass
     try:
         url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": (kw or {}).get("ar") or question, "hl": "ar", "gl": "EG", "ceid": "EG:ar"})
         items = list(ET.fromstring(_get(url)).iter("item"))[:5]
