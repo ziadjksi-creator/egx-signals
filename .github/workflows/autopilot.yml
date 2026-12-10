@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Take the latest employee file (a study round may have changed it)
         run: git fetch -q origin main && git checkout -q origin/main -- docs/employee.json || true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - name: Last good prices
         uses: actions/cache@v4
