@@ -440,7 +440,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.57.0';
+const UI_VERSION='0.58.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -1355,6 +1355,11 @@ function renderTrust(){
     <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn ${TR.set==='mine'?'':'ghost'}" data-set="mine" style="flex:1;padding:8px">على ${num((BT.money||{}).capital||1000)} ج</button>${A?`<button class="btn ${TR.set==='rec'?'':'ghost'}" data-set="rec" style="flex:1;padding:8px">على ${num(A.capital)} ج</button>`:''}</div>
     <div id="tc-set"></div></div>
    ${moversBox()}
+   ${(()=>{const M=((BT||{}).model_rank_test||{}).meta;if(!M||!(M.rows||[]).length)return '';const f=M.rows[0]||{},fl=(f.luck||{}).cagr_median;
+    return `<details class="glass note"><summary><b>🎯 فلتر "أدخل ولا أسيب" (meta-labeling)</b></summary>
+     <div class="m" style="margin:8px 0;font-size:12.5px;line-height:1.8">نموذج الثقة اتدرب على السنين القديمة بس، وهنا بيقرر يسيب أو يصغّر الإشارات الضعيفة. نفس الإشارات، على ${num(M.capital)} ج و${L(M.slots)} خانات، وكل نسخة اتشغلت 30 مرة (اختبار الحظ):</div>
+     <table class="mvg"><tr><th></th><th>غالبًا في السنة</th><th>المدى</th><th>أقصى نزول</th></tr>${M.rows.map(r=>{const k=r.luck||{};return `<tr${k.cagr_median>fl&&k.cagr_p10>(f.luck||{}).cagr_p10?' style="background:rgba(34,197,94,.08)"':''}><td style="font-size:11.5px">${esc(r.label_ar)}</td><td><span class="ltr">${pc(k.cagr_median,0)}</span></td><td><span class="ltr" style="font-size:11px">${pc(k.cagr_p10,0)} → ${pc(k.cagr_p90,0)}</span></td><td><span class="ltr">${pc(k.dd_median,0)}</span></td></tr>`}).join('')}</table>
+     <div class="m" style="font-size:12px">المظلّل أحسن من الحالي في المتوسط وفي أسوأ الحالات. لسه ما اتطبقش على الإشارات الحية: لو فضل كسبان في البحث اليومي كذا يوم ورا بعض، هقترح تطبيقه وانت تشوف الأرقام قبلها.</div></details>`})()}
    ${CT?`<details class="glass note"><summary><b>🧠 نموذج الثقة: بيفرز إزاي؟</b></summary>
     <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
     ${(CT.calibration_is_model||[]).map((r,i,arr)=>{const mx=Math.max(...arr.map(x=>Math.abs(x.avg_ret_pct)))||1;return `<div class="row" style="border:0;padding:3px 0"><span>${['الأقل','','الوسط','','الأعلى'][i]||''} ثقة</span><b class="ltr ${r.avg_ret_pct>0?'up':'dn'}">${r.avg_ret_pct>0?'+':''}${r.avg_ret_pct}% • كسب ${r.win_pct}%</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.avg_ret_pct)/mx*100}" style="width:0;background:${r.avg_ret_pct>0?'var(--g)':'var(--r)'}"></i></div>`}).join('')}

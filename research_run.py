@@ -555,6 +555,23 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                                                    > (rb2.get("cagr_pct") or -99) / max(1, abs(rb2.get("max_drawdown_pct") or 99)))}
         except Exception as e:  # noqa: BLE001
             errors.append(f"sizing: {type(e).__name__}: {str(e)[:80]}")
+        # meta-labeling as a take/skip filter (Lopez de Prado), at YOUR capital and slots: the same signals, but the
+        # in-sample model decides which to skip or shrink; each version faces the 30-run luck test, not one run
+        try:
+            allp = np.concatenate([v for v in scores.values()])
+            q1, q2, qh = np.nanquantile(allp, [1 / 3, 2 / 3, 0.5])
+            variants = (("flat", "كل الإشارات بنفس الحجم (الحالي)", None),
+                        ("sized", "الحجم حسب الثقة: نص / تلات تربع / كامل", lambda v: np.where(v >= q2, 1.0, np.where(v >= q1, 0.75, 0.5))),
+                        ("skip33", "سيب أضعف تلت من الإشارات", lambda v: np.where(v >= q1, 1.0, 0.0)),
+                        ("skip50", "سيب أضعف نص من الإشارات", lambda v: np.where(v >= qh, 1.0, 0.0)))
+            meta = []
+            for key, label, f in variants:
+                Cv = C if f is None else dict(C, sizes={k_: f(v) for k_, v in scores.items()})
+                r1 = _real(stocks, mkt, kb, Cv, capital, slots, n_random=5, industry=imap)
+                meta.append(dict(key=key, label_ar=label, **pick(r1), luck=luck(stocks, mkt, kb, Cv, capital, slots, industry=imap)))
+            model_test["meta"] = {"capital": capital, "slots": slots, "rows": meta}
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"meta: {type(e).__name__}: {str(e)[:80]}")
     # second strategy: monthly momentum (weeks-to-months), fixed rules, judged on the full history and the
     # same unseen years as the pattern system, at several capitals, plus a robustness grid
     mom = None
