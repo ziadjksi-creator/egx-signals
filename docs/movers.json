@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-10T17:12Z",
+ "generated": "2026-12-10T17:27Z",
  "period": {
   "start": "2013-04-01",
   "end": "2026-12-08"
@@ -431,16 +431,21 @@
    }
   ]
  },
- "errors": [
-  "QNBE.CA: from TradingView (2599 bars)",
-  "QNBE.CA: adjusted 2020-06-08 x2/1",
-  "HDBK.CA: adjusted 2026-06-29 x1/2",
-  "MFPC.CA: adjusted 2024-01-02 x1/8",
-  "ALCN.CA: adjusted 2024-09-08 x1/2",
-  "BQDC.CA: from TradingView (659 bars)",
-  "ADIB.CA: adjusted 2025-05-26 x1/2",
-  "CANA.CA: adjusted 2026-04-06 x2/3",
-  "EFID.CA: adjusted 2025-05-26 x1/2",
-  "VLMRA.CA: from TradingView (1269 bars)"
- ]
+ "market_gate": {
+  "with": {
+   "trades": 371,
+   "win_rate_pct": 53.9,
+   "cagr_pct": 49.7,
+   "total_return_pct": 415.0,
+   "max_drawdown_pct": -27.3
+  },
+  "without": {
+   "trades": 390,
+   "win_rate_pct": 52.3,
+   "cagr_pct": 43.2,
+   "total_return_pct": 330.4,
+   "max_drawdown_pct": -27.3
+  },
+  "gate_breadth_pct": 35
+ }
 }
