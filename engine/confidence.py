@@ -246,19 +246,44 @@ def fit_ridge(X, y, lam=50.0):
             "mu": [round(float(x), 6) for x in mu], "sd": [round(float(x), 6) for x in sd]}
 
 
-_BOOST = {}
+def _export_trees(m):
+    """The fitted trees as plain lists (JSON), so a model file is data and never code to execute."""
+    trees = []
+    for it in m._predictors:
+        nd = it[0].nodes
+        trees.append({k: nd[k].tolist() for k in ("value", "feature_idx", "num_threshold", "missing_go_to_left",
+                                                   "left", "right", "is_leaf")})
+    return {"base": float(np.ravel(m._baseline_prediction)[0]), "trees": trees}
+
+
+def _tree_predict(boost, X):
+    X = np.atleast_2d(np.asarray(X, float))
+    out = np.full(len(X), boost["base"])
+    rows = np.arange(len(X))
+    for t in boost["trees"]:
+        feat, thr = np.asarray(t["feature_idx"]), np.asarray(t["num_threshold"], float)
+        mgl, left, right = np.asarray(t["missing_go_to_left"], bool), np.asarray(t["left"]), np.asarray(t["right"])
+        leaf, val = np.asarray(t["is_leaf"], bool), np.asarray(t["value"], float)
+        node = np.zeros(len(X), dtype=int)
+        for _ in range(len(leaf)):
+            act = ~leaf[node]
+            if not act.any():
+                break
+            x = X[rows, feat[node]]
+            go_left = np.where(np.isnan(x), mgl[node], x <= thr[node])
+            node = np.where(act, np.where(go_left, left[node], right[node]), node)
+        out += val[node]
+    return out
 
 
 def fit_boost(X, y):
     """Gradient-boosted trees (scikit-learn), shallow and regularised: catches non-linear mixes (e.g. a
-    pattern that only works in a rising market) that the linear models can't. Stored as base64 pickle."""
-    import base64
-    import pickle
+    pattern that only works in a rising market) that the linear models can't. Stored as plain JSON trees
+    (no pickle: loading a model file never runs code)."""
     from sklearn.ensemble import HistGradientBoostingRegressor
     m = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=200, min_samples_leaf=200,
                                       l2_regularization=1.0, random_state=0).fit(X, y)
-    return {"keys": KEYS, "kind": "boost", "pkl": base64.b64encode(pickle.dumps(m)).decode(),
-            "explain": fit_ridge(X, y)}
+    return {"keys": KEYS, "kind": "boost", "boost": _export_trees(m), "explain": fit_ridge(X, y)}
 
 
 def predict(model, X):
@@ -268,14 +293,13 @@ def predict(model, X):
         model = dict(model, cols=None)
         if model.get("explain") is not None:
             model["explain"] = dict(model["explain"], cols=None)
+    if model.get("kind") == "boost" and "boost" not in model:
+        # a file written before trees were stored as JSON: never unpickle it, use its linear twin until the
+        # next research run rewrites the model
+        return predict(model["explain"], X)
     if model.get("kind") == "boost":
-        key = model["pkl"][:64] + str(len(model["pkl"]))
-        if key not in _BOOST:
-            import base64
-            import pickle
-            _BOOST[key] = pickle.loads(base64.b64decode(model["pkl"]))
         X = np.atleast_2d(np.asarray(X, float))
-        return _BOOST[key].predict(X[:, :len(model["explain"]["mu"])])
+        return _tree_predict(model["boost"], X[:, :len(model["explain"]["mu"])])
     mu, sd, w = (np.asarray(model[k], float) for k in ("mu", "sd", "w"))
     Z = np.nan_to_num((np.atleast_2d(X)[:, :len(mu)] - mu) / sd)  # a model trained before a feature was added
     z = w[0] + Z @ w[1:]

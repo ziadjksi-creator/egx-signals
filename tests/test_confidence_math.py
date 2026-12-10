@@ -53,12 +53,18 @@ def test_predict_with_column_subset():
     assert cf.predict(m, X).shape == (len(X),)
 
 
-def test_boosted_model_roundtrips_through_its_pickle_and_explains():
+def test_boosted_model_is_plain_json_and_matches_sklearn_exactly():
+    import json
+
+    from sklearn.ensemble import HistGradientBoostingRegressor
     X, y, ret = _data(1500)
+    X[::11, 4] = np.nan                                    # missing values must follow the learned direction
     m = cf.fit_boost(X, ret)
-    p1 = cf.predict(m, X[:50])
-    cf._BOOST.clear()                                      # force a reload from the stored base64
-    assert np.allclose(p1, cf.predict(m, X[:50])) and m["kind"] == "boost"
+    json.dumps(m)                                          # serialisable: no pickle, no objects
+    ref = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=200, min_samples_leaf=200,
+                                        l2_regularization=1.0, random_state=0).fit(X, ret)
+    assert np.allclose(cf.predict(m, X), ref.predict(X), atol=1e-9) and m["kind"] == "boost"
+    assert "pkl" not in m and "pickle" not in json.dumps(m)
     up, down = cf.reasons(m, X[0])
     assert len(up) <= 3 and len(down) <= 2
 
@@ -134,3 +140,9 @@ def test_hmm_filter_gives_probabilities_and_add_hmm_is_a_noop_without_params():
     idx = pd.bdate_range("2024-01-01", periods=len(r))
     mkt = {"ew": pd.Series(100 * np.exp(np.cumsum(r)), index=idx)}
     assert cf.add_hmm(mkt, None) is mkt and "hmm" in cf.add_hmm(mkt, params)
+
+
+def test_legacy_pickled_boost_model_is_never_loaded_and_falls_back_to_ridge():
+    X, y, ret = _data(800)
+    legacy = {"kind": "boost", "pkl": "AAAA-not-a-pickle", "explain": cf.fit_ridge(X, ret)}
+    assert np.allclose(cf.predict(legacy, X[:5]), cf.predict(legacy["explain"], X[:5]))
