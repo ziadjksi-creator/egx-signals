@@ -469,6 +469,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     # TradingView's session bar IS the final daily bar, so build today's bar from it: the after-close decision
     # then comes right after 2:30 instead of the next morning. Yahoo's bar replaces it on later runs.
     cn = now.astimezone(ZoneInfo("Africa/Cairo"))
+    tv_bar = set()   # stocks whose latest bar was built from TradingView (not comparable with TradingView)
     if provider == "yahoo" and dfs and cn.weekday() in (6, 0, 1, 2, 3) and cn.time() >= dt.time(14, 50):
         missing = [s_ for s_, d_ in dfs.items() if d_.index[-1].date() < cn.date()]
         if len(missing) > 0.5 * len(dfs):
@@ -476,6 +477,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 bars = data.tradingview_live(missing, cn.date())
                 for s_, b_ in bars.items():
                     dfs[s_] = data.with_live_bar(dfs[s_], cn.date(), b_)
+                    tv_bar.add(s_)
                 if bars:
                     errors.append(f"today's bar from TradingView for {len(bars)} stocks (Yahoo not out yet)")
             except Exception as e:  # noqa: BLE001
@@ -578,7 +580,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
     # means one of them is wrong (bad tick, unadjusted split, stale bar): say which stocks, so no card or trade
     # silently rests on a wrong price
-    health["source_check"] = source_check(dfs, quotes)
+    health["source_check"] = source_check({k: v for k, v in dfs.items() if k not in tv_bar}, quotes)
     names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
     # cards first, then open trades, then the stocks being watched (at most 8 per request, cached 3 h)
     news_syms = list(dict.fromkeys([e["symbol"] for e in exe["eligible"][:4]]
@@ -685,7 +687,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe_ch["decisions"] if d.get("shadow_ok")],
                              bar_date, book_name="challenger")
         try:   # forward test of the momentum-burst rule, paper only (its own book, never the account)
-            jr.record_shadow(journal, burst.candidates(dfs, scout["market"]), bar_date, book_name="burst")
+            fresh = {k: v for k, v in dfs.items() if str(v.index[-1].date()) == bar_date}   # no stale bar as today's signal
+            jr.record_shadow(journal, burst.candidates(fresh, scout["market"]), bar_date, book_name="burst")
         except Exception as e:  # noqa: BLE001
             errors.append(f"burst: {type(e).__name__}: {str(e)[:80]}")
         follow()  # a pick recorded today has no bars after it yet; harmless

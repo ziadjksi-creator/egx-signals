@@ -33,7 +33,7 @@ def candidates(dfs, market, top=4):
             continue
         r = c[-1] / c[-2] - 1
         rng = h[-1] - lo[-1]
-        avg = np.nanmean(vol[-21:-1])
+        avg = np.nanmean(vol[-20:])   # same as the research: 20-day average including the day itself
         if not (r >= 0.04 and (rng <= 0 or c[-1] >= h[-1] - 0.3 * rng) and vol[-1] > vol[-2] and avg > 0 and vol[-1] >= 1.5 * avg):
             continue
         a = float(atr(df).iloc[-1])
