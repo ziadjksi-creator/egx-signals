@@ -440,8 +440,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.60.1';
+const CHANGES=[["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.61.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -803,10 +803,12 @@ function todayBanner(P){
     ?(J.avg_ret_pct<J.backtest_avg_ret_pct-1?`<div class="note warn" style="margin:6px 0 0">⚠️ بعد ${L(J.closed)} صفقة حقيقية، متوسطها ${pc(J.avg_ret_pct,2)} وأقل من الاختبار (${pc(J.backtest_avg_ret_pct,2)}) بأكتر من نقطة. وقّف أي دخول جديد لحد ما نراجع.</div>`
       :`<div class="m" style="margin-top:4px;font-size:12.5px">📒 الصفقات الحقيقية لحد دلوقتي (${L(J.closed)}): متوسط ${pc(J.avg_ret_pct,2)} مقابل ${pc(J.backtest_avg_ret_pct,2)} في الاختبار.</div>`)
     :`<div class="m" style="margin-top:4px;font-size:12.5px">📒 السجل الحقيقي: ${L(J.closed||0)} صفقة اتقفلت من 20 محتاجينها عشان نقارن بالاختبار بجد.</div>`;
+  const S=(DATA.journal||{}).signals,SB=(S&&S.bench)||{};
+  const fast=S?`<div class="m" style="margin-top:4px;font-size:12.5px">📋 دفتر كل الإشارات (الطريق الأسرع): ${L(S.closed||0)} اتقفلت من 60${S.open?` و${L(S.open)} مفتوحة`:''}${S.closed?` • متوسطها ${pc(S.avg_gross_pct,2)} قبل العمولة مقابل ${SB.avg_gross_pct!=null?pc(SB.avg_gross_pct,2):'—'} في الاختبار`:''}.</div>`:'';
   const minc=(BT&&BT.money||{}).recommended_min_capital,c=cap();
   return `<div class="glass note" style="margin-bottom:10px"><b style="font-size:16px">${verb}</b>
    ${fills.length||act.length?`<div class="m" style="margin-top:4px;font-size:12.5px">💼 ${fills.length?`صفقاتك المفتوحة: ${L(fills.length)}`:`صفقات النظام المفتوحة: ${L(act.length)}`}${due.length?` • لازم تتقفل النهارده: ${esc(due.join('، '))}`:''}</div>`:''}
-   ${live}${minc&&c<minc?`<div class="m" style="margin-top:4px;font-size:12.5px">💰 مبلغك (${num(c)} ج) أقل من أقل مبلغ النظام بيستاهل عنده (${num(minc)} ج): العمولة بتاكل جزء كبير من المكسب.</div>`:''}</div>`}
+   ${live}${fast}${minc&&c<minc?`<div class="m" style="margin-top:4px;font-size:12.5px">💰 مبلغك (${num(c)} ج) أقل من أقل مبلغ النظام بيستاهل عنده (${num(minc)} ج): العمولة بتاكل جزء كبير من المكسب.</div>`:''}</div>`}
 function renderOps(){
   try{renderBrief()}catch(e){}
   try{renderChamp()}catch(e){}
@@ -1299,9 +1301,13 @@ function readyBox(){
    [tk_('stop_fill'),'لسه أحسن من البنك لو كل وقف اتنفذ أوحش بـ1%',BT.stop_stress&&BT.stop_stress.cagr_stop_1pct!=null?`${BT.stop_stress.cagr_stop_1pct}% في السنة`:''],
    [(edgeOverHold()||{}).pct>=5,'أحسن من إنك تشتري وتستنى بـ5% في السنة على الأقل',(()=>{const E=edgeOverHold();return E?`النظام ${E.sys}% • ${esc(E.hold.ar)} ${E.hold.pct}%`:''})()],
    [BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr&&BT.overfit.pbo.pbo<0.5&&BT.overfit.dsr.dsr>=0.95,'مش أحسن إعداد بالصدفة (من بين كل اللي اتجرب)',BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr?`احتمال الحظ ${Math.round(BT.overfit.pbo.pbo*100)}% • احتمال الميزة حقيقية ${Math.round(BT.overfit.dsr.dsr*100)}%`:'لسه'],
-   [(J.closed||0)>=20,'20 صفقة ورقية على الأقل اتقفلت في الواقع',`${J.closed||0} من 20`],
-   [(J.closed||0)>=20&&(J.avg_ret_pct||0)>0&&bt!=null&&(J.avg_ret_pct||0)>=bt/2,'الصفقات الورقية ماشية زي الاختبار (نص متوسطه على الأقل)',J.avg_ret_pct!=null?`الواقع ${J.avg_ret_pct}% • الاختبار ${bt}%`:'لسه'],
-   [(J.closed||0)>=20&&(J.drawdown_pct||0)>-15,'السجل الورقي ما نزلش أكتر من 15%',J.drawdown_pct!=null?`${J.drawdown_pct}%`:'لسه']];
+   // the forward record: the account's own 20 trades, OR (faster, many more trades) 60 closed signals of the
+   // all-signals paper book compared with the backtest's per-signal average before costs
+   ...(()=>{const S=(DATA.journal||{}).signals||{},B=S.bench||{},sOK=(S.closed||0)>=60,aOK=(J.closed||0)>=20;
+     const aMatch=aOK&&(J.avg_ret_pct||0)>0&&bt!=null&&(J.avg_ret_pct||0)>=bt/2,sMatch=sOK&&B.avg_gross_pct!=null&&(S.avg_gross_pct||0)>0&&(S.avg_gross_pct||0)>=B.avg_gross_pct/2;
+     return [[aOK||sOK,'سجل حقيقي كفاية: 20 صفقة من صفقات النظام، أو 60 إشارة من دفتر كل الإشارات',`النظام ${J.closed||0} من 20 • كل الإشارات ${S.closed||0} من 60`],
+      [aMatch||sMatch,'الواقع ماشي زي الاختبار (نص متوسطه على الأقل)',aOK?`صفقات النظام ${J.avg_ret_pct}% • الاختبار ${bt}%`:S.closed?`كل الإشارات ${S.avg_gross_pct}% قبل العمولة • الاختبار ${B.avg_gross_pct!=null?B.avg_gross_pct+'%':'—'}`:'لسه'],
+      [aOK?(J.drawdown_pct||0)>-15:sOK&&(S.drawdown_pct||0)>-15,'السجل الحقيقي ما نزلش أكتر من 15%',aOK&&J.drawdown_pct!=null?`${J.drawdown_pct}%`:S.drawdown_pct!=null?`${S.drawdown_pct}% (لو الإشارات دي اتاخدت بخانتين)`:'لسه']]})()];
   const ok=C.filter(c=>c[0]).length,all=ok===C.length;
   return `<details class="glass note ${all?'ok':''}" ${all?'':'open'}><summary><b>🚦 جاهز للفلوس الحقيقية؟ ${all?'✅ عدّى الشروط':`لسه (${ok} من ${C.length})`}</b></summary>
    <div class="m" style="margin:6px 0">شروط لازم تعدي كلها قبل أي فلوس حقيقية (محسوبة على ${num(cp)} ج):</div>

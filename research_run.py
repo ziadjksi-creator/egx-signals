@@ -899,6 +899,25 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
                        validated_bearish=[p["name"] for p in pats if p["validated"] and p["direction"] < 0],
                        patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)
+    sig_bench = None
+    try:   # what one signal of the system's own list returns on average (unseen years, before costs): the yardstick
+        # for the all-signals paper book, split by days the market gate was closed or open
+        g_all, g_closed, g_open = [], [], []
+        for t, lst in C["cands"].items():
+            reg, br = mkt["regime"].get(t, "unknown"), mkt["breadth"].get(t, np.nan)
+            shut = bool(reg == "bear" and br < knowledge.GATE_BREADTH)
+            for cand in lst:
+                st = stocks[cand[1]]
+                g = float(st["ret"][cand[2]]) + 2 * strategy.FEE_PCT_PER_SIDE
+                g_all.append(g)
+                (g_closed if shut else g_open).append(g)
+        avg = lambda v: round(float(np.mean(v)), 3) if v else None
+        win = lambda v: round(float(np.mean(np.asarray(v) > 2 * strategy.FEE_PCT_PER_SIDE)) * 100, 1) if v else None
+        sig_bench = {"n": len(g_all), "avg_gross_pct": avg(g_all), "win_pct": win(g_all),
+                     "gate_closed": {"n": len(g_closed), "avg_gross_pct": avg(g_closed)},
+                     "gate_open": {"n": len(g_open), "avg_gross_pct": avg(g_open)}}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"signals_bench: {type(e).__name__}: {str(e)[:80]}")
     try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?
         mv = movers.study(stocks, mkt, kb)
         keep = ("trades", "win_rate_pct", "cagr_pct", "total_return_pct", "max_drawdown_pct")
@@ -951,6 +970,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
                        without_breaker=brief(no_breaker), without_market_gate=brief(no_gate), system_reference=brief(ref),
+                       signals_bench=sig_bench,
                        system_without_gap_rule=brief(sys_any),
                        validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)

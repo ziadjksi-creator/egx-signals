@@ -1413,3 +1413,21 @@ def test_two_sources_are_cross_checked():
          "C.CA": {"price": 1, "day": "2026-12-03"}}
     out = run.source_check(dfs, q)
     assert out["compared"] == 2 and [m["symbol"] for m in out["mismatch"]] == ["B.CA"] and out["mismatch"][0]["diff_pct"] == 100.0
+
+
+def test_all_signals_book_seeds_from_archive_and_compares_before_costs():
+    from engine import journal as jr
+    snaps = [{"date": "2026-12-09", "market": {"regime": "bear", "breadth50": 28.6},
+              "cards": [{"symbol": "A.CA", "action": "راقب", "entry": 10, "entry_max": 10.15, "risk_pct": 3, "gain_pct": 5},
+                        {"symbol": "B.CA", "action": "رفض", "entry": 5, "entry_max": 5.1, "risk_pct": 9, "gain_pct": 5}]},
+             {"date": "2026-12-10", "market": {"regime": "bull", "breadth50": 60},
+              "cards": [{"symbol": "C.CA", "action": "ادخل", "entry": 20, "entry_max": 20.3, "risk_pct": 3, "gain_pct": 5}]}]
+    j = {}
+    assert jr.seed_from_archive(j, snaps) == 2 and jr.seed_from_archive(j, snaps) == 0       # once; rejected card left out
+    a, c = j["signals"]["positions"]
+    assert a["gated"] is True and c["gated"] is False
+    a.update(status="win", ret=4.0, cost_pct=0.5)
+    c.update(status="loss", ret=-3.5, cost_pct=0.5)
+    out = jr.paper_summary(j, bench={"avg_gross_pct": 1.2})
+    assert out["closed"] == 2 and out["avg_gross_pct"] == 0.75 and out["avg_net_pct"] == 0.25
+    assert out["gate_closed"]["avg_gross_pct"] == 4.5 and out["gate_open"]["avg_gross_pct"] == -3.0 and out["bench"]["avg_gross_pct"] == 1.2

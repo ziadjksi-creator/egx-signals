@@ -11,7 +11,7 @@ from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
-KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr", "shadow_ok",
+KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr", "shadow_ok", "paper_ok", "gated",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
         "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers", "insight")
 
@@ -541,6 +541,15 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     session = jr.market_session(now)
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
 
+    # the all-signals paper book starts from the snapshots already archived (once)
+    arc_root = os.environ.get("ARCHIVE_DIR") or (os.path.join(ROOT, "data", "archive") if out_dir == DOCS
+                                                 else os.path.join(out_dir, "archive"))
+    try:
+        seeded = jr.seed_from_archive(journal, archive.load_all(arc_root))
+        if seeded:
+            errors.append(f"signals book: started with {seeded} archived signals")
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"signals seed: {type(e).__name__}: {str(e)[:80]}")
     # follow up every position with fresh prices, then record today's final picks
 
     live = {}
@@ -558,7 +567,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     def follow():
         for pos in (journal["positions"] + (journal.get("shadow") or {}).get("positions", [])
                     + (journal.get("challenger") or {}).get("positions", [])
-                    + (journal.get("burst") or {}).get("positions", [])):
+                    + (journal.get("burst") or {}).get("positions", [])
+                    + (journal.get("signals") or {}).get("positions", [])):
             df = dfs.get(pos["symbol"])
             if df is not None:
                 partial = session == "open" and df.index[-1].date() == today_cairo
@@ -686,6 +696,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         if exe_ch:
             jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe_ch["decisions"] if d.get("shadow_ok")],
                              bar_date, book_name="challenger")
+        # every signal of good quality, market gate or not: the fastest honest forward test of the picks
+        jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d.get("paper_ok")],
+                         bar_date, book_name="signals", keep=600)
         try:   # forward test of the momentum-burst rule, paper only (its own book, never the account)
             fresh = {k: v for k, v in dfs.items() if str(v.index[-1].date()) == bar_date}   # no stale bar as today's signal
             jr.record_shadow(journal, burst.candidates(fresh, scout["market"]), bar_date, book_name="burst")
@@ -754,6 +767,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "shadow": jr.shadow_summary(journal, (bt.get("system") or {}).get("avg_ret_pct")),
                        "burst": jr.shadow_summary(journal, book_name="burst"),
+                       "signals": jr.paper_summary(journal, "signals", (bt or {}).get("signals_bench")),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],

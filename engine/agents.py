@@ -239,6 +239,9 @@ class Executive:
             vetoes = [k for k in st["bear_recent"] if k in self.bear_ok]
             last = st.get("last")
             below = bool(trend and last is not None and not (last.get("close", 0) > (last.get(trend) or float("inf"))))
+            # the signal's own quality, before the market gate and the account: the all-signals paper book
+            # follows these, so a weak market still produces forward evidence (and tests the gate itself)
+            paper_ok = bool(not vetoes and s["risk_pct"] <= MAX_RISK_PCT and s["rr"] >= MIN_RR and not below)
             if gate:
                 action, why = "راقب", "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
             elif vetoes:
@@ -257,7 +260,7 @@ class Executive:
             if prof:
                 extra["profile"] = {k: prof.get(k) for k in ("sector", "industry", "price_earnings_ttm", "return_on_equity",
                                                             "earnings_release_next_date") if prof.get(k) is not None}
-            decisions.append(dict(s, action=action, reason=why, **extra))
+            decisions.append(dict(s, action=action, reason=why, paper_ok=paper_ok, gated=gate, **extra))
         # sizing with the same money rules as the backtest: slot money, 2% risk cap, whole shares (bought up to
         # entry_max), real Thndr costs, and the fee filter. The app re-sizes for the user's own capital.
         chosen = 0

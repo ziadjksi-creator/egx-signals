@@ -305,7 +305,7 @@ def drift(journal, bt_trades):
 SHADOW_CAPITAL = 10000.0
 
 
-def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_name="shadow"):
+def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_name="shadow", keep=400):
     book = journal.setdefault(book_name, {"positions": []})
     have = {p["id"] for p in book["positions"]}
     held = {p["symbol"] for p in book["positions"] if p["status"] in ("pending", "open")}
@@ -322,10 +322,12 @@ def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_n
                             "committee": (d.get("committee") or {}).get("verdict")}}
         if d.get("max_hold"):
             pos["max_hold"] = int(d["max_hold"])
+        if d.get("gated") is not None:
+            pos["gated"] = bool(d["gated"])
         book["positions"].append(pos)
         added.append(pos)
         held.add(d["symbol"])
-    book["positions"] = book["positions"][-400:]
+    book["positions"] = book["positions"][-keep:]
     return added
 
 
@@ -345,3 +347,47 @@ def shadow_summary(journal, backtest_avg=None, book_name="shadow"):
             per_month[p["signal_date"][:7]] = per_month.get(p["signal_date"][:7], 0) + 1
         out["per_month"] = round(sum(per_month.values()) / max(1, len(per_month)), 1)
     return out
+
+
+def paper_summary(journal, book_name="signals", bench=None):
+    """The all-signals paper book against the backtest's own per-signal average, compared BEFORE costs
+    (the costs differ by account size; the signal's quality doesn't). Split by whether the market gate was
+    closed that day, so it also shows forward whether staying out was right."""
+    P = (journal.get(book_name) or {}).get("positions", [])
+    closed = [p for p in P if p["status"] in ("win", "loss") and p.get("ret") is not None]
+
+    def part(rows):
+        if not rows:
+            return {"closed": 0}
+        g = [p["ret"] + p.get("cost_pct", 0) for p in rows]
+        return {"closed": len(rows), "win_rate_pct": round(100 * sum(1 for p in rows if p["ret"] > 0) / len(rows), 1),
+                "avg_net_pct": round(sum(p["ret"] for p in rows) / len(rows), 2), "avg_gross_pct": round(sum(g) / len(g), 2)}
+    out = dict(part(closed), open=sum(1 for p in P if p["status"] in ("pending", "open")),
+               skipped=sum(1 for p in P if p["status"] == "skipped"),
+               since=min((p["signal_date"] for p in P), default=None),
+               gate_open=part([p for p in closed if not p.get("gated")]), gate_closed=part([p for p in closed if p.get("gated")]))
+    # a 2-slot account fed by these signals in exit order (each trade half the money): its worst fall
+    eq, peak, dd = 1.0, 1.0, 0.0
+    for p in sorted(closed, key=lambda p: p.get("exit_date") or ""):
+        eq *= 1 + p["ret"] / 100 / 2
+        peak = max(peak, eq)
+        dd = min(dd, eq / peak - 1)
+    out["drawdown_pct"] = round(dd * 100, 2) if closed else None
+    out["bench"] = bench
+    return out
+
+
+def seed_from_archive(journal, snaps, book_name="signals", gate_breadth=35.0):
+    """Start the all-signals book from the daily snapshots already archived (each written before its outcome
+    was known, so they are honest forward records). Runs once, when the book doesn't exist yet."""
+    if book_name in journal:
+        return 0
+    journal[book_name] = {"positions": []}
+    n = 0
+    for s in snaps:
+        m = s.get("market") or {}
+        gated = bool(m.get("regime") == "bear" and (m.get("breadth50") if m.get("breadth50") is not None else 100) < gate_breadth)
+        cards = [dict(c, gated=gated) for c in s.get("cards", [])
+                 if c.get("action") != "رفض" and c.get("entry") and c.get("entry_max") and c.get("risk_pct") and c.get("gain_pct")]
+        n += len(record_shadow(journal, cards, s["date"], book_name=book_name, keep=600))
+    return n
