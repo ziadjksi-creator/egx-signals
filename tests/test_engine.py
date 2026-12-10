@@ -980,3 +980,15 @@ def test_news_desk_reapplies_current_rules_to_what_it_already_stored(tmp_path, m
     abuk = next(i for i in feed["items"] if "أبوقير" in i["t"] or "أبو قير" in i["t"])
     assert abuk["s"] == "ABUK.CA" and abuk["ev"] == "توزيعات"  # re-matched with today's rules
     assert json.loads((tmp_path / "news_feed.json").read_text(encoding="utf-8"))["items"] == feed["items"]
+
+
+def test_dividend_estimate_is_cap_weighted_and_guarded():
+    import research_run
+    traded = {f"S{i}.CA" for i in range(1, 13)}
+    prof = {f"S{i}.CA": {"market_cap_basic": i * 1e9, "dividends_yield": 2.0 if i < 12 else 10.0} for i in range(1, 13)}
+    d = research_run.dividend_estimate(prof, traded)
+    assert d["stocks"] == 12 and 2.0 < d["index_pct"] < 10.0      # the biggest company pulls the index yield up
+    assert d["ew_pct"] == 2.0                                      # the median is unmoved by one big payer
+    # nonsense yields and tiny samples are refused rather than guessed
+    assert research_run.dividend_estimate({"A.CA": {"market_cap_basic": 1, "dividends_yield": 99}}, {"A.CA"}) is None
+    assert research_run.dividend_estimate(prof, {"S1.CA"}) is None

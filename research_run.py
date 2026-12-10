@@ -296,6 +296,26 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None, ov
     return out
 
 
+def dividend_estimate(profiles, traded):
+    """Roughly what buying and holding would have paid in dividends, which the price index leaves out.
+
+    Two numbers: the market-cap-weighted yield of the 30 biggest companies (an EGX30 stand-in) and the median
+    yield across the stocks actually traded (for the equal-weight benchmark). Today's yields stand in for the
+    whole period, so this is an estimate, not a measurement - and it is before the tax on dividends."""
+    rows = [((p_ or {}).get("market_cap_basic") or 0, (p_ or {}).get("dividends_yield"), s_)
+            for s_, p_ in (profiles or {}).items() if s_ in traded]
+    rows = [(c, y, s_) for c, y, s_ in rows if isinstance(y, (int, float)) and 0 < y < 40]
+    if len(rows) < 8:
+        return None
+    top = sorted(rows, key=lambda r: -r[0])[:30]
+    w = sum(c for c, _, _ in top)
+    idx_y = sum(c * y for c, y, _ in top) / w if w else None
+    ys = sorted(y for _, y, _ in rows)
+    ew_y = ys[len(ys) // 2]
+    return {"index_pct": round(float(idx_y), 2) if idx_y else None, "ew_pct": round(float(ew_y), 2),
+            "stocks": len(rows)}
+
+
 def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     t0 = time.time()
     out_dir = out_dir or os.path.join(ROOT, "docs")
@@ -656,6 +676,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     passive = None
     try:
         ref = ref_sys
+        div = dividend_estimate(profiles, set(dfs))
         sm = overfit.monthly_returns(ref.get("monthly_eq"))
         rows = []
         if len(sm) >= 12:
@@ -672,13 +693,23 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                     ix_m = ix.groupby(ix.index.to_period("M")).last().pct_change()
                     ix_m.index = ix_m.index.astype(str)
                     ix_m = ix_m.reindex(months)
-                    rows.append({"key": "egx30", "ar": "مؤشر EGX30 (من غير توزيعات ولا مصاريف صندوق)", **(overfit.curve_stats(ix_m) or {})})
+                    rows.append({"key": "egx30", "ar": "مؤشر EGX30 (السعر بس، من غير توزيعات)", **(overfit.curve_stats(ix_m) or {})})
+                    if div and div.get("index_pct"):
+                        tr = ix_m + (1 + div["index_pct"] / 100) ** (1 / 12) - 1
+                        rows.append({"key": "egx30_tr", "ar": f"EGX30 + التوزيعات (تقدير {div['index_pct']:g}% في السنة، قبل الضريبة)",
+                                     **(overfit.curve_stats(tr) or {})})
+                        ix_m = tr    # the fair half of the mix is the one that collects dividends
                     mix = 0.5 * sm + 0.5 * ix_m.fillna(0)
-                    rows.append({"key": "mix", "ar": "نص في صفقات النظام ونص في EGX30", **(overfit.curve_stats(mix) or {})})
-            rows.append({"key": "ew", "ar": "كل الأسهم السايلة بالتساوي (من غير عمولات)", **(overfit.curve_stats(ew_m.reindex(months)) or {})})
+                    rows.append({"key": "mix", "ar": "نص في صفقات النظام ونص في EGX30 بتوزيعاته", **(overfit.curve_stats(mix) or {})})
+            ew_r = ew_m.reindex(months)
+            rows.append({"key": "ew", "ar": "كل الأسهم السايلة بالتساوي (السعر بس)", **(overfit.curve_stats(ew_r) or {})})
+            if div and div.get("ew_pct"):
+                rows.append({"key": "ew_tr", "ar": f"كل الأسهم بالتساوي + التوزيعات (تقدير {div['ew_pct']:g}% في السنة، قبل الضريبة)",
+                             **(overfit.curve_stats(ew_r + (1 + div["ew_pct"] / 100) ** (1 / 12) - 1) or {})})
             rows.append({"key": "cash", "ar": f"صندوق نقدي ({BANK_RATE_PCT * 0.9:g}% ثابت، تقدير)",
                          **(overfit.curve_stats(pd.Series([(1 + BANK_RATE_PCT * 0.9 / 100) ** (1 / 12) - 1] * len(months), index=months)) or {})})
-            passive = {"from": str(months[0]), "to": str(months[-1]), "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None]}
+            passive = {"from": str(months[0]), "to": str(months[-1]), "dividends": div,
+                       "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None]}
     except Exception as e:  # noqa: BLE001
         errors.append(f"passive: {type(e).__name__}: {str(e)[:80]}")
     # stop-fill stress: EGX limit-down days can keep a stop from filling, so every stop exit costs 2% more

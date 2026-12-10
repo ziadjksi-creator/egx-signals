@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.38.2';
+const UI_VERSION='0.39.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -779,14 +779,16 @@ function countUp(el,to,dec=0,suf=''){const t0=performance.now(),from=+(el.datase
 function trustSummary(){
   // the three numbers that answer "can I rely on it?" before any detail
   const A0=BT.at_recommended_capital,A=useRec()?A0:null,sys=(A&&A.system)||BT.system||{},O=BT.overfit,RC=BT.run_check;
-  const edge=sys.cagr_pct!=null&&sys.index_cagr_pct!=null?sys.cagr_pct-sys.index_cagr_pct:null,dsr=O&&O.dsr?Math.round(O.dsr.dsr*100):null;
+  const E=edgeOverHold(),edge=E?E.pct:null,dsr=O&&O.dsr?Math.round(O.dsr.dsr*100):null;
   const box=(v,t,ok)=>`<div class="glass kpi"><b class="${ok==null?'':ok?'up':'dn'}">${v}</b><span>${t}</span></div>`;
   return `${RC&&RC.alarm?`<div class="glass note warn">⚠️ النتايج اتحركت ${L(RC.max_cagr_move+' نقطة')} عن الحسبة اللي قبلها${RC.changed&&RC.changed.length?` بسبب: ${esc(RC.changed.join('، '))}`:''}. أرقام بتتهز بالشكل ده معناها إن الميزة رفيعة.</div>`:''}
    <div class="glass note"><b>الخلاصة في 3 أرقام</b><div class="kpis" style="margin-top:8px">
    ${box(readyCount(),'شروط 🚦 عدّت',null)}
-   ${box(edge==null?'—':(edge>0?'+':'')+edge.toFixed(1)+'%','عن شراء السوق كله',edge==null?null:edge>=5)}
+   ${box(edge==null?'—':(edge>0?'+':'')+edge.toFixed(1)+'%','عن شراء واستنى',edge==null?null:edge>=5)}
    ${box(dsr==null?'—':dsr+'%','احتمال الميزة حقيقية',dsr==null?null:dsr>=95)}</div>
-   <div class="m" style="margin-top:6px">على ${num((A&&A.capital)||(BT.money||{}).capital||1000)} ج. الأخضر محتاج: الشروط كلها، و5% أو أكتر عن السوق، و95% أو أكتر للميزة.</div></div>`}
+   <div class="m" style="margin-top:6px">على ${num((A&&A.capital)||(BT.money||{}).capital||1000)} ج، مقارنة بـ${E?esc(E.hold.ar):'السوق'} — ده اللي تقدر تشتريه فعلًا من ثاندر. الأخضر محتاج: الشروط كلها، و5% أو أكتر عن الشراء والاستنى، و95% أو أكتر للميزة.</div>
+   ${(()=>{const W=ewHold(),sys=sysRef();if(!W||sys.cagr_pct==null)return '';const d=sys.cagr_pct-W.cagr_pct;
+     return `<div class="note ${d>=0?'':'warn'}" style="margin:8px 0 0">${d>=0?'✅':'⚠️'} سلة فيها كل الأسهم السايلة بالتساوي عملت ${pc(W.cagr_pct,1)} في السنة، يعني النظام ${d>=0?'أحسن منها بـ'+pc(d,1):'أقل منها بـ'+pc(Math.abs(d),1)}. السلة دي مش هتقدر تشتريها فعلًا بمبلغ صغير (محتاجة إعادة توزيع شهرية على ${L(167)} سهم والعمولة مش محسوبة)، بس هي أصدق مقياس إن كان التعب في الصفقات بيجيب حاجة ولا لأ.</div>`})()}</div>`}
 function readyCount(){try{const h=readyBox(),m=h.match(/عدّى الشروط|لسه \((\d+) من (\d+)\)/);if(!m)return '—';return m[1]?`${m[1]}/${m[2]}`:'كلها'}catch(e){return '—'}}
 function readyBox(){
   // the conditions to pass before ANY real money: the history tests at the account size closest to yours, then the paper record
@@ -798,7 +800,7 @@ function readyBox(){
    [tk_('stress'),'لسه كسبان لو التنفيذ أسوأ 2.5 مرة',''],
    [tk_('random'),'أحسن من الاختيار العشوائي بفرق مؤكد إحصائيًا',''],
    [tk_('stop_fill'),'لسه أحسن من البنك لو كل وقف اتنفذ أوحش بـ1%',BT.stop_stress&&BT.stop_stress.cagr_stop_1pct!=null?`${BT.stop_stress.cagr_stop_1pct}% في السنة`:''],
-   [sys.cagr_pct!=null&&sys.index_cagr_pct!=null&&sys.cagr_pct-sys.index_cagr_pct>=5,'أحسن من إنك تشتري السوق كله وتسيبه بـ5% في السنة على الأقل',sys.index_cagr_pct!=null?`النظام ${sys.cagr_pct}% • السوق ${sys.index_cagr_pct}%`:''],
+   [(edgeOverHold()||{}).pct>=5,'أحسن من إنك تشتري وتستنى بـ5% في السنة على الأقل',(()=>{const E=edgeOverHold();return E?`النظام ${E.sys}% • ${esc(E.hold.ar)} ${E.hold.pct}%`:''})()],
    [BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr&&BT.overfit.pbo.pbo<0.5&&BT.overfit.dsr.dsr>=0.95,'مش أحسن إعداد بالصدفة (من بين كل اللي اتجرب)',BT.overfit&&BT.overfit.pbo&&BT.overfit.dsr?`احتمال الحظ ${Math.round(BT.overfit.pbo.pbo*100)}% • احتمال الميزة حقيقية ${Math.round(BT.overfit.dsr.dsr*100)}%`:'لسه'],
    [(J.closed||0)>=20,'20 صفقة ورقية على الأقل اتقفلت في الواقع',`${J.closed||0} من 20`],
    [(J.closed||0)>=20&&(J.avg_ret_pct||0)>0&&bt!=null&&(J.avg_ret_pct||0)>=bt/2,'الصفقات الورقية ماشية زي الاختبار (نص متوسطه على الأقل)',J.avg_ret_pct!=null?`الواقع ${J.avg_ret_pct}% • الاختبار ${bt}%`:'لسه'],
@@ -1395,6 +1397,21 @@ function appUpdateNote(){ /* a newer app exists and this phone is still on the o
   let mine=0,myName='';try{mine=APP.versionCode?+APP.versionCode():0;myName=APP.version()||''}catch(e){}
   if(mine?pub.code<=mine:(!pub.name||pub.name===myName))return '';   // older apps have no versionCode(): compare the name
   return `<div class="note warn" style="margin-top:8px">📲 فيه نسخة جديدة من التطبيق (${esc(pub.name||'')}). <a href="egx-signals.apk" style="color:var(--au)">نزّلها</a> وثبّتها فوق القديمة، صفقاتك وإعداداتك هتفضل زي ما هي.</div>`}
+
+
+function bestHold(){ /* what you could ACTUALLY buy instead of trading: the index fund, dividends included */
+  const R=((BT&&BT.passive)||{}).rows||[];
+  const pick=['egx30_tr','egx30'].map(k=>R.find(r=>r.key===k&&r.cagr_pct!=null)).find(Boolean);
+  if(pick)return {pct:pick.cagr_pct,ar:pick.ar,withDiv:pick.key.endsWith('_tr')};
+  const sys=sysRef();
+  return sys.index_cagr_pct!=null?{pct:sys.index_cagr_pct,ar:'مؤشر EGX30 (من غير توزيعات)',withDiv:false}:null}
+function ewHold(){ /* a basket of every liquid stock: did better, but needs monthly rebalancing of ~167 stocks,
+                      with no commission counted, so it is a yardstick and not something you can buy */
+  const R=((BT&&BT.passive)||{}).rows||[];
+  return ['ew_tr','ew'].map(k=>R.find(r=>r.key===k&&r.cagr_pct!=null)).find(Boolean)||null}
+function sysRef(){const A=BT&&useRec()?BT.at_recommended_capital:null;return (A&&A.system)||(BT&&BT.system)||{}}
+function edgeOverHold(){const sys=sysRef(),h=bestHold();
+  return (sys.cagr_pct!=null&&h)?{pct:sys.cagr_pct-h.pct,hold:h,sys:sys.cagr_pct}:null}
 
 /* ---------- header + notes ---------- */
 function renderHead(){
