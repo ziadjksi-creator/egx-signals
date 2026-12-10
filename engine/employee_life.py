@@ -239,8 +239,12 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
 
     act("wake", "صحي وفتح ملف السوق بتاع النهارده", 0, "door")
     # 1) study the day's headlines
-    items = [h for h in ((feed or {}).get("items") or []) if (h.get("at") or "")[:10] >= (now.date() - dt.timedelta(days=1)).isoformat()]
-    items = [h for h in items if h.get("s") or h.get("ev")][:12] or ((feed or {}).get("items") or [])[:6]
+    # only headlines he hasn't read before: no experience points for re-reading old news on a quiet day
+    seen = set(st.get("seen_heads", []))
+    fresh = [h for h in ((feed or {}).get("items") or []) if h.get("k") and h["k"] not in seen
+             and (h.get("at") or "")[:10] >= (now.date() - dt.timedelta(days=2)).isoformat()]
+    items = ([h for h in fresh if h.get("s") or h.get("ev")] or fresh)[:12]
+    st["seen_heads"] = (st.get("seen_heads", []) + [h["k"] for h in items])[-600:]
     for h in items:
         act("headline", f"قرا: {h.get('t', '')[:80]}", XP["headline"], "shelf")
     if items:

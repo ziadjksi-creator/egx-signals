@@ -235,8 +235,9 @@ def ab_tests(stocks, mkt, kb, capital, slots, ykbs, industry_map):
 
 
 def luck(stocks, mkt, kb, C, capital, slots, industry=None, n=30):
-    """The same system run 30 times, picking at random among equally ranked stocks: shows how much of a
-    single backtest number is the luck of which stock got picked."""
+    """The same system run 30 times, each time missing a random 10% of its signals (orders that didn't fill):
+    one different trade changes which stock takes the next free slot, so this shows how much of a single
+    backtest number is the luck of the exact trade sequence."""
     rs = [_real(stocks, mkt, kb, C, capital, slots, n_random=5, industry=industry, jitter=k) for k in range(n)]
     cg = np.array([r.get("cagr_pct") if r.get("cagr_pct") is not None else np.nan for r in rs], float)
     dd = np.array([r.get("max_drawdown_pct") if r.get("max_drawdown_pct") is not None else np.nan for r in rs], float)
@@ -276,7 +277,7 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None, ov
         f"{len(good)} من {len(rob)} إعدادات وقف/هدف مختلفة كسبانة")
     if lk:
         add("luck", lk["cagr_p10"] > 0 and lk["cagr_median"] > BANK_RATE_PCT, "النتيجة مش ضربة حظ",
-            f"لما الاختيار بين الأسهم المتساوية بيتعاد {lk['runs']} مرة: العائد السنوي غالبًا {lk['cagr_median']:g}% "
+            f"لو {lk['runs']} مرة فاتتك 10% من الإشارات عشوائيًا: العائد السنوي غالبًا {lk['cagr_median']:g}% "
             f"(من {lk['cagr_p10']:g}% لـ {lk['cagr_p90']:g}%)")
     wo = sysr.get("without_top5") or {}
     if wo:

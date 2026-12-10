@@ -27,6 +27,9 @@ GATE_BREADTH = 0.35
 MAX_GAP = 0.015    # executive rule: skip the trade if it opens more than 1.5% above the signal close
 
 
+
+LUCK_MISS = 0.10   # luck test: share of signals randomly missed per run (path dependence of the result)
+
 def exits(c, atr):
     """Stop/target distances in % (same model as the live analyst)."""
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -242,7 +245,7 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
     cash = start
     open_ = [None] * max_pos
     brk = money.Breaker(kill_dd) if kill_dd else None
-    rng = np.random.default_rng(jitter) if jitter is not None else None  # luck test: random order among near-ties
+    rng = np.random.default_rng(jitter) if jitter is not None else None  # luck test: random missed signals
     trades, curve = [], []
 
     def equity():
@@ -270,7 +273,9 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
         held = {p["sym"] for p in open_ if p}
         inds = {industry.get(p["sym"]) for p in open_ if p} - {None} if industry else set()
         day = C["cands"][t]
-        keys = [c[0] + (rng.random() * 1e-4 if rng is not None else 0.0) for c in day]
+        if rng is not None:   # luck test: each signal is missed with 10% chance (an order that didn't fill)
+            day = [c for c in day if rng.random() >= LUCK_MISS]
+        keys = [c[0] for c in day]
         for _, cand in sorted(zip(keys, day), key=lambda kc: kc[0], reverse=True):
             free = [k for k in range(max_pos) if open_[k] is None]
             if not free:

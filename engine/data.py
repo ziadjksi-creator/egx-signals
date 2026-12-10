@@ -228,7 +228,13 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True,
     dfs, errors = {}, []
     for s in symbols:
         try:
-            d = get(s, period=period)
+            try:
+                d = get(s, period=period)
+            except Exception:  # noqa: BLE001 - one retry: a transient Yahoo miss must not switch the stock's source
+                if provider != "yahoo":
+                    raise
+                time.sleep(2)
+                d = get(s, period=period)
             if len(d) < 60:
                 raise ValueError(f"only {len(d)} bars")
             dfs[s] = d
