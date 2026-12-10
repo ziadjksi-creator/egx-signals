@@ -257,7 +257,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAlarm(boolean on) {
             if (!onSite) return;
-            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putBoolean("alarm", on).apply();
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putBoolean("loud", on).apply();
         }
 
         @JavascriptInterface

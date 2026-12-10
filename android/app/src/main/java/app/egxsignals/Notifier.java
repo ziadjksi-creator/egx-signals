@@ -67,7 +67,7 @@ final class Notifier {
     }
 
     static boolean alarmOn(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("alarm", true);
+        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("loud", false);
     }
 
     /** Ring once per id: keeps sounding (insistent) until the user opens or swipes it. */

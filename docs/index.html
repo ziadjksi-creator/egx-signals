@@ -264,7 +264,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.36.0';
+const UI_VERSION='0.36.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -972,7 +972,7 @@ function bindSettings(){
   if($('simp'))$('simp').onchange=e=>{store.set('simple',e.target.checked?'1':'');applySimple();buzz()};
   if($('cap'))$('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderAlloc();renderOps();renderMom();renderReal()}};
   if($('idxp'))$('idxp').oninput=e=>{const v=Math.max(0,Math.min(100,+e.target.value||0));store.set('idx_pct',v);if(DATA){renderAlloc();renderOps()}};
-  if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'المنبه شغال':'المنبه اتقفل')};
+  if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'هيرن كمنبه لحد ما تفتحه':'إشعار عادي بنغمة بسيطة')};
   if($('ta'))$('ta').onclick=()=>{try{APP.testAlarm()}catch(_){}};
   if($('bf'))$('bf').onclick=()=>{try{APP.askBatteryFree()}catch(_){}};
   if($('nb'))$('nb').onclick=()=>Notification.requestPermission().then(()=>{strongNotify();toast('تمام')});
@@ -982,8 +982,8 @@ function bindSettings(){
 }
 function renderSettings(){
   let al='';
-  if(APP){let on=true,bf=null;try{on=APP.alarmEnabled?APP.alarmEnabled():true;bf=APP.batteryFree?APP.batteryFree():null}catch(e){}
-    al=`<label class="sw"><span>🔔 منبه بصوت للدخول والخروج</span><input type="checkbox" id="al" ${on?'checked':''}></label>
+  if(APP){let on=true,bf=null;try{on=APP.alarmEnabled?APP.alarmEnabled():false;bf=APP.batteryFree?APP.batteryFree():null}catch(e){}
+    al=`<label class="sw"><span>⏰ منبه بصوت عالي يفضل يرن لحد ما تفتحه (لو مقفول: إشعار عادي بنغمة بسيطة)</span><input type="checkbox" id="al" ${on?'checked':''}></label>
     <div class="btns" style="margin-top:4px">${APP.testAlarm?'<button class="btn ghost" id="ta">جرّب الصوت</button>':''}${bf===false?'<button class="btn" id="bf">اسمح بالخلفية</button>':''}</div>`}
   else al='<a class="btn" href="egx-signals.apk" style="width:100%;margin-top:8px">📲 حمّل تطبيق أندرويد</a>'+('Notification' in window?'<button class="btn ghost" id="nb" style="width:100%;margin-top:8px">🔔 فعّل إشعارات المتصفح</button>':'');
   const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div><div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس. خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.</div><div id="bkz"></div>`;
@@ -994,7 +994,7 @@ function renderSettings(){
     $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);if(!Array.isArray(o.fills))throw 0;store.set('cap',o.cap||startCap());saveFills(o.fills);renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
   $('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderAlloc();renderOps();renderMom();renderReal()}};
   if($('simp'))$('simp').onchange=e=>{store.set('simple',e.target.checked?'1':'');applySimple();buzz()};
-  if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'المنبه شغال':'المنبه اتقفل')};
+  if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'هيرن كمنبه لحد ما تفتحه':'إشعار عادي بنغمة بسيطة')};
   if($('nb'))$('nb').onclick=()=>Notification.requestPermission().then(()=>{strongNotify();toast('تمام')});
   if($('ta'))$('ta').onclick=()=>{try{APP.testAlarm()}catch(_){}};
   if($('bf'))$('bf').onclick=()=>{try{APP.askBatteryFree()}catch(_){}};
