@@ -204,6 +204,7 @@ def test_full_pipeline_offline_and_app_contract():
         mv = json.load(open(os.path.join(tmp, "movers.json"), encoding="utf-8"))
         assert {"per_day", "foresight", "chasing", "market_gate"} <= set(mv)
         assert mv["market_gate"]["without"]["trades"] >= mv["market_gate"]["with"]["trades"]
+        assert {"with_gate", "without_gate", "system"} <= set(mv["chase_system"])
         run.main("synthetic", capital=1000, out_dir=tmp)
         saved = json.load(open(os.path.join(tmp, "signals.json"), encoding="utf-8"))
         v = open(os.path.join(ROOT, "VERSION")).read().strip()
@@ -1242,6 +1243,9 @@ def test_employee_life_works_for_real_and_only_proposes(tmp_path):
     assert st["xp"] == sum(x["xp"] for x in st["today"]["log"])
     assert st["experiments"][-1]["n"] > 0 and st["level"]["title"]
     st_b = E.live(str(tmp_path), sig, {"positions": []}, dfs, feed, now=dt.datetime(2026, 12, 11, 13, 5, tzinfo=dt.timezone.utc), key="")
+    again = E.live(str(tmp_path), sig, {"positions": []}, dfs, feed, now=dt.datetime(2026, 12, 11, 13, 30, tzinfo=dt.timezone.utc), key="")
+    last = max(dt.datetime.fromisoformat(x["t"]) for x in again["today"]["log"])
+    assert last <= dt.datetime(2026, 12, 11, 13, 31, tzinfo=dt.timezone.utc)   # real times only, never in the future
     assert "headline" not in [x["kind"] for x in st_b["today"]["log"]]               # the same news earns nothing twice
     st2 = {"experiments": [{"title": "فكرة", "verdict": "أيوه", "t": 4.0, "diff_pct": 0.5, "n": 900}], "whatif": []}
     out = E.draft_ideas(st2, [], "", "2026-12-11")

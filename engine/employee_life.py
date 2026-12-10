@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import math
 import os
+import time
 
 import numpy as np
 
@@ -255,17 +256,22 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     today = now.date().isoformat()
     again = (st.get("today") or {}).get("date") == today and not os.environ.get("EMPLOYEE_FORCE")
     log = list((st.get("today") or {}).get("log", [])) if again else []
-    clock = [now]
+    clock, t0 = [now], time.monotonic()
+    for x in log:   # a log written by the old fake clock (3 min per step) could run past real time: no future times
+        try:
+            if dt.datetime.fromisoformat(x["t"]) > now:
+                x["t"] = now.isoformat(timespec="minutes")
+        except (KeyError, ValueError, TypeError):
+            pass
 
     def act(kind, text, xp=0, place="desk"):
-        clock[0] = clock[0] + dt.timedelta(minutes=3)
+        # the real time of each step (never a made-up one): the session start plus the time really spent
+        clock[0] = max(clock[0], now + dt.timedelta(seconds=time.monotonic() - t0))
         log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
     if again:   # the daily routine is done; another session today is study only (new topics, new XP)
-        if log:
-            clock[0] = max(clock[0], dt.datetime.fromisoformat(log[-1]["t"]))
         act("wake", "قعد يذاكر تاني", 0, "door")
         try:
             shady_mind.study(st, key, dfs, act, today, sig=sig)

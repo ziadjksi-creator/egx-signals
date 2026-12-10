@@ -440,7 +440,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.54.0';
+const UI_VERSION='0.55.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -734,7 +734,13 @@ function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP
     const x=L[i];setShady(x.place,modeOf(x.kind),x.text);markRow(i);i++};step();HPLAY=setInterval(step,2600)}
 function markRow(i){document.querySelectorAll('#hlog .hr').forEach((r,k)=>r.classList.toggle('on',k===i))}
 function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
-  return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>`}
+  return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>
+  <details style="margin-top:8px"><summary class="m" style="font-size:12.5px;cursor:pointer">⏰ مواعيده (بتوقيت مصر، أيام التداول بس)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
+   • من 9:45 الصبح لـ 3:30 العصر: بيتابع الجلسة معاك كل ربع ساعة.<br>
+   • 3:00 العصر: يومه الأساسي: يقرا الأخبار، يلف على كل الأسهم، يذاكر 3 مواضيع، يراجع الصفقات اللي اتقفلت، يجرب أفكاره، يكتب يومياته ويبعتلك رسالة لو عنده حاجة.<br>
+   • 3:45 العصر: البحث اليومي اللي بيختبر النظام كله (ده اللي بيقرر، مش شادي).<br>
+   • كل يومين 7:47 بالليل: براجع مسودته وأقرر إيه يتجرب وإيه يترفض.<br>
+   • أي حاجة تعلمهاله من "علّم شادي" بيذاكرها في أول جلسة بعدها.</div></details>`}
 async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
@@ -1301,6 +1307,10 @@ function moversBox(){
    <b style="font-size:13px">ولو اشتريته بعد ما طلع 5%+ (أول جلسة بعدها) وبعته بعد 5 أيام، بعد العمولة:</b>
    ${ch('all','كل الحالات')}${ch('bull','والسوق صاعد')}${ch('bear','والسوق هابط (زي دلوقتي)')}${ch('huge_9','لو كان طالع 9%+')}
    <div class="m" style="margin:6px 0 10px;font-size:12.5px">${((C.all||{}).open_5||{}).median_pct<0&&((C.all||{}).open_5||{}).avg_pct>0?'المتوسط بيبان حلو بسبب شوية أسهم كمّلت طيران، بس الوسيط سالب وأغلب المرات خسارة صغيرة. ده شكل اليانصيب: كسب كبير نادر وخساير صغيرة كتير.':''}${H.n?` حتى لو عرفت أعلى سهم طلع كل يوم واشتريته الصبح اللي بعده: بتكسب في ${L(H.win_pct)}% بس من المرات.`:''}</div>
+   ${MOV.chase_system?(()=>{const X=MOV.chase_system,r=(k,t)=>X[k]?`<tr><td>${t}</td><td><span class="ltr">${pc(X[k].cagr_pct,1)}</span></td><td><span class="ltr">${pc(X[k].max_drawdown_pct,0)}</span></td><td>${L(X[k].trades)}</td><td>${L(X[k].win_rate_pct)}%</td></tr>`:'';
+     return `<b style="font-size:13px">ولو عملنا منها نظام كامل؟ (نشتري تاني يوم بعد سهم طلع 5%+ بحجم عالي، بنفس الفلوس والعمولة والوقف والهدف وخانتين):</b>
+     <table class="mvg"><tr><th></th><th>في السنة</th><th>أقصى نزول</th><th>صفقات</th><th>بيكسب</th></tr>${r('system','نظامنا الحالي')}${r('with_gate','مطاردة الصاعد بالبوابة')}${r('without_gate','مطاردة الصاعد من غير بوابة')}</table>
+     <div class="m" style="font-size:12px;margin-bottom:10px">${(X.with_gate||{}).cagr_pct>(X.system||{}).cagr_pct?'المطاردة طلعت أحسن في التشغيلة دي، بس ده لوحده مش كفاية تغيّر النظام: لازم تعدّي اختبارات الثقة (الحظ، السنين، الفلوس الحقيقية) الأول.':'المطاردة طلعت أضعف من نظامنا على نفس الفلوس، عشان كده مش بندخلها.'} تشغيلة واحدة لكل واحدة.</div>`})():''}
    ${gw&&go?`<b style="font-size:13px">بوابة السوق (مفيش دخول لما السوق هابط وأقل من ${L(G.gate_breadth_pct)}% من الأسهم فوق متوسط 50 يوم):</b>
     <table class="mvg"><tr><th></th><th>في السنة</th><th>أقصى نزول</th><th>صفقات</th></tr>
      <tr><td>بالبوابة</td><td><span class="ltr">${pc(gw.cagr_pct,1)}</span></td><td><span class="ltr">${pc(gw.max_drawdown_pct,0)}</span></td><td>${L(gw.trades)}</td></tr>

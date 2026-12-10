@@ -129,6 +129,22 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
+def chase_cands(stocks, kb, C, jump=0.05, vol=1.5):
+    """Candidates for 'buy the big riser': a 5%+ day on 1.5x volume, ranked by the jump; same validity,
+    stop-size and next-open rules as the system's own candidates."""
+    from collections import defaultdict
+    split, cands = kb["_split"], defaultdict(list)
+    for si, st in enumerate(stocks):
+        c = st["close"]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            r = np.r_[np.nan, c[1:] / c[:-1] - 1]
+            ok = (st["valid"] & np.asarray(st["dates"] >= split) & st["gap_ok"] & (r >= jump)
+                  & (st["vol_ratio"] >= vol) & (st["risk"] <= 8))
+        for i in np.flatnonzero(ok):
+            cands[st["dates"][i]].append((float(r[i]), si, i))
+    return {"cands": cands, "pool": C["pool"], "sel": C["sel"], "bear": C["bear"], "end": None, "trend": None}
+
+
 def year_kbs(stocks, mkt, kb, min_years=3):
     """Pattern selection redone at the start of each calendar year with only the years before it."""
     base = kb["_base"]
@@ -855,6 +871,14 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?
         mv = movers.study(stocks, mkt, kb)
         keep = ("trades", "win_rate_pct", "cagr_pct", "total_return_pct", "max_drawdown_pct")
+        # the other kind of trade: buy the day after a 5%+ jump on 1.5x volume (what Thndr's list shows), same
+        # money, costs, slots, exits and entry rule as the system, so the two compare like for like
+        Cch = chase_cands(stocks, kb, C)
+        keep2 = ("trades", "win_rate_pct", "cagr_pct", "total_return_pct", "max_drawdown_pct", "edge_pct", "t", "beats_random_pct")
+        mv["chase_system"] = {g: {k: r.get(k) for k in keep2} for g, r in
+                              (("with_gate", _real(stocks, mkt, kb, Cch, capital, slots, industry=imap)),
+                               ("without_gate", _real(stocks, mkt, kb, Cch, capital, slots, industry=imap, gate=False)))}
+        mv["chase_system"]["system"] = {k: sysr.get(k) for k in keep2}
         mv["market_gate"] = {"with": {k: sysr.get(k) for k in keep}, "without": {k: no_gate.get(k) for k in keep},
                              "gate_breadth_pct": round(knowledge.GATE_BREADTH * 100)}
         with open(os.path.join(out_dir, "movers.json"), "w", encoding="utf-8") as f:
