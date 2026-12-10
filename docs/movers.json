@@ -1,20 +1,20 @@
 {
- "generated": "2026-12-10T21:13Z",
+ "generated": "2026-12-10T22:36Z",
  "period": {
   "start": "2013-04-01",
-  "end": "2026-12-08"
+  "end": "2026-12-09"
  },
  "oos_from": "2022-11-16",
  "stocks": 242,
- "liquid_stock_days": 156797,
+ "liquid_stock_days": 156820,
  "fee_round_trip_pct": 0.2,
  "per_day": {
   "avg_big5": 8.8,
   "median_big5": 7.0,
   "avg_huge9": 2.9,
   "avg_liquid": 159.0,
-  "days_with_huge9_pct": 85.2,
-  "days": 985
+  "days_with_huge9_pct": 85.1,
+  "days": 986
  },
  "base_rate": {
   "big5_pct": 5.52,
@@ -23,7 +23,7 @@
  "foresight": [
   {
    "name": "قايمة المحلل (كل الإشارات)",
-   "stock_days": 28950,
+   "stock_days": 28951,
    "hit5_pct": 5.0,
    "lift5": 0.9,
    "hit9_pct": 1.5,
@@ -31,7 +31,7 @@
   },
   {
    "name": "أعلى سهمين في قايمة المحلل",
-   "stock_days": 1907,
+   "stock_days": 1908,
    "hit5_pct": 10.1,
    "lift5": 1.82,
    "hit9_pct": 3.3,
@@ -55,7 +55,7 @@
   },
   {
    "name": "أي سهم عشوائي (المعدل الطبيعي)",
-   "stock_days": 156797,
+   "stock_days": 156820,
    "hit5_pct": 5.5,
    "lift5": 1.0,
    "hit9_pct": 1.8,
@@ -64,7 +64,7 @@
  ],
  "chasing": {
   "all": {
-   "risers": 8661,
+   "risers": 8664,
    "next_open_gap": {
     "n": 8660,
     "avg_pct": -0.04,
@@ -86,15 +86,15 @@
     "vs_market_pct": 0.21
    },
    "close_5": {
-    "n": 8632,
-    "avg_pct": 1.39,
+    "n": 8633,
+    "avg_pct": 1.38,
     "median_pct": -0.44,
     "win_pct": 47.1,
     "vs_market_pct": 0.45
    },
    "open_5": {
-    "n": 8632,
-    "avg_pct": 1.43,
+    "n": 8633,
+    "avg_pct": 1.42,
     "median_pct": -0.41,
     "win_pct": 47.3,
     "vs_market_pct": 0.49
@@ -217,7 +217,7 @@
    }
   },
   "bear": {
-   "risers": 1223,
+   "risers": 1226,
    "next_open_gap": {
     "n": 1222,
     "avg_pct": -0.08,
@@ -239,18 +239,18 @@
     "vs_market_pct": -0.06
    },
    "close_5": {
-    "n": 1204,
+    "n": 1205,
     "avg_pct": 0.09,
     "median_pct": 0.08,
     "win_pct": 50.5,
     "vs_market_pct": -0.6
    },
    "open_5": {
-    "n": 1204,
-    "avg_pct": 0.18,
+    "n": 1205,
+    "avg_pct": 0.17,
     "median_pct": 0.09,
     "win_pct": 50.8,
-    "vs_market_pct": -0.51
+    "vs_market_pct": -0.52
    },
    "close_10": {
     "n": 1157,
@@ -327,107 +327,94 @@
   "win_pct": 51.4
  },
  "latest_session": {
-  "date": "2026-12-09",
+  "date": "2026-12-10",
   "regime": "bear",
   "top": [
    {
-    "sym": "INFI.CA",
-    "change_pct": 8.41,
-    "on_list_day_before": false,
-    "top2_day_before": false,
-    "rose_5_day_before": false,
-    "bullish_patterns_day_before": [
-     "ترند صاعد قوي إحصائيًا (Trend scanning)",
-     "ويليامز %R يخرج من التشبع"
-    ]
-   },
-   {
-    "sym": "CSAG.CA",
-    "change_pct": 4.74,
-    "on_list_day_before": false,
-    "top2_day_before": false,
-    "rose_5_day_before": false,
-    "bullish_patterns_day_before": [
-     "تقاطع الاستوكاستك من التشبع",
-     "CCI يخرج من -100",
-     "ارتداد فيبوناتشي 50-61.8%"
-    ]
-   },
-   {
-    "sym": "GIHD.CA",
-    "change_pct": 4.02,
-    "on_list_day_before": false,
-    "top2_day_before": false,
-    "rose_5_day_before": false,
-    "bullish_patterns_day_before": []
-   },
-   {
-    "sym": "GTWL.CA",
-    "change_pct": 3.56,
-    "on_list_day_before": false,
-    "top2_day_before": false,
-    "rose_5_day_before": false,
-    "bullish_patterns_day_before": []
-   },
-   {
     "sym": "AMII.CA",
-    "change_pct": 2.81,
+    "change_pct": 6.26,
     "on_list_day_before": false,
     "top2_day_before": false,
     "rose_5_day_before": false,
     "bullish_patterns_day_before": [
-     "الابتلاع الشرائي",
-     "اختراق مقاومة رئيسية"
+     "RSI يعبر 50"
     ]
    },
    {
-    "sym": "ETEL.CA",
-    "change_pct": 2.4,
-    "on_list_day_before": true,
-    "top2_day_before": false,
-    "rose_5_day_before": false,
-    "bullish_patterns_day_before": [
-     "RSI يعبر 50",
-     "اختراق سحابة الإيشيموكو",
-     "ارتداد من متوسط 20 في ترند صاعد",
-     "انعكاس هايكن آشي"
-    ]
-   },
-   {
-    "sym": "RAYA.CA",
-    "change_pct": 1.93,
+    "sym": "GOUR.CA",
+    "change_pct": 5.52,
     "on_list_day_before": false,
     "top2_day_before": false,
     "rose_5_day_before": false,
     "bullish_patterns_day_before": []
    },
    {
-    "sym": "EFIH.CA",
-    "change_pct": 1.82,
+    "sym": "CRST.CA",
+    "change_pct": 5.49,
     "on_list_day_before": false,
     "top2_day_before": false,
     "rose_5_day_before": false,
     "bullish_patterns_day_before": [
-     "تقاطع الاستوكاستك من التشبع"
+     "MFI يخرج من التشبع"
     ]
    },
    {
-    "sym": "ELSH.CA",
-    "change_pct": 1.62,
+    "sym": "TYCN.CA",
+    "change_pct": 3.23,
     "on_list_day_before": false,
     "top2_day_before": false,
     "rose_5_day_before": false,
     "bullish_patterns_day_before": []
    },
    {
-    "sym": "AMES.CA",
-    "change_pct": 1.5,
+    "sym": "VLMRA.CA",
+    "change_pct": 1.87,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "ACAP.CA",
+    "change_pct": 1.31,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "KORA.CA",
+    "change_pct": 1.14,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "TAQA.CA",
+    "change_pct": 0.91,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "TANM.CA",
+    "change_pct": 0.68,
     "on_list_day_before": false,
     "top2_day_before": false,
     "rose_5_day_before": false,
     "bullish_patterns_day_before": [
-     "المثلث المتماثل"
+     "الماكد يعبر الصفر"
     ]
+   },
+   {
+    "sym": "ACTF.CA",
+    "change_pct": 0.5,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
    }
   ]
  },
@@ -445,7 +432,7 @@
   "without_gate": {
    "trades": 433,
    "win_rate_pct": 54.5,
-   "cagr_pct": 60.2,
+   "cagr_pct": 60.1,
    "total_return_pct": 578.1,
    "max_drawdown_pct": -22.5,
    "edge_pct": 1.382,
@@ -482,7 +469,7 @@
     "hold": 5,
     "trades": 526,
     "win_rate_pct": 53.8,
-    "cagr_pct": 70.7,
+    "cagr_pct": 70.6,
     "total_return_pct": 777.3,
     "max_drawdown_pct": -26.6,
     "edge_pct": 1.3,
@@ -521,7 +508,7 @@
     "cagr_pct": 34.4,
     "total_return_pct": 232.2,
     "max_drawdown_pct": -20.0,
-    "edge_pct": 0.415,
+    "edge_pct": 0.414,
     "t": 2.25,
     "beats_random_pct": 100.0
    },
@@ -542,7 +529,7 @@
     "hold": 3,
     "trades": 681,
     "win_rate_pct": 50.2,
-    "cagr_pct": 73.7,
+    "cagr_pct": 73.6,
     "total_return_pct": 842.2,
     "max_drawdown_pct": -24.6,
     "edge_pct": 0.96,
@@ -551,8 +538,8 @@
     "luck": {
      "runs": 30,
      "cagr_p10": 43.9,
-     "cagr_median": 63.9,
-     "cagr_p90": 86.9,
+     "cagr_median": 63.8,
+     "cagr_p90": 86.8,
      "dd_median": -21.3,
      "dd_p10": -25.7,
      "share_above_bank_pct": 100.0
@@ -604,7 +591,7 @@
     "total_return_pct": 264.8,
     "max_drawdown_pct": -25.6,
     "edge_pct": 0.786,
-    "t": 3.0,
+    "t": 2.99,
     "beats_random_pct": 100.0
    },
    {
@@ -624,7 +611,7 @@
     "hold": 3,
     "trades": 676,
     "win_rate_pct": 49.3,
-    "cagr_pct": 58.6,
+    "cagr_pct": 58.5,
     "total_return_pct": 550.7,
     "max_drawdown_pct": -34.2,
     "edge_pct": 0.832,
@@ -661,7 +648,7 @@
    "hold": 3,
    "trades": 681,
    "win_rate_pct": 50.2,
-   "cagr_pct": 73.7,
+   "cagr_pct": 73.6,
    "total_return_pct": 842.2,
    "max_drawdown_pct": -24.6,
    "edge_pct": 0.96,
@@ -670,8 +657,8 @@
    "luck": {
     "runs": 30,
     "cagr_p10": 43.9,
-    "cagr_median": 63.9,
-    "cagr_p90": 86.9,
+    "cagr_median": 63.8,
+    "cagr_p90": 86.8,
     "dd_median": -21.3,
     "dd_p10": -25.7,
     "share_above_bank_pct": 100.0
@@ -718,7 +705,7 @@
    "runs": 30,
    "cagr_p10": 45.1,
    "cagr_median": 54.3,
-   "cagr_p90": 76.7,
+   "cagr_p90": 76.6,
    "dd_median": -23.5,
    "dd_p10": -27.4,
    "share_above_bank_pct": 100.0
@@ -770,10 +757,10 @@
    "max_drawdown_pct": -27.3
   },
   "without": {
-   "trades": 390,
-   "win_rate_pct": 52.3,
-   "cagr_pct": 43.2,
-   "total_return_pct": 330.4,
+   "trades": 391,
+   "win_rate_pct": 52.2,
+   "cagr_pct": 43.0,
+   "total_return_pct": 328.1,
    "max_drawdown_pct": -27.3
   },
   "gate_breadth_pct": 35
