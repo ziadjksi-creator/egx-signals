@@ -309,6 +309,17 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     ideas = draft_ideas(st, log, key, today)
     for i in ideas:
         act("draft", f"كتب فكرة في المسودة: {i['idea'][:90]}", XP["lesson"], "desk")
+    # 4b) a message to the owner when the day taught him something worth saying (not every day)
+    worth = [x for x in log if x["kind"] in ("study", "experiment", "review") or (x["kind"] == "whatif" and "هتخسر" not in x["text"])]
+    if worth and not any(m["date"] == today for m in st.get("messages", [])):
+        facts_m = "\n".join(f"- {x['text']}" for x in worth)[:1500]
+        msg, mm = _say(key, PERSONA + "ده أهم اللي عملته النهارده فعلاً:\n" + facts_m +
+                       "\nابعت رسالة قصيرة لصاحب البرنامج (عربي) زي رسايل الواتساب: جملتين أو تلاتة، أهم حاجة اتعلمتها أو لاحظتها "
+                       "وليه تهمه في فلوسه. من غير تحية طويلة، ومن غير توصية شراء أو بيع.", "")
+        if msg and mm != "template":
+            st.setdefault("messages", []).append({"date": today, "at": clock[0].isoformat(timespec="minutes"), "text": msg[:500]})
+            st["messages"] = st["messages"][-30:]
+            act("message", "بعتلك رسالة", 0, "desk")
     # 5) diary
     lv = level(st["xp"])
     facts = "\n".join(f"- {x['text']}" for x in log if x["kind"] not in ("wake", "headline"))[:2500] or "- يوم هادي"

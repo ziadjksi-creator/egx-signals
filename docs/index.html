@@ -337,6 +337,30 @@ nav button{font-size:10.5px}
 .lib p{font-size:13px;line-height:1.8;color:var(--m2);margin:8px 0}.lib ul{margin:0 0 8px;padding-inline-start:18px;font-size:13px;color:var(--m2)}
 .src{display:block;font-size:12px;color:var(--a2);margin:4px 0;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hlive .hr{grid-template-columns:auto 1fr}
+
+.rk{margin:-2px 0 10px;padding:9px 10px;border-radius:14px;background:rgba(242,118,107,.06);border:1px solid rgba(242,118,107,.18)}
+.rk-h{display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
+.rk-bar{height:6px;border-radius:4px;background:linear-gradient(90deg,var(--g),var(--au) 50%,var(--r));opacity:.35;position:relative;margin:8px 0 6px}
+.rk-bar i{position:absolute;inset:0 auto 0 0;display:block;border-radius:4px;background:linear-gradient(90deg,var(--g),var(--au) 50%,var(--r));opacity:1}
+.rk-a{font-size:12.5px;line-height:1.7}.rk-a small{color:var(--m)}
+.rk-p{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:12px}.rk-p div{display:flex;gap:6px;align-items:baseline}.rk-p span{flex:1;color:var(--m2)}.rk-p small{color:var(--m);font-size:10.5px}
+.wr-rk{display:flex;gap:8px;align-items:center;margin:6px 0 2px;font-size:12px}.wr-rk small{color:var(--m)}
+
+.hmood{position:absolute;top:10px;right:10px;z-index:2;font-size:11.5px;padding:4px 9px;border-radius:99px;background:rgba(11,20,22,.8);border:1px solid var(--line2)}
+.sh-think{opacity:0;transition:opacity .4s}
+.m-read .sh-think,.m-write .sh-think,.m-type .sh-think{opacity:1;animation:float 2.6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-3px)}}
+.sh-eyes{animation:blink 4.2s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.m-walk .lg1{animation:step .32s ease-in-out infinite alternate}.m-walk .lg2{animation:step .32s ease-in-out infinite alternate-reverse}
+@keyframes step{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.m-sleep .sh-legs,.m-sleep .sh-think{display:none}
+
+html[data-slide=next] .view.on{animation:slideNext .34s var(--ease)}
+html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
+@keyframes slideNext{from{opacity:0;transform:translateX(-28px)}}
+@keyframes slidePrev{from{opacity:0;transform:translateX(28px)}}
+.msgs{display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -415,7 +439,7 @@ nav button{font-size:10.5px}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.50.4';
+const UI_VERSION='0.51.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -562,6 +586,7 @@ function watchRow(p,i){
    <div class="wr-h"><div class="wr-id"><span class="sym">${tk(p.symbol)}</span> <span class="nm">${esc(name(p.symbol))}</span></div>
     <div class="wr-q"><span class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</span><span class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':''}</span></div></div>
    ${ladder(p)}
+   ${(()=>{const R=riskOf(p);return `<div class="wr-rk"><span class="tag ${R.lvl[1]}">خطورة ${R.lvl[0]} ${L(R.score+'%')}</span>${R.k===0?'<small class="dn">متدخلش دلوقتي</small>':R.k<1?`<small>لو دخلت: ${L(Math.round(R.k*100)+'%')} من المبلغ</small>`:''}</div>`})()}
    <div class="wr-f"><span>ثقة <b>${p.conf!=null?L(p.conf+'%'):'—'}</b></span><span>لجنة <b>${C.agree!=null?L(C.agree+'/3'):'—'}</b></span><span>مدة <b>${holdTxt(p.hold)}</b></span></div>
    ${special?`<div class="wr-tag">${esc(V.w)}</div>`:''}</div>`}
 /* what the recommended amount can end at: stop / average of similar trades / target, in pounds, after fees */
@@ -584,6 +609,37 @@ function outcome(p,big){
     <svg viewBox="0 0 ${W} ${hgt}" style="flex:1;min-width:0;height:${hgt}px" role="img" aria-label="لو ضرب الوقف ${Math.round(lose)} جنيه، لو وصل الهدف ${Math.round(win)} جنيه">
      <line x1="${mid}" y1="0" x2="${mid}" y2="${hgt}" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/>${bars}</svg></div>
    ${p.conf!=null?`<div class="m" style="margin-top:6px;font-size:11.5px">احتمال المكسب حوالي ${L(p.conf+'%')} • بعد العمولة • تقدير من الاختبار، مش مضمون${big?'. أسوأ من الوقف ممكن يحصل لو السهم فتح نازل تحته.':''}</div>`:''}</div>`}
+/* ---------- how risky is entering THIS card right now: every part is shown, nothing hidden ---------- */
+function riskOf(p){
+  const ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},mk=(DATA&&DATA.market)||{},W=(p.warn||[]).join(' '),C=p.committee||{};
+  const lossP=p.conf!=null?Math.max(1,Math.min(99,100-p.conf)):50;                 // the model's chance of a losing trade
+  const parts=[['احتمال الخسارة في الشبيهة',lossP,0.45]];
+  parts.push(['بُعد الوقف',Math.min(100,(+p.risk_pct||5)/8*100),0.15]);
+  const mkt=ex.gate_closed?100:(mk.breadth50!=null?Math.max(0,Math.min(100,(60-mk.breadth50)/40*100)):50);
+  parts.push([ex.gate_closed?'السوق هابط واتساعه ضعيف':'حالة السوق',mkt,0.25]);
+  const ev=/نتائج|قفزة/.test(W)?100:/البنك المركزي|توزيع/.test(W)?60:0;
+  parts.push(['أحداث خلال الصفقة',ev,0.10]);
+  const liq=p.adv>0?Math.max(0,Math.min(100,(1-Math.log10(p.adv/1e6+1)/1.3)*100)):50;
+  parts.push(['السيولة',liq,0.05]);
+  const score=Math.round(parts.reduce((a,x)=>a+x[1]*x[2],0));
+  const lvl=score<35?['منخفضة','go']:score<50?['متوسطة','wt']:score<65?['عالية','no']:['عالية جدًا','no'];
+  // a smaller amount for the current situation: caution rules (written here, not backtested)
+  const why=[];let k=1;
+  if(C.verdict==='ابعد'){k=0;const no=(C.votes||[]).find(v=>v.vote==='no');why.push(no?`${(WHO[no.who]||['',''])[1]} رافض: ${no.why}`:'فيه رفض في اللجنة')}
+  if(ex.gate_closed){k*=0.5;if(!why.some(w=>/السوق هابط/.test(w)))why.push('السوق هابط')}
+  if(/نتائج/.test(W)){k*=0.5;why.push('نتائج أعمال قريبة')}else if(/البنك المركزي/.test(W)){k*=0.75;why.push('اجتماع فايدة خلال الصفقة')}
+  if(p.conf!=null&&p.conf<45){k*=0.75;why.push('ثقة أقل من 45%')}
+  if(p.adv&&p.adv<2e6){k*=0.75;why.push('سيولة ضعيفة')}
+  return{score,lvl,parts,k,why,lossP}}
+function riskBox(p,big){const R=riskOf(p),P=rec(p),e=+(p.entry_max||p.entry);
+  const q=P.q>0?Math.floor(P.q*R.k):0,v=q*e,lose=q>0&&p.stop>0?netAt(q,e,+p.stop):0;
+  return `<div class="rk"><div class="rk-h"><span>⚠️ خطورة الدخول دلوقتي</span><span class="tag ${R.lvl[1]}">${R.lvl[0]} • ${L(R.score+'%')}</span></div>
+   <div class="rk-bar"><i style="width:${R.score}%"></i></div>
+   ${R.k===0?`<div class="rk-a dn">متدخلش في الوضع ده (${esc(R.why.join('، '))}).</div>`
+     :R.k<1&&q>0?`<div class="rk-a">لو هتدخل في الوضع ده: حط <b>${num(v)} ج</b> (${q} سهم) بدل ${num(P.v)} ج • أقصى خسارة لو ضرب الوقف <b class="dn">${num(Math.abs(lose))} ج</b><br><small>${esc(R.why.join('، '))}</small></div>`
+     :q>0?`<div class="rk-a">المبلغ المقترح مناسب للوضع • أقصى خسارة لو ضرب الوقف <b class="dn">${num(Math.abs(lose))} ج</b></div>`:''}
+   ${big?`<div class="rk-p">${R.parts.map(x=>`<div><span>${esc(x[0])}</span><b class="ltr">${Math.round(x[1])}%</b><small>وزن ${Math.round(x[2]*100)}%</small></div>`).join('')}</div>
+   <div class="m" style="font-size:11.5px;margin-top:6px">المؤشر ده من أرقام الكارت نفسها (احتمال الخسارة تقريبي: النموذج بيفرق شوية بس). وتصغير المبلغ قاعدة حذر مكتوبة مش مختبرة على التاريخ.</div>`:''}</div>`}
 function card(p,i,kind){
   const q=Q(p.symbol),px=q&&q.price,chg=q&&q.change_pct;
   const V=verdictOf(p,kind);
@@ -600,6 +656,7 @@ function card(p,i,kind){
      <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة '+qq('متوسط ربح الشبيهة'):'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
    ${cmRow(p)}
    ${outcome(p)}
+   ${riskBox(p)}
    ${ladder(p)}
    <div class="status">${V.cls==='v-buy'?(W.t||''):(V.cls==='v-no'?'':(W.t||'').replace('✅ ','').replace('جوه منطقة الدخول','قريب من منطقة الدخول'))}</div></div>`}
 
@@ -625,11 +682,13 @@ let EMP=null,EMR=null,HPLAY=null,SLIVE=null,HLIVE=null;
 const PLACE={door:300,shelf:58,desk:178,screen:178,board:262,bed:40};
 function shadySVG(){return `<g id="sh" style="transform:translate(178px,0)"><g class="sh-body">
   <ellipse class="sh-sd" cx="0" cy="186" rx="18" ry="4" fill="rgba(0,0,0,.35)"/>
-  <rect x="-13" y="150" width="26" height="34" rx="11" fill="#2f6f66"/><rect x="-4" y="152" width="8" height="12" rx="2" fill="#e3b04b"/>
+  <g class="sh-legs"><rect class="lg1" x="-9" y="176" width="7" height="11" rx="3" fill="#24443f"/><rect class="lg2" x="2" y="176" width="7" height="11" rx="3" fill="#24443f"/></g>
+  <rect x="-13" y="150" width="26" height="30" rx="11" fill="#2f6f66"/><rect x="-4" y="152" width="8" height="12" rx="2" fill="#e3b04b"/>
   <circle cx="0" cy="134" r="17" fill="#f1c9a5"/><path d="M-17 131c1-14 33-16 34 0-6-6-26-7-34 0z" fill="#2b2118"/>
   <g class="sh-eyes"><circle cx="-6" cy="135" r="2.2" fill="#1b1b1b"/><circle cx="6" cy="135" r="2.2" fill="#1b1b1b"/></g>
   <path d="M-5 143q5 4 10 0" stroke="#7a4a32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
   <rect class="sh-book" x="-12" y="158" width="24" height="15" rx="2" fill="#c0503f" opacity="0"/></g>
+  <g class="sh-think"><circle cx="20" cy="112" r="3" fill="#e8eeea" opacity=".7"/><rect x="18" y="84" width="30" height="24" rx="10" fill="#e8eeea"/><text class="sh-ic" x="33" y="101" text-anchor="middle" font-size="14">💡</text></g>
   <text class="sh-z" x="0" y="128" fill="#93a39d" font-size="13" opacity="0">z z</text></g>`}
 function houseSVG(night){return `<svg viewBox="0 0 360 200" class="hsvg" role="img" aria-label="أوضة شادي">
   <rect width="360" height="200" fill="${night?'#0d1a1d':'#13262a'}"/><rect y="176" width="360" height="24" fill="#1d2c30"/>
@@ -639,14 +698,27 @@ function houseSVG(night){return `<svg viewBox="0 0 360 200" class="hsvg" role="i
    ${[[30,66,'#c0503f'],[38,66,'#e3b04b'],[47,66,'#2f6f66'],[30,92,'#7fd3c0'],[40,92,'#c0503f'],[52,118,'#e3b04b'],[30,144,'#2f6f66'],[44,144,'#93a39d']].map(([x,y,c])=>`<rect x="${x}" y="${y+2}" width="7" height="22" fill="${c}"/>`).join('')}</g>
   <g><rect x="8" y="163" width="74" height="13" rx="4" fill="#2f4448"/><rect x="8" y="158" width="18" height="9" rx="3" fill="#e8eeea" opacity=".85"/><rect x="24" y="160" width="58" height="8" rx="3" fill="#7fd3c0" opacity=".55"/></g>
   <g><rect x="140" y="132" width="80" height="6" rx="2" fill="#5a4030"/><rect x="146" y="138" width="4" height="38" fill="#4a3426"/><rect x="210" y="138" width="4" height="38" fill="#4a3426"/>
-   <rect x="160" y="98" width="40" height="30" rx="3" fill="#0b1416" stroke="#2a3c40" stroke-width="2"/><polyline class="hs-chart" points="164,120 172,114 178,117 186,106 196,110" fill="none" stroke="${night?'#2a3c40':'#34c98b'}" stroke-width="2"/>
+   <rect x="160" y="98" width="40" height="30" rx="3" fill="#0b1416" stroke="#2a3c40" stroke-width="2"/><polyline class="hs-chart" points="${screenLine()}" fill="none" stroke="${night?'#2a3c40':'#34c98b'}" stroke-width="2"/>
    <rect x="177" y="128" width="6" height="5" fill="#2a3c40"/></g>
   <g><rect x="238" y="58" width="96" height="62" rx="3" fill="#e8eeea"/><rect x="238" y="58" width="96" height="62" rx="3" fill="none" stroke="#7d8d88" stroke-width="3"/>
    <polyline points="246,108 262,96 274,102 292,80 306,88 324,70" fill="none" stroke="#2f6f66" stroke-width="2"/><text x="250" y="76" font-size="9" fill="#5a6b66">تجربة</text></g>
   <rect x="318" y="96" width="30" height="80" rx="3" fill="#2a1d14"/><circle cx="324" cy="138" r="2" fill="#e3b04b"/>
+  <g transform="translate(108 40)"><circle r="13" fill="#e8eeea" stroke="#5a4030" stroke-width="2.5"/><line id="hk-h" x1="0" y1="0" x2="0" y2="-6" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round"/><line id="hk-m" x1="0" y1="0" x2="0" y2="-9.5" stroke="#1b1b1b" stroke-width="1.4" stroke-linecap="round"/></g>
+  ${night?'<circle cx="180" cy="200" r="120" fill="url(#lamp)"/>':''}<defs><radialGradient id="lamp"><stop offset="0" stop-color="#f3cf82" stop-opacity=".16"/><stop offset="1" stop-color="#f3cf82" stop-opacity="0"/></radialGradient></defs>
   ${shadySVG()}</svg>`}
+/* the monitor shows a real price line: the first stock on today's cards, its last 3 months */
+function screenLine(){const S=(DATA&&DATA.spark)||{},k=Object.keys(S)[0],v=k?S[k]:null;if(!v||v.length<5)return'164,120 172,114 178,117 186,106 196,110';
+  const lo=Math.min(...v),hi=Math.max(...v),n=v.length;return v.map((x,i)=>`${(164+i/(n-1)*32).toFixed(1)},${(124-(hi>lo?(x-lo)/(hi-lo):.5)*20).toFixed(1)}`).join(' ')}
+function tickClock(){const c=cairoParts(new Date()),h=Math.floor(c.hm/60)%12,m=c.hm%60,H=document.getElementById('hk-h'),M=document.getElementById('hk-m');
+  if(H)H.setAttribute('transform',`rotate(${h*30+m/2})`);if(M)M.setAttribute('transform',`rotate(${m*6})`)}
+function moodOf(mode){const c=cairoParts(new Date()),T=EMP&&EMP.today&&EMP.today.date===c.date,xp=T?(EMP.today.log||[]).reduce((a,x)=>a+(x.xp||0),0):0;
+  if(mode==='sleep')return['💤','نايم'];if(mode==='type'&&sessionInfo().on)return['🎯','مركز مع الجلسة'];
+  if(xp>=60)return['🔥','متحمس (اتعلم كتير النهارده)'];if(T)return['🙂','مبسوط بشغله'];return['📚','مستني يبدأ']}
+const ICON={read:'📖',write:'✍️',type:'📈',walk:'🚶',sleep:'💤',search:'🔎',think:'💡'};
 function setShady(place,mode,say){const g=document.getElementById('sh');if(!g)return;const x=PLACE[place]??178;
-  g.style.transform=`translate(${x}px,0px)`;g.setAttribute('class','m-'+mode);const bd=g.querySelector('.sh-body');if(mode==='sleep'){bd.style.transformOrigin='0 0';bd.setAttribute('transform','translate(8 -4) rotate(-90 0 160)')}else{bd.style.transformOrigin='';bd.removeAttribute('transform')}
+  const prev=g.dataset.x;g.dataset.x=x;if(prev&&+prev!==x&&mode!=='sleep'){g.classList.add('m-walk');setTimeout(()=>g.classList.remove('m-walk'),1300)}
+  const ic=g.querySelector('.sh-ic');if(ic)ic.textContent=ICON[mode]||'💡';const md=moodOf(mode),mc=document.getElementById('hmood');if(mc)mc.textContent=md[0]+' '+md[1];tickClock();
+  g.style.transform=`translate(${x}px,0px)`;const wk=g.classList.contains('m-walk');g.setAttribute('class','m-'+mode+(wk?' m-walk':''));const bd=g.querySelector('.sh-body');if(mode==='sleep'){bd.style.transformOrigin='0 0';bd.setAttribute('transform','translate(8 -4) rotate(-90 0 160)')}else{bd.style.transformOrigin='';bd.removeAttribute('transform')}
   const b=$('hbub');if(b&&say!=null){b.textContent=say;b.classList.toggle('on',!!say)}}
 function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date;
   const lt=SLIVE&&SLIVE.date===c.date&&(SLIVE.ticks||[]).slice(-1)[0];if(lt&&Date.now()-Date.parse(lt.t)<25*60000)return['screen','type',`${localT(Date.parse(lt.t))} • ${lt.text}`];
@@ -664,13 +736,14 @@ async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
   const night=(()=>{const h=cairoParts(new Date()).hm;return h<6*60||h>=18*60})();
-  $('house').innerHTML=`<div class="glass hbox">${houseSVG(night)}<div class="hbub" id="hbub"></div></div>`;
+  $('house').innerHTML=`<div class="glass hbox"><span class="hmood" id="hmood"></span>${houseSVG(night)}<div class="hbub" id="hbub"></div></div>`;
   if(!EMP){$('hpanel').innerHTML='<div class="glass note">شادي لسه ما بدأش شغله. أول يوم ليه بيبدأ بعد إقفال الجلسة الجاية.</div>';const n=shadyNow();setShady(n[0],n[1],n[2]);return}
   const lv=EMP.level||{},pct=lv.to?Math.round((lv.xp-lv.from)/(lv.to-lv.from)*100):100,R=(EMR&&EMR.reviews)||{};
   const n=shadyNow();setShady(n[0],n[1],n[2]);$('h-when').textContent='من '+(EMP.born||'');
   const LOG=(EMP.today&&EMP.today.log)||[];
   const st={pending:['⏳','مستنية المراجعة'],accepted:['✅','اتقبلت'],testing:['🧪','بتتجرب في الظل'],rejected:['❌','اترفضت'],noted:['📌','ملاحظة اتسجلت']};
   $('hpanel').innerHTML=`
+   ${(EMP.messages||[]).length?`<div class="glass note msgs">${EMP.messages.slice(-3).reverse().map(m=>`<div class="cm a" style="max-width:100%"><small class="m">💬 شادي • ${esc(m.date)}</small><br>${esc(m.text)}</div>`).join('')}</div>`:''}
    <div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">شادي • ${esc(lv.title||'')}</b><span class="m ltr">${L(lv.xp||0)} XP</span></div>
     <div class="xpb"><i style="width:${pct}%"></i></div><div class="m" style="font-size:12px">${lv.next_title?`فاضل ${L((lv.to||0)-(lv.xp||0))} نقطة ويبقى ${esc(lv.next_title)}`:'وصل لأعلى مستوى'} • النقط بييجي بس من شغل حقيقي</div>
     <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div></div>
@@ -754,7 +827,7 @@ function openSheet(p){
    ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a><a class="btn ghost" style="width:100%;margin-top:6px" href="${egxDisc(p.symbol)}" target="_blank" rel="noopener">📄 إفصاحات الشركة الرسمية (البورصة المصرية)</a>
    <h3>الخطة</h3>
    ${ladder(p)}
-   <h3>هتحط كام وهيرجع بكام</h3>${outcome(p,true)}
+   <h3>هتحط كام وهيرجع بكام</h3>${outcome(p,true)}<h3>خطورة الدخول دلوقتي</h3>${riskBox(p,true)}
    <div class="row"><span>ادخل بأمر محدد لحد</span><b class="ltr">${f(p.entry_max||p.entry)}</b></div>
    <div class="row"><span>الهدف</span><b class="up ltr">${f(p.target)} (${(+p.gain_pct).toFixed(1)}%+)</b></div>
    <div class="row"><span>وقف الخسارة</span><b class="dn ltr">${f(p.stop)} (${(+p.risk_pct).toFixed(1)}%-)</b></div>
@@ -821,7 +894,7 @@ async function askGemini(q){
     catch(e){if(e.message==='badkey')throw e;last=e.message}}
   throw new Error(last||'مفيش رد')}
 function chatMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
-function openChat(){buzz();const key=gKey();
+function openChat(){buzz();if(!EMP){getJSON('employee.json').then(e=>{if(e){EMP=e;openChat()}});}const key=gKey();
   if(!key){$('sheet-c').innerHTML=`<h3 style="margin-top:4px">💬 كلّم شادي</h3>
     <div class="m" style="line-height:1.9">الصق مفتاح Gemini اللي عملته من AI Studio. المفتاح بيتحفظ على الموبايل ده بس، ومش بيتبعت لأي مكان غير جوجل، ومش بيدخل في النسخة الاحتياطية.</div>
     <input type="password" id="gki" placeholder="AIza…" autocomplete="off" style="margin-top:10px;direction:ltr">
@@ -833,7 +906,7 @@ function openChat(){buzz();const key=gKey();
     return}
   const H=chatHist();
   $('sheet-c').innerHTML=`<h3 style="margin-top:4px;display:flex;justify-content:space-between;align-items:center">💬 كلّم شادي <button class="ib" id="chx" aria-label="امسح المحادثة" style="width:32px;height:32px;font-size:13px">🧹</button></h3>
-   <div id="chl" class="chl">${H.length?H.map(m=>`<div class="cm ${m.r}">${chatMd(m.t)}</div>`).join(''):`<div class="m">اسأل عن صفقاتك، أو سهم معين (اكتب الكود زي COMI)، أو ليه النظام قرر كده. الموظف بيشوف نفس أرقام التطبيق.</div>
+   <div id="chl" class="chl">${((EMP&&EMP.messages)||[]).slice(-2).map(m=>`<div class="cm a"><small class="m">📨 ${esc(m.date)}</small><br>${chatMd(m.text)}</div>`).join('')}${H.length?H.map(m=>`<div class="cm ${m.r}">${chatMd(m.t)}</div>`).join(''):`<div class="m">اسأل عن صفقاتك، أو سهم معين (اكتب الكود زي COMI)، أو ليه النظام قرر كده. الموظف بيشوف نفس أرقام التطبيق.</div>
     <div class="chips" style="margin-top:8px">${['صفقاتي عاملة إيه؟','ليه مفيش صفقات النهارده؟','اشرحلي تقرير النهارده ببساطة'].map(t=>`<span class="chip" data-q="${esc(t)}" style="cursor:pointer">${esc(t)}</span>`).join('')}</div>`}</div>
    <div class="chin"><input type="text" id="chq" placeholder="اكتب سؤالك…" autocomplete="off"><button class="btn" id="chs" aria-label="ابعت">↑</button></div>
    <div class="m" style="font-size:11px;margin-top:6px">تحليل آلي مش نصيحة مالية. <a href="#" id="chk" style="color:var(--m)">غيّر المفتاح</a></div>`;
@@ -1885,9 +1958,19 @@ async function load(manual){
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
+  {const o=['ops','plan','mine','mkt','home','trust'],a=o.indexOf((document.querySelector('nav button.on')||{dataset:{}}).dataset.v),z=o.indexOf(b.dataset.v);if(a>=0&&z>=0&&a!==z&&!document.documentElement.dataset.slideLock)document.documentElement.dataset.slide=z>a?'next':'prev'}
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
   window.scrollTo({top:0,behavior:'smooth'});if(b.dataset.v==='ops')animateRings(document);if(b.dataset.v==='plan'&&DATA)renderPlan();if(b.dataset.v==='home')renderHouse().catch(()=>{});if(b.dataset.v!=='home')clearInterval(HPLAY)});
+/* swipe between tabs like a modern app (RTL: swipe left = the next tab), with a slide transition */
+(function(){const order=['ops','plan','mine','mkt','home','trust'];let x0=null,y0=null,ok=false;
+  const skip=t=>t.closest('input,textarea,select,.sheet,.lad,table,.sortbar,.chips,.hsvg,[data-noswipe]')||(()=>{for(let e=t;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&e.scrollWidth>e.clientWidth)return true}return false})();
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=!skip(e.target)&&!$('sheet').classList.contains('on');x0=t.clientX;y0=t.clientY},{passive:true});
+  document.addEventListener('touchend',e=>{if(!ok||x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6)return;
+    const cur=(document.querySelector('nav button.on')||{}).dataset;const i=order.indexOf(cur?cur.v:'ops');const j=dx<0?i+1:i-1;
+    if(j<0||j>=order.length)return;const b=document.querySelector(`nav button[data-v="${order[j]}"]`);
+    document.documentElement.dataset.slide=dx<0?'next':'prev';b.click()},{passive:true});})();
 $('rf').onclick=()=>{buzz();load(true)};
 $('cfg').onclick=()=>{buzz();openSettings()};
 $('fab').onclick=openChat;
@@ -1897,6 +1980,7 @@ renderSettings();$('settings').innerHTML='';
 if(APP){try{syncApp();APP.setPriceAlerts&&APP.setPriceAlerts(JSON.stringify(pAlerts()));syncFavs()}catch(e){}}  // the background alarms always know the trades the page has
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(APP&&settingsOpen())openSettings()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
 window.addEventListener('offline',()=>{if(DATA)renderHead()});window.addEventListener('online',()=>{NETFAIL=false;load()});
 load();setInterval(load,60000);
 </script>

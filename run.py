@@ -729,6 +729,15 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
     out["alerts"] += brief_alert(out.get("brief"), bar_date)
+    try:   # Shady's latest message rings once on the phone
+        emp = _load(os.path.join(out_dir, "employee.json")) or {}
+        msgs = emp.get("messages") or []
+        if msgs and msgs[-1].get("date") == (bar_date or ""):
+            mm_ = msgs[-1]
+            out["alerts"].append({"id": f"shady:{mm_['date']}", "type": "decision", "symbol": "", "at": 0,
+                                  "title": "💬 رسالة من شادي", "body": mm_["text"][:220]})
+    except Exception:  # noqa: BLE001
+        pass
     if provider == "yahoo":   # the news desk: market feed, stock headlines, event alerts, the library
         try:
             watch = set(card_syms) | {p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")}

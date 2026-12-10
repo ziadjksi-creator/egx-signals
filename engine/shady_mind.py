@@ -280,6 +280,19 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
             act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
             continue
         J = _json(text)
+        if J.get("summary") and srcs:   # inner dialogue: he checks his own summary against what he read
+            try:
+                ct, _ = news._call(key, news_persona() + "راجع الملخص اللي كتبته: هل فيه أي معلومة مش موجودة في المصادر دي أو مبالغ فيها؟\n"
+                                   f"المصادر: {', '.join(x['title'] for x in srcs)}\nالملخص: {J['summary']}\n"
+                                   'رد JSON بس: {"ok": true أو false, "fixed": "الملخص بعد التصحيح لو محتاج"}', search=False)
+                C = _json(ct)
+                if C.get("ok") is False and C.get("fixed"):
+                    J["summary"] = C["fixed"]
+                    act("self_check", "راجع نفسه ولقى حاجة مش مضبوطة في ملخصه فصلّحها", 3, "desk")
+                else:
+                    act("self_check", "راجع ملخصه على المصادر وطلع مظبوط", 1, "desk")
+            except Exception:  # noqa: BLE001
+                pass
         entry = {"date": today, "topic": item["q"], "from": item.get("from"), "summary": str(J.get("summary") or text)[:900],
                  "points": [str(p)[:240] for p in (J.get("points") or [])][:5], "sources": srcs, "model": model}
         lib.append(entry)
