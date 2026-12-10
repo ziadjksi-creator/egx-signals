@@ -1,6 +1,6 @@
 {
- "version": "0.60.1",
- "generated_at": "2026-12-10T20:16:37Z",
+ "version": "0.61.0",
+ "generated_at": "2026-12-10T20:30:32Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -15886,6 +15886,19 @@
   },
   "beats_bank": true
  },
+ "signals_bench": {
+  "n": 28899,
+  "avg_gross_pct": 1.286,
+  "win_pct": 50.6,
+  "gate_closed": {
+   "n": 774,
+   "avg_gross_pct": -0.428
+  },
+  "gate_open": {
+   "n": 28125,
+   "avg_gross_pct": 1.334
+  }
+ },
  "system_without_gap_rule": {
   "max_positions": 2,
   "selected_patterns": 29,
@@ -16251,5 +16264,5 @@
   "APPC.CA: from TradingView (554 bars)",
   "BIGP.CA: adjusted 2018-09-02 x3/7"
  ],
- "runtime_s": 510
+ "runtime_s": 454
 }
