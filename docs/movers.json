@@ -1,62 +1,62 @@
 {
- "generated": "2026-12-10T17:40Z",
+ "generated": "2026-12-10T18:47Z",
  "period": {
   "start": "2013-04-01",
   "end": "2026-12-08"
  },
- "oos_from": "2023-03-28",
+ "oos_from": "2022-11-16",
  "stocks": 242,
- "liquid_stock_days": 142825,
+ "liquid_stock_days": 156797,
  "fee_round_trip_pct": 0.2,
  "per_day": {
-  "avg_big5": 7.8,
-  "median_big5": 6.0,
-  "avg_huge9": 2.6,
-  "avg_liquid": 143.0,
-  "days_with_huge9_pct": 76.3,
-  "days": 999
+  "avg_big5": 8.8,
+  "median_big5": 7.0,
+  "avg_huge9": 2.9,
+  "avg_liquid": 159.0,
+  "days_with_huge9_pct": 85.2,
+  "days": 985
  },
  "base_rate": {
-  "big5_pct": 5.43,
+  "big5_pct": 5.53,
   "huge9_pct": 1.81
  },
  "foresight": [
   {
    "name": "قايمة المحلل (كل الإشارات)",
-   "stock_days": 22994,
-   "hit5_pct": 4.9,
-   "lift5": 0.91,
+   "stock_days": 28951,
+   "hit5_pct": 5.0,
+   "lift5": 0.9,
    "hit9_pct": 1.5,
-   "recall5_pct": 14.6
+   "recall5_pct": 16.6
   },
   {
    "name": "أعلى سهمين في قايمة المحلل",
-   "stock_days": 1746,
-   "hit5_pct": 10.5,
-   "lift5": 1.93,
-   "hit9_pct": 3.4,
-   "recall5_pct": 2.4
+   "stock_days": 1907,
+   "hit5_pct": 10.1,
+   "lift5": 1.82,
+   "hit9_pct": 3.3,
+   "recall5_pct": 2.2
   },
   {
    "name": "طلع 5%+ امبارح (مطاردة الصاعد)",
-   "stock_days": 7996,
+   "stock_days": 8933,
    "hit5_pct": 14.4,
-   "lift5": 2.65,
-   "hit9_pct": 6.9,
+   "lift5": 2.6,
+   "hit9_pct": 6.8,
    "recall5_pct": 14.8
   },
   {
    "name": "حجم تداول ضعف المتوسط امبارح",
-   "stock_days": 16521,
-   "hit5_pct": 8.5,
-   "lift5": 1.57,
+   "stock_days": 18092,
+   "hit5_pct": 8.7,
+   "lift5": 1.58,
    "hit9_pct": 3.8,
    "recall5_pct": 18.2
   },
   {
    "name": "أي سهم عشوائي (المعدل الطبيعي)",
-   "stock_days": 142825,
-   "hit5_pct": 5.4,
+   "stock_days": 156797,
+   "hit5_pct": 5.5,
    "lift5": 1.0,
    "hit9_pct": 1.8,
    "recall5_pct": 100.0
@@ -64,271 +64,271 @@
  ],
  "chasing": {
   "all": {
-   "risers": 7756,
+   "risers": 8678,
    "next_open_gap": {
-    "n": 7755,
+    "n": 8677,
     "avg_pct": -0.04,
     "median_pct": 0.0,
     "win_pct": 0.8
    },
    "close_1": {
-    "n": 7755,
-    "avg_pct": 0.28,
-    "median_pct": -0.52,
-    "win_pct": 41.5,
-    "vs_market_pct": 0.15
+    "n": 8677,
+    "avg_pct": 0.29,
+    "median_pct": -0.47,
+    "win_pct": 41.7,
+    "vs_market_pct": 0.17
    },
    "open_1": {
-    "n": 7755,
-    "avg_pct": 0.32,
-    "median_pct": -0.5,
-    "win_pct": 41.9,
-    "vs_market_pct": 0.2
+    "n": 8677,
+    "avg_pct": 0.33,
+    "median_pct": -0.43,
+    "win_pct": 42.0,
+    "vs_market_pct": 0.21
    },
    "close_5": {
-    "n": 7730,
-    "avg_pct": 1.34,
-    "median_pct": -0.5,
-    "win_pct": 46.7,
-    "vs_market_pct": 0.43
+    "n": 8649,
+    "avg_pct": 1.38,
+    "median_pct": -0.44,
+    "win_pct": 47.1,
+    "vs_market_pct": 0.44
    },
    "open_5": {
-    "n": 7730,
-    "avg_pct": 1.38,
-    "median_pct": -0.46,
-    "win_pct": 47.0,
-    "vs_market_pct": 0.47
+    "n": 8649,
+    "avg_pct": 1.42,
+    "median_pct": -0.41,
+    "win_pct": 47.3,
+    "vs_market_pct": 0.49
    },
    "close_10": {
-    "n": 7674,
-    "avg_pct": 2.28,
-    "median_pct": -0.42,
-    "win_pct": 47.9,
-    "vs_market_pct": 0.35
+    "n": 8594,
+    "avg_pct": 2.31,
+    "median_pct": -0.39,
+    "win_pct": 48.0,
+    "vs_market_pct": 0.36
    },
    "open_10": {
-    "n": 7674,
-    "avg_pct": 2.33,
-    "median_pct": -0.4,
-    "win_pct": 48.0,
+    "n": 8594,
+    "avg_pct": 2.35,
+    "median_pct": -0.35,
+    "win_pct": 48.2,
     "vs_market_pct": 0.4
    }
   },
   "bull": {
-   "risers": 4629,
+   "risers": 6092,
    "next_open_gap": {
-    "n": 4629,
-    "avg_pct": -0.03,
+    "n": 6092,
+    "avg_pct": -0.02,
     "median_pct": 0.0,
-    "win_pct": 0.5
+    "win_pct": 0.6
    },
    "close_1": {
-    "n": 4629,
+    "n": 6092,
     "avg_pct": 0.35,
-    "median_pct": -0.61,
-    "win_pct": 40.7,
-    "vs_market_pct": 0.25
+    "median_pct": -0.55,
+    "win_pct": 41.1,
+    "vs_market_pct": 0.27
    },
    "open_1": {
-    "n": 4629,
+    "n": 6092,
     "avg_pct": 0.38,
-    "median_pct": -0.6,
-    "win_pct": 41.0,
+    "median_pct": -0.54,
+    "win_pct": 41.4,
     "vs_market_pct": 0.29
    },
    "close_5": {
-    "n": 4615,
-    "avg_pct": 2.02,
-    "median_pct": -0.36,
-    "win_pct": 47.8,
-    "vs_market_pct": 0.75
+    "n": 6083,
+    "avg_pct": 1.86,
+    "median_pct": -0.44,
+    "win_pct": 47.2,
+    "vs_market_pct": 0.82
    },
    "open_5": {
-    "n": 4615,
-    "avg_pct": 2.06,
-    "median_pct": -0.3,
-    "win_pct": 48.0,
-    "vs_market_pct": 0.79
+    "n": 6083,
+    "avg_pct": 1.89,
+    "median_pct": -0.41,
+    "win_pct": 47.3,
+    "vs_market_pct": 0.85
    },
    "close_10": {
-    "n": 4586,
-    "avg_pct": 3.18,
-    "median_pct": -0.24,
-    "win_pct": 48.8,
-    "vs_market_pct": 0.67
+    "n": 6078,
+    "avg_pct": 2.81,
+    "median_pct": -0.45,
+    "win_pct": 47.9,
+    "vs_market_pct": 0.72
    },
    "open_10": {
-    "n": 4586,
-    "avg_pct": 3.22,
-    "median_pct": -0.2,
-    "win_pct": 48.9,
-    "vs_market_pct": 0.71
+    "n": 6078,
+    "avg_pct": 2.84,
+    "median_pct": -0.42,
+    "win_pct": 48.0,
+    "vs_market_pct": 0.75
    }
   },
   "neutral": {
-   "risers": 1605,
+   "risers": 1358,
    "next_open_gap": {
-    "n": 1604,
-    "avg_pct": -0.0,
+    "n": 1358,
+    "avg_pct": -0.06,
     "median_pct": 0.0,
-    "win_pct": 0.9
+    "win_pct": 0.8
    },
    "close_1": {
-    "n": 1604,
-    "avg_pct": 0.14,
-    "median_pct": -0.38,
-    "win_pct": 42.0,
-    "vs_market_pct": 0.09
+    "n": 1358,
+    "avg_pct": 0.18,
+    "median_pct": -0.3,
+    "win_pct": 42.9,
+    "vs_market_pct": 0.01
    },
    "open_1": {
-    "n": 1604,
-    "avg_pct": 0.14,
-    "median_pct": -0.38,
-    "win_pct": 42.0,
-    "vs_market_pct": 0.1
+    "n": 1358,
+    "avg_pct": 0.24,
+    "median_pct": -0.2,
+    "win_pct": 43.4,
+    "vs_market_pct": 0.07
    },
    "close_5": {
-    "n": 1596,
-    "avg_pct": 0.37,
-    "median_pct": -1.08,
-    "win_pct": 43.0,
-    "vs_market_pct": 0.18
+    "n": 1357,
+    "avg_pct": 0.38,
+    "median_pct": -0.87,
+    "win_pct": 43.6,
+    "vs_market_pct": -0.3
    },
    "open_5": {
-    "n": 1596,
-    "avg_pct": 0.37,
-    "median_pct": -1.08,
-    "win_pct": 43.2,
-    "vs_market_pct": 0.18
+    "n": 1357,
+    "avg_pct": 0.44,
+    "median_pct": -0.85,
+    "win_pct": 43.8,
+    "vs_market_pct": -0.24
    },
    "close_10": {
-    "n": 1570,
-    "avg_pct": 0.64,
-    "median_pct": -1.15,
-    "win_pct": 43.8,
-    "vs_market_pct": -0.06
+    "n": 1354,
+    "avg_pct": 0.69,
+    "median_pct": -0.86,
+    "win_pct": 44.7,
+    "vs_market_pct": -0.65
    },
    "open_10": {
-    "n": 1570,
-    "avg_pct": 0.65,
-    "median_pct": -1.13,
-    "win_pct": 43.9,
-    "vs_market_pct": -0.06
+    "n": 1354,
+    "avg_pct": 0.75,
+    "median_pct": -0.74,
+    "win_pct": 44.8,
+    "vs_market_pct": -0.59
    }
   },
   "bear": {
-   "risers": 1522,
+   "risers": 1228,
    "next_open_gap": {
-    "n": 1522,
-    "avg_pct": -0.11,
+    "n": 1227,
+    "avg_pct": -0.09,
     "median_pct": 0.0,
-    "win_pct": 1.4
+    "win_pct": 1.6
    },
    "close_1": {
-    "n": 1522,
-    "avg_pct": 0.19,
-    "median_pct": -0.34,
-    "win_pct": 43.7,
-    "vs_market_pct": -0.09
-   },
-   "open_1": {
-    "n": 1522,
-    "avg_pct": 0.3,
+    "n": 1227,
+    "avg_pct": 0.13,
     "median_pct": -0.2,
-    "win_pct": 44.5,
-    "vs_market_pct": 0.03
-   },
-   "close_5": {
-    "n": 1519,
-    "avg_pct": 0.28,
-    "median_pct": -0.38,
-    "win_pct": 47.5,
-    "vs_market_pct": -0.29
-   },
-   "open_5": {
-    "n": 1519,
-    "avg_pct": 0.39,
-    "median_pct": -0.28,
-    "win_pct": 47.8,
+    "win_pct": 43.4,
     "vs_market_pct": -0.18
    },
-   "close_10": {
-    "n": 1518,
-    "avg_pct": 1.27,
+   "open_1": {
+    "n": 1227,
+    "avg_pct": 0.23,
     "median_pct": -0.2,
-    "win_pct": 49.3,
-    "vs_market_pct": -0.19
+    "win_pct": 43.9,
+    "vs_market_pct": -0.08
+   },
+   "close_5": {
+    "n": 1209,
+    "avg_pct": 0.06,
+    "median_pct": 0.08,
+    "win_pct": 50.5,
+    "vs_market_pct": -0.62
+   },
+   "open_5": {
+    "n": 1209,
+    "avg_pct": 0.16,
+    "median_pct": 0.09,
+    "win_pct": 50.8,
+    "vs_market_pct": -0.52
+   },
+   "close_10": {
+    "n": 1162,
+    "avg_pct": 1.58,
+    "median_pct": 1.1,
+    "win_pct": 52.8,
+    "vs_market_pct": -0.34
    },
    "open_10": {
-    "n": 1518,
-    "avg_pct": 1.37,
-    "median_pct": -0.2,
-    "win_pct": 49.5,
-    "vs_market_pct": -0.09
+    "n": 1162,
+    "avg_pct": 1.67,
+    "median_pct": 1.12,
+    "win_pct": 53.0,
+    "vs_market_pct": -0.25
    }
   },
   "huge_9": {
-   "risers": 2578,
+   "risers": 2845,
    "next_open_gap": {
-    "n": 2578,
-    "avg_pct": -0.04,
+    "n": 2845,
+    "avg_pct": -0.05,
     "median_pct": 0.0,
     "win_pct": 1.0
    },
    "close_1": {
-    "n": 2578,
-    "avg_pct": 0.73,
-    "median_pct": -0.59,
-    "win_pct": 43.7,
-    "vs_market_pct": 0.64
+    "n": 2845,
+    "avg_pct": 0.7,
+    "median_pct": -0.52,
+    "win_pct": 43.5,
+    "vs_market_pct": 0.62
    },
    "open_1": {
-    "n": 2578,
-    "avg_pct": 0.77,
-    "median_pct": -0.52,
-    "win_pct": 44.1,
-    "vs_market_pct": 0.69
+    "n": 2845,
+    "avg_pct": 0.75,
+    "median_pct": -0.46,
+    "win_pct": 43.9,
+    "vs_market_pct": 0.67
    },
    "close_5": {
-    "n": 2570,
-    "avg_pct": 2.2,
-    "median_pct": -0.43,
-    "win_pct": 47.5,
-    "vs_market_pct": 1.3
+    "n": 2835,
+    "avg_pct": 2.26,
+    "median_pct": -0.39,
+    "win_pct": 47.6,
+    "vs_market_pct": 1.37
    },
    "open_5": {
-    "n": 2570,
-    "avg_pct": 2.25,
-    "median_pct": -0.4,
-    "win_pct": 47.7,
-    "vs_market_pct": 1.36
+    "n": 2835,
+    "avg_pct": 2.32,
+    "median_pct": -0.31,
+    "win_pct": 47.8,
+    "vs_market_pct": 1.42
    },
    "close_10": {
-    "n": 2556,
-    "avg_pct": 3.11,
+    "n": 2821,
+    "avg_pct": 3.13,
     "median_pct": -0.51,
-    "win_pct": 48.0,
-    "vs_market_pct": 1.11
-   },
-   "open_10": {
-    "n": 2556,
-    "avg_pct": 3.17,
-    "median_pct": -0.43,
     "win_pct": 48.1,
     "vs_market_pct": 1.16
+   },
+   "open_10": {
+    "n": 2821,
+    "avg_pct": 3.19,
+    "median_pct": -0.43,
+    "win_pct": 48.2,
+    "vs_market_pct": 1.22
    }
   }
  },
  "hindsight_top1": {
   "note": "لو اشتريت أعلى سهم طالع كل يوم الصبح اللي بعده وبعته بعد 5 أيام",
-  "n": 994,
-  "avg_pct": 2.65,
-  "median_pct": -0.1,
-  "win_pct": 49.7
+  "n": 980,
+  "avg_pct": 3.38,
+  "median_pct": 0.43,
+  "win_pct": 51.6
  },
  "latest_session": {
   "date": "2026-12-09",
-  "regime": "neutral",
+  "regime": "bear",
   "top": [
    {
     "sym": "INFI.CA",
@@ -360,6 +360,16 @@
     "top2_day_before": false,
     "rose_5_day_before": false,
     "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "GTWL.CA",
+    "change_pct": 3.56,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "الماكد يعبر الصفر"
+    ]
    },
    {
     "sym": "AMII.CA",
@@ -420,31 +430,55 @@
     "bullish_patterns_day_before": [
      "المثلث المتماثل"
     ]
-   },
-   {
-    "sym": "BINV.CA",
-    "change_pct": 1.47,
-    "on_list_day_before": false,
-    "top2_day_before": false,
-    "rose_5_day_before": false,
-    "bullish_patterns_day_before": []
    }
   ]
  },
+ "chase_system": {
+  "with_gate": {
+   "trades": 407,
+   "win_rate_pct": 55.3,
+   "cagr_pct": 64.5,
+   "total_return_pct": 656.0,
+   "max_drawdown_pct": -22.5,
+   "edge_pct": 1.524,
+   "t": 4.13,
+   "beats_random_pct": 100.0
+  },
+  "without_gate": {
+   "trades": 433,
+   "win_rate_pct": 54.5,
+   "cagr_pct": 60.2,
+   "total_return_pct": 578.1,
+   "max_drawdown_pct": -22.5,
+   "edge_pct": 1.382,
+   "t": 3.77,
+   "beats_random_pct": 100.0
+  },
+  "system": {
+   "trades": 354,
+   "win_rate_pct": 54.5,
+   "cagr_pct": 60.9,
+   "total_return_pct": 590.4,
+   "max_drawdown_pct": -16.0,
+   "edge_pct": 1.335,
+   "t": 3.46,
+   "beats_random_pct": 100.0
+  }
+ },
  "market_gate": {
   "with": {
-   "trades": 328,
-   "win_rate_pct": 55.8,
-   "cagr_pct": 67.8,
-   "total_return_pct": 579.1,
-   "max_drawdown_pct": -20.5
+   "trades": 354,
+   "win_rate_pct": 54.5,
+   "cagr_pct": 60.9,
+   "total_return_pct": 590.4,
+   "max_drawdown_pct": -16.0
   },
   "without": {
-   "trades": 347,
-   "win_rate_pct": 54.5,
-   "cagr_pct": 61.1,
-   "total_return_pct": 484.7,
-   "max_drawdown_pct": -21.7
+   "trades": 373,
+   "win_rate_pct": 52.5,
+   "cagr_pct": 53.4,
+   "total_return_pct": 469.4,
+   "max_drawdown_pct": -18.9
   },
   "gate_breadth_pct": 35
  }
