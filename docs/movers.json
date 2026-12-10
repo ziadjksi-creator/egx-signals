@@ -1,0 +1,446 @@
+{
+ "generated": "2026-12-10T17:12Z",
+ "period": {
+  "start": "2013-04-01",
+  "end": "2026-12-08"
+ },
+ "oos_from": "2022-11-16",
+ "stocks": 242,
+ "liquid_stock_days": 156797,
+ "fee_round_trip_pct": 0.2,
+ "per_day": {
+  "avg_big5": 8.8,
+  "median_big5": 7.0,
+  "avg_huge9": 2.9,
+  "avg_liquid": 159.0,
+  "days_with_huge9_pct": 85.2,
+  "days": 985
+ },
+ "base_rate": {
+  "big5_pct": 5.52,
+  "huge9_pct": 1.81
+ },
+ "foresight": [
+  {
+   "name": "قايمة المحلل (كل الإشارات)",
+   "stock_days": 28950,
+   "hit5_pct": 5.0,
+   "lift5": 0.9,
+   "hit9_pct": 1.5,
+   "recall5_pct": 16.6
+  },
+  {
+   "name": "أعلى سهمين في قايمة المحلل",
+   "stock_days": 1907,
+   "hit5_pct": 10.1,
+   "lift5": 1.82,
+   "hit9_pct": 3.3,
+   "recall5_pct": 2.2
+  },
+  {
+   "name": "طلع 5%+ امبارح (مطاردة الصاعد)",
+   "stock_days": 8914,
+   "hit5_pct": 14.4,
+   "lift5": 2.6,
+   "hit9_pct": 6.8,
+   "recall5_pct": 14.8
+  },
+  {
+   "name": "حجم تداول ضعف المتوسط امبارح",
+   "stock_days": 18091,
+   "hit5_pct": 8.7,
+   "lift5": 1.58,
+   "hit9_pct": 3.8,
+   "recall5_pct": 18.2
+  },
+  {
+   "name": "أي سهم عشوائي (المعدل الطبيعي)",
+   "stock_days": 156797,
+   "hit5_pct": 5.5,
+   "lift5": 1.0,
+   "hit9_pct": 1.8,
+   "recall5_pct": 100.0
+  }
+ ],
+ "chasing": {
+  "all": {
+   "risers": 8661,
+   "next_open_gap": {
+    "n": 8660,
+    "avg_pct": -0.04,
+    "median_pct": 0.0,
+    "win_pct": 0.7
+   },
+   "close_1": {
+    "n": 8660,
+    "avg_pct": 0.3,
+    "median_pct": -0.46,
+    "win_pct": 41.7,
+    "vs_market_pct": 0.18
+   },
+   "open_1": {
+    "n": 8660,
+    "avg_pct": 0.34,
+    "median_pct": -0.43,
+    "win_pct": 42.1,
+    "vs_market_pct": 0.21
+   },
+   "close_5": {
+    "n": 8632,
+    "avg_pct": 1.39,
+    "median_pct": -0.44,
+    "win_pct": 47.1,
+    "vs_market_pct": 0.45
+   },
+   "open_5": {
+    "n": 8632,
+    "avg_pct": 1.43,
+    "median_pct": -0.41,
+    "win_pct": 47.3,
+    "vs_market_pct": 0.49
+   },
+   "close_10": {
+    "n": 8577,
+    "avg_pct": 2.32,
+    "median_pct": -0.36,
+    "win_pct": 48.1,
+    "vs_market_pct": 0.36
+   },
+   "open_10": {
+    "n": 8577,
+    "avg_pct": 2.35,
+    "median_pct": -0.33,
+    "win_pct": 48.2,
+    "vs_market_pct": 0.4
+   }
+  },
+  "bull": {
+   "risers": 6091,
+   "next_open_gap": {
+    "n": 6091,
+    "avg_pct": -0.02,
+    "median_pct": 0.0,
+    "win_pct": 0.5
+   },
+   "close_1": {
+    "n": 6091,
+    "avg_pct": 0.36,
+    "median_pct": -0.54,
+    "win_pct": 41.1,
+    "vs_market_pct": 0.27
+   },
+   "open_1": {
+    "n": 6091,
+    "avg_pct": 0.38,
+    "median_pct": -0.53,
+    "win_pct": 41.4,
+    "vs_market_pct": 0.3
+   },
+   "close_5": {
+    "n": 6082,
+    "avg_pct": 1.86,
+    "median_pct": -0.43,
+    "win_pct": 47.2,
+    "vs_market_pct": 0.83
+   },
+   "open_5": {
+    "n": 6082,
+    "avg_pct": 1.89,
+    "median_pct": -0.41,
+    "win_pct": 47.4,
+    "vs_market_pct": 0.85
+   },
+   "close_10": {
+    "n": 6077,
+    "avg_pct": 2.82,
+    "median_pct": -0.43,
+    "win_pct": 48.0,
+    "vs_market_pct": 0.72
+   },
+   "open_10": {
+    "n": 6077,
+    "avg_pct": 2.84,
+    "median_pct": -0.41,
+    "win_pct": 48.1,
+    "vs_market_pct": 0.74
+   }
+  },
+  "neutral": {
+   "risers": 1347,
+   "next_open_gap": {
+    "n": 1347,
+    "avg_pct": -0.06,
+    "median_pct": 0.0,
+    "win_pct": 0.8
+   },
+   "close_1": {
+    "n": 1347,
+    "avg_pct": 0.18,
+    "median_pct": -0.31,
+    "win_pct": 42.8,
+    "vs_market_pct": 0.02
+   },
+   "open_1": {
+    "n": 1347,
+    "avg_pct": 0.25,
+    "median_pct": -0.23,
+    "win_pct": 43.4,
+    "vs_market_pct": 0.08
+   },
+   "close_5": {
+    "n": 1346,
+    "avg_pct": 0.38,
+    "median_pct": -0.9,
+    "win_pct": 43.5,
+    "vs_market_pct": -0.29
+   },
+   "open_5": {
+    "n": 1346,
+    "avg_pct": 0.44,
+    "median_pct": -0.87,
+    "win_pct": 43.7,
+    "vs_market_pct": -0.23
+   },
+   "close_10": {
+    "n": 1343,
+    "avg_pct": 0.66,
+    "median_pct": -0.89,
+    "win_pct": 44.6,
+    "vs_market_pct": -0.65
+   },
+   "open_10": {
+    "n": 1343,
+    "avg_pct": 0.72,
+    "median_pct": -0.77,
+    "win_pct": 44.8,
+    "vs_market_pct": -0.59
+   }
+  },
+  "bear": {
+   "risers": 1223,
+   "next_open_gap": {
+    "n": 1222,
+    "avg_pct": -0.08,
+    "median_pct": 0.0,
+    "win_pct": 1.6
+   },
+   "close_1": {
+    "n": 1222,
+    "avg_pct": 0.17,
+    "median_pct": -0.2,
+    "win_pct": 43.5,
+    "vs_market_pct": -0.15
+   },
+   "open_1": {
+    "n": 1222,
+    "avg_pct": 0.25,
+    "median_pct": -0.2,
+    "win_pct": 44.0,
+    "vs_market_pct": -0.06
+   },
+   "close_5": {
+    "n": 1204,
+    "avg_pct": 0.09,
+    "median_pct": 0.08,
+    "win_pct": 50.5,
+    "vs_market_pct": -0.6
+   },
+   "open_5": {
+    "n": 1204,
+    "avg_pct": 0.18,
+    "median_pct": 0.09,
+    "win_pct": 50.8,
+    "vs_market_pct": -0.51
+   },
+   "close_10": {
+    "n": 1157,
+    "avg_pct": 1.6,
+    "median_pct": 1.11,
+    "win_pct": 52.9,
+    "vs_market_pct": -0.33
+   },
+   "open_10": {
+    "n": 1157,
+    "avg_pct": 1.68,
+    "median_pct": 1.14,
+    "win_pct": 53.1,
+    "vs_market_pct": -0.25
+   }
+  },
+  "huge_9": {
+   "risers": 2837,
+   "next_open_gap": {
+    "n": 2837,
+    "avg_pct": -0.04,
+    "median_pct": 0.0,
+    "win_pct": 1.0
+   },
+   "close_1": {
+    "n": 2837,
+    "avg_pct": 0.72,
+    "median_pct": -0.52,
+    "win_pct": 43.6,
+    "vs_market_pct": 0.63
+   },
+   "open_1": {
+    "n": 2837,
+    "avg_pct": 0.76,
+    "median_pct": -0.47,
+    "win_pct": 44.0,
+    "vs_market_pct": 0.67
+   },
+   "close_5": {
+    "n": 2827,
+    "avg_pct": 2.28,
+    "median_pct": -0.37,
+    "win_pct": 47.7,
+    "vs_market_pct": 1.37
+   },
+   "open_5": {
+    "n": 2827,
+    "avg_pct": 2.33,
+    "median_pct": -0.31,
+    "win_pct": 47.9,
+    "vs_market_pct": 1.42
+   },
+   "close_10": {
+    "n": 2813,
+    "avg_pct": 3.17,
+    "median_pct": -0.43,
+    "win_pct": 48.2,
+    "vs_market_pct": 1.19
+   },
+   "open_10": {
+    "n": 2813,
+    "avg_pct": 3.22,
+    "median_pct": -0.41,
+    "win_pct": 48.2,
+    "vs_market_pct": 1.24
+   }
+  }
+ },
+ "hindsight_top1": {
+  "note": "لو اشتريت أعلى سهم طالع كل يوم الصبح اللي بعده وبعته بعد 5 أيام",
+  "n": 980,
+  "avg_pct": 3.35,
+  "median_pct": 0.33,
+  "win_pct": 51.4
+ },
+ "latest_session": {
+  "date": "2026-12-09",
+  "regime": "bear",
+  "top": [
+   {
+    "sym": "INFI.CA",
+    "change_pct": 8.41,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "ترند صاعد قوي إحصائيًا (Trend scanning)",
+     "ويليامز %R يخرج من التشبع"
+    ]
+   },
+   {
+    "sym": "CSAG.CA",
+    "change_pct": 4.74,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "تقاطع الاستوكاستك من التشبع",
+     "CCI يخرج من -100",
+     "ارتداد فيبوناتشي 50-61.8%"
+    ]
+   },
+   {
+    "sym": "GIHD.CA",
+    "change_pct": 4.02,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "GTWL.CA",
+    "change_pct": 3.56,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "AMII.CA",
+    "change_pct": 2.81,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "الابتلاع الشرائي",
+     "اختراق مقاومة رئيسية"
+    ]
+   },
+   {
+    "sym": "ETEL.CA",
+    "change_pct": 2.4,
+    "on_list_day_before": true,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "RSI يعبر 50",
+     "اختراق سحابة الإيشيموكو",
+     "ارتداد من متوسط 20 في ترند صاعد",
+     "انعكاس هايكن آشي"
+    ]
+   },
+   {
+    "sym": "RAYA.CA",
+    "change_pct": 1.93,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "EFIH.CA",
+    "change_pct": 1.82,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "تقاطع الاستوكاستك من التشبع"
+    ]
+   },
+   {
+    "sym": "ELSH.CA",
+    "change_pct": 1.62,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": []
+   },
+   {
+    "sym": "AMES.CA",
+    "change_pct": 1.5,
+    "on_list_day_before": false,
+    "top2_day_before": false,
+    "rose_5_day_before": false,
+    "bullish_patterns_day_before": [
+     "المثلث المتماثل"
+    ]
+   }
+  ]
+ },
+ "errors": [
+  "QNBE.CA: from TradingView (2599 bars)",
+  "QNBE.CA: adjusted 2020-06-08 x2/1",
+  "HDBK.CA: adjusted 2026-06-29 x1/2",
+  "MFPC.CA: adjusted 2024-01-02 x1/8",
+  "ALCN.CA: adjusted 2024-09-08 x1/2",
+  "BQDC.CA: from TradingView (659 bars)",
+  "ADIB.CA: adjusted 2025-05-26 x1/2",
+  "CANA.CA: adjusted 2026-04-06 x2/3",
+  "EFID.CA: adjusted 2025-05-26 x1/2",
+  "VLMRA.CA: from TradingView (1269 bars)"
+ ]
+}
