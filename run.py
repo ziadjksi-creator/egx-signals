@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, calendar_egx, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -286,6 +286,20 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
         c["committee"] = committee(c, gate_closed)
 
 
+def _corp_actions(adjusted):
+    """'ADIB.CA 2025-05-26 x1/2' -> {'ADIB.CA': [{'date': '2025-05-26', 'ratio': 0.5}]}: the price after the
+    action is `ratio` times the price before it (so shares held become shares / ratio)."""
+    out = {}
+    for a in adjusted:
+        try:
+            sym, day, frac = a.split()[:3]
+            n, d = frac.lstrip("x").split("/")
+            out.setdefault(sym, []).append({"date": day, "ratio": round(int(n) / int(d), 6)})
+        except (ValueError, ZeroDivisionError):
+            continue
+    return out
+
+
 def _jsonable(o):
     """numpy scalars -> plain Python (json can't write numpy bool/int)."""
     import numpy as np
@@ -398,6 +412,16 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     errors.append(f"today's bar from TradingView for {len(bars)} stocks (Yahoo not out yet)")
             except Exception as e:  # noqa: BLE001
                 errors.append(f"close bars: {type(e).__name__}: {str(e)[:80]}")
+    # the trading calendar: known holidays + ones announced in the news + weekdays that had no trading
+    cal_notes = []
+    try:
+        feed_items = (_load(os.path.join(out_dir, "news_feed.json")) or {}).get("items") or []
+        cal, cal_notes = calendar_egx.learn(out_dir, feed_items, dfs if provider == "yahoo" else None,
+                                            now.astimezone(ZoneInfo("Africa/Cairo")).date())
+    except Exception as e:  # noqa: BLE001
+        cal = calendar_egx.Calendar(calendar_egx.load(out_dir))
+        errors.append(f"calendar: {type(e).__name__}: {str(e)[:80]}")
+    jr.set_calendar(cal)
     scout = Scout().run(dfs, liquid=set(liquid) if liquid and provider == "yahoo" else None)
     analyst = Analyst(kb).run(scout)
     validated = strategy_validated(out_dir)
@@ -587,6 +611,12 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "provider": provider, "validated": validated, "mode": exe["mode"], "regime": scout["market"]["regime"],
            "session": session, "final": session == "closed", "bar_date": bar_date, "health": health,
            "app": _load_json(os.path.join(DOCS, "apk.json")),   # so the phone knows a newer app exists
+           "calendar": dict(cal.export(today_cairo), learned=cal_notes[:10]),
+           # bonus issues / splits repaired in the prices: the page re-scales your trades held over them
+           "corp_actions": _corp_actions(health.get("adjusted") or []),
+           # cash dividends of the last ~13 months (ex-date, EGP per share): the page credits them to your trades
+           "dividends": {s_: [x for x in v if x[0] >= str(today_cairo - dt.timedelta(days=400))]
+                         for s_, v in data.DIVIDENDS.items() if any(x[0] >= str(today_cairo - dt.timedelta(days=400)) for x in v)},
 
            "decision_date": final["date"], "live": live, "quotes": quotes,
            "spark": {s_: [round(float(x), 3) for x in dfs[s_]["close"].iloc[-63:]] for s_ in show if s_ in dfs

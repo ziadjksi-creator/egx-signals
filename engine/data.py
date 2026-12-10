@@ -24,12 +24,22 @@ def _clean(d: pd.DataFrame) -> pd.DataFrame:
     return d[~d.index.duplicated(keep="last")].sort_index()
 
 
+# cash dividends per share as paid (ex-date, EGP), filled by yahoo(); kept apart from the price frames so
+# nothing that reads prices changes. Used to credit dividends to trades held over an ex-date.
+DIVIDENDS = {}
+
+
 def yahoo(symbol: str, period="1y") -> pd.DataFrame:
     import yfinance as yf  # runs on GitHub Actions (open network); blocked in the build sandbox
     time.sleep(0.25)
     d = yf.Ticker(symbol).history(period=period, auto_adjust=False)
     if d is None or d.empty:
         raise ValueError("no data")
+    if "Dividends" in d:
+        dv = d["Dividends"]
+        dv = dv[dv > 0]
+        if len(dv):
+            DIVIDENDS[symbol] = [(str(pd.Timestamp(t).date()), round(float(v), 4)) for t, v in dv.items()]
     return _clean(d)
 
 

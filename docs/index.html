@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.43.0';
+const UI_VERSION='0.44.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -586,11 +586,29 @@ function renderMine(){
 /* ---------- your trades: start from a card, follow it, close it, capital grows ---------- */
 function fills(){try{return JSON.parse(store.get('fills','[]'))}catch(e){return[]}}
 function saveFills(a){store.set('fills',JSON.stringify(a));syncApp(a);try{autoBackup()}catch(e){}}
-function fillEGP(x){if(!(x.sell>0))return 0;const b=x.buy*x.q,s=x.sell*x.q;return s-b-orderCost(b)-orderCost(s)}
+/* cash dividends paid while you held the shares: bought before the ex-date and not sold before it.
+   Counted after ~10% tax to stay on the safe side. */
+const DIV_TAX=0.10;
+function fillDiv(x){const D=((DATA&&DATA.dividends)||{})[x.sym+'.CA']||[],from=x.date||x.start,to=x.sold||'9999';
+  if(!from||!(x.q>0))return 0;return D.filter(d=>d[0]>from&&d[0]<=to).reduce((a,d)=>a+d[1]*x.q*(1-DIV_TAX),0)}
+function fillEGP(x){if(!(x.sell>0))return 0;const b=x.buy*x.q,s=x.sell*x.q;return s-b-orderCost(b)-orderCost(s)+fillDiv(x)}
+/* a bonus issue or split happened while you held: Thndr shows more shares at a lower price, so the trade is
+   re-scaled the same way (shares / ratio, prices x ratio). Each action is applied once per trade. */
+function applyCorp(){const C=(DATA&&DATA.corp_actions)||{};if(!Object.keys(C).length)return;
+  const A=fills();let ch=[];
+  for(const x of A){const acts=C[x.sym+'.CA']||[],from=x.date||x.start;if(!from)continue;
+    for(const a of acts){if(!(a.ratio>0)||a.date<=from||(x.sold&&x.sold<a.date)||(x.adj||[]).includes(a.date))continue;
+      x.q=Math.round(x.q/a.ratio);for(const k of ['buy','stop','target'])if(x[k]>0)x[k]=+(x[k]*a.ratio).toFixed(3);
+      x.adj=(x.adj||[]).concat(a.date);x.adjnote=(x.adjnote||[]).concat(`${a.date}: ${a.ratio<1?'أسهم منحة/تجزئة':'تجميع أسهم'} • الكمية بقت ${x.q} والأسعار ×${(+a.ratio).toFixed(3)}`);ch.push(x.sym)}}
+  if(ch.length){saveFills(A);toast(`عدّلت صفقة ${[...new Set(ch)].join('، ')} بسبب أسهم منحة أو تجزئة`)}}
 function fillNet(x){if(!(x.sell>0))return null;return fillEGP(x)/(x.buy*x.q)*100}
 function cairoParts(d){const o={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d).forEach(p=>o[p.type]=p.value);
   return{date:`${o.year}-${o.month}-${o.day}`,hm:(+o.hour%24)*60+(+o.minute),wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
-const isTD=ds=>{const w=new Date(ds+'T12:00:00Z').getUTCDay();return w!==5&&w!==6};
+const CALH=()=>(DATA&&DATA.calendar&&DATA.calendar.holidays)||{};
+const isTD=ds=>{const w=new Date(ds+'T12:00:00Z').getUTCDay();return w!==5&&w!==6&&!CALH()[ds]};
+/* session close: 14:30, or 13:30 during Ramadan (from the server's calendar) */
+function closeHM(ds){const R=(DATA&&DATA.calendar&&DATA.calendar.ramadan)||[];return R.some(r=>ds>=r[0]&&ds<=r[1])?[13,30]:[14,30]}
+const closeTxt=ds=>{const [h,m]=closeHM(ds);return `${h>12?h-12:h}:${String(m).padStart(2,'0')}`};
 function addTD(ds,n){let d=new Date(ds+'T12:00:00Z');while(!isTD(d.toISOString().slice(0,10)))d.setUTCDate(d.getUTCDate()+1);
   for(let k=0;k<n;){d.setUTCDate(d.getUTCDate()+1);if(isTD(d.toISOString().slice(0,10)))k++}return d.toISOString().slice(0,10)}
 function tdBetween(a,b){let n=0,d=new Date(a+'T12:00:00Z');const e=new Date(b+'T12:00:00Z');while(d<=e){if(isTD(d.toISOString().slice(0,10)))n++;d.setUTCDate(d.getUTCDate()+1)}return n}
@@ -599,11 +617,12 @@ function cairoMs(ds,h,m){const guess=Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+d
   const diff=(p.date===ds?p.hm:(p.date>ds?p.hm+1440:p.hm-1440))-(h*60+m);return guess-diff*60000}
 const localT=ms=>new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'});
 function sessionInfo(){const now=new Date(),c=cairoParts(now),td=isTD(c.date);
-  const open=cairoMs(c.date,10,0),close=cairoMs(c.date,14,30);
-  if(td&&c.hm>=600&&c.hm<870)return{on:true,t:`🟢 الجلسة شغالة • بتقفل الساعة 2:30 بتوقيت مصر (${localT(close)} عندك)`};
+  const [ch,cm]=closeHM(c.date),open=cairoMs(c.date,10,0),close=cairoMs(c.date,ch,cm);
+  if(td&&c.hm>=600&&c.hm<ch*60+cm)return{on:true,t:`🟢 الجلسة شغالة • بتقفل الساعة ${closeTxt(c.date)} بتوقيت مصر (${localT(close)} عندك)`};
   let nd=td&&c.hm<600?c.date:addTD(c.date,1);if(!isTD(nd))nd=addTD(nd,0);
-  return{on:false,t:`🔴 السوق مقفول • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر (${localT(cairoMs(nd,10,0))} عندك) وبتقفل 2:30`}}
-function syncApp(a){try{APP&&APP.setTrades&&APP.setTrades(JSON.stringify((a||fills()).filter(x=>!(x.sell>0)&&x.stop).map(x=>({id:x.id,sym:x.sym,buy:x.buy,q:x.q,stop:x.stop,target:x.target,due_ms:x.due_ms}))))}catch(e){}}
+  const hol=CALH()[c.date];if(hol)return{on:false,t:`🏖️ النهارده إجازة البورصة (${esc(hol)}) • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر`};
+  return{on:false,t:`🔴 السوق مقفول • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر (${localT(cairoMs(nd,10,0))} عندك) وبتقفل ${closeTxt(nd)}`}}
+function syncApp(a){try{APP&&APP.setTrades&&APP.setTrades(JSON.stringify((a||fills()).filter(x=>!(x.sell>0)&&x.stop).map(x=>({id:x.id,sym:x.sym,buy:x.buy,q:x.q,stop:x.stop,target:x.target,due_ms:x.due_ms,date:x.date||x.start||'',adj:x.adj||[]}))))}catch(e){}}
 
 function startAsk(p){
   const R=rec(p),px=livePrice(p.symbol,p.entry),lim=p.entry_max||p.entry,buy=Math.min(px,lim);
@@ -615,7 +634,7 @@ function startAsk(p){
    <div class="btns"><button class="btn" id="yes" style="background:linear-gradient(135deg,#16a34a,#22c55e)">أيوه، نبدأ</button><button class="btn ghost" id="no">لأ</button></div></div>`;
   $('no').onclick=()=>{$('go2').innerHTML=''};
   $('yes').onclick=()=>{const b=parseFloat($('sb').value),q=parseInt($('sq').value);if(!(b>0)||!(q>0))return toast('اكتب السعر والكمية');
-    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<870?c.date:addTD(c.date,1),due=addTD(start,9);
+    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<closeHM(c.date)[0]*60+closeHM(c.date)[1]?c.date:addTD(c.date,1),due=addTD(start,9);
     const k=b/(p.entry||b);  // keep the plan's distances if you bought at another price
     const A=fills();A.push({id:String(Date.now()),sym:tk(p.symbol),buy:b,q,stop:+(p.stop*k).toFixed(3),target:+(p.target*k).toFixed(3),
       start,due,due_ms:cairoMs(due,14,0),date:c.date,conf:p.conf,exp_ret:p.exp_ret,plan_entry:p.entry,plan_max:lim,plan_stop:p.stop,plan_target:p.target});
@@ -674,16 +693,18 @@ function renderReal(){
       :gap<-0.5?`<div class="glass note warn">⚠️ نتايجك أقل من الاختبار شوية (${pc(avg,2)} مقابل ${pc(bt,2)}).</div>`
       :`<div class="glass note ok">✅ نتايجك ماشية زي الاختبار أو أحسن (${pc(avg,2)} مقابل ${pc(bt,2)}).</div>`}
   const tracker=open.map(x=>{
-    const px=livePrice(x.sym+'.CA',null),pnl=px?(px*x.q-x.buy*x.q-orderCost(x.buy*x.q)-orderCost(px*x.q)):null,pp=pnl!=null?pnl/(x.buy*x.q)*100:null;
+    const px=livePrice(x.sym+'.CA',null),dv=fillDiv(x),pnl=px?(px*x.q-x.buy*x.q-orderCost(x.buy*x.q)-orderCost(px*x.q)+dv):null,pp=pnl!=null?pnl/(x.buy*x.q)*100:null;
     const day=x.start?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
     let st='';if(px&&x.stop&&px<=x.stop)st=`<div class="glass note bad" style="margin:8px 0 0">⛔ ضرب الوقف: بيع دلوقتي</div>`;
     else if(px&&x.target&&px>=x.target)st=`<div class="glass note ok" style="margin:8px 0 0">🎯 وصل الهدف: بيع وخد مكسبك</div>`;
-    else if(x.due&&today>=x.due)st=`<div class="glass note warn" style="margin:8px 0 0">⏰ النهارده آخر يوم: بيع قبل 2:30 بتوقيت مصر (${localT(cairoMs(x.due,14,30))} عندك)</div>`;
+    else if(x.due&&today>=x.due)st=`<div class="glass note warn" style="margin:8px 0 0">⏰ النهارده آخر يوم: بيع قبل ${closeTxt(x.due)} بتوقيت مصر (${localT(cairoMs(x.due,...closeHM(x.due)))} عندك)</div>`;
     const prog=px&&x.stop&&x.target?Math.max(0,Math.min(100,(px-x.stop)/(x.target-x.stop)*100)):null;
     return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center">
       <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
      ${progBar(x,px,day)}
+     ${dv>0?`<div class="m" style="margin-top:4px">💵 قبضت توزيعات حوالي ${L(num(dv))} ج (بعد الضريبة) ومحسوبة في المكسب</div>`:''}
+     ${(x.adjnote||[]).map(n=>`<div class="m" style="margin-top:4px">🔁 اتعدّلت: ${esc(n)}. لو مش مطابق لثاندر عدّلها بإيدك.</div>`).join('')}
      ${x.stop&&x.target?ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1}):''}
      ${x.due?`<div class="m" style="margin-top:-4px">آخر يوم في الخطة: ${esc(x.due)}</div>`:''}
      ${guardBox(x)}
@@ -1202,7 +1223,7 @@ function renderPlan(){
   if($('plSave'))$('plSave').onclick=()=>{const a=plans(),q=PLQ;
     a.unshift({sym,entry,stop,tgt,B,q,date:cairoParts(new Date()).date});store.set('plans',JSON.stringify(a.slice(0,20)));buzz();toast('اتحفظت ✓');renderPlan()};
   if($('plAdd'))$('plAdd').onclick=()=>{const q=PLQ;if(!(q>0))return;
-    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<870?c.date:addTD(c.date,1),due=addTD(start,9),A=fills();
+    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<closeHM(c.date)[0]*60+closeHM(c.date)[1]?c.date:addTD(c.date,1),due=addTD(start,9),A=fills();
     A.push({id:String(Date.now()),sym,buy:+entry,q,stop:+stop,target:+tgt,start,due,due_ms:cairoMs(due,14,0),date:c.date,src:'plan',
             plan_entry:+entry,plan_max:+entry,plan_stop:+stop,plan_target:+tgt});
     saveFills(A);buzz();toast(`اتسجلت ✓ حط أمر بيع عند الوقف ${f(stop)} في ثاندر`);document.querySelector('nav button[data-v="mine"]').click();renderReal()};
@@ -1293,7 +1314,7 @@ function tradeState(x){/* live state of one of my trades */
     if(peakPct!=null&&peakPct>=3&&gross!=null&&gross>0&&gross<=peakPct/2)W.push(['warn',`↩️ كان كسبان ${L(peakPct.toFixed(1)+'%')} ورجّع نص المكسب.`]);
     if(gross!=null&&gross<0&&net<0&&peakPct!=null&&peakPct>=2)W.push(['warn','↩️ الصفقة كانت كسبانة وقلبت خسارة.']);
   }
-  if(x.due&&today>=x.due)W.push(['warn',`⏰ النهارده آخر يوم في الخطة: بيع قبل 2:30 بتوقيت مصر (${localT(cairoMs(x.due,14,30))} عندك).`]);
+  if(x.due&&today>=x.due)W.push(['warn',`⏰ النهارده آخر يوم في الخطة: بيع قبل ${closeTxt(x.due)} بتوقيت مصر (${localT(cairoMs(x.due,...closeHM(x.due)))} عندك).`]);
   const S=SK(x.sym);if(S&&(S.tr??0)<-0.5)W.push(['info',`📉 التقييم الفني للسهم بقى "${RLAB(S.tr)[0]}".`]);
   if(DATA&&DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed)W.push(['info','🌧️ السوق هابط واتساعه ضعيف دلوقتي. الوقف هو حمايتك.']);
   return {px,day,gross,net,netPct,peakPct,W,H:(day&&gross!=null)?gRow(Math.min(Math.max(day,1),10),gross):null}}
@@ -1526,6 +1547,7 @@ async function load(manual){
   if(changed||manual||!STK){const [k,nw,lr]=await Promise.all([getJSON('stocks.json'),getJSON('news_feed.json'),getJSON('learned.json')]);if(nw&&nw.items)NEWS=nw;if(lr&&lr.at)LRN=lr;
     if(k&&k.stocks){STK=k;try{store.set('last_stocks',JSON.stringify(k))}catch(e){}}
     else if(!STK){try{STK=JSON.parse(store.get('last_stocks','null'))}catch(e){}}}
+  try{applyCorp()}catch(e){}
   if(changed||manual){renderHead();renderAlloc();renderOps();renderMom();renderMine();renderReal();renderMarket();renderTrust();renderLearned();renderPlan();flashPrices();strongNotify();syncApp();syncFavs();checkPAlerts()}
   if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
 }

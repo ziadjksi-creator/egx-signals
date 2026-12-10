@@ -109,3 +109,9 @@ jobs:
           mkdir -p "$d"
           cp -f smoke/* "$d"/ 2>/dev/null || true
           scripts/commit_outputs.sh "android smoke test results (API ${{ matrix.api }}, ${{ matrix.apk }})" "$d"
+      - name: Judge the new build (a self-test failure turns the run red)
+        if: matrix.apk == 'new'
+        run: |
+          s=smoke/summary.txt; cat "$s" || exit 1
+          grep -q "install=ok" "$s" || { echo "install failed"; exit 1; }
+          grep -Eq "selftest.* ok( |$)" "$s" || { echo "self-test did not pass"; exit 1; }

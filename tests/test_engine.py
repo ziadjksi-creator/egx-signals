@@ -1173,3 +1173,30 @@ def test_autopilot_rolls_up_finished_months_and_reads_both_forms(tmp_path, monke
     assert autopilot.roll_up_library(dt.date(2026, 12, 10)) == 1
     assert (tmp_path / "2026" / "11" / "30.jsonl.gz").exists() and not (tmp_path / "2026" / "11" / "30.jsonl").exists()
     assert sorted(r["k"] for r in autopilot._library()) == ["x", "y"]
+
+
+def test_calendar_learns_holidays_from_headlines_and_moves():
+    import datetime as dt
+    from engine import calendar_egx as C
+    r = C.parse_headline("البورصة المصرية تعلن تعطيل العمل يوم الخميس 27 أغسطس بدلا من الثلاثاء 25 أغسطس", 2026)
+    assert r["add"] == [dt.date(2026, 8, 27)] and r["remove"] == [dt.date(2026, 8, 25)]
+    r = C.parse_headline("البورصة: إجازة من الثلاثاء 26 مايو وحتى الأحد 31 مايو على أن تستأنف الاثنين 1 يونيو", 2026)
+    assert dt.date(2026, 6, 1) not in r["add"] and dt.date(2026, 5, 26) in r["add"] and dt.date(2026, 5, 31) in r["add"]
+    assert dt.date(2026, 5, 29) not in r["add"]          # a Friday
+    assert C.parse_headline("البورصة تربح 5 مليارات جنيه في ختام تعاملات 27 أغسطس", 2026) is None
+    cal = C.Calendar({"holidays": {"2027-02-04": "x"}})
+    assert not cal.is_trading_day("2027-02-04") and cal.next_trading_day("2027-02-03") == dt.date(2027, 2, 7)
+    assert cal.close_time("2027-02-20") == (13, 30) and cal.close_time("2027-04-20") == (14, 30)
+
+
+def test_journal_execution_alarm_skips_a_known_holiday():
+    import datetime as dt
+    from engine import calendar_egx as C, journal as jr
+    jr.set_calendar(C.Calendar({"holidays": {"2026-12-13": "اختبار"}}))
+    try:
+        assert jr.next_trading_day("2026-12-10") == "2026-12-14"          # Thu -> (Sun is a holiday) -> Mon
+        ms = jr.next_open_ms("2026-12-10")
+        assert dt.datetime.fromtimestamp(ms / 1000, dt.timezone.utc).date() == dt.date(2026, 12, 14)
+        assert jr.market_session(dt.datetime(2026, 12, 13, 10, 0, tzinfo=dt.timezone.utc)) == "closed"
+    finally:
+        jr.set_calendar(C.Calendar())

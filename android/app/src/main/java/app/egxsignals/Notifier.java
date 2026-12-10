@@ -149,12 +149,35 @@ final class Notifier {
     /** Trades the user started from the page ("نبدأ"): stop / target hit (from the server's 15-min-delayed quotes)
      *  and the last-day reminder, added to the server's alarms so one processAlerts call schedules them all. */
     static void mine(Context c, JSONArray alerts, JSONObject quotes) throws Exception {
+        mine(c, alerts, quotes, null);
+    }
+
+    /** Price factor for bonus issues / splits after the trade started that the page hasn't applied yet
+     *  (the page re-scales the trade when it opens; until then the alarm must not see a fake stop hit). */
+    static double corpFactor(JSONObject corp, String sym, String since, JSONArray applied) {
+        if (corp == null || since == null || since.isEmpty()) return 1.0;
+        JSONArray acts = corp.optJSONArray(sym + ".CA");
+        double f = 1.0;
+        for (int k = 0; acts != null && k < acts.length(); k++) {
+            JSONObject a = acts.optJSONObject(k);
+            if (a == null) continue;
+            String day = a.optString("date");
+            double r = a.optDouble("ratio", 0);
+            boolean done = false;
+            for (int j = 0; applied != null && j < applied.length(); j++) if (day.equals(applied.optString(j))) done = true;
+            if (r > 0 && !done && day.compareTo(since) > 0) f *= r;
+        }
+        return f;
+    }
+
+    static void mine(Context c, JSONArray alerts, JSONObject quotes, JSONObject corp) throws Exception {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         JSONArray t = new JSONArray(sp.getString("my_trades", "[]"));
         for (int i = 0; i < t.length(); i++) {
             JSONObject x = t.getJSONObject(i);
             String id = x.optString("id"), sym = x.optString("sym");
-            double stop = x.optDouble("stop", 0), tgt = x.optDouble("target", 0), buy = x.optDouble("buy", 0);
+            double cf = corpFactor(corp, sym, x.optString("date", ""), x.optJSONArray("adj"));
+            double stop = x.optDouble("stop", 0) * cf, tgt = x.optDouble("target", 0) * cf, buy = x.optDouble("buy", 0) * cf;
             long due = x.optLong("due_ms", 0);
             if (due > 0) alerts.put(new JSONObject().put("id", "mine:due:" + id).put("at", due)
                     .put("title", "آخر يوم لصفقتك: " + sym).put("body", "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."));
@@ -233,7 +256,12 @@ final class Notifier {
         boolean g = "near|قرب من الوقف".equals(guard(100, 95, 110, 96, 100)) && "tnear|قرب من الهدف".equals(guard(100, 95, 110, 108, 108))
                 && "give|رجّع نص المكسب".equals(guard(100, 95, 110, 101.5, 104)) && guard(100, 95, 110, 102, 102) == null;
         st = st + " guard=" + (g ? "ok" : "FAIL");
-        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.endsWith("guard=ok");
+        JSONObject corp = new JSONObject().put("ETEL.CA", new JSONArray().put(new JSONObject().put("date", "2026-12-09").put("ratio", 0.5)));
+        boolean cfOk = Math.abs(corpFactor(corp, "ETEL", "2026-12-07", new JSONArray()) - 0.5) < 1e-9
+                && corpFactor(corp, "ETEL", "2026-12-07", new JSONArray().put("2026-12-09")) == 1.0
+                && corpFactor(corp, "ETEL", "2026-12-10", new JSONArray()) == 1.0;
+        st = st + " corp=" + (cfOk ? "ok" : "FAIL");
+        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.endsWith("corp=ok");
         return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }
 
@@ -386,7 +414,7 @@ final class Notifier {
         JSONArray alerts = d.optJSONArray("alerts");
         if (alerts != null) {
             try {
-                mine(c, alerts, d.optJSONObject("quotes"));
+                mine(c, alerts, d.optJSONObject("quotes"), d.optJSONObject("corp_actions"));
             } catch (Exception e) {
                 Log.w(TAG, "my trades: " + e);
             }

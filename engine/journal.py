@@ -5,6 +5,14 @@ import datetime as dt
 import pandas as pd
 from .strategy import FEE_PCT_PER_SIDE
 from . import costs, money
+from .calendar_egx import Calendar
+
+CAL = Calendar()          # run.py replaces it with the learned calendar (news + data)
+
+
+def set_calendar(cal):
+    global CAL
+    CAL = cal
 
 MAX_HOLD = 10
 MAX_POS = 2
@@ -159,20 +167,20 @@ def recent_exits(journal, today, days=5):
 
 
 def next_trading_day(after_date):
-    """ISO date of the first Sun-Thu after `after_date` (exchange holidays aren't known in advance)."""
-    d = pd.Timestamp(after_date) + pd.Timedelta(days=1)
-    while d.weekday() in (4, 5):
-        d += pd.Timedelta(days=1)
-    return str(d.date())
+    """ISO date of the first trading day after `after_date` (weekends and known EGX holidays skipped)."""
+    return CAL.next_trading_day(after_date).isoformat()
 
 
 def next_open_ms(after_date):
     """Epoch ms of 09:55 Cairo on the first trading day after `after_date` (Fri/Sat skipped; holidays not)."""
     from zoneinfo import ZoneInfo
-    d = pd.Timestamp(after_date) + pd.Timedelta(days=1)
-    while d.weekday() in (4, 5):
-        d += pd.Timedelta(days=1)
+    d = CAL.next_trading_day(after_date)
     return int(dt.datetime(d.year, d.month, d.day, 9, 55, tzinfo=ZoneInfo("Africa/Cairo")).timestamp() * 1000)
+
+
+def _close_txt(day=None):
+    h, m = CAL.close_time(day or dt.date.today())
+    return f"بيع قبل نهاية الجلسة الساعة {h - 12 if h > 12 else h}:{m:02d} بتوقيت مصر، حسب الخطة."
 
 
 def _f(x):
@@ -205,10 +213,10 @@ def alerts(journal, session, bar_date, now_ms):
         elif p["status"] == "open":
             if p.get("due_today"):
                 out.append({"id": "due:" + pid, "type": "exit", "symbol": p["symbol"], "at": 0,
-                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."})
+                            "title": f"النهارده آخر يوم: {sym}", "body": _close_txt()})
             elif p.get("days") == MAX_HOLD - 1 and session == "closed" and bar_date:
                 out.append({"id": "due-am:" + pid, "type": "exit", "symbol": p["symbol"], "at": next_open_ms(bar_date),
-                            "title": f"النهارده آخر يوم: {sym}", "body": "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."})
+                            "title": f"النهارده آخر يوم: {sym}", "body": _close_txt(next_trading_day(bar_date))})
     for x in recent_exits(journal, bar_date or dt.date.today().isoformat(), days=3):
         sym = x["symbol"].replace(".CA", "")
         res = f" ({x['ret']:+.2f}%)" if x.get("ret") is not None else ""
@@ -227,15 +235,18 @@ def market_session(now_utc):
     """'open' during the EGX session (Sun-Thu 10:00-14:30 Cairo, plus a 15-min data-delay margin), else 'closed'."""
     from zoneinfo import ZoneInfo
     t = now_utc.astimezone(ZoneInfo("Africa/Cairo"))
-    trading_day = t.weekday() in (6, 0, 1, 2, 3)  # Sun..Thu
-    return "open" if trading_day and dt.time(9, 45) <= t.time() < dt.time(14, 50) else "closed"
+    if not CAL.is_trading_day(t.date()):          # weekend or a known EGX holiday
+        return "closed"
+    h, m = CAL.close_time(t.date())               # 14:30, or 13:30 in Ramadan; +20 min for the data delay
+    end = dt.time(h, m + 20) if m + 20 < 60 else dt.time(h + 1, m - 40)
+    return "open" if dt.time(9, 45) <= t.time() < end else "closed"
 
 
 def last_trading_day(local_date):
-    d = pd.Timestamp(local_date)
-    while d.weekday() in (4, 5):  # Fri, Sat
-        d -= pd.Timedelta(days=1)
-    return str(d.date())
+    d = pd.Timestamp(local_date).date()
+    while not CAL.is_trading_day(d):
+        d -= dt.timedelta(days=1)
+    return str(d)
 
 
 def by_factor(journal):
