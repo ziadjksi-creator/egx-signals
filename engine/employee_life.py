@@ -23,6 +23,7 @@ from . import journal as jr
 from . import shady_mind
 from . import news
 from . import safejson
+from . import shifts
 
 LEVELS = [(0, "متدرب"), (150, "مساعد محلل"), (450, "محلل مبتدئ"), (1000, "محلل"), (2000, "محلل أول"),
           (3500, "كبير المحللين"), (6000, "خبير سوق"), (10000, "أسطورة الصالة")]
@@ -255,8 +256,11 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     except Exception:  # noqa: BLE001
         st = {"born": now.date().isoformat(), "xp": 0, "counts": {}, "notebook": [], "experiments": [], "reviews": [], "whatif": []}
     today = now.date().isoformat()
-    again = (st.get("today") or {}).get("date") == today and not os.environ.get("EMPLOYEE_FORCE")
-    log = list((st.get("today") or {}).get("log", [])) if again else []
+    same_day = (st.get("today") or {}).get("date") == today
+    # the daily routine is done once the day's diary is written (study rounds earlier in the day don't count)
+    again = same_day and any(x.get("kind") == "diary" for x in (st.get("today") or {}).get("log", [])) \
+        and not os.environ.get("EMPLOYEE_FORCE")
+    log = list((st.get("today") or {}).get("log", [])) if same_day else []
     clock, t0 = [now], time.monotonic()
     for x in log:   # a log written by the old fake clock (3 min per step) could run past real time: no future times
         try:
@@ -280,7 +284,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
         except Exception as e:  # noqa: BLE001
             act("search_fail", f"جلسة المذاكرة وقفت ({type(e).__name__})", 0, "shelf")
         send_message(st, log, key, today, clock, act)
-        st["today"] = {"date": today, "log": log[-80:]}
+        st["today"] = {"date": today, "log": log[-100:]}
         st["level"], st["traits"] = level(st["xp"]), traits(st)
         st["last_run"] = now.isoformat(timespec="seconds")
         _brains(st)
@@ -351,13 +355,74 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
                         f"النهارده قريت {sum(1 for x in log if x['kind'] == 'headline')} خبر وعملت تجربة. لسه بتعلم، وبكرة هكمّل.")
     act("diary", "كتب يومياته", 0, "bed")
     st["diary"] = ([{"date": today, "text": diary[:900], "model": model}] + [d for d in st.get("diary", []) if d["date"] != today])[:30]
-    st["today"] = {"date": today, "log": log}
+    st["today"] = {"date": today, "log": log[-100:]}
     st["notebook"] = st["notebook"][-80:]
     st["experiments"] = st["experiments"][-40:]
     st["reviews"] = st["reviews"][-40:]
     st["level"] = lv
     st["traits"] = traits(st)
     st["last_run"] = now.isoformat(timespec="seconds")
+    _brains(st)
+    with open(path, "w", encoding="utf-8") as f:
+        safejson.dump(st, f, ensure_ascii=False, indent=1)
+    return st
+
+
+ROUND_GAP_MIN = 25     # a study round at most every ~25 minutes (the heartbeat beats every 15)
+ROUND_TOPICS = 1
+
+
+def work_round(out_dir, sig, dfs, now=None, key=None, force=False):
+    """One study round inside his working hours (engine/shifts.py): a topic from his queue (the advanced one
+    about candles and heavier methods once the basics are done), tested on history when it gives a testable idea.
+    Rest breaks and the night are skipped. Returns the employee state, or None when this is not a round."""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    key = (key if key is not None else os.environ.get("GEMINI_API_KEY", "")).strip()
+    sh = shifts.state(now)
+    if sh["state"] != "work" and not force:
+        return None
+    path = os.path.join(out_dir, "employee.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:  # noqa: BLE001
+        st = {"born": now.date().isoformat(), "xp": 0, "counts": {}, "notebook": [], "experiments": [], "reviews": [], "whatif": []}
+    today = now.date().isoformat()
+    meta = st.setdefault("shift", {})
+    try:
+        last = dt.datetime.fromisoformat(meta["last_round"]) if meta.get("last_round") else None
+    except (ValueError, TypeError):
+        last = None
+    if last and not force and (now - last) < dt.timedelta(minutes=ROUND_GAP_MIN):
+        return None
+    same_day = (st.get("today") or {}).get("date") == today
+    log = list((st.get("today") or {}).get("log", [])) if same_day else []
+    clock, t0 = [now], time.monotonic()
+
+    def act(kind, text, xp=0, place="desk"):
+        clock[0] = max(clock[0], now + dt.timedelta(seconds=time.monotonic() - t0))
+        log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
+        st["xp"] = st.get("xp", 0) + xp
+        st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
+
+    if meta.get("date") != today or meta.get("block") != sh["block"]:
+        first = meta.get("date") != today
+        act("shift", f"بدأ وردية {sh['block']} ({sh['from']} - {sh['until']})" + ("" if first else " بعد نص ساعة راحة"), 0, "door")
+        if meta.get("date") != today:
+            meta["rounds_today"] = 0
+    shady_mind.topup(st)
+    try:
+        if sig:
+            shady_mind.tour(st, key, sig, act, today)
+        shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig)
+    except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
+        act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    meta.update(date=today, block=sh["block"], last_round=now.isoformat(timespec="seconds"),
+                rounds_today=int(meta.get("rounds_today", 0)) + 1, rounds_total=int(meta.get("rounds_total", 0)) + 1)
+    st["today"] = {"date": today, "log": log[-100:]}
+    st["level"], st["traits"] = level(st["xp"]), traits(st)
+    st["notebook"] = st.get("notebook", [])[-80:]
+    st["experiments"] = st.get("experiments", [])[-40:]
     _brains(st)
     with open(path, "w", encoding="utf-8") as f:
         safejson.dump(st, f, ensure_ascii=False, indent=1)

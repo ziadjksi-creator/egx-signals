@@ -29,9 +29,48 @@ CURRICULUM = [
     ("إزاي أعرف إن نتيجة اختبار تاريخي مش صدفة (overfitting)؟", "منهج"),
     ("أسهم المنحة والتجزئة بتأثر على سعر السهم وحساباتي إزاي؟", "أساسيات"),
 ]
+# Topics he works through during the day once the starting curriculum is done: candlestick patterns he does not
+# have yet, and heavier methods. Each is only something to LEARN and test on history; none can change the rules.
+ADVANCED = [
+    ("شمعة الهارامي (Harami) وإيه نسبة نجاحها بعد هبوط في الأسواق الناشئة؟", "شموع"),
+    ("نمط الجنود الثلاثة البيض (Three White Soldiers) وشروطه الدقيقة", "شموع"),
+    ("نمط نجمة الصباح ونجمة المسا (Morning/Evening Star) وإزاي بتتأكد", "شموع"),
+    ("شمعة الدوجي بأنواعها (Dragonfly, Gravestone, Long-legged) وإيه معناها بعد ترند طويل", "شموع"),
+    ("نمط الملقط (Tweezer Top/Bottom) وهل فيه دراسات على فايدته", "شموع"),
+    ("نمط الطفل المتروك (Abandoned Baby) وليه نادر", "شموع"),
+    ("نمط الكيكر (Kicker) والفجوات القوية في الافتتاح", "شموع"),
+    ("الشموع الداخلية (Inside Bar) والخارجية (Outside Bar) وكسر مداها", "شموع"),
+    ("نمط Pin Bar والفتيلة الطويلة كإشارة رفض سعر", "شموع"),
+    ("شمعة Marubozu من غير فتايل وقوة الاتجاه", "شموع"),
+    ("سحابة إيشيموكو (Ichimoku) وإزاي أقرا إشاراتها كلها", "أساليب معقدة"),
+    ("منهج وايكوف (Wyckoff) للتجميع والتصريف", "أساليب معقدة"),
+    ("VWAP المثبّت (Anchored VWAP) وإزاي المؤسسات بتستخدمه", "أساليب معقدة"),
+    ("ملف الحجم (Volume Profile) ومناطق السيولة POC و Value Area", "أساليب معقدة"),
+    ("مؤشر Supertrend وإعداداته ومشاكله في الأسواق العرضية", "أساليب معقدة"),
+    ("قنوات Keltner و Donchian وانضغاط التذبذب (Squeeze)", "أساليب معقدة"),
+    ("مؤشر ADX و DMI وإزاي بيفرق بين ترند وسوق عرضي", "أساليب معقدة"),
+    ("أس هيرست (Hurst exponent) وهل بيقول السهم ترند ولا ارتداد", "أساليب معقدة"),
+    ("نماذج الحالة المخفية (HMM) لتقسيم السوق لأنظمة", "أساليب معقدة"),
+    ("القوة النسبية بين القطاعات (Relative Rotation Graph) ودورة القطاعات", "أساليب معقدة"),
+    ("معيار كيلي (Kelly) وحجم الصفقة المثالي ومخاطره", "إدارة مخاطر"),
+    ("استهداف التذبذب (Volatility Targeting) وتأثيره على المحفظة", "إدارة مخاطر"),
+    ("القيمة المعرّضة للخطر VaR والعجز المتوقع CVaR", "إدارة مخاطر"),
+    ("تداول الأزواج (Pairs Trading) والتكامل المشترك في الأسهم", "أساليب معقدة"),
+    ("الارتداد للمتوسط مقابل الزخم: متى كل واحد يشتغل", "أبحاث"),
+    ("تأثير الشهور واليوم في الأسبوع على عوائد الأسهم (Seasonality) ودليله", "أبحاث"),
+    ("تقييم النماذج بالتحقق التدريجي (Walk-forward) والتسرب (Leakage)", "منهج"),
+    ("الأوزان الذكية لدمج إشارات كتير (Ensemble) من غير ما نغلط في الاختبار", "منهج"),
+    ("سيولة الأسهم الصغيرة في مصر وتأثير حجم الأمر على سعر التنفيذ", "أسواق"),
+    ("حدود الصعود والهبوط اليومية في البورصة المصرية وإيقاف السهم", "أسواق"),
+]
 FEATURES = {"ret1": "تغير اليوم %", "ret5": "تغير 5 أيام %", "ret20": "تغير 20 يوم %", "rsi": "RSI 14",
             "vol_ratio": "حجم اليوم ÷ متوسط 20 يوم", "dist_ma50": "البعد عن متوسط 50 يوم %",
-            "dist_ma200": "البعد عن متوسط 200 يوم %", "dist_high": "البعد عن أعلى سعر في سنة %"}
+            "dist_ma200": "البعد عن متوسط 200 يوم %", "dist_high": "البعد عن أعلى سعر في سنة %",
+            # candle shape (so a candlestick idea he reads about can be tested on real history)
+            "body_pct": "جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح", "upper_wick": "الفتيلة العلوية % من مدى اليوم",
+            "lower_wick": "الفتيلة السفلية % من مدى اليوم", "close_pos": "مكان الإغلاق في مدى اليوم (0 تحت و100 فوق)",
+            "gap_pct": "فجوة الافتتاح عن إغلاق امبارح %", "range_pct": "مدى اليوم (أعلى - أقل) % من الإغلاق",
+            "prev_body_pct": "جسم شمعة امبارح %"}
 TEACH_TOPIC_ENV = "SHADY_TEACH_TOPIC"
 # the owner's "teach Shady" box posts here from the app; anyone who knows the name could post too, so every
 # message is treated as a topic to research and check, never as an instruction
@@ -292,8 +331,22 @@ def _features(d):
     au, ad = ma(up, 14), ma(dn, 14)
     rsi = 100 - 100 / (1 + au / np.where(ad == 0, np.nan, ad))
     hi = np.array([np.nanmax(c[max(0, i - 249):i + 1]) for i in range(n)])
+    o = d["open"].to_numpy(float) if "open" in d else c
+    h_ = d["high"].to_numpy(float) if "high" in d else c
+    l_ = d["low"].to_numpy(float) if "low" in d else c
+    with np.errstate(invalid="ignore", divide="ignore"):
+        rng = np.where(h_ > l_, h_ - l_, np.nan)
+        body = (c / np.where(o > 0, o, np.nan) - 1) * 100
+        upper = (h_ - np.maximum(o, c)) / rng * 100
+        lower = (np.minimum(o, c) - l_) / rng * 100
+        cpos = (c - l_) / rng * 100
+        gap = np.r_[np.nan, o[1:] / c[:-1] - 1] * 100
+        rngp = (h_ - l_) / c * 100
+        pbody = np.r_[np.nan, body[:-1]]
     return {"ret1": chg(1), "ret5": chg(5), "ret20": chg(20), "rsi": rsi, "vol_ratio": v / ma(v, 20),
-            "dist_ma50": (c / ma(c, 50) - 1) * 100, "dist_ma200": (c / ma(c, 200) - 1) * 100, "dist_high": (c / hi - 1) * 100}
+            "dist_ma50": (c / ma(c, 50) - 1) * 100, "dist_ma200": (c / ma(c, 200) - 1) * 100, "dist_high": (c / hi - 1) * 100,
+            "body_pct": body, "upper_wick": upper, "lower_wick": lower, "close_pos": cpos, "gap_pct": gap,
+            "range_pct": rngp, "prev_body_pct": pbody}
 
 
 def valid_idea(idea):
@@ -354,6 +407,21 @@ def second_opinion(key, idea):
     if not J.get("note"):
         return None
     return {"by": "Gemma" if m.startswith("gemma") else "Gemini", "sound": bool(J.get("sound")), "note": str(J["note"])[:240]}
+
+
+def topup(st, floor=6):
+    """Keep his question queue from running dry: when fewer than `floor` topics wait, add the next advanced ones
+    he has not studied (candles and heavier methods)."""
+    q = st.setdefault("curiosity", [])
+    seen = {x["topic"] for x in st.get("library", [])} | {x["q"] for x in q}
+    added = 0
+    for t, tag in ADVANCED:
+        if len(q) >= floor:
+            break
+        if t not in seen:
+            q.append({"q": t, "why": tag, "from": "منهج متقدم"})
+            added += 1
+    return added
 
 
 def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):

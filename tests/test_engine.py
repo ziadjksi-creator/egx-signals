@@ -1469,3 +1469,84 @@ def test_top5_share_matches_without_top5():
     from engine import knowledge
     src = open(knowledge.__file__, encoding="utf-8").read()
     assert "eq_all - eq_wo" in src and "contrib[top].clip" not in src
+
+
+def test_shifts_two_hours_work_half_hour_break():
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    from engine import shifts
+    z = ZoneInfo("Africa/Cairo")
+    at = lambda h, m: shifts.state(dt.datetime(2026, 12, 11, h, m, tzinfo=z))   # noqa: E731
+    assert at(9, 59)["state"] == "off" and at(10, 0)["state"] == "work"
+    assert at(11, 59)["state"] == "work" and at(12, 0)["state"] == "rest" and at(12, 29)["state"] == "rest"
+    assert at(12, 30)["state"] == "work" and at(12, 30)["block"] == 2
+    assert at(21, 59)["state"] == "work" and at(22, 0)["state"] == "off"
+    # every work block is exactly 120 minutes, every break exactly 30
+    from engine.shifts import WORK_MIN, REST_MIN
+    assert (WORK_MIN, REST_MIN) == (120, 30)
+    assert shifts.state(dt.datetime(2026, 12, 11, 3, 0, tzinfo=z))["state"] == "off"
+
+
+def test_page_shift_rule_matches_python(tmp_path):
+    """the page (shiftNow in index.html) and engine/shifts.py must agree at every minute of the day"""
+    import json
+    import re
+    import shutil
+    import subprocess
+    import datetime as dt
+    from zoneinfo import ZoneInfo
+    from engine import shifts
+    if not shutil.which("node"):
+        return
+    src = open("docs/index.html", encoding="utf-8").read()
+    fn = re.search(r"function shiftNow\(hm\)\{.*?\n  return pos<W.*?\}\n", src, re.S).group(0)
+    js = fn + "\nconst o=[];for(let m=0;m<1440;m++){const x=shiftNow(m);o.push([x.s,x.block]);}console.log(JSON.stringify(o));"
+    f = tmp_path / "t.js"
+    f.write_text(js, encoding="utf-8")
+    got = json.loads(subprocess.run(["node", str(f)], capture_output=True, text=True, check=True).stdout)
+    z = ZoneInfo("Africa/Cairo")
+    for m in range(1440):
+        s = shifts.state(dt.datetime(2026, 12, 11, m // 60, m % 60, tzinfo=z))
+        assert got[m] == [s["state"], s["block"]], m
+
+
+def test_study_round_only_in_work_and_not_twice(tmp_path):
+    import datetime as dt
+    import json
+    from zoneinfo import ZoneInfo
+    from engine import employee_life
+    z = ZoneInfo("Africa/Cairo")
+    brk = dt.datetime(2026, 12, 11, 12, 10, tzinfo=z)
+    assert employee_life.work_round(str(tmp_path), None, {}, now=brk, key="") is None      # break
+    night = dt.datetime(2026, 12, 11, 23, 0, tzinfo=z)
+    assert employee_life.work_round(str(tmp_path), None, {}, now=night, key="") is None    # asleep
+    t1 = dt.datetime(2026, 12, 11, 10, 5, tzinfo=z)
+    st = employee_life.work_round(str(tmp_path), None, {}, now=t1, key="")
+    assert st and st["shift"]["rounds_today"] == 1 and st["shift"]["block"] == 1
+    assert employee_life.work_round(str(tmp_path), None, {}, now=t1 + dt.timedelta(minutes=10), key="") is None   # too soon
+    st = employee_life.work_round(str(tmp_path), None, {}, now=t1 + dt.timedelta(minutes=30), key="")
+    assert st["shift"]["rounds_today"] == 2
+    # a round before the daily routine must not stop the routine later (the diary marks the routine as done)
+    t2 = dt.datetime(2026, 12, 11, 15, 5, tzinfo=z)
+    st = employee_life.live(str(tmp_path), None, {}, {}, None, now=t2.astimezone(dt.timezone.utc), key="")
+    assert any(x["kind"] == "diary" for x in st["today"]["log"])
+    assert json.load(open(tmp_path / "employee.json", encoding="utf-8"))["shift"]["rounds_today"] == 2
+
+
+def test_advanced_topics_and_candle_ideas():
+    import numpy as np
+    import pandas as pd
+    from engine import shady_mind as sm
+    st = {"curiosity": [], "library": []}
+    assert sm.topup(st) >= 1 and all(x["from"] == "منهج متقدم" for x in st["curiosity"])
+    n = 400
+    r = np.random.default_rng(2)
+    c = 50 + np.cumsum(r.normal(0, 1, n))
+    o = c + r.normal(0, .4, n)
+    d = pd.DataFrame({"open": o, "high": np.maximum(o, c) + .3, "low": np.minimum(o, c) - .3, "close": c, "volume": 1000.0})
+    F = sm._features(d)
+    for k in ("body_pct", "upper_wick", "lower_wick", "close_pos", "gap_pct", "range_pct", "prev_body_pct"):
+        assert k in F and len(F[k]) == n
+    assert 0 <= np.nanmin(F["close_pos"]) and np.nanmax(F["close_pos"]) <= 100 + 1e-6
+    ok = sm.valid_idea({"title": "t", "when": [{"f": "lower_wick", "op": ">", "v": 50}], "horizon": 5})
+    assert ok and sm.run_idea(ok, {"a": d})

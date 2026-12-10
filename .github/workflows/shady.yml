@@ -1,0 +1,33 @@
+name: shady
+# One study round of Shady's working day. The heartbeat starts it every beat inside his work blocks
+# (10:00-22:00 Cairo, 2 hours of work then a 30-minute break); the script itself skips a break, the night and
+# a round that would come less than ~25 minutes after the last one.
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: shady
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Take the latest employee file (this run may have queued behind another one)
+        run: git fetch -q origin main && git checkout -q origin/main -- docs/employee.json docs/signals.json || true
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Last good prices
+        uses: actions/cache@v4
+        with:
+          path: .cache/prices
+          key: live-prices-${{ github.run_id }}
+          restore-keys: live-prices-
+      - run: pip install -q -r requirements.txt
+      - run: python shady_round.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Commit
+        run: scripts/commit_outputs.sh "shady round" docs/employee.json

@@ -25,12 +25,14 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
     steps:
+      - uses: actions/checkout@v4
       - name: Plan this beat (Cairo time)
         id: plan
         run: |
           python3 - <<'PY' >> "$GITHUB_OUTPUT"
           import datetime as dt
           from zoneinfo import ZoneInfo
+          from engine import shifts
           now = dt.datetime.now(ZoneInfo("Africa/Cairo"))
           trading = now.weekday() in (6, 0, 1, 2, 3)          # Sun..Thu
           start, end = dt.time(9, 45), dt.time(16, 15)        # session previews + after-close final
@@ -38,17 +40,20 @@ jobs:
           research = trading and dt.time(15, 45) <= now.time() < dt.time(16, 1)  # once a day, after the close
           # the self-check, the employee's report and his day (GitHub's own cron never fires for this repo)
           autopilot = trading and dt.time(15, 0) <= now.time() < dt.time(15, 16)
-          if in_window:
+          # Shady works 10:00-22:00 every day (2 h work, 30 min break): a study round every beat inside a work block
+          s = shifts.state(now)
+          shady = s["state"] == "work"
+          awake = dt.time(9, 45) <= now.time() <= dt.time(22, 0)
+          if in_window or awake:
               sleep = 900
           else:
-              d = now.date() if (trading and now.time() < start) else now.date() + dt.timedelta(days=1)
-              while d.weekday() in (4, 5):
-                  d += dt.timedelta(days=1)
-              nxt = dt.datetime.combine(d, start, tzinfo=now.tzinfo)
+              d = now.date() if now.time() < dt.time(9, 45) else now.date() + dt.timedelta(days=1)
+              nxt = dt.datetime.combine(d, dt.time(9, 45), tzinfo=now.tzinfo)
               sleep = int(min(max((nxt - now).total_seconds(), 60), 5 * 3600))
           print(f"signals={'yes' if in_window else 'no'}")
           print(f"research={'yes' if research else 'no'}")
           print(f"autopilot={'yes' if autopilot else 'no'}")
+          print(f"shady={'yes' if shady else 'no'}")
           print(f"sleep={sleep}")
           PY
           cat "$GITHUB_OUTPUT"
@@ -61,6 +66,9 @@ jobs:
       - name: Start the daily self-check, report and employee day
         if: steps.plan.outputs.autopilot == 'yes'
         run: gh workflow run autopilot.yml -R "$REPO" --ref main || echo "::warning::autopilot dispatch failed"
+      - name: Start one of Shady's study rounds
+        if: steps.plan.outputs.shady == 'yes'
+        run: gh workflow run shady.yml -R "$REPO" --ref main || echo "::warning::shady dispatch failed"
       - name: Wait for the next beat
         run: sleep ${{ steps.plan.outputs.sleep }}
       - name: Pass the baton

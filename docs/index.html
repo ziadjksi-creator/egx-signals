@@ -440,8 +440,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.62.1';
+const CHANGES=[["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.63.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -726,13 +726,18 @@ function setShady(place,mode,say){const g=document.getElementById('sh');if(!g)re
   const ic=g.querySelector('.sh-ic');if(ic)ic.textContent=ICON[mode]||'💡';const md=moodOf(mode),mc=document.getElementById('hmood');if(mc)mc.textContent=md[0]+' '+md[1];tickClock();
   g.style.transform=`translate(${x}px,0px)`;const wk=g.classList.contains('m-walk');g.setAttribute('class','m-'+mode+(wk?' m-walk':''));const bd=g.querySelector('.sh-body');if(mode==='sleep'){bd.style.transformOrigin='0 0';bd.setAttribute('transform','translate(8 -4) rotate(-90 0 160)')}else{bd.style.transformOrigin='';bd.removeAttribute('transform')}
   const b=$('hbub');if(b&&say!=null){b.textContent=say;b.classList.toggle('on',!!say)}}
-function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date;
+/* Shady's working hours (same rule as engine/shifts.py): 10:00-22:00 every day, 2 hours of work then a 30-minute break */
+function shiftNow(hm){const S=600,E=1320,W=120,C=150,f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+  if(hm<S||hm>=E)return{s:'off',block:0,from:f(E),until:f(S)};const k=Math.floor((hm-S)/C),b=S+k*C,pos=hm-b;
+  return pos<W?{s:'work',block:k+1,from:f(b),until:f(Math.min(b+W,E))}:{s:'rest',block:k+1,from:f(b+W),until:f(Math.min(b+C,E))}}
+function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date,SH=shiftNow(hm);
+  if(SH.s==='rest')return['door','walk',`☕ بياخد راحة نص ساعة (من ${SH.from} لـ ${SH.until}) وبعدها يكمّل`];
   const lt=SLIVE&&SLIVE.date===c.date&&(SLIVE.ticks||[]).slice(-1)[0];if(lt&&Date.now()-Date.parse(lt.t)<25*60000)return['screen','type',`${localT(Date.parse(lt.t))} • ${lt.text}`];
-  if(hm<7*60||hm>=23*60)return['bed','sleep','نايم… بيحلم بالشموع الخضرا'];
+  if(SH.s==='off')return['bed','sleep','نايم… هيصحى 10 الصبح يكمّل مذاكرة'];
   if(td&&hm>=600&&hm<ch*60+cm)return['screen','type','بيتابع الجلسة دلوقتي مع النظام'];
-  if(td&&!T&&hm>=ch*60+cm)return['desk','type','مستني الإقفال يتأكد عشان يبدأ مذاكرته'];
-  if(T){const L=EMP.today.log,last=L[L.length-1];return[last.place==='bed'?'shelf':last.place,'read','خلّص شغل النهارده وبيقرا براحته']}
-  return['shelf','read','بيقرا في المكتبة']}
+  if(td&&!T&&hm>=ch*60+cm&&hm<15*60+40)return['desk','type','مستني الإقفال يتأكد عشان يبدأ يومه الأساسي'];
+  if(T){const L=EMP.today.log,last=L[L.length-1];return[last.place==='bed'?'shelf':last.place,'read',`بيذاكر دلوقتي (وردية ${SH.block} لحد ${SH.until}، جولة كل نص ساعة تقريبًا)`]}
+  return['shelf','read',`بيذاكر دلوقتي (وردية ${SH.block} لحد ${SH.until})`]}
 function modeOf(kind){return{headline:'read',lesson:'write',review:'write',whatif:'type',experiment_start:'write',experiment:'write',draft:'write',diary:'write',wake:'walk'}[kind]||'walk'}
 function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP.today.log;let i=0;
   const step=()=>{if(i>=L.length){clearInterval(HPLAY);const n=shadyNow();setShady(n[0],n[1],n[2]);markRow(-1);return}
@@ -740,12 +745,15 @@ function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP
 function markRow(i){document.querySelectorAll('#hlog .hr').forEach((r,k)=>r.classList.toggle('on',k===i))}
 function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
   return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>
-  <details style="margin-top:8px"><summary class="m" style="font-size:12.5px;cursor:pointer">⏰ مواعيده (بتوقيت مصر، أيام التداول بس)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
-   • من 9:45 الصبح لـ 3:30 العصر: بيتابع الجلسة معاك كل ربع ساعة.<br>
-   • 3:00 العصر: يومه الأساسي: يقرا الأخبار، يلف على كل الأسهم، يذاكر 3 مواضيع، يراجع الصفقات اللي اتقفلت، يجرب أفكاره، يكتب يومياته ويبعتلك رسالة لو عنده حاجة.<br>
+  <details style="margin-top:8px"><summary class="m" style="font-size:12.5px;cursor:pointer">⏰ مواعيده (بتوقيت مصر)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
+   • <b>كل يوم من 10 الصبح لـ 10 بالليل</b> بيشتغل ويذاكر: ساعتين شغل ونص ساعة راحة. الورديات: 10:00-12:00 • 12:30-14:30 • 3:00-5:00 • 5:30-7:30 • 8:00-10:00 (الراحة 12:00 و2:30 و5:00 و7:30). بالليل بينام.<br>
+   • جولة مذاكرة كل نص ساعة تقريبًا في الوردية: موضوع جديد (شموع ما يعرفهاش، أساليب معقدة، أبحاث)، وبيجرّب اللي يتعلمه على تاريخ الأسهم لو يتجرّب.<br>
+   • أيام التداول: من 9:45 الصبح لـ 3:30 العصر بيتابع الجلسة معاك كل ربع ساعة.<br>
+   • 3:00 العصر: يومه الأساسي: يقرا الأخبار، يلف على كل الأسهم، يراجع الصفقات اللي اتقفلت، يجرب أفكاره، يكتب يومياته ويبعتلك رسالة لو عنده حاجة.<br>
    • 3:45 العصر: البحث اليومي اللي بيختبر النظام كله (ده اللي بيقرر، مش شادي).<br>
    • كل يومين 7:47 بالليل: براجع مسودته وأقرر إيه يتجرب وإيه يترفض.<br>
-   • أي حاجة تعلمهاله من "علّم شادي" بيذاكرها في أول جلسة بعدها.</div></details>`}
+   • أي حاجة تعلمهاله من "علّم شادي" بيذاكرها في أول جولة بعدها.<br>
+   • مهم: شادي بيذاكر ويقترح، لكن مبيغيّرش قواعد التداول. اللي بيقرر اختبار التاريخ والمراجعة كل يومين.</div></details>`}
 async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
