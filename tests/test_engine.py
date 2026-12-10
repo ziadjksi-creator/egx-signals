@@ -1120,3 +1120,18 @@ def test_corp_adjust_returns_the_frame_untouched_when_there_is_nothing_to_do():
     df = _series()
     out, acts = corp.adjust(df)
     assert acts == [] and out is df
+
+
+def test_fetch_universe_repairs_an_unadjusted_split_in_the_feed(monkeypatch):
+    import numpy as np
+    import pandas as pd
+    from engine import data
+    idx = pd.bdate_range("2024-01-01", periods=200)
+    c = np.full(200, 20.0) * (1 + 0.002 * np.sin(np.arange(200)))
+    c[100:] = c[100:] / 2                       # a 1-for-1 bonus issue left unadjusted
+    df = pd.DataFrame({"open": c, "high": c * 1.01, "low": c * 0.99, "close": c, "volume": 1000.0}, index=idx)
+    monkeypatch.setattr(data, "yahoo", lambda s, period=None: df.copy())
+    dfs, _, _, errs = data.fetch_universe("yahoo", symbols=["X.CA"], with_index=False)
+    out = dfs["X.CA"]["close"].to_numpy()
+    assert abs(out[99] / out[100] - 1) < 0.02     # continuous now
+    assert any("adjusted" in e for e in errs)

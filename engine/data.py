@@ -240,7 +240,16 @@ def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True,
                 errors.append(f"{s}: from cache (sources failed this run)")
             else:
                 errors.append(f"{s}: {str(e)[:100]}")
-        if cache_dir and s in dfs and not any(x.startswith(f"{s}: from cache") for x in errors[-1:]):
+        cached = any(x.startswith(f"{s}: from cache") for x in errors[-1:])
+        if provider == "yahoo" and s in dfs:
+            # a bonus issue or split the feed left unadjusted: scale earlier bars so returns stay continuous.
+            # Only clean fractions whose new price level holds are touched (engine/corp.py; validated on
+            # Actions: 0 false hits over 15 TradingView controls, 8 real unadjusted actions found in Yahoo).
+            from . import corp
+            dfs[s], acts = corp.adjust(dfs[s])
+            if acts:
+                errors.append(f"{s}: adjusted " + ", ".join(f"{a['date']} x{a['as_fraction']}" for a in acts))
+        if cache_dir and s in dfs and not cached:
             _cache_save(cache_dir, s, dfs[s])
     index_df, src = None, "none"
     if not with_index:
