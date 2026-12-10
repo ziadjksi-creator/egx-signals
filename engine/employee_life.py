@@ -231,9 +231,8 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     except Exception:  # noqa: BLE001
         st = {"born": now.date().isoformat(), "xp": 0, "counts": {}, "notebook": [], "experiments": [], "reviews": [], "whatif": []}
     today = now.date().isoformat()
-    if (st.get("today") or {}).get("date") == today and not os.environ.get("EMPLOYEE_FORCE"):
-        return st          # one working day per day: a second run the same day must not double his work or XP
-    log = []
+    again = (st.get("today") or {}).get("date") == today and not os.environ.get("EMPLOYEE_FORCE")
+    log = list((st.get("today") or {}).get("log", [])) if again else []
     clock = [now]
 
     def act(kind, text, xp=0, place="desk"):
@@ -242,6 +241,20 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
+    if again:   # the daily routine is done; another session today is study only (new topics, new XP)
+        if log:
+            clock[0] = max(clock[0], dt.datetime.fromisoformat(log[-1]["t"]))
+        act("wake", "قعد يذاكر تاني", 0, "door")
+        try:
+            shady_mind.study(st, key, dfs, act, today)
+        except Exception as e:  # noqa: BLE001
+            act("search_fail", f"جلسة المذاكرة وقفت ({type(e).__name__})", 0, "shelf")
+        st["today"] = {"date": today, "log": log[-80:]}
+        st["level"], st["traits"] = level(st["xp"]), traits(st)
+        st["last_run"] = now.isoformat(timespec="seconds")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(st, f, ensure_ascii=False, indent=1)
+        return st
     act("wake", "صحي وفتح ملف السوق بتاع النهارده", 0, "door")
     # 1) study the day's headlines
     # only headlines he hasn't read before: no experience points for re-reading old news on a quiet day
