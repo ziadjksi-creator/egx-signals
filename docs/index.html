@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.41.1';
+const UI_VERSION='0.42.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -412,6 +412,26 @@ function watchRow(p,i){
    ${ladder(p)}
    <div class="wr-f"><span>ثقة <b>${p.conf!=null?L(p.conf+'%'):'—'}</b></span><span>لجنة <b>${C.agree!=null?L(C.agree+'/3'):'—'}</b></span><span>مدة <b>${holdTxt(p.hold)}</b></span></div>
    ${special?`<div class="wr-tag">${esc(V.w)}</div>`:''}</div>`}
+/* what the recommended amount can end at: stop / average of similar trades / target, in pounds, after fees */
+function outcome(p,big){
+  const R=rec(p),e=+(p.entry_max||p.entry);
+  if(!(R.q>0)||!(p.stop>0)||!(p.target>0))return `<div class="m" style="margin:-2px 0 8px">💰 رأس مالك مش كفاية لسهم واحد</div>`;
+  const lose=netAt(R.q,e,+p.stop),win=netAt(R.q,e,+p.target);
+  const avg=p.exp_ret!=null?R.v*p.exp_ret/100:null;
+  const rows=[['لو ضرب الوقف',lose,'var(--r)'],avg!=null?['المتوسط المتوقع',avg,avg>=0?'var(--au,#d6b25e)':'var(--r)']:null,['لو وصل الهدف',win,'var(--g)']].filter(Boolean);
+  const mx=Math.max(...rows.map(r=>Math.abs(r[1])))||1,W=big?300:260,mid=W/2,H=22,pad=4;
+  const bars=rows.map((r,i)=>{const w=Math.max(2,Math.abs(r[1])/mx*(mid-58)),x=r[1]<0?mid-w:mid,y=i*(H+pad);
+    const tx=r[1]<0?x-4:x+w+4,an=r[1]<0?'end':'start';
+    return `<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${H}" rx="6" fill="${r[2]}" opacity=".85"/>
+     <text x="${tx.toFixed(1)}" y="${y+H/2+4}" text-anchor="${an}" font-size="12" font-weight="700" fill="var(--tx)" style="direction:ltr;unicode-bidi:plaintext">${r[1]>=0?'+':'-'}${num(Math.abs(Math.round(r[1])))}</text>`}).join('');
+  const lbl=rows.map((r,i)=>`<div style="height:${H}px;margin-bottom:${pad}px;display:flex;align-items:center;font-size:11.5px;color:var(--mu,#8b95a8)">${r[0]}</div>`).join('');
+  const hgt=rows.length*(H+pad)-pad;
+  return `<div class="out" style="margin:-2px 0 10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.04)">
+   <div style="font-size:12.5px;margin-bottom:7px">💰 حط <b style="color:var(--tx)">${num(R.v)} ج</b> (${R.q} سهم) من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}<span class="m" style="font-size:11px"> • الأرقام بالجنيه</span></div>
+   <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:0 0 auto">${lbl}</div>
+    <svg viewBox="0 0 ${W} ${hgt}" style="flex:1;min-width:0;height:${hgt}px" role="img" aria-label="لو ضرب الوقف ${Math.round(lose)} جنيه، لو وصل الهدف ${Math.round(win)} جنيه">
+     <line x1="${mid}" y1="0" x2="${mid}" y2="${hgt}" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/>${bars}</svg></div>
+   ${p.conf!=null?`<div class="m" style="margin-top:6px;font-size:11.5px">احتمال المكسب حوالي ${L(p.conf+'%')} • بعد العمولة • تقدير من الاختبار، مش مضمون${big?'. أسوأ من الوقف ممكن يحصل لو السهم فتح نازل تحته.':''}</div>`:''}</div>`}
 function card(p,i,kind){
   const q=Q(p.symbol),px=q&&q.price,chg=q&&q.change_pct;
   const V=verdictOf(p,kind);
@@ -427,7 +447,7 @@ function card(p,i,kind){
      <div><span>المدة المتوقعة ${qq('المدة المتوقعة')}</span><b>${holdTxt(p.hold)}</b></div>
      <div><span>${p.exp_ret!=null?'متوسط ربح الشبيهة '+qq('متوسط ربح الشبيهة'):'الهدف'}</span><b class="${p.exp_ret==null||p.exp_ret>0?'up':'dn'}">${p.exp_ret!=null?pc(p.exp_ret,2):pc(p.gain_pct)}</b></div></div></div>
    ${cmRow(p)}
-   ${(()=>{const R=rec(p);return R.q>0?`<div class="m" style="margin:-2px 0 8px">💰 رشّح: <b style="color:var(--tx)">${R.q} سهم ≈ ${num(R.v)} ج</b> من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}</div>`:`<div class="m" style="margin:-2px 0 8px">💰 رأس مالك مش كفاية لسهم واحد</div>`})()}
+   ${outcome(p)}
    ${ladder(p)}
    <div class="status">${V.cls==='v-buy'?(W.t||''):(V.cls==='v-no'?'':(W.t||'').replace('✅ ','').replace('جوه منطقة الدخول','قريب من منطقة الدخول'))}</div></div>`}
 
@@ -482,6 +502,7 @@ function openSheet(p){
    ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a>
    <h3>الخطة</h3>
    ${ladder(p)}
+   <h3>هتحط كام وهيرجع بكام</h3>${outcome(p,true)}
    <div class="row"><span>ادخل بأمر محدد لحد</span><b class="ltr">${f(p.entry_max||p.entry)}</b></div>
    <div class="row"><span>الهدف</span><b class="up ltr">${f(p.target)} (${(+p.gain_pct).toFixed(1)}%+)</b></div>
    <div class="row"><span>وقف الخسارة</span><b class="dn ltr">${f(p.stop)} (${(+p.risk_pct).toFixed(1)}%-)</b></div>
