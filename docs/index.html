@@ -264,7 +264,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.36.3';
+const UI_VERSION='0.37.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -562,7 +562,7 @@ function renderMine(){
 
 /* ---------- your trades: start from a card, follow it, close it, capital grows ---------- */
 function fills(){try{return JSON.parse(store.get('fills','[]'))}catch(e){return[]}}
-function saveFills(a){store.set('fills',JSON.stringify(a));syncApp(a)}
+function saveFills(a){store.set('fills',JSON.stringify(a));syncApp(a);try{autoBackup()}catch(e){}}
 function fillEGP(x){if(!(x.sell>0))return 0;const b=x.buy*x.q,s=x.sell*x.q;return s-b-orderCost(b)-orderCost(s)}
 function fillNet(x){if(!(x.sell>0))return null;return fillEGP(x)/(x.buy*x.q)*100}
 function cairoParts(d){const o={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d).forEach(p=>o[p.type]=p.value);
@@ -976,9 +976,12 @@ function bindSettings(){
   if($('ta'))$('ta').onclick=()=>{try{APP.testAlarm()}catch(_){}};
   if($('bf'))$('bf').onclick=()=>{try{APP.askBatteryFree()}catch(_){}};
   if($('nb'))$('nb').onclick=()=>Notification.requestPermission().then(()=>{strongNotify();toast('تمام')});
-  if($('bx'))$('bx').onclick=()=>{const t=JSON.stringify({v:1,cap:startCap(),fills:fills()});copy(t);$('bkz').innerHTML='<div class="m" style="margin-top:6px">اتنسخت النسخة. الصقها في ملاحظة أو ابعتها لنفسك على واتساب.</div>'};
-  if($('bi'))$('bi').onclick=()=>{$('bkz').innerHTML='<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
-    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);if(!Array.isArray(o.fills))throw 0;store.set('cap',o.cap||startCap());saveFills(o.fills);closeSheet();if(DATA){renderOps();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
+  if($('bx'))$('bx').onclick=()=>{const m=saveBackup(true);buzz();$('bkz').innerHTML=`<div class="m" style="margin-top:6px">${esc(m||'ما قدرتش أحفظ النسخة')}</div>`};
+  if($('bi'))$('bi').onclick=()=>{$('bkz').innerHTML=(APP&&APP.lastBackup?'<button class="btn" id="blast" style="width:100%;margin-top:8px">📂 استرجع آخر نسخة حفظها التطبيق</button>':'')+'<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
+    if($('blast'))$('blast').onclick=()=>{let t='';try{t=APP.lastBackup()||''}catch(e){}
+      if(!t)return toast('مفيش نسخة محفوظة من التطبيق');
+      try{applyBackup(JSON.parse(t));renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}buzz();toast('رجّعت آخر نسخة ✓')}catch(e){toast('النسخة مش مظبوطة')}};
+    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);applyBackup(o);closeSheet();if(DATA){renderOps();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
 }
 function renderSettings(){
   let al='';
@@ -986,12 +989,15 @@ function renderSettings(){
     al=`<label class="sw"><span>⏰ منبه بصوت عالي يفضل يرن لحد ما تفتحه (لو مقفول: إشعار عادي بنغمة بسيطة)</span><input type="checkbox" id="al" ${on?'checked':''}></label>
     <div class="btns" style="margin-top:4px">${APP.testAlarm?'<button class="btn ghost" id="ta">جرّب الصوت</button>':''}${bf===false?'<button class="btn" id="bf">اسمح بالخلفية</button>':''}</div>`}
   else al='<a class="btn" href="egx-signals.apk" style="width:100%;margin-top:8px">📲 حمّل تطبيق أندرويد</a>'+('Notification' in window?'<button class="btn ghost" id="nb" style="width:100%;margin-top:8px">🔔 فعّل إشعارات المتصفح</button>':'');
-  const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div><div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس. خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.</div><div id="bkz"></div>`;
+  const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div>${backupWarn()}<div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس.${APP&&APP.saveBackup?' التطبيق بياخد نسخة لوحده كل يوم في مجلد التنزيلات، والنسخة بتفضل حتى لو مسحت التطبيق.':' خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.'}</div><div id="bkz"></div>`;
   $('settings').innerHTML=`<label class="sw" style="margin-bottom:10px"><span>🙂 وضع بسيط: القرار والخطة بس من غير تفاصيل</span><input type="checkbox" id="simp" ${store.get('simple','')==='1'?'checked':''}></label><div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">
    <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
-  $('bx').onclick=()=>{const t=JSON.stringify({v:1,cap:startCap(),fills:fills()});copy(t);$('bkz').innerHTML='<div class="m" style="margin-top:6px">اتنسخت النسخة. الصقها في ملاحظة أو ابعتها لنفسك على واتساب.</div>'};
-  $('bi').onclick=()=>{$('bkz').innerHTML='<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
-    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);if(!Array.isArray(o.fills))throw 0;store.set('cap',o.cap||startCap());saveFills(o.fills);renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
+  $('bx').onclick=()=>{const m=saveBackup(true);buzz();$('bkz').innerHTML=`<div class="m" style="margin-top:6px">${esc(m||'ما قدرتش أحفظ النسخة')}</div>`;renderSettings()};
+  $('bi').onclick=()=>{$('bkz').innerHTML=(APP&&APP.lastBackup?'<button class="btn" id="blast" style="width:100%;margin-top:8px">📂 استرجع آخر نسخة حفظها التطبيق</button>':'')+'<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
+    if($('blast'))$('blast').onclick=()=>{let t='';try{t=APP.lastBackup()||''}catch(e){}
+      if(!t)return toast('مفيش نسخة محفوظة من التطبيق');
+      try{applyBackup(JSON.parse(t));renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}buzz();toast('رجّعت آخر نسخة ✓')}catch(e){toast('النسخة مش مظبوطة')}};
+    $('bok').onclick=()=>{try{const o=JSON.parse($('bt').value);applyBackup(o);renderSettings();if(DATA){renderAlloc();renderOps();renderMom();renderReal()}toast('اترجعت ✓')}catch(e){toast('النسخة مش سليمة')}}};
   $('cap').oninput=e=>{store.set('cap',e.target.value);try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}if(DATA){renderAlloc();renderOps();renderMom();renderReal()}};
   if($('simp'))$('simp').onchange=e=>{store.set('simple',e.target.checked?'1':'');applySimple();buzz()};
   if($('al'))$('al').onchange=e=>{try{APP.setAlarm(e.target.checked)}catch(_){}toast(e.target.checked?'هيرن كمنبه لحد ما تفتحه':'إشعار عادي بنغمة بسيطة')};
@@ -1315,6 +1321,38 @@ function renderMarketPro(){const el=$('mpro');if(!el)return;
   if($('newsAll'))$('newsAll').onclick=()=>{store.set('news_all','1');renderMarketPro()};
   if($('heatAll'))$('heatAll').onclick=()=>{store.set('heat_all','1');renderMarketPro()}}
 
+
+/* ---------- keeping my trades safe ---------- */
+function backupBlob(){return JSON.stringify({v:1,at:new Date().toISOString(),cap:startCap(),fills:fills(),plans:plans(),palerts:pAlerts(),favs:favList()})}
+function applyBackup(o){if(!o||!Array.isArray(o.fills))throw 0;
+  store.set('cap',o.cap||startCap());saveFills(o.fills);
+  if(Array.isArray(o.plans))store.set('plans',JSON.stringify(o.plans));
+  if(Array.isArray(o.palerts))savePAlerts(o.palerts);
+  if(Array.isArray(o.favs)){store.set('favs',JSON.stringify(o.favs));syncFavs()}}
+function backupAgeMs(){try{if(APP&&APP.backupAge){const a=APP.backupAge();if(a>0)return a}}catch(e){}
+  const t=+store.get('backup_ms',0);return t?Date.now()-t:null}
+function saveBackup(manual){ /* a real file the user keeps even if the app is uninstalled */
+  const blob=backupBlob();let msg='';
+  try{if(APP&&APP.saveBackup)msg=APP.saveBackup(blob)||''}catch(e){}
+  if(msg){store.set('backup_ms',String(Date.now()));return msg}
+  if(manual){ // browser, or the app couldn't write: download a file, and keep the clipboard as a last resort
+    try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([blob],{type:'application/json'}));
+      a.download='egx-signals-backup-'+cairoParts(new Date()).date+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      store.set('backup_ms',String(Date.now()));return 'النسخة اتنزلت كملف'}catch(e){}
+    copy(blob);store.set('backup_ms',String(Date.now()));return 'النسخة اتنسخت، الصقها في ملاحظة أو ابعتها لنفسك'}
+  return ''}
+function autoBackup(){ /* once a day, quietly, as long as there is something to lose */
+  if(!fills().length)return;const a=backupAgeMs();
+  if(a!=null&&a<22*3600e3)return;
+  if(!(APP&&APP.saveBackup))return;          // only where it can write a real file, never a surprise download
+  const m=saveBackup(false);if(m)console.log('auto backup: '+m)}
+function backupWarn(){const a=backupAgeMs(),n=fills().length;
+  if(!n)return '';
+  if(a==null)return `<div class="note warn" style="margin-top:8px">عندك ${L(n)} صفقة متسجلة ومفيش نسخة احتياطية. لو مسحت التطبيق هتضيع.</div>`;
+  const d=Math.floor(a/864e5);
+  return d>=14?`<div class="note warn" style="margin-top:8px">آخر نسخة احتياطية من ${L(d)} يوم. خد واحدة جديدة.</div>`
+    :`<div class="m" style="margin-top:6px">آخر نسخة احتياطية ${d<1?'النهارده':'من '+L(d)+' يوم'}.</div>`}
+
 /* ---------- header + notes ---------- */
 function renderHead(){
   const open=DATA.session==='open',age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -1368,7 +1406,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
   window.scrollTo({top:0,behavior:'smooth'});if(b.dataset.v==='ops')animateRings(document);if(b.dataset.v==='plan'&&DATA)renderPlan()});
 $('rf').onclick=()=>{buzz();load(true)};
 $('cfg').onclick=()=>{buzz();openSettings()};
-applyZoom();applySimple();setTimeout(()=>onboarding(false),1200);
+applyZoom();applySimple();setTimeout(()=>{try{autoBackup()}catch(e){}},4000);setTimeout(()=>onboarding(false),1200);
 renderSettings();
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){load();if(APP)renderSettings()}});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

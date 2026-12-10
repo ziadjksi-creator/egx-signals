@@ -18,6 +18,8 @@ import android.os.PowerManager;
 import android.net.Uri;
 import android.provider.Settings;
 import android.util.Log;
+import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
@@ -296,6 +298,102 @@ public class MainActivity extends Activity {
         }
 
         /** The trades the user started from the page, so the background check can alarm on them. */
+        /** Writes a backup file the user keeps even if the app is uninstalled (Downloads on API 29+,
+         *  the app's own folder before that). Returns a short Arabic message for the page. */
+        @JavascriptInterface
+        public String saveBackup(String json) {
+            if (!onSite || json == null || json.length() < 2) return "";
+            String name = "egx-signals-backup-" + new java.text.SimpleDateFormat("yyyy-MM-dd-HHmm", Locale.US)
+                    .format(new java.util.Date()) + ".json";
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.Downloads.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.Downloads.MIME_TYPE, "application/json");
+                    v.put(android.provider.MediaStore.Downloads.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                    android.net.Uri u = ctx.getContentResolver().insert(
+                            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                    if (u == null) return "";
+                    try (java.io.OutputStream o = ctx.getContentResolver().openOutputStream(u)) {
+                        o.write(json.getBytes(StandardCharsets.UTF_8));
+                    }
+                    rememberBackup(name);
+                    return "اتحفظت في مجلد التنزيلات: " + name;
+                }
+                java.io.File f = new java.io.File(ctx.getExternalFilesDir(null), name);
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) {
+                    o.write(json.getBytes(StandardCharsets.UTF_8));
+                }
+                rememberBackup(name);
+                return "اتحفظت في: " + f.getAbsolutePath();
+            } catch (Exception e) {
+                Log.w(Notifier.TAG, "backup: " + e);
+                return "";
+            }
+        }
+
+        private void rememberBackup(String name) {
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit()
+                    .putLong("backup_ms", System.currentTimeMillis()).putString("backup_name", name).apply();
+        }
+
+        /** The newest backup this app wrote, so the page can restore without the user hunting for a file. */
+        @JavascriptInterface
+        public String lastBackup() {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    String n = ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).getString("backup_name", "");
+                    if (n.isEmpty()) return "";
+                    android.database.Cursor c = ctx.getContentResolver().query(
+                            android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+                            new String[]{android.provider.MediaStore.Downloads._ID},
+                            android.provider.MediaStore.Downloads.DISPLAY_NAME + "=?", new String[]{n}, null);
+                    if (c == null) return "";
+                    try {
+                        if (!c.moveToFirst()) return "";
+                        android.net.Uri u = android.content.ContentUris.withAppendedId(
+                                android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, c.getLong(0));
+                        try (java.io.InputStream in = ctx.getContentResolver().openInputStream(u)) {
+                            return readAll(in);
+                        }
+                    } finally {
+                        c.close();
+                    }
+                }
+                java.io.File dir = ctx.getExternalFilesDir(null);
+                java.io.File[] fs = dir == null ? null : dir.listFiles();
+                java.io.File best = null;
+                for (java.io.File f : fs == null ? new java.io.File[0] : fs) {
+                    if (f.getName().startsWith("egx-signals-backup") && (best == null || f.lastModified() > best.lastModified())) best = f;
+                }
+                if (best == null) return "";
+                try (java.io.InputStream in = new java.io.FileInputStream(best)) {
+                    return readAll(in);
+                }
+            } catch (Exception e) {
+                Log.w(Notifier.TAG, "read backup: " + e);
+                return "";
+            }
+        }
+
+        private static String readAll(java.io.InputStream in) throws java.io.IOException {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[8192];
+            int n;
+            while ((n = in.read(b)) > 0) {
+                o.write(b, 0, n);
+                if (o.size() > 8 * 1024 * 1024) break;
+            }
+            return new String(o.toByteArray(), StandardCharsets.UTF_8);
+        }
+
+        /** When the last backup was written (ms), 0 if never. */
+        @JavascriptInterface
+        public double backupAge() {
+            long t = ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).getLong("backup_ms", 0);
+            return t == 0 ? 0 : System.currentTimeMillis() - t;
+        }
+
         @JavascriptInterface
         public void setTrades(String json) {
             if (!onSite) return;
