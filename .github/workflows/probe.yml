@@ -36,4 +36,6 @@ jobs:
         run: python tools/gemini_models.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - run: scripts/commit_outputs.sh "probe" docs/probe.json docs/corp_probe.json docs/movers.json docs/gemini_models.json
+      - name: Commit only the files this task wrote (git add stops on a missing path)
+        run: |
+          scripts/commit_outputs.sh "probe - ${{ inputs.task }}" $(ls docs/probe.json docs/corp_probe.json docs/movers.json docs/gemini_models.json 2>/dev/null)
