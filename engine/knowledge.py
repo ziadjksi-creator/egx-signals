@@ -45,6 +45,7 @@ def prepare(sym, df):
           "above50": np.where(d["sma50"].notna(), (d["close"] > d["sma50"]).astype(float), np.nan)}
     for k in ("open", "high", "low", "close", "atr", "sma50", "sma100", "sma200", "rsi", "vol_ratio", "tscan"):
         st[k] = d[k].to_numpy(float)
+    st["volume"] = d["volume"].to_numpy(float) if "volume" in d else np.full(len(d), np.nan)
     return st
 
 

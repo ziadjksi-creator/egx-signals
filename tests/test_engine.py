@@ -205,6 +205,7 @@ def test_full_pipeline_offline_and_app_contract():
         assert {"per_day", "foresight", "chasing", "market_gate"} <= set(mv)
         assert mv["market_gate"]["without"]["trades"] >= mv["market_gate"]["with"]["trades"]
         assert {"with_gate", "without_gate", "system"} <= set(mv["chase_system"])
+        assert len(mv["burst"]["rows"]) == 12 and all("cagr_pct" in b for b in mv["burst"]["rows"])
         run.main("synthetic", capital=1000, out_dir=tmp)
         saved = json.load(open(os.path.join(tmp, "signals.json"), encoding="utf-8"))
         v = open(os.path.join(ROOT, "VERSION")).read().strip()

@@ -129,9 +129,11 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
-def chase_cands(stocks, kb, C, jump=0.05, vol=1.5):
+def chase_cands(stocks, kb, C, jump=0.05, vol=1.5, near_high=None, vol_up=False):
     """Candidates for 'buy the big riser': a 5%+ day on 1.5x volume, ranked by the jump; same validity,
-    stop-size and next-open rules as the system's own candidates."""
+    stop-size and next-open rules as the system's own candidates.
+    near_high=0.3: Stockbee's momentum burst - the close is in the top 30% of the day's range (no fade);
+    vol_up: volume above the day before."""
     from collections import defaultdict
     split, cands = kb["_split"], defaultdict(list)
     for si, st in enumerate(stocks):
@@ -140,6 +142,12 @@ def chase_cands(stocks, kb, C, jump=0.05, vol=1.5):
             r = np.r_[np.nan, c[1:] / c[:-1] - 1]
             ok = (st["valid"] & np.asarray(st["dates"] >= split) & st["gap_ok"] & (r >= jump)
                   & (st["vol_ratio"] >= vol) & (st["risk"] <= 8))
+            if near_high is not None:
+                rng = st["high"] - st["low"]
+                ok = ok & ((rng <= 0) | (st["close"] >= st["high"] - near_high * rng))
+            if vol_up:
+                v = st["volume"]
+                ok = ok & (v > np.r_[np.nan, v[:-1]])
         for i in np.flatnonzero(ok):
             cands[st["dates"][i]].append((float(r[i]), si, i))
     return {"cands": cands, "pool": C["pool"], "sel": C["sel"], "bear": C["bear"], "end": None, "trend": None}
@@ -879,6 +887,30 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                               (("with_gate", _real(stocks, mkt, kb, Cch, capital, slots, industry=imap)),
                                ("without_gate", _real(stocks, mkt, kb, Cch, capital, slots, industry=imap, gate=False)))}
         mv["chase_system"]["system"] = {k: sysr.get(k) for k in keep2}
+        # Stockbee's momentum burst rules (a 4%+ day closing near its high on rising volume; the move usually
+        # ends within 3-5 days) against our own exits, each with the gate on: which version, if any, holds up?
+        burst = []
+        for name, kw in (("مطاردة 5% + حجم 1.5×", dict()),
+                         ("Momentum Burst: 4% + إقفال قرب القمة + حجم أعلى من امبارح", dict(jump=0.04, vol=0, near_high=0.3, vol_up=True)),
+                         ("Momentum Burst + حجم 1.5×", dict(jump=0.04, vol=1.5, near_high=0.3, vol_up=True)),
+                         ("5% + حجم 1.5× + إقفال قرب القمة", dict(near_high=0.3))):
+            Cb = chase_cands(stocks, kb, C, **kw)
+            for mh in (3, 5, knowledge.MAX_HOLD):
+                Cx = Cb if mh == knowledge.MAX_HOLD else knowledge.hold_variant(stocks, Cb, mh)
+                r = _real(stocks, mkt, kb, Cx, capital, slots, industry=imap)
+                burst.append(dict(name=name, hold=mh, _kw=kw, **{k: r.get(k) for k in keep2}))
+        ok = [b for b in burst if (b.get("trades") or 0) >= 60 and b.get("cagr_pct") is not None]
+        best = max(ok, key=lambda b: b["cagr_pct"]) if ok else None
+        if best:   # the best one faces the same luck test as the system (30 runs, 10% of signals missed)
+            Cb = chase_cands(stocks, kb, C, **best["_kw"])
+            Cx = Cb if best["hold"] == knowledge.MAX_HOLD else knowledge.hold_variant(stocks, Cb, best["hold"])
+            best["luck"] = luck(stocks, mkt, kb, Cx, capital, slots, industry=imap)
+            rb = _real(stocks, mkt, kb, Cx, capital, slots, industry=imap)
+            best["per_year"] = knowledge.per_year(rb.get("trade_list", []))
+        for b in burst:
+            b.pop("_kw", None)
+        mv["burst"] = {"rows": burst, "best": best, "system_luck": lk,
+                       "system_per_year": sysr.get("per_year")}
         mv["market_gate"] = {"with": {k: sysr.get(k) for k in keep}, "without": {k: no_gate.get(k) for k in keep},
                              "gate_breadth_pct": round(knowledge.GATE_BREADTH * 100)}
         with open(os.path.join(out_dir, "movers.json"), "w", encoding="utf-8") as f:
