@@ -1,6 +1,6 @@
 {
- "version": "0.55.1",
- "generated_at": "2026-12-10T18:47:22Z",
+ "version": "0.56.0",
+ "generated_at": "2026-12-10T19:20:52Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -7035,12 +7035,9 @@
    "industry_guard": true,
    "split": "2022-11-16"
   },
-  "changed": [
-   "الأنماط المختارة",
-   "تاريخ التقسيم"
-  ],
-  "max_cagr_move": 45.3,
-  "alarm": true
+  "changed": [],
+  "max_cagr_move": 0.0,
+  "alarm": false
  },
  "guardian": {
   "rows": [
@@ -7274,7 +7271,7 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 51838,
+    "n": 51839,
     "days": 2774,
     "avg_excess_pct": -0.188,
     "avg_ret_pct": 0.747,
@@ -7283,34 +7280,34 @@
    },
    {
     "label": "بيع",
-    "n": 153523,
+    "n": 153518,
     "days": 2958,
-    "avg_excess_pct": -0.095,
+    "avg_excess_pct": -0.094,
     "avg_ret_pct": 1.044,
     "beat_pct": 42.4,
-    "t": -4.14
+    "t": -4.12
    },
    {
     "label": "محايد",
-    "n": 56592,
+    "n": 56546,
     "days": 2740,
-    "avg_excess_pct": -0.304,
-    "avg_ret_pct": 1.096,
+    "avg_excess_pct": -0.305,
+    "avg_ret_pct": 1.095,
     "beat_pct": 40.3,
-    "t": -4.51
+    "t": -4.52
    },
    {
     "label": "شراء",
-    "n": 155040,
+    "n": 155091,
     "days": 2905,
-    "avg_excess_pct": -0.133,
+    "avg_excess_pct": -0.134,
     "avg_ret_pct": 1.447,
     "beat_pct": 40.6,
-    "t": -1.87
+    "t": -1.88
    },
    {
     "label": "شراء قوي",
-    "n": 70455,
+    "n": 70454,
     "days": 2664,
     "avg_excess_pct": 0.883,
     "avg_ret_pct": 2.904,
@@ -7336,21 +7333,21 @@
     },
     {
      "label": "بيع",
-     "n": 59443,
+     "n": 59436,
      "days": 974,
-     "avg_excess_pct": -0.112,
-     "avg_ret_pct": 1.706,
+     "avg_excess_pct": -0.11,
+     "avg_ret_pct": 1.708,
      "beat_pct": 39.2,
-     "t": -4.17
+     "t": -4.1
     },
     {
      "label": "محايد",
-     "n": 24962,
+     "n": 24969,
      "days": 974,
-     "avg_excess_pct": -0.487,
-     "avg_ret_pct": 1.389,
+     "avg_excess_pct": -0.491,
+     "avg_ret_pct": 1.386,
      "beat_pct": 37.2,
-     "t": -7.93
+     "t": -7.97
     },
     {
      "label": "شراء",
@@ -15886,14 +15883,14 @@
     "gross": 10.0
    },
    {
-    "date": "2025-09-30",
-    "symbol": "DAPH.CA",
+    "date": "2025-08-31",
+    "symbol": "GIHD.CA",
     "ret": 9.8,
     "gross": 10.0
    },
    {
-    "date": "2025-08-31",
-    "symbol": "GIHD.CA",
+    "date": "2025-09-30",
+    "symbol": "DAPH.CA",
     "ret": 9.8,
     "gross": 10.0
    }
@@ -15985,5 +15982,5 @@
   "APPC.CA: from TradingView (554 bars)",
   "BIGP.CA: adjusted 2018-09-02 x3/7"
  ],
- "runtime_s": 536
+ "runtime_s": 440
 }
