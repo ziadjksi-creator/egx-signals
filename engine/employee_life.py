@@ -228,6 +228,8 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     except Exception:  # noqa: BLE001
         st = {"born": now.date().isoformat(), "xp": 0, "counts": {}, "notebook": [], "experiments": [], "reviews": [], "whatif": []}
     today = now.date().isoformat()
+    if (st.get("today") or {}).get("date") == today and not os.environ.get("EMPLOYEE_FORCE"):
+        return st          # one working day per day: a second run the same day must not double his work or XP
     log = []
     clock = [now]
 
