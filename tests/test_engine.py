@@ -1200,3 +1200,21 @@ def test_journal_execution_alarm_skips_a_known_holiday():
         assert jr.market_session(dt.datetime(2026, 12, 13, 10, 0, tzinfo=dt.timezone.utc)) == "closed"
     finally:
         jr.set_calendar(C.Calendar())
+
+
+def test_champion_challenger_switches_only_on_forward_results():
+    from engine import champion as C
+    J = {"positions": [], "shadow": {"positions": []}}
+    st, ch, chal, _ = C.update({}, {"trend": None, "industry_guard": True}, J, "2026-12-01")
+    assert ch == {"trend": None, "industry_guard": True} and chal is None
+    st, ch, chal, note = C.update(st, {"trend": "sma200", "industry_guard": True}, J, "2026-12-02")
+    assert ch["trend"] is None and chal["trend"] == "sma200" and "الظل" in note      # proposed, not live
+    mk = lambda r, i: {"status": "win" if r > 0 else "loss", "ret": r, "signal_date": f"2026-12-{3 + i % 20:02d}"}
+    J["shadow"]["positions"] = [mk(0.5 if i % 2 else -0.3, i) for i in range(20)]
+    J["challenger"]["positions"] = [mk(0.4, i) for i in range(10)]
+    st, ch, chal, _ = C.update(st, {"trend": "sma200", "industry_guard": True}, J, "2026-12-25")
+    assert ch["trend"] is None and chal is not None                                    # not enough trades yet
+    J["challenger"]["positions"] = [mk(1.2 if i % 4 else -0.5, i) for i in range(22)]
+    st, ch, chal, note = C.update(st, {"trend": "sma200", "industry_guard": True}, J, "2027-01-20")
+    assert ch["trend"] == "sma200" and chal is None and "اتطبقت" in note               # clearly better: promoted
+    assert [h["event"] for h in st["history"]] == ["start", "challenger", "promoted"]

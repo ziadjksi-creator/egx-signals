@@ -281,6 +281,17 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 .sheet-bg{background:rgba(3,8,9,.62)}
 .toast{background:var(--s3);border-color:var(--line2);border-radius:14px}
 .empty{color:var(--m)}
+
+.brief{margin-bottom:12px;padding:0;border-color:rgba(127,211,192,.25)}
+.brief summary{list-style:none;cursor:pointer;padding:13px 15px;display:grid;gap:4px}
+.brief summary::-webkit-details-marker{display:none}
+.brief .bh{font-family:var(--disp);font-weight:600;font-size:14px;color:var(--a2)}
+.brief .bh small{color:var(--m);font-weight:400;font-size:11.5px;margin-inline-start:6px}
+.brief .bl{font-size:13.5px;color:var(--tx);line-height:1.7}
+.brief .bb{padding:0 15px 4px;border-top:1px solid var(--line)}
+.brief .bb p{margin:9px 0;font-size:13.5px;line-height:1.75;color:var(--m2)}
+.brief .bb b,.brief .bl b{color:var(--tx)}
+.brief>div.m{padding:0 15px 12px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -297,6 +308,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 <main>
   <section class="view on" id="v-ops">
     <div id="notes"></div>
+    <div id="brief"></div>
     <h2>قرار اليوم <small id="dec-when"></small></h2>
     <div class="cards" id="decisions"><div class="skel"></div><div class="skel"></div></div>
     <h2>تحت المراقبة <small>ممكن تتحول لفرصة</small></h2>
@@ -331,6 +343,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
   <section class="view" id="v-trust">
     <h2>قد إيه تقدر تعتمد عليه؟</h2>
     <div id="trust"></div>
+    <div id="champ"></div>
     <div id="learned"></div>
     <div id="settings" style="display:none"></div>
   </section>
@@ -350,7 +363,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.45.0';
+const UI_VERSION='0.46.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -539,7 +552,25 @@ function card(p,i,kind){
    <div class="status">${V.cls==='v-buy'?(W.t||''):(V.cls==='v-no'?'':(W.t||'').replace('✅ ','').replace('جوه منطقة الدخول','قريب من منطقة الدخول'))}</div></div>`}
 
 let SETS={};
+/* the employee's end-of-day report (written after the close from the program's own numbers) */
+function renderBrief(){const B=DATA&&DATA.brief,el=$('brief');if(!el)return;if(!B||!B.text){el.innerHTML='';return}
+  const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const lines=B.text.split('\n').map(x=>x.trim()).filter(Boolean),first=lines[0]||'',rest=lines.slice(1);
+  const seen=store.get('brief_seen','')===B.date;
+  el.innerHTML=`<details class="glass brief"${seen?'':' open'}><summary><span class="bh">📝 تقرير الموظف <small>${esc(B.date||'')}${B.model==='template'?' • تلقائي':''}</small></span><span class="bl">${md(first)}</span></summary>
+   <div class="bb">${rest.map(x=>`<p>${md(x)}</p>`).join('')}</div>
+   <div class="m" style="font-size:11.5px;margin-top:6px">مكتوب من أرقام البرنامج بس. الموظف مش بيدّي توصيات شراء أو بيع من عنده.</div></details>`;
+  el.querySelector('details').addEventListener('toggle',e=>{if(!e.target.open)store.set('brief_seen',B.date||'')})}
+/* champion / challenger: rule changes are tried in the shadow before they go live */
+function renderChamp(){const el=$('champ');if(!el)return;const C=DATA&&DATA.champion;if(!C||!C.status_ar){el.innerHTML='';return}
+  const ev={start:'بداية',challenger:'قواعد مقترحة اتحطت في التجربة',promoted:'القواعد المقترحة كسبت واتطبقت',dropped:'القواعد المقترحة خسرت واتلغت'};
+  el.innerHTML=`<h2>🔄 تحديث القواعد لوحده</h2><div class="glass note">${esc(C.status_ar)}
+   ${C.note?`<div class="note ok" style="margin:8px 0 0">${esc(C.note)}</div>`:''}
+   ${(C.history||[]).length>1?`<div class="m" style="margin-top:8px;font-size:12px">${C.history.slice().reverse().map(h=>`${esc(h.date)}: ${ev[h.event]||esc(h.event)}`).join('<br>')}</div>`:''}
+   <div class="m" style="margin-top:8px;font-size:12px">أي تغيير بيقترحه البحث بيتجرّب على أسعار حقيقية جنب القواعد الشغالة، ومابيتطبقش غير لما يكسبها في ${L(20)} صفقة مقفولة على الأقل. كده البرنامج بيتطور من غير ما يضحك على نفسه بالتاريخ.</div></div>`}
 function renderOps(){
+  try{renderBrief()}catch(e){}
+  try{renderChamp()}catch(e){}
   const c=cap(),final=DATA.watchlist||[];
   const P=plan(c,final).sort(sorter());SETS.dec=P;
   const dec=DATA.final?`قرار إقفال ${DATA.decision_date||''} • نفّذ الافتتاح`:(DATA.decision_date?`قرار إقفال ${DATA.decision_date} • للتنفيذ النهارده`:'');

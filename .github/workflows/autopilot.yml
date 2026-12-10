@@ -1,7 +1,7 @@
 name: autopilot
 on:
   schedule:
-    - cron: '37 14 * * 0-4'    # after the Cairo close, once the day's bars exist
+    - cron: '5 13 * * 0-4'     # after the Cairo close (14:30); the last signals runs (to 13:45 UTC) ring the report
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -23,5 +23,7 @@ jobs:
           restore-keys: live-prices-
       - run: pip install pandas numpy yfinance websocket-client
       - run: python autopilot.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Commit
-        run: scripts/commit_outputs.sh "autopilot" docs/learned.json data/autopilot.jsonl data/learning_log.md
+        run: scripts/commit_outputs.sh "autopilot" docs/learned.json data/autopilot.jsonl data/learning_log.md docs/brief.json

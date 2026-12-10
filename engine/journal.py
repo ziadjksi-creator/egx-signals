@@ -304,8 +304,8 @@ def drift(journal, bt_trades):
 SHADOW_CAPITAL = 10000.0
 
 
-def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL):
-    book = journal.setdefault("shadow", {"positions": []})
+def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_name="shadow"):
+    book = journal.setdefault(book_name, {"positions": []})
     have = {p["id"] for p in book["positions"]}
     held = {p["symbol"] for p in book["positions"] if p["status"] in ("pending", "open")}
     added = []

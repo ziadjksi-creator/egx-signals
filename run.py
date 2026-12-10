@@ -4,9 +4,9 @@ During the session the decisions are a PREVIEW (the day's bar is not closed yet)
 is FINAL: that decision is what the backtest tested (signal at the close, enter at the next open), so only
 final decisions go to the phone notifications and to the paper-trading journal.
 """
-import json, os, sys, datetime as dt, urllib.request
+import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, calendar_egx, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -286,6 +286,21 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
         c["committee"] = committee(c, gate_closed)
 
 
+def _brief(out_dir):
+    """The employee's latest daily report (docs/brief.json, written by the autopilot after the close)."""
+    b = _load(os.path.join(out_dir, "brief.json")) or {}
+    return {k: b.get(k) for k in ("at", "date", "model", "text")} if b.get("text") else None
+
+
+def brief_alert(brief, bar_date):
+    """Ring once when today's report is out."""
+    if not brief or not bar_date or brief.get("date") != bar_date:
+        return []
+    first = next((re.sub(r"\*+", "", x).strip() for x in brief["text"].splitlines() if x.strip()), "")
+    return [{"id": f"brief:{bar_date}", "type": "decision", "symbol": "", "at": 0,
+             "title": "📝 تقرير الموظف لآخر النهارده", "body": first[:160] + " • افتح التطبيق وشوف التقرير كامل."}]
+
+
 def _corp_actions(adjusted):
     """'ADIB.CA 2025-05-26 x1/2' -> {'ADIB.CA': [{'date': '2025-05-26', 'ratio': 0.5}]}: the price after the
     action is `ratio` times the price before it (so shares held become shares / ratio)."""
@@ -430,6 +445,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     money_cfg = dict((bt.get("money") or {}), capital=capital)
     if (bt.get("money") or {}).get("capital") not in (None, capital):
         money_cfg.pop("slots", None)  # tested for another capital: fall back to the default slots
+    # champion / challenger: a rule change the research proposes is followed in the shadow before it goes live
+    champ_note, champ_st, chal_cfg = None, {}, None
+    try:
+        champ_st, champ_cfg, chal_cfg, champ_note = champion.update(champion.load(out_dir), bt.get("money") or {}, journal,
+                                                                    str(today_cairo))
+        money_cfg.update(champ_cfg)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"champion: {type(e).__name__}: {str(e)[:80]}")
     act = jr.active(journal)
     account = {"active": len(act), "held": [p["symbol"] for p in act], "paused_until": jr.paused_until(journal, today_cairo),
                "today": str(today_cairo)}
@@ -440,6 +463,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                                    "في الاختبار، وده فرق مش صدفة. الدخول متوقف لحد ما الأداء يرجع قريب من الاختبار.")
     exe = Executive(kb).run(analyst, scout, capital, validated, money_cfg=money_cfg, account=account,
                             profiles=(uni or {}).get("profiles") or {})
+    exe_ch = None
+    if chal_cfg:   # the same day under the challenger's rules, for its own shadow book only
+        try:
+            exe_ch = Executive(kb).run(analyst, scout, capital, validated, money_cfg=dict(money_cfg, **chal_cfg),
+                                       account=account, profiles=(uni or {}).get("profiles") or {})
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"challenger: {type(e).__name__}: {str(e)[:80]}")
     slots = exe["money"]["slots"]
     bar_date = str(max(df.index[-1] for df in dfs.values()).date()) if dfs else None
     health = {"asked": len(symbols), "got": len(dfs),
@@ -471,7 +501,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             dfs[sym] = data.with_live_bar(dfs[sym], today_cairo, bar)
 
     def follow():
-        for pos in journal["positions"] + (journal.get("shadow") or {}).get("positions", []):
+        for pos in (journal["positions"] + (journal.get("shadow") or {}).get("positions", [])
+                    + (journal.get("challenger") or {}).get("positions", [])):
             df = dfs.get(pos["symbol"])
             if df is not None:
                 partial = session == "open" and df.index[-1].date() == today_cairo
@@ -592,6 +623,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         jr.record(journal, approved_now, bar_date, max_pos=slots, capital=capital)
         # every approved signal, slots or not: the signal's own record, which fills far faster than the account's
         jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d.get("shadow_ok")], bar_date)
+        if exe_ch:
+            jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe_ch["decisions"] if d.get("shadow_ok")],
+                             bar_date, book_name="challenger")
         follow()  # a pick recorded today has no bars after it yet; harmless
         try:  # the day's point-in-time snapshot (what the system knew today), kept for long-term learning
             arc_root = os.environ.get("ARCHIVE_DIR") or (os.path.join(ROOT, "data", "archive") if out_dir == DOCS
@@ -647,6 +681,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                  "body": (account.get("pause_reason") or f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. "
                           f"مفيش صفقات جديدة لحد {account['paused_until']}") + "، والصفقات المفتوحة بتكمل على خطتها."}]
                if account.get("paused_until") else []),
+           "brief": _brief(out_dir),
+           "champion": {"status_ar": champion.status_ar(champ_st), "note": champ_note, "champion": champ_st.get("champion"),
+                        "challenger": champ_st.get("challenger"), "score": champ_st.get("score"),
+                        "history": (champ_st.get("history") or [])[-5:]},
            "drift": drift, "push_topic": push_topic(),
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "shadow": jr.shadow_summary(journal, (bt.get("system") or {}).get("avg_ret_pct")),
@@ -655,6 +693,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "picks": approved, "errors": (errors + scout["errors"])[:60],
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
+    out["alerts"] += brief_alert(out.get("brief"), bar_date)
     if provider == "yahoo":   # the news desk: market feed, stock headlines, event alerts, the library
         try:
             watch = set(card_syms) | {p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")}
@@ -668,6 +707,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             state["pushed"] = [a["id"] for a in out["alerts"] if not a.get("at") or a["at"] <= int(now.timestamp() * 1000)]
         out["pushed"] = push_alerts(out["alerts"], state, int(now.timestamp() * 1000), out["errors"])
     state["sent"] = state.get("sent", [])[-200:]
+    if champ_st:
+        champion.save(out_dir, champ_st)
     _save(os.path.join(out_dir, "signals.json"), out)
     _save(state_p, state)
     _save(journal_p, journal)

@@ -40,4 +40,4 @@ jobs:
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
       - name: Commit
         run: |
-          scripts/commit_outputs.sh "update signals" docs/signals.json docs/calendar.json docs/stocks.json docs/news_feed.json docs/state.json docs/journal.json docs/news.json data/archive data/library
+          scripts/commit_outputs.sh "update signals" docs/signals.json docs/calendar.json docs/champion.json docs/stocks.json docs/news_feed.json docs/state.json docs/journal.json docs/news.json data/archive data/library

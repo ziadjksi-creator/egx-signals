@@ -23,7 +23,7 @@ import sys
 
 import numpy as np
 
-from engine import agency, data
+from engine import employee, agency, data
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
@@ -295,6 +295,11 @@ def main(out_dir=None, provider="yahoo"):
     with open(os.path.join(out_dir, "learned.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     hist = os.path.join(ROOT, "data", "autopilot.jsonl")
+    try:   # the employee's daily report (Gemini when the key is set, a template otherwise)
+        b = employee.write(out_dir, sig, None, out, bt, _load(os.path.join(DOCS, "news_feed.json")))
+        print("brief:", b["model"], (b.get("error") or ""))
+    except Exception as e:  # noqa: BLE001
+        print("brief failed:", type(e).__name__, str(e)[:100])
     with open(hist, "a", encoding="utf-8") as f:
         f.write(json.dumps({"at": out["at"], "problems": len(problems), "repaired": len(fixed),
                             "headlines": out["events"].get("headlines"), "closed": out["calibration"]["closed"]},
