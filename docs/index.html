@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.39.2';
+const UI_VERSION='0.40.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -552,6 +552,7 @@ function renderMine(){
    <div class="glass kpi"><b>${S.closed||0}</b><span>صفقة اتقفلت</span></div>
    <div class="glass kpi"><b>${S.win_rate_pct==null?'—':S.win_rate_pct+'%'}</b><span>نسبة الكسب</span></div>
    <div class="glass kpi"><b class="${S.total_pct>0?'up':S.total_pct<0?'dn':''}">${S.total_pct==null?'—':(S.total_pct>0?'+':'')+S.total_pct+'%'}</b><span>الإجمالي</span></div></div>
+   ${shadowBox()}
    ${execBox()}
    ${(()=>{const D=DATA.drift;if(!D)return'';const st={collecting:['⏳',`بيجمع: ${D.n} من ${D.min_trades} صفقات قبل أول حكم`,''],in_line:['✅','الواقع ماشي زي الاختبار','ok'],better:['🚀','الواقع أحسن من الاختبار','ok'],worse:['🛑','الواقع أوحش من الاختبار بفرق مش صدفة: الدخول متوقف','bad']}[D.status]||['','',''];
      return `<div class="glass note ${st[2]}"><b>${st[0]} مراقبة الأداء الحقيقي</b><div class="m" style="margin-top:4px">${st[1]}${D.live_mean!=null?` • متوسط الصفقة الورقية ${pc(D.live_mean,2)} مقابل ${pc(D.bt_mean,2)} في الاختبار`:''}${D.z!=null?` • الفرق ${L(D.z)} خطأ معياري`:''}</div><div class="m" style="margin-top:4px">لو الواقع بقى أوحش من الاختبار بأكتر من خطأين معياريين بعد 10 صفقات، النظام بيوقف الدخول لوحده لحد ما يرجع.</div></div>`})()}
@@ -1426,6 +1427,18 @@ function limitsNote(){ /* measured, not assumed: how often the exchange's own li
   const S=BT&&BT.stop_stress,Lm=S&&S.limits;if(!Lm||!Lm.stock_days)return '';
   const pin=Lm.pinned_days_pct,hit=Lm.stop_exits_on_pinned_day,n=Lm.stop_exits;
   return `<div class="why" style="margin-top:6px">البورصة بتوقف السهم ${L('10')} دقايق لو تحرك ${L(Lm.halt_pct+'%')}، وأقصى حركة في اليوم ${L(Lm.limit_pct+'%')}. في تاريخ الاختبار، ${L(pin+'%')} بس من أيام الأسهم قفلت عند الحد ده (${L(Lm.halt_days_pct+'%')} لمست حد الإيقاف)، و${L(hit)} من ${L(n)} خروج على الوقف كان في يوم زي ده. يعني الخطر الحقيقي على الوقف مش إنه ما يتنفذش، الخطر إنه يتنفذ بسعر أوحش — وده اللي الأرقام فوق بتقيسه.</div>`}
+
+
+function shadowBox(){ /* the signal's own record: every approved signal, not only the two the account can hold */
+  const S=DATA&&DATA.journal&&DATA.journal.shadow;if(!S)return '';
+  const need=20,have=S.closed||0,rate=S.per_month,left=rate&&have<need?Math.ceil((need-have)/rate):null;
+  return `<details class="glass note"><summary><b>🔬 سجل الإشارة نفسها (${L(have)} من ${L(need)})</b></summary>
+   <div class="m" style="margin:8px 0 6px">البرنامج بيسجل كمان <b>كل</b> إشارة عدّت الفلاتر، مش بس الصفقتين اللي حسابك يستحملهم. ده بيحكم على الإشارة أسرع، بس دي <b>مش صفقاتك</b> — ما تقدرش تشتريهم كلهم.</div>
+   <div class="row"><span>مقفولة</span><b>${L(have)}</b></div>
+   <div class="row"><span>مفتوحة دلوقتي</span><b>${L(S.open||0)}</b></div>
+   ${have?`<div class="row"><span>نسبة الكسب</span><b class="${S.win_rate_pct>=50?'up':'dn'}">${L((S.win_rate_pct??0)+'%')}</b></div>
+     <div class="row"><span>متوسط الصفقة</span><b class="${S.avg_ret_pct>0?'up':'dn'}">${pc(S.avg_ret_pct,2)}</b>${S.backtest_avg_ret_pct!=null?` <span class="m">(الاختبار ${pc(S.backtest_avg_ret_pct,2)})</span>`:''}</div>`:''}
+   <div class="why">${left?`بالمعدل ده (${L(rate)} في الشهر) الـ${L(need)} صفقة هتكتمل خلال ${L(left)} شهر تقريبًا.`:have>=need?'العدد بقى كفاية لأول حكم على الإشارة.':'لسه بيجمع، والمعدل هيبان بعد أول أسبوعين.'} الحكم على حسابك نفسه لسه محتاج صفقاتك إنت.</div></details>`}
 
 /* ---------- header + notes ---------- */
 function renderHead(){
