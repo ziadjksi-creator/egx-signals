@@ -815,7 +815,6 @@ def test_snapshot_stop_target_follow_system_exits():
 
 
 def test_guardian_path_table_counts_open_days_only():
-    import numpy as np
     from engine import guardian, knowledge
     df = _walk(200, seed=9)
     st = knowledge.prepare("X.CA", df)

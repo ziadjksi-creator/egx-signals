@@ -10,7 +10,6 @@ Rules (fixed in advance, not tuned on this data, so there is nothing to overfit)
 - Trades happen at the next session's open, with real Thndr costs on the actual order values + slippage.
 The robustness grid (lookback x K) shows whether the result depends on one lucky setting.
 """
-import numpy as np
 import pandas as pd
 
 from . import costs

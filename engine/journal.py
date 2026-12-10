@@ -2,7 +2,6 @@
 using exactly the backtest's rules: enter at the next open unless it opens above entry_max,
 exit at the stop or target (a gap through either fills at the open) or after 10 sessions."""
 import datetime as dt
-import math
 import pandas as pd
 from .strategy import FEE_PCT_PER_SIDE
 from . import costs, money

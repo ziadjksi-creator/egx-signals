@@ -1,0 +1,42 @@
+name: checks
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['docs/signals.json', 'docs/stocks.json', 'docs/news_feed.json', 'docs/state.json',
+                   'docs/journal.json', 'docs/news.json', 'data/**', 'test-results/**']
+  pull_request:
+  schedule:
+    - cron: '41 3 * * 1'
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q ruff
+      - name: lint
+        run: ruff check engine run.py research_run.py tests --select E9,F,B --ignore E501,B905,B007 --line-length 140
+      - name: the page's version must match the VERSION file
+        run: |
+          v=$(cat VERSION)
+          grep -q "const UI_VERSION='$v';" docs/index.html || { echo "UI_VERSION != VERSION ($v)"; exit 1; }
+      - name: the page's script must parse
+        run: |
+          python3 -c "import re;open('/tmp/page.js','w').write(re.search(r'<script>(.*)</script>', open('docs/index.html').read(), re.S).group(1))"
+          node --check /tmp/page.js
+  codeql:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        language: [python, javascript, java-kotlin]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with: {languages: '${{ matrix.language }}'}
+      - uses: github/codeql-action/autobuild@v3
+      - uses: github/codeql-action/analyze@v3
+        with: {category: '/language:${{ matrix.language }}'}

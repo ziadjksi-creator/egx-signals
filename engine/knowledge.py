@@ -13,7 +13,7 @@ from collections import defaultdict
 import numpy as np
 import pandas as pd
 from .backtest import _sim, _sim_managed
-from .features import NAMES, BULLISH, BEARISH, compute
+from .features import NAMES, compute
 from .strategy import FEE_PCT_PER_SIDE, regime_series
 from . import money
 
