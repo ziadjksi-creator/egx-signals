@@ -31,12 +31,27 @@ jobs:
   codeql:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
-        language: [python, javascript, java-kotlin]
+        language: [python, javascript]
     steps:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
         with: {languages: '${{ matrix.language }}'}
-      - uses: github/codeql-action/autobuild@v3
       - uses: github/codeql-action/analyze@v3
         with: {category: '/language:${{ matrix.language }}'}
+
+  codeql-android:
+    # the app has no gradle wrapper, so CodeQL's autobuild can't build it: build it the same way apk.yml does
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v5
+        with: {distribution: temurin, java-version: '17'}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: '8.9'}
+      - uses: github/codeql-action/init@v3
+        with: {languages: java-kotlin}
+      - run: gradle -p android assembleDebug --no-daemon
+      - uses: github/codeql-action/analyze@v3
+        with: {category: /language:java-kotlin}
