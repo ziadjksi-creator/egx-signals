@@ -362,6 +362,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 @keyframes slidePrev{from{opacity:0;transform:translateX(28px)}}
 .msgs{display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.mvg{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.mvg th{font-weight:500;color:var(--m);font-size:11.5px;text-align:center;padding:3px}.mvg td{text-align:center;padding:5px 3px;border-top:1px solid rgba(255,255,255,.06)}.mvg td:first-child{text-align:start}
 </style>
 </head>
 <body>
@@ -439,7 +440,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.52.0';
+const UI_VERSION='0.53.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -1277,6 +1278,30 @@ function readyBox(){
    ${C.map(c=>`<div class="row" style="align-items:flex-start"><span>${c[0]?'✅':'⏳'} ${c[1]}</span><b class="m" style="font-weight:500">${c[2]?esc(c[2]):''}</b></div>`).join('')}
    <div class="glass note warn" style="margin-top:8px">حتى لو كله عدّى: ادخل بمبلغ تقدر تخسره كله من غير ما حياتك تتأثر. مش آخر فلوس، ومش فلوس سلف. أي نظام ممكن يخسر.</div></details>`}
 function renderLearned(){const el=$('learned');if(el)el.innerHTML=learnedBox()}
+let MOV=null,MOVL=false;
+function moversBox(){
+  if(!MOV){if(!MOVL){MOVL=true;getJSON('movers.json').then(m=>{if(m){MOV=m;const el=$('mvbox');if(el)el.outerHTML=moversBox()}})}return '<div id="mvbox"></div>'}
+  const P=MOV.per_day||{},B=MOV.base_rate||{},F=MOV.foresight||[],C=MOV.chasing||{},G=MOV.market_gate,H=MOV.hindsight_top1||{};
+  const mx=Math.max(...F.map(x=>x.hit5_pct||0),1);
+  const fr=F.map(x=>`<div class="row" style="border:0;padding:3px 0"><span>${esc(x.name)}</span><b class="ltr">${L(x.hit5_pct)}%</b></div><div class="bar"><i style="width:${(x.hit5_pct||0)/mx*100}%;background:${x.lift5>=1.5?'var(--g)':x.lift5>=1?'#7c8cff':'#64748b'}"></i></div>`).join('');
+  const best=F.reduce((a,x)=>(x.hit5_pct||0)>(a.hit5_pct||0)&&x.lift5!==1?x:a,{});
+  const ch=(k,t)=>{const r=(C[k]||{}).open_5;if(!r||!r.n)return '';return `<div class="row" style="border:0;padding:3px 0;display:block"><div>${t} <small class="m">(${L(r.n)} مرة)</small></div><small class="m">المتوسط <b class="ltr ${r.avg_pct>0?'up':'dn'}">${pc(r.avg_pct,1)}</b> • الوسيط <b class="ltr ${r.median_pct>0?'up':'dn'}">${pc(r.median_pct,1)}</b> • بتكسب في ${L(r.win_pct)}% • مقابل السهم العادي <b class="ltr ${r.vs_market_pct>0?'up':'dn'}">${pc(r.vs_market_pct,1)}</b></small></div>`};
+  const gw=G&&G.with,go=G&&G.without;
+  const lt=(MOV.latest_session||{}).top||[];
+  return `<details class="glass note" id="mvbox"><summary><b>🚀 ليه مش بلحق الأسهم اللي بتطير في ثاندر؟</b></summary>
+   <div class="m" style="margin:8px 0;line-height:1.9">كل يوم في المتوسط <b style="color:var(--tx)">${L(P.avg_big5)} سهم</b> بيطلعوا 5% أو أكتر، و${L(P.avg_huge9)} بيطلعوا 9%+. ثاندر بيعرضهم <b style="color:var(--tx)">بعد</b> ما طلعوا. السؤال الحقيقي: كان ممكن نعرفهم قبلها بيوم؟</div>
+   <b style="font-size:13px">احتمال إن السهم يطلع 5%+ تاني يوم، حسب العلامة اللي كانت باينة قبلها:</b>${fr}
+   <div class="m" style="margin:6px 0 10px;font-size:12.5px">${best.hit5_pct?`أقوى علامة (${esc(best.name)}) بتصيب <b style="color:var(--tx)">${L(best.hit5_pct)} مرة من 100</b>، يعني ${L(Math.round(100-best.hit5_pct))} مرة من 100 السهم ما بيطيرش.`:''} قايمة المحلل معمولة لصفقات 10 أيام بوقف وهدف، مش لقفزة يوم واحد.</div>
+   <b style="font-size:13px">ولو اشتريته بعد ما طلع 5%+ (أول جلسة بعدها) وبعته بعد 5 أيام، بعد العمولة:</b>
+   ${ch('all','كل الحالات')}${ch('bull','والسوق صاعد')}${ch('bear','والسوق هابط (زي دلوقتي)')}${ch('huge_9','لو كان طالع 9%+')}
+   <div class="m" style="margin:6px 0 10px;font-size:12.5px">${((C.all||{}).open_5||{}).median_pct<0&&((C.all||{}).open_5||{}).avg_pct>0?'المتوسط بيبان حلو بسبب شوية أسهم كمّلت طيران، بس الوسيط سالب وأغلب المرات خسارة صغيرة. ده شكل اليانصيب: كسب كبير نادر وخساير صغيرة كتير.':''}${H.n?` حتى لو عرفت أعلى سهم طلع كل يوم واشتريته الصبح اللي بعده: بتكسب في ${L(H.win_pct)}% بس من المرات.`:''}</div>
+   ${gw&&go?`<b style="font-size:13px">بوابة السوق (مفيش دخول لما السوق هابط وأقل من ${L(G.gate_breadth_pct)}% من الأسهم فوق متوسط 50 يوم):</b>
+    <table class="mvg"><tr><th></th><th>في السنة</th><th>أقصى نزول</th><th>صفقات</th></tr>
+     <tr><td>بالبوابة</td><td><span class="ltr">${pc(gw.cagr_pct,1)}</span></td><td><span class="ltr">${pc(gw.max_drawdown_pct,0)}</span></td><td>${L(gw.trades)}</td></tr>
+     <tr><td>من غيرها</td><td><span class="ltr">${pc(go.cagr_pct,1)}</span></td><td><span class="ltr">${pc(go.max_drawdown_pct,0)}</span></td><td>${L(go.trades)}</td></tr></table>
+    <div class="m" style="font-size:12px">تشغيلة واحدة لكل واحدة على نفس الأيام، فالفرق الصغير ممكن يكون صدفة.</div>`:''}
+   ${lt.length?`<div class="m" style="margin-top:8px;font-size:12.5px">آخر جلسة اتحسبت (${esc(MOV.latest_session.date)}): ${lt.slice(0,3).map(x=>`${esc(x.sym.replace('.CA',''))} طلع ${L((+x.change_pct).toFixed(1))}% ${x.on_list_day_before?'(كان في قايمتنا)':'(ما كانش في قايمتنا)'}`).join('، ')}</div>`:''}
+   <div class="m" style="margin-top:8px;font-size:11.5px">من ${esc(MOV.oos_from||'')} لحد ${esc((MOV.period||{}).end||'')}، ${L(MOV.stocks)} سهم، أسعار حقيقية بعد العمولة. بيتحدث مع البحث اليومي.</div></details>`}
 function renderTrust(){
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
   const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
@@ -1307,6 +1332,7 @@ function renderTrust(){
    <div class="glass note">
     <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn ${TR.set==='mine'?'':'ghost'}" data-set="mine" style="flex:1;padding:8px">على ${num((BT.money||{}).capital||1000)} ج</button>${A?`<button class="btn ${TR.set==='rec'?'':'ghost'}" data-set="rec" style="flex:1;padding:8px">على ${num(A.capital)} ج</button>`:''}</div>
     <div id="tc-set"></div></div>
+   ${moversBox()}
    ${CT?`<details class="glass note"><summary><b>🧠 نموذج الثقة: بيفرز إزاي؟</b></summary>
     <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
     ${(CT.calibration_is_model||[]).map((r,i,arr)=>{const mx=Math.max(...arr.map(x=>Math.abs(x.avg_ret_pct)))||1;return `<div class="row" style="border:0;padding:3px 0"><span>${['الأقل','','الوسط','','الأعلى'][i]||''} ثقة</span><b class="ltr ${r.avg_ret_pct>0?'up':'dn'}">${r.avg_ret_pct>0?'+':''}${r.avg_ret_pct}% • كسب ${r.win_pct}%</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.avg_ret_pct)/mx*100}" style="width:0;background:${r.avg_ret_pct>0?'var(--g)':'var(--r)'}"></i></div>`}).join('')}

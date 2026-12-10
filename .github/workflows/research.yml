@@ -34,4 +34,4 @@ jobs:
           CAPITAL: ${{ vars.CAPITAL || '5000' }}   # same capital as the live alarms: the backtest uses its real costs
       - name: Commit
         run: |
-          scripts/commit_outputs.sh "research: pattern knowledge base + system backtest" docs/patterns.json docs/backtest.json docs/universe.json
+          scripts/commit_outputs.sh "research: pattern knowledge base + system backtest" docs/patterns.json docs/backtest.json docs/universe.json docs/movers.json

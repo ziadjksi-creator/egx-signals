@@ -234,7 +234,7 @@ def _candidates(stocks, kb, gap_rule=True, end=None, only=None, trend=None, scor
 
 
 def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital=None, slippage=0.0,
-              risk_cap=None, min_ratio=None, kill_dd=None, industry=None, jitter=None):
+              risk_cap=None, min_ratio=None, kill_dd=None, industry=None, jitter=None, gate=True):
     """Walk the OOS days in time order, booking exits before each day's decisions.
     Each new position gets account/max_pos (rebalanced on the current realized account), limited by free cash.
     capital=None: reference model (fixed % fee, fractional amounts).
@@ -267,7 +267,7 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
         if brk and brk.blocked(t):
             continue
         reg, br = mkt["regime"].get(t, "unknown"), mkt["breadth"].get(t, np.nan)
-        if reg == "bear" and br < GATE_BREADTH:
+        if gate and reg == "bear" and br < GATE_BREADTH:
             if not (C.get("rebound") and bool(mkt.get("rebound", {}).get(t, False))):
                 continue  # executive: no new longs in a falling, narrow market (unless a tested panic rebound)
         held = {p["sym"] for p in open_ if p}
@@ -330,7 +330,7 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
 
 def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7, gap_rule=True,
                     capital=None, slippage=0.0, risk_cap=None, min_ratio=None, kill_dd=None, cands=None, industry=None,
-                    jitter=None):
+                    jitter=None, gate=True):
     """Run Scout -> Analyst -> Executive on the OOS period using ONLY in-sample knowledge.
     gap_rule: apply the live entry rule (no entry if the open is >1.5% above the signal close) to the system
     AND to the random benchmark, so both face the same fills.
@@ -338,7 +338,7 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
     account size; returns, CAGR and drawdown use the money model (see _allocate)."""
     split = kb["_split"]
     C = cands or _candidates(stocks, kb, gap_rule)
-    A = _allocate(stocks, mkt, kb, C, max_pos, fee, capital, slippage, risk_cap, min_ratio, kill_dd, industry, jitter)
+    A = _allocate(stocks, mkt, kb, C, max_pos, fee, capital, slippage, risk_cap, min_ratio, kill_dd, industry, jitter, gate)
     trades = A["trades"]
     res = {"max_positions": max_pos, "selected_patterns": len(C["sel"]), "veto_patterns": len(C["bear"]),
            "oos_start": str(split.date()),

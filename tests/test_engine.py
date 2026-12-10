@@ -148,6 +148,11 @@ def test_system_backtest_runs_when_patterns_are_selected():
         st = by_sym[t["symbol"]]; i = int(np.flatnonzero(st["dates"] == pd.Timestamp(t["date"]))[0])
         assert st["open"][i + 1] <= st["close"][i] * 1.015 + 1e-12
     assert knowledge.system_backtest(stocks, mkt, kb, n_random=10, gap_rule=False)["entry_rule"] == "always enter at open"
+    # the market gate only ever removes trades: with it off, at least as many (research: is staying out worth it?)
+    mkt["regime"] = mkt["regime"].where(mkt["regime"].index.month % 2 == 0, "bear")
+    mkt["breadth"] = mkt["breadth"] * 0 + 0.2
+    on, off = (knowledge.system_backtest(stocks, mkt, kb, n_random=5, gate=g)["trades"] for g in (True, False))
+    assert off > on
 
 
 def test_bearish_market_decisions_serialize():
@@ -194,8 +199,11 @@ def test_full_pipeline_offline_and_app_contract():
     import run, research_run
     with tempfile.TemporaryDirectory() as tmp:
         research_run.main("synthetic", "5y", out_dir=tmp)
-        for f in ("patterns.json", "backtest.json", "universe.json"):
+        for f in ("patterns.json", "backtest.json", "universe.json", "movers.json"):
             assert os.path.exists(os.path.join(tmp, f)), f
+        mv = json.load(open(os.path.join(tmp, "movers.json"), encoding="utf-8"))
+        assert {"per_day", "foresight", "chasing", "market_gate"} <= set(mv)
+        assert mv["market_gate"]["without"]["trades"] >= mv["market_gate"]["with"]["trades"]
         run.main("synthetic", capital=1000, out_dir=tmp)
         saved = json.load(open(os.path.join(tmp, "signals.json"), encoding="utf-8"))
         v = open(os.path.join(ROOT, "VERSION")).read().strip()

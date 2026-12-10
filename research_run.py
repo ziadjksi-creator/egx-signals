@@ -3,7 +3,7 @@ docs/patterns.json (what works on EGX), docs/backtest.json (3-agent system on un
 import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
-from engine import archive, confidence, momentum, overfit, costs, data, knowledge, money, strategy, universe
+from engine import archive, confidence, momentum, movers, overfit, costs, data, knowledge, money, strategy, universe
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -689,6 +689,9 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     sysr = _real(stocks, mkt, kb, C, capital, slots, n_random=300, industry=imap)
     stress = _real(stocks, mkt, kb, C, capital, slots, slippage=RULES["slippage"] * 2.5, industry=imap)
     no_breaker = _real(stocks, mkt, kb, C, capital, slots, kill_dd=None, industry=imap)
+    # the market gate (no new trades in a falling, narrow market) keeps the system out of days like the ones
+    # where Thndr shows big risers: does staying out earn more than it misses? Same system, gate off.
+    no_gate = _real(stocks, mkt, kb, C, capital, slots, industry=imap, gate=False)
     sysr["per_year"] = knowledge.per_year(sysr.get("trade_list", []))
     fdr_names = {p["name"] for p in kb["patterns"] if p.get("fdr_ok") and p["direction"] > 0 and p["is_selected"]}
 
@@ -849,6 +852,15 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
                        validated_bearish=[p["name"] for p in pats if p["validated"] and p["direction"] < 0],
                        patterns=pats), f, ensure_ascii=False, indent=1, default=_jsonable)
+    try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?
+        mv = movers.study(stocks, mkt, kb)
+        keep = ("trades", "win_rate_pct", "cagr_pct", "total_return_pct", "max_drawdown_pct")
+        mv["market_gate"] = {"with": {k: sysr.get(k) for k in keep}, "without": {k: no_gate.get(k) for k in keep},
+                             "gate_breadth_pct": round(knowledge.GATE_BREADTH * 100)}
+        with open(os.path.join(out_dir, "movers.json"), "w", encoding="utf-8") as f:
+            json.dump(mv, f, ensure_ascii=False, indent=1, default=_jsonable)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"movers: {type(e).__name__}: {str(e)[:80]}")
     with open(os.path.join(out_dir, "backtest.json"), "w", encoding="utf-8") as f:
         json.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
@@ -859,7 +871,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        hold_tests={"capital": cap_eval, "current": knowledge.MAX_HOLD, "rows": hold_tests, "grid": hold_grid}, momentum=mom, confidence_test=(conf_model or {}).get("test"), model_rank_test=model_test,
                        filter_tests={"capital": cap_eval, "rows": ab, "adopted": adopted["name"]},
                        system_fdr_only=brief(sys_fdr), fdr_patterns=sorted(fdr_names),
-                       without_breaker=brief(no_breaker), system_reference=brief(ref),
+                       without_breaker=brief(no_breaker), without_market_gate=brief(no_gate), system_reference=brief(ref),
                        system_without_gap_rule=brief(sys_any),
                        validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
