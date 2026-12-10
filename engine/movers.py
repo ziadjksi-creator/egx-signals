@@ -146,7 +146,7 @@ def study(stocks, mkt, kb):
                        "top2_day_before": bool(rw["top2"]), "rose_5_day_before": bool(rw["big_prev"]),
                        "bullish_patterns_day_before": fired[:6]})
 
-    out = {"generated": pd.Timestamp.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "period": kb["period"], "oos_from": kb["split_date"],
+    out = {"generated": pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ"), "period": kb["period"], "oos_from": kb["split_date"],
            "stocks": len(stocks), "liquid_stock_days": int(len(df)), "fee_round_trip_pct": _r(COST * 100, 2),
            "per_day": {"avg_big5": _r(per_day["big"].mean(), 1), "median_big5": _r(per_day["big"].median(), 1),
                        "avg_huge9": _r(per_day["huge"].mean(), 1), "avg_liquid": _r(per_day["liquid"].mean(), 0),

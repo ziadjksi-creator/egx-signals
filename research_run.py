@@ -9,6 +9,11 @@ from engine import safejson
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
+def unexplained_move(max_cagr_move, changed, limit=10):
+    """True only for a big result move that nothing in the run fingerprint explains."""
+    return bool(max_cagr_move > limit and not changed)
+
+
 def _jsonable(o):
     """numpy scalars -> plain Python (json can't write numpy bool/int)."""
     import numpy as np
@@ -896,7 +901,9 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         now_ = {r_["capital"]: r_["cagr_pct"] for r_ in grid if r_.get("best")}
         moves = [abs((now_[c_] or 0) - (prv[c_] or 0)) for c_ in now_ if c_ in prv]
         run_check["max_cagr_move"] = round(max(moves), 1) if moves else 0.0
-        run_check["alarm"] = bool(run_check["max_cagr_move"] > 10)
+        # a big move is only an alarm when nothing in the fingerprint changed: a new stock set, other selected
+        # patterns or a new split date explain it, and that is shown as "changed", not as a mystery
+        run_check["alarm"] = unexplained_move(run_check["max_cagr_move"], run_check["changed"])
     except Exception:  # noqa: BLE001 - first run or unreadable file: nothing to compare
         pass
     with open(os.path.join(out_dir, "patterns.json"), "w", encoding="utf-8") as f:
