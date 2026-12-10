@@ -11,7 +11,7 @@ from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
-KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr",
+KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr", "shadow_ok",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
         "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers", "insight")
 
@@ -444,7 +444,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             dfs[sym] = data.with_live_bar(dfs[sym], today_cairo, bar)
 
     def follow():
-        for pos in journal["positions"]:
+        for pos in journal["positions"] + (journal.get("shadow") or {}).get("positions", []):
             df = dfs.get(pos["symbol"])
             if df is not None:
                 partial = session == "open" and df.index[-1].date() == today_cairo
@@ -563,6 +563,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         # the journal (and the phone alarms) follow the executive's decisions for CAPITAL: the trades you'd make
         approved_now = [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d["action"] == "ادخل"]
         jr.record(journal, approved_now, bar_date, max_pos=slots, capital=capital)
+        # every approved signal, slots or not: the signal's own record, which fills far faster than the account's
+        jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d.get("shadow_ok")], bar_date)
         follow()  # a pick recorded today has no bars after it yet; harmless
         try:  # the day's point-in-time snapshot (what the system knew today), kept for long-term learning
             arc_root = os.environ.get("ARCHIVE_DIR") or (os.path.join(ROOT, "data", "archive") if out_dir == DOCS
@@ -614,6 +616,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                if account.get("paused_until") else []),
            "drift": drift, "push_topic": push_topic(),
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
+                       "shadow": jr.shadow_summary(journal, (bt.get("system") or {}).get("avg_ret_pct")),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],

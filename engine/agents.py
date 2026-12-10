@@ -266,6 +266,9 @@ class Executive:
         for d in decisions:
             if d["action"] != "مؤهل":
                 continue
+            # the signal passed every quality filter here; what follows is about the ACCOUNT (slots, capital,
+            # a sector already held, a pause). The shadow book follows the signal, so it is marked before that.
+            d["shadow_ok"] = True
             if cfg.get("industry_guard") and ind(d["symbol"]) and ind(d["symbol"]) in used_ind:
                 d.update(action="راقب", reason=f"عندك صفقة في نفس القطاع ({ind(d['symbol'])})")
                 continue

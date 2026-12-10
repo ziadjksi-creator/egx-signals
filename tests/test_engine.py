@@ -1021,3 +1021,43 @@ def test_limit_days_survives_missing_stocks_and_short_history():
     assert out["stock_days"] == 0 and out["halt_days_pct"] is None and out["stop_exits"] == 1
     assert out["stop_exits_on_pinned_day"] == 0
     assert np is not None
+
+
+def test_shadow_book_follows_every_signal_not_just_the_affordable_ones():
+    from engine import journal as jr
+    j = jr.new_journal()
+    sig = [{"symbol": f"S{i}.CA", "entry": 10.0, "entry_max": 10.1, "risk_pct": 4.0, "gain_pct": 8.0,
+            "conf": 50, "committee": {"verdict": "ادخل"}} for i in range(6)]
+    jr.record(j, sig, "2026-12-08", max_pos=2, capital=5000)       # the account can take two
+    jr.record_shadow(j, sig, "2026-12-08")                          # the signal record takes all six
+    assert len(j["positions"]) == 2 and len(j["shadow"]["positions"]) == 6
+    assert all(p["shares"] >= 1 for p in j["shadow"]["positions"])
+    jr.record_shadow(j, sig, "2026-12-08")                          # the same day twice adds nothing
+    assert len(j["shadow"]["positions"]) == 6
+    jr.record_shadow(j, sig, "2026-12-09")                          # still open, so not re-entered
+    assert len(j["shadow"]["positions"]) == 6
+    s = jr.shadow_summary(j)
+    assert s["open"] == 6 and s["closed"] == 0 and s["win_rate_pct"] is None
+
+
+def test_shadow_summary_reports_only_closed_trades():
+    from engine import journal as jr
+    j = {"positions": [], "shadow": {"positions": [
+        {"id": "a", "symbol": "A.CA", "signal_date": "2026-12-01", "status": "win", "ret": 3.0},
+        {"id": "b", "symbol": "B.CA", "signal_date": "2026-12-02", "status": "loss", "ret": -1.0},
+        {"id": "c", "symbol": "C.CA", "signal_date": "2026-12-03", "status": "open"},
+        {"id": "d", "symbol": "D.CA", "signal_date": "2026-11-20", "status": "skipped"}]}}
+    s = jr.shadow_summary(j, backtest_avg=1.4)
+    assert s["closed"] == 2 and s["open"] == 1 and s["skipped"] == 1
+    assert s["win_rate_pct"] == 50.0 and s["avg_ret_pct"] == 1.0 and s["backtest_avg_ret_pct"] == 1.4
+    assert s["since"] == "2026-12-01"
+
+
+def test_qualified_signals_are_marked_before_account_limits_apply():
+    """shadow_ok must be set before slots, capital or a held sector can reject a card."""
+    import inspect
+    from engine import agents
+    src = inspect.getsource(agents.Executive.run)
+    mark = src.index('d["shadow_ok"] = True')
+    for later in ('chosen >= free', 'in used_ind', 'مفيش مكان لصفقة جديدة'):
+        assert src.index(later) > mark

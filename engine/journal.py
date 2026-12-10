@@ -283,3 +283,51 @@ def drift(journal, bt_trades):
     out["pause"] = pause
     out["status"] = "worse" if z < DRIFT_Z else ("better" if z > 2 else "in_line")
     return out
+
+# ---------- the shadow book ----------
+# The journal above follows the trades the ACCOUNT could afford: two at a time, so about seven a month, and
+# twenty closed trades take roughly three months to collect. That wait is about the money management, not
+# about whether the signal works. The shadow book follows EVERY approved signal, with no slot limit and a
+# fixed notional, so the signal itself is judged on several times more closed trades in the same weeks.
+# It is not what you would have traded - you cannot buy them all - so the two records are never mixed.
+SHADOW_CAPITAL = 10000.0
+
+
+def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL):
+    book = journal.setdefault("shadow", {"positions": []})
+    have = {p["id"] for p in book["positions"]}
+    held = {p["symbol"] for p in book["positions"] if p["status"] in ("pending", "open")}
+    added = []
+    for d in approved:
+        pid = f"{signal_date}:{d['symbol']}"
+        if pid in have or d["symbol"] in held or not d.get("entry"):
+            continue
+        shares = int(capital // float(d["entry"])) or 1
+        pos = {"id": pid, "symbol": d["symbol"], "signal_date": signal_date, "entry_ref": d["entry"],
+               "entry_max": d["entry_max"], "risk_pct": d["risk_pct"], "gain_pct": d["gain_pct"],
+               "shares": shares, "capital": capital, "status": "pending",
+               "at_entry": {"conf": d.get("conf"), "exp_ret": d.get("exp_ret"), "beats_pct": d.get("beats_pct"),
+                            "committee": (d.get("committee") or {}).get("verdict")}}
+        book["positions"].append(pos)
+        added.append(pos)
+        held.add(d["symbol"])
+    book["positions"] = book["positions"][-400:]
+    return added
+
+
+def shadow_summary(journal, backtest_avg=None):
+    book = journal.get("shadow") or {"positions": []}
+    closed = [p for p in book["positions"] if p["status"] in ("win", "loss") and p.get("ret") is not None]
+    rets = [p["ret"] for p in closed]
+    out = {"closed": len(closed), "open": sum(1 for p in book["positions"] if p["status"] in ("pending", "open")),
+           "skipped": sum(1 for p in book["positions"] if p["status"] == "skipped"),
+           "win_rate_pct": round(100 * sum(r > 0 for r in rets) / len(rets), 1) if rets else None,
+           "avg_ret_pct": round(sum(rets) / len(rets), 2) if rets else None,
+           "backtest_avg_ret_pct": backtest_avg, "notional": SHADOW_CAPITAL}
+    if closed:
+        out["since"] = min(p["signal_date"] for p in closed)
+        per_month = {}
+        for p in closed:
+            per_month[p["signal_date"][:7]] = per_month.get(p["signal_date"][:7], 0) + 1
+        out["per_month"] = round(sum(per_month.values()) / max(1, len(per_month)), 1)
+    return out
