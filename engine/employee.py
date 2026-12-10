@@ -53,6 +53,31 @@ def facts(sig, journal_view, learned=None, bt=None, feed=None):
     }
 
 
+def readable(f):
+    """The facts with plain Arabic labels, so the writer can't misread a code name (breadth50, true...)."""
+    m = f["market"]
+    rg = {"bull": "صاعد", "bear": "هابط", "neutral": "محايد"}.get(m.get("regime"), "غير معروف")
+    return {
+        "تاريخ_الجلسة": f.get("date"),
+        "اتجاه_السوق": rg,
+        "نسبة_الأسهم_اللي_سعرها_فوق_متوسط_آخر_50_يوم": f"{m.get('breadth50')}%",
+        "عدد_الأسهم_اللي_طلعت_النهارده": m.get("advancers"), "عدد_الأسهم_اللي_نزلت_النهارده": m.get("decliners"),
+        "تغير_متوسط_السوق_النهارده": f"{m.get('index_change_pct')}%",
+        "الدخول_في_صفقات_جديدة_متوقف_بسبب_ضعف_السوق": "أيوه" if m.get("gate_closed") else "لا",
+        "قرار_النظام": f.get("decision"),
+        "الأسهم_في_قرار_النظام": [{"السهم": w["sym"], "رأي_اللجنة": w.get("verdict"), "اشتري_بحد_أقصى": w.get("entry_max"),
+                                   "وقف_الخسارة": w.get("stop"), "الهدف": w.get("target"), "الثقة": w.get("conf")} for w in f["watchlist"]],
+        "صفقات_النظام_الورقية": {"مقفولة": f["paper"].get("closed"), "مفتوحة": f["paper"].get("open"),
+                                  "نسبة_الكسب": f["paper"].get("win_rate_pct"), "متوسط_الصفقة": f["paper"].get("avg_ret_pct")},
+        "الصفقات_الورقية_المفتوحة": [{"السهم": a["sym"], "سعر_الدخول": a.get("entry"), "آخر_سعر": a.get("last"),
+                                      "المكسب_أو_الخسارة_بعد_العمولة": f"{a.get('pnl_pct')}%", "يوم_رقم": a.get("day")} for a in f["paper_active"]],
+        "عناوين_أخبار": [{"السهم": h["sym"] or "السوق كله", "العنوان": h["title"]} for h in f["news"]],
+        "مشاكل_في_الفحص_اليومي": f.get("problems") or "مفيش",
+        "أقرب_إجازة_للبورصة": f.get("next_holiday"),
+        "تحديث_القواعد": f.get("champion"),
+    }
+
+
 PROMPT = """إنت موظف تحليل في برنامج إشارات للبورصة المصرية، وبتكتب تقرير آخر اليوم لصاحب البرنامج.
 اكتب بالعامية المصرية، قصير وواضح (من 120 لـ 220 كلمة)، بالأقسام دي بالترتيب وكل قسم سطر أو اتنين:
 الخلاصة، السوق النهارده، قرار النظام، صفقات النظام الورقية، أخبار تهمك، تراقب إيه بكرة.
@@ -60,7 +85,10 @@ PROMPT = """إنت موظف تحليل في برنامج إشارات للبور
 - استخدم الأرقام والحقايق اللي في JSON بس. متخترعش أي رقم أو خبر أو سعر.
 - متقولش اشتري أو بيع من عندك. لو فيه قرار، قول خطة النظام زي ما هي (حد الدخول والوقف والهدف).
 - لو حاجة ناقصة في البيانات قول إنها مش متاحة.
-- فكّر صاحب البرنامج إن ده تحليل آلي مش نصيحة مالية، في جملة قصيرة في الآخر.
+- اكتب كل حاجة بالعامية المصرية، حتى الجملة الأخيرة. من غير ألقاب ولا تحية في الأول.
+- متكتبش أي كلمة إنجليزي ولا أسماء الحقول ولا كلمات زي true أو false أو watchlist.
+- خلي كل قسم يبدأ باسمه بخط عريض كده: **الخلاصة:**
+- آخر سطر: فكّره إن ده تحليل آلي مش نصيحة مالية.
 الحقايق:
 """
 
@@ -101,7 +129,7 @@ def write(out_dir, sig, journal_view=None, learned=None, bt=None, feed=None, key
     key = (key if key is not None else os.environ.get("GEMINI_API_KEY", "")).strip()
     if key:
         try:
-            text, model = news._call(key, PROMPT + json.dumps(f, ensure_ascii=False), search=False)
+            text, model = news._call(key, PROMPT + json.dumps(readable(f), ensure_ascii=False, indent=1), search=False)
             text = (text or "").strip()
             if len(text) < 60:
                 raise ValueError("too short")
