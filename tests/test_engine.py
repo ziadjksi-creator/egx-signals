@@ -956,3 +956,27 @@ def test_autopilot_never_touches_trading_rules():
     assert "os.remove" in src and ".cache" in autopilot.CACHE
     for forbidden in ("knowledge.", "patterns", "VERSION", "backtest.json", "signals.json"):
         assert forbidden not in src
+
+
+def test_news_desk_reapplies_current_rules_to_what_it_already_stored(tmp_path, monkeypatch):
+    """Rules get sharpened; headlines and alerts stored under the old rules must not survive them."""
+    import datetime as dt
+    import json
+    from engine import agency
+    now = dt.datetime(2026, 12, 10, 12, 0, tzinfo=dt.timezone.utc)
+    stale = {"fetched_at": (now - dt.timedelta(minutes=5)).isoformat(),
+             "items": [{"t": "مصرف قطر المركزي يرفع أسعار الفائدة 25 نقطة أساس", "k": "k1", "s": None, "ev": "الفايدة", "at": "x"},
+                       {"t": "أسعار الذهب في مصر اليوم", "k": "k2", "s": None, "ev": None, "at": "x"},
+                       {"t": "أبو قير للأسمدة تعلن توزيع أرباح", "k": "k3", "s": None, "ev": None, "at": "x"}],
+             "alerted": ["news:k1"],
+             "recent_alerts": [{"id": "news:k1", "made": now.isoformat(), "title": "t", "body": "b"}]}
+    (tmp_path / "news_feed.json").write_text(json.dumps(stale), encoding="utf-8")
+    monkeypatch.setattr(agency, "google_news", lambda q, days=3: [])
+    feed, alerts = agency.run(str(tmp_path), None, {}, {"ABUK.CA"}, {"ABUK.CA"}, now)
+    titles = [i["t"] for i in feed["items"]]
+    assert "أسعار الذهب في مصر اليوم" not in titles          # noise dropped
+    assert not any("قطر" in t for t in titles)
+    assert alerts == []                                       # the foreign rate alert is withdrawn, not rung
+    abuk = next(i for i in feed["items"] if "أبوقير" in i["t"] or "أبو قير" in i["t"])
+    assert abuk["s"] == "ABUK.CA" and abuk["ev"] == "توزيعات"  # re-matched with today's rules
+    assert json.loads((tmp_path / "news_feed.json").read_text(encoding="utf-8"))["items"] == feed["items"]

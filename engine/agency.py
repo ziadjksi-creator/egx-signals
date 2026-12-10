@@ -124,6 +124,13 @@ RATE_DONE = ("قرر", "يقرر", "رفع", "يرفع", "خفض", "يخفض", "
 RATE_NOT = ("موعد", "توقع", "متوقع", "هل ", "ترقب", "قبل اجتماع", "استطلاع")
 
 
+def _still_alertable(alert, item, watch):
+    """Would today's rules raise this stored alert again? If not, it is dropped before it can ring."""
+    if item is None:
+        return False
+    return bool((item.get("s") in watch and item.get("ev")) or egypt_rate_decision(item))
+
+
 def egypt_rate_decision(h):
     t = _norm(h.get("t"))
     if h.get("ev") != "الفايدة" or "المركزي المصري" not in t and "البنك المركزي المصري" not in t:
@@ -151,8 +158,31 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
         feed = {"items": [], "alerted": []}
     def recent(lst):  # alerts stay in signals.json for a day, so a phone that checks late still gets them once
         return [a for a in lst if (now - dt.datetime.fromisoformat(a["made"])).total_seconds() < 86400]
+
+    # the rules above change as they are sharpened, so re-apply them to what is already stored: headlines
+    # that no longer belong go, stocks are matched again, and an alert that today's rules would not raise
+    # is withdrawn before any phone rings for it
+    idx0 = name_index(profiles)
+    before_items, before_alerts = len(feed.get("items", [])), len(feed.get("recent_alerts", []))
+    kept = []
+    for it in feed.get("items", []):
+        if any(_norm(w) in _norm(it.get("t")) for w in DROP):
+            continue
+        it["s"] = match(it.get("t"), idx0, universe)
+        it["ev"] = event_of(it.get("t"))
+        kept.append(it)
+    feed["items"] = kept
+    by_key = {it["k"]: it for it in kept if it.get("k")}
+    feed["recent_alerts"] = [a for a in feed.get("recent_alerts", [])
+                             if _still_alertable(a, by_key.get(str(a.get("id", "")).replace("news:", "")), watch)]
     last = feed.get("fetched_at")
     if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < FEED_TTL_MIN * 60:
+        if (len(kept), len(feed["recent_alerts"])) != (before_items, before_alerts):
+            try:    # the clean-up above changed what is stored: the page should see it now, not in 45 minutes
+                with open(path, "w", encoding="utf-8") as f:
+                    json.dump(feed, f, ensure_ascii=False, indent=1)
+            except OSError:
+                pass
         return feed, recent(feed.get("recent_alerts", []))
     idx = name_index(profiles)
     seen = {it["k"] for it in feed.get("items", [])}
