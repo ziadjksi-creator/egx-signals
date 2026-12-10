@@ -56,7 +56,7 @@ def check(sig, bt):
         problems.append({"what": f"آخر أسعار من {h['stale_days']} يوم", "fix": "no"})
     if h.get("asked") and h.get("failed", 0) > max(8, 0.15 * h["asked"]):
         problems.append({"what": f"{h['failed']} سهم من {h['asked']} ما وصلتش أسعارهم", "fix": "cache"})
-    if sig.get("errors") and len([e for e in sig["errors"] if "from TradingView" not in e and "from cache" not in e]) > 10:
+    if sig.get("errors") and len([e for e in sig["errors"] if "from TradingView" not in e and "from cache" not in e and ": adjusted " not in e]) > 10:
         problems.append({"what": "أخطاء كتير في تشغيلة الإشارات", "fix": "no"})
     if bt:
         rc = bt.get("run_check") or {}
@@ -201,6 +201,50 @@ def name_candidates(rows, idx, universe):
     return [{"name": k, "seen": v} for k, v in sorted(seen.items(), key=lambda x: -x[1]) if v >= 2][:12]
 
 
+def diary(out, prev, sig, bt, adjusted):
+    """One readable Arabic entry per run in data/learning_log.md: what the program checked, fixed and learned.
+    Only facts measured this run; nothing in here changes a trading rule."""
+    prev = prev or {}
+    day = out["at"][:10]
+    L = [f"\n## {day} (الإصدار {out['version']})"]
+    if out["problems"]:
+        L.append("- مشاكل لقاها: " + "، ".join(p["what"] for p in out["problems"]))
+    else:
+        L.append("- فحص البيانات والتشغيل: سليم.")
+    if out["repaired"]:
+        L.append("- صلّح لوحده: " + "، ".join(map(str, out["repaired"])))
+    if adjusted:
+        L.append(f"- أسهم منحة/تجزئة اتعدّلت في الأسعار ({len(adjusted)}): " + "، ".join(adjusted[:12]))
+    ev = out["events"].get("events") or []
+    L.append(f"- مكتبة الأخبار: {out['events'].get('headlines', 0)} خبر. " +
+             (f"أنواع أخبار ليها أثر مقاس: {len(ev)}." if ev else f"لسه مفيش نوع خبر وصل {out['events'].get('min_n')} مرة عشان نحكم على أثره."))
+    old = {c["name"] for c in prev.get("name_candidates", [])}
+    new = [c["name"] for c in out["name_candidates"] if c["name"] not in old]
+    if new:
+        L.append("- أسماء شركات جديدة ظهرت في الأخبار ومش متربطة بسهم: " + "، ".join(new[:8]))
+    cal = out["calibration"]
+    L.append(f"- الصفقات الورقية المقفولة: {cal['closed']} من {cal['min_n']} المطلوبين لأول حكم.")
+    sh = ((sig or {}).get("journal") or {}).get("shadow") or {}
+    if sh:
+        L.append(f"- دفتر الظل: {sh.get('open', 0)} مفتوحة، {sh.get('closed', 0)} مقفولة"
+                 + (f"، نسبة كسب {sh['win_rate_pct']}%" if sh.get("win_rate_pct") is not None else "") + ".")
+    s_ = (bt or {}).get("system") or {}
+    if s_.get("cagr_pct") is not None:
+        line = f"- آخر بحث: عائد سنوي تاريخي {s_['cagr_pct']}%، أقصى هبوط {s_.get('max_drawdown_pct')}%، ثقة {(bt or {}).get('trust_score')}."
+        if prev.get("bt_cagr") is not None and abs(prev["bt_cagr"] - s_["cagr_pct"]) >= 2:
+            line += f" (اتغيّر من {prev['bt_cagr']}%)"
+        L.append(line)
+    out["bt_cagr"] = s_.get("cagr_pct")
+    path = os.path.join(ROOT, "data", "learning_log.md")
+    head = not os.path.exists(path)
+    with open(path, "a", encoding="utf-8") as f:
+        if head:
+            f.write("# سجل تعلّم البرنامج\n\nكل يوم بعد الإقفال البرنامج بيكتب هنا اللي فحصه وصلّحه واتعلّمه. "
+                    "مفيش أي قاعدة تداول بتتغيّر من هنا لوحدها: التغيير بييجي بس من بحث جديد على بيانات ما اتشافتش.\n")
+        f.write("\n".join(L) + "\n")
+    return L
+
+
 def main(out_dir=None, provider="yahoo"):
     out_dir = out_dir or DOCS
     sig = _load(os.path.join(DOCS, "signals.json"))
@@ -210,6 +254,7 @@ def main(out_dir=None, provider="yahoo"):
     fixed = repair(problems)
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
     dfs, _, _, errs = data.fetch_universe(provider, "2y", syms, with_index=False, cache_dir=CACHE)
+    prev = _load(os.path.join(out_dir, "learned.json")) or {}
     rows = _library()
     idx = agency.name_index(((_load(os.path.join(DOCS, "universe.json")) or {}).get("profiles")) or {})
     out = {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -218,6 +263,9 @@ def main(out_dir=None, provider="yahoo"):
            "events": event_study(rows, dfs), "calibration": calibration(journal),
            "name_candidates": name_candidates(rows, idx, set(dfs)),
            "errors": [e for e in errs if "from TradingView" not in e][:20]}
+    adjusted = [e.split(":")[0] + e.split("adjusted", 1)[1] for e in errs if "adjusted" in e]
+    out["adjusted"] = adjusted
+    diary(out, prev, sig, bt, adjusted)
     with open(os.path.join(out_dir, "learned.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     hist = os.path.join(ROOT, "data", "autopilot.jsonl")

@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.42.0';
+const UI_VERSION='0.42.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -1407,7 +1407,8 @@ function learnedBox(){if(!LRN)return '';
   const ready=E.filter(e=>(e.d5||{}).enough);
   return `<h2>🤖 اللي البرنامج اتعلمه لوحده</h2>
    <div class="glass note">
-    <div class="m">البرنامج بيفحص نفسه كل يوم بعد الإقفال، وبيقيس اللي حصل فعلًا من البيانات اللي جمّعها. آخر مرة: ${agoAr(LRN.at)}.</div>
+    <div class="m">البرنامج بيفحص نفسه كل يوم بعد الإقفال، وبيقيس اللي حصل فعلًا من البيانات اللي جمّعها. آخر مرة: ${agoAr(LRN.at)}. <a href="https://github.com/ziadjksi-creator/egx-signals/blob/main/data/learning_log.md" target="_blank" rel="noopener">📓 افتح سجل التعلّم الكامل</a></div>
+    ${(LRN.adjusted||[]).length?`<div class="m" style="margin-top:6px">عدّل أسعار ${L(LRN.adjusted.length)} سهم بسبب أسهم منحة أو تجزئة ماكانتش متعدّلة في المصدر.</div>`:''}
     ${P.length?`<div class="note warn" style="margin-top:8px">${P.map(x=>esc(x.what)).join('<br>')}</div>`:'<div class="note ok" style="margin-top:8px">كل حاجة شغالة.</div>'}
     ${R.length?`<div class="m" style="margin-top:6px">صلّح لوحده: ${R.map(esc).join('، ')}</div>`:''}
     <h3>📰 الأخبار بتعمل إيه في السهم؟</h3>

@@ -24,4 +24,4 @@ jobs:
       - run: pip install pandas numpy yfinance websocket-client
       - run: python autopilot.py
       - name: Commit
-        run: scripts/commit_outputs.sh "autopilot" docs/learned.json data/autopilot.jsonl
+        run: scripts/commit_outputs.sh "autopilot" docs/learned.json data/autopilot.jsonl data/learning_log.md

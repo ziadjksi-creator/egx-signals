@@ -1135,3 +1135,18 @@ def test_fetch_universe_repairs_an_unadjusted_split_in_the_feed(monkeypatch):
     out = dfs["X.CA"]["close"].to_numpy()
     assert abs(out[99] / out[100] - 1) < 0.02     # continuous now
     assert any("adjusted" in e for e in errs)
+
+
+def test_autopilot_writes_a_readable_diary_and_ignores_adjustment_notes(tmp_path, monkeypatch):
+    import autopilot
+    monkeypatch.setattr(autopilot, "ROOT", str(tmp_path))
+    (tmp_path / "data").mkdir()
+    out = {"at": "2026-12-10T15:00:00+00:00", "version": "9.9", "problems": [], "repaired": [],
+           "events": {"events": [], "headlines": 5, "min_n": 20}, "name_candidates": [{"name": "س"}],
+           "calibration": {"closed": 0, "min_n": 20}}
+    lines = autopilot.diary(out, {}, {"journal": {"shadow": {"open": 1, "closed": 0}}}, {"system": {"cagr_pct": 50}}, ["X.CA 2025-01-01 x1/2"])
+    text = (tmp_path / "data" / "learning_log.md").read_text(encoding="utf-8")
+    assert "سجل تعلّم البرنامج" in text and "X.CA" in text and "دفتر الظل" in text and len(lines) >= 5
+    probs, _ = autopilot.check({"errors": [f"S{i}.CA: adjusted 2025-01-01 x1/2" for i in range(30)],
+                                "generated_at": "2099-01-01T00:00:00Z"}, {})
+    assert not any("أخطاء" in p["what"] for p in probs)
