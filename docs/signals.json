@@ -1,6 +1,6 @@
 {
- "version": "0.38.1",
- "generated_at": "2026-12-10T07:05:29Z",
+ "version": "0.38.2",
+ "generated_at": "2026-12-10T07:08:57Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 167,
   "got": 167,
-  "from_tv": 23,
+  "from_tv": 24,
   "from_cache": 0,
   "failed": 0,
   "stale_days": 1
@@ -2906,102 +2906,6 @@
   ]
  },
  "levels": {
-  "SCTS.CA": {
-   "support": 470.0,
-   "resistance": 547.9,
-   "pivot": {
-    "p": 512.36,
-    "r1": 574.11,
-    "s1": 461.72
-   },
-   "poc": 519.914,
-   "beta": 0.45,
-   "rs_pct": -8.9
-  },
-  "ALCN.CA": {
-   "support": 31.25,
-   "resistance": 32.09,
-   "pivot": {
-    "p": 31.517,
-    "r1": 32.133,
-    "s1": 30.943
-   },
-   "poc": 34.06,
-   "beta": 1.03,
-   "rs_pct": 9.6
-  },
-  "CIEB.CA": {
-   "support": 23.8,
-   "resistance": 24.0,
-   "pivot": {
-    "p": 23.557,
-    "r1": 24.363,
-    "s1": 23.113
-   },
-   "poc": 22.944,
-   "beta": 0.99,
-   "rs_pct": 3.2
-  },
-  "ADIB.CA": {
-   "support": 46.02,
-   "resistance": 47.8,
-   "pivot": {
-    "p": 47.467,
-    "r1": 48.983,
-    "s1": 46.083
-   },
-   "poc": 48.537,
-   "beta": 1.04,
-   "rs_pct": -1.2
-  },
-  "MPCI.CA": {
-   "support": 317.1,
-   "resistance": 326.0,
-   "pivot": {
-    "p": 319.987,
-    "r1": 327.973,
-    "s1": 307.663
-   },
-   "poc": 320.975,
-   "beta": 1.8,
-   "rs_pct": -14.8
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
-   },
-   "poc": 11.305,
-   "beta": 0.38,
-   "rs_pct": 17.2
-  },
-  "AIFI.CA": {
-   "support": 2.4,
-   "resistance": 2.62,
-   "pivot": {
-    "p": 2.647,
-    "r1": 2.793,
-    "s1": 2.503
-   },
-   "poc": 2.629,
-   "beta": 1.26,
-   "rs_pct": 12.4
-  },
-  "PRCL.CA": {
-   "support": 16.78,
-   "resistance": 19.88,
-   "pivot": {
-    "p": 18.84,
-    "r1": 19.92,
-    "s1": 17.8
-   },
-   "poc": 21.16,
-   "beta": 2.46,
-   "rs_pct": -32.3
-  },
   "EEII.CA": {
    "support": 2.02,
    "resistance": 2.14,
@@ -3014,17 +2918,29 @@
    "beta": 1.6,
    "rs_pct": -2.5
   },
-  "ATLC.CA": {
-   "support": 5.2,
-   "resistance": 5.59,
+  "SAUD.CA": {
+   "support": 22.85,
+   "resistance": 23.95,
    "pivot": {
-    "p": 5.353,
-    "r1": 5.597,
-    "s1": 4.977
+    "p": 22.2,
+    "r1": 22.7,
+    "s1": 21.4
    },
-   "poc": 5.179,
-   "beta": 2.24,
-   "rs_pct": -14.8
+   "poc": 21.975,
+   "beta": 1.03,
+   "rs_pct": 7.4
+  },
+  "ALCN.CA": {
+   "support": 31.25,
+   "resistance": 32.09,
+   "pivot": {
+    "p": 31.517,
+    "r1": 32.133,
+    "s1": 30.943
+   },
+   "poc": 34.06,
+   "beta": 1.03,
+   "rs_pct": 9.6
   },
   "NCCW.CA": {
    "support": 5.59,
@@ -3050,30 +2966,6 @@
    "beta": 1.32,
    "rs_pct": -11.1
   },
-  "MFPC.CA": {
-   "support": 37.23,
-   "resistance": 37.89,
-   "pivot": {
-    "p": 40.017,
-    "r1": 43.533,
-    "s1": 35.033
-   },
-   "poc": 38.623,
-   "beta": 0.8,
-   "rs_pct": -11.4
-  },
-  "SAUD.CA": {
-   "support": 22.85,
-   "resistance": 23.95,
-   "pivot": {
-    "p": 22.2,
-    "r1": 22.7,
-    "s1": 21.4
-   },
-   "poc": 21.975,
-   "beta": 1.03,
-   "rs_pct": 7.4
-  },
   "CCRS.CA": {
    "support": 2.32,
    "resistance": 2.45,
@@ -3086,6 +2978,90 @@
    "beta": 2.47,
    "rs_pct": 4.7
   },
+  "SCTS.CA": {
+   "support": 470.0,
+   "resistance": 547.9,
+   "pivot": {
+    "p": 512.36,
+    "r1": 574.11,
+    "s1": 461.72
+   },
+   "poc": 519.914,
+   "beta": 0.45,
+   "rs_pct": -8.9
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
+   },
+   "poc": 11.305,
+   "beta": 0.38,
+   "rs_pct": 17.2
+  },
+  "PRCL.CA": {
+   "support": 16.78,
+   "resistance": 19.88,
+   "pivot": {
+    "p": 18.84,
+    "r1": 19.92,
+    "s1": 17.8
+   },
+   "poc": 21.16,
+   "beta": 2.46,
+   "rs_pct": -32.3
+  },
+  "MFPC.CA": {
+   "support": 37.23,
+   "resistance": 37.89,
+   "pivot": {
+    "p": 40.017,
+    "r1": 43.533,
+    "s1": 35.033
+   },
+   "poc": 38.623,
+   "beta": 0.8,
+   "rs_pct": -11.4
+  },
+  "ADIB.CA": {
+   "support": 46.02,
+   "resistance": 47.8,
+   "pivot": {
+    "p": 47.467,
+    "r1": 48.983,
+    "s1": 46.083
+   },
+   "poc": 48.537,
+   "beta": 1.04,
+   "rs_pct": -1.2
+  },
+  "AIFI.CA": {
+   "support": 2.4,
+   "resistance": 2.62,
+   "pivot": {
+    "p": 2.647,
+    "r1": 2.793,
+    "s1": 2.503
+   },
+   "poc": 2.629,
+   "beta": 1.26,
+   "rs_pct": 12.4
+  },
+  "MPCI.CA": {
+   "support": 317.1,
+   "resistance": 326.0,
+   "pivot": {
+    "p": 319.987,
+    "r1": 327.973,
+    "s1": 307.663
+   },
+   "poc": 320.975,
+   "beta": 1.8,
+   "rs_pct": -14.8
+  },
   "EAST.CA": {
    "support": 31.6,
    "resistance": 35.2,
@@ -3097,6 +3073,30 @@
    "poc": 33.66,
    "beta": 1.06,
    "rs_pct": 8.2
+  },
+  "CIEB.CA": {
+   "support": 23.8,
+   "resistance": 24.0,
+   "pivot": {
+    "p": 23.557,
+    "r1": 24.363,
+    "s1": 23.113
+   },
+   "poc": 22.944,
+   "beta": 0.99,
+   "rs_pct": 3.2
+  },
+  "ATLC.CA": {
+   "support": 5.2,
+   "resistance": 5.59,
+   "pivot": {
+    "p": 5.353,
+    "r1": 5.597,
+    "s1": 4.977
+   },
+   "poc": 5.179,
+   "beta": 2.24,
+   "rs_pct": -14.8
   }
  },
  "market_extra": {
@@ -3527,17 +3527,17 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3804.2,
-    "d1": 0.06,
-    "d20": -4.9,
+    "last": 3808.6,
+    "d1": 0.18,
+    "d20": -4.8,
     "date": "2026-12-10"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 88.08,
-    "d1": -1.81,
-    "d20": -5.0,
+    "last": 88.05,
+    "d1": -1.84,
+    "d20": -5.1,
     "date": "2026-12-10"
    }
   ]
@@ -3570,6 +3570,12 @@
   "next_rebalance": "2027-01-01",
   "market_ok": false,
   "picks": [
+   {
+    "symbol": "GTWL.CA",
+    "mom_pct": 134.1,
+    "price": 50.61,
+    "sma200": 36.032
+   },
    {
     "symbol": "GPIM.CA",
     "mom_pct": 63.4,
@@ -3753,11 +3759,11 @@
   "stocks_scanned": 167,
   "liquid": 167,
   "regime": "bear",
-  "breadth50": 29.9,
-  "breadth200": 41.8,
-  "advancers": 36,
-  "decliners": 128,
-  "index_change_pct": -0.99
+  "breadth50": 30.5,
+  "breadth200": 42.4,
+  "advancers": 37,
+  "decliners": 127,
+  "index_change_pct": -0.8
  },
  "money": {
   "slots": 2,
@@ -3779,7 +3785,7 @@
  },
  "agents": {
   "scout": {
-   "summary_ar": "فحصت 167 سهم (167 سيولتهم كويسة). الاتجاه العام هابط، و29.9% من الأسهم فوق متوسط 50 يوم. صاعد 36 / هابط 128.",
+   "summary_ar": "فحصت 167 سهم (167 سيولتهم كويسة). الاتجاه العام هابط، و30.5% من الأسهم فوق متوسط 50 يوم. صاعد 37 / هابط 127.",
    "patterns_today": [
     {
      "name": "inverted_hammer",
@@ -3837,9 +3843,9 @@
      "count": 5
     },
     {
-     "name": "psar_flip",
-     "ar": "البارابوليك سار قلب صاعد",
-     "count": 4
+     "name": "trend_scan_up",
+     "ar": "ترند صاعد قوي إحصائيًا (Trend scanning)",
+     "count": 5
     }
    ],
    "bearish_today": [
@@ -3869,8 +3875,8 @@
      "count": 6
     },
     {
-     "name": "false_breakout",
-     "ar": "اختراق كاذب (رجع تحت المستوى)",
+     "name": "bearish_marubozu",
+     "ar": "ماروبوزو هابط",
      "count": 6
     }
    ]
@@ -3934,7 +3940,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.6,
      "hist_trades": 5880,
-     "score": 52.9,
+     "score": 52.6,
      "bear_recent_ar": [],
      "adv": 12545896
     },
@@ -3960,7 +3966,7 @@
      "best_pattern": "دفعة زخم 10% بحجم عالي",
      "hist_win_rate": 52.5,
      "hist_trades": 5699,
-     "score": 44.0,
+     "score": 43.7,
      "bear_recent_ar": [],
      "adv": 6296421
     },
@@ -4041,7 +4047,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 50.3,
      "hist_trades": 12952,
-     "score": 53.6,
+     "score": 53.3,
      "bear_recent_ar": [],
      "adv": 57272000
     },
@@ -4065,7 +4071,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 53.3,
      "hist_trades": 13747,
-     "score": 33.7,
+     "score": 33.4,
      "bear_recent_ar": [],
      "adv": 8950254
     },
@@ -4091,7 +4097,7 @@
      "best_pattern": "ارتداد من أكتر سعر اتداول عنده (Volume Profile)",
      "hist_win_rate": 49.6,
      "hist_trades": 8942,
-     "score": 31.0,
+     "score": 30.7,
      "bear_recent_ar": [],
      "adv": 96290997
     },
@@ -4187,7 +4193,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 50.3,
      "hist_trades": 12952,
-     "score": 43.4,
+     "score": 43.1,
      "bear_recent_ar": [],
      "adv": 20411480
     },
@@ -4237,7 +4243,7 @@
      "best_pattern": "تحول صاعد حقيقي في السعر (CUSUM)",
      "hist_win_rate": 50.3,
      "hist_trades": 18283,
-     "score": 48.3,
+     "score": 48.1,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -4263,7 +4269,7 @@
      "best_pattern": "تقاطع أرون صاعد",
      "hist_win_rate": 48.3,
      "hist_trades": 5729,
-     "score": 22.9,
+     "score": 22.6,
      "bear_recent_ar": [
       "الابتلاع البيعي"
      ],
@@ -4606,7 +4612,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.6,
      "hist_trades": 5880,
-     "score": 52.9,
+     "score": 52.6,
      "bear_recent_ar": [],
      "adv": 12545896,
      "action": "راقب",
@@ -4643,7 +4649,7 @@
       "market_win": 47.9
      },
      "conf": 46,
-     "beats_pct": 17,
+     "beats_pct": 19,
      "exp_ret": 0.54,
      "hold": {
       "p25": 3,
@@ -4665,7 +4671,7 @@
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 83% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 81% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -4704,7 +4710,7 @@
      "best_pattern": "دفعة زخم 10% بحجم عالي",
      "hist_win_rate": 52.5,
      "hist_trades": 5699,
-     "score": 44.0,
+     "score": 43.7,
      "bear_recent_ar": [],
      "adv": 6296421,
      "action": "راقب",
@@ -4861,8 +4867,8 @@
       "قطاعه من أقوى القطاعات دلوقتي"
      ],
      "why_down": [
-      "أغلب السوق هابط",
-      "تذبذب عالي"
+      "تذبذب عالي",
+      "أغلب السوق هابط"
      ],
      "conf_base": 46,
      "conf_notes": [],
@@ -5018,7 +5024,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 50.3,
      "hist_trades": 12952,
-     "score": 53.6,
+     "score": 53.3,
      "bear_recent_ar": [],
      "adv": 57272000,
      "action": "راقب",
@@ -5122,7 +5128,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 53.3,
      "hist_trades": 13747,
-     "score": 33.7,
+     "score": 33.4,
      "bear_recent_ar": [],
      "adv": 8950254,
      "action": "راقب",
@@ -5222,7 +5228,7 @@
      "best_pattern": "ارتداد من أكتر سعر اتداول عنده (Volume Profile)",
      "hist_win_rate": 49.6,
      "hist_trades": 8942,
-     "score": 31.0,
+     "score": 30.7,
      "bear_recent_ar": [],
      "adv": 96290997,
      "action": "راقب",
@@ -5615,7 +5621,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 50.3,
      "hist_trades": 12952,
-     "score": 43.4,
+     "score": 43.1,
      "bear_recent_ar": [],
      "adv": 20411480,
      "action": "راقب",
@@ -5815,7 +5821,7 @@
      "best_pattern": "تحول صاعد حقيقي في السعر (CUSUM)",
      "hist_win_rate": 50.3,
      "hist_trades": 18283,
-     "score": 48.3,
+     "score": 48.1,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -5912,7 +5918,7 @@
      "best_pattern": "تقاطع أرون صاعد",
      "hist_win_rate": 48.3,
      "hist_trades": 5729,
-     "score": 22.9,
+     "score": 22.6,
      "bear_recent_ar": [
       "الابتلاع البيعي"
      ],
@@ -6011,80 +6017,7 @@
  "watchlist": [],
  "preview": [],
  "exits": [],
- "alerts": [
-  {
-   "id": "news:4b3a2a25c8ca",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "الفيدرالي الأمريكي يحسم الجدل حول سعر الفائدة اليوم\n\nالتفاصيل 👇 👇 \n\nتتجه الأنظار إلى الاجتماع الأخير للاحتياطي الفيدرالي الأمريكي هذا العام، اليوم الأربعاء 9 ديسمبر 2026، في وقت تب (Facebook)"
-  },
-  {
-   "id": "news:d0a7a686d242",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "\"قطر المركزي\" يرفع أسعار الفائدة 25 نقطة أساس اعتبارًا من 10 ديسمبر (مباشر)"
-  },
-  {
-   "id": "news:737b0cd9d3f6",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "آخر اجتماع للبنك المركزي المصري لبحث أسعار الفائدة على الايداع والإقراض في 2026 (بوابة أخبار اليوم الإلكترونية)"
-  },
-  {
-   "id": "news:8819337ae243",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "موعد اجتماع البنك المركزي المصري القادم.. هل تتغير أسعار الفائدة؟ (العين الإخبارية)"
-  },
-  {
-   "id": "news:4c646c76cb2e",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "موعد اجتماع البنك المركزي المصري.. توقعات أسعار الفائدة في آخر اجتماعات 2026 (شبكة تواصل الإخبارية)"
-  },
-  {
-   "id": "news:774bcfdc3466",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "مصرف قطر المركزي يرفع أسعار الفائدة 25 نقطة أساس (بنكي)"
-  },
-  {
-   "id": "news:4ed0122d05d0",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "المركزي النيوزيلندي يرفع أسعار الفائدة 25 نقطة أساس إلى 3% (بنكي)"
-  },
-  {
-   "id": "news:fe2193662b2a",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "فيتش سوليوشنز.. تثبيت متوقع لأسعار الفائدة في اجتماع البنك المركزي 17 ديسمبر وخفض 500 نقطة أساس في 2027 (لحظات نيوز)"
-  },
-  {
-   "id": "news:f409d4fb5e92",
-   "type": "news",
-   "symbol": "",
-   "at": 0,
-   "title": "📰 السوق: الفايدة",
-   "body": "مصرف الإمارات المركزي يرفع سعر الفائدة 25 نقطة أساس إلى 4.15% (https://www.youlyou.com/)"
-  }
- ],
+ "alerts": [],
  "drift": {
   "n": 0,
   "min_trades": 10,
@@ -6177,6 +6110,7 @@
   "GGRN.CA: from TradingView (436 bars)",
   "GOUR.CA: from TradingView (202 bars)",
   "GPIM.CA: from TradingView (520 bars)",
+  "GTWL.CA: from TradingView (520 bars)",
   "KORA.CA: from TradingView (125 bars)",
   "KRDI.CA: from TradingView (520 bars)",
   "NAPR.CA: from TradingView (332 bars)",
