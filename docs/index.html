@@ -296,6 +296,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 .fab{position:fixed;left:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:7;height:48px;padding:0 16px;border-radius:24px;border:1px solid rgba(127,211,192,.35);
  background:var(--s2);color:var(--tx);font:inherit;font-weight:600;font-size:13.5px;display:flex;align-items:center;gap:8px;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s var(--ease)}
 .fab:active{transform:scale(.95)}
+.fab.mini{width:48px;padding:0;justify-content:center}.fab.mini .fl{display:none}
 .fab svg{width:20px;height:20px;stroke:var(--a2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .chl{max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:4px 0 8px}
 .cm{max-width:86%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.75}
@@ -303,6 +304,32 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 .cm.a{align-self:flex-end;background:var(--s2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .cm.err{color:#f6aaa2}.cm.wait{opacity:.6}
 .chin{display:flex;gap:8px;margin-top:6px}.chin input{flex:1}.chin .btn{width:48px;padding:0;font-size:18px}
+
+.hbox{position:relative;padding:0;overflow:hidden;border-radius:var(--r-hero)}
+.hsvg{display:block;width:100%;height:auto}
+#sh{transition:transform 1.4s var(--ease)}
+#sh .sh-body{transform-origin:0 186px}
+.m-walk .sh-body{animation:bob .45s ease-in-out infinite}
+.m-type .sh-body{animation:bob 1.2s ease-in-out infinite}
+.m-read .sh-book,.m-write .sh-book{opacity:1}
+.m-write .sh-body{animation:tilt 1.6s ease-in-out infinite}
+.m-sleep .sh-z{opacity:1;animation:zz 2.4s ease-in-out infinite}
+.m-sleep .sh-eyes{opacity:.15}
+.m-sleep .sh-sd{display:none}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@keyframes tilt{50%{transform:rotate(4deg)}}
+@keyframes zz{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+.hbub{min-height:44px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--m2);transition:opacity .3s}
+.hbub.on{color:var(--tx)}
+.xpb{height:8px;border-radius:6px;background:var(--s3);overflow:hidden;margin:8px 0 6px}.xpb i{display:block;height:100%;background:var(--au);border-radius:6px;transition:width .8s var(--ease)}
+.xpb.sm{height:5px;margin:3px 0}.xpb.sm i{background:var(--a2)}
+.trs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}.trs span{font-size:13px}.trs small{font-size:11px;color:var(--m);display:block;line-height:1.4}
+#hlog .hr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:13px;border-radius:8px;transition:background .3s}
+#hlog .hr.on{background:rgba(227,176,75,.12)}#hlog .hr b{color:var(--au);font-size:12px}
+.dr{padding:10px 0;border-bottom:1px solid var(--line)}.dr:last-of-type{border-bottom:0}
+.rv{margin-top:6px;font-size:12.5px;padding:6px 10px;border-radius:10px;background:var(--s2)}
+.rv.accepted,.rv.testing{background:rgba(52,201,139,.1)}.rv.rejected{background:rgba(242,118,107,.1)}
+nav button{font-size:10.5px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </head>
@@ -351,6 +378,11 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
     <div id="learn"></div>
   </section>
 
+  <section class="view" id="v-home">
+    <h2>بيت شادي <small id="h-when"></small></h2>
+    <div id="house"></div>
+    <div id="hpanel"></div>
+  </section>
   <section class="view" id="v-trust">
     <h2>قد إيه تقدر تعتمد عليه؟</h2>
     <div id="trust"></div>
@@ -361,12 +393,13 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
   <footer id="ver"></footer>
 </main>
 
-<button class="fab" id="fab" aria-label="اسأل الموظف"><svg viewBox="0 0 24 24"><path d="M5 18.5 3.5 21l3.6-1.2A8.5 8.5 0 1 0 5 18.5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg>اسأل الموظف</button>
+<button class="fab" id="fab" aria-label="اسأل الموظف"><svg viewBox="0 0 24 24"><path d="M5 18.5 3.5 21l3.6-1.2A8.5 8.5 0 1 0 5 18.5z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/></svg><span class="fl">اسأل الموظف</span></button>
 <nav>
   <button class="on" data-v="ops"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>الفرص</button>
   <button data-v="plan"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><path d="M4 20 20 4"/><path d="M4 20h16"/><path d="M8 20v-2M12 20v-3M16 20v-2"/></svg>خطة</button>
   <button data-v="mine"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><rect x="3.5" y="7" width="17" height="12.5" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3.5 12.5h17"/></svg>صفقاتي</button>
   <button data-v="mkt"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><path d="M4 19.5h16"/><path d="M5 15l4.5-4.5 3.5 3 6-6.5"/><path d="M15 7h4v4"/></svg>السوق</button>
+  <button data-v="home"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></svg>البيت</button>
   <button data-v="trust"><b aria-hidden="true"></b><svg viewBox="0 0 24 24"><path d="M12 3.5 19 6v5.5c0 4.3-3 7.5-7 9-4-1.5-7-4.7-7-9V6z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg>الثقة</button>
 </nav>
 
@@ -375,7 +408,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.47.0';
+const UI_VERSION='0.48.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -580,6 +613,71 @@ function renderChamp(){const el=$('champ');if(!el)return;const C=DATA&&DATA.cham
    ${C.note?`<div class="note ok" style="margin:8px 0 0">${esc(C.note)}</div>`:''}
    ${(C.history||[]).length>1?`<div class="m" style="margin-top:8px;font-size:12px">${C.history.slice().reverse().map(h=>`${esc(h.date)}: ${ev[h.event]||esc(h.event)}`).join('<br>')}</div>`:''}
    <div class="m" style="margin-top:8px;font-size:12px">أي تغيير بيقترحه البحث بيتجرّب على أسعار حقيقية جنب القواعد الشغالة، ومابيتطبقش غير لما يكسبها في ${L(20)} صفقة مقفولة على الأقل. كده البرنامج بيتطور من غير ما يضحك على نفسه بالتاريخ.</div></div>`}
+/* ---------- the house: Shady, the employee, doing what the log says he did ---------- */
+let EMP=null,EMR=null,HPLAY=null;
+const PLACE={door:300,shelf:58,desk:178,screen:178,board:262,bed:40};
+function shadySVG(){return `<g id="sh" style="transform:translate(178px,0)"><g class="sh-body">
+  <ellipse class="sh-sd" cx="0" cy="186" rx="18" ry="4" fill="rgba(0,0,0,.35)"/>
+  <rect x="-13" y="150" width="26" height="34" rx="11" fill="#2f6f66"/><rect x="-4" y="152" width="8" height="12" rx="2" fill="#e3b04b"/>
+  <circle cx="0" cy="134" r="17" fill="#f1c9a5"/><path d="M-17 131c1-14 33-16 34 0-6-6-26-7-34 0z" fill="#2b2118"/>
+  <g class="sh-eyes"><circle cx="-6" cy="135" r="2.2" fill="#1b1b1b"/><circle cx="6" cy="135" r="2.2" fill="#1b1b1b"/></g>
+  <path d="M-5 143q5 4 10 0" stroke="#7a4a32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <rect class="sh-book" x="-12" y="158" width="24" height="15" rx="2" fill="#c0503f" opacity="0"/></g>
+  <text class="sh-z" x="0" y="128" fill="#93a39d" font-size="13" opacity="0">z z</text></g>`}
+function houseSVG(night){return `<svg viewBox="0 0 360 200" class="hsvg" role="img" aria-label="أوضة شادي">
+  <rect width="360" height="200" fill="${night?'#0d1a1d':'#13262a'}"/><rect y="176" width="360" height="24" fill="#1d2c30"/>
+  <rect x="140" y="22" width="76" height="52" rx="6" fill="${night?'#0a1530':'#7fb6c9'}" stroke="#2a3c40" stroke-width="3"/>
+  ${night?'<circle cx="196" cy="38" r="7" fill="#f3e2a9"/>':'<circle cx="160" cy="40" r="8" fill="#f3cf82"/>'}
+  <g><rect x="22" y="64" width="60" height="112" rx="4" fill="#3a2a1f"/>${[78,104,130,156].map(y=>`<rect x="26" y="${y}" width="52" height="3" fill="#2a1d14"/>`).join('')}
+   ${[[30,66,'#c0503f'],[38,66,'#e3b04b'],[47,66,'#2f6f66'],[30,92,'#7fd3c0'],[40,92,'#c0503f'],[52,118,'#e3b04b'],[30,144,'#2f6f66'],[44,144,'#93a39d']].map(([x,y,c])=>`<rect x="${x}" y="${y+2}" width="7" height="22" fill="${c}"/>`).join('')}</g>
+  <g><rect x="8" y="163" width="74" height="13" rx="4" fill="#2f4448"/><rect x="8" y="158" width="18" height="9" rx="3" fill="#e8eeea" opacity=".85"/><rect x="24" y="160" width="58" height="8" rx="3" fill="#7fd3c0" opacity=".55"/></g>
+  <g><rect x="140" y="132" width="80" height="6" rx="2" fill="#5a4030"/><rect x="146" y="138" width="4" height="38" fill="#4a3426"/><rect x="210" y="138" width="4" height="38" fill="#4a3426"/>
+   <rect x="160" y="98" width="40" height="30" rx="3" fill="#0b1416" stroke="#2a3c40" stroke-width="2"/><polyline class="hs-chart" points="164,120 172,114 178,117 186,106 196,110" fill="none" stroke="${night?'#2a3c40':'#34c98b'}" stroke-width="2"/>
+   <rect x="177" y="128" width="6" height="5" fill="#2a3c40"/></g>
+  <g><rect x="238" y="58" width="96" height="62" rx="3" fill="#e8eeea"/><rect x="238" y="58" width="96" height="62" rx="3" fill="none" stroke="#7d8d88" stroke-width="3"/>
+   <polyline points="246,108 262,96 274,102 292,80 306,88 324,70" fill="none" stroke="#2f6f66" stroke-width="2"/><text x="250" y="76" font-size="9" fill="#5a6b66">تجربة</text></g>
+  <rect x="318" y="96" width="30" height="80" rx="3" fill="#2a1d14"/><circle cx="324" cy="138" r="2" fill="#e3b04b"/>
+  ${shadySVG()}</svg>`}
+function setShady(place,mode,say){const g=document.getElementById('sh');if(!g)return;const x=PLACE[place]??178;
+  g.style.transform=`translate(${x}px,0px)`;g.setAttribute('class','m-'+mode);const bd=g.querySelector('.sh-body');if(mode==='sleep'){bd.style.transformOrigin='0 0';bd.setAttribute('transform','translate(8 -4) rotate(-90 0 160)')}else{bd.style.transformOrigin='';bd.removeAttribute('transform')}
+  const b=$('hbub');if(b&&say!=null){b.textContent=say;b.classList.toggle('on',!!say)}}
+function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date;
+  if(hm<7*60||hm>=23*60)return['bed','sleep','نايم… بيحلم بالشموع الخضرا'];
+  if(td&&hm>=600&&hm<ch*60+cm)return['screen','type','بيتابع الجلسة دلوقتي مع النظام'];
+  if(td&&!T&&hm>=ch*60+cm)return['desk','type','مستني الإقفال يتأكد عشان يبدأ مذاكرته'];
+  if(T){const L=EMP.today.log,last=L[L.length-1];return[last.place==='bed'?'shelf':last.place,'read','خلّص شغل النهارده وبيقرا براحته']}
+  return['shelf','read','بيقرا في المكتبة']}
+function modeOf(kind){return{headline:'read',lesson:'write',review:'write',whatif:'type',experiment_start:'write',experiment:'write',draft:'write',diary:'write',wake:'walk'}[kind]||'walk'}
+function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP.today.log;let i=0;
+  const step=()=>{if(i>=L.length){clearInterval(HPLAY);const n=shadyNow();setShady(n[0],n[1],n[2]);markRow(-1);return}
+    const x=L[i];setShady(x.place,modeOf(x.kind),x.text);markRow(i);i++};step();HPLAY=setInterval(step,2600)}
+function markRow(i){document.querySelectorAll('#hlog .hr').forEach((r,k)=>r.classList.toggle('on',k===i))}
+async function renderHouse(){
+  const [e,r]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json')]);if(e)EMP=e;if(r)EMR=r;
+  const night=(()=>{const h=cairoParts(new Date()).hm;return h<6*60||h>=18*60})();
+  $('house').innerHTML=`<div class="glass hbox">${houseSVG(night)}<div class="hbub" id="hbub"></div></div>`;
+  if(!EMP){$('hpanel').innerHTML='<div class="glass note">شادي لسه ما بدأش شغله. أول يوم ليه بيبدأ بعد إقفال الجلسة الجاية.</div>';const n=shadyNow();setShady(n[0],n[1],n[2]);return}
+  const lv=EMP.level||{},pct=lv.to?Math.round((lv.xp-lv.from)/(lv.to-lv.from)*100):100,R=(EMR&&EMR.reviews)||{};
+  const n=shadyNow();setShady(n[0],n[1],n[2]);$('h-when').textContent='من '+(EMP.born||'');
+  const LOG=(EMP.today&&EMP.today.log)||[];
+  const st={pending:['⏳','مستنية المراجعة'],accepted:['✅','اتقبلت'],testing:['🧪','بتتجرب في الظل'],rejected:['❌','اترفضت'],noted:['📌','ملاحظة اتسجلت']};
+  $('hpanel').innerHTML=`
+   <div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">شادي • ${esc(lv.title||'')}</b><span class="m ltr">${L(lv.xp||0)} XP</span></div>
+    <div class="xpb"><i style="width:${pct}%"></i></div><div class="m" style="font-size:12px">${lv.next_title?`فاضل ${L((lv.to||0)-(lv.xp||0))} نقطة ويبقى ${esc(lv.next_title)}`:'وصل لأعلى مستوى'} • النقط بييجي بس من شغل حقيقي</div>
+    <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div></div>
+   <h2>عمل إيه النهارده <small><button class="btn ghost" id="hplay" style="padding:5px 10px;font-size:12px">▶ اتفرج على يومه</button></small></h2>
+   <div class="glass note" id="hlog">${LOG.length?LOG.map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span>${x.xp?`<b class="ltr">+${x.xp}</b>`:''}</div>`).join(''):'<div class="m">لسه ما اشتغلش النهارده (بيبدأ بعد الإقفال).</div>'}</div>
+   <h2>📝 المسودة: أفكاره وملاحظاته</h2>
+   <div class="glass note">${(EMP.drafts||[]).length?(EMP.drafts||[]).slice().reverse().slice(0,12).map(d=>{const v=R[d.id]||{},s=st[v.status||'pending']||st.pending;
+     return `<div class="dr"><div><b>${esc(d.idea)}</b></div><div class="m" style="font-size:12.5px">الدليل: ${esc(d.why)}</div><div class="m" style="font-size:12.5px">يتأكد منها إزاي: ${esc(d.test)}</div>
+      <div class="rv ${v.status||'pending'}">${s[0]} ${s[1]}${v.note?` • <span>رأي Claude: ${esc(v.note)}</span>`:''}${v.date?` <small class="m">(${esc(v.date)})</small>`:''}</div></div>`}).join(''):'<div class="m">مفيش أفكار لسه. شادي مش بيكتب فكرة غير لما يبقى عنده دليل من الأرقام.</div>'}
+    <div class="m" style="font-size:12px;margin-top:8px">شادي بيقترح بس. كل يومين Claude بيراجع المسودة، يختبر كل فكرة ويقول صح ولا غلط، واللي تستاهل بتتجرب في الظل قبل أي تطبيق.</div></div>
+   <h2>📓 يومياته</h2><div class="glass note">${(EMP.diary||[]).slice(0,3).map(d=>`<p style="margin:6px 0"><small class="m">${esc(d.date)}</small><br>${esc(d.text)}</p>`).join('')||'<div class="m">—</div>'}</div>
+   <h2>🧪 تجاربه الجانبية</h2><div class="glass note">${(EMP.experiments||[]).slice().reverse().slice(0,8).map(x=>`<div class="row" style="display:block"><div>${esc(x.title)}</div><div class="m" style="font-size:12.5px">${esc(x.verdict)}${x.avg_pct!=null?` • ${pc(x.avg_pct,2)} مقابل ${pc(x.base_pct,2)} في ${L(x.horizon)} أيام • ${L(x.n)} حالة`:''}</div></div>`).join('')||'<div class="m">—</div>'}
+    <div class="m" style="font-size:12px;margin-top:6px">التجارب للتعلّم بس ومش بتغيّر قواعد التداول.</div></div>
+   <h2>🔁 لو كنت دخلت</h2><div class="glass note">${(EMP.whatif||[]).filter(w=>w.lesson).slice().reverse().slice(0,8).map(w=>`<div class="row"><span>${esc(w.lesson)}</span></div>`).join('')||'<div class="m">بيتابع الأسهم اللي النظام سابها، والنتيجة بتظهر لما تخلص.</div>'}</div>
+   <h2>📚 الكشكول</h2><div class="glass note">${(EMP.notebook||[]).slice().reverse().slice(0,10).map(x=>`<div class="row" style="display:block"><small class="m">${esc(x.date)} • ${esc(x.from)}</small><div>${esc(x.lesson)}</div></div>`).join('')||'<div class="m">—</div>'}</div>`;
+  $('hplay').onclick=()=>{buzz();window.scrollTo({top:0,behavior:'smooth'});replayDay()}}
 function renderOps(){
   try{renderBrief()}catch(e){}
   try{renderChamp()}catch(e){}
@@ -1751,10 +1849,11 @@ async function load(manual){
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{buzz();
   document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+b.dataset.v));
-  window.scrollTo({top:0,behavior:'smooth'});if(b.dataset.v==='ops')animateRings(document);if(b.dataset.v==='plan'&&DATA)renderPlan()});
+  window.scrollTo({top:0,behavior:'smooth'});if(b.dataset.v==='ops')animateRings(document);if(b.dataset.v==='plan'&&DATA)renderPlan();if(b.dataset.v==='home')renderHouse().catch(()=>{});if(b.dataset.v!=='home')clearInterval(HPLAY)});
 $('rf').onclick=()=>{buzz();load(true)};
 $('cfg').onclick=()=>{buzz();openSettings()};
 $('fab').onclick=openChat;
+window.addEventListener('scroll',()=>$('fab').classList.toggle('mini',window.scrollY>80),{passive:true});
 applyZoom();applySimple();setTimeout(()=>{try{autoBackup()}catch(e){}},4000);setTimeout(()=>onboarding(false),1200);
 renderSettings();$('settings').innerHTML='';
 if(APP){try{syncApp();APP.setPriceAlerts&&APP.setPriceAlerts(JSON.stringify(pAlerts()));syncFavs()}catch(e){}}  // the background alarms always know the trades the page has

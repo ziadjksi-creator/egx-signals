@@ -26,4 +26,4 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: Commit
-        run: scripts/commit_outputs.sh "autopilot" docs/learned.json data/autopilot.jsonl data/learning_log.md docs/brief.json
+        run: scripts/commit_outputs.sh "autopilot" docs/learned.json data/autopilot.jsonl data/learning_log.md docs/brief.json docs/employee.json

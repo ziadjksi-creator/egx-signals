@@ -1218,3 +1218,21 @@ def test_champion_challenger_switches_only_on_forward_results():
     st, ch, chal, note = C.update(st, {"trend": "sma200", "industry_guard": True}, J, "2027-01-20")
     assert ch["trend"] == "sma200" and chal is None and "اتطبقت" in note               # clearly better: promoted
     assert [h["event"] for h in st["history"]] == ["start", "challenger", "promoted"]
+
+
+def test_employee_life_works_for_real_and_only_proposes(tmp_path):
+    import datetime as dt
+    from engine import data, employee_life as E
+    dfs = {f"S{i}.CA": data.synthetic(f"S{i}", n=600, seed=i) for i in range(12)}
+    sig = {"bar_date": str(dfs["S1.CA"].index[-30].date()),
+           "agents": {"executive": {"decisions": [{"symbol": "S1.CA", "action": "راقب", "entry": 100, "entry_max": 101.5,
+                                                   "risk_pct": 5, "gain_pct": 8, "reason": "السوق هابط"}]}}}
+    feed = {"items": [{"t": "شركة تعلن أرباح", "s": "S1.CA", "ev": "نتايج", "at": "2026-12-10T10:00:00"}]}
+    st = E.live(str(tmp_path), sig, {"positions": []}, dfs, feed, now=dt.datetime(2026, 12, 10, 13, 5, tzinfo=dt.timezone.utc), key="")
+    kinds = [x["kind"] for x in st["today"]["log"]]
+    assert "headline" in kinds and "experiment" in kinds and st["xp"] > 0           # XP only from logged work
+    assert st["xp"] == sum(x["xp"] for x in st["today"]["log"])
+    assert st["experiments"][-1]["n"] > 0 and st["level"]["title"]
+    st2 = {"experiments": [{"title": "فكرة", "verdict": "أيوه", "t": 4.0, "diff_pct": 0.5, "n": 900}], "whatif": []}
+    out = E.draft_ideas(st2, [], "", "2026-12-11")
+    assert out and out[0]["status"] == "pending" and "الظل" in out[0]["test"]       # proposes, never applies

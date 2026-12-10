@@ -23,7 +23,7 @@ import sys
 
 import numpy as np
 
-from engine import employee, agency, data
+from engine import employee, employee_life, agency, data
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
@@ -300,6 +300,11 @@ def main(out_dir=None, provider="yahoo"):
         print("brief:", b["model"], (b.get("error") or ""))
     except Exception as e:  # noqa: BLE001
         print("brief failed:", type(e).__name__, str(e)[:100])
+    try:   # the employee's day: study, reviews, what-ifs, one side experiment, diary (docs/employee.json)
+        L = employee_life.live(out_dir, sig, journal, dfs, _load(os.path.join(DOCS, "news_feed.json")))
+        print("employee:", L["level"]["title"], "xp", L["xp"], "actions", len(L["today"]["log"]))
+    except Exception as e:  # noqa: BLE001
+        print("employee failed:", type(e).__name__, str(e)[:100])
     with open(hist, "a", encoding="utf-8") as f:
         f.write(json.dumps({"at": out["at"], "problems": len(problems), "repaired": len(fixed),
                             "headlines": out["events"].get("headlines"), "closed": out["calibration"]["closed"]},

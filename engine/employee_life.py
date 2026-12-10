@@ -1,0 +1,302 @@
+"""The employee's life: what he actually did today, written down with the time he did it.
+
+Every day after the close (autopilot) he:
+  1. studies: reads the day's headlines about listed companies and writes lessons in his notebook,
+  2. reviews: every paper / shadow trade that closed since yesterday (what the plan said, what happened),
+  3. asks "what if I had entered": the stocks the system only watched or rejected are followed on real prices,
+  4. runs one side experiment: a market idea tested on the history of every stock (forward returns vs. the
+     average day), with its sample size and a t-statistic. Experiments are for learning only; they never
+     change the trading rules (that goes through champion / challenger),
+  5. writes his diary.
+Experience points, his level and his traits come only from those counts and results, so the character
+grows exactly as fast as the work he really does. Everything is kept in docs/employee.json.
+"""
+import datetime as dt
+import json
+import math
+import os
+
+import numpy as np
+
+from . import journal as jr
+from . import news
+
+LEVELS = [(0, "متدرب"), (150, "مساعد محلل"), (450, "محلل مبتدئ"), (1000, "محلل"), (2000, "محلل أول"),
+          (3500, "كبير المحللين"), (6000, "خبير سوق"), (10000, "أسطورة الصالة")]
+XP = {"headline": 2, "lesson": 6, "review": 15, "whatif": 5, "experiment": 25}
+
+
+def level(xp):
+    cur = [x for x in LEVELS if xp >= x[0]][-1]
+    nxt = next((x for x in LEVELS if x[0] > xp), None)
+    return {"n": LEVELS.index(cur) + 1, "title": cur[1], "xp": xp, "from": cur[0], "to": nxt[0] if nxt else None,
+            "next_title": nxt[1] if nxt else None}
+
+
+# ---------- side experiments: each one a real test over every stock's history ----------
+def _fwd(c, k):
+    out = np.full(len(c), np.nan)
+    out[:-k] = c[k:] / c[:-k] - 1
+    return out
+
+
+def _cond(name, d):
+    c, v = d["close"].to_numpy(float), d["volume"].to_numpy(float)
+    r1 = np.r_[np.nan, c[1:] / c[:-1] - 1]
+    def ma(n):
+        m = np.full(len(c), np.nan)
+        if len(c) >= n:
+            cs = np.cumsum(np.r_[0, c])
+            m[n - 1:] = (cs[n:] - cs[:-n]) / n
+        return m
+    def vma(n):
+        m = np.full(len(v), np.nan)
+        if len(v) >= n:
+            cs = np.cumsum(np.r_[0, v])
+            m[n - 1:] = (cs[n:] - cs[:-n]) / n
+        return m
+    if name == "drop5":
+        return r1 <= -0.05
+    if name == "jump5":
+        return r1 >= 0.05
+    if name == "above200":
+        return c > ma(200)
+    if name == "near_high":
+        hi = np.array([np.nanmax(c[max(0, i - 249):i + 1]) for i in range(len(c))])
+        return c >= 0.97 * hi
+    if name == "vol_up":
+        return (v > 2 * vma(20)) & (r1 > 0.02)
+    if name == "three_down":
+        return np.r_[[False] * 3, (r1[3:] < 0) & (r1[2:-1] < 0) & (r1[1:-2] < 0)]
+    if name == "sunday":
+        return np.array([ts.weekday() == 6 for ts in d.index])
+    return np.zeros(len(c), bool)
+
+
+EXPERIMENTS = [
+    ("drop5", "السهم بعد ما ينزل 5% في يوم: بيرجع؟", 5),
+    ("vol_up", "طلوع بحجم تداول ضعف المتوسط: بيكمّل؟", 5),
+    ("above200", "الأسهم اللي فوق متوسط 200 يوم بتكسب أكتر في الأسبوعين اللي بعدهم؟", 10),
+    ("near_high", "السهم القريب من أعلى سعر في سنة: بيكمّل طلوع؟", 10),
+    ("three_down", "بعد 3 أيام نزول ورا بعض: بيرتد؟", 5),
+    ("jump5", "السهم بعد ما يطلع 5% في يوم: بيكمّل ولا بيرجع؟", 5),
+    ("sunday", "الشراء يوم الأحد أحسن من باقي الأيام؟", 5),
+]
+
+
+def run_experiment(key, title, horizon, dfs):
+    hit, base = [], []
+    for d in dfs.values():
+        if len(d) < 260:
+            continue
+        f = _fwd(d["close"].to_numpy(float), horizon)
+        m = _cond(key, d)
+        ok = ~np.isnan(f)
+        hit.append(f[ok & m])
+        base.append(f[ok])
+    if not hit:
+        return None
+    h, b = np.concatenate(hit), np.concatenate(base)
+    if len(h) < 30:
+        return {"key": key, "title": title, "n": int(len(h)), "verdict": "عينة صغيرة", "horizon": horizon}
+    diff = float(h.mean() - b.mean())
+    t = diff / (h.std(ddof=1) / math.sqrt(len(h))) if h.std() > 0 else 0.0
+    # overlapping forward windows make t look bigger than it is, so the bar is 3, not 2
+    verdict = ("أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح")
+    return {"key": key, "title": title, "horizon": horizon, "n": int(len(h)), "avg_pct": round(h.mean() * 100, 2),
+            "base_pct": round(b.mean() * 100, 2), "diff_pct": round(diff * 100, 2), "win_pct": round(float((h > 0).mean()) * 100, 1),
+            "t": round(t, 2), "verdict": verdict}
+
+
+# ---------- what if I had entered ----------
+def track_whatif(st, sig, dfs, today):
+    """Remember today's watched / rejected setups; follow the open ones with the journal's own rules."""
+    book = st.setdefault("whatif", [])
+    day = (sig or {}).get("bar_date")
+    have = {w["id"] for w in book}
+    for d in (((sig or {}).get("agents") or {}).get("executive") or {}).get("decisions", []):
+        if d.get("action") not in ("راقب", "رفض") or not d.get("entry_max"):
+            continue
+        pid = f"{day}:{d['symbol']}"
+        if pid in have or not day:
+            continue
+        book.append({"id": pid, "symbol": d["symbol"], "signal_date": day, "entry_ref": d.get("entry"), "entry_max": d["entry_max"],
+                     "risk_pct": d.get("risk_pct") or 5, "gain_pct": d.get("gain_pct") or 8, "status": "pending",
+                     "why_not": d.get("reason") or d.get("action")})
+    done = []
+    for p in book:
+        if p["status"] in jr.CLOSED or p["symbol"] not in dfs:
+            continue
+        if jr.evaluate(p, dfs[p["symbol"]]) and p["status"] in ("win", "loss", "skipped"):
+            done.append(p)
+    st["whatif"] = book[-80:]
+    return done
+
+
+def _closed_since(journal, since):
+    out = []
+    for name, P in (("الحساب", journal.get("positions", [])), ("الظل", (journal.get("shadow") or {}).get("positions", []))):
+        for p in P:
+            if p.get("status") in ("win", "loss") and (p.get("exit_date") or "") > since:
+                out.append(dict(p, book=name))
+    return out
+
+
+def traits(st):
+    """Personality from the record: what he does more of, and what his results taught him."""
+    c = st.get("counts", {})
+    ex = st.get("experiments", [])
+    wi = [w for w in st.get("whatif", []) if w.get("status") in ("win", "loss")]
+    skip_right = (sum(1 for w in wi if w["status"] == "loss") / len(wi) * 100) if wi else None
+    sig_ex = sum(1 for e in ex if abs(e.get("t") or 0) >= 3)
+    return [
+        {"name": "فضولي", "v": min(100, 10 + 6 * len(ex) + c.get("lesson", 0)), "why": f"{len(ex)} تجربة و{c.get('lesson', 0)} درس"},
+        {"name": "قارئ", "v": min(100, c.get("headline", 0) // 3), "why": f"قرا {c.get('headline', 0)} خبر"},
+        {"name": "منضبط", "v": round(skip_right) if skip_right is not None else 50,
+         "why": (f"{round(skip_right)}% من {len(wi)} فرصة اتسابت كانت هتخسر فعلاً" if skip_right is not None else "لسه بيجمّع")},
+        {"name": "شكّاك", "v": min(100, 20 + 10 * (len(ex) - sig_ex)), "why": f"{len(ex) - sig_ex} فكرة طلعت مالهاش أساس"},
+        {"name": "طموح", "v": min(100, 30 + level(st.get("xp", 0))["n"] * 9), "why": f"المستوى {level(st.get('xp', 0))['n']}"},
+    ]
+
+
+def draft_ideas(st, log, key, today, max_new=2):
+    """Ideas and observations from today's real work, written to st['drafts'] with status 'pending'.
+    He proposes; he never applies. The reviewer (a Claude session every two days) judges each one."""
+    drafts = st.setdefault("drafts", [])
+    if any(d["date"] == today for d in drafts):
+        return []
+    facts = "\n".join(f"- {x['text']}" for x in log if x["kind"] in ("lesson", "review", "whatif", "experiment"))
+    ex = st.get("experiments", [])[-1:] or []
+    fallback = []
+    for e in ex:
+        if abs(e.get("t") or 0) >= 3:
+            fallback.append({"idea": f"نستخدم \"{e['title']}\" كفلتر إضافي للدخول",
+                             "why": f"التجربة طلعت {e['verdict']} ({e.get('diff_pct')}% فرق على {e['n']} حالة)",
+                             "test": "نجرّبها كقواعد منافسة في الظل بدل ما نطبقها على طول"})
+    wi = [w for w in st.get("whatif", []) if w.get("status") in ("win", "loss")]
+    if len(wi) >= 5:
+        w = sum(1 for x in wi if x["status"] == "win")
+        fallback.append({"idea": "ملاحظة عن الفرص اللي النظام بيسيبها",
+                         "why": f"من {len(wi)} فرصة اتسابت، {w} كانت هتكسب و{len(wi) - w} كانت هتخسر",
+                         "test": "نراجع أسباب الرفض الأكتر تكرارًا"})
+    new = fallback
+    if key and facts:
+        txt, m = _say(key, PERSONA + "ده اللي عملته واتعلمته النهارده فعلاً:\n" + facts +
+                      "\nاقترح فكرة أو اتنين بالكتير لتحسين البرنامج أو ملاحظة مهمة لاحظتها. لكل واحدة رجّع JSON بس بالشكل ده:\n"
+                      '[{"idea": "الفكرة في جملة", "why": "الدليل من الأرقام اللي فوق", "test": "إزاي نتأكد منها قبل ما نطبقها"}]'
+                      "\nلو مفيش فكرة مبنية على دليل رجّع []. متقترحش حاجة مش مبنية على الأرقام دي.", "")
+        if m != "template":
+            try:
+                a, b = txt.index("["), txt.rindex("]") + 1
+                got = [x for x in json.loads(txt[a:b]) if isinstance(x, dict) and x.get("idea")]
+                new = got or fallback
+            except (ValueError, json.JSONDecodeError):
+                new = fallback
+    out = []
+    for k, x in enumerate(new[:max_new]):
+        d = {"id": f"{today}-{k + 1}", "date": today, "idea": str(x.get("idea", ""))[:240], "why": str(x.get("why", ""))[:300],
+             "test": str(x.get("test", ""))[:240], "status": "pending"}
+        drafts.append(d)
+        out.append(d)
+    st["drafts"] = drafts[-60:]
+    return out
+
+
+def _say(key, prompt, fallback):
+    if not key:
+        return fallback, "template"
+    try:
+        t, m = news._call(key, prompt, search=False)
+        t = (t or "").strip()
+        return (t, m) if len(t) > 20 else (fallback, "template")
+    except Exception:  # noqa: BLE001
+        return fallback, "template"
+
+
+PERSONA = ("إنت شادي، موظف تحليل صغير في برنامج إشارات للبورصة المصرية: طموح، بتحب السوق جدًا وبتتعلم كل يوم، "
+           "بس منضبط وبتحترم الأرقام ومش بتتهور. اكتب بالعامية المصرية من غير أي كلمة إنجليزي. "
+           "اعتمد على الحقايق اللي هتتقالك بس ومتخترعش أرقام.\n")
+
+
+def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
+    now = now or dt.datetime.now(dt.timezone.utc)
+    key = (key if key is not None else os.environ.get("GEMINI_API_KEY", "")).strip()
+    path = os.path.join(out_dir, "employee.json")
+    try:
+        with open(path, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:  # noqa: BLE001
+        st = {"born": now.date().isoformat(), "xp": 0, "counts": {}, "notebook": [], "experiments": [], "reviews": [], "whatif": []}
+    today = now.date().isoformat()
+    log = []
+    clock = [now]
+
+    def act(kind, text, xp=0, place="desk"):
+        clock[0] = clock[0] + dt.timedelta(minutes=3)
+        log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
+        st["xp"] = st.get("xp", 0) + xp
+        st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
+
+    act("wake", "صحي وفتح ملف السوق بتاع النهارده", 0, "door")
+    # 1) study the day's headlines
+    items = [h for h in ((feed or {}).get("items") or []) if (h.get("at") or "")[:10] >= (now.date() - dt.timedelta(days=1)).isoformat()]
+    items = [h for h in items if h.get("s") or h.get("ev")][:12] or ((feed or {}).get("items") or [])[:6]
+    for h in items:
+        act("headline", f"قرا: {h.get('t', '')[:80]}", XP["headline"], "shelf")
+    if items:
+        heads = "\n".join(f"- {(h.get('s') or 'السوق').replace('.CA', '')}: {h.get('t', '')}" for h in items)
+        txt, _ = _say(key, PERSONA + "دي عناوين أخبار النهارده:\n" + heads +
+                      "\nطلّع منها درس أو اتنين بس للمتداول (كل درس سطر واحد يبدأ بـ - ). لو مفيش درس مفيد قول - مفيش درس جديد النهارده.",
+                      f"- قريت {len(items)} خبر النهارده؛ أهمهم عن {', '.join(sorted({(h.get('s') or 'السوق').replace('.CA', '') for h in items})[:4])}.")
+        for line in [x.strip(" -•*") for x in txt.splitlines() if x.strip().startswith(("-", "•", "*"))][:2]:
+            st["notebook"].append({"date": today, "from": "الأخبار", "lesson": line[:220]})
+            act("lesson", f"كتب في الكشكول: {line[:90]}", XP["lesson"], "desk")
+    # 2) review closed trades
+    since = st.get("last_run", "0000")[:10]
+    for p in _closed_since(journal or {}, since)[:6]:
+        res = f"{p['symbol'].replace('.CA', '')} ({p['book']}): {jr.REASON_AR.get(p.get('exit_reason'), '')} {p.get('ret', 0):+.2f}% بعد {p.get('days')} جلسة"
+        st["reviews"].append({"date": today, "text": res, "ret": p.get("ret")})
+        act("review", f"راجع صفقة: {res}", XP["review"], "board")
+    # 3) what if I had entered
+    for w in track_whatif(st, sig, dfs, today)[:8]:
+        if w["status"] == "skipped":
+            txt = f"{w['symbol'].replace('.CA', '')}: كانت هتتلغي (فتح فوق حد الدخول)"
+        else:
+            txt = f"{w['symbol'].replace('.CA', '')}: لو كنت دخلتها كانت {'هتكسب' if w['status'] == 'win' else 'هتخسر'} {w.get('ret', 0):+.2f}% — النظام سابها عشان {w.get('why_not', '')[:60]}"
+        w["lesson"] = txt
+        act("whatif", txt, XP["whatif"], "screen")
+    # 4) one side experiment a day (rotating), only when there is price history
+    if dfs:
+        done = {e["key"] for e in st["experiments"][-len(EXPERIMENTS):]}
+        nxt = next((e for e in EXPERIMENTS if e[0] not in done), EXPERIMENTS[len(st["experiments"]) % len(EXPERIMENTS)])
+        act("experiment_start", f"بدأ تجربة: {nxt[1]}", 0, "board")
+        r = run_experiment(*nxt, dfs)
+        if r:
+            r["date"] = today
+            st["experiments"].append(r)
+            msg = (f"نتيجة التجربة: {r['verdict']} (متوسط {r.get('avg_pct')}% مقابل {r.get('base_pct')}% لأي يوم عادي، على {r['n']} حالة)"
+                   if r.get("avg_pct") is not None else f"نتيجة التجربة: {r['verdict']}")
+            act("experiment", msg, XP["experiment"], "board")
+            st["notebook"].append({"date": today, "from": "تجربة", "lesson": f"{r['title']} → {r['verdict']}"})
+    # 5) ideas go to the draft, never into the rules: Claude reviews the draft every two days
+    ideas = draft_ideas(st, log, key, today)
+    for i in ideas:
+        act("draft", f"كتب فكرة في المسودة: {i['idea'][:90]}", XP["lesson"], "desk")
+    # 5) diary
+    lv = level(st["xp"])
+    facts = "\n".join(f"- {x['text']}" for x in log if x["kind"] not in ("wake", "headline"))[:2500] or "- يوم هادي"
+    diary, model = _say(key, PERSONA + f"إنت مستواك دلوقتي {lv['title']}. ده اللي عملته النهارده فعلاً:\n{facts}\n"
+                        "اكتب يومياتك في 3 لـ 4 جمل بصيغة المتكلم: اتعلمت إيه، وإيه اللي فاجئك، وهتركز على إيه بكرة.",
+                        f"النهارده قريت {sum(1 for x in log if x['kind'] == 'headline')} خبر وعملت تجربة. لسه بتعلم، وبكرة هكمّل.")
+    act("diary", "كتب يومياته", 0, "bed")
+    st["diary"] = ([{"date": today, "text": diary[:900], "model": model}] + [d for d in st.get("diary", []) if d["date"] != today])[:30]
+    st["today"] = {"date": today, "log": log}
+    st["notebook"] = st["notebook"][-80:]
+    st["experiments"] = st["experiments"][-40:]
+    st["reviews"] = st["reviews"][-40:]
+    st["level"] = lv
+    st["traits"] = traits(st)
+    st["last_run"] = now.isoformat(timespec="seconds")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(st, f, ensure_ascii=False, indent=1)
+    return st
