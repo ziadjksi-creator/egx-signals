@@ -849,3 +849,14 @@ def test_news_desk_feed_alerts_and_library(tmp_path, monkeypatch):
     assert len(feed3["items"]) == 2 and [a["id"] for a in al3] == [a["id"] for a in al]
     lines = gzip.open(tmp_path / "lib" / "2026" / "12" / "09.jsonl.gz", "rt", encoding="utf-8").read().strip().splitlines()
     assert len(lines) == 2 and json.loads(lines[0])["t"]
+
+
+def test_rate_alert_is_egypt_only_and_decided():
+    from engine import agency
+    ev = agency.event_of
+    yes = "البنك المركزي المصري يقرر خفض أسعار الفائدة 100 نقطة أساس"
+    assert agency.egypt_rate_decision({"t": yes, "ev": ev(yes)})
+    for no in ["مصرف قطر المركزي يرفع أسعار الفائدة 25 نقطة أساس",
+               "موعد اجتماع البنك المركزي المصري.. توقعات أسعار الفائدة",
+               "تثبيت متوقع لأسعار الفائدة في اجتماع البنك المركزي المصري"]:
+        assert not agency.egypt_rate_decision({"t": no, "ev": ev(no)})

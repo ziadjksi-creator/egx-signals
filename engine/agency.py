@@ -21,7 +21,10 @@ import xml.etree.ElementTree as ET
 
 FEED_TTL_MIN = 45
 KEEP = 120
-QUERIES = ["البورصة المصرية", "EGX30", "البنك المركزي المصري الفائدة", "إفصاح البورصة المصرية شركة"]
+QUERIES = ["البورصة المصرية تداولات", "مؤشر EGX30", "البنك المركزي المصري أسعار الفائدة قرار",
+           "إفصاح شركة البورصة المصرية", "نتائج أعمال شركة البورصة المصرية", "توزيعات أرباح البورصة المصرية"]
+DROP = ("سعر الذهب", "أسعار الذهب", "سعر الدولار", "اليوان", "الين الياباني", "اليورو مقابل", "العملات الرقمية",
+        "بيتكوين", "السعودية", "الإمارات", "الكويت", "قطر", "البحرين", "عمان", "تداول السعودية")
 EVENTS = [("توزيع", "توزيعات"), ("كوبون", "توزيعات"), ("صافي ربح", "نتايج"), ("صافي أرباح", "نتايج"), ("نتائج أعمال", "نتايج"),
           ("القوائم المالية", "نتايج"),
           ("زيادة رأس", "زيادة رأس مال"), ("أسهم مجانية", "أسهم مجانية"), ("تجزئة", "تجزئة سهم"), ("استحواذ", "استحواذ"),
@@ -100,6 +103,21 @@ def match(title, idx, universe):
     return None
 
 
+# a rate alert is only for Egypt's own central bank, and only for a decision already taken, not for
+# "when is the meeting" or "what analysts expect" stories, which repeat for days before every meeting
+RATE_DONE = ("قرر", "يقرر", "رفع", "يرفع", "خفض", "يخفض", "تثبيت", "ثبت", "يثبت", "أبقى", "ابقي")
+RATE_NOT = ("موعد", "توقع", "متوقع", "هل ", "ترقب", "قبل اجتماع", "استطلاع")
+
+
+def egypt_rate_decision(h):
+    t = _norm(h.get("t"))
+    if h.get("ev") != "الفايدة" or "المركزي المصري" not in t and "البنك المركزي المصري" not in t:
+        return False
+    if any(_norm(w) in t for w in RATE_NOT):
+        return False
+    return any(_norm(w) in t for w in RATE_DONE)
+
+
 def event_of(title):
     tn = _norm(title)
     for w, k in EVENTS:
@@ -130,6 +148,8 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
                 h["k"] = _key(h)
                 if h["k"] in seen or not h["t"]:
                     continue
+                if any(_norm(w) in _norm(h["t"]) for w in DROP):
+                    continue   # not about the Egyptian market
                 seen.add(h["k"])
                 h["s"] = match(h["t"], idx, universe)
                 h["ev"] = event_of(h["t"])
@@ -141,8 +161,7 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
     alerted = feed.get("alerted", [])
     alerts = []
     for h in new:
-        rate = h["ev"] == "الفايدة" and ("المركزي" in h["t"])
-        if (h["s"] in watch and h["ev"]) or rate:
+        if (h["s"] in watch and h["ev"]) or egypt_rate_decision(h):
             aid = "news:" + h["k"]
             if aid in alerted:
                 continue
@@ -150,6 +169,7 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
             alerts.append({"id": aid, "type": "news", "symbol": h["s"] or "", "at": 0, "made": now.isoformat(timespec="seconds"),
                            "title": f"📰 {h['s'].replace('.CA', '') if h['s'] else 'السوق'}: {h['ev']}",
                            "body": h["t"][:180] + (f" ({h['src']})" if h["src"] else "")})
+    alerts = alerts[:3]
     rec = recent(feed.get("recent_alerts", []) + alerts)
     feed = {"fetched_at": now.isoformat(timespec="seconds"), "items": items, "alerted": alerted[-300:],
             "recent_alerts": rec, "queries": QUERIES, "new": len(new)}
