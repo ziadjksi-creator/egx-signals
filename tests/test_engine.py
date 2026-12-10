@@ -1323,3 +1323,32 @@ def test_gemma_is_the_second_brain_and_the_fallback(monkeypatch):
     calls.clear()
     t2, m2 = news.second("K", "راجع")
     assert m2.startswith("gemma") and "/gemma" in calls[0]                  # the checker asks Gemma first
+
+
+def test_shady_tours_the_whole_market_from_real_numbers_only(monkeypatch):
+    """'Study all the stocks today' is answered from the app's own numbers, not the web; a stock the model
+    names that isn't on the market is dropped; Gemma checks the note against the same numbers."""
+    from engine import shady_mind as M
+    sig = {"bar_date": "2026-12-10", "market": {"regime": "bear", "breadth50": 29.4},
+           "quotes": {"GIHD.CA": {"price": 54.45, "change_pct": 10.63}, "SNFC.CA": {"price": 12.06, "change_pct": 1.77},
+                      "INFI.CA": {"price": 141.8, "change_pct": -3.46}},
+           "agents": {"executive": {"summary_ar": "انتظار", "decisions": [{"symbol": "GIHD.CA", "action": "راقب", "patterns_ar": ["اختراق"]}]}},
+           "journal": {"active": [{"symbol": "SNFC.CA", "unrealized_pct": 2.1}]}}
+    seen = {}
+
+    def gemini(key, text, search=True):
+        seen["facts"] = text
+        return ('{"summary": "السوق هابط و GIHD طار 10%", "points": ["الصاعد قليل"], '
+                '"watch": [{"sym": "GIHD", "why": "كسر مقاومة"}, {"sym": "FAKE", "why": "مخترع"}], "questions": ["ليه؟"]}'), "gemini-3.5-flash-lite"
+    monkeypatch.setattr(M.news, "_call", gemini)
+    monkeypatch.setattr(M.news, "second", lambda k, t: ('{"ok": false, "fixed": "السوق هابط وGIHD طلع 10.6%", "why": "تقريب"}', "gemma-4-31b-it"))
+    monkeypatch.setattr(M, "research", lambda *a: (_ for _ in ()).throw(AssertionError("no web for a market tour")))
+    monkeypatch.setattr(M, "inbox", lambda *a, **k: [{"id": "t9", "text": "ذاكر كل الاسهم بحالتهم انهارده"}])
+    st, log = {"curiosity": [{"q": "سؤال قديم", "why": "", "from": "x"}]}, []
+    M.study(st, "KEY", None, lambda k, t, x=0, p="": log.append(k), "2026-12-10", max_topics=1, sig=sig)
+    assert '"GIHD"' in seen["facts"] and "10.63" in seen["facts"]                 # he read the real numbers
+    lib = st["library"][-1]
+    assert lib["sources"] == [M.APP_SRC] and lib["summary"] == "السوق هابط وGIHD طلع 10.6%"
+    t = st["tours"][0]
+    assert [w["sym"] for w in t["watch"]] == ["GIHD"] and t["checked"].startswith("Gemma صحّحه")
+    assert "tour" in log and M.tour(st, "KEY", sig, lambda *a, **k: None, "2026-12-10") is None   # once a day

@@ -165,6 +165,92 @@ def _json(text):
         return {"summary": sm.group(1)} if sm else {}
 
 
+# ---------- a tour of the whole market, from the app's own numbers (no web, nothing invented) ----------
+APP_SRC = {"title": "بيانات التطبيق: أسعار وإشارات كل الأسهم النهارده", "uri": "https://ziadjksi-creator.github.io/egx-signals/signals.json"}
+TOUR_WORDS = ("الاسهم", "الأسهم", "السوق", "البورصة", "الاسهم كلها")
+TODAY_WORDS = ("انهارده", "النهارده", "اليوم", "حالتهم", "حالة", "دلوقتي", "كل")
+
+
+def wants_tour(q):
+    return any(w in q for w in TOUR_WORDS) and any(w in q for w in TODAY_WORDS)
+
+
+def market_tour(sig):
+    """Every stock's day in a few numbers: the market, the top and bottom movers, and what our system thought
+    of each. Only from signals.json, so whatever Shady writes can be checked against it."""
+    q = sig.get("quotes") or {}
+    rows = sorted(((s, v["change_pct"]) for s, v in q.items() if v.get("change_pct") is not None), key=lambda x: -x[1])
+    ex = ((sig.get("agents") or {}).get("executive") or {})
+    dec = {d["symbol"]: d for d in ex.get("decisions") or []}
+    lv, m = sig.get("levels") or {}, sig.get("market") or {}
+
+    def one(sym, c):
+        d, L = dec.get(sym) or {}, lv.get(sym) or {}
+        return {"سهم": sym.replace(".CA", ""), "تغير_%": c, "سعر": q[sym].get("price"),
+                "قرار_النظام": d.get("action") or "مش في القايمة", "أنماط": (d.get("patterns_ar") or [])[:3],
+                "قوة_نسبية_%": L.get("rs_pct"), "دعم": L.get("support"), "مقاومة": L.get("resistance")}
+    up, dn = sum(1 for _, c in rows if c > 0), sum(1 for _, c in rows if c < 0)
+    return {"التاريخ": sig.get("bar_date"), "اتجاه_السوق": m.get("regime"), "فوق_متوسط_50_%": m.get("breadth50"),
+            "عدد_الأسهم": len(rows), "صاعد": up, "هابط": dn, "ثابت": len(rows) - up - dn,
+            "طلعوا_5%+": sum(1 for _, c in rows if c >= 5), "نزلوا_5%+": sum(1 for _, c in rows if c <= -5),
+            "أعلى_10": [one(s_, c) for s_, c in rows[:10]], "أقل_10": [one(s_, c) for s_, c in rows[-10:][::-1]],
+            "قرار_النهارده": ex.get("summary_ar"),
+            "قايمة_المراقبة": [{"سهم": k.replace(".CA", ""), "قرار": v.get("action"), "تغير_%": (q.get(k) or {}).get("change_pct")}
+                               for k, v in list(dec.items())[:15]],
+            "صفقات_مفتوحة": [{"سهم": a["symbol"].replace(".CA", ""), "مكسب_%": a.get("unrealized_pct")}
+                             for a in ((sig.get("journal") or {}).get("active") or [])]}
+
+
+def tour(st, key, sig, act, today, force=False):
+    """Shady reads every stock's numbers, writes what he noticed and which stocks he wants to follow tomorrow;
+    Gemma checks the note against the same numbers. Once a day (force = the owner asked for it)."""
+    if not key or not sig or not sig.get("quotes"):
+        return None
+    if not force and any(t.get("date") == today for t in st.get("tours", [])):
+        return None
+    F = market_tour(sig)
+    facts = json.dumps(F, ensure_ascii=False)
+    act("tour_start", f"بيلف على كل الأسهم ({F['عدد_الأسهم']} سهم) من أرقام النهارده", 0, "screen")
+    text, model = news._call(key, news_persona() + "دي أرقام حقيقية من بيانات البرنامج عن كل أسهم البورصة النهارده. "
+                             "اقراها كويس واكتب ملاحظاتك. ما تزودش أي رقم أو سهم أو خبر مش موجود هنا:\n" + facts + "\n\n"
+                             'رد JSON بس: {"summary": "3-5 جمل بالعامية عن حالة السوق والأسهم النهارده", '
+                             '"points": ["ملاحظة مفيدة", "..."], "watch": [{"sym": "كود السهم", "why": "ليه عايز تتابعه بكرة"}], '
+                             '"questions": ["سؤال عايز تتعلمه"]}', search=False)
+    J = _json(text)
+    if not J.get("summary"):
+        act("tour_fail", "الجولة ما طلعش منها ملخص، هيعيدها بكرة", 0, "screen")
+        return None
+    known = {k.replace(".CA", "") for k in sig["quotes"]}
+    watch = [{"sym": str(w.get("sym", "")).upper().replace(".CA", ""), "why": str(w.get("why") or "")[:160]}
+             for w in (J.get("watch") or []) if isinstance(w, dict)]
+    watch = [w for w in watch if w["sym"] in known][:5]          # no stock that isn't on the market
+    checked = None
+    try:
+        ct, cm = news.second(key, "إنت مراجع صارم. دي الأرقام الحقيقية، وده ملخص زميلك عنها. هل فيه رقم أو معلومة مش "
+                             "موجودة في الأرقام أو غلط؟\nالأرقام: " + facts[:6000] + "\nالملخص: " + J["summary"] + "\n"
+                             'رد JSON بس: {"ok": true أو false, "fixed": "الملخص بعد التصحيح لو محتاج", "why": "السبب في جملة"}')
+        C, who = _json(ct), ("Gemma" if cm.startswith("gemma") else "Gemini")
+        rev = st.setdefault("brain_checks", {"gemma": 0, "gemini": 0, "fixed": 0})
+        rev["gemma" if who == "Gemma" else "gemini"] += 1
+        if C.get("ok") is False and C.get("fixed"):
+            J["summary"], checked = C["fixed"], f"{who} صحّحه: {str(C.get('why') or '')[:120]}"
+            rev["fixed"] += 1
+        else:
+            checked = f"{who} راجعه على الأرقام وطلع مظبوط"
+    except Exception:  # noqa: BLE001
+        pass
+    e = {"date": today, "stocks": F["عدد_الأسهم"], "up": F["صاعد"], "down": F["هابط"], "summary": str(J["summary"])[:900],
+         "points": [str(x)[:240] for x in (J.get("points") or [])][:5], "watch": watch, "model": model, "checked": checked}
+    st["tours"] = ([e] + [t for t in st.get("tours", []) if t.get("date") != today])[:20]
+    q = st.setdefault("curiosity", [])
+    for x in [str(y)[:200] for y in (J.get("questions") or [])][:1]:
+        if x not in {y["q"] for y in q}:
+            q.append({"q": x, "why": "طلع من جولته على السوق", "from": "فضوله"})
+    act("tour", f"لف على {F['عدد_الأسهم']} سهم وكتب ملاحظاته" + (f"، وعايز يتابع {', '.join(w['sym'] for w in watch)}" if watch else ""),
+        10, "desk")
+    return e
+
+
 # ---------- what the owner teaches him from the app (ntfy topic, read once a day) ----------
 def inbox(topic, since="26h"):
     if not topic:
@@ -270,7 +356,7 @@ def second_opinion(key, idea):
     return {"by": "Gemma" if m.startswith("gemma") else "Gemini", "sound": bool(J.get("sound")), "note": str(J["note"])[:240]}
 
 
-def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
+def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
     """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
     web, keep sources, add the questions they raised, and test any idea they produced."""
     q = st.setdefault("curiosity", [])
@@ -289,6 +375,13 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
             act("idle", "كان عايز يذاكر بس مفتاح Gemini مش متاح النهارده", 0, "shelf")
         return
     for item in picked:
+        if sig and wants_tour(item["q"]):   # "study all the stocks today": the app's own numbers, not the web
+            e = tour(st, key, sig, act, today, force=True)
+            if e:
+                lib.append({"date": today, "topic": item["q"], "from": item.get("from"), "summary": e["summary"],
+                            "points": e["points"], "sources": [APP_SRC], "model": e["model"], "checked": e["checked"]})
+                q[:] = [x for x in q if x["q"] != item["q"]]
+                continue
         act("search", f"بيدوّر على النت: {item['q'][:90]}", 0, "screen")
         try:
             text, srcs, model = research(key, item["q"])

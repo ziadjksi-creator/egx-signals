@@ -440,7 +440,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.53.0';
+const UI_VERSION='0.54.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -761,6 +761,11 @@ async function renderHouse(){
      ${(x.sources||[]).map(u=>`<a class="src" href="${esc(u.uri)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(u.title||'مصدر')}</a>`).join('')}</details>`).join('')||'<div class="m">لسه ما ذاكرش من النت. أول جلسة بعد الإقفال.</div>'}</div>
    <h2>عمل إيه النهارده <small><button class="btn ghost" id="hplay" style="padding:5px 10px;font-size:12px">▶ اتفرج على يومه</button></small></h2>
    <div class="glass note" id="hlog">${LOG.length?LOG.map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span>${x.xp?`<b class="ltr">+${x.xp}</b>`:''}</div>`).join(''):'<div class="m">لسه ما اشتغلش النهارده (بيبدأ بعد الإقفال).</div>'}</div>
+   ${(()=>{const T=(EMP.tours||[])[0];if(!T)return '';return `<h2>🗺️ جولته على السوق <small class="m">${esc(T.date)}</small></h2><div class="glass note">
+    <div class="m" style="font-size:12px;margin-bottom:6px">لف على ${L(T.stocks)} سهم من أرقام التطبيق نفسها (${L(T.up)} طالع، ${L(T.down)} نازل)، مش من النت.</div>
+    <p style="margin:0 0 6px;line-height:1.8">${esc(T.summary)}</p>${T.checked?`<div class="m" style="font-size:12px">🔍 ${esc(T.checked)}</div>`:''}
+    ${(T.points||[]).length?`<ul style="margin:6px 0">${T.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+    ${(T.watch||[]).length?`<b style="font-size:13px">عايز يتابعهم بكرة:</b>${T.watch.map(w=>`<div class="row tw" data-s="${esc(w.sym)}" style="display:block;cursor:pointer"><b>${esc(w.sym)}</b> <small class="m">${esc(w.why)}</small></div>`).join('')}<div class="m" style="font-size:11.5px;margin-top:4px">ملاحظة من شادي، مش إشارة دخول: الدخول بيقرره النظام المختبر بس.</div>`:''}</div>`})()}
    <h2>📝 المسودة: أفكاره وملاحظاته</h2>
    <div class="glass note">${(EMP.drafts||[]).length?(EMP.drafts||[]).slice().reverse().slice(0,12).map(d=>{const v=R[d.id]||{},s=st[v.status||'pending']||st.pending;
      return `<div class="dr"><div><b>${esc(d.idea)}</b></div><div class="m" style="font-size:12.5px">الدليل: ${esc(d.why)}</div><div class="m" style="font-size:12.5px">يتأكد منها إزاي: ${esc(d.test)}</div>
@@ -772,6 +777,7 @@ async function renderHouse(){
    <h2>🔁 لو كنت دخلت</h2><div class="glass note">${(EMP.whatif||[]).filter(w=>w.lesson).slice().reverse().slice(0,8).map(w=>`<div class="row"><span>${esc(w.lesson)}</span></div>`).join('')||'<div class="m">بيتابع الأسهم اللي النظام سابها، والنتيجة بتظهر لما تخلص.</div>'}</div>
    <h2>📚 الكشكول</h2><div class="glass note">${(EMP.notebook||[]).slice().reverse().slice(0,10).map(x=>`<div class="row" style="display:block"><small class="m">${esc(x.date)} • ${esc(x.from)}</small><div>${esc(x.lesson)}</div></div>`).join('')||'<div class="m">—</div>'}</div>`;
   $('hplay').onclick=()=>{buzz();window.scrollTo({top:0,behavior:'smooth'});replayDay()};
+  document.querySelectorAll('.tw[data-s]').forEach(el=>el.onclick=()=>{buzz();openStock(el.dataset.s)});
   const sh=document.getElementById('sh');if(sh){sh.style.cursor='pointer';sh.addEventListener('click',()=>openChat())}
   $('tchs').onclick=async()=>{const t=($('tch').value||'').trim();if(t.length<4)return toast('اكتب الموضوع الأول');
     const topic=(DATA&&DATA.shady_teach_topic)||'egx-shady-teach-7f3a91c2';
@@ -875,7 +881,7 @@ function chatFacts(q){
     رأس_مالي:cap(),صفقاتي_المفتوحة:mine,صفقاتي_المقفولة:fills().filter(x=>x.sell>0).slice(-5).map(x=>({السهم:x.sym,النتيجة_بالمية:+(fillNet(x)||0).toFixed(2)})),
     تقرير_آخر_النهار:(D.brief||{}).text||null,
     اللي_شادي_ذاكره_مؤخرًا:((EMP&&EMP.library)||[]).slice(-4).map(x=>({الموضوع:x.topic,الملخص:x.summary,المصادر:(x.sources||[]).map(u=>u.title).slice(0,3)})),
-    تجارب_شادي:((EMP&&EMP.experiments)||[]).slice(-4).map(x=>({الفكرة:x.title,النتيجة:x.verdict})),بيانات_الأسهم_المذكورة:syms.map(stockFacts),
+    تجارب_شادي:((EMP&&EMP.experiments)||[]).slice(-4).map(x=>({الفكرة:x.title,النتيجة:x.verdict})),آخر_جولة_لشادي_على_السوق:((EMP&&EMP.tours)||[]).slice(0,1).map(t=>({التاريخ:t.date,الملخص:t.summary,ملاحظات:t.points,عايز_يتابع:t.watch})),بيانات_الأسهم_المذكورة:syms.map(stockFacts),
     نتائج_الاختبار_التاريخي:BT&&BT.system?{عائد_سنوي_واقعي:sysRef().cagr_pct,عائد_تشغيلة_واحدة:BT.system.cagr_pct,متوسط_الصفقة:BT.system.avg_ret_pct,نسبة_الكسب:BT.system.win_rate_pct}:null}}
 const CHAT_RULES=`إنت "شادي": محلل صغير طموح جوه تطبيق إشارات للبورصة المصرية، بتحب تتعلم وبتحكي اللي اتعلمته لما يبقى مفيد، بتكلم صاحب التطبيق بالعامية المصرية، ردود قصيرة وواضحة (أقل من 120 كلمة إلا لو طلب تفاصيل).
 قواعد:

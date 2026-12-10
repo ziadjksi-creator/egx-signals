@@ -268,7 +268,8 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
             clock[0] = max(clock[0], dt.datetime.fromisoformat(log[-1]["t"]))
         act("wake", "قعد يذاكر تاني", 0, "door")
         try:
-            shady_mind.study(st, key, dfs, act, today)
+            shady_mind.study(st, key, dfs, act, today, sig=sig)
+            shady_mind.tour(st, key, sig, act, today)
         except Exception as e:  # noqa: BLE001
             act("search_fail", f"جلسة المذاكرة وقفت ({type(e).__name__})", 0, "shelf")
         send_message(st, log, key, today, clock, act)
@@ -299,7 +300,8 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
             act("lesson", f"كتب في الكشكول: {line[:90]}", XP["lesson"], "desk")
     # 1b) his own study: topics he chose (or you taught him), researched on the open web with sources
     try:
-        shady_mind.study(st, key, dfs, act, today)
+        shady_mind.tour(st, key, sig, act, today)
+        shady_mind.study(st, key, dfs, act, today, sig=sig)
     except Exception as e:  # noqa: BLE001 - a bad study day must not lose the rest of his work
         act("search_fail", f"جلسة المذاكرة وقفت ({type(e).__name__})", 0, "shelf")
     # 2) review closed trades
