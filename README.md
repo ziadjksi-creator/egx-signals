@@ -27,6 +27,23 @@ Fees assumed: 0.10% per side (0.05% stamp tax from law 153/2026 + 0.05% allowanc
 
 **Not financial advice.** Signals are analytical; trades are placed manually in Thndr.
 
+## Shady and Shadia: a living search
+
+Shady studies (web research through Gemini). Shadia works the night shift and, besides checking his ideas, runs a
+model-free evolutionary search (`engine/evolution.py`): a population of 20 ideas (up to three conditions on the
+same safe features, plus a holding period) is born, mutated, mated, culled and remembered, a few generations every
+round. She keeps a graveyard of dead ends, gets bored when progress stalls (more new blood), and learns which kinds
+of change and which features led to ideas that survived. Her web-found founders come from Shady's studies.
+
+What keeps it honest (each has a test in `tests/test_evolution.py`):
+- the search trains only on history before a frozen cutoff (+ an embargo); an idea is judged on history after it,
+  which grows with every real day and which the search never optimises against;
+- every idea evaluated counts as a test and raises the bar (`shadia.t_required`): evolution changes where she looks,
+  never how strict the judge is; fitness uses effective n (overlapping windows and same-day hits count once) and costs;
+- what she learns about herself comes from verdicts on unseen history, fades each round and keeps an exploration floor;
+- on pure noise it finds nothing; on an edge that existed only in the past, the holdout kills it.
+Nothing here changes a trading rule: an idea that survives is only followed on paper.
+
 ## Development
 
 ```bash
