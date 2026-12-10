@@ -19,6 +19,10 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+# Arabic company names as the Egyptian press writes them, each checked against that company's English name
+with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ar_names.json"), encoding="utf-8") as _f:
+    AR = json.load(_f)
+
 FEED_TTL_MIN = 45
 KEEP = 120
 QUERIES = ["البورصة المصرية تداولات", "مؤشر EGX30", "البنك المركزي المصري أسعار الفائدة قرار",
@@ -67,38 +71,49 @@ def _norm(s):
 
 
 def name_index(profiles):
-    """Arabic/English company-name fragments -> symbol, for matching headlines (long names first)."""
+    """Arabic (and English) company names -> symbol, longest first, for matching headlines.
+
+    The Arabic names are a checked list in ar_names.json; the English description is kept as a fallback for
+    the companies the list does not cover yet. A name shorter than MIN_NAME characters ("كيما", "فوري") is
+    only matched as a whole word, so ordinary prose can't drag a stock into a headline."""
     idx = []
+    for sym, names in AR.items():
+        for n in names:
+            idx.append((_norm(n), sym))
     for s, p in (profiles or {}).items():
         d = (p or {}).get("description") or ""
-        for frag in {d, re.sub(r"\b(S\.?A\.?E\.?|Co\.?|Company|Holding|Group)\b", "", d).strip()}:
-            if len(frag) >= 6:
-                idx.append((frag.lower(), s))
-        idx.append((s.replace(".CA", "").lower(), s))
-    for ar, s in AR_NAMES.items():
-        idx.append((_norm(ar), s))
-    return sorted(idx, key=lambda x: -len(x[0]))
+        if len(d) >= 8 and s not in AR:
+            idx.append((d.lower(), s))
+    seen, out = set(), []
+    for n, s in sorted(idx, key=lambda x: -len(x[0])):
+        if n and (n, s) not in seen:
+            seen.add((n, s))
+            out.append((n, s))
+    return out
 
 
-# Arabic names as the Egyptian press writes them (the profiles carry English names only)
-AR_NAMES = {"التجاري الدولي": "COMI.CA", "البنك التجاري الدولي": "COMI.CA", "طلعت مصطفى": "TMGH.CA", "المصرية للاتصالات": "ETEL.CA",
-            "السويدي": "SWDY.CA", "الشرقية للدخان": "EAST.CA", "إيسترن كومباني": "EAST.CA", "أبوقير للأسمدة": "ABUK.CA",
-            "أبو قير للأسمدة": "ABUK.CA", "مصر الجديدة للإسكان": "HELI.CA", "هيرميس": "HRHO.CA", "إي إف جي": "HRHO.CA",
-            "فوري": "FWRY.CA", "حديد عز": "ESRS.CA", "عز الدخيلة": "IRON.CA", "بالم هيلز": "PHDC.CA", "مدينة مصر": "MASR.CA",
-            "إعمار مصر": "EMFD.CA", "جهينة": "JUFO.CA", "أوراسكوم للإنشاءات": "ORAS.CA", "أوراسكوم كونستراكشون": "ORAS.CA",
-            "سيدي كرير": "SKPC.CA", "موبكو": "MFPC.CA", "مصر للألومنيوم": "EGAL.CA", "القلعة": "CCAP.CA", "كيما": "EGCH.CA",
-            "بنك قطر الوطني": "QNBE.CA", "كريدي أجريكول": "CIEB.CA", "بنك فيصل": "FAIT.CA", "ابن سينا فارما": "ISPH.CA",
-            "راميدا": "RMDA.CA", "كليوباترا": "CLHO.CA", "النساجون الشرقيون": "ORWE.CA", "جي بي أوتو": "AUTO.CA",
-            "جي بي كوربوريشن": "AUTO.CA", "المصرية للمنتجعات": "EGTS.CA", "بلتون": "BTFH.CA", "إي فاينانس": "EFIH.CA",
-            "أبو ظبي الإسلامي": "ADIB.CA", "مصرف أبوظبي الإسلامي": "ADIB.CA", "سوديك": "OCDI.CA", "الصعيد العامة": "UEGC.CA"}
+MIN_NAME = 8
+AR_LETTER = "\u0621-\u064a\u0671-\u06d3"
+# a short name ("كيما", "فوري", "زجاج") is a normal Arabic word too, so it only counts as a company
+# when the headline is clearly about a listed company
+CUES = ("شركة", "سهم", "أسهم", "البورصة", "أرباح", "نتائج", "توزيع", "رأس المال", "رأسمال", "مجلس الإدارة", "إفصاح")
+
+
+def _whole(frag, text):
+    return re.search("(?<![" + AR_LETTER + "])" + re.escape(frag) + "(?![" + AR_LETTER + "])", text) is not None
 
 
 def match(title, idx, universe):
-    t, tn = (title or "").lower(), _norm(title).lower()
+    t = _norm(title).lower()
+    tight = t.replace(" ", "")     # "أبو قير" also matches "أبوقير"
     for frag, s in idx:
-        if s in universe and (frag in t or frag in tn):
-            if len(frag) <= 5 and not re.search(r"\b" + re.escape(frag) + r"\b", t):
-                continue
+        if s not in universe:
+            continue
+        if len(frag) < MIN_NAME:
+            if _whole(frag, t) and any(_norm(c) in t for c in CUES):
+                return s
+            continue
+        if frag in t or frag.replace(" ", "") in tight:
             return s
     return None
 

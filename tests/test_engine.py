@@ -860,3 +860,36 @@ def test_rate_alert_is_egypt_only_and_decided():
                "موعد اجتماع البنك المركزي المصري.. توقعات أسعار الفائدة",
                "تثبيت متوقع لأسعار الفائدة في اجتماع البنك المركزي المصري"]:
         assert not agency.egypt_rate_decision({"t": no, "ev": ev(no)})
+
+
+def test_arabic_name_index_matches_press_names_without_false_hits():
+    from engine import agency
+    uni = {"FWRY.CA", "ABUK.CA", "COMI.CA", "EGCH.CA", "MEGM.CA", "TALM.CA", "HRHO.CA"}
+    idx = agency.name_index({})
+    assert agency.match("أبو قير للأسمدة تعيد تشغيل مصنعها", idx, uni) == "ABUK.CA"      # spaced vs joined
+    assert agency.match("أبوقير للأسمدة تعلن نتائجها", idx, uni) == "ABUK.CA"
+    assert agency.match("البنك التجاري الدولي يعلن توزيع كوبون", idx, uni) == "COMI.CA"
+    assert agency.match("أسهم مجانية فوري: زيادة رأس المال", idx, uni) == "FWRY.CA"      # short name + cue
+    assert agency.match("كيما تعلن نتائج أعمالها", idx, uni) == "EGCH.CA"
+    # a short company name that is also an ordinary Arabic word must not match ordinary prose
+    assert agency.match("وزارة التعليم تعلن نتائج الثانوية العامة", idx, uni) is None
+    assert agency.match("النصر لصناعة الزجاج والبلور تبدأ التشغيل", idx, uni) is None
+    assert agency.match("البورصة المصرية تربح 11 مليار جنيه", idx, uni) is None
+    # a symbol outside the traded universe is never returned
+    assert agency.match("فوري تعلن نتائجها", idx, {"COMI.CA"}) is None
+
+
+def test_arabic_names_file_is_consistent():
+    import json
+    import os
+    from engine import agency
+    path = os.path.join(os.path.dirname(agency.__file__), "ar_names.json")
+    ar = json.load(open(path, encoding="utf-8"))
+    assert len(ar) > 150
+    seen = {}
+    for sym, names in ar.items():
+        assert sym.endswith(".CA") and names
+        for n in names:
+            key = agency._norm(n)
+            assert key not in seen or seen[key] == sym, f"{n} maps to {seen.get(key)} and {sym}"
+            seen[key] = sym
