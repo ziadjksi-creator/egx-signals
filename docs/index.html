@@ -378,9 +378,9 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <main>
   <section class="view on" id="v-ops">
     <div id="notes"></div>
-    <div id="brief"></div>
     <h2>قرار اليوم <small id="dec-when"></small></h2>
     <div class="cards" id="decisions"><div class="skel"></div><div class="skel"></div></div>
+    <div id="brief"></div>
     <h2>تحت المراقبة <small>ممكن تتحول لفرصة</small></h2>
     <div id="watch"></div>
     <div id="alloc" style="margin-top:18px"></div>
@@ -440,7 +440,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.59.0';
+const CHANGES=[["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.60.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -691,9 +692,10 @@ function shadySVG(){return `<g id="sh" style="transform:translate(178px,0)"><g c
   <rect class="sh-book" x="-12" y="158" width="24" height="15" rx="2" fill="#c0503f" opacity="0"/></g>
   <g class="sh-think"><circle cx="20" cy="112" r="3" fill="#e8eeea" opacity=".7"/><rect x="18" y="84" width="30" height="24" rx="10" fill="#e8eeea"/><text class="sh-ic" x="33" y="101" text-anchor="middle" font-size="14">💡</text></g>
   <text class="sh-z" x="0" y="128" fill="#93a39d" font-size="13" opacity="0">z z</text></g>`}
-function houseSVG(night){return `<svg viewBox="0 0 360 200" class="hsvg" role="img" aria-label="أوضة شادي">
+function houseSVG(night){const hr=+(cairoParts(new Date()).hour||12),eve=!night&&hr>=16&&hr<19,morn=!night&&hr>=6&&hr<9;
+  return `<svg viewBox="0 0 360 200" class="hsvg" role="img" aria-label="أوضة شادي">
   <rect width="360" height="200" fill="${night?'#0d1a1d':'#13262a'}"/><rect y="176" width="360" height="24" fill="#1d2c30"/>
-  <rect x="140" y="22" width="76" height="52" rx="6" fill="${night?'#0a1530':'#7fb6c9'}" stroke="#2a3c40" stroke-width="3"/>
+  <rect x="140" y="22" width="76" height="52" rx="6" fill="${night?'#0a1530':eve?'#d99266':morn?'#a9cfe0':'#7fb6c9'}" stroke="#2a3c40" stroke-width="3"/>
   ${night?'<circle cx="196" cy="38" r="7" fill="#f3e2a9"/>':'<circle cx="160" cy="40" r="8" fill="#f3cf82"/>'}
   <g><rect x="22" y="64" width="60" height="112" rx="4" fill="#3a2a1f"/>${[78,104,130,156].map(y=>`<rect x="26" y="${y}" width="52" height="3" fill="#2a1d14"/>`).join('')}
    ${[[30,66,'#c0503f'],[38,66,'#e3b04b'],[47,66,'#2f6f66'],[30,92,'#7fd3c0'],[40,92,'#c0503f'],[52,118,'#e3b04b'],[30,144,'#2f6f66'],[44,144,'#93a39d']].map(([x,y,c])=>`<rect x="${x}" y="${y+2}" width="7" height="22" fill="${c}"/>`).join('')}</g>
@@ -790,6 +792,21 @@ async function renderHouse(){
     try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(topic),{method:'POST',body:t});if(!r.ok)throw 0;
       const a=JSON.parse(store.get('taught','[]'));a.push({text:t,date:cairoParts(new Date()).date});store.set('taught',JSON.stringify(a.slice(-20)));
       buzz();toast('وصلت لشادي ✓ هيذاكرها في أول جلسة');renderHouse()}catch(e){toast('ما وصلتش، جرّب تاني')}}}
+function todayBanner(P){
+  // the whole day in three lines: what to do, your open trades, and whether the live record still matches the test
+  const fills=(()=>{try{return JSON.parse(store.get('fills','[]'))||[]}catch(e){return[]}})().filter(x=>!x.sell);
+  const J=((DATA.journal||{}).summary)||{},act=(((DATA.journal||{}).active)||[]);
+  const due=act.filter(a=>a.due_today).map(a=>a.symbol.replace('.CA',''));
+  const gate=DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed;
+  const verb=P.length?`✅ ادخل ${L(P.length)} ${P.length>1?'صفقات':'صفقة'} (تحت)`:gate?'⏸️ استنى: مفيش دخول جديد النهارده':'⏸️ مفيش دخول جديد النهارده';
+  const live=J.closed>=20&&J.avg_ret_pct!=null&&J.backtest_avg_ret_pct!=null
+    ?(J.avg_ret_pct<J.backtest_avg_ret_pct-1?`<div class="note warn" style="margin:6px 0 0">⚠️ بعد ${L(J.closed)} صفقة حقيقية، متوسطها ${pc(J.avg_ret_pct,2)} وأقل من الاختبار (${pc(J.backtest_avg_ret_pct,2)}) بأكتر من نقطة. وقّف أي دخول جديد لحد ما نراجع.</div>`
+      :`<div class="m" style="margin-top:4px;font-size:12.5px">📒 الصفقات الحقيقية لحد دلوقتي (${L(J.closed)}): متوسط ${pc(J.avg_ret_pct,2)} مقابل ${pc(J.backtest_avg_ret_pct,2)} في الاختبار.</div>`)
+    :`<div class="m" style="margin-top:4px;font-size:12.5px">📒 السجل الحقيقي: ${L(J.closed||0)} صفقة اتقفلت من 20 محتاجينها عشان نقارن بالاختبار بجد.</div>`;
+  const minc=(BT&&BT.money||{}).recommended_min_capital,c=cap();
+  return `<div class="glass note" style="margin-bottom:10px"><b style="font-size:16px">${verb}</b>
+   ${fills.length||act.length?`<div class="m" style="margin-top:4px;font-size:12.5px">💼 ${fills.length?`صفقاتك المفتوحة: ${L(fills.length)}`:`صفقات النظام المفتوحة: ${L(act.length)}`}${due.length?` • لازم تتقفل النهارده: ${esc(due.join('، '))}`:''}</div>`:''}
+   ${live}${minc&&c<minc?`<div class="m" style="margin-top:4px;font-size:12.5px">💰 مبلغك (${num(c)} ج) أقل من أقل مبلغ النظام بيستاهل عنده (${num(minc)} ج): العمولة بتاكل جزء كبير من المكسب.</div>`:''}</div>`}
 function renderOps(){
   try{renderBrief()}catch(e){}
   try{renderChamp()}catch(e){}
@@ -797,8 +814,8 @@ function renderOps(){
   const P=plan(c,final).sort(sorter());SETS.dec=P;
   const dec=DATA.final?`قرار إقفال ${DATA.decision_date||''} • نفّذ الافتتاح`:(DATA.decision_date?`قرار إقفال ${DATA.decision_date} • للتنفيذ النهارده`:'');
   $('dec-when').textContent=dec;
-  $('decisions').innerHTML=P.length?P.map((p,i)=>card(p,i,'dec')).join(''):
-    `<div class="glass empty calm"><span class="big">🧘</span><div><b>مفيش صفقة النهارده.</b><br><span class="m">${esc(reasonNone())}</span></div></div>`;
+  $('decisions').innerHTML=todayBanner(P)+(P.length?P.map((p,i)=>card(p,i,'dec')).join(''):
+    `<div class="glass empty calm"><span class="big">🧘</span><div><b>مفيش صفقة النهارده.</b><br><span class="m">${esc(reasonNone())}</span></div></div>`);
   const inDec=new Set(final.map(p=>p.symbol));
   const W=((DATA.session==='open'?DATA.preview:[])||[]).concat((DATA.agents.executive.decisions||[]).filter(d=>d.action==='راقب'))
      .filter((p,i,a)=>!inDec.has(p.symbol)&&a.findIndex(x=>x.symbol===p.symbol)===i).sort(byConf).slice(0,6).sort(sorter());
@@ -1265,6 +1282,7 @@ function trustSummary(){
    ${box(readyCount(),'شروط 🚦 عدّت',null)}
    ${box(edge==null?'—':(edge>0?'+':'')+edge.toFixed(1)+'%','عن شراء واستنى',edge==null?null:edge>=5)}
    ${box(dsr==null?'—':dsr+'%','احتمال الميزة حقيقية',dsr==null?null:dsr>=95)}</div>
+   ${O&&O.trials_counted?`<div class="m" style="margin-top:6px;font-size:12px">🧾 سجل التجارب: اتجرب ${L(O.trials_counted)} نمط وقاعدة على نفس التاريخ عشان نوصل للنظام ده، والرقم ده محسوب في "احتمال الميزة حقيقية": كل تجربة زيادة بتصعّب إن الكسب يتحسب حقيقي.</div>`:''}
    <div class="m" style="margin-top:6px">على ${num((A&&A.capital)||(BT.money||{}).capital||1000)} ج، مقارنة بـ${E?esc(E.hold.ar):'السوق'} — ده اللي تقدر تشتريه فعلًا من ثاندر. الأخضر محتاج: الشروط كلها، و5% أو أكتر عن الشراء والاستنى، و95% أو أكتر للميزة.</div>
    ${(()=>{const W=ewHold(),sys=sysRef();if(!W||sys.cagr_pct==null)return '';const d=sys.cagr_pct-W.cagr_pct;
      return `<div class="note ${d>=0?'':'warn'}" style="margin:8px 0 0">${d>=0?'✅':'⚠️'} سلة فيها كل الأسهم السايلة بالتساوي عملت ${pc(W.cagr_pct,1)} في السنة، يعني النظام ${d>=0?'أحسن منها بـ'+pc(d,1):'أقل منها بـ'+pc(Math.abs(d),1)}. السلة دي مش هتقدر تشتريها فعلًا بمبلغ صغير (محتاجة إعادة توزيع شهرية على ${L(167)} سهم والعمولة مش محسوبة)، بس هي أصدق مقياس إن كان التعب في الصفقات بيجيب حاجة ولا لأ.</div>`})()}</div>`}
@@ -1992,7 +2010,7 @@ function renderHead(){
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=appUpdateNote()+healthNote()+N;
-  $('ver').innerHTML=`واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
+  $('ver').innerHTML=`<details style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary>${CHANGES.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('')}</details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
 }
 function strongNotify(){
   if(APP||!('Notification' in window)||Notification.permission!=='granted'||!DATA)return;

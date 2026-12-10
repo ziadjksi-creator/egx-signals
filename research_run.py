@@ -129,6 +129,9 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
+EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3
+
+
 def chase_cands(stocks, kb, C, jump=0.05, vol=1.5, near_high=None, vol_up=False):
     """Candidates for 'buy the big riser': a 5%+ day on 1.5x volume, ranked by the jump; same validity,
     stop-size and next-open rules as the system's own candidates.
@@ -720,7 +723,10 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         R = pd.DataFrame({k: overfit.monthly_returns(v) for k, v in VARIANT_EQ.items()})
         if R.shape[1] >= 4:
             srs = [overfit.sharpe(R[c]) for c in R]
-            n_trials = len(kb["patterns"]) + R.shape[1] + len(VARIANTS)
+            # every other variant the research tries on the same history counts too (trials ledger): the
+            # momentum-burst grid (4 rules x 3 holds), the chase system with/without the gate, the gate off,
+            # the meta-labeling filters (4) and the model ranking/blend/sizing tests (3)
+            n_trials = len(kb["patterns"]) + R.shape[1] + len(VARIANTS) + EXTRA_TRIALS
             ov = {"pbo": overfit.pbo(R), "dsr": overfit.deflated_sharpe(R["base"] if "base" in R else R.iloc[:, 0],
                                                                          n_trials, float(np.var(srs, ddof=1))),
                   "variants": int(R.shape[1]), "trials_counted": int(n_trials)}
