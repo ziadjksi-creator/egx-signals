@@ -56,10 +56,19 @@ def _prompt_headlines(heads, names):
             "متخترعش أي معلومة مش موجودة في العناوين.")
 
 
-def _call(key, text, search=True):
-    body = json.dumps({"contents": [{"parts": [{"text": text}]}], **({"tools": [{"google_search": {}}]} if search else {}),
-                       "generationConfig": {"temperature": 0.1}}).encode()
-    errs, queue, tried = [], list(MODELS), set()
+# Shady's second brain: Gemma, Google's other model family, on the same API and key but with its own quota.
+# Checked live (docs/gemini_models.json): both answer, the 31B one slower but steadier.
+GEMMA = list(dict.fromkeys([os.environ.get("GEMMA_MODEL") or "gemma-4-31b-it", "gemma-4-26b-a4b-it"]))
+USED = {"gemini": 0, "gemma": 0, "gemma_fallback": 0}   # successful answers per brain, this run
+
+
+def _family(m):
+    return "gemma" if m.startswith("gemma") else "gemini"
+
+
+def _try(key, models, body):
+    """First model that answers wins. Returns (text, model) or raises with every model's error."""
+    errs, queue, tried = [], list(models), set()
     while queue:
         m = queue.pop(0)
         if m in tried:
@@ -71,21 +80,58 @@ def _call(key, text, search=True):
             if how == "header":
                 hdr["x-goog-api-key"] = key
             try:
-                r = json.load(urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdr), timeout=90))
+                r = json.load(urllib.request.urlopen(urllib.request.Request(url, data=body, headers=hdr), timeout=120))
                 parts = r["candidates"][0]["content"]["parts"]
-                return "".join(p.get("text", "") for p in parts), m
+                # thinking models (Gemma 4) send their reasoning as separate "thought" parts: keep only the answer
+                text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+                if not text.strip():
+                    errs.append(f"{m}: empty answer")
+                    break
+                USED[_family(m)] += 1
+                return text, m
             except urllib.error.HTTPError as e:
                 txt = e.read().decode("utf-8", "replace")
                 msg = re.search(r'"message":\s*"([^"]{0,140})', txt)
                 errs.append(f"{m}: {e.code} {msg.group(1) if msg else ''}")
                 hint = re.search(r"use models/([\w.\-]+)", txt)  # Google names the replacement model
-                if hint:
+                if hint and _family(hint.group(1)) == _family(m):
                     queue.insert(0, hint.group(1))
-                if e.code in (404, 429, 403):
-                    break  # unknown model / no quota for it: the other auth style won't help, try the next model
+                if e.code in (404, 429, 403, 503):
+                    break  # unknown model / no quota / busy: the other auth style won't help, try the next model
             except Exception as e:  # noqa: BLE001
                 errs.append(f"{m}: {type(e).__name__}: {str(e)[:100]}")
     raise RuntimeError(" | ".join(errs) or "no response")
+
+
+def _body(text, search=False, temperature=0.1):
+    return json.dumps({"contents": [{"parts": [{"text": text}]}], **({"tools": [{"google_search": {}}]} if search else {}),
+                       "generationConfig": {"temperature": temperature}}).encode()
+
+
+def _call(key, text, search=True):
+    """Gemini first. A question that needs Google Search stays with Gemini (Gemma can't search, and news
+    without search would be invented). Anything else falls back to Gemma when every Gemini model fails,
+    e.g. the free daily quota ran out."""
+    try:
+        return _try(key, MODELS, _body(text, search))
+    except RuntimeError as e:
+        if search:
+            raise
+        try:
+            out = _try(key, GEMMA, _body(text))
+            USED["gemma_fallback"] += 1
+            return out
+        except RuntimeError as e2:
+            raise RuntimeError(f"{e} || gemma: {e2}") from e2
+
+
+def second(key, text):
+    """Ask the second brain directly (an independent check of what Gemini wrote). Gemma first, Gemini if
+    Gemma is down, so a check still happens; the model name says who answered."""
+    try:
+        return _try(key, GEMMA, _body(text))
+    except RuntimeError:
+        return _try(key, MODELS, _body(text))
 
 
 def _parse(text):

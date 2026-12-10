@@ -235,6 +235,14 @@ def send_message(st, log, key, today, clock, act):
             act("message", "بعتلك رسالة", 0, "desk")
 
 
+def _brains(st):
+    """Running total of answers from each Google model family (Gemini thinks, Gemma checks and fills in)."""
+    b = st.setdefault("brains", {"gemini": 0, "gemma": 0, "gemma_fallback": 0})
+    for k, v in news.USED.items():
+        b[k] = b.get(k, 0) + v
+        news.USED[k] = 0
+
+
 def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     now = now or dt.datetime.now(dt.timezone.utc)
     key = (key if key is not None else os.environ.get("GEMINI_API_KEY", "")).strip()
@@ -267,6 +275,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
         st["today"] = {"date": today, "log": log[-80:]}
         st["level"], st["traits"] = level(st["xp"]), traits(st)
         st["last_run"] = now.isoformat(timespec="seconds")
+        _brains(st)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(st, f, ensure_ascii=False, indent=1)
         return st
@@ -340,6 +349,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     st["level"] = lv
     st["traits"] = traits(st)
     st["last_run"] = now.isoformat(timespec="seconds")
+    _brains(st)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(st, f, ensure_ascii=False, indent=1)
     return st

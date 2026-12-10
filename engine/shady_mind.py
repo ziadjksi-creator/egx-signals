@@ -132,7 +132,8 @@ def research(key, question):
             last = f"{m}: {type(e).__name__}"
             continue
         c = (r.get("candidates") or [{}])[0]
-        text = "".join(p.get("text", "") for p in (c.get("content") or {}).get("parts", []))
+        text = "".join(p.get("text", "") for p in (c.get("content") or {}).get("parts", []) if not p.get("thought"))
+        news.USED["gemini"] += 1
         srcs = []
         for ch in ((c.get("groundingMetadata") or {}).get("groundingChunks") or []):
             w = ch.get("web") or {}
@@ -254,6 +255,21 @@ def describe_idea(idea):
 
 
 # ---------- one study session ----------
+def second_opinion(key, idea):
+    """Gemma's view of an idea before it is tested. Only a note: the test on real history decides, not either model."""
+    try:
+        t, m = news.second(key, "زميلك عايز يختبر الفكرة دي على تاريخ أسهم البورصة المصرية: "
+                           f"{describe_idea(idea)} (يشتري لما الشرط يتحقق ويمسك {idea.get('horizon', 5)} يوم).\n"
+                           "هل في منطق يخليها تكسب؟ وهل فيها خطأ زي إنها بتبص على المستقبل أو شرط نادر جدًا؟\n"
+                           'رد JSON بس: {"sound": true أو false, "note": "رأيك في جملة أو اتنين بالعامية"}')
+    except Exception:  # noqa: BLE001
+        return None
+    J = _json(t)
+    if not J.get("note"):
+        return None
+    return {"by": "Gemma" if m.startswith("gemma") else "Gemini", "sound": bool(J.get("sound")), "note": str(J["note"])[:240]}
+
+
 def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
     """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
     web, keep sources, add the questions they raised, and test any idea they produced."""
@@ -280,21 +296,29 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
             act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
             continue
         J = _json(text)
-        if J.get("summary") and srcs:   # inner dialogue: he checks his own summary against what he read
+        if J.get("summary") and srcs:   # a second brain checks the summary against what was read
             try:
-                ct, _ = news._call(key, news_persona() + "راجع الملخص اللي كتبته: هل فيه أي معلومة مش موجودة في المصادر دي أو مبالغ فيها؟\n"
-                                   f"المصادر: {', '.join(x['title'] for x in srcs)}\nالملخص: {J['summary']}\n"
-                                   'رد JSON بس: {"ok": true أو false, "fixed": "الملخص بعد التصحيح لو محتاج"}', search=False)
+                ct, cm = news.second(key, "إنت مراجع صارم. ده ملخص كتبه زميلك من المصادر دي. هل فيه أي معلومة مش موجودة "
+                                     "في المصادر أو مبالغ فيها أو غلط؟\n"
+                                     f"السؤال: {item['q']}\nالمصادر: {', '.join(x['title'] for x in srcs)}\nالملخص: {J['summary']}\n"
+                                     'رد JSON بس: {"ok": true أو false, "fixed": "الملخص بعد التصحيح لو محتاج", "why": "السبب في جملة"}')
                 C = _json(ct)
+                who = "Gemma" if cm.startswith("gemma") else "Gemini"
+                rev = st.setdefault("brain_checks", {"gemma": 0, "gemini": 0, "fixed": 0})
+                rev["gemma" if who == "Gemma" else "gemini"] += 1
                 if C.get("ok") is False and C.get("fixed"):
                     J["summary"] = C["fixed"]
-                    act("self_check", "راجع نفسه ولقى حاجة مش مضبوطة في ملخصه فصلّحها", 3, "desk")
+                    J["checked"] = f"{who} صحّحه: {str(C.get('why') or '')[:120]}"
+                    rev["fixed"] += 1
+                    act("self_check", f"{who} راجع ملخصه ولقى حاجة مش مضبوطة فصحّحها", 3, "desk")
                 else:
-                    act("self_check", "راجع ملخصه على المصادر وطلع مظبوط", 1, "desk")
+                    J["checked"] = f"{who} راجعه على المصادر وطلع مظبوط"
+                    act("self_check", f"{who} راجع ملخصه على المصادر وطلع مظبوط", 1, "desk")
             except Exception:  # noqa: BLE001
                 pass
         entry = {"date": today, "topic": item["q"], "from": item.get("from"), "summary": str(J.get("summary") or text)[:900],
-                 "points": [str(p)[:240] for p in (J.get("points") or [])][:5], "sources": srcs, "model": model}
+                 "points": [str(p)[:240] for p in (J.get("points") or [])][:5], "sources": srcs, "model": model,
+                 "checked": J.get("checked")}
         lib.append(entry)
         q[:] = [x for x in q if x["q"] != item["q"]]
         act("study", f"ذاكر \"{item['q'][:60]}\" من {len(srcs)} مصدر", 12 + 3 * min(len(srcs), 4), "shelf")
@@ -309,10 +333,13 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None):
         idea = valid_idea(J.get("idea"))
         if idea and dfs:
             act("experiment_start", f"قرر يختبر فكرة اتعلمها: {idea['title'][:70]}", 0, "board")
+            opinion = second_opinion(key, idea)
+            if opinion:
+                act("second_opinion", f"سأل {opinion['by']} عن الفكرة: {opinion['note'][:90]}", 2, "board")
             r = run_idea(idea, dfs)
             if r:
                 rec = dict(idea, **r, date=today, author="شادي", rule=describe_idea(idea), key="idea:" + idea["title"][:40],
-                           source_topic=item["q"])
+                           source_topic=item["q"], second_opinion=opinion)
                 rec.setdefault("title", idea["title"])
                 st.setdefault("experiments", []).append(rec)
                 msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"

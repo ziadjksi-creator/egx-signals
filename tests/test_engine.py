@@ -1265,11 +1265,53 @@ def test_shady_studies_on_his_own_and_tests_ideas_safely(tmp_path, monkeypatch):
            ' "idea": {"title": "الطالع 5 أيام بيكمل", "when": [{"f": "ret5", "op": ">", "v": 3}, {"f": "hack", "op": "<", "v": 1}], "horizon": 5}}')
     monkeypatch.setattr(M, "research", lambda key, q: (ans, [{"title": "مصدر", "uri": "https://example.org"}], "m"))
     monkeypatch.setattr(M, "inbox", lambda *a, **k: [{"id": "t1", "text": "علّمني عن التوزيعات"}])
+    asked = []
+
+    def gemma(key, text):     # the second brain: corrects the summary, and gives a note on the idea
+        asked.append(text)
+        if "مراجع صارم" in text:
+            return '{"ok": false, "fixed": "الزخم بيستمر أحيانًا", "why": "المصدر مقالش دايمًا"}', "gemma-4-31b-it"
+        return '{"sound": true, "note": "منطقية بس جربها في السوق الهابط كمان"}', "gemma-4-31b-it"
+    monkeypatch.setattr(M.news, "second", gemma)
     st, log = {}, []
     M.study(st, "KEY", dfs, lambda k, t, x=0, p="": log.append(k), "2026-12-10", max_topics=1)
+    assert st["library"][0]["summary"] == "الزخم بيستمر أحيانًا"                       # Gemma's correction is kept
+    assert st["library"][0]["checked"].startswith("Gemma صحّحه")
+    assert st["brain_checks"] == {"gemma": 1, "gemini": 0, "fixed": 1}
+    assert st["experiments"][-1]["second_opinion"]["by"] == "Gemma" and "second_opinion" in log
     assert st["library"][0]["topic"] == "علّمني عن التوزيعات"                        # the owner's lesson comes first
     assert st["library"][0]["sources"][0]["uri"].startswith("https://")
     assert any(q["from"] == "فضوله" for q in st["curiosity"])                          # he wrote his own next question
     e = st["experiments"][-1]
     assert e["author"] == "شادي" and [w["f"] for w in e["when"]] == ["ret5"] and e["n"] > 0   # unknown names dropped
     assert "study" in log and "experiment" in log
+
+
+def test_gemma_is_the_second_brain_and_the_fallback(monkeypatch):
+    """Gemini first; when every Gemini model is out of quota Gemma answers (not for Google-search questions,
+    which Gemma can't do). Gemma's thinking parts never reach the answer."""
+    import io
+    import urllib.error
+    from engine import news
+    calls = []
+
+    def fake(req, timeout=0):
+        calls.append(req.full_url)
+        if "/gemini" in req.full_url:
+            raise urllib.error.HTTPError(req.full_url, 429, "quota", {}, io.BytesIO(b'{"error":{"message":"quota"}}'))
+        return io.BytesIO(json.dumps({"candidates": [{"content": {"parts": [
+            {"text": "خليني أفكر...", "thought": True}, {"text": '{"ok": true}'}]}}]}).encode())
+    monkeypatch.setattr(news.urllib.request, "urlopen", fake)
+    for k in news.USED:
+        news.USED[k] = 0
+    text, m = news._call("K", "سؤال", search=False)
+    assert m.startswith("gemma") and text == '{"ok": true}'                 # the thought part is dropped
+    assert news.USED["gemma_fallback"] == 1
+    try:
+        news._call("K", "أخبار", search=True)
+        raise AssertionError("a search question must not fall back to a model that can't search")
+    except RuntimeError:
+        pass
+    calls.clear()
+    t2, m2 = news.second("K", "راجع")
+    assert m2.startswith("gemma") and "/gemma" in calls[0]                  # the checker asks Gemma first

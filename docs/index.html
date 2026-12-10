@@ -439,7 +439,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.51.1';
+const UI_VERSION='0.52.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -732,6 +732,8 @@ function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP
   const step=()=>{if(i>=L.length){clearInterval(HPLAY);const n=shadyNow();setShady(n[0],n[1],n[2]);markRow(-1);return}
     const x=L[i];setShady(x.place,modeOf(x.kind),x.text);markRow(i);i++};step();HPLAY=setInterval(step,2600)}
 function markRow(i){document.querySelectorAll('#hlog .hr').forEach((r,k)=>r.classList.toggle('on',k===i))}
+function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
+  return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>`}
 async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
@@ -746,7 +748,7 @@ async function renderHouse(){
    ${(EMP.messages||[]).length?`<div class="glass note msgs">${EMP.messages.slice(-3).reverse().map(m=>`<div class="cm a" style="max-width:100%"><small class="m">💬 شادي • ${esc(m.date)}</small><br>${esc(m.text)}</div>`).join('')}</div>`:''}
    <div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">شادي • ${esc(lv.title||'')}</b><span class="m ltr">${L(lv.xp||0)} XP</span></div>
     <div class="xpb"><i style="width:${pct}%"></i></div><div class="m" style="font-size:12px">${lv.next_title?`فاضل ${L((lv.to||0)-(lv.xp||0))} نقطة ويبقى ${esc(lv.next_title)}`:'وصل لأعلى مستوى'} • النقط بييجي بس من شغل حقيقي</div>
-    <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div></div>
+    <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div>${brainsLine()}</div>
    <h2>🎓 علّم شادي</h2><div class="glass note"><div class="m" style="font-size:12.5px;margin-bottom:8px">اكتب موضوع أو سؤال أو رابط عايزه يتعلمه. هيدوّر عليه على النت في أول جلسة مذاكرة (بعد الإقفال) ويكتبلك ملخص بمصادره.</div>
     <div class="chin"><input type="text" id="tch" maxlength="280" placeholder="مثلاً: إزاي أقرا تقرير الأرباح؟" autocomplete="off"><button class="btn" id="tchs" aria-label="ابعت لشادي">↑</button></div>
     ${(JSON.parse(store.get('taught','[]'))||[]).slice(-3).reverse().map(t=>`<div class="m" style="font-size:12px;margin-top:6px">📨 ${esc(t.text)} <small>(${esc(t.date)})</small></div>`).join('')}</div>
@@ -754,7 +756,7 @@ async function renderHouse(){
    <h2>🧠 عايز يتعلم إيه</h2><div class="glass note">${(EMP.curiosity||[]).slice(0,7).map((x,i)=>`<div class="row" style="display:block"><div>${i===0?'⏭️ ':''}${esc(x.q)}</div><small class="m">${esc(x.from||'')}${x.why?' • '+esc(x.why):''}</small></div>`).join('')||'<div class="m">هيكتب أسئلته بعد أول جلسة مذاكرة.</div>'}
     <div class="m" style="font-size:12px;margin-top:6px">الأسئلة دي هو اللي بيكتبها من اللي بيذاكره وبيجربه. محدش بيحددله غير اللي انت تعلّمهوله.</div></div>
    <h2>📚 مكتبته (اللي ذاكره من النت)</h2><div class="glass note">${(EMP.library||[]).slice().reverse().slice(0,8).map(x=>`<details class="lib"><summary><b>${esc(x.topic)}</b> <small class="m">${esc(x.date)} • ${L((x.sources||[]).length)} مصدر</small></summary>
-     <p>${esc(x.summary)}</p>${(x.points||[]).length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
+     <p>${esc(x.summary)}</p>${x.checked?`<div class="m" style="font-size:12px">🔍 ${esc(x.checked)}</div>`:''}${(x.points||[]).length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
      ${(x.sources||[]).map(u=>`<a class="src" href="${esc(u.uri)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(u.title||'مصدر')}</a>`).join('')}</details>`).join('')||'<div class="m">لسه ما ذاكرش من النت. أول جلسة بعد الإقفال.</div>'}</div>
    <h2>عمل إيه النهارده <small><button class="btn ghost" id="hplay" style="padding:5px 10px;font-size:12px">▶ اتفرج على يومه</button></small></h2>
    <div class="glass note" id="hlog">${LOG.length?LOG.map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span>${x.xp?`<b class="ltr">+${x.xp}</b>`:''}</div>`).join(''):'<div class="m">لسه ما اشتغلش النهارده (بيبدأ بعد الإقفال).</div>'}</div>
@@ -764,7 +766,7 @@ async function renderHouse(){
       <div class="rv ${v.status||'pending'}">${s[0]} ${s[1]}${v.note?` • <span>رأي Claude: ${esc(v.note)}</span>`:''}${v.date?` <small class="m">(${esc(v.date)})</small>`:''}</div></div>`}).join(''):'<div class="m">مفيش أفكار لسه. شادي مش بيكتب فكرة غير لما يبقى عنده دليل من الأرقام.</div>'}
     <div class="m" style="font-size:12px;margin-top:8px">شادي بيقترح بس. كل يومين Claude بيراجع المسودة، يختبر كل فكرة ويقول صح ولا غلط، واللي تستاهل بتتجرب في الظل قبل أي تطبيق.</div></div>
    <h2>📓 يومياته</h2><div class="glass note">${(EMP.diary||[]).slice(0,3).map(d=>`<p style="margin:6px 0"><small class="m">${esc(d.date)}</small><br>${esc(d.text)}</p>`).join('')||'<div class="m">—</div>'}</div>
-   <h2>🧪 تجاربه الجانبية</h2><div class="glass note">${(EMP.experiments||[]).slice().reverse().slice(0,8).map(x=>`<div class="row" style="display:block"><div>${esc(x.title)}</div><div class="m" style="font-size:12.5px">${esc(x.verdict)}${x.avg_pct!=null?` • ${pc(x.avg_pct,2)} مقابل ${pc(x.base_pct,2)} في ${L(x.horizon)} أيام • ${L(x.n)} حالة`:''}</div></div>`).join('')||'<div class="m">—</div>'}
+   <h2>🧪 تجاربه الجانبية</h2><div class="glass note">${(EMP.experiments||[]).slice().reverse().slice(0,8).map(x=>`<div class="row" style="display:block"><div>${esc(x.title)}</div><div class="m" style="font-size:12.5px">${esc(x.verdict)}${x.avg_pct!=null?` • ${pc(x.avg_pct,2)} مقابل ${pc(x.base_pct,2)} في ${L(x.horizon)} أيام • ${L(x.n)} حالة`:''}</div>${x.second_opinion?`<div class="m" style="font-size:12px">💬 رأي ${esc(x.second_opinion.by)} قبل التجربة: ${esc(x.second_opinion.note)}</div>`:''}</div>`).join('')||'<div class="m">—</div>'}
     <div class="m" style="font-size:12px;margin-top:6px">التجارب للتعلّم بس ومش بتغيّر قواعد التداول.</div></div>
    <h2>🔁 لو كنت دخلت</h2><div class="glass note">${(EMP.whatif||[]).filter(w=>w.lesson).slice().reverse().slice(0,8).map(w=>`<div class="row"><span>${esc(w.lesson)}</span></div>`).join('')||'<div class="m">بيتابع الأسهم اللي النظام سابها، والنتيجة بتظهر لما تخلص.</div>'}</div>
    <h2>📚 الكشكول</h2><div class="glass note">${(EMP.notebook||[]).slice().reverse().slice(0,10).map(x=>`<div class="row" style="display:block"><small class="m">${esc(x.date)} • ${esc(x.from)}</small><div>${esc(x.lesson)}</div></div>`).join('')||'<div class="m">—</div>'}</div>`;
@@ -881,15 +883,24 @@ const CHAT_RULES=`إنت "شادي": محلل صغير طموح جوه تطبي�
 - لو رأيك مختلف عن النظام قول صراحة إنه رأي مش مختبر.
 - متستخدمش كلمات إنجليزي ولا أسماء الحقول.
 - لو السؤال عن حاجة خطيرة على فلوسه (رافعة مالية، قروض، كل الفلوس في سهم واحد) نبّهه بهدوء.`;
+const GEMMA=['gemma-4-31b-it','gemma-4-26b-a4b-it'];let LASTM='';
 async function askGemini(q){
   const key=gKey();if(!key)throw new Error('nokey');
   const H=chatHist().slice(-8).map(m=>({role:m.r==='u'?'user':'model',parts:[{text:m.t}]}));
-  const body={systemInstruction:{parts:[{text:CHAT_RULES}]},contents:H.concat([{role:'user',parts:[{text:'الحقايق دلوقتي:\n'+JSON.stringify(chatFacts(q))+'\n\nالسؤال: '+q}]}]),generationConfig:{temperature:0.3,maxOutputTokens:700}};
+  while(H.length&&H[0].role==='model')H.shift();
+  const ask='الحقايق دلوقتي:\n'+JSON.stringify(chatFacts(q))+'\n\nالسؤال: '+q;
+  const body={systemInstruction:{parts:[{text:CHAT_RULES}]},contents:H.concat([{role:'user',parts:[{text:ask}]}]),generationConfig:{temperature:0.3,maxOutputTokens:700}};
+  // Gemma (Google's second model family, same key, own quota) when Gemini is busy or out of quota.
+  // It takes no system instruction, so the rules go on top of the question; it thinks first, so more room.
+  const bodyG={contents:H.concat([{role:'user',parts:[{text:CHAT_RULES+'\n\n'+ask}]}]),generationConfig:{temperature:0.3,maxOutputTokens:2500}};
+  const saved=store.get('gmodel','');
+  const tries=[saved&&!saved.startsWith('gemma')?saved:''].concat(GM).filter(Boolean).map(m=>[m,body]).concat(GEMMA.map(m=>[m,bodyG]));
   let last='';
-  for(const m of [store.get('gmodel','')].concat(GM).filter(Boolean)){
-    try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+  for(const [m,b] of tries){
+    try{const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(b)});
       const j=await r.json().catch(()=>({}));
-      if(r.ok){const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];const out=t.map(p=>p.text||'').join('').trim();if(out){store.set('gmodel',m);return out}last='رد فاضي';continue}
+      if(r.ok){const t=(((j.candidates||[])[0]||{}).content||{}).parts||[];const out=t.filter(p=>!p.thought).map(p=>p.text||'').join('').trim();
+        if(out){if(!m.startsWith('gemma'))store.set('gmodel',m);LASTM=m;return out}last='رد فاضي';continue}
       last=(j.error&&j.error.message)||('HTTP '+r.status);if(r.status===400&&/API key/i.test(last))throw new Error('badkey');if(r.status===403)throw new Error('badkey')}
     catch(e){if(e.message==='badkey')throw e;last=e.message}}
   throw new Error(last||'مفيش رد')}
@@ -914,7 +925,7 @@ function openChat(){buzz();if(!EMP){getJSON('employee.json').then(e=>{if(e){EMP=
   const box=$('chl');box.scrollTop=box.scrollHeight;
   const send=async q=>{q=(q||'').trim();if(!q)return;if(!box.querySelector('.cm'))box.innerHTML='';const h=chatHist();h.push({r:'u',t:q});saveChat(h);
     box.insertAdjacentHTML('beforeend',`<div class="cm u">${chatMd(q)}</div><div class="cm a wait">…</div>`);box.scrollTop=box.scrollHeight;$('chq').value='';
-    try{const a=await askGemini(q);const h2=chatHist();h2.push({r:'a',t:a});saveChat(h2);box.querySelector('.wait').outerHTML=`<div class="cm a">${chatMd(a)}</div>`}
+    try{const a=await askGemini(q);const h2=chatHist();h2.push({r:'a',t:a});saveChat(h2);box.querySelector('.wait').outerHTML=`<div class="cm a">${chatMd(a)}${LASTM.startsWith('gemma')?'<br><small class="m">الرد ده من Gemma، لأن Gemini مش متاح دلوقتي</small>':''}</div>`}
     catch(e){box.querySelector('.wait').outerHTML=`<div class="cm a err">${e.message==='badkey'?'المفتاح مبقاش شغال. دوس "غيّر المفتاح".':'ما قدرتش أوصل للموظف دلوقتي ('+esc(e.message).slice(0,80)+')'}</div>`}
     box.scrollTop=box.scrollHeight};
   $('chs').onclick=()=>send($('chq').value);$('chq').onkeydown=e=>{if(e.key==='Enter')send($('chq').value)};
