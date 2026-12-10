@@ -296,6 +296,47 @@ def trust_checks(sysr, wf, mc, rob, stress, fdr_n, capital, min_cap, lk=None, ov
     return out
 
 
+LIMIT_PCT = 20.0        # EGX daily price limit for the active markets, from the last reference price
+HALT_PCT = 10.0         # a 10% move halts the stock for ten minutes, then it trades again
+
+
+def limit_days(dfs, stocks, trade_list):
+    """How often the market's own circuit breakers could have stopped an exit from filling.
+
+    EGX halts a stock for ten minutes at a 10% move and caps the day at 20% from the reference price. A halt
+    does not stop a stop-loss from filling later in the day, so the only case that really blocks an exit is a
+    day that ends pinned at the limit. This counts both, and how many of the system's own stop exits landed
+    on such a day, so the stop stress rests on measurement instead of assumption."""
+    big = pinned = total = 0
+    for df in dfs.values():
+        c = df["close"].to_numpy(float)
+        if len(c) < 3:
+            continue
+        mv = np.abs(c[1:] / c[:-1] - 1) * 100
+        total += len(mv)
+        big += int((mv >= HALT_PCT - 0.5).sum())
+        pinned += int((mv >= LIMIT_PCT - 1.0).sum())
+    by = {st["sym"]: st for st in stocks}
+    stop_on_limit = stop_total = 0
+    for t in trade_list or []:
+        if not (t.get("g", 0) < 0 and abs(t["g"]) >= 0.9 * t.get("k", 1e9)) or not t.get("x"):
+            continue
+        stop_total += 1
+        st = by.get(t.get("s"))
+        if st is None:
+            continue
+        try:
+            j = int(st["dates"].get_loc(np.datetime64(t["x"])))
+        except KeyError:
+            continue
+        if j > 0 and abs(st["close"][j] / st["close"][j - 1] - 1) * 100 >= LIMIT_PCT - 1.0:
+            stop_on_limit += 1
+    return {"limit_pct": LIMIT_PCT, "halt_pct": HALT_PCT, "stock_days": total,
+            "halt_days_pct": round(100 * big / total, 3) if total else None,
+            "pinned_days_pct": round(100 * pinned / total, 3) if total else None,
+            "stop_exits": stop_total, "stop_exits_on_pinned_day": stop_on_limit}
+
+
 def dividend_estimate(profiles, traded):
     """Roughly what buying and holding would have paid in dividends, which the price index leaves out.
 
@@ -727,6 +768,10 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                            "share_pct": round(100 * sum(stop) / len(tl), 1), "cagr_approx": _cagr(base_rs)}
             for extra, key in ((0.5, "cagr_stop_half_pct"), (1.0, "cagr_stop_1pct"), (2.0, "cagr_stressed_approx")):
                 stop_stress[key] = _cagr([t["r"] - extra if is_stop else t["r"] for t, is_stop in zip(tl, stop)])
+            try:
+                stop_stress["limits"] = limit_days(dfs, stocks, tl)
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"limit_days: {type(e).__name__}: {str(e)[:60]}")
     except Exception as e:  # noqa: BLE001
         errors.append(f"stop_stress: {type(e).__name__}: {str(e)[:80]}")
     # trade guardian: how trades that were in a given state (session, open profit/loss) finally ended

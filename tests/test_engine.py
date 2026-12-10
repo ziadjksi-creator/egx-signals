@@ -992,3 +992,32 @@ def test_dividend_estimate_is_cap_weighted_and_guarded():
     # nonsense yields and tiny samples are refused rather than guessed
     assert research_run.dividend_estimate({"A.CA": {"market_cap_basic": 1, "dividends_yield": 99}}, {"A.CA"}) is None
     assert research_run.dividend_estimate(prof, {"S1.CA"}) is None
+
+
+def test_limit_days_counts_halts_pins_and_stops_that_landed_on_them():
+    import numpy as np
+    import pandas as pd
+    import research_run
+    from engine import knowledge
+    idx = pd.bdate_range("2026-01-01", periods=12)
+    c = np.array([10, 10, 10, 10, 8.0, 8.0, 10.5, 10.5, 10.5, 10.5, 10.5, 10.5])   # -20% day, then +31% (two pins)
+    df = pd.DataFrame({"open": c, "high": c, "low": c, "close": c, "volume": np.full(12, 1e5)}, index=idx)
+    st = knowledge.prepare("X.CA", df)
+    tl = [{"s": "X.CA", "d": str(idx[2].date()), "x": str(idx[4].date()), "r": -8.0, "g": -8.0, "k": 8.0, "t": 6.0},
+          {"s": "X.CA", "d": str(idx[7].date()), "x": str(idx[9].date()), "r": -8.0, "g": -8.0, "k": 8.0, "t": 6.0}]
+    out = research_run.limit_days({"X.CA": df}, [st], tl)
+    assert out["limit_pct"] == 20.0 and out["stock_days"] == 11
+    assert out["pinned_days_pct"] > 0 and out["halt_days_pct"] >= out["pinned_days_pct"]
+    assert out["stop_exits"] == 2 and out["stop_exits_on_pinned_day"] == 1   # only the first exit was on a pinned day
+
+
+def test_limit_days_survives_missing_stocks_and_short_history():
+    import numpy as np
+    import pandas as pd
+    import research_run
+    df = pd.DataFrame({"open": [1.0], "high": [1.0], "low": [1.0], "close": [1.0], "volume": [1.0]},
+                      index=pd.bdate_range("2026-01-01", periods=1))
+    out = research_run.limit_days({"A.CA": df}, [], [{"s": "GONE.CA", "x": "2026-01-02", "g": -9.0, "k": 9.0}])
+    assert out["stock_days"] == 0 and out["halt_days_pct"] is None and out["stop_exits"] == 1
+    assert out["stop_exits_on_pinned_day"] == 0
+    assert np is not None

@@ -265,7 +265,7 @@ input.inp{width:100%}
 <div class="toast" id="toast"></div>
 
 <script>
-const UI_VERSION='0.39.0';
+const UI_VERSION='0.39.1';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -850,6 +850,12 @@ function renderTrust(){
      <div class="m" style="margin:8px 0">نفس الفترة (${L(esc(P.from))} لـ ${L(esc(P.to))})، العائد في السنة وأسوأ نزول:</div>
      ${P.rows.map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(r.ar)}</span><b class="${r.cagr_pct>0?'up':'dn'}">${pc(r.cagr_pct,1)} <span class="m">نزول ${pc(r.max_dd_pct,0)}</span></b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.cagr_pct)/mx*100}" style="width:0;background:${r.key==='system'?'linear-gradient(90deg,#7c8cff,#22d3ee)':r.key==='cash'?'#64748b':'#a78bfa'}"></i></div>`).join('')}
      <div class="m" style="margin-top:8px;line-height:1.8">في ثاندر فيه: <b>EGX30 ETF</b> (من بلتون، بيتشترى زي السهم بنفس العمولة)، وصندوق <b>CI EGX30 Capped</b> (أقصى وزن للشركة 15%)، وصندوق <b>BMM</b> اللي بيتبع EGX100. ده مقارنة بالأرقام، مش توصية: القرار ليك.</div></details>`})()}
+   ${(()=>{const S=BT.stop_stress;if(!S||S.cagr_approx==null)return '';
+     const r=(k,t)=>S[k]==null?'':`<div class="row" style="border:0;padding:4px 0"><span>${t}</span><b class="${S[k]>=18?'up':'dn'}">${pc(S[k],1)}</b></div>`;
+     return `<details class="glass note" open><summary><b>🛑 لو الوقف اتنفذ بسعر أوحش</b></summary>
+     <div class="m" style="margin:8px 0">${L(S.share_pct+'%')} من الصفقات بتخرج على الوقف. العائد في السنة لو كل خروج كلّف زيادة:</div>
+     ${r('cagr_approx','زي ما هو محسوب')}${r('cagr_stop_half_pct','زيادة 0.5%')}${r('cagr_stop_1pct','زيادة 1%')}${r('cagr_stressed_approx','زيادة 2%')}
+     <div class="m">للمقارنة: الصندوق النقدي حوالي ${L('18%')} في السنة.</div>${limitsNote()}</details>`})()}
    ${(()=>{const O=BT.overfit;if(!O||!O.pbo||!O.dsr)return'';const P=Math.round(O.pbo.pbo*100),D=Math.round(O.dsr.dsr*100);
      return `<details class="glass note"><summary><b>🎲 النتيجة دي شطارة ولا حظ؟</b></summary>
      <div class="m" style="margin:8px 0;line-height:1.9">جربنا ${L(O.trials_counted)} نمط وإعداد على نفس التاريخ، وده لوحده بيخلي واحد منهم يبان كويس بالصدفة. اختبارين علميين بيقيسوا ده:</div>
@@ -1412,6 +1418,12 @@ function ewHold(){ /* a basket of every liquid stock: did better, but needs mont
 function sysRef(){const A=BT&&useRec()?BT.at_recommended_capital:null;return (A&&A.system)||(BT&&BT.system)||{}}
 function edgeOverHold(){const sys=sysRef(),h=bestHold();
   return (sys.cagr_pct!=null&&h)?{pct:sys.cagr_pct-h.pct,hold:h,sys:sys.cagr_pct}:null}
+
+
+function limitsNote(){ /* measured, not assumed: how often the exchange's own limits could block an exit */
+  const S=BT&&BT.stop_stress,Lm=S&&S.limits;if(!Lm||!Lm.stock_days)return '';
+  const pin=Lm.pinned_days_pct,hit=Lm.stop_exits_on_pinned_day,n=Lm.stop_exits;
+  return `<div class="why" style="margin-top:6px">البورصة بتوقف السهم ${L('10')} دقايق لو تحرك ${L(Lm.halt_pct+'%')}، وأقصى حركة في اليوم ${L(Lm.limit_pct+'%')}. في تاريخ الاختبار، ${L(pin+'%')} بس من أيام الأسهم قفلت عند الحد ده (${L(Lm.halt_days_pct+'%')} لمست حد الإيقاف)، و${L(hit)} من ${L(n)} خروج على الوقف كان في يوم زي ده. يعني الخطر الحقيقي على الوقف مش إنه ما يتنفذش، الخطر إنه يتنفذ بسعر أوحش — وده اللي الأرقام فوق بتقيسه.</div>`}
 
 /* ---------- header + notes ---------- */
 function renderHead(){
