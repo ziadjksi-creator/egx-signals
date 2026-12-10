@@ -436,6 +436,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         C = knowledge._candidates(stocks, kb, gap_rule=True, trend=trend)
         # the capital table must show the system as it will actually trade (with the adopted filters)
         grid, min_cap = capital_grid(stocks, mkt, kb, C, imap)
+        slots = best_slots(grid, capital)   # the headline must trade the slots this (final) table picks
     # confidence model: trained on the in-sample years, judged on the unseen years
     today = mkt["ew"].index[-1] + pd.Timedelta(days=1)
     live_tab = knowledge.pattern_table(stocks, kb["_base"], today)
