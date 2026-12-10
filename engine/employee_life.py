@@ -22,6 +22,7 @@ import numpy as np
 from . import journal as jr
 from . import shady_mind
 from . import news
+from . import safejson
 
 LEVELS = [(0, "متدرب"), (150, "مساعد محلل"), (450, "محلل مبتدئ"), (1000, "محلل"), (2000, "محلل أول"),
           (3500, "كبير المحللين"), (6000, "خبير سوق"), (10000, "أسطورة الصالة")]
@@ -284,7 +285,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
         st["last_run"] = now.isoformat(timespec="seconds")
         _brains(st)
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(st, f, ensure_ascii=False, indent=1)
+            safejson.dump(st, f, ensure_ascii=False, indent=1)
         return st
     act("wake", "صحي وفتح ملف السوق بتاع النهارده", 0, "door")
     # 1) study the day's headlines
@@ -359,5 +360,5 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     st["last_run"] = now.isoformat(timespec="seconds")
     _brains(st)
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(st, f, ensure_ascii=False, indent=1)
+        safejson.dump(st, f, ensure_ascii=False, indent=1)
     return st

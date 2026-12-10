@@ -11,6 +11,7 @@ import datetime as dt
 import json
 import os
 import re
+from . import safejson
 
 # 2026: from EGX announcements (tradinghours.com list). 2027: estimates until the exchange announces them.
 BASE = {
@@ -159,7 +160,7 @@ def learn(out_dir, headlines, dfs=None, today=None, quiet_share=0.1):
             d += dt.timedelta(days=1)
     try:
         with open(path(out_dir), "w", encoding="utf-8") as f:
-            json.dump(L, f, ensure_ascii=False, indent=1, sort_keys=True)
+            safejson.dump(L, f, ensure_ascii=False, indent=1, sort_keys=True)
     except OSError:
         pass
     return Calendar(L), notes

@@ -1431,3 +1431,26 @@ def test_all_signals_book_seeds_from_archive_and_compares_before_costs():
     out = jr.paper_summary(j, bench={"avg_gross_pct": 1.2})
     assert out["closed"] == 2 and out["avg_gross_pct"] == 0.75 and out["avg_net_pct"] == 0.25
     assert out["gate_closed"]["avg_gross_pct"] == 4.5 and out["gate_open"]["avg_gross_pct"] == -3.0 and out["bench"]["avg_gross_pct"] == 1.2
+
+
+def test_files_the_app_reads_are_always_valid_json_and_bad_inputs_fail_politely(tmp_path):
+    """A NaN anywhere in signals.json would make the phone's JSON.parse fail and blank the whole app."""
+    import run
+    from engine import journal as jr, money, safejson
+    nan = float("nan")
+    p = tmp_path / "x.json"
+    run._save(str(p), {"a": nan, "b": [1.5, float("inf"), np.float64("nan")], "c": np.int64(3), "d": {"e": -float("inf")}})
+    txt = p.read_text(encoding="utf-8")
+    assert "NaN" not in txt and "Infinity" not in txt
+    assert json.loads(txt) == {"a": None, "b": [1.5, None, None], "c": 3, "d": {"e": None}}
+    assert safejson.finite({"k": (nan, 2)}) == {"k": [None, 2]}
+    assert money.position(5000, nan, 10, 3, 5)["why"] == "capital"                 # NaN budget: no trade, no crash
+    assert jr.evaluate({"status": "pending", "signal_date": "2026-12-01"}, pd.DataFrame()) is None
+    j = {}
+    jr.record_shadow(j, [{"symbol": "A.CA", "entry": nan, "entry_max": 1, "risk_pct": 1, "gain_pct": 1},
+                         {"symbol": "B.CA", "entry": "x"}], "2026-12-10")
+    assert j["shadow"]["positions"] == []                                           # unusable prices are skipped
+    idx = pd.bdate_range("2026-12-01", periods=3)
+    out = run.source_check({"A.CA": pd.DataFrame({"close": [1, 1, 1.0]}, index=idx)},
+                           {"A.CA": {"price": "abc", "day": str(idx[-1].date())}, "B.CA": None})
+    assert out["compared"] == 0

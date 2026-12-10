@@ -10,6 +10,7 @@ import json
 import os
 
 from . import news
+from . import safejson
 
 
 def _num(x, k=2):
@@ -142,5 +143,5 @@ def write(out_dir, sig, journal_view=None, learned=None, bt=None, feed=None, key
     out = {"at": now.isoformat(timespec="seconds"), "date": f.get("date"), "model": model, "text": text[:3000],
            "facts": f, "error": err}
     with open(os.path.join(out_dir, "brief.json"), "w", encoding="utf-8") as fh:
-        json.dump(out, fh, ensure_ascii=False, indent=1)
+        safejson.dump(out, fh, ensure_ascii=False, indent=1)
     return out

@@ -24,6 +24,7 @@ import sys
 import numpy as np
 
 from engine import employee, employee_life, agency, data
+from engine import safejson
 from engine import journal as jr
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -300,7 +301,7 @@ def main(out_dir=None, provider="yahoo"):
         out["repaired"] = list(out["repaired"]) + [f"ضغط {rolled} يوم أخبار من الشهور اللي خلصت"]
     diary(out, prev, sig, bt, adjusted)
     with open(os.path.join(out_dir, "learned.json"), "w", encoding="utf-8") as f:
-        json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
+        safejson.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     hist = os.path.join(ROOT, "data", "autopilot.jsonl")
     try:   # the employee's daily report (Gemini when the key is set, a template otherwise)
         b = employee.write(out_dir, sig, None, out, bt, _load(os.path.join(DOCS, "news_feed.json")))

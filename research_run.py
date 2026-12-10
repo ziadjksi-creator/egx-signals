@@ -4,6 +4,7 @@ import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
 from engine import archive, confidence, momentum, movers, overfit, costs, data, knowledge, money, strategy, universe
+from engine import safejson
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -893,7 +894,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     except Exception:  # noqa: BLE001 - first run or unreadable file: nothing to compare
         pass
     with open(os.path.join(out_dir, "patterns.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(common, baseline=kb["baseline"], tested=len(pats), live_selection=live_selection,
+        safejson.dump(dict(common, baseline=kb["baseline"], tested=len(pats), live_selection=live_selection,
                        live_veto=live_veto, confidence=conf_model, stock_track=track, stock_track_all=track_all,
                        stock_track_test=track_test,
                        validated_bullish=[p["name"] for p in pats if p["validated"] and p["direction"] > 0],
@@ -956,11 +957,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         mv["market_gate"] = {"with": {k: sysr.get(k) for k in keep}, "without": {k: no_gate.get(k) for k in keep},
                              "gate_breadth_pct": round(knowledge.GATE_BREADTH * 100)}
         with open(os.path.join(out_dir, "movers.json"), "w", encoding="utf-8") as f:
-            json.dump(mv, f, ensure_ascii=False, indent=1, default=_jsonable)
+            safejson.dump(mv, f, ensure_ascii=False, indent=1, default=_jsonable)
     except Exception as e:  # noqa: BLE001
         errors.append(f"movers: {type(e).__name__}: {str(e)[:80]}")
     with open(os.path.join(out_dir, "backtest.json"), "w", encoding="utf-8") as f:
-        json.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
+        safejson.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,
@@ -975,7 +976,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
-        json.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
+        safejson.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
                    "bad_data": sorted(bad),
                    "profiles": profiles, "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
     vb = [p for p in pats if p["validated"] and p["direction"] > 0]

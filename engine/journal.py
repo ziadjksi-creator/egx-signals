@@ -90,7 +90,10 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
     happened), but the 10-session time exit waits for the close, and the position is flagged due_today."""
     if pos["status"] in CLOSED:
         return None
+    if df is None or df.empty or not isinstance(df.index, pd.DatetimeIndex):
+        return None
     after = df[df.index > pd.Timestamp(pos["signal_date"])]
+    after = after[after[["open", "high", "low", "close"]].notna().all(axis=1) & (after["open"] > 0)]   # no bad bars
     if after.empty:
         return None
     o, h, l, c = (after[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close"))
@@ -320,7 +323,13 @@ def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_n
         pid = f"{signal_date}:{d['symbol']}"
         if pid in have or d["symbol"] in held or not d.get("entry"):
             continue
-        shares = int(capital // float(d["entry"])) or 1
+        try:
+            e_ = float(d["entry"])
+        except (TypeError, ValueError):
+            continue
+        if not (e_ > 0 and e_ == e_ and e_ != float("inf")) or not d.get("entry_max") or not d.get("risk_pct") or not d.get("gain_pct"):
+            continue   # a signal without a usable price can't be followed
+        shares = int(capital // e_) or 1
         pos = {"id": pid, "symbol": d["symbol"], "signal_date": signal_date, "entry_ref": d["entry"],
                "entry_max": d["entry_max"], "risk_pct": d["risk_pct"], "gain_pct": d["gain_pct"],
                "shares": shares, "capital": capital, "status": "pending",

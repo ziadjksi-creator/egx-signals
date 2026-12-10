@@ -11,6 +11,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from . import safejson
 
 MODELS = list(dict.fromkeys([os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite", "gemini-3.8-flash",
                               "gemini-flash-lite-latest", "gemini-flash-latest"]))
@@ -192,7 +193,7 @@ def check(symbols, cache_path, names=None, now=None, errors=None):
     cache.update(items=items, status=status, checked_at=now.isoformat(timespec="seconds"))
     try:
         with open(cache_path, "w", encoding="utf-8") as f:
-            json.dump(cache, f, ensure_ascii=False, indent=1)
+            safejson.dump(cache, f, ensure_ascii=False, indent=1)
     except Exception:  # noqa: BLE001
         pass
     return {s: items[s] for s in symbols if s in items}, status

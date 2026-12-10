@@ -7,6 +7,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
 from engine import agency, archive, burst, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import safejson
 from engine.agents import Scout, Analyst, Executive
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -318,7 +319,7 @@ def shady_tick(out_dir, now, session, scout, exe, quotes, alerts):
                            "alert_ids": [a.get("id") for a in alerts][:80]})
     live_["ticks"] = live_["ticks"][-60:]
     with open(p, "w", encoding="utf-8") as f:
-        json.dump(live_, f, ensure_ascii=False, separators=(",", ":"))
+        safejson.dump(live_, f, ensure_ascii=False, separators=(",", ":"))
 
 
 def _brief(out_dir):
@@ -368,7 +369,7 @@ def _load(path):
 
 def _save(path, obj):
     with open(path, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1, default=_jsonable)
+        safejson.dump(obj, f, ensure_ascii=False, indent=1, default=_jsonable)
 
 
 def strategy_validated(out_dir):
@@ -427,10 +428,13 @@ def source_check(dfs, quotes, tol=2.0):
     out, compared = [], 0
     for s_, q in (quotes or {}).items():
         df = dfs.get(s_)
-        if df is None or not q.get("price") or not q.get("day") or str(df.index[-1].date()) != q["day"]:
+        if df is None or not isinstance(q, dict) or not q.get("price") or not q.get("day") or str(df.index[-1].date()) != q["day"]:
             continue
-        y, t = float(df["close"].iloc[-1]), float(q["price"])
-        if y <= 0:
+        try:
+            y, t = float(df["close"].iloc[-1]), float(q["price"])
+        except (TypeError, ValueError):
+            continue
+        if not (y > 0 and t > 0):
             continue
         compared += 1
         d = (y / t - 1) * 100
@@ -657,7 +661,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             except Exception as e:  # noqa: BLE001
                 errors.append(f"stock_view {s_}: {type(e).__name__}: {str(e)[:60]}")
         with open(os.path.join(out_dir, "stocks.json"), "w", encoding="utf-8") as f:   # compact: the page downloads it
-            json.dump({"version": version, "generated_at": now.isoformat(), "bar_date": bar_date, "medians": med,
+            safejson.dump({"version": version, "generated_at": now.isoformat(), "bar_date": bar_date, "medians": med,
                        "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"), default=_jsonable)
     except Exception as e:  # noqa: BLE001
         errors.append(f"stocks.json: {type(e).__name__}: {str(e)[:80]}")

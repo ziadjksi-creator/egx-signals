@@ -28,7 +28,8 @@ def position(equity, slot_money, entry, risk_pct, gain_pct, risk_cap=RISK_CAP, m
         budget = min(budget, equity * risk_cap / (risk_pct / 100))
     if adv and max_adv and adv > 0:  # liquidity cap: a big order in a thin stock moves the price against you
         budget = min(budget, adv * max_adv)
-    shares = math.floor(budget / entry) if entry and entry > 0 else 0
+    ok_in = entry and entry > 0 and budget == budget and math.isfinite(budget / entry)   # NaN / inf in: no trade
+    shares = math.floor(budget / entry) if ok_in else 0
     value = shares * entry
     if shares < 1:
         return {"ok": False, "why": "capital", "shares": 0, "value": 0.0, "cost_pct": None, "cost_egp": None,

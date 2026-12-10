@@ -10,6 +10,7 @@ Every switch and drop is written to the history, and the page shows the current 
 """
 import json
 import os
+from . import safejson
 
 KEYS = ("trend", "industry_guard")
 MIN_TRADES = 20
@@ -34,7 +35,7 @@ def load(out_dir):
 
 def save(out_dir, st):
     with open(path(out_dir), "w", encoding="utf-8") as f:
-        json.dump(st, f, ensure_ascii=False, indent=1)
+        safejson.dump(st, f, ensure_ascii=False, indent=1)
 
 
 def describe(cfg):

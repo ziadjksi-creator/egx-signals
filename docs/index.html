@@ -440,8 +440,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.61.1';
+const CHANGES=[["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.62.0';
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -460,7 +460,10 @@ function realised(){return fills().filter(x=>x.sell>0).reduce((a,x)=>a+fillEGP(x
 function cap(){return Math.max(100,startCap()+realised())}
 function appVer(){try{return APP&&APP.version?APP.version():''}catch(e){return''}}
 let NETFAIL=false;
-async function getJSON(u){try{const r=await fetch(u+'?t='+Date.now(),{cache:'no-store'});NETFAIL=false;return r.ok?await r.json():null}catch(e){NETFAIL=true;return null}}
+async function getJSON(u){let r;try{r=await fetch(u+'?t='+Date.now(),{cache:'no-store'})}catch(e){NETFAIL=true;return null}
+  NETFAIL=false;if(!r.ok)return null;const t=await r.text();
+  try{return JSON.parse(t)}catch(e){ /* a bare NaN / Infinity value (not JSON) must not blank the whole app */
+    try{return JSON.parse(t.replace(/([:\[,]\s*)(-?Infinity|NaN)(?=\s*[,\]}])/g,'$1null'))}catch(e2){return null}}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
 function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
 
@@ -857,7 +860,7 @@ function openSheet(p){
    ${p.exp_ret!=null?`<div class="m" style="margin-top:6px">الفرص الشبيهة كسبت في المتوسط ${pc(p.exp_ret,2)} للصفقة في السنين اللي النموذج ما شافهاش.</div>`:''}
    ${p.beats_pct!=null?`<div class="m" style="margin-top:6px">أقوى من ${L(p.beats_pct+'%')} من الفرص اللي ظهرت في السنين اللي النموذج ما اتدربش عليها.</div>`:''}
    ${p.committee?`<h3>رأي اللجنة: ${esc(p.committee.verdict)} (${p.committee.agree} من 3 موافقين)</h3>
-   ${p.committee.votes.map(v=>`<div class="row" style="align-items:flex-start"><span style="white-space:nowrap">${WHO[v.who][0]} ${WHO[v.who][1]}</span><b style="text-align:left;font-weight:500">${VI[v.vote]} ${esc(v.why)}</b></div>`).join('')}
+   ${p.committee.votes.map(v=>`<div class="row" style="align-items:flex-start"><span style="white-space:nowrap">${(WHO[v.who]||['🧑',esc(v.who||'')])[0]} ${(WHO[v.who]||['',esc(v.who||'')])[1]}</span><b style="text-align:left;font-weight:500">${VI[v.vote]||''} ${esc(v.why)}</b></div>`).join('')}
    <div class="m" style="margin-top:6px">كل خبير بيبص من ناحية مختلفة. الدخول لو مفيش حد رافض، واتنين على الأقل موافقين. رأي المضارب بس هو اللي اتختبر على التاريخ، والاتنين التانيين قواعد خبرة.</div>`:''}
    ${spark(p.symbol)?`<h3>آخر 3 شهور</h3>${spark(p.symbol)}`:''}<a class="btn ghost" style="width:100%;margin-top:6px" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(p.symbol)}" target="_blank" rel="noopener">📈 افتح الشارت الكامل</a><a class="btn ghost" style="width:100%;margin-top:6px" href="${egxDisc(p.symbol)}" target="_blank" rel="noopener">📄 إفصاحات الشركة الرسمية (البورصة المصرية)</a>
    <h3>الخطة</h3>
@@ -1049,6 +1052,7 @@ function closeHM(ds){const R=(DATA&&DATA.calendar&&DATA.calendar.ramadan)||[];re
 const closeTxt=ds=>{const [h,m]=closeHM(ds);return `${h>12?h-12:h}:${String(m).padStart(2,'0')}`};
 function addTD(ds,n){let d=new Date(ds+'T12:00:00Z');while(!isTD(d.toISOString().slice(0,10)))d.setUTCDate(d.getUTCDate()+1);
   for(let k=0;k<n;){d.setUTCDate(d.getUTCDate()+1);if(isTD(d.toISOString().slice(0,10)))k++}return d.toISOString().slice(0,10)}
+function nextTD(ds){/* the first trading day AFTER ds (from a Friday: Sunday, not Monday) */return isTD(ds)?addTD(ds,1):addTD(ds,0)}
 function tdBetween(a,b){let n=0,d=new Date(a+'T12:00:00Z');const e=new Date(b+'T12:00:00Z');while(d<=e){if(isTD(d.toISOString().slice(0,10)))n++;d.setUTCDate(d.getUTCDate()+1)}return n}
 /* epoch ms of a Cairo wall-clock time (handles Egypt's summer time) */
 function cairoMs(ds,h,m){const guess=Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10),h,m);const p=cairoParts(new Date(guess));
@@ -1057,7 +1061,7 @@ const localT=ms=>new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeri
 function sessionInfo(){const now=new Date(),c=cairoParts(now),td=isTD(c.date);
   const [ch,cm]=closeHM(c.date),open=cairoMs(c.date,10,0),close=cairoMs(c.date,ch,cm);
   if(td&&c.hm>=600&&c.hm<ch*60+cm)return{on:true,t:`🟢 الجلسة شغالة • بتقفل الساعة ${closeTxt(c.date)} بتوقيت مصر (${localT(close)} عندك)`};
-  let nd=td&&c.hm<600?c.date:addTD(c.date,1);if(!isTD(nd))nd=addTD(nd,0);
+  const nd=td&&c.hm<600?c.date:nextTD(c.date);
   const hol=CALH()[c.date];if(hol)return{on:false,t:`🏖️ النهارده إجازة البورصة (${esc(hol)}) • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر`};
   return{on:false,t:`🔴 السوق مقفول • الجلسة الجاية ${new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long'})} الساعة 10 الصبح بتوقيت مصر (${localT(cairoMs(nd,10,0))} عندك) وبتقفل ${closeTxt(nd)}`}}
 function syncApp(a){try{APP&&APP.setTrades&&APP.setTrades(JSON.stringify((a||fills()).filter(x=>!(x.sell>0)&&x.stop).map(x=>({id:x.id,sym:x.sym,buy:x.buy,q:x.q,stop:x.stop,target:x.target,due_ms:x.due_ms,date:x.date||x.start||'',adj:x.adj||[]}))))}catch(e){}}
@@ -1072,7 +1076,7 @@ function startAsk(p){
    <div class="btns"><button class="btn" id="yes" style="background:linear-gradient(135deg,#16a34a,#22c55e)">أيوه، نبدأ</button><button class="btn ghost" id="no">لأ</button></div></div>`;
   $('no').onclick=()=>{$('go2').innerHTML=''};
   $('yes').onclick=()=>{const b=parseFloat($('sb').value),q=parseInt($('sq').value);if(!(b>0)||!(q>0))return toast('اكتب السعر والكمية');
-    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<closeHM(c.date)[0]*60+closeHM(c.date)[1]?c.date:addTD(c.date,1),due=addTD(start,9);
+    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<closeHM(c.date)[0]*60+closeHM(c.date)[1]?c.date:nextTD(c.date),due=addTD(start,9);
     const k=b/(p.entry||b);  // keep the plan's distances if you bought at another price
     const A=fills();A.push({id:String(Date.now()),sym:tk(p.symbol),buy:b,q,stop:+(p.stop*k).toFixed(3),target:+(p.target*k).toFixed(3),
       start,due,due_ms:cairoMs(due,14,0),date:c.date,conf:p.conf,exp_ret:p.exp_ret,plan_entry:p.entry,plan_max:lim,plan_stop:p.stop,plan_target:p.target});
@@ -1714,7 +1718,7 @@ function renderPlan(){
   if($('plSave'))$('plSave').onclick=()=>{const a=plans(),q=PLQ;
     a.unshift({sym,entry,stop,tgt,B,q,date:cairoParts(new Date()).date});store.set('plans',JSON.stringify(a.slice(0,20)));buzz();toast('اتحفظت ✓');renderPlan()};
   if($('plAdd'))$('plAdd').onclick=()=>{const q=PLQ;if(!(q>0))return;
-    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<closeHM(c.date)[0]*60+closeHM(c.date)[1]?c.date:addTD(c.date,1),due=addTD(start,9),A=fills();
+    const c=cairoParts(new Date()),start=isTD(c.date)&&c.hm<closeHM(c.date)[0]*60+closeHM(c.date)[1]?c.date:nextTD(c.date),due=addTD(start,9),A=fills();
     A.push({id:String(Date.now()),sym,buy:+entry,q,stop:+stop,target:+tgt,start,due,due_ms:cairoMs(due,14,0),date:c.date,src:'plan',
             plan_entry:+entry,plan_max:+entry,plan_stop:+stop,plan_target:+tgt});
     saveFills(A);buzz();toast(`اتسجلت ✓ حط أمر بيع عند الوقف ${f(stop)} في ثاندر`);document.querySelector('nav button[data-v="mine"]').click();renderReal()};
@@ -1891,7 +1895,14 @@ function renderMarketPro(){const el=$('mpro');if(!el)return;
 /* ---------- keeping my trades safe ---------- */
 function backupBlob(){return JSON.stringify({v:1,at:new Date().toISOString(),cap:startCap(),fills:fills(),plans:plans(),palerts:pAlerts(),favs:favList()})}
 function applyBackup(o){if(!o||!Array.isArray(o.fills))throw 0;
-  store.set('cap',o.cap||startCap());saveFills(o.fills);
+  // keep only trades that make sense: a broken or hand-edited file must not break the page afterwards
+  const num_=v=>{const x=+v;return Number.isFinite(x)?x:null};
+  const ok=o.fills.filter(x=>x&&typeof x.sym==='string'&&/^[A-Za-z0-9]{1,8}$/.test(x.sym.replace('.CA',''))&&num_(x.buy)>0&&num_(x.q)>0)
+    .map(x=>Object.assign({},x,{sym:x.sym.replace('.CA','').toUpperCase(),buy:num_(x.buy),q:Math.round(num_(x.q)),
+      stop:num_(x.stop)>0?num_(x.stop):undefined,target:num_(x.target)>0?num_(x.target):undefined,sell:num_(x.sell)>0?num_(x.sell):undefined,
+      id:String(x.id||Date.now()+Math.random())}));
+  if(o.fills.length&&!ok.length)throw 0;
+  const c=num_(o.cap);store.set('cap',String(c>0?c:startCap()));saveFills(ok);
   if(Array.isArray(o.plans))store.set('plans',JSON.stringify(o.plans));
   if(Array.isArray(o.palerts))savePAlerts(o.palerts);
   if(Array.isArray(o.favs)){store.set('favs',JSON.stringify(o.favs));syncFavs()}}
@@ -1976,6 +1987,13 @@ function ewHold(){ /* a basket of every liquid stock: did better, but needs mont
   return ['ew_tr','ew'].map(k=>R.find(r=>r.key===k&&r.cagr_pct!=null)).find(Boolean)||null}
 function sysRef(){const A=BT&&useRec()?BT.at_recommended_capital:null,S=(A&&A.system)||(BT&&BT.system)||{};const c=A?A.capital:((BT&&BT.money||{}).capital);
   const T=typical(c,S.cagr_pct,S.max_drawdown_pct);return Object.assign({},S,{cagr_pct:T.cagr,max_drawdown_pct:T.dd,cagr_single:T.single})}
+function verGt(a,b){const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);
+  for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false}
+function cleanSyms(o){/* stock codes are pasted into the page in many places: keep only what a code can contain
+  (they come from our own list today, this keeps it true even if a data source ever sends something else) */
+  if(Array.isArray(o)){o.forEach(cleanSyms);return o}
+  if(o&&typeof o==='object'){for(const k in o){const v=o[k];if((k==='symbol'||k==='sym')&&typeof v==='string')o[k]=v.replace(/[^A-Za-z0-9._-]/g,'');else if(v&&typeof v==='object')cleanSyms(v)}}
+  return o}
 function pct100(x){/* a probability as a % that never reads a flat 100 (or 0) */const v=x*100;return v>=99.5?Math.min(99.9,+v.toFixed(1)):v<=0.5?Math.max(0.1,+v.toFixed(1)):Math.round(v)}
 function sysSameWindow(){ /* the system over EXACTLY the months of the buy-and-hold rows, same run: the only fair
   comparison with them (the luck-median number covers a different window and would flatter the system) */
@@ -2004,13 +2022,14 @@ function shadowBox(){ /* the signal's own record: every approved signal, not onl
 
 /* ---------- header + notes ---------- */
 function renderHead(){
-  const open=DATA.session==='open',age=(Date.now()-new Date(DATA.generated_at))/6e4;
+  // the session pill follows the clock and the EGX calendar (data that stopped updating must not say "closed")
+  const open=(()=>{try{return sessionInfo().on}catch(e){return DATA.session==='open'}})(),age=(Date.now()-new Date(DATA.generated_at))/6e4;
   const RG={bull:'🟢 السوق صاعد',neutral:'🟡 السوق محايد',bear:'🔴 السوق هابط'}[DATA.regime]||'';
   const ago=age<1?'دلوقتي':age<60?`من ${Math.round(age)} دقيقة`:`من ${Math.round(age/60)} ساعة`;
   $('pills').innerHTML=`<span class="pill"><span class="dot ${open?'on':''}"></span>${open?'الجلسة شغالة':'السوق مقفول'}</span><span class="pill">${RG}</span><span class="pill">تحديث ${ago}</span>`;
   const cd=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),hm=cd.getHours()*60+cd.getMinutes();
   // during the session (and the after-close decision) the data refreshes every 15 minutes: 40+ minutes old = a problem
-  const stale=age>40&&[0,1,2,3,4].includes(cd.getDay())&&hm>=615&&hm<=900;
+  const stale=age>40&&isTD(cairoParts(new Date()).date)&&hm>=615&&hm<=900;   // trading days only: a holiday has no updates
   const offline=(typeof navigator!=='undefined'&&navigator.onLine===false)||NETFAIL;
   let N='';
   if(offline)N+=`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت (${ago}). الأسعار والإشارات ممكن تكون اتغيرت، فمتاخدش قرار غير لما النت يرجع.</div>`;
@@ -2036,13 +2055,17 @@ async function load(manual){
   const rf=$('rf');rf.classList.add('spin');
   const [d,b,u]=await Promise.all([getJSON('signals.json'),getJSON('backtest.json'),UNI?Promise.resolve(UNI):getJSON('universe.json')]);
   rf.classList.remove('spin');
-  if(!d&&!DATA){try{const c=JSON.parse(store.get('last_signals','null'));if(c){DATA=c;BT=BT||JSON.parse(store.get('last_bt','null'));try{STK=STK||JSON.parse(store.get('last_stocks','null'))}catch(e){}NETFAIL=true;renderHead();renderAlloc();renderOps();renderMine();renderReal();renderMarket();renderTrust();return}}catch(e){}}
+  if(!d&&!DATA){try{const c=JSON.parse(store.get('last_signals','null'));if(c){DATA=cleanSyms(c);BT=BT||JSON.parse(store.get('last_bt','null'));try{STK=STK||JSON.parse(store.get('last_stocks','null'))}catch(e){}NETFAIL=true;renderHead();renderAlloc();renderOps();renderMine();renderReal();renderMarket();renderTrust();return}}catch(e){}}
   if(!d){if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';else renderHead();if(manual)toast('مفيش اتصال');return}
   try{store.set('last_signals',JSON.stringify(d));if(b)store.set('last_bt',JSON.stringify(b))}catch(e){}
+  // a page left open for days (the Android app keeps it in memory) would run old code on new data: when the data
+  // was made by a newer version than this page, load the new page (at most once every 10 minutes)
+  if(d.version&&verGt(d.version,UI_VERSION)){let last=0;try{last=+(sessionStorage.getItem('ver_reload')||0)}catch(e){}
+    if(Date.now()-last>600000){try{sessionStorage.setItem('ver_reload',String(Date.now()))}catch(e){}location.reload();return}}
   const changed=!DATA||d.generated_at!==DATA.generated_at;
   const sig=x=>(x.watchlist||[]).map(w=>w.symbol).join('|')+'#'+x.decision_date;
   if(DATA&&sig(DATA)!==sig(d)){toast('🔔 قرار اليوم اتحدث');buzz();setTimeout(buzz,250)}
-  DATA=d;BT=b||BT;UNI=u||UNI;
+  DATA=cleanSyms(d);BT=b||BT;UNI=u||UNI;
   if(changed||manual||!STK){const [k,nw,lr]=await Promise.all([getJSON('stocks.json'),getJSON('news_feed.json'),getJSON('learned.json')]);if(nw&&nw.items)NEWS=nw;if(lr&&lr.at)LRN=lr;
     if(k&&k.stocks){STK=k;try{store.set('last_stocks',JSON.stringify(k))}catch(e){}}
     else if(!STK){try{STK=JSON.parse(store.get('last_stocks','null'))}catch(e){}}}

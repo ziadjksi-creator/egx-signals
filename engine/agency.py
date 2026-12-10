@@ -18,6 +18,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from . import safejson
 
 # Arabic company names as the Egyptian press writes them, each checked against that company's English name
 with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ar_names.json"), encoding="utf-8") as _f:
@@ -208,7 +209,7 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
         if (len(kept), len(feed["recent_alerts"])) != (before_items, before_alerts):
             try:    # the clean-up above changed what is stored: the page should see it now, not in 45 minutes
                 with open(path, "w", encoding="utf-8") as f:
-                    json.dump(feed, f, ensure_ascii=False, indent=1)
+                    safejson.dump(feed, f, ensure_ascii=False, indent=1)
             except OSError:
                 pass
         return feed, recent(feed.get("recent_alerts", []))
@@ -248,7 +249,7 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
             "recent_alerts": rec, "queries": QUERIES, "new": len(new)}
     try:
         with open(path, "w", encoding="utf-8") as f:
-            json.dump(feed, f, ensure_ascii=False, indent=1)
+            safejson.dump(feed, f, ensure_ascii=False, indent=1)
     except Exception:  # noqa: BLE001
         pass
     if new and lib_dir:
