@@ -39,8 +39,61 @@ TEACH_TOPIC = "egx-shady-teach-7f3a91c2"
 
 
 # ---------- the web, through Gemini with Google Search grounding ----------
+def _get(url, timeout=20):
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "egx-shady/1.0 (study bot)"}), timeout=timeout).read()
+
+
+def open_sources(question, per=2, kw=None):
+    """Free, open sources for a question: Wikipedia (Arabic, then English) article summaries and Google News
+    headlines. [(title, uri, text)]. Used when Gemini's own web search is out of quota."""
+    import xml.etree.ElementTree as ET
+    out = []
+    for lang in ("ar", "en"):
+        try:
+            q = ((kw or {}).get(lang) or question) if lang == "ar" else ((kw or {}).get("en") or question)
+            api = (f"https://{lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&srlimit={per}&srsearch="
+                   + urllib.parse.quote(q))
+            for hit in json.loads(_get(api))["query"]["search"]:
+                t = hit["title"]
+                summ = json.loads(_get(f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/" + urllib.parse.quote(t.replace(" ", "_"))))
+                if summ.get("extract"):
+                    out.append((f"ويكيبيديا: {t}", (summ.get("content_urls") or {}).get("desktop", {}).get("page")
+                                or f"https://{lang}.wikipedia.org/wiki/{urllib.parse.quote(t)}", summ["extract"][:1500]))
+        except Exception:  # noqa: BLE001
+            continue
+        if len(out) >= per:
+            break
+    try:
+        url = "https://news.google.com/rss/search?" + urllib.parse.urlencode({"q": (kw or {}).get("ar") or question, "hl": "ar", "gl": "EG", "ceid": "EG:ar"})
+        items = list(ET.fromstring(_get(url)).iter("item"))[:5]
+        if items:
+            out.append(("أخبار جوجل: " + question[:40], url, "\n".join("- " + (i.findtext("title") or "") for i in items)))
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def research_open(key, question, prompt_tail):
+    """Study from open sources: the model only summarises texts we fetched, and those pages are the sources."""
+    kw = None
+    try:   # short search words work far better on Wikipedia than a whole question
+        t_, _ = news._call(key, 'اكتب كلمات بحث قصيرة (2-4 كلمات) للسؤال ده، بالعربي وبالإنجليزي، JSON بس: {"ar": "...", "en": "..."}\n'
+                           + question, search=False)
+        kw = _json(t_)
+    except Exception:  # noqa: BLE001
+        kw = None
+    src = open_sources(question, kw=kw)
+    if not src:
+        raise RuntimeError("no open source answered")
+    blocks = "\n\n".join(f"[{i + 1}] {t}\n{x}" for i, (t, _, x) in enumerate(src))
+    text, m = news._call(key, news_persona() + "دي نصوص من مصادر حقيقية عن السؤال (اعتمد عليها بس، ولو مش كفاية قول كده):\n"
+                         + blocks + "\n\n" + prompt_tail, search=False)
+    return text, [{"title": t[:90], "uri": u} for t, u, _ in src], m + " (مصادر مفتوحة)"
+
+
 def research(key, question):
-    """(text, [{title, uri}]) for a question, searched on the web. Raises on failure."""
+    """(text, [{title, uri}], model) for a question: Gemini with Google Search first, open sources if that
+    search is out of quota. Raises on failure."""
     prompt = (news_persona() + "ابحث على النت عن السؤال ده واتعلم منه، وبعدين رد بـ JSON بس بالشكل ده:\n"
               '{"summary": "ملخص 3-5 جمل بالعامية", "points": ["نقطة مفيدة للمتداول", "..."], '
               '"questions": ["سؤال جديد طلع معاك وعايز تتعلمه بعدين", "..."], '
@@ -69,7 +122,11 @@ def research(key, question):
             if w.get("uri"):
                 srcs.append({"title": (w.get("title") or "")[:90], "uri": w["uri"]})
         return text, srcs[:6], m
-    raise RuntimeError(last or "no model answered")
+    tail = prompt[prompt.index("رد بـ JSON"):] if "رد بـ JSON" in prompt else prompt
+    try:   # the grounded search is out of quota or refused: read open sources ourselves
+        return research_open(key, question, tail)
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError(f"{last or 'no model'}; open sources: {str(e)[:60]}") from e
 
 
 def news_persona():
