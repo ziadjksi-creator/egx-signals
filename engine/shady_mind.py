@@ -451,6 +451,26 @@ def topup(st, floor=6):
     return added
 
 
+# ---------- the owner's tasks: every lesson he sends is tracked until it is really done ----------
+TASK_FROM = "عربي علّمني"
+
+
+def task_set(st, text, status, today, **kw):
+    """Keep a ledger of what the owner asked: queued -> doing -> done (or retry). The app shows it."""
+    ts = st.setdefault("tasks", [])
+    t = next((x for x in ts if x["text"] == text), None)
+    if t is None:
+        t = {"text": text[:300], "status": "queued", "received": today}
+        ts.append(t)
+    t["status"] = status
+    if status in ("done", "retry", "skipped"):
+        t["finished"] = today
+    for k, v in kw.items():
+        t[k] = v
+    st["tasks"] = ts[-60:]
+    return t
+
+
 def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
     """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
     web, keep sources, add the questions they raised, and test any idea they produced."""
@@ -461,6 +481,7 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
         if m["id"] not in st.setdefault("taught_ids", []):
             st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
             q.insert(0, {"q": m["text"], "why": "طلب من صاحب البرنامج", "from": "عربي علّمني"})
+            task_set(st, m["text"], "queued", today)
             act("taught", f"لقى رسالة منك: {m['text'][:80]}", 0, "door")
     lib = st.setdefault("library", [])
     done_q = {x["topic"] for x in lib}
@@ -470,12 +491,17 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
             act("idle", "كان عايز يذاكر بس مفتاح Gemini مش متاح النهارده", 0, "shelf")
         return
     for item in picked:
+        mine = item.get("from") == TASK_FROM
+        if mine:
+            task_set(st, item["q"], "doing", today)
         if sig and wants_tour(item["q"]):   # "study all the stocks today": the app's own numbers, not the web
             e = tour(st, key, sig, act, today, force=True)
             if e:
                 lib.append({"date": today, "topic": item["q"], "from": item.get("from"), "summary": e["summary"],
                             "points": e["points"], "sources": [APP_SRC], "model": e["model"], "checked": e["checked"]})
                 q[:] = [x for x in q if x["q"] != item["q"]]
+                if mine:
+                    task_set(st, item["q"], "done", today, result=str(e["summary"])[:240], sources=0)
                 continue
         act("search", f"بيدوّر على النت: {item['q'][:90]}", 0, "screen")
         try:
@@ -483,6 +509,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
             text, srcs, model = research(key, item["q"], lesson=lesson) if lesson else research(key, item["q"])
         except Exception as e:  # noqa: BLE001
             act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
+            if mine:
+                task_set(st, item["q"], "retry", today, note="البحث ما نجحش، هيجرب تاني")
             continue
         J = _json(text)
         if J.get("summary") and srcs:   # a second brain checks the summary against what was read
@@ -510,6 +538,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
                  "checked": J.get("checked")}
         lib.append(entry)
         q[:] = [x for x in q if x["q"] != item["q"]]
+        if mine:
+            task_set(st, item["q"], "done", today, result=entry["summary"][:240], sources=len(srcs))
         act("study", f"ذاكر \"{item['q'][:60]}\" من {len(srcs)} مصدر", 12 + 3 * min(len(srcs), 4), "shelf")
         for p in entry["points"][:2]:
             st.setdefault("notebook", []).append({"date": today, "from": "النت", "lesson": p})

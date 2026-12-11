@@ -432,6 +432,35 @@ h2.fold.closed::after{transform:rotate(90deg)}
 input[type=number],input[type=text],input[type=date],select{min-height:46px;font-size:16px!important;font-variant-numeric:tabular-nums}
 input:focus,select:focus,textarea:focus{outline:none;border-color:#e3b04b!important;box-shadow:0 0 0 3px rgba(227,176,75,.18)}
 @media (prefers-reduced-motion:reduce){.slides{scroll-behavior:auto}}
+
+/* ---- 0.72: view drawer, tasks, extra fields ---- */
+.vch{position:fixed;right:0;top:40%;z-index:11;width:34px;height:52px;border:1px solid var(--line);border-right:0;border-radius:14px 0 0 14px;background:rgba(15,20,36,.92);color:#e3b04b;font-size:17px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(10px)}
+.vcb{position:fixed;inset:0;z-index:12;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.vcb.on{opacity:1;pointer-events:auto}
+.vcd{position:fixed;top:0;right:0;bottom:0;z-index:13;width:min(88vw,350px);background:#0f1424;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);overflow:auto;padding:14px 14px 90px;direction:rtl}
+.vcd.on{transform:none}
+.vcd h3{margin:14px 0 6px;font-size:15px}.vcd h3:first-child{margin-top:0}
+.vcd .sw{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);font-size:14px;cursor:pointer;min-height:44px}
+.vcd .sw i{flex:0 0 42px;height:24px;border-radius:99px;background:rgba(255,255,255,.14);position:relative;transition:background .2s}
+.vcd .sw i::after{content:"";position:absolute;top:3px;right:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.vcd .sw.on i{background:#2bb673}.vcd .sw.on i::after{transform:translateX(-18px)}
+.vcd .seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+.vcd .seg button{border:1px solid var(--line);background:transparent;color:#93a39d;border-radius:99px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer}
+.vcd .seg button.on{background:#e3b04b;color:#1b1b1b;border-color:#e3b04b;font-weight:700}
+.vcd .sec{margin:0 0 6px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.03)}
+.vcd .sec.hl{outline:2px solid #e3b04b}
+.vcd .x{float:left;border:0;background:rgba(255,255,255,.08);color:var(--tx);width:34px;height:34px;border-radius:50%;font-size:16px}
+.xi{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+.xi span{font-size:11.5px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07);white-space:nowrap}
+.xi b{font-weight:700}
+.vbar .cfg{padding:4px 9px}
+body.dn-c .glass.sc{padding:9px}body.dn-c .verdict{padding:6px 9px;font-size:13px}body.dn-c .wrow{padding:9px 0}
+body.fs-s{zoom:.92}body.fs-l{zoom:1.1}
+.tk{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.04);font-size:13px}
+.tk-b{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:99px;margin-inline-end:6px;background:rgba(255,255,255,.1)}
+.tk-b.done{background:rgba(43,182,115,.2);color:#6fdc9f}.tk-b.doing{background:rgba(227,176,75,.2);color:#e3b04b}.tk-b.retry{background:rgba(244,63,94,.18);color:#fb8da0}
+.tk details summary{cursor:pointer;list-style:none}.tk .res{margin-top:6px;line-height:1.8;font-size:12.5px;color:#c4cdd0}
+.tks{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px;font-size:12px}.tks span{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.07)}
 </style>
 </head>
 <body>
@@ -510,8 +539,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:#e3b04b!import
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.71.0","شكل التطبيق اتطور: الهيدر بقى صغير والشرايط بتتسحب، كروت قرار اليوم وتحت المراقبة تتصفح شرايح أو قايمة، وتاب السوق بقى أقسام تتفتح واحد واحد، والخانات أكبر وبتتحدد لما تدوس عليها وEnter بينقل للي بعدها"],["0.70.1","مراجعة كود: عنوان قرار اليوم بقى بيتصحح لما إشارة تتوقف بسبب فرق الأسعار بين المصدرين، ويوم مكتبة الأخبار بقى بتوقيت القاهرة الحقيقي (صيفي وشتوي)"],["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.71.0';
+const CHANGES=[["0.72.0","زرار ⚙️ على الجنب بيفتح إعدادات العرض: تختار إيه يظهر في كل كارت وتزود معلومات (حجم التداول، مدى اليوم، دعم ومقاومة…)، وشرايح ولا قايمة لكل قسم، وحجم الكروت والخط. وكل مهمة تبعتها لشادي بقت ليها حالة حقيقية: مستني / شغال / تم مع النتيجة"],["0.71.0","شكل التطبيق اتطور: الهيدر بقى صغير والشرايط بتتسحب، كروت قرار اليوم وتحت المراقبة تتصفح شرايح أو قايمة، وتاب السوق بقى أقسام تتفتح واحد واحد، والخانات أكبر وبتتحدد لما تدوس عليها وEnter بينقل للي بعدها"],["0.70.1","مراجعة كود: عنوان قرار اليوم بقى بيتصحح لما إشارة تتوقف بسبب فرق الأسعار بين المصدرين، ويوم مكتبة الأخبار بقى بتوقيت القاهرة الحقيقي (صيفي وشتوي)"],["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.72.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -898,7 +927,7 @@ async function renderHouse(){
     <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div>${brainsLine()}</div>
    <h2>🎓 علّم شادي</h2><div class="glass note"><div class="m" style="font-size:12.5px;margin-bottom:8px">اكتب موضوع أو سؤال أو رابط عايزه يتعلمه. هيدوّر عليه على النت في أول جلسة مذاكرة (بعد الإقفال) ويكتبلك ملخص بمصادره.</div>
     <div class="chin"><input type="text" id="tch" maxlength="280" placeholder="مثلاً: إزاي أقرا تقرير الأرباح؟" autocomplete="off"><button class="btn" id="tchs" aria-label="ابعت لشادي">↑</button></div>
-    ${(JSON.parse(store.get('taught','[]'))||[]).slice(-3).reverse().map(t=>`<div class="m" style="font-size:12px;margin-top:6px">📨 ${esc(t.text)} <small>(${esc(t.date)})</small></div>`).join('')}</div>
+    ${taskList()}</div>
    ${SLIVE&&SLIVE.date===cairoParts(new Date()).date&&(SLIVE.ticks||[]).length?`<h2>👀 بيتابع الجلسة معاك</h2><div class="glass note" id="hlive">${SLIVE.ticks.slice().reverse().slice(0,8).map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span></div>`).join('')}</div>`:''}
    </div><div class="hs" data-k="d"><h2>🧠 عايز يتعلم إيه</h2><div class="glass note">${(EMP.curiosity||[]).slice(0,7).map((x,i)=>`<div class="row" style="display:block"><div>${i===0?'⏭️ ':''}${esc(x.q)}</div><small class="m">${esc(x.from||'')}${x.why?' • '+esc(x.why):''}</small></div>`).join('')||'<div class="m">هيكتب أسئلته بعد أول جلسة مذاكرة.</div>'}
     <div class="m" style="font-size:12px;margin-top:6px">الأسئلة دي هو اللي بيكتبها من اللي بيذاكره وبيجربه. محدش بيحددله غير اللي انت تعلّمهوله.</div></div>
@@ -936,6 +965,22 @@ async function renderHouse(){
     try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(topic),{method:'POST',body:t});if(!r.ok)throw 0;
       const a=JSON.parse(store.get('taught','[]'));a.push({text:t,date:cairoParts(new Date()).date});store.set('taught',JSON.stringify(a.slice(-20)));
       buzz();toast('وصلت لشادي ✓ هيذاكرها في أول جلسة');renderHouse()}catch(e){toast('ما وصلتش، جرّب تاني')}}}
+function taskList(){
+  // every lesson sent to Shady, with what really happened to it (his own ledger, written when he works)
+  let loc=[];try{loc=JSON.parse(store.get('taught','[]'))||[]}catch(e){}
+  const rem=(EMP&&EMP.tasks)||[],by={};rem.forEach(t=>by[t.text]=t);
+  const rows=loc.map(t=>({text:t.text,date:t.date,r:by[t.text]}));
+  rem.forEach(t=>{if(!loc.some(x=>x.text===t.text))rows.push({text:t.text,date:t.received,r:t})});
+  rows.sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  if(!rows.length)return '<div class="m" style="font-size:12px;margin-top:8px">لسه ما بعتش له حاجة. أي مهمة تبعتها هتتابع حالتها هنا.</div>';
+  const cnt={done:0,doing:0,wait:0,retry:0};
+  const st=r=>!r?['wait','⏳ لسه مستني','شادي هيستلمها في أول جلسة مذاكرة بعد الإقفال']:r.status==='done'?['done','✅ تم','']:r.status==='doing'?['doing','🔍 شغال عليها','']:r.status==='retry'?['retry','🔁 هيجرب تاني',r.note||'']:['wait','📥 استلمها','دورها جاي'];
+  const items=rows.slice(0,10).map(x=>{const [k,lab,note]=st(x.r);cnt[k]++;
+    const body=x.r&&x.r.status==='done'?`<details><summary><span class="tk-b ${k}">${lab}</span>${esc(x.text)}</summary><div class="res">${esc(x.r.result||'')}<div class="m" style="font-size:11.5px">خلصت ${esc(x.r.finished||'')}${x.r.sources?' • من '+L(x.r.sources)+' مصدر (التفاصيل في مكتبته)':''}</div></div></details>`
+      :`<span class="tk-b ${k}">${lab}</span>${esc(x.text)}${note?`<div class="m" style="font-size:11.5px;margin-top:2px">${esc(note)}</div>`:''}`;
+    return `<div class="tk">${body}<div class="m" style="font-size:11px;margin-top:2px">اتبعت ${esc(x.date||'')}</div></div>`}).join('');
+  return `<div class="tks"><span>✅ ${L(cnt.done)} تم</span><span>🔍 ${L(cnt.doing)} شغال</span><span>⏳ ${L(cnt.wait)} مستني</span>${cnt.retry?`<span>🔁 ${L(cnt.retry)} هيعيد</span>`:''}</div>${items}`;
+}
 function liveTestBox(){
   // v0.70: the live test, judged by rules written down before its results (engine/livetest.py)
   const T=((DATA.journal||{}).live_test);if(!T)return '';
@@ -2307,22 +2352,113 @@ load();setInterval(load,60000);
 /* ---- 0.71: slides / folds / fields (work on whatever the renderers put in the page) ---- */
 (function(){
   const get=(k,d)=>{try{return store.get(k,d)}catch(e){return d}},set=(k,v)=>{try{store.set(k,v)}catch(e){}};
-  // slides: the watchlist rows can be swiped one at a time, or listed (re-mounted every time the list is re-rendered)
-  function mountWatch(){
-    const host=document.getElementById('watch');if(!host)return;const box=host.querySelector('.wlist');if(!box||box.dataset.sl)return;box.dataset.sl='1';
-    const rows=()=>[...box.children].filter(c=>!c.classList.contains('empty'));
-    const bar=document.createElement('div');bar.className='vbar';bar.innerHTML='<button data-m="s">📇 شرايح</button><button data-m="l">☰ قايمة</button><span class="cnt"></span>';
-    const dots=document.createElement('div');dots.className='dots';box.before(bar);box.after(dots);
-    const cur=()=>{const k=rows();if(!k.length)return 1;const c=box.getBoundingClientRect(),mid=c.left+c.width/2;let b=0,bd=1e9;k.forEach((e,i)=>{const r=e.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-mid);if(d<bd){bd=d;b=i}});return b+1};
-    const apply=()=>{const m=get('vw_watch','s'),n=rows().length,on=m==='s'&&n>=2;
-      box.classList.toggle('slides',on);dots.style.display=on?'':'none';bar.style.display=n>=2?'':'none';
-      bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
-      const c=cur();bar.querySelector('.cnt').textContent=on?`${c} / ${n}`:`${n} سهم`;
-      dots.innerHTML=on?rows().slice(0,12).map((_,i)=>`<i class="${i+1===c?'on':''}"></i>`).join(''):''};
-    bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;set('vw_watch',b.dataset.m);apply()};
-    let t=null;box.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(apply,60)},{passive:true});apply();
+  // ---- view settings: what each list shows, how it is laid out (kept on this phone) ----
+  const XF=[['vol','حجم التداول'],['day','مدى اليوم'],['open','التغير عن الافتتاح'],['lv','دعم ومقاومة'],['beta','بيتا والقوة النسبية'],['prev','إقفال أمس']];
+  const VC={
+    dec:{t:'🎯 كروت الفرص',sel:'#decisions',card:'.sc',unit:'فرصة',fields:[['.verdict','القرار'],['svg.spark','رسم الأسعار'],['.mid','الثقة والمدة والربح'],['.cm','تصويت اللجنة'],['.out','لو دخلت بالجنيه'],['.rk','خطورة الدخول'],['.lad','سلم الأسعار'],['.ins','الفهم والتنبؤ'],['.status','الحالة']]},
+    watch:{t:'👀 تحت المراقبة',sel:'#watch',card:'.wrow',unit:'سهم',fields:[['.ins','الفهم والتنبؤ'],['.lad','سلم الأسعار'],['.wr-rk','الخطورة'],['.wr-f','ثقة ولجنة ومدة'],['.wr-tag','سبب المراقبة']]}
+  };
+  const loadC=()=>{try{return JSON.parse(get('vc2','{}'))||{}}catch(e){return {}}};
+  const saveC=c=>{set('vc2',JSON.stringify(c));paintC()};
+  const C0=()=>{const c=loadC();c.hide=c.hide||{};c.ex=c.ex||{};c.dens=c.dens||'n';c.fs=c.fs||'n';return c};
+  function paintC(){
+    const c=C0();let css='';
+    Object.keys(VC).forEach(k=>{const V=VC[k];(c.hide[k]||[]).forEach(sel=>{css+=`${V.sel} ${V.card} ${sel}{display:none!important}`})});
+    let st=document.getElementById('vcs');if(!st){st=document.createElement('style');st.id='vcs';document.head.appendChild(st)}st.textContent=css;
+    document.body.classList.toggle('dn-c',c.dens==='c');document.body.classList.toggle('fs-s',c.fs==='s');document.body.classList.toggle('fs-l',c.fs==='l');
+    decorate(true);
   }
-  const wh=document.getElementById('watch');if(wh){new MutationObserver(()=>mountWatch()).observe(wh,{childList:true});mountWatch()}
+  const cmp=n=>{n=+n;if(!isFinite(n))return '—';return n>=1e6?(n/1e6).toFixed(1)+' م':n>=1e3?Math.round(n/1e3)+' ألف':String(Math.round(n))};
+  function extraChips(sym,list){
+    const q=(DATA&&DATA.quotes||{})[sym]||{},lv=(DATA&&DATA.levels||{})[sym]||{},o=[];
+    const add=(k,t,v)=>{if(list.includes(k)&&v!=null&&v!=='')o.push(`<span data-x="${k}">${t} <b class="ltr">${v}</b></span>`)};
+    add('vol','حجم',q.volume!=null?cmp(q.volume):null);
+    add('day','مدى اليوم',q.low!=null&&q.high!=null?f(q.low)+' – '+f(q.high):null);
+    add('open','عن الافتتاح',q.open>0&&q.price>0?((q.price/q.open-1)*100).toFixed(2)+'%':null);
+    add('lv','دعم',lv.support!=null?f(lv.support):null);add('lv','مقاومة',lv.resistance!=null?f(lv.resistance):null);
+    add('beta','بيتا',lv.beta!=null?(+lv.beta).toFixed(2):null);add('beta','قوة نسبية',lv.rs_pct!=null?lv.rs_pct+'%':null);
+    add('prev','إقفال أمس',q.prev_close!=null?f(q.prev_close):null);
+    return o.join('');
+  }
+  function decorate(force){
+    const c=C0();
+    Object.keys(VC).forEach(k=>{const V=VC[k],host=document.querySelector(V.sel);if(!host)return;const list=c.ex[k]||[];const sig=list.join(',');
+      host.querySelectorAll(V.card).forEach(card=>{
+        if(!force&&card.dataset.xs===sig&&card.querySelector('.xi')!==null===(list.length>0))return;
+        const old=card.querySelector('.xi');if(old)old.remove();card.dataset.xs=sig;if(!list.length)return;
+        const px=card.querySelector('[data-px]');if(!px)return;const html=extraChips(px.dataset.px,list);if(!html)return;
+        const box=document.createElement('div');box.className='xi';box.innerHTML=html;
+        const head=card.querySelector('.h,.wr-h');(head||card.firstElementChild).insertAdjacentElement('afterend',box)});
+    });
+  }
+  // ---- slides: any list of cards can be swiped one at a time, or listed ----
+  function mountSlides(k){
+    const V=VC[k],host=document.querySelector(V.sel);if(!host)return;
+    const box=k==='watch'?host.querySelector('.wlist'):host;if(!box||(k==='watch'&&box.dataset.sl))return;
+    let bar=host.previousElementSibling&&host.previousElementSibling.dataset&&host.previousElementSibling.dataset.vb===k?host.previousElementSibling:null;
+    if(k==='watch')box.dataset.sl='1';
+    const rows=()=>[...box.children].filter(c=>c.matches(V.card));
+    if(!bar){bar=document.createElement('div');bar.className='vbar';bar.dataset.vb=k;
+      bar.innerHTML='<button data-m="s">📇 شرايح</button><button data-m="l">☰ قايمة</button><button class="cfg" data-m="cfg" aria-label="إعدادات العرض">⚙️</button><span class="cnt"></span>';
+      (k==='watch'?box:host).before(bar)}
+    let dots=(k==='watch'?box:host).nextElementSibling;if(!(dots&&dots.classList.contains('dots'))){dots=document.createElement('div');dots.className='dots';(k==='watch'?box:host).after(dots)}
+    const cur=()=>{const r=rows();if(!r.length)return 1;const c=box.getBoundingClientRect(),mid=c.left+c.width/2;let b=0,bd=1e9;r.forEach((e,i)=>{const q=e.getBoundingClientRect(),d=Math.abs(q.left+q.width/2-mid);if(d<bd){bd=d;b=i}});return b+1};
+    const apply=()=>{const m=get('vw_'+k,'s'),n=rows().length,on=m==='s'&&n>=2;
+      box.classList.toggle('slides',on);dots.style.display=on?'':'none';bar.style.display=n>=1?'':'none';
+      bar.querySelectorAll('button[data-m=s],button[data-m=l]').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
+      const c=cur();bar.querySelector('.cnt').textContent=on?`${c} / ${n}`:`${n} ${V.unit}`;
+      dots.innerHTML=on?rows().slice(0,12).map((_,i)=>`<i class="${i+1===c?'on':''}"></i>`).join(''):''};
+    bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m==='cfg')return openDrawer(k);set('vw_'+k,b.dataset.m);apply()};
+    if(!box.dataset.sc){box.dataset.sc='1';let t=null;box.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(apply,60)},{passive:true})}
+    apply();decorate(false);
+  }
+  Object.keys(VC).forEach(k=>{const h=document.querySelector(VC[k].sel);if(!h)return;new MutationObserver(()=>mountSlides(k)).observe(h,{childList:true});mountSlides(k)});
+  // ---- the side drawer: one place for everything about how the app shows things ----
+  function drawer(){
+    let d=document.getElementById('vcd');if(d)return d;
+    const bd=document.createElement('div');bd.id='vcb';bd.className='vcb';document.body.appendChild(bd);
+    d=document.createElement('div');d.id='vcd';d.className='vcd';d.setAttribute('role','dialog');d.setAttribute('aria-label','إعدادات العرض');document.body.appendChild(d);
+    bd.onclick=closeDrawer;document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDrawer()});
+    let x0=null;d.ontouchstart=e=>{x0=e.touches[0].clientX};d.ontouchend=e=>{if(x0!==null&&e.changedTouches[0].clientX-x0>70)closeDrawer();x0=null};
+    return d;
+  }
+  function closeDrawer(){const d=document.getElementById('vcd'),b=document.getElementById('vcb');if(d)d.classList.remove('on');if(b)b.classList.remove('on')}
+  function openDrawer(focus){
+    const d=drawer(),c=C0();
+    const sw=(on,label,attr)=>`<div class="sw${on?' on':''}" ${attr} role="switch" aria-checked="${on}" tabindex="0"><span>${label}</span><i></i></div>`;
+    const sec=k=>{const V=VC[k],hid=c.hide[k]||[],ex=c.ex[k]||[];
+      return `<div class="sec${focus===k?' hl':''}" data-sec="${k}"><b>${V.t}</b>
+       <div class="seg" data-seg="${k}"><button data-m="s" class="${get('vw_'+k,'s')==='s'?'on':''}">📇 شرايح</button><button data-m="l" class="${get('vw_'+k,'s')==='l'?'on':''}">☰ قايمة</button></div>
+       <div class="m" style="font-size:12px;margin:6px 0 0">اللي يظهر في الكارت</div>
+       ${V.fields.map(([sel,lab])=>sw(!hid.includes(sel),lab,`data-k="${k}" data-f="${esc(sel)}"`)).join('')}
+       <div class="m" style="font-size:12px;margin:8px 0 0">معلومات زيادة</div>
+       ${XF.map(([x,lab])=>sw(ex.includes(x),lab,`data-k="${k}" data-x="${x}"`)).join('')}</div>`};
+    d.innerHTML=`<button class="x" aria-label="اقفل">✕</button><h3>⚙️ إعدادات العرض</h3>
+     <div class="m" style="font-size:12px;margin-bottom:8px">كل اللي هنا بيتحفظ على موبايلك بس، وبيتطبق فورًا.</div>
+     ${sec('dec')}${sec('watch')}
+     <h3>عام</h3><div class="sec"><div class="m" style="font-size:12px">حجم الكروت</div><div class="seg" data-g="dens"><button data-v="n" class="${c.dens==='n'?'on':''}">مريح</button><button data-v="c" class="${c.dens==='c'?'on':''}">مضغوط</button></div>
+      <div class="m" style="font-size:12px;margin-top:6px">حجم الخط</div><div class="seg" data-g="fs"><button data-v="s" class="${c.fs==='s'?'on':''}">صغير</button><button data-v="n" class="${c.fs==='n'?'on':''}">عادي</button><button data-v="l" class="${c.fs==='l'?'on':''}">كبير</button></div>
+      <div class="m" style="font-size:12px;margin-top:6px">أقسام تاب السوق</div><div class="seg" data-g="fold"><button data-v="o">افتح الكل</button><button data-v="c">اقفل الكل</button></div></div>
+     <button class="btn ghost" id="vcr" style="width:100%;margin-top:10px">↺ رجّع الافتراضي</button>`;
+    d.onclick=e=>{
+      const t=e.target;if(t.closest('.x'))return closeDrawer();
+      const sw=t.closest('.sw');if(sw){const k=sw.dataset.k,cc=C0();
+        if(sw.dataset.f){const a=cc.hide[k]||[],i=a.indexOf(sw.dataset.f);i>=0?a.splice(i,1):a.push(sw.dataset.f);cc.hide[k]=a}
+        else{const a=cc.ex[k]||[],i=a.indexOf(sw.dataset.x);i>=0?a.splice(i,1):a.push(sw.dataset.x);cc.ex[k]=a}
+        saveC(cc);sw.classList.toggle('on');sw.setAttribute('aria-checked',sw.classList.contains('on'));return}
+      const b=t.closest('.seg button');if(b){const sg=b.parentElement;
+        if(sg.dataset.seg){set('vw_'+sg.dataset.seg,b.dataset.m);mountSlides(sg.dataset.seg)}
+        else if(sg.dataset.g==='fold'){document.querySelectorAll('#v-mkt h2.fold').forEach(h=>{if(h.classList.contains('closed')===(b.dataset.v==='o'))h.click()})}
+        else{const cc=C0();cc[sg.dataset.g]=b.dataset.v;saveC(cc)}
+        sg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b&&sg.dataset.g!=='fold'));return}
+      if(t.id==='vcr'){['vc2','vw_dec','vw_watch'].forEach(k=>set(k,k==='vc2'?'{}':'s'));paintC();Object.keys(VC).forEach(mountSlides);openDrawer(focus)}
+    };
+    d.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('sw')){e.preventDefault();e.target.click()}};
+    document.getElementById('vcb').classList.add('on');d.classList.add('on');
+    if(focus){const h=d.querySelector('.sec.hl');if(h)setTimeout(()=>h.scrollIntoView({block:'start'}),50)}
+  }
+  if(!document.getElementById('vch')){const h=document.createElement('button');h.id='vch';h.className='vch';h.setAttribute('aria-label','إعدادات العرض');h.textContent='⚙️';h.onclick=()=>openDrawer();document.body.appendChild(h)}
+  paintC();
   // folds: long pages open one section at a time; the choice is remembered
   function fold(secId){
     const sec=document.getElementById(secId);if(!sec||sec.dataset.fd)return;sec.dataset.fd='1';
