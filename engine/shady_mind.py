@@ -152,7 +152,7 @@ def _sys_note():
     return registry.brief()
 
 
-def research(key, question, lesson=None):
+def research(key, question, lesson=None, team_note=None):
     """(text, [{title, uri}], model) for a question: Gemini with Google Search first, open sources if that
     search is out of quota. Raises on failure."""
     prompt = (news_persona() + "ابحث على النت عن السؤال ده واتعلم منه، وبعدين رد بـ JSON بس بالشكل ده:\n"
@@ -162,6 +162,7 @@ def research(key, question, lesson=None):
               f"الأسماء المسموحة في when: {', '.join(f'{k} ({v})' for k, v in FEATURES.items())}.\n"
               "متخترعش مصادر ولا أرقام. لو الفكرة مش قابلة للاختبار بالأسماء دي خلي idea = null.\n"
               + (f"ملاحظة عن أفكارك اللي فاتت (من أرقامك أنت): {lesson}\n" if lesson else "")
+              + (f"اللي اتعلمته إنت وشاديه لحد دلوقتي (من نتايج حقيقية، ابني عليه ومتكررش فكرة سقطت):\n{team_note}\n" if team_note else "")
               + (_sys_note() + "\n") + "\nالسؤال: " + question)
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
                        "generationConfig": {"temperature": 0.3}}).encode()
@@ -508,7 +509,10 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
         act("search", f"بيدوّر على النت: {item['q'][:90]}", 0, "screen")
         try:
             lesson = (st.get("mind") or {}).get("lesson")
-            text, srcs, model = research(key, item["q"], lesson=lesson) if lesson else research(key, item["q"])
+            from . import team   # late import: team reads this module
+            note = team.brain_note(st) if st.get("team") else None
+            kw = {k: v for k, v in (("lesson", lesson), ("team_note", note)) if v}
+            text, srcs, model = research(key, item["q"], **kw)
         except Exception as e:  # noqa: BLE001
             act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
             if mine:

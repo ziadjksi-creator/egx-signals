@@ -35,10 +35,10 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import shadia
+from . import shadia, understand
 
 SHADY, SHADIA, TEAM, REVIEWER = "شادي", "شاديه", "الفريق", "المراجعة (Claude)"
-ROOM_MAX, LESSONS_MAX = 160, 50
+ROOM_MAX, LESSONS_MAX = 300, 120   # their shared memory (raised in 0.80.0: room 160 -> 300, lessons 50 -> 120)
 RECENT_MIN_N = 30            # his challenge needs at least this many cases in his two years, or it can't judge
 SPREAD_MIN_STOCKS = 8
 SPREAD_KEEP = 0.4          # without its 3 best stocks an idea must keep at least 40% of its edge
@@ -50,7 +50,7 @@ EXPLORE_EVERY = 5            # he still sends one in five of the ideas his recor
 # what the team may change by itself: key -> (default, low, high, step, what it is)
 SETTINGS = {
     "bar_bonus": (0.0, 0.0, 1.5, 0.25, "زيادة على عتبة t اللي شاديه بتطلبها في الفحص الصارم"),
-    "checks_per_round": (2, 2, 4, 1, "عدد الأفكار اللي شاديه بتفحصها في الجولة"),
+    "checks_per_round": (2, 2, 6, 1, "عدد الأفكار اللي شاديه بتفحصها في الجولة"),
     "send_min_t": (2.0, 2.0, 4.0, 1.0, "أقل t لفكرة شادي عشان يبعتها لشاديه"),
 }
 STATUS_AR = {"جديدة": "مستنية فحص شاديه", "ثابتة": "عدّت عند شاديه ومستنية مراجعة شادي", "مختلفين عليها": "شادي وقّعها وشاديه هترد",
@@ -555,11 +555,18 @@ def evening_note(st, today, now_iso):
     return say(st, SHADY, "evening", "مساء الخير يا شاديه، أنا مروّح. " + "، ".join(bits) + ".", t0, to=SHADIA)
 
 
-def workload(st, today, now_iso):
+def max_checks(level_n):
+    """Her checking load has a ceiling that rises with the team's level (4, then 6 from level 5)."""
+    return SETTINGS["checks_per_round"][2] if (level_n or 0) >= shadia.UNLOCK_LOAD else 4
+
+
+def workload(st, today, now_iso, level_n=0):
     """She sizes her own checking load to the queue (both directions; this is effort, not a research bar)."""
     backlog = sum(1 for p in st.get("pipeline", []) if p.get("status") == "جديدة")
     k = cfg(st, "checks_per_round")
-    if backlog >= 5 and k < SETTINGS["checks_per_round"][2]:
+    if k > max_checks(level_n):
+        set_cfg(st, "checks_per_round", max_checks(level_n), SHADIA, "الحد الأقصى لمستوى الفريق", today, now_iso, force=True)
+    elif backlog >= 5 and k < max_checks(level_n):
         set_cfg(st, "checks_per_round", k + 1, SHADIA, f"الطابور فيه {backlog} فكرة مستنية: هفحص أكتر في الجولة", today, now_iso)
     elif backlog <= 1 and k > SETTINGS["checks_per_round"][0]:
         set_cfg(st, "checks_per_round", k - 1, SHADIA, "الطابور فضي: أرجع للعدد العادي", today, now_iso)
@@ -653,12 +660,99 @@ def refresh(st, sig=None):
     return t
 
 
+# ---------- understanding: when and why an idea works (engine/understand.py) ----------
+UNDERSTAND_PER_ROUND = 2
+UNDERSTOOD = ("ثابتة", "متابعة", "مختلفين عليها")
+
+
+def _stale(u, today):
+    try:
+        return (dt.date.fromisoformat(today) - dt.date.fromisoformat(u.get("date", ""))).days >= understand.REFRESH_DAYS
+    except (ValueError, TypeError):
+        return True
+
+
+def understand_ideas(st, dfs, level_n, today, now_iso, act=None):
+    """Shady (level 3+) works out, for each idea that survived her check, which market it works in, whether a
+    stronger signal does more, and how fast it acts. He tells her in the room; anything odd, she asks about."""
+    t = T(st)
+    mk = understand.market_now(dfs)
+    if mk:
+        t["market"] = dict(mk, date=today)
+    if (level_n or 0) < shadia.UNLOCK_FORWARD or not dfs:
+        return 0
+    gate = (level_n or 0) >= shadia.UNLOCK_GATE
+    done = 0
+    for p in st.get("pipeline", []):
+        u = p.get("understanding")
+        if u is not None and u.get("only") and bool(u.get("gate")) != gate:   # his level opened (or not) the gate
+            u["gate"] = gate
+            if gate:
+                say(st, SHADY, "understand", f"مستوايا فتح قفل جديد: فكرة «{p['title'][:60]}» مش هتتسجل في دفتر الأفكار والسوق "
+                    f"{'نازل' if u['only'] == 'up' else 'طالع'}، لأنها عمرها ما اشتغلت فيه", now_iso, to=SHADIA, ref=p.get("key"))
+        if done >= UNDERSTAND_PER_ROUND or p.get("status") not in UNDERSTOOD or not shadia.cleared(p):
+            continue
+        if u is not None and not _stale(u, today):
+            continue
+        new = understand.understand(p, dfs)
+        if not new:
+            continue
+        done += 1
+        new.update(date=today, gate=gate and bool(new["only"]))
+        p["understanding"] = new
+        mid = say(st, SHADY, "understand", f"فهمت فكرة «{p['title'][:60]}»: " + "، و".join(new["ar"]), now_iso, to=SHADIA, ref=p.get("key"))
+        if act:
+            act("team", f"فهم إمتى وليه فكرة «{p['title'][:50]}» بتشتغل", 4, "board")
+        if new["only"]:
+            side = "الطالع" if new["only"] == "up" else "النازل"
+            lesson(st, SHADY, f"«{p['title'][:60]}» بتشتغل في السوق {side} بس", today, "understanding")
+        d = new.get("dose")
+        if d and d.get("odd"):   # a weaker signal doing clearly better is a warning sign: she asks, he studies it
+            say(st, SHADIA, "question", f"حاجة مش مريحاني: الإشارات اللي أبعد من الحد بـ {d['cut']:g} أو أكتر كسبت أقل من الأقرب ليه. "
+                "يبقى ممكن الأثر مش جاي من الشرط نفسه. يا ريت تدوّر ليه", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
+            q = st.setdefault("curiosity", [])
+            ask = f"ليه في فكرة «{p['title'][:60]}» الإشارة الأضعف بتكسب أكتر من الأقوى؟"
+            if ask not in {x.get("q") for x in q}:
+                q.insert(0, {"q": ask, "why": "سؤال من شاديه بعد ما فهموا الفكرة", "from": SHADIA})
+        elif u is None and new.get("first_h") and new["first_h"] > p.get("horizon", 5):
+            say(st, SHADIA, "question", f"يعني بمدة إمساك {p.get('horizon', 5)} يوم إحنا بنخرج قبل ما أثرها يبان ({new['first_h']} يوم). "
+                "ده مكتوب عندي للمراجعة، ومش هغيّر مدة الإمساك من غير فحص جديد", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
+    return done
+
+
+def brain_note(st, limit=700):
+    """What the team learned, in a few lines, for his study prompt: so a new study builds on their memory."""
+    t = T(st)
+    parts = []
+    for b in (t.get("beliefs") or beliefs(st))[:3]:
+        parts.append(b["text"])
+    for x in t["lessons"][-3:]:
+        parts.append(x["text"])
+    for p in st.get("pipeline", []):
+        u = p.get("understanding")
+        if u and u.get("ar"):
+            parts.append(f"«{p['title'][:50]}»: {u['ar'][0]}")
+        if len(parts) >= 9:
+            break
+    mk = t.get("market")
+    if mk:
+        parts.append(f"السوق دلوقتي {mk['ar']} ({mk['breadth']:g}% من الأسهم فوق متوسط 200 يوم)")
+    out, n = [], 0
+    for x in parts:
+        if n + len(x) > limit:
+            break
+        out.append("- " + x)
+        n += len(x)
+    return "\n".join(out)
+
+
 # ---------- entry points (called by employee_life) ----------
 def day_round(st, dfs, sig, act, today, now_iso, level_n, reviews=None, ideas=None):
     standup(st, sig, today, now_iso)
     read_reviews(st, reviews, today, now_iso, act)
     learn_live(st, ideas, today, now_iso)
     shady_reviews(st, dfs, level_n, today, now_iso, act)
+    understand_ideas(st, dfs, level_n, today, now_iso, act)
     self_tune(st, today, now_iso)
     refresh(st, sig)
 
@@ -666,7 +760,7 @@ def day_round(st, dfs, sig, act, today, now_iso, level_n, reviews=None, ideas=No
 def night_open(st, level_n, today, now_iso):
     evening_note(st, today, now_iso)
     shadia_replies(st, level_n, today, now_iso)
-    workload(st, today, now_iso)
+    workload(st, today, now_iso, level_n)
 
 
 def night_close(st, sig, today, now_iso, ideas=None):

@@ -18,9 +18,12 @@ from . import shady_mind as sm
 COST_PCT = 0.7          # round trip: ~0.47% fees on a 5,000 EGP position + slippage both ways
 MIN_N = 60
 UNLOCK_CHECK, UNLOCK_FORWARD = 2, 3     # levels: Shadia checks his ideas from 2, a stable idea is followed forward from 3
+UNLOCK_GATE, UNLOCK_LOAD = 4, 5         # 4: an idea that only works in one market state is skipped in the other; 5: bigger load
 CAPS = [(1, "بيذاكر ويجرّب أفكاره على تاريخ كل الأسهم"),
         (2, "شاديه بتفحص أفكاره فحص صارم (نص التاريخ التاني، السنين، العمولات، تحريك الأرقام، وعدد الأفكار اللي اتجربت)"),
-        (3, "الفكرة اللي تثبت بتتحط تحت متابعة حقيقية على الورق في دفتر لوحدها، من غير فلوس")]
+        (3, "الفكرة اللي تثبت بتتحط تحت متابعة حقيقية على الورق في دفتر لوحدها، من غير فلوس، وشادي بيفهم كل فكرة ثابتة: بتشتغل في أنهي سوق وبأنهي قوة وبعد كام يوم"),
+        (4, "الفكرة اللي بتشتغل في سوق طالع بس ماتتسجلش في دفتر الأفكار وهو نازل (والعكس)، عشان الدفتر يختبرها في المكان اللي بتشتغل فيه"),
+        (5, "شاديه تقدر تفحص لحد 6 أفكار في الجولة بدل 4 لما الطابور يكبر")]
 
 
 def caps(level_n):
@@ -308,6 +311,11 @@ def idea_signals(pipeline, dfs, gated=False, top=4):
     if not vals:
         return []
     cut = np.percentile(list(vals.values()), 30)
+    from . import understand   # late import: understand reads this module
+    mk = understand.market_now(dfs)
+    if mk:   # an idea that only ever worked in one market state is not followed in the other (level 4+, set by the team)
+        live = [p for p in live if not ((p.get("understanding") or {}).get("gate")
+                                        and p["understanding"].get("only") == ("down" if mk["up"] else "up"))]
     rows = []
     for s, v in vals.items():
         if not v >= cut:

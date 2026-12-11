@@ -280,4 +280,114 @@ def test_team_writes_no_message_with_a_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/team.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind"}, mods   # no model, no journal, no rules
+    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand"}, mods   # no model, no journal, no rules
+
+
+# ---------- understanding (engine/understand.py): when, how strongly and how fast an idea works ----------
+def _regime_market(n_stocks=14, n=1000, seed=3, flip=600, dose=False):
+    """A common up-trend for `flip` days then a down-trend; the lower-wick edge is planted only while rising."""
+    r = np.random.default_rng(seed)
+    out = {}
+    for k in range(n_stocks):
+        drift = np.where(np.arange(n) < flip, 0.0015, -0.0015)
+        o, c = np.full(n, 0.0), np.full(n, 100.0)
+        for i in range(1, n):
+            o[i] = c[i - 1] * (1 + r.normal(0, 0.003))
+            c[i] = o[i] * (1 + drift[i] + r.normal(0, 0.012))
+        h = np.maximum(o, c) * (1 + abs(r.normal(0, 0.003, n)))
+        lo = np.minimum(o, c) * (1 - abs(r.normal(0, 0.003, n)))
+        wick = r.random(n) < 0.08
+        depth = r.uniform(0.02, 0.06, n)
+        lo[wick] = np.minimum(o, c)[wick] * (1 - depth[wick])
+        for i in np.where(wick)[0]:
+            if 250 < i < flip - 6:
+                e = 0.02 * (depth[i] / 0.04 if dose else 1)
+                for a in (o, c, h, lo):   # the whole candle moves, so no fake wick appears on the bumped days
+                    a[i + 1:i + 6] *= 1 + e * np.arange(1, 6) / 5
+        out[f"R{k}.CA"] = pd.DataFrame({"open": o, "high": np.maximum(h, np.maximum(o, c)), "low": np.minimum(lo, np.minimum(o, c)),
+                                       "close": c, "volume": 1e6}, index=pd.bdate_range("2020-01-01", periods=n))
+    return out
+
+
+def test_understanding_finds_the_market_it_works_in_and_explains_it():
+    from engine import understand
+    dfs = _regime_market()
+    u = understand.understand(WICK, dfs)
+    assert u and u["only"] == "up", u
+    assert u["market"]["up"]["diff"] > 0 >= u["market"]["down"]["diff"]
+    assert [x["h"] for x in u["timing"]] == [1, 3, 5, 10] and u["first_h"] in (1, 3, 5)
+    assert u["ar"] and "طالع" in u["ar"][0] and all("nan" not in s for s in u["ar"])
+    mk = understand.market_now(dfs)
+    assert mk and mk["up"] is False and mk["ar"] == "نازل"     # the run ends in the down-trend
+
+
+def test_a_stronger_signal_doing_more_is_seen():
+    from engine import understand
+    u = understand.understand(WICK, _regime_market(dose=True, seed=5))
+    assert u["dose"] and u["dose"]["rises"] is True and "أقوى" in " ".join(u["ar"])
+
+
+def test_noise_has_no_market_preference():
+    from engine import understand
+    u = understand.understand(WICK, _market(n=900, seed=4))
+    assert u is None or u["only"] is None
+
+
+def test_team_understands_cleared_ideas_and_the_gate_opens_only_at_level_4():
+    dfs = _regime_market()
+    st = {"pipeline": [_p("k1", "متابعة", check={"ok": True, "checks": []})]}
+    assert team.understand_ideas(st, dfs, 2, D, NOW) == 0 and "understanding" not in st["pipeline"][0]   # locked below 3
+    assert team.understand_ideas(st, dfs, 3, D, NOW) == 1
+    u = st["pipeline"][0]["understanding"]
+    assert u["only"] == "up" and u["gate"] is False and st["team"]["market"]["ar"] == "نازل"
+    assert team.last_msg(st, "understand")["text"].startswith("فهمت فكرة")
+    always = dict(st["pipeline"][0], when=[{"f": "rsi", "op": ">", "v": -1}])   # a condition every stock meets today
+    assert shadia.idea_signals([always], dfs)                    # not gated at level 3: booked
+    team.understand_ideas(st, dfs, 4, D, NOW)                    # same understanding, his level opens the gate
+    assert st["pipeline"][0]["understanding"]["gate"] is True and "قفل جديد" in team.last_msg(st, "understand")["text"]
+    always = dict(st["pipeline"][0], when=[{"f": "rsi", "op": ">", "v": -1}])
+    assert shadia.idea_signals([always], dfs) == []              # the market is falling: the up-only idea is not booked
+    assert team.understand_ideas(st, dfs, 4, D, NOW) == 0        # fresh: not redone every round
+    assert any("بس" in x["text"] for x in st["team"]["lessons"])
+
+
+def test_an_odd_dose_makes_her_ask_and_him_study_it():
+    st = {"pipeline": [_p("k1", "ثابتة", check={"ok": True, "checks": []})]}
+    from engine import understand
+    real = understand.understand
+    def fake(idea, dfs):
+        u = real(idea, dfs)
+        u["dose"] = {"strong": {"n": 50, "diff": 0.1, "t": 1}, "weak": {"n": 50, "diff": 0.9, "t": 3}, "cut": 12.5, "f": "lower_wick", "rises": False, "odd": True}
+        return u
+    import engine.understand as U
+    U.understand, old = fake, U.understand
+    try:
+        team.understand_ideas(st, _regime_market(), 3, D, NOW)
+    finally:
+        U.understand = old
+    q = team.last_msg(st, "question", who=team.SHADIA)
+    assert q and q["reply_to"] == team.last_msg(st, "understand")["id"]
+    assert st["curiosity"][0]["from"] == team.SHADIA and "الأضعف" in st["curiosity"][0]["q"]
+
+
+def test_his_study_builds_on_the_team_memory(monkeypatch):
+    from engine import shady_mind as sm
+    st = {"pipeline": [_p("k1", "متابعة", check={"ok": True, "checks": []}, understanding={"ar": ["بتشتغل لما السوق طالع بس"]})],
+          "curiosity": [{"q": "سؤال", "why": "x", "from": "فضوله"}]}
+    team.lesson(st, team.SHADIA, "أفكار الحجم بتسقط", D, "x")
+    seen = {}
+    monkeypatch.setattr(sm, "research", lambda key, q, **k: (seen.update(k), ('{"summary":"م","points":[]}', [], "gemini"))[1])
+    monkeypatch.setattr(sm, "inbox", lambda *a, **k: [])
+    sm.study(st, "KEY", {}, _act(), D, max_topics=1)
+    assert "أفكار الحجم بتسقط" in seen["team_note"] and "طالع بس" in seen["team_note"]
+
+
+def test_her_load_ceiling_rises_with_the_level():
+    st = {"pipeline": [_p(f"k{i}") for i in range(9)]}
+    for d in range(30):
+        team.workload(st, (dt.date(2026, 1, 1) + dt.timedelta(days=8 * d)).isoformat(), NOW, level_n=4)
+    assert team.cfg(st, "checks_per_round") == 4
+    for d in range(30, 60):
+        team.workload(st, (dt.date(2026, 1, 1) + dt.timedelta(days=8 * d)).isoformat(), NOW, level_n=5)
+    assert team.cfg(st, "checks_per_round") == 6
+    assert [c["open"] for c in shadia.caps(4)] == [True, True, True, True, False]

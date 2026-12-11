@@ -1643,7 +1643,7 @@ def test_shadia_pipeline_handoff_and_level_gates():
     assert shadia.read_handoff(st, act2) is None                         # read once
     m = shadia.mind(st)
     assert m["checked"] >= 1 and m["lesson"] and "ثبتت" in m["lesson"] or m["checked"] == 0
-    assert [c["open"] for c in shadia.caps(2)] == [True, True, False]
+    assert [c["open"] for c in shadia.caps(2)] == [True, True, False, False, False]
 
 
 def test_idea_signals_only_for_followed_ideas():
