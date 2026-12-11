@@ -320,13 +320,64 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
                            "base_ret": base_r, "gross": float(gross), "cost": float(cost), "value": float(value),
                            "weight": float(value / eq) if eq > 0 else 0.0, "price": float(st["close"][i]),
                            "excess": float(base_r - base.get(t, np.nan)), "slot": k, "regime": reg,
-                           "risk": risk_i, "gain": gain_i})
+                           "risk": risk_i, "gain": gain_i, "_si": si, "_i": int(i), "_j": j})
     for k in sorted(range(max_pos), key=lambda k: open_[k]["exit"] if open_[k] else pd.Timestamp.max):
         if open_[k]:
             book(k)
     curve.sort(key=lambda x: x[0])
     return {"trades": trades, "curve": curve, "start": start, "final": cash,
             "pauses": [(str(a), str(b)) for a, b in (brk.pauses if brk else [])]}
+
+
+def mtm_curve(stocks, trades, start, dates):
+    """The account valued at every session's close (mark-to-market), not only when a trade is closed.
+    _allocate books a position at its cost until it exits, so its curve moves only on exit days: a trade that
+    fell 8% and then recovered never showed up as a fall, which made the drawdown look smaller and the Sharpe
+    (computed on those few exit points as if they were daily) look better than the account really was.
+    Here each open position is worth its value x (close / entry open) minus the entry half of its cost, and a
+    closed one adds its booked P&L from its exit day on. Returns (equity Series, invested-share Series)."""
+    dates = pd.DatetimeIndex(dates)
+    n = len(dates)
+    pnl, inv = np.zeros(n), np.zeros(n)
+    for x in trades:
+        st = stocks[x["_si"]]
+        i, j = x["_i"], x["_j"]
+        if i + 1 >= len(st["close"]):
+            continue
+        e0 = float(st["open"][i + 1])
+        value, r, cost = float(x["value"]), float(x["ret"]), float(x["cost"])
+        ex = int(np.searchsorted(dates, st["dates"][j]))
+        if ex < n:
+            pnl[ex:] += value * r / 100
+        if not (e0 > 0):
+            continue
+        for b in range(i + 1, j):   # sessions the position is open at the close (exit day is booked above)
+            k = int(np.searchsorted(dates, st["dates"][b]))
+            if k >= n or dates[k] != st["dates"][b]:
+                continue
+            c = float(st["close"][b])
+            if c == c and c > 0:
+                unreal = value * (c / e0 - 1) - value * cost / 200
+                pnl[k] += unreal
+                inv[k] += value + unreal
+    # a session with no stock data for an open position keeps the previous mark (rare: suspended stock)
+    eq = pd.Series(start + pnl, index=dates)
+    return eq, pd.Series(inv, index=dates) / eq.where(eq > 0)
+
+
+def _mtm_stats(eq, exposure):
+    """Drawdown, Sharpe above the bank rate and average invested share, all from the daily marked curve."""
+    v = eq.to_numpy(float) / float(eq.iloc[0]) if len(eq) else np.array([])
+    if len(v) < 2:
+        return {}
+    dd = float((v / np.maximum.accumulate(v) - 1).min() * 100)
+    dr = v[1:] / v[:-1] - 1
+    exr = dr - (1.20 ** (1 / 248) - 1)
+    out = {"mtm_max_drawdown_pct": round(dd, 1),
+           "sharpe": round(float(exr.mean() / exr.std(ddof=1) * math.sqrt(248)), 2) if exr.std(ddof=1) > 0 else None,
+           "sharpe_basis": "daily_mtm",
+           "exposure_pct": round(float(np.nanmean(exposure.to_numpy(float))) * 100, 1)}
+    return out
 
 
 def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_random=300, seed=7, gap_rule=True,
@@ -392,15 +443,21 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
     res["expectancy_pct"] = round(float(rets.mean()), 3)
     res["avg_win_pct"] = round(float(rets[rets > 0].mean()), 2) if (rets > 0).any() else None
     res["avg_loss_pct"] = round(float(rets[rets < 0].mean()), 2) if (rets < 0).any() else None
-    # Sharpe on the daily account curve, above the bank rate (annualised, 248 EGX sessions)
-    if len(eq) > 20:
-        dr = np.diff(np.r_[1.0, eq]) / np.r_[1.0, eq][:-1]
-        ex = dr - (1.20 ** (1 / 248) - 1)
-        res["sharpe"] = round(float(ex.mean() / ex.std() * math.sqrt(248)), 2) if ex.std() > 0 else None
+    # max_drawdown_pct above is the REALIZED curve (moves on exit days only). It stays the measure the research
+    # compares variants on, so this change of measurement doesn't silently change which rules get picked.
+    # What the account really went through is the daily marked curve: its drawdown, its Sharpe (above the
+    # bank rate, 248 EGX sessions) and how much of the money was invested on average.
+    res["realized_max_drawdown_pct"] = round(dd, 1)
+    days = ew.index[(ew.index >= split) & (ew.index <= end)]
+    if len(days) > 20:
+        meq, mexp = mtm_curve(stocks, trades, A["start"], days)
+        res.update(_mtm_stats(meq, mexp))
+        cs = meq / A["start"]
+    else:
+        cs = None
     # month-end account value (1.0 at the start of the test): what the overfitting checks compare across variants
-    if A["curve"]:
-        cs = pd.Series([e for _, e in A["curve"]], index=pd.DatetimeIndex([d for d, _ in A["curve"]])) / A["start"]
-        cs = cs[~cs.index.duplicated(keep="last")].sort_index()
+    # (marked to market, so a variant can't look steadier just because its losers were still open at month-end)
+    if cs is not None and len(cs):
         months = pd.period_range(split, end, freq="M")
         me = cs.groupby(cs.index.to_period("M")).last().reindex(months).ffill().fillna(1.0)
         res["monthly_eq"] = [[str(k), round(float(v), 5)] for k, v in me.items()]

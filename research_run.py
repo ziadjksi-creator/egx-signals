@@ -73,7 +73,8 @@ def capital_grid(stocks, mkt, kb, C, industry=None):
                    "avg_value_egp": r.get("avg_value_egp"), "profit_factor": r.get("profit_factor"),
                    "sharpe": r.get("sharpe"), "expectancy_pct": r.get("expectancy_pct"),
                    "avg_win_pct": r.get("avg_win_pct"), "avg_loss_pct": r.get("avg_loss_pct"),
-                   "cagr_wo_top5_pct": (r.get("without_top5") or {}).get("cagr_pct"), "top5_share_pct": r.get("top5_share_pct")}
+                   "cagr_wo_top5_pct": (r.get("without_top5") or {}).get("cagr_pct"), "top5_share_pct": r.get("top5_share_pct"),
+                   "mtm_max_drawdown_pct": r.get("mtm_max_drawdown_pct"), "exposure_pct": r.get("exposure_pct")}
             row["beats_bank"] = bool(row["cagr_pct"] is not None and row["cagr_pct"] > BANK_RATE_PCT)
             row["per_year"] = knowledge.per_year(r.get("trade_list", []))
             rows.append(row)
@@ -395,6 +396,36 @@ def dividend_estimate(profiles, traded):
     ew_y = ys[len(ys) // 2]
     return {"index_pct": round(float(idx_y), 2) if idx_y else None, "ew_pct": round(float(ew_y), 2),
             "stocks": len(rows)}
+
+
+LEDGER = os.path.join(ROOT, "data", "research_ledger.jsonl")
+HOLDOUT_START = "2026-12-09"   # = engine.livetest.START: from here on, nothing has been looked at by a change
+
+
+def research_ledger(version, sysr, ov, out_dir, path=None):
+    """One line per research run in data/research_ledger.jsonl (kept in git): which version, how many variants
+    it judged, and what the unseen period showed. Every version is another look at the same history, so the
+    count of versions is the honest answer to "how many things were tried before this one looked good?"."""
+    if path is None:   # the real ledger only for the real run (tests write into their own folder)
+        docs = os.path.abspath(os.path.join(ROOT, "docs"))
+        path = LEDGER if os.path.abspath(out_dir) == docs else os.path.join(out_dir, "research_ledger.jsonl")
+    row = {"date": _now()[:10], "version": version, "variants": (ov or {}).get("variants"),
+           "trials": (ov or {}).get("trials_counted"),
+           "pbo": ((ov or {}).get("pbo") or {}).get("pbo"), "dsr": ((ov or {}).get("dsr") or {}).get("dsr"),
+           "oos_trades": sysr.get("trades"), "oos_avg_ret_pct": sysr.get("avg_ret_pct"),
+           "cagr_pct": sysr.get("cagr_pct"), "mtm_dd_pct": sysr.get("mtm_max_drawdown_pct")}
+    rows = []
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            rows = [json.loads(x) for x in f if x.strip()]
+    if not rows or (rows[-1].get("date"), rows[-1].get("version")) != (row["date"], row["version"]):
+        rows.append(row)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    versions = sorted({r["version"] for r in rows if r.get("version")})
+    return {"runs": len(rows), "versions": len(versions), "first": rows[0]["date"] if rows else None,
+            "holdout_start": HOLDOUT_START, "last": rows[-1] if rows else None}
 
 
 def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
@@ -973,8 +1004,14 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             safejson.dump(mv, f, ensure_ascii=False, indent=1, default=_jsonable)
     except Exception as e:  # noqa: BLE001
         errors.append(f"movers: {type(e).__name__}: {str(e)[:80]}")
+    try:
+        ledger = research_ledger(version, sysr, ov, out_dir)
+    except Exception as e:  # noqa: BLE001 - the ledger is a record, never a reason to lose the run
+        ledger = None
+        errors.append(f"ledger: {type(e).__name__}: {str(e)[:60]}")
     with open(os.path.join(out_dir, "backtest.json"), "w", encoding="utf-8") as f:
         safejson.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
+                       research_ledger=ledger,
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",
                        walk_forward=wf, monte_carlo=mc, robustness=rob, luck=lk, at_recommended_capital=at_min,

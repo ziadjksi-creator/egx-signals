@@ -155,6 +155,37 @@ def test_system_backtest_runs_when_patterns_are_selected():
     assert off > on
 
 
+def test_mark_to_market_curve_sees_falls_the_realized_curve_hides():
+    """v0.70: drawdown/Sharpe come from the account valued at every close, not only on exit days."""
+    stocks, mkt = _universe()
+    kb = knowledge.build_kb(stocks, mkt)
+    for p in kb["patterns"]:
+        if p["name"] in ("support_bounce", "pullback_ema20", "bb_lower_bounce"):
+            p["is_selected"] = True
+    res = knowledge.system_backtest(stocks, mkt, kb, n_random=10, capital=5000, risk_cap=2.0, min_ratio=3.0)
+    assert res["sharpe_basis"] == "daily_mtm" and 0 < res["exposure_pct"] <= 100
+    assert res["mtm_max_drawdown_pct"] <= 0 and res["realized_max_drawdown_pct"] <= 0
+    assert res["max_drawdown_pct"] == res["realized_max_drawdown_pct"]     # research still compares on this
+    # the marked curve ends where the realized account ends (every trade closed by then)
+    split = kb["_split"]
+    days = mkt["ew"].index[mkt["ew"].index >= split]
+    C = knowledge._candidates(stocks, kb)
+    A = knowledge._allocate(stocks, mkt, kb, C, capital=5000, risk_cap=2.0, min_ratio=3.0)
+    eq, ex = knowledge.mtm_curve(stocks, A["trades"], A["start"], days)
+    last_exit = max(t["exit"] for t in A["trades"])
+    assert abs(float(eq.loc[eq.index >= last_exit].iloc[0]) - A["final"]) < 1e-6 * A["final"]
+    assert float(ex.max()) <= 1.0 + 1e-9 and float(ex.min()) >= 0.0
+    # a hand-made trade: bought at 100, fell to 80, closed at 110 -> the curve shows the dip, the realized one doesn't
+    st = stocks[0]
+    i = 50
+    st2 = dict(st)
+    st2["open"] = st["open"].copy(); st2["close"] = st["close"].copy()
+    st2["open"][i + 1] = 100.0; st2["close"][i + 1] = 90.0; st2["close"][i + 2] = 80.0
+    t = {"_si": 0, "_i": i, "_j": i + 3, "value": 1000.0, "ret": 10.0, "cost": 0.0}
+    eq2, _ = knowledge.mtm_curve([st2], [t], 1000.0, st["dates"][i:i + 6])
+    assert list(eq2.round(6))[:5] == [1000.0, 900.0, 800.0, 1100.0, 1100.0]
+
+
 def test_bearish_market_decisions_serialize():
     """Regression: numpy bools from a bearish-market gate must still write to JSON."""
     import run

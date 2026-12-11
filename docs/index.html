@@ -488,8 +488,8 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.69.0';
+const CHANGES=[["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.70.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -578,6 +578,9 @@ function verdictOf(p,kind){const C=p.committee||{};
   return{cls:'v-wait',t:'👀 استنى وراقب',w:kind==='dec'?(p.why||'لسه مش مكتملة'):'قريبة تبقى فرصة، بس لسه مش مكتملة'}}
 
 /* ---------- confidence ring ---------- */
+/* v0.70: the confidence model separates good and bad setups only a little (AUC about 0.54 on unseen years),
+   so a precise "47%" promises more than it knows: the card says which of three bands it's in */
+function confBand(v){return v==null?'—':v>=55?'أعلى من العادي':v>=48?'عادية':'أقل من العادي'}
 function ring(v){
   const r=31,C=2*Math.PI*r,val=v==null?0:Math.max(0,Math.min(100,v));
   const col=v==null?'#475569':val>=60?'#2bb673':val>=50?'#9cc97a':val>=42?'#e8a33d':'#8b95a8';
@@ -641,7 +644,7 @@ function watchRow(p,i){
     <div class="wr-q"><span class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</span><span class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':''}</span></div></div>
    ${ladder(p)}
    ${(()=>{const R=riskOf(p);return `<div class="wr-rk"><span class="tag ${R.lvl[1]}">خطورة ${R.lvl[0]} ${L(R.score+'%')}</span>${R.k===0?'<small class="dn">متدخلش دلوقتي</small>':R.k<1?`<small>لو دخلت: ${L(Math.round(R.k*100)+'%')} من المبلغ</small>`:''}</div>`})()}
-   <div class="wr-f"><span>ثقة <b>${p.conf!=null?L(p.conf+'%'):'—'}</b></span><span>لجنة <b>${C.agree!=null?L(C.agree+'/3'):'—'}</b></span><span>مدة <b>${holdTxt(p.hold)}</b></span></div>
+   <div class="wr-f"><span>ثقة <b>${confBand(p.conf)}</b></span><span>لجنة <b>${C.agree!=null?L(C.agree+'/3'):'—'}</b></span><span>مدة <b>${holdTxt(p.hold)}</b></span></div>
    ${special?`<div class="wr-tag">${esc(V.w)}</div>`:''}</div>`}
 /* what the recommended amount can end at: stop / average of similar trades / target, in pounds, after fees */
 function outcome(p,big){
@@ -662,7 +665,9 @@ function outcome(p,big){
    <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:0 0 auto">${lbl}</div>
     <svg viewBox="0 0 ${W} ${hgt}" style="flex:1;min-width:0;height:${hgt}px" role="img" aria-label="لو ضرب الوقف ${Math.round(lose)} جنيه، لو وصل الهدف ${Math.round(win)} جنيه">
      <line x1="${mid}" y1="0" x2="${mid}" y2="${hgt}" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/>${bars}</svg></div>
-   ${p.conf!=null?`<div class="m" style="margin-top:6px;font-size:11.5px">احتمال المكسب حوالي ${L(p.conf+'%')} • بعد العمولة • تقدير من الاختبار، مش مضمون${big?'. أسوأ من الوقف ممكن يحصل لو السهم فتح نازل تحته.':''}</div>`:''}</div>`}
+   ${p.conf!=null?`<div class="m" style="margin-top:6px;font-size:11.5px">الثقة ${confBand(p.conf)} (حوالي ${L(p.conf+'%')} احتمال مكسب بعد العمولة) • النموذج بيفرق بين الفرص بشكل محدود، فالرقم تقريبي ومش مضمون${big?'. أسوأ من الوقف ممكن يحصل لو السهم فتح نازل تحته.':''}</div>`:''}
+   ${(()=>{const lim=+(p.entry_max||p.entry),t=`شراء ${tk(p.symbol)} • الكمية ${R.q} سهم • أمر بسعر حد ${f(lim)} • صالح لجلسة واحدة • بعد التنفيذ: وقف ${f(+p.stop)} وهدف ${f(+p.target)}`;
+     return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.18);font-size:12px;line-height:1.8">📝 <b>أمر ثاندر الجاهز:</b> ${esc(t)}<div class="btns" style="margin-top:4px"><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-copy="${esc(t)}" onclick="event.stopPropagation();copy(this.dataset.copy)">انسخ الأمر</button></div><div class="m" style="font-size:11px">لو السهم فتح أعلى من ${f(lim)} ما تدخلش (قاعدة الفجوة). حط الأمر بالليل أو قبل الافتتاح.</div></div>`})()}</div>`}
 /* ---------- how risky is entering THIS card right now: every part is shown, nothing hidden ---------- */
 function riskOf(p){
   const ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},mk=(DATA&&DATA.market)||{},W=(p.warn||[]).join(' '),C=p.committee||{};
@@ -904,10 +909,24 @@ async function renderHouse(){
   document.querySelectorAll('.tw[data-s]').forEach(el=>el.onclick=()=>{buzz();openStock(el.dataset.s)});
   const sh=document.getElementById('sh');if(sh){sh.style.cursor='pointer';sh.addEventListener('click',()=>openChat())}
   $('tchs').onclick=async()=>{const t=($('tch').value||'').trim();if(t.length<4)return toast('اكتب الموضوع الأول');
-    const topic=(DATA&&DATA.shady_teach_topic)||'egx-shady-teach-7f3a91c2';
+    const topic=store.get('teach_topic','')||(DATA&&DATA.teach_private?'':'egx-shady-teach-7f3a91c2');
+    if(!topic)return toast('اكتب اسم قناة التعليم الخاصة في الإعدادات الأول');
     try{const r=await fetch('https://ntfy.sh/'+encodeURIComponent(topic),{method:'POST',body:t});if(!r.ok)throw 0;
       const a=JSON.parse(store.get('taught','[]'));a.push({text:t,date:cairoParts(new Date()).date});store.set('taught',JSON.stringify(a.slice(-20)));
       buzz();toast('وصلت لشادي ✓ هيذاكرها في أول جلسة');renderHouse()}catch(e){toast('ما وصلتش، جرّب تاني')}}}
+function liveTestBox(){
+  // v0.70: the live test, judged by rules written down before its results (engine/livetest.py)
+  const T=((DATA.journal||{}).live_test);if(!T)return '';
+  const ic={early:'⏳',on_track:'✅',behind:'⚠️',pass:'🏆',fail:'🛑'}[T.status]||'',cls={on_track:'ok',pass:'ok',fail:'bad'}[T.status]||'';
+  const B=T.backtest||{},cell=(a,b)=>`<td><span class="ltr">${a==null?'—':a}</span></td><td><span class="ltr">${b==null?'—':b}</span></td>`;
+  return `<div class="glass note ${cls}"><b>${ic} الاختبار الحي (شروطه اتكتبت قبل النتايج)</b>
+   <div class="m" style="margin-top:4px">${esc(T.verdict_ar||'')}</div>
+   <div class="bar" style="height:8px;margin-top:8px"><i style="width:${T.progress_pct||0}%;background:linear-gradient(90deg,#7c8cff,#22d3ee)"></i></div>
+   <div class="m" style="font-size:12px;margin-top:4px">${L(T.n)} من ${L(T.target_n)} صفقة مقفولة • ${L(T.open)} مفتوحة${T.gated_open?` • ${L(T.gated_open)} إشارة في أيام السوق المقفول مش محسوبة`:''}</div>
+   <table class="mvg" style="margin-top:8px"><tr><th></th><th>الحي</th><th>الاختبار القديم</th></tr>
+    <tr><td>متوسط الصفقة بعد العمولة</td>${cell(T.avg_net_pct!=null?pc(T.avg_net_pct,2):null,B.avg_net_pct!=null?pc(B.avg_net_pct,2):null)}</tr>
+    <tr><td>نسبة الكسب</td>${cell(T.win_rate_pct!=null?T.win_rate_pct+'%':null,B.win_rate_pct!=null?B.win_rate_pct+'%':null)}</tr></table>
+   <div class="m" style="font-size:12px;margin-top:6px;line-height:1.8">الشروط من ${esc(T.start)}: الحكم عند ${L(T.target_n)} صفقة. ينجح لو المتوسط ${L(T.pass_min_avg_pct)}% أو أكتر وقوته الإحصائية ${L(T.pass_t)} أو أكتر. يفشل بدري لو بعد ${L(T.early_n)} صفقة بان إنه خسران بوضوح. الإشارات اللي في أيام السوق المقفول مش محسوبة، لأن النظام ما كانش هيدخلها.</div></div>`}
 function todayBanner(P){
   // the whole day in three lines: what to do, your open trades, and whether the live record still matches the test
   const fills=(()=>{try{return JSON.parse(store.get('fills','[]'))||[]}catch(e){return[]}})().filter(x=>!x.sell);
@@ -1131,6 +1150,7 @@ function renderMine(){
    ${execBox()}
    ${(()=>{const D=DATA.drift;if(!D)return'';const st={collecting:['⏳',`بيجمع: ${D.n} من ${D.min_trades} صفقات قبل أول حكم`,''],in_line:['✅','الواقع ماشي زي الاختبار','ok'],better:['🚀','الواقع أحسن من الاختبار','ok'],worse:['🛑','الواقع أوحش من الاختبار بفرق مش صدفة: الدخول متوقف','bad']}[D.status]||['','',''];
      return `<div class="glass note ${st[2]}"><b>${st[0]} مراقبة الأداء الحقيقي</b><div class="m" style="margin-top:4px">${st[1]}${D.live_mean!=null?` • متوسط الصفقة الورقية ${pc(D.live_mean,2)} مقابل ${pc(D.bt_mean,2)} في الاختبار`:''}${D.z!=null?` • الفرق ${L(D.z)} خطأ معياري`:''}</div><div class="m" style="margin-top:4px">لو الواقع بقى أوحش من الاختبار بأكتر من خطأين معياريين بعد 10 صفقات، النظام بيوقف الدخول لوحده لحد ما يرجع.</div></div>`})()}
+   ${liveTestBox()}
    <p class="m" style="margin:10px 4px">بعد حوالي 20 صفقة مقفولة هنعرف هل الواقع ماشي زي الاختبار.</p>
    ${(J.history||[]).length?`<details class="glass note"><summary><b>📒 صفقات النظام الورقية اللي اتقفلت (${L((J.history||[]).length)})</b></summary>
     ${(J.history||[]).slice().reverse().map(p=>`<div class="row"><span>${tk(p.symbol)} <span class="m">من ${L(esc(p.entry_date||'-'))} لـ ${L(esc(p.exit_date||'-'))}</span></span><b class="${(p.ret||0)>0?'up':'dn'}">${pc(p.ret,2)} <span class="m">${esc(p.status==='skipped'?'ما اتنفذتش':({stop:'وقف',target:'هدف',time:'انتهت المدة',timeout:'انتهت المدة'})[p.exit_reason]||'')}</span></b></div>`).join('')}
@@ -1484,7 +1504,7 @@ function renderTrust(){
      <div class="bar" style="height:10px"><i id="tc-b2" style="width:0;background:#64748b"></i></div>
      ${(BT.system||{}).index_cagr_pct!=null?`<div class="row" style="border:0;padding:8px 0 2px"><span>لو اشتريت كل الأسهم السايلة بالتساوي وسبتها</span><b class="ltr">${pc(BT.system.index_cagr_pct,1)}</b></div>
      <div class="bar" style="height:10px"><i id="tc-b3" style="width:0;background:#a78bfa"></i></div>`:''}</div>
-    <div class="kpis" style="margin-top:12px"><div class="glass kpi"><b id="tc-dd" class="dn">0%</b><span>أقصى نزول</span></div>
+    <div class="kpis" style="margin-top:12px"><div class="glass kpi"><b id="tc-dd" class="dn">0%</b><span id="tc-ddl">أقصى نزول</span></div>
      <div class="glass kpi"><b id="tc-win">0%</b><span>نسبة الكسب</span></div><div class="glass kpi"><b id="tc-cost">0%</b><span>العمولة/صفقة</span></div></div>
     <div class="kpis" style="margin-top:8px"><div class="glass kpi"><b id="tc-pf">—</b><span>معامل الربح ${qq('معامل الربح')}</span></div>
      <div class="glass kpi"><b id="tc-sh">—</b><span>شارب ${qq('شارب')}</span></div><div class="glass kpi"><b id="tc-ex">—</b><span>متوسط الصفقة ${qq('متوسط الصفقة')}</span></div></div>
@@ -1553,9 +1573,12 @@ function renderTrust(){
     let r=G.find(x=>x.capital===c&&x.best)||G.find(x=>x.capital===c)||{};const bank=(BT.money||{}).bank_rate_pct||20;
     $('tc-cap').textContent=num(c)+' ج';
     const TY=typical(c,r.cagr_pct,r.max_drawdown_pct);r=Object.assign({},r,{cagr_pct:TY.cagr,max_drawdown_pct:TY.dd});
-    const good=r.cagr_pct>bank&&r.max_drawdown_pct>-25,ok=r.cagr_pct>0;
+    // v0.70: the fall the account really went through (valued at every close), when the research has it
+    const ddShow=r.mtm_max_drawdown_pct!=null?Math.min(r.mtm_max_drawdown_pct,r.max_drawdown_pct||0):r.max_drawdown_pct;
+    if($('tc-ddl'))$('tc-ddl').textContent=r.mtm_max_drawdown_pct!=null?'أقصى نزول (يومي)':'أقصى نزول';
+    const good=r.cagr_pct>bank&&(ddShow==null||ddShow>-25),ok=r.cagr_pct>0;
     const v=$('tc-verd');v.className='tag '+(good?'go':ok?'wt':'no');v.textContent=good?'يستاهل':ok?'أقل من البنك':'خسران';
-    countUp($('tc-cagr'),r.cagr_pct||0,1,'%');countUp($('tc-dd'),r.max_drawdown_pct||0,0,'%');countUp($('tc-win'),r.win_rate_pct||0,0,'%');countUp($('tc-cost'),r.avg_cost_pct||0,2,'%');
+    countUp($('tc-cagr'),r.cagr_pct||0,1,'%');countUp($('tc-dd'),ddShow||0,0,'%');countUp($('tc-win'),r.win_rate_pct||0,0,'%');countUp($('tc-cost'),r.avg_cost_pct||0,2,'%');
     $('tc-pf').textContent=r.profit_factor!=null?(+r.profit_factor).toFixed(2):'—';$('tc-pf').className=r.profit_factor>=1.5?'up':r.profit_factor!=null&&r.profit_factor<1?'dn':'';
     $('tc-sh').textContent=r.sharpe!=null?(+r.sharpe).toFixed(2):'—';$('tc-sh').className=r.sharpe>=1?'up':r.sharpe!=null&&r.sharpe<0?'dn':'';
     $('tc-ex').textContent=r.expectancy_pct!=null?(r.expectancy_pct>0?'+':'')+(+r.expectancy_pct).toFixed(2)+'%':'—';
@@ -1567,6 +1590,9 @@ function renderTrust(){
     $('tc-yr').innerHTML=`لو حطيت ${num(c)} ج: بعد سنة يبقوا حوالي <b style="color:var(--tx)">${num(end)} ج</b> (البنك: ${num(c*(1+bank/100))} ج) • حوالي ${Math.round((r.trades||0)/yrs)} صفقة في السنة • ${r.slots===1?'صفقة واحدة في نفس الوقت':'صفقتين في نفس الوقت'}`;
     const MC=c===((BT.money||{}).capital)?BT.monte_carlo:(BT.at_recommended_capital&&c===BT.at_recommended_capital.capital?BT.at_recommended_capital.monte_carlo:null);
     if(TY.lo!=null)$('tc-yr').innerHTML+=`<br>🎲 الرقم الواقعي: غالبًا ${pc(TY.cagr,0)} في السنة، وبيتراوح من ${pc(TY.lo,0)} لـ ${pc(TY.hi,0)} حسب الصفقات اللي بتلحقها (التشغيلة الواحدة طلعت ${pc(TY.single,0)})${TY.scaled?' • مقدّر من رأس مال قريب':''}`;
+    const U=(BT.system||{}).usd;if(U&&U.system_cagr_usd_pct!=null)$('tc-yr').innerHTML+=`<br>💵 بالدولار (الجنيه نزل من ${U.egp_per_usd_start} لـ ${U.egp_per_usd_end}): النظام ${pc(U.system_cagr_usd_pct,1)} في السنة، والسوق كله ${pc(U.index_total_usd_pct,0)} في الفترة كلها مقابل ${pc(U.system_total_usd_pct,0)} للنظام`;
+    if(r.exposure_pct!=null)$('tc-yr').innerHTML+=`<br>⏳ فلوسك كانت جوه السوق ${L(Math.round(r.exposure_pct)+'%')} من الوقت في المتوسط، والباقي كاش`;
+    if(c<2500)$('tc-yr').innerHTML+=`<br><b class="dn">⚠️ تحت 2,500 ج العمولة الثابتة (2 ج للأمر وحد أدنى 1 ج للرقابة) بتاكل جزء كبير من المكسب، والاختبار على 1,000 ج طلع أقل من البنك. الأفضل تبدأ من 2,500 ج أو أكتر.</b>`;
     if(MC)$('tc-yr').innerHTML+=`<br>📊 المدى المتوقع في سنة (8 من كل 10 مرات في المحاكاة): من ${pc(MC.p10_pct,0)} لـ ${pc(MC.p90_pct,0)} • احتمال تخسر في السنة ${L(MC.p_loss_pct+'%')}`;
     buzz()};
   $('tc-r').oninput=upd;upd();
@@ -1602,7 +1628,11 @@ function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="marg
   $('sheet-c').querySelectorAll('[id^="s_"]').forEach(el=>el.id=el.id.slice(2));$('settings').innerHTML='';bindSettings();
   $('sheet-c').insertAdjacentHTML('beforeend',`<div class="m" style="margin:14px 0 6px">حجم الخط</div><div class="btns" style="margin-top:0">${[1,1.15,1.3].map(z=>`<button class="btn ${(+store.get('zoom',1))===z?'':'ghost'}" data-z="${z}">${z===1?'عادي':z===1.15?'كبير':'أكبر'}</button>`).join('')}</div>
    ${APP&&APP.status?`<h3>🩺 فحص التطبيق</h3><div id="ack">${appCheck()}</div><div class="btns"><button class="btn ghost" id="ckn">افحص دلوقتي</button><button class="btn ghost" id="nset">إعدادات الإشعارات</button></div>`:''}
-   ${DATA&&DATA.push_topic?`<h3>📲 تنبيهات من السيرفر (احتياطي)</h3><div class="m" style="line-height:1.9">لو أندرويد بيقفل التطبيق في الخلفية والمنبه بيتأخر: ثبّت تطبيق <b>ntfy</b> من Google Play، ودوس + واكتب اسم القناة دي:<br><b class="ltr" style="font-size:15px;color:var(--tx)">${esc(DATA.push_topic)}</b><br>كل قرار وكل تنبيه خروج هيوصلك منه حتى لو التطبيق مقفول. القناة فيها قرارات النظام بس (نفس اللي في الصفحة)، وصفقاتك ورأس مالك مش بيتبعتوا.</div><div class="btns"><button class="btn ghost" id="ptc">انسخ اسم القناة</button><a class="btn ghost" href="https://ntfy.sh/${esc(DATA.push_topic)}" target="_blank" rel="noopener">افتح القناة</a></div>`:''}
+   ${DATA?`<h3>📲 تنبيهات من السيرفر (احتياطي)</h3><div class="m" style="line-height:1.9">لو أندرويد بيقفل التطبيق في الخلفية والمنبه بيتأخر: ثبّت تطبيق <b>ntfy</b> من Google Play، ودوس + واكتب اسم القناة. كل قرار وكل تنبيه خروج هيوصلك منها حتى لو التطبيق مقفول.</div>
+    ${DATA.push_private?`<div class="m" style="line-height:1.9">✅ القناة خاصة: اسمها مش منشور في أي ملف عام. اكتبه هنا عشان يتحفظ على موبايلك بس.</div>`:`<div class="m" style="line-height:1.9;color:var(--r)">⚠️ القناة لسه عامة (<b class="ltr">egx-signals-58254d5ee5</b>): أي حد يعرف اسمها يقدر يبعتلك تنبيه مزيف. اعمل اسم خاص في أسرار GitHub (NTFY_TOPIC) واشترك فيه بدلها.</div>`}
+    <div class="m" style="margin-top:6px">قناة التنبيهات الخاصة</div><input id="ptopic" class="ltr" dir="ltr" autocomplete="off" spellcheck="false" style="width:100%" value="${esc(store.get('push_topic',''))}" placeholder="egx-…">
+    <div class="m" style="margin-top:6px">قناة تعليم شادي الخاصة${DATA.teach_private?'':' (لسه عامة)'}</div><input id="ttopic" class="ltr" dir="ltr" autocomplete="off" spellcheck="false" style="width:100%" value="${esc(store.get('teach_topic',''))}" placeholder="egx-…">
+    <div class="btns"><button class="btn ghost" id="ptsave">احفظ على الموبايل</button>${store.get('push_topic','')||!DATA.push_private?`<button class="btn ghost" id="ptc">انسخ اسم قناة التنبيهات</button>`:''}</div>`:''}
    <h3>📤 تصدير السجل</h3><div class="m">صفقاتك وصفقات النظام الورقية كملف CSV يفتح في Excel.</div><div class="btns"><button class="btn ghost" id="csv1">صفقاتي</button><button class="btn ghost" id="csv2">صفقات النظام الورقية</button></div>
    <h3>🔒 بياناتك فين؟</h3><div class="m" style="line-height:1.9">رأس مالك وصفقاتك متخزنين على موبايلك بس، ومش بيتبعتوا لأي سيرفر. التطبيق بيقرا ملف الإشارات العام من GitHub ومش بيبعت حاجة. مفيش حسابات ولا مفاتيح سرية جوه التطبيق. لو مسحت التطبيق، صفقاتك بتتمسح، فاعمل نسخة احتياطية من فوق.<br>ده تحليل آلي، مش توصية استثمارية، والقرار والتنفيذ مسؤوليتك.</div>
    <h3>معنى الكلمات</h3>${Object.entries(GL).map(([k,v])=>`<div class="row" style="display:block"><b>${esc(k)}</b><div class="m">${esc(v)}</div></div>`).join('')}
@@ -1611,7 +1641,9 @@ function openSettings(){renderSettings();$('sheet-c').innerHTML='<h3 style="marg
   $('onbAgain').onclick=()=>{closeSheet();onboarding(true)};
   if($('ckn'))$('ckn').onclick=()=>{try{APP.checkNow()}catch(_){}$('ack').innerHTML='<div class="m">بيفحص…</div>';setTimeout(()=>{if($('ack'))$('ack').innerHTML=appCheck()},5000)};
   if($('nset'))$('nset').onclick=()=>{try{APP.openNotificationSettings()}catch(_){}};
-  if($('ptc'))$('ptc').onclick=()=>{copy(DATA.push_topic);toast('اتنسخ')};
+  if($('ptc'))$('ptc').onclick=()=>{copy(store.get('push_topic','')||'egx-signals-58254d5ee5');toast('اتنسخ')};
+  if($('ptsave'))$('ptsave').onclick=()=>{const ok=v=>!v||/^[A-Za-z0-9_-]{8,64}$/.test(v),p=($('ptopic').value||'').trim(),t=($('ttopic').value||'').trim();
+    if(!ok(p)||!ok(t))return toast('الاسم حروف إنجليزي وأرقام و - بس');store.set('push_topic',p);store.set('teach_topic',t);buzz();toast('اتحفظ على موبايلك بس')};
   $('csv1').onclick=()=>exportCSV('my-trades.csv',fills());
   $('csv2').onclick=()=>exportCSV('paper-trades.csv',((DATA&&DATA.journal)||{}).history||[]);
   $('sbg').classList.add('on');$('sheet').classList.add('on')}

@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, burst, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, burst, livetest, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine import safejson
 from engine.agents import Scout, Analyst, Executive
 
@@ -403,6 +403,9 @@ def strategy_validated(out_dir):
 
 # server push (ntfy.sh): reaches the phone even when Android has stopped the app. The alerts carry only the
 # system's public decisions (the same as signals.json); your own trades and capital never leave the phone.
+# On ntfy.sh the topic NAME is the password: whoever knows it can post to it. v0.70 stops writing the topic
+# names into the public signals.json; set the repo secrets NTFY_TOPIC and SHADY_TEACH_TOPIC to private names
+# and subscribe to those. Until then the old public names keep working (and the page says they're public).
 DEFAULT_NTFY_TOPIC = "egx-signals-58254d5ee5"
 PRIO = {"exit": 5, "risk": 4, "entry": 4, "decision": 3}
 
@@ -825,12 +828,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "champion": {"status_ar": champion.status_ar(champ_st), "note": champ_note, "champion": champ_st.get("champion"),
                         "challenger": champ_st.get("challenger"), "score": champ_st.get("score"),
                         "history": (champ_st.get("history") or [])[-5:]},
-           "drift": drift, "push_topic": push_topic(),
+           "drift": drift, "push_private": bool(os.environ.get("NTFY_TOPIC")),
            "journal": {"summary": jsum, "by_factor": jr.by_factor(journal),
                        "shadow": jr.shadow_summary(journal, (bt.get("system") or {}).get("avg_ret_pct")),
                        "burst": jr.shadow_summary(journal, book_name="burst"),
                        "ideas": jr.shadow_summary(journal, book_name="ideas"),
                        "signals": jr.paper_summary(journal, "signals", (bt or {}).get("signals_bench")),
+                       "live_test": livetest.evaluate(journal, (bt or {}).get("system")),
                        "active": [p for p in journal["positions"] if p["status"] in ("pending", "open")],
                        "history": [p for p in journal["positions"] if p["status"] in jr.CLOSED][-20:]},
            "picks": approved, "errors": (errors + scout["errors"])[:60],
@@ -868,7 +872,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             shady_tick(out_dir, now, session, scout, exe, quotes or {}, out["alerts"])
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"shady: {type(e).__name__}: {str(e)[:60]}")
-    out["shady_teach_topic"] = "egx-shady-teach-7f3a91c2"
+    out["teach_private"] = bool(os.environ.get("SHADY_TEACH_TOPIC"))
     if champ_st:
         champion.save(out_dir, champ_st)
     _save(os.path.join(out_dir, "signals.json"), out)
