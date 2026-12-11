@@ -142,7 +142,7 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
-EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3 + 1   # + idle cash in the market
+EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3 + 1 + 2   # + idle cash in the market + 2 new-information signals
 
 
 def chase_cands(stocks, kb, C, jump=0.05, vol=1.5, near_high=None, vol_up=False):
@@ -883,6 +883,16 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                                    "passed": [x for x in scan if (x["t"] or 0) >= bar], "top": scan[:5]}
             except Exception as e:  # noqa: BLE001
                 errors.append(f"alpha_scan: {type(e).__name__}: {str(e)[:80]}")
+            try:   # new-information signals, one pre-registered batch (engine/newsig.py), counted as trials
+                from engine import newsig
+                from statistics import NormalDist
+                n_all = (alpha_x.get("scan") or {}).get("trials", 68)   # already counts these 2 (EXTRA_TRIALS)
+                ns_bar = round(NormalDist().inv_cdf(1 - 0.05 / (2 * n_all)), 2)
+                new_signals = newsig.evaluate(stocks, mkt, {s_: p_.get("sector") for s_, p_ in profiles.items()},
+                                              kb["_split"], ns_bar)
+                alpha_x["new_signals"] = {"trials": n_all, "t_bar": ns_bar, "rows": new_signals}
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"new_signals: {type(e).__name__}: {str(e)[:80]}")
             passive = {"from": str(months[0]), "to": str(months[-1]), "dividends": div,
                        "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None], "alpha": alpha_x}
     except Exception as e:  # noqa: BLE001
