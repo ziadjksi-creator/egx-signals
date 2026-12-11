@@ -107,3 +107,40 @@ def curve_stats(monthly_rets):
     dd = float((eq / eq.cummax() - 1).min() * 100)
     return {"cagr_pct": round(float(eq.iloc[-1] ** (1 / years) - 1) * 100, 1), "max_dd_pct": round(dd, 1),
             "months": int(len(r))}
+
+
+# Egypt: the central bank's overnight deposit rate (%, from the date it took effect). A money-market fund pays
+# roughly this minus ~2 points of fees, so it is what idle cash could really have earned month by month.
+# After the last listed change the rate is held flat (an estimate, shown as such in the app).
+CBE_DEPOSIT = [("2016-11", 14.75), ("2017-05", 16.75), ("2017-07", 18.75), ("2018-02", 17.75), ("2018-03", 16.75),
+               ("2019-02", 15.75), ("2019-08", 14.25), ("2019-09", 13.25), ("2019-11", 12.25), ("2020-03", 9.25),
+               ("2020-09", 8.75), ("2020-11", 8.25), ("2022-03", 9.25), ("2022-05", 11.25), ("2022-10", 13.25),
+               ("2022-12", 16.25), ("2023-03", 18.25), ("2023-08", 19.25), ("2024-02", 21.25), ("2024-03", 27.25),
+               ("2025-04", 25.0), ("2025-05", 24.0), ("2025-08", 22.0), ("2025-10", 21.0)]
+FUND_FEE_PTS = 2.0
+
+
+def cash_monthly(months):
+    """Monthly return of a money-market fund over the given 'YYYY-MM' months (deposit rate minus fees)."""
+    out = []
+    for m in months:
+        r = next((v for d, v in reversed(CBE_DEPOSIT) if d <= str(m)), CBE_DEPOSIT[0][1])
+        out.append((1 + max(r - FUND_FEE_PTS, 0) / 100) ** (1 / 12) - 1)
+    return pd.Series(out, index=[str(m) for m in months])
+
+
+def alpha_beta(strat, market, cash):
+    """Monthly excess returns of the strategy regressed on the market's: alpha (% a year), beta, alpha's t.
+    Alpha is what the trading adds beyond riding the market; t below ~2 means it can't be told from zero."""
+    df = pd.concat([pd.Series(strat), pd.Series(market), pd.Series(cash)], axis=1).dropna()
+    if len(df) < 18:
+        return None
+    y, x = (df.iloc[:, 0] - df.iloc[:, 2]).to_numpy(float), (df.iloc[:, 1] - df.iloc[:, 2]).to_numpy(float)
+    X = np.c_[np.ones(len(x)), x]
+    coef, *_ = np.linalg.lstsq(X, y, rcond=None)
+    resid = y - X @ coef
+    s2 = float(resid @ resid) / max(len(y) - 2, 1)
+    se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X)))
+    return {"alpha_pct": round(float(coef[0]) * 1200, 1), "beta": round(float(coef[1]), 2),
+            "t": round(float(coef[0] / se[0]), 2) if se[0] > 0 else None, "months": int(len(y)),
+            "r2": round(float(1 - resid.var() / y.var()), 2) if y.var() > 0 else None}

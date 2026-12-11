@@ -843,10 +843,23 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             if div and div.get("ew_pct"):
                 rows.append({"key": "ew_tr", "ar": f"كل الأسهم بالتساوي + التوزيعات (تقدير {div['ew_pct']:g}% في السنة، قبل الضريبة)",
                              **(overfit.curve_stats(ew_r + (1 + div["ew_pct"] / 100) ** (1 / 12) - 1) or {})})
-            rows.append({"key": "cash", "ar": f"صندوق نقدي ({BANK_RATE_PCT * 0.9:g}% ثابت، تقدير)",
-                         **(overfit.curve_stats(pd.Series([(1 + BANK_RATE_PCT * 0.9 / 100) ** (1 / 12) - 1] * len(months), index=months)) or {})})
+            cash_m = overfit.cash_monthly(months)
+            rows.append({"key": "cash", "ar": "صندوق نقدي (فايدة البنك المركزي ناقص 2% مصاريف، شهر بشهر)",
+                         **(overfit.curve_stats(cash_m) or {})})
+            # the same trades, with the idle half of the account parked in a money-market fund instead of 0%
+            me_x = ref.get("monthly_exp")
+            if me_x:
+                ex_m = pd.Series({k: v for k, v in me_x}, dtype=float).reindex(months).fillna(0)
+                sweep = sm + (1 - ex_m) * cash_m
+                rows.insert(1, {"key": "system_sweep", "ar": "نفس الصفقات + الكاش الفاضي في صندوق نقدي",
+                                **(overfit.curve_stats(sweep) or {}), "idle_pct": round(float((1 - ex_m).mean() * 100), 1)})
+            # how much of the result is the market itself: monthly regression on all liquid stocks (with dividends)
+            mk_tr = ew_r + ((1 + div["ew_pct"] / 100) ** (1 / 12) - 1 if div and div.get("ew_pct") else 0)
+            ab = {"ew": overfit.alpha_beta(sm, mk_tr, cash_m)}
+            if me_x:
+                ab["ew_sweep"] = overfit.alpha_beta(sweep, mk_tr, cash_m)
             passive = {"from": str(months[0]), "to": str(months[-1]), "dividends": div,
-                       "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None]}
+                       "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None], "alpha": ab}
     except Exception as e:  # noqa: BLE001
         errors.append(f"passive: {type(e).__name__}: {str(e)[:80]}")
     # stop-fill stress: EGX limit-down days can keep a stop from filling, so every stop exit costs 2% more

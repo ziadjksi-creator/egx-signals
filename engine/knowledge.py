@@ -461,6 +461,11 @@ def system_backtest(stocks, mkt, kb, fee=FEE_PCT_PER_SIDE, max_pos=MAX_POS, n_ra
         months = pd.period_range(split, end, freq="M")
         me = cs.groupby(cs.index.to_period("M")).last().reindex(months).ffill().fillna(1.0)
         res["monthly_eq"] = [[str(k), round(float(v), 5)] for k, v in me.items()]
+        # the share of the account invested, month by month: the rest sat idle as cash (and earned nothing here)
+        if len(days) > 20:
+            mx = mexp.reindex(cs.index).fillna(0).clip(0, 1)
+            res["monthly_exp"] = [[str(k), round(float(v), 4)] for k, v in
+                                  mx.groupby(mx.index.to_period("M")).mean().reindex(months).fillna(0).items()]
     # how much of the result comes from a handful of trades: the account compounded without the 5 biggest winners
     contrib = np.array([x["ret"] / 100 * x["weight"] for x in trades])
     top = np.argsort(-contrib)[:5]
