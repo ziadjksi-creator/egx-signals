@@ -1,6 +1,6 @@
 {
- "version": "0.83.0",
- "generated_at": "2026-12-11T20:57:06Z",
+ "version": "0.84.0",
+ "generated_at": "2026-12-11T21:04:46Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -52,10 +52,10 @@
   }
  },
  "app": {
-  "name": "1.3.3",
-  "code": 19,
-  "sha": "2d51892",
-  "at": "2026-12-11T12:55:15Z"
+  "name": "1.3.4",
+  "code": 20,
+  "sha": "77401bc",
+  "at": "2026-12-11T20:57:17Z"
  },
  "calendar": {
   "holidays": {
@@ -9609,6 +9609,90 @@
   ]
  },
  "levels": {
+  "GIHD.CA": {
+   "support": 47.0,
+   "resistance": 55.44,
+   "pivot": {
+    "p": 49.077,
+    "r1": 51.833,
+    "s1": 45.653
+   },
+   "poc": 47.978,
+   "beta": 2.32,
+   "rs_pct": -19.4
+  },
+  "ETEL.CA": {
+   "support": 134.1,
+   "resistance": 140.0,
+   "pivot": {
+    "p": 133.227,
+    "r1": 136.983,
+    "s1": 126.963
+   },
+   "poc": 134.85,
+   "beta": 1.32,
+   "rs_pct": 9.9
+  },
+  "ZEOT.CA": {
+   "support": 13.03,
+   "resistance": 13.2,
+   "pivot": {
+    "p": 13.107,
+    "r1": 13.413,
+    "s1": 12.573
+   },
+   "poc": 12.986,
+   "beta": 2.27,
+   "rs_pct": 8.0
+  },
+  "SAUD.CA": {
+   "support": 22.85,
+   "resistance": 23.95,
+   "pivot": {
+    "p": 22.2,
+    "r1": 22.7,
+    "s1": 21.4
+   },
+   "poc": 21.975,
+   "beta": 1.01,
+   "rs_pct": 10.4
+  },
+  "ACGC.CA": {
+   "support": 13.15,
+   "resistance": 14.1,
+   "pivot": {
+    "p": 13.563,
+    "r1": 13.977,
+    "s1": 13.127
+   },
+   "poc": 14.007,
+   "beta": 0.9,
+   "rs_pct": 5.2
+  },
+  "JUFO.CA": {
+   "support": 21.71,
+   "resistance": 22.7,
+   "pivot": {
+    "p": 22.167,
+    "r1": 22.623,
+    "s1": 21.633
+   },
+   "poc": 21.851,
+   "beta": 1.32,
+   "rs_pct": -11.0
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
+   },
+   "poc": 11.22,
+   "beta": 0.42,
+   "rs_pct": 17.8
+  },
   "AMII.CA": {
    "support": 7.74,
    "resistance": 10.78,
@@ -9645,29 +9729,17 @@
    "beta": 1.34,
    "rs_pct": -11.1
   },
-  "ZEOT.CA": {
-   "support": 13.03,
-   "resistance": 13.2,
+  "CIEB.CA": {
+   "support": 23.3,
+   "resistance": 23.73,
    "pivot": {
-    "p": 13.107,
-    "r1": 13.413,
-    "s1": 12.573
+    "p": 23.557,
+    "r1": 24.363,
+    "s1": 23.113
    },
-   "poc": 12.986,
-   "beta": 2.27,
-   "rs_pct": 8.0
-  },
-  "GIHD.CA": {
-   "support": 47.0,
-   "resistance": 55.44,
-   "pivot": {
-    "p": 49.077,
-    "r1": 51.833,
-    "s1": 45.653
-   },
-   "poc": 47.978,
-   "beta": 2.32,
-   "rs_pct": -19.4
+   "poc": 22.944,
+   "beta": 0.98,
+   "rs_pct": 3.0
   },
   "MOSC.CA": {
    "support": 257.0,
@@ -9681,42 +9753,6 @@
    "beta": 1.85,
    "rs_pct": -1.2
   },
-  "MILS.CA": {
-   "support": 126.31,
-   "resistance": 141.72,
-   "pivot": {
-    "p": 135.42,
-    "r1": 139.34,
-    "s1": 129.12
-   },
-   "poc": 126.5,
-   "beta": 2.54,
-   "rs_pct": -25.2
-  },
-  "CIEB.CA": {
-   "support": 23.3,
-   "resistance": 23.73,
-   "pivot": {
-    "p": 23.557,
-    "r1": 24.363,
-    "s1": 23.113
-   },
-   "poc": 22.944,
-   "beta": 0.98,
-   "rs_pct": 3.0
-  },
-  "SUGR.CA": {
-   "support": 55.06,
-   "resistance": 55.9,
-   "pivot": {
-    "p": 50.473,
-    "r1": 51.827,
-    "s1": 49.447
-   },
-   "poc": 50.458,
-   "beta": 1.04,
-   "rs_pct": -2.5
-  },
   "IDRE.CA": {
    "support": 40.05,
    "resistance": 43.99,
@@ -9728,42 +9764,6 @@
    "poc": 40.694,
    "beta": 2.34,
    "rs_pct": -19.3
-  },
-  "SAUD.CA": {
-   "support": 22.85,
-   "resistance": 23.95,
-   "pivot": {
-    "p": 22.2,
-    "r1": 22.7,
-    "s1": 21.4
-   },
-   "poc": 21.975,
-   "beta": 1.01,
-   "rs_pct": 10.4
-  },
-  "JUFO.CA": {
-   "support": 21.71,
-   "resistance": 22.7,
-   "pivot": {
-    "p": 22.167,
-    "r1": 22.623,
-    "s1": 21.633
-   },
-   "poc": 21.851,
-   "beta": 1.32,
-   "rs_pct": -11.0
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
-   },
-   "poc": 11.22,
-   "beta": 0.42,
-   "rs_pct": 17.8
   },
   "CSAG.CA": {
    "support": 36.5,
@@ -9777,29 +9777,29 @@
    "beta": 1.13,
    "rs_pct": 8.9
   },
-  "ACGC.CA": {
-   "support": 13.15,
-   "resistance": 14.1,
+  "MILS.CA": {
+   "support": 126.31,
+   "resistance": 141.72,
    "pivot": {
-    "p": 13.563,
-    "r1": 13.977,
-    "s1": 13.127
+    "p": 135.42,
+    "r1": 139.34,
+    "s1": 129.12
    },
-   "poc": 14.007,
-   "beta": 0.9,
-   "rs_pct": 5.2
+   "poc": 126.5,
+   "beta": 2.54,
+   "rs_pct": -25.2
   },
-  "ETEL.CA": {
-   "support": 134.1,
-   "resistance": 140.0,
+  "SUGR.CA": {
+   "support": 55.06,
+   "resistance": 55.9,
    "pivot": {
-    "p": 133.227,
-    "r1": 136.983,
-    "s1": 126.963
+    "p": 50.473,
+    "r1": 51.827,
+    "s1": 49.447
    },
-   "poc": 134.85,
-   "beta": 1.32,
-   "rs_pct": 9.9
+   "poc": 50.458,
+   "beta": 1.04,
+   "rs_pct": -2.5
   }
  },
  "market_extra": {
@@ -10235,16 +10235,16 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3744.3,
-    "d1": -0.04,
-    "d20": -3.6,
+    "last": 3743.3,
+    "d1": -0.07,
+    "d20": -3.7,
     "date": "2026-12-11"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 82.89,
-    "d1": -8.08,
+    "last": 82.91,
+    "d1": -8.06,
     "d20": -13.5,
     "date": "2026-12-11"
    }
@@ -11322,7 +11322,8 @@
       "avg": 1.642,
       "n": 228,
       "raw_win": 54.4,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.0,
@@ -11331,8 +11332,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 7,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -11347,6 +11351,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11433,11 +11438,15 @@
       "avg": 0.959,
       "n": 231,
       "raw_win": 52.8,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 9,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -11454,6 +11463,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11538,11 +11548,15 @@
       "avg": 1.407,
       "n": 273,
       "raw_win": 54.2,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 22,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -11559,6 +11573,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11641,7 +11656,8 @@
       "avg": 0.792,
       "n": 279,
       "raw_win": 51.6,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.0,
@@ -11650,8 +11666,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 13,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -11667,6 +11686,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11749,11 +11769,15 @@
       "avg": 0.528,
       "n": 21,
       "raw_win": 47.6,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 5,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -11768,6 +11792,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11850,11 +11875,15 @@
       "avg": 1.073,
       "n": 253,
       "raw_win": 52.2,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 5,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -11869,6 +11898,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11949,11 +11979,15 @@
       "avg": 2.554,
       "n": 64,
       "raw_win": 64.1,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 4,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -11970,6 +12004,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -12056,7 +12091,8 @@
       "avg": 0.573,
       "n": 273,
       "raw_win": 48.0,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.0,
@@ -12065,8 +12101,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 4,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 6,
@@ -12081,6 +12120,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -12161,11 +12201,15 @@
       "avg": 1.274,
       "n": 44,
       "raw_win": 52.3,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 5,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12181,6 +12225,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -12261,7 +12306,8 @@
       "avg": 1.369,
       "n": 259,
       "raw_win": 52.9,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.0,
@@ -12270,8 +12316,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 5,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12287,6 +12336,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -12365,11 +12415,15 @@
       "avg": -0.625,
       "n": 162,
       "raw_win": 39.5,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 46,
+     "conf_ref": 46,
+     "conf_real": false,
      "beats_pct": 25,
-     "exp_ret": 0.58,
+     "exp_ret": 0.31,
+     "exp_ret_ref": 0.58,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12384,12 +12438,13 @@
      ],
      "conf_base": 46,
      "conf_notes": [],
+     "conf_rank": 46,
      "committee": {
       "votes": [
        {
         "who": "spec",
         "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.58%"
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.31% بعد عمولة ثاندر"
        },
        {
         "who": "fund",
@@ -12468,7 +12523,8 @@
       "avg": 0.694,
       "n": 275,
       "raw_win": 52.4,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.0,
@@ -12477,8 +12533,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 4,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12494,6 +12553,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -12577,7 +12637,8 @@
       "avg": 1.308,
       "n": 269,
       "raw_win": 52.4,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.0,
@@ -12586,8 +12647,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 4,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12603,6 +12667,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -12681,7 +12746,8 @@
       "avg": 0.334,
       "n": 274,
       "raw_win": 45.6,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "news": {
       "score": 0.2,
@@ -12690,8 +12756,11 @@
       "at": "2026-12-11T18:20:49+00:00"
      },
      "conf": 47,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 5,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12709,6 +12778,7 @@
      "conf_notes": [
       "+2 الأخبار"
      ],
+     "conf_rank": 47,
      "committee": {
       "votes": [
        {
@@ -12790,11 +12860,15 @@
       "avg": 0.936,
       "n": 303,
       "raw_win": 53.8,
-      "market_win": 47.8
+      "market_win": 47.8,
+      "real_cost": false
      },
      "conf": 45,
+     "conf_ref": 45,
+     "conf_real": false,
      "beats_pct": 4,
-     "exp_ret": 0.52,
+     "exp_ret": 0.25,
+     "exp_ret_ref": 0.52,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12809,6 +12883,7 @@
      ],
      "conf_base": 45,
      "conf_notes": [],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
