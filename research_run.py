@@ -855,11 +855,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                                 **(overfit.curve_stats(sweep) or {}), "idle_pct": round(float((1 - ex_m).mean() * 100), 1)})
             # how much of the result is the market itself: monthly regression on all liquid stocks (with dividends)
             mk_tr = ew_r + ((1 + div["ew_pct"] / 100) ** (1 / 12) - 1 if div and div.get("ew_pct") else 0)
-            ab = {"ew": overfit.alpha_beta(sm, mk_tr, cash_m)}
+            alpha_x = {"ew": overfit.alpha_beta(sm, mk_tr, cash_m)}
             if me_x:
-                ab["ew_sweep"] = overfit.alpha_beta(sweep, mk_tr, cash_m)
+                alpha_x["ew_sweep"] = overfit.alpha_beta(sweep, mk_tr, cash_m)
             passive = {"from": str(months[0]), "to": str(months[-1]), "dividends": div,
-                       "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None], "alpha": ab}
+                       "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None], "alpha": alpha_x}
     except Exception as e:  # noqa: BLE001
         errors.append(f"passive: {type(e).__name__}: {str(e)[:80]}")
     # stop-fill stress: EGX limit-down days can keep a stop from filling, so every stop exit costs 2% more
