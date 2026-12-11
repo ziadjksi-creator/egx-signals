@@ -31,6 +31,7 @@ Hard limits (each has a test in tests/test_team.py):
 """
 import datetime as dt
 import math
+from zoneinfo import ZoneInfo
 
 import numpy as np
 
@@ -525,7 +526,6 @@ def standup(st, sig, today, now_iso):
     if bz is not None:
         bits.append(f"دقة توقعاتي لحكمك (Brier، الأقل أحسن): {bz}")
     try:
-        from zoneinfo import ZoneInfo
         hr = dt.datetime.fromisoformat(now_iso).astimezone(ZoneInfo("Africa/Cairo")).hour
     except (ValueError, TypeError):
         hr = 10

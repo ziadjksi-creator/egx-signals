@@ -280,4 +280,4 @@ def test_team_writes_no_message_with_a_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/team.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "math", "numpy", ":shadia", ":evolution", ":shady_mind"}, mods   # no model, no journal, no rules
+    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind"}, mods   # no model, no journal, no rules
