@@ -41,4 +41,4 @@ jobs:
           SHADY_TEACH_TOPIC: ${{ secrets.SHADY_TEACH_TOPIC }}   # private name for teaching Shady from the app
       - name: Commit
         run: |
-          scripts/commit_outputs.sh "update signals" docs/signals.json docs/brief.json docs/calendar.json docs/champion.json docs/shady_live.json docs/stocks.json docs/registry.json docs/news_feed.json docs/state.json docs/journal.json docs/news.json data/archive data/library
+          scripts/commit_outputs.sh "update signals" docs/signals.json docs/brief.json docs/calendar.json docs/champion.json docs/shady_live.json docs/stocks.json docs/desk.json docs/registry.json docs/news_feed.json docs/state.json docs/journal.json docs/news.json data/archive data/library

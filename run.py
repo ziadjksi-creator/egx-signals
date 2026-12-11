@@ -860,6 +860,16 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "picks": approved, "errors": (errors + scout["errors"])[:60],
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
+    if provider == "yahoo" and session == "closed" and final.get("date") == bar_date and str(today_cairo) == str(bar_date):
+        # booked the same evening only: a weekend of news before a Thursday-close booking would leak into the test
+        try:   # the analyst desk: an AI picks from the most liquid stocks, judged forward only (engine/desk.py)
+            from engine import desk
+            dk = desk.run(os.path.join(out_dir, "desk.json"), os.environ.get("GEMINI_API_KEY", "").strip(), bar_date,
+                          locals().get("stocks") or {}, (uni or {}).get("profiles") or {}, news_map,
+                          {s_: d_["close"] for s_, d_ in dfs.items()}, [d["symbol"] for d in exe["decisions"]], out["errors"])
+            out["desk"] = dk.get("summary")
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"desk: {type(e).__name__}: {str(e)[:80]}")
     if provider == "yahoo":
         refresh_brief(out_dir, out, bt, out["errors"])
     out["brief"] = _brief(out_dir, out, bt)
