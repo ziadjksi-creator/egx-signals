@@ -660,7 +660,8 @@ def refresh(st, sig=None):
     t = T(st)
     t["beliefs"] = beliefs(st)
     t["goal"] = goal(st, sig)
-    t["people"] = dict(people(st), **council.members(st))
+    from . import designer      # late import: designer reads this module
+    t["people"] = dict(people(st), **council.members(st), **(designer.members(st) if st.get("design") else {}))
     t["status_ar"] = STATUS_AR
     t["brier"] = brier(st)
     return t

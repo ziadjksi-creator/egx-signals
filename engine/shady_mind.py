@@ -164,6 +164,12 @@ def research(key, question, lesson=None, team_note=None):
               + (f"ملاحظة عن أفكارك اللي فاتت (من أرقامك أنت): {lesson}\n" if lesson else "")
               + (f"اللي اتعلمته إنت وشاديه لحد دلوقتي (من نتايج حقيقية، ابني عليه ومتكررش فكرة سقطت):\n{team_note}\n" if team_note else "")
               + (_sys_note() + "\n") + "\nالسؤال: " + question)
+    return grounded(key, prompt, question)
+
+
+def grounded(key, prompt, question):
+    """(text, [{title, uri}], model): one Gemini call with Google Search for a prompt; open sources about
+    question if that search is out of quota. Raises on failure. Shared by Shady's study and سليم's design study."""
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
                        "generationConfig": {"temperature": 0.3}}).encode()
     last = None

@@ -94,3 +94,14 @@ changes. The owner can send a task to any of the four from the app ("مهمة ج
 `[نادر @key]`, `[رشيد @key]` or `[شاديه @key]` on the same private ntfy topic goes to that member, at most two a
 round; Rashid answers in the next round, Nader and Shadia at night. The home tab is now an isometric office that places
 each of the four by what the files say they are doing. Nothing here touches a trading rule, the account or money.
+
+**The designer (`engine/designer.py`, 0.86.0).** سليم audits the app itself (`docs/index.html`) every round, day and
+night, from the page's own CSS against Apple's Human Interface Guidelines, Samsung One UI / Material and WCAG: touch
+target height (44px), text contrast (4.5:1), the smallest font, how many font sizes, tabs in the bottom bar (5),
+reduce-motion, physical vs logical left/right, and the gzip size the phone downloads. He may change only two design
+settings himself, in `docs/design.json`: the smallest height of buttons and tabs (40-48px, off by default) and how much
+lighter secondary text is (0-30%). A change is kept only if re-running the audit with it improves that check and
+breaks no other, at most one a day; every change is logged and the owner can undo it ("[سليم] رجّع"), after which he
+won't redo it on his own. Anything bigger is a proposal the owner approves or declines from the app; he never edits the
+page's code, a trading rule or money. One grounded Gemini search a day in Shady's hours (two if the owner sent a topic)
+for his design study, with sources.

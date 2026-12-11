@@ -31,4 +31,4 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SHADY_TEACH_TOPIC: ${{ secrets.SHADY_TEACH_TOPIC }}   # private name for teaching Shady from the app
       - name: Commit
-        run: scripts/commit_outputs.sh "shady round" docs/employee.json
+        run: scripts/commit_outputs.sh "shady round" docs/employee.json docs/design.json

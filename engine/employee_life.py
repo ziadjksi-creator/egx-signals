@@ -23,6 +23,7 @@ from . import journal as jr
 from . import shady_mind
 from . import news
 from . import safejson
+from . import designer
 from . import shadia
 from . import shifts
 from . import team
@@ -430,6 +431,10 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
         team.day_round(st, dfs, sig, act, today, now.isoformat(timespec="seconds"), level(st["xp"])["n"], reviews=reviews, ideas=ideas)
     except Exception as e:  # noqa: BLE001 - the team's talk must never cost the round
         act("search_fail", f"اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
+    try:   # سليم, the designer: audits the app, one tested small change at most, proposals, one design study a day
+        designer.round_(st, out_dir, today, now.isoformat(timespec="seconds"), act, key)
+    except Exception as e:  # noqa: BLE001 - his round must never cost the day
+        act("search_fail", f"سليم: الفحص وقف ({type(e).__name__})", 0, "desk")
     st["mind"] = shadia.mind(st, forward)
     st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])
@@ -497,6 +502,10 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         team.night_close(st, sig, today, now_iso, ideas=ideas, dfs=dfs, level_n=lv, act=act)
     except Exception as e:  # noqa: BLE001
         act("search_fail", f"شاديه: اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
+    try:   # سليم works nights too, without the model: the audit, his small tested changes and proposals
+        designer.round_(st, out_dir, today, now_iso, act, None)
+    except Exception as e:  # noqa: BLE001
+        act("search_fail", f"سليم: الفحص وقف ({type(e).__name__})", 0, "desk")
     st["mind"] = shadia.mind(st, forward)
     st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])

@@ -40,8 +40,8 @@ REFRESH_DAYS = 45
 FOCUS_DAYS = 7
 TASKS_PER_ROUND = 2
 LOOKED_AT = ("ثابتة", "متابعة", "مختلفين عليها")
-MEMBERS = ("شادي", "شاديه", NADER, RASHID)
-_TASK_RE = re.compile(r"^\s*\[\s*(شادي|شاديه|شادية|نادر|رشيد)\s*(?:@\s*([^\]]{1,200}))?\]\s*(.*)$", re.S)
+MEMBERS = ("شادي", "شاديه", NADER, RASHID, "سليم")
+_TASK_RE = re.compile(r"^\s*\[\s*(شادي|شاديه|شادية|نادر|رشيد|سليم)\s*(?:@\s*([^\]]{1,200}))?\]\s*(.*)$", re.S)
 
 
 def _team():
