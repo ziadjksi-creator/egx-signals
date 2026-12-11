@@ -1697,3 +1697,12 @@ def test_employee_report_is_rewritten_when_the_final_numbers_move(tmp_path):
     assert employee.refresh_if_stale(d, _brief_sig(adv=1, final=False), key="") is None   # never mid-session
     stale_problem = employee.refresh_if_stale(d, sig, problems=[{"what": "مشكلة"}], key="")
     assert stale_problem and stale_problem["facts"]["problems"] == ["مشكلة"]      # problems are part of the match
+
+
+def test_report_writer_reads_an_up_day_in_a_down_trend_correctly():
+    from engine import employee
+    r = employee.readable(employee.facts(_brief_sig(idx=0.69), None))
+    assert r["متوسط_السوق_النهارده"] == "طلع 0.69%" and r["اتجاه_السوق_العام_في_الأسابيع_اللي_فاتت"] == "هابط"
+    assert employee._move(-1.2) == "نزل 1.2%" and employee._move(None) == "مش متاح"
+    old = dict(employee.write(tempfile.mkdtemp(), _brief_sig(), key=""), rev=1)      # written by the older writer
+    assert not employee.matches(old, _brief_sig())

@@ -56,16 +56,24 @@ def facts(sig, journal_view, learned=None, bt=None, feed=None):
     }
 
 
+def _move(x):
+    """'+0.69' -> 'طلع 0.69%': the direction in words, so a down trend is never written as a down day."""
+    if x is None:
+        return "مش متاح"
+    x = float(x)
+    return "ثابت" if x == 0 else f"{'طلع' if x > 0 else 'نزل'} {abs(x):g}%"
+
+
 def readable(f):
     """The facts with plain Arabic labels, so the writer can't misread a code name (breadth50, true...)."""
     m = f["market"]
     rg = {"bull": "صاعد", "bear": "هابط", "neutral": "محايد"}.get(m.get("regime"), "غير معروف")
     return {
         "تاريخ_الجلسة": f.get("date"),
-        "اتجاه_السوق": rg,
+        "اتجاه_السوق_العام_في_الأسابيع_اللي_فاتت": rg,
         "نسبة_الأسهم_اللي_سعرها_فوق_متوسط_آخر_50_يوم": f"{m.get('breadth50')}%",
         "عدد_الأسهم_اللي_طلعت_النهارده": m.get("advancers"), "عدد_الأسهم_اللي_نزلت_النهارده": m.get("decliners"),
-        "تغير_متوسط_السوق_النهارده": f"{m.get('index_change_pct')}%",
+        "متوسط_السوق_النهارده": _move(m.get("index_change_pct")),
         "الدخول_في_صفقات_جديدة_متوقف_بسبب_ضعف_السوق": "أيوه" if m.get("gate_closed") else "لا",
         "قرار_النظام": f.get("decision"),
         "الأسهم_في_قرار_النظام": [{"السهم": w["sym"], "رأي_اللجنة": w.get("verdict"), "اشتري_بحد_أقصى": w.get("entry_max"),
@@ -133,9 +141,13 @@ def fingerprint(f):
     return json.dumps({k: (f or {}).get(k) for k in FP_KEYS}, ensure_ascii=False, sort_keys=True, default=str)
 
 
+# raise when the way the report is written changes, so the saved report is written again once
+WRITER_REV = 2
+
+
 def matches(brief, sig, learned=None, bt=None):
     """True when the saved report states the same numbers as today's signals."""
-    if not brief or not brief.get("facts"):
+    if not brief or not brief.get("facts") or brief.get("rev") != WRITER_REV:
         return False
     return fingerprint(brief["facts"]) == fingerprint(facts(sig, None, learned, bt))
 
@@ -173,7 +185,7 @@ def write(out_dir, sig, journal_view=None, learned=None, bt=None, feed=None, key
     if not text:
         text, model = template(f), "template"
     out = {"at": now.isoformat(timespec="seconds"), "date": f.get("date"), "model": model, "text": text[:3000],
-           "facts": f, "error": err}
+           "facts": f, "error": err, "rev": WRITER_REV}
     with open(os.path.join(out_dir, "brief.json"), "w", encoding="utf-8") as fh:
         safejson.dump(out, fh, ensure_ascii=False, indent=1)
     return out
