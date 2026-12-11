@@ -446,6 +446,21 @@ def _bootstrap_final(state, prev):
     return day
 
 
+def block_mismatched(exe, symbols):
+    """Two price sources disagree by more than the tolerance for these stocks: one of them is wrong (bad tick,
+    unadjusted split, stale bar). No new entry is taken on a price we cannot trust, whatever the signal says."""
+    bad, n = set(symbols or []), 0
+    if not bad:
+        return 0
+    for d in exe.get("decisions", []):
+        if d["symbol"] in bad and (d["action"] in ("ادخل", "مؤهل") or d.get("shadow_ok") or d.get("paper_ok")):
+            d.update(action="راقب", reason="مصدرين الأسعار مختلفين عن بعض (ياهو وتريدنج فيو)، فمستنيين يتأكد السعر قبل أي دخول",
+                     shadow_ok=False, paper_ok=False, price_mismatch=True)
+            n += 1
+    exe["eligible"] = [e for e in exe.get("eligible", []) if e["symbol"] not in bad]
+    return n
+
+
 def source_check(dfs, quotes, tol=2.0):
     """Stocks whose Yahoo close and TradingView price for the same day differ by more than tol %."""
     out, compared = [], 0
@@ -627,6 +642,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         scout["market"]["decliners"] = sum(1 for x in qd if x < 0)
         scout["market"]["breadth_source"] = "quotes"
     health["source_check"] = source_check({k: v for k, v in dfs.items() if k not in tv_bar}, quotes)
+    health["source_check"]["blocked"] = block_mismatched(exe, [m["symbol"] for m in health["source_check"]["mismatch"]])
     names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
     # cards first, then open trades, then the stocks being watched (at most 8 per request, cached 3 h)
     news_syms = list(dict.fromkeys([e["symbol"] for e in exe["eligible"][:4]]

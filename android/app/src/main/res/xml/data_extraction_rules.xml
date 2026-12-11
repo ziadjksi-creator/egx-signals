@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12+: the trades and settings move with the user to a new phone. -->
+<!-- Android 12+: settings and the native mirror move to a new phone. The WebView storage (app_webview) is left out on
+     purpose: it holds the personal Gemini key, which must never be backed up. -->
 <data-extraction-rules>
     <cloud-backup>
         <include domain="sharedpref" path="." />
         <include domain="database" path="." />
-        <include domain="file" path="app_webview" />
     </cloud-backup>
     <device-transfer>
         <include domain="sharedpref" path="." />
         <include domain="database" path="." />
-        <include domain="file" path="app_webview" />
     </device-transfer>
 </data-extraction-rules>

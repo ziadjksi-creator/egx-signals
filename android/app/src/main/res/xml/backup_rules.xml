@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 11 and older: back up the settings and the page's own storage (where the trades live). -->
+<!-- Android 11 and older: back up settings and the native mirror of trades/favourites/capital. NOT the WebView's own
+     storage (app_webview): it holds the personal Gemini key, which must never leave the phone. Trades are also restorable
+     from the JSON backup the app saves to Downloads. -->
 <full-backup-content>
     <include domain="sharedpref" path="." />
     <include domain="database" path="." />
-    <include domain="file" path="app_webview" />
 </full-backup-content>

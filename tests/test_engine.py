@@ -1713,3 +1713,15 @@ def test_report_writer_reads_an_up_day_in_a_down_trend_correctly():
     assert employee._move(-1.2) == "نزل 1.2%" and employee._move(None) == "مش متاح"
     old = dict(employee.write(tempfile.mkdtemp(), _brief_sig(), key=""), rev=1)      # written by the older writer
     assert not employee.matches(old, _brief_sig())
+
+
+def test_price_mismatch_blocks_new_entry():
+    import run
+    exe = {"decisions": [{"symbol": "A.CA", "action": "ادخل", "shadow_ok": True, "paper_ok": True},
+                         {"symbol": "B.CA", "action": "ادخل", "shadow_ok": True, "paper_ok": True}],
+           "eligible": [{"symbol": "A.CA"}, {"symbol": "B.CA"}]}
+    assert run.block_mismatched(exe, ["A.CA"]) == 1
+    a, b = exe["decisions"]
+    assert a["action"] == "راقب" and not a["shadow_ok"] and not a["paper_ok"] and a["price_mismatch"]
+    assert b["action"] == "ادخل" and [e["symbol"] for e in exe["eligible"]] == ["B.CA"]
+    assert run.block_mismatched(exe, []) == 0
