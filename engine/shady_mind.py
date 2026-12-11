@@ -464,7 +464,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
             act("taught", f"لقى رسالة منك: {m['text'][:80]}", 0, "door")
     lib = st.setdefault("library", [])
     done_q = {x["topic"] for x in lib}
-    picked = [x for x in q if x["q"] not in done_q][:max_topics]
+    from . import shady_growth as growth   # late import: growth reads nothing from here
+    picked = growth.pick(st, q, done_q, max_topics, today, salt=len(lib))
     if not key or not picked:
         if picked:
             act("idle", "كان عايز يذاكر بس مفتاح Gemini مش متاح النهارده", 0, "shelf")
@@ -474,12 +475,13 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
             e = tour(st, key, sig, act, today, force=True)
             if e:
                 lib.append({"date": today, "topic": item["q"], "from": item.get("from"), "summary": e["summary"],
-                            "points": e["points"], "sources": [APP_SRC], "model": e["model"], "checked": e["checked"]})
+                            "points": e["points"], "sources": [APP_SRC], "model": e["model"], "checked": e["checked"],
+                            "tag": growth.tag_of(item)})
                 q[:] = [x for x in q if x["q"] != item["q"]]
                 continue
         act("search", f"بيدوّر على النت: {item['q'][:90]}", 0, "screen")
         try:
-            lesson = (st.get("mind") or {}).get("lesson")
+            lesson = " ".join(x for x in ((st.get("mind") or {}).get("lesson"), growth.evo_hint(st)) if x) or None
             text, srcs, model = research(key, item["q"], lesson=lesson) if lesson else research(key, item["q"])
         except Exception as e:  # noqa: BLE001
             act("search_fail", f"البحث ما نجحش ({str(e)[:40]})، هيرجعله بعدين", 0, "screen")
@@ -507,8 +509,10 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
                 pass
         entry = {"date": today, "topic": item["q"], "from": item.get("from"), "summary": str(J.get("summary") or text)[:900],
                  "points": [str(p)[:240] for p in (J.get("points") or [])][:5], "sources": srcs, "model": model,
-                 "checked": J.get("checked")}
-        lib.append(entry)
+                 "checked": J.get("checked"), "tag": growth.tag_of(item)}
+        growth.schedule(entry, today)
+        if not (item.get("review_of") and growth.merge_review(st, item, entry, today)):
+            lib.append(entry)
         q[:] = [x for x in q if x["q"] != item["q"]]
         act("study", f"ذاكر \"{item['q'][:60]}\" من {len(srcs)} مصدر", 12 + 3 * min(len(srcs), 4), "shelf")
         for p in entry["points"][:2]:

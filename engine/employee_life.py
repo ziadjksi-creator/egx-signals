@@ -373,6 +373,16 @@ ROUND_GAP_MIN = 25     # a study round at most every ~25 minutes (the heartbeat 
 ROUND_TOPICS = 1
 
 
+def _grow(st, today, act):
+    """His growth after a round: a daily diary line, and the summary the app shows."""
+    from . import shady_growth
+    try:
+        shady_growth.reflect(st, today, act)
+        st["mind"]["growth"] = shady_growth.summary(st, today)
+    except Exception:  # noqa: BLE001 - growth is a bonus, it must never cost him the round
+        pass
+
+
 def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None):
     """One study round inside his working hours (engine/shifts.py): a topic from his queue (the advanced one
     about candles and heavier methods once the basics are done), tested on history when it gives a testable idea.
@@ -420,6 +430,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None)
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
     st["mind"] = shadia.mind(st, forward)
+    _grow(st, today, act)
     st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])
     meta.update(date=today, block=sh["block"], last_round=now.isoformat(timespec="seconds"),
@@ -473,6 +484,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None):
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
     st["mind"] = shadia.mind(st, forward)
+    _grow(st, today, act)
     st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])
     st["level"], st["traits"] = level(st["xp"]), traits(st)

@@ -44,6 +44,14 @@ What keeps it honest (each has a test in `tests/test_evolution.py`):
 - on pure noise it finds nothing; on an edge that existed only in the past, the holdout kills it.
 Nothing here changes a trading rule: an idea that survives is only followed on paper.
 
+### Shady grows (`engine/shady_growth.py`)
+
+Shady's interests are learned from outcomes: topics are grouped into tags, a tag whose ideas survived Shadia's strict
+check gets more of his time (smoothed, with a novelty bonus and a date-seeded exploration slot). What he studied is
+re-read after 3, 7, 21 and 60 days and the new reading replaces the old one (history kept). His mood is computed from
+the last judged ideas, and he writes one diary line a day. All of it only changes what he studies next; it cannot
+touch the trading rules.
+
 ## Development
 
 ```bash
