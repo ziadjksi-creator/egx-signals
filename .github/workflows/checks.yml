@@ -26,10 +26,10 @@ jobs:
         run: |
           v=$(cat VERSION)
           grep -q "const UI_VERSION='$v';" docs/index.html || { echo "UI_VERSION != VERSION ($v)"; exit 1; }
-      - name: the page's script must parse
+      - name: the page's scripts must parse (each <script> block on its own; the page has a boot guard plus the app)
         run: |
-          python3 -c "import re;open('/tmp/page.js','w').write(re.search(r'<script>(.*)</script>', open('docs/index.html').read(), re.S).group(1))"
-          node --check /tmp/page.js
+          python3 -c "import re;b=re.findall(r'<script>(.*?)</script>', open('docs/index.html').read(), re.S);assert b,'no script';[open(f'/tmp/page{i}.js','w').write(x) for i,x in enumerate(b)];print(len(b),'script blocks')"
+          for f in /tmp/page*.js; do node --check "$f"; done
   codeql:
     runs-on: ubuntu-latest
     strategy:
