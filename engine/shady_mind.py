@@ -480,7 +480,9 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
     for m in (inbox(teach_topic or os.environ.get(TEACH_TOPIC_ENV) or TEACH_TOPIC) if key else []):
         if m["id"] not in st.setdefault("taught_ids", []):
             st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
-            q.insert(0, {"q": m["text"], "why": "طلب من صاحب البرنامج", "from": "عربي علّمني"})
+            # the owner's lessons go first and keep their order (first sent, first studied)
+            at = 1 + max((i for i, x in enumerate(q) if x.get("from") == TASK_FROM), default=-1)
+            q.insert(at, {"q": m["text"], "why": "طلب من صاحب البرنامج", "from": TASK_FROM})
             task_set(st, m["text"], "queued", today)
             act("taught", f"لقى رسالة منك: {m['text'][:80]}", 0, "door")
     lib = st.setdefault("library", [])
