@@ -409,6 +409,29 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
  .kp .v{font-size:28px}
 }
 @media(min-width:1500px){main{max-width:1240px}}
+
+/* ---- 0.71: header, slides, folds, fields ---- */
+header{padding:10px 16px 8px}
+.stat{display:flex;align-items:center;gap:8px;padding:8px 16px 2px}
+#vchip{flex:0 0 auto;font-size:11px;color:#e3b04b;border:1px solid rgba(227,176,75,.4);border-radius:999px;padding:2px 9px}
+.stat .pills{margin:0;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.stat .pills::-webkit-scrollbar{display:none}.stat .pill{flex:0 0 auto;white-space:nowrap}
+.vbar{display:flex;gap:6px;align-items:center;margin:2px 0 8px}
+.vbar button{border:1px solid var(--line);background:transparent;color:#93a39d;border-radius:999px;padding:4px 12px;font:inherit;font-size:12.5px}
+.vbar button.on{background:#e3b04b;color:#1b1b1b;border-color:#e3b04b;font-weight:700}
+.vbar .cnt{margin-inline-start:auto;font-size:12px;color:#93a39d}
+.slides{display:flex!important;flex-direction:row;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.slides::-webkit-scrollbar{display:none}
+.slides>*{flex:0 0 88%;scroll-snap-align:center;margin:0!important;min-width:0;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:6px 12px!important}
+.wlist.slides{background:none!important;border:0!important;box-shadow:none!important;padding:2px!important}
+.dots{display:flex;justify-content:center;gap:5px;margin:0 0 8px}.dots i{width:6px;height:6px;border-radius:50%;background:#3a4a46}.dots i.on{background:#e3b04b;width:16px;border-radius:4px}
+h2.fold{cursor:pointer;display:flex;align-items:center;gap:8px}
+h2.fold::after{content:'▾';margin-inline-start:auto;color:#93a39d;font-size:14px;transition:transform .2s}
+h2.fold.closed::after{transform:rotate(90deg)}
+.fold-hide{display:none!important}
+input[type=number],input[type=text],input[type=date],select{min-height:46px;font-size:16px!important;font-variant-numeric:tabular-nums}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#e3b04b!important;box-shadow:0 0 0 3px rgba(227,176,75,.18)}
+@media (prefers-reduced-motion:reduce){.slides{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -418,9 +441,8 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
     <h1><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#172427" stroke="#e3b04b" stroke-opacity=".55"/><path d="M8 6.5v11M16 5v13" stroke="#93a39d" stroke-width="1.4" stroke-linecap="round"/><rect x="6.2" y="9" width="3.6" height="6" rx="1" fill="#f2766b"/><rect x="14.2" y="7.5" width="3.6" height="7.5" rx="1" fill="#e3b04b"/></svg>إشارات البورصة المصرية</h1>
     <div style="display:flex;gap:8px"><button class="ib" id="cfg" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="ib" id="rf" aria-label="تحديث"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button></div>
   </div>
-  <div style="text-align:center;margin:-2px 0 4px"><span id="vchip" class="ltr" style="font-size:11px;color:#e3b04b;border:1px solid rgba(227,176,75,.4);border-radius:999px;padding:1px 9px"></span></div>
-  <div class="pills" id="pills"><span class="pill"><span class="dot"></span>بيحمّل…</span></div>
 </header>
+<div class="stat"><span id="vchip" class="ltr"></span><div class="pills" id="pills"><span class="pill"><span class="dot"></span>بيحمّل…</span></div></div>
 
 <main>
   <section class="view on" id="v-ops">
@@ -488,8 +510,8 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.70.1","مراجعة كود: عنوان قرار اليوم بقى بيتصحح لما إشارة تتوقف بسبب فرق الأسعار بين المصدرين، ويوم مكتبة الأخبار بقى بتوقيت القاهرة الحقيقي (صيفي وشتوي)"],["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.70.1';
+const CHANGES=[["0.71.0","شكل التطبيق اتطور: الهيدر بقى صغير والشرايط بتتسحب، كروت قرار اليوم وتحت المراقبة تتصفح شرايح أو قايمة، وتاب السوق بقى أقسام تتفتح واحد واحد، والخانات أكبر وبتتحدد لما تدوس عليها وEnter بينقل للي بعدها"],["0.70.1","مراجعة كود: عنوان قرار اليوم بقى بيتصحح لما إشارة تتوقف بسبب فرق الأسعار بين المصدرين، ويوم مكتبة الأخبار بقى بتوقيت القاهرة الحقيقي (صيفي وشتوي)"],["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.71.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -2281,6 +2303,44 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()})}catch(e){}
 window.addEventListener('offline',()=>{if(DATA)renderHead()});window.addEventListener('online',()=>{NETFAIL=false;load()});
 load();setInterval(load,60000);
+
+/* ---- 0.71: slides / folds / fields (work on whatever the renderers put in the page) ---- */
+(function(){
+  const get=(k,d)=>{try{return store.get(k,d)}catch(e){return d}},set=(k,v)=>{try{store.set(k,v)}catch(e){}};
+  // slides: the watchlist rows can be swiped one at a time, or listed (re-mounted every time the list is re-rendered)
+  function mountWatch(){
+    const host=document.getElementById('watch');if(!host)return;const box=host.querySelector('.wlist');if(!box||box.dataset.sl)return;box.dataset.sl='1';
+    const rows=()=>[...box.children].filter(c=>!c.classList.contains('empty'));
+    const bar=document.createElement('div');bar.className='vbar';bar.innerHTML='<button data-m="s">📇 شرايح</button><button data-m="l">☰ قايمة</button><span class="cnt"></span>';
+    const dots=document.createElement('div');dots.className='dots';box.before(bar);box.after(dots);
+    const cur=()=>{const k=rows();if(!k.length)return 1;const c=box.getBoundingClientRect(),mid=c.left+c.width/2;let b=0,bd=1e9;k.forEach((e,i)=>{const r=e.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-mid);if(d<bd){bd=d;b=i}});return b+1};
+    const apply=()=>{const m=get('vw_watch','s'),n=rows().length,on=m==='s'&&n>=2;
+      box.classList.toggle('slides',on);dots.style.display=on?'':'none';bar.style.display=n>=2?'':'none';
+      bar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
+      const c=cur();bar.querySelector('.cnt').textContent=on?`${c} / ${n}`:`${n} سهم`;
+      dots.innerHTML=on?rows().slice(0,12).map((_,i)=>`<i class="${i+1===c?'on':''}"></i>`).join(''):''};
+    bar.onclick=e=>{const b=e.target.closest('button');if(!b)return;set('vw_watch',b.dataset.m);apply()};
+    let t=null;box.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(apply,60)},{passive:true});apply();
+  }
+  const wh=document.getElementById('watch');if(wh){new MutationObserver(()=>mountWatch()).observe(wh,{childList:true});mountWatch()}
+  // folds: long pages open one section at a time; the choice is remembered
+  function fold(secId){
+    const sec=document.getElementById(secId);if(!sec||sec.dataset.fd)return;sec.dataset.fd='1';
+    const hs=[...sec.children].filter(c=>c.tagName==='H2');
+    hs.forEach((h,i)=>{
+      const next=hs[i+1],body=[];let n=h.nextElementSibling;while(n&&n!==next){body.push(n);n=n.nextElementSibling}
+      if(!body.length)return;h.classList.add('fold');
+      const key='fd_'+secId+'_'+i;const closed=get(key,i>0?'1':'0')==='1';
+      const paint=c=>{h.classList.toggle('closed',c);body.forEach(b=>b.classList.toggle('fold-hide',c))};
+      paint(closed);h.onclick=()=>{const c=!h.classList.contains('closed');paint(c);set(key,c?'1':'0')};
+    });
+  }
+  fold('v-mkt');
+  // fields: tap selects the number, Enter moves on, and the keyboard offers decimals
+  document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=number]')){t.setAttribute('inputmode','decimal');t.setAttribute('enterkeyhint','next');setTimeout(()=>{try{t.select()}catch(x){}},0)}});
+  document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!(t&&t.matches&&t.matches('input[type=number]')))return;
+    const f=[...document.querySelectorAll('input[type=number]:not([disabled])')].filter(x=>x.offsetParent),i=f.indexOf(t);if(i>=0&&i<f.length-1){e.preventDefault();f[i+1].focus()}else t.blur()});
+})();
 </script>
 </body>
 </html>
