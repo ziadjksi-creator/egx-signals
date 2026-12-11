@@ -18,6 +18,7 @@ import re
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from zoneinfo import ZoneInfo
 from . import safejson
 
 # Arabic company names as the Egyptian press writes them, each checked against that company's English name
@@ -155,7 +156,7 @@ def add_to_library(lib_dir, items, now):
     """Append each headline ONCE (keyed by k) to data/library/YYYY/MM/DD.jsonl.
     Plain text, append-only and without the ~1.3 KB Google redirect link: git stores each 15-minute run as a
     small delta, where a rewritten .gz file was stored whole every time (the repo grew ~6 MB a day)."""
-    day = now.astimezone(dt.timezone(dt.timedelta(hours=2))).date()
+    day = now.astimezone(ZoneInfo("Africa/Cairo")).date()
     d = os.path.join(lib_dir, f"{day:%Y}", f"{day:%m}")
     os.makedirs(d, exist_ok=True)
     path = os.path.join(d, f"{day:%d}.jsonl")

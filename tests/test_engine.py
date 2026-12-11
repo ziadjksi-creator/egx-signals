@@ -1756,3 +1756,10 @@ def test_price_mismatch_blocks_new_entry():
     assert a["action"] == "راقب" and not a["shadow_ok"] and not a["paper_ok"] and a["price_mismatch"]
     assert b["action"] == "ادخل" and [e["symbol"] for e in exe["eligible"]] == ["B.CA"]
     assert run.block_mismatched(exe, []) == 0
+    exe["summary_ar"] = "القرار: 2 صفقة مناسبة لرأس المال (1,000 جنيه) بعد حساب العمولات."
+    exe["decisions"][0].update(action="ادخل", shadow_ok=True, paper_ok=True)
+    run.block_mismatched(exe, ["A.CA"])
+    assert "1 صفقة" in exe["summary_ar"]
+    exe2 = {"decisions": [{"symbol": "A.CA", "action": "ادخل"}], "eligible": [{"symbol": "A.CA"}], "summary_ar": "القرار: 1 صفقة مناسبة"}
+    run.block_mismatched(exe2, ["A.CA"])
+    assert exe2["summary_ar"].startswith("القرار: انتظار")

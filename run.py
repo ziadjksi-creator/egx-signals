@@ -461,6 +461,14 @@ def block_mismatched(exe, symbols):
                      shadow_ok=False, paper_ok=False, price_mismatch=True)
             n += 1
     exe["eligible"] = [e for e in exe.get("eligible", []) if e["symbol"] not in bad]
+    if n:   # the headline must say what the cards say
+        left = sum(1 for d in exe.get("decisions", []) if d["action"] == "ادخل")
+        tail = " (وضع تجريبي: النظام لسه ما أثبتش تفوقه على اختيار عشوائي.)" if exe.get("mode") == "trial" else ""
+        if left == 0:
+            exe["summary_ar"] = "القرار: انتظار. سعر السهم المرشح مختلف بين ياهو وتريدنج فيو، فالدخول موقوف لحد ما السعر يتأكد." + tail
+        else:
+            import re
+            exe["summary_ar"] = re.sub(r"القرار: \d+ صفقة", f"القرار: {left} صفقة", exe.get("summary_ar", ""), count=1)
     return n
 
 
