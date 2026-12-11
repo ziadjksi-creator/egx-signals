@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
             showText("الصفحة مش راضية تفتح على موبايلك.\n\nحدّث تطبيق Android System WebView من Google Play وافتح التطبيق تاني.\n\n" + e);
             return;
         }
+        web.setBackgroundColor(0xFF0B1416);   // the page's own dark background, before it has drawn
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
