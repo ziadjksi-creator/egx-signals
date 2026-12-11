@@ -1,6 +1,6 @@
 {
- "version": "0.79.1",
- "generated_at": "2026-12-11T18:50:50Z",
+ "version": "0.82.0",
+ "generated_at": "2026-12-11T19:41:22Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4748,17 +4748,17 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 5,
-  "versions": 5,
+  "runs": 6,
+  "versions": 6,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-11",
-   "version": "0.79.1",
+   "version": "0.82.0",
    "variants": 38,
-   "trials": 159,
+   "trials": 161,
    "pbo": 0.457,
-   "dsr": 0.995,
+   "dsr": 0.994,
    "oos_trades": 371,
    "oos_avg_ret_pct": 1.188,
    "cagr_pct": 49.5,
@@ -6413,7 +6413,7 @@
    "key": "overfit",
    "ok": true,
    "label_ar": "مش أحسن إعداد بالصدفة",
-   "detail_ar": "احتمال إن الإعداد المختار محظوظ (PBO): 46% من 70 تقسيمة • احتمال إن الميزة حقيقية بعد حساب 159 تجربة (Deflated Sharpe): 99.5%"
+   "detail_ar": "احتمال إن الإعداد المختار محظوظ (PBO): 46% من 70 تقسيمة • احتمال إن الميزة حقيقية بعد حساب 161 تجربة (Deflated Sharpe): 99.4%"
   },
   {
    "key": "fdr",
@@ -6931,7 +6931,7 @@
     "key": "overfit",
     "ok": true,
     "label_ar": "مش أحسن إعداد بالصدفة",
-    "detail_ar": "احتمال إن الإعداد المختار محظوظ (PBO): 46% من 70 تقسيمة • احتمال إن الميزة حقيقية بعد حساب 159 تجربة (Deflated Sharpe): 99.5%"
+    "detail_ar": "احتمال إن الإعداد المختار محظوظ (PBO): 46% من 70 تقسيمة • احتمال إن الميزة حقيقية بعد حساب 161 تجربة (Deflated Sharpe): 99.4%"
    },
    {
     "key": "fdr",
@@ -7762,16 +7762,16 @@
    "median_logit": 0.05
   },
   "dsr": {
-   "dsr": 0.995,
+   "dsr": 0.994,
    "sharpe_period": 0.529,
    "luck_benchmark": 0.224,
    "periods": 49,
-   "trials": 159,
+   "trials": 161,
    "skew": 0.88,
    "kurtosis": 3.19
   },
   "variants": 38,
-  "trials_counted": 159
+  "trials_counted": 161
  },
  "passive": {
   "from": "2022-12",
@@ -7871,8 +7871,8 @@
    },
    "scan": {
     "variants": 38,
-    "trials": 66,
-    "t_bar": 3.37,
+    "trials": 68,
+    "t_bar": 3.38,
     "over_2": 0,
     "passed": [],
     "top": [
@@ -7917,6 +7917,58 @@
       "r2": 0.33
      }
     ]
+   },
+   "new_signals": {
+    "trials": 68,
+    "t_bar": 3.38,
+    "rows": {
+     "drop_rebound": {
+      "label_ar": "ارتداد بعد نزول كبير (7% أو أكتر وقفل قريب من أقل سعر)",
+      "hold": 3,
+      "events": 3516,
+      "is": {
+       "days": 536,
+       "events": 2119,
+       "avg_excess_pct": -0.707,
+       "avg_net_pct": -1.786,
+       "beat_pct": 46.3,
+       "t": -1.31
+      },
+      "oos": {
+       "days": 396,
+       "events": 1397,
+       "avg_excess_pct": -0.192,
+       "avg_net_pct": -0.936,
+       "beat_pct": 45.7,
+       "t": -0.27
+      },
+      "t_bar": 3.38,
+      "passed": false
+     },
+     "sector_lag": {
+      "label_ar": "سهم وقع أكتر من قطاعه بـ 7% في 5 جلسات",
+      "hold": 5,
+      "events": 18936,
+      "is": {
+       "days": 1441,
+       "events": 11163,
+       "avg_excess_pct": -0.185,
+       "avg_net_pct": -1.008,
+       "beat_pct": 45.8,
+       "t": -0.86
+      },
+      "oos": {
+       "days": 971,
+       "events": 7773,
+       "avg_excess_pct": -0.286,
+       "avg_net_pct": -0.529,
+       "beat_pct": 41.4,
+       "t": -1.09
+      },
+      "t_bar": 3.38,
+      "passed": false
+     }
+    }
    }
   }
  },
@@ -8213,7 +8265,7 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 51810,
+    "n": 51809,
     "days": 2759,
     "avg_excess_pct": -0.183,
     "avg_ret_pct": 0.755,
@@ -8222,34 +8274,34 @@
    },
    {
     "label": "بيع",
-    "n": 153543,
+    "n": 153557,
     "days": 2948,
     "avg_excess_pct": -0.092,
     "avg_ret_pct": 1.052,
     "beat_pct": 42.4,
-    "t": -4.73
+    "t": -4.75
    },
    {
     "label": "محايد",
-    "n": 56620,
+    "n": 56657,
     "days": 2719,
-    "avg_excess_pct": -0.293,
-    "avg_ret_pct": 1.109,
+    "avg_excess_pct": -0.292,
+    "avg_ret_pct": 1.11,
     "beat_pct": 40.4,
     "t": -4.17
    },
    {
     "label": "شراء",
-    "n": 155080,
+    "n": 155029,
     "days": 2902,
-    "avg_excess_pct": -0.142,
-    "avg_ret_pct": 1.444,
+    "avg_excess_pct": -0.141,
+    "avg_ret_pct": 1.445,
     "beat_pct": 40.6,
-    "t": -1.93
+    "t": -1.92
    },
    {
     "label": "شراء قوي",
-    "n": 70446,
+    "n": 70447,
     "days": 2654,
     "avg_excess_pct": 0.882,
     "avg_ret_pct": 2.906,
@@ -8275,21 +8327,21 @@
     },
     {
      "label": "بيع",
-     "n": 59514,
+     "n": 59522,
      "days": 975,
-     "avg_excess_pct": -0.107,
-     "avg_ret_pct": 1.714,
+     "avg_excess_pct": -0.109,
+     "avg_ret_pct": 1.713,
      "beat_pct": 39.2,
-     "t": -4.02
+     "t": -4.09
     },
     {
      "label": "محايد",
-     "n": 24972,
+     "n": 24964,
      "days": 975,
-     "avg_excess_pct": -0.456,
-     "avg_ret_pct": 1.421,
+     "avg_excess_pct": -0.452,
+     "avg_ret_pct": 1.423,
      "beat_pct": 37.3,
-     "t": -7.4
+     "t": -7.36
     },
     {
      "label": "شراء",
@@ -18053,5 +18105,5 @@
   "APPC.CA: from TradingView (554 bars)",
   "BIGP.CA: adjusted 2018-09-02 x3/7"
  ],
- "runtime_s": 473
+ "runtime_s": 620
 }
