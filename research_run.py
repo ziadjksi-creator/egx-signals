@@ -142,7 +142,7 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
-EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3
+EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3 + 1   # + idle cash in the market
 
 
 def chase_cands(stocks, kb, C, jump=0.05, vol=1.5, near_high=None, vol_up=False):
@@ -698,6 +698,10 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         vsz = {k_: np.where(np.isfinite(v), v, 1.0) for k_, v in vsz.items()}
         base_r = _real(stocks, mkt, kb, C, cap_eval, sl_x, n_random=10, industry=imap)
         _keep("base", base_r)
+        # more slots: the account sits half in cash, so holding more trades at once is the plain way to use it
+        for k_ in (1, 2):
+            r = _real(stocks, mkt, kb, C, cap_eval, sl_x + k_, n_random=10, industry=imap)
+            _keep(f"slots_plus{k_}", r)
         for key, ar, Cx in (("vol_size", "حجم الصفقة حسب تذبذب السهم", dict(C, sizes=vsz)),
                             ("rebound", "الدخول في الارتداد بعد الذعر حتى لو السوق هابط", dict(C, rebound=True))):
             r = _real(stocks, mkt, kb, Cx, cap_eval, sl_x, n_random=10, industry=imap)
@@ -858,6 +862,27 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             alpha_x = {"ew": overfit.alpha_beta(sm, mk_tr, cash_m)}
             if me_x:
                 alpha_x["ew_sweep"] = overfit.alpha_beta(sweep, mk_tr, cash_m)
+            # the same idle cash in the market itself (all liquid stocks) instead of a money fund
+            if me_x:
+                sweep_mk = sm + (1 - ex_m) * mk_tr.reindex(months).fillna(0)
+                rows.insert(2, {"key": "system_sweep_mkt", "ar": "نفس الصفقات + الكاش الفاضي في كل السوق", **(overfit.curve_stats(sweep_mk) or {})})
+                alpha_x["ew_sweep_mkt"] = overfit.alpha_beta(sweep_mk, mk_tr, cash_m)
+            # every variant tried on this history, judged the same way. With many tries one will look good by
+            # luck, so an alpha only counts when its t clears the bar for the number of trials (Bonferroni)
+            try:   # a failure here must not lose the comparison table above
+                scan = []
+                for k_, v_ in VARIANT_EQ.items():
+                    a_ = overfit.alpha_beta(overfit.monthly_returns(v_).reindex(months), mk_tr, cash_m)
+                    if a_:
+                        scan.append({"key": k_, **a_})
+                n_tr = max(len(scan), 1) + EXTRA_TRIALS + len(VARIANTS)
+                from statistics import NormalDist
+                bar = round(NormalDist().inv_cdf(1 - 0.05 / (2 * n_tr)), 2)
+                scan.sort(key=lambda x: -(x["t"] or -99))
+                alpha_x["scan"] = {"variants": len(scan), "trials": n_tr, "t_bar": bar, "over_2": sum(1 for x in scan if (x["t"] or 0) >= 2),
+                                   "passed": [x for x in scan if (x["t"] or 0) >= bar], "top": scan[:5]}
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"alpha_scan: {type(e).__name__}: {str(e)[:80]}")
             passive = {"from": str(months[0]), "to": str(months[-1]), "dividends": div,
                        "rows": [r_ for r_ in rows if r_.get("cagr_pct") is not None], "alpha": alpha_x}
     except Exception as e:  # noqa: BLE001
