@@ -189,7 +189,43 @@ def test_designer_touches_no_rules_money_or_page_code():
     tree = ast.parse(src)
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"gzip", "json", "os", "re", ":team", ":council", ":shady_mind"}, mods
+    assert mods <= {"datetime", "gzip", "json", "os", "re", ":team", ":council", ":shady_mind"}, mods
     writes = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "open" and len(n.args) > 1
               and isinstance(n.args[1], ast.Constant) and "w" in n.args[1].value]
     assert len(writes) == 1                                             # docs/design.json only, never index.html
+
+
+def test_keep_working_puts_a_proposal_aside_for_a_week_and_brings_another_idea():
+    st = _st()
+    a = d.audit(PAGE.replace("<button>d</button>", "<button>d</button><button>e</button><button>f</button>"))
+    first = d.propose(st, a, TODAY, NOW)[0]
+    council.add_task(st, d.SALIM, first["id"], f"[سليم @{first['id']}] كمّل شغلك وشوف أفكار تانية", TODAY)
+    d.do_tasks(st, TODAY, NOW)
+    assert first["status"] == "مأجّل" and first["until"] > TODAY
+    assert "فكرة تانية" in st["team"]["room"][-1]["text"]
+    nxt = d.propose(st, a, TODAY, NOW)
+    assert nxt and nxt[0]["check"] != first["check"]                 # a different idea, not the one put aside
+    import datetime as _dt
+    later = (_dt.date.fromisoformat(TODAY) + _dt.timedelta(days=8)).isoformat()
+    for p in st["design"]["proposals"]:
+        if p["status"] == "معروض عليك":
+            p["status"] = "اترفض"
+    back = d.propose(st, a, later, NOW)
+    assert back and back[0]["check"] == first["check"]                # a week later it may come back
+
+
+def test_ideas_from_his_studies_one_a_day_and_never_more_than_three_waiting():
+    st = _st()
+    lib = d.D(st)["library"]
+    for i in range(5):
+        lib.append({"topic": f"موضوع {i}", "apply": f"نعمل حاجة {i}", "sources": [{"title": "Apple HIG", "uri": "https://x"}]})
+    lib.append({"topic": "من غير مصدر", "apply": "x", "sources": []})
+    p = d.idea_from_study(st, TODAY, NOW)
+    assert len(p) == 1 and p[0]["check"] == "idea" and p[0]["from_topic"] == "موضوع 4"
+    assert d.idea_from_study(st, TODAY, NOW) == []                   # one a day
+    for k in range(2, 6):
+        day = f"2026-12-{10 + k:02d}"
+        d.idea_from_study(st, day, NOW)
+    waiting = [x for x in d.D(st)["proposals"] if x["status"] == "معروض عليك"]
+    assert len(waiting) == d.IDEA_MAX_OPEN
+    assert all(x["from_topic"] != "من غير مصدر" for x in d.D(st)["proposals"])

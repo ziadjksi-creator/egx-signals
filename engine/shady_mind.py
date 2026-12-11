@@ -163,7 +163,7 @@ def research(key, question, lesson=None, team_note=None):
     search is out of quota. Raises on failure."""
     prompt = (news_persona() + "ابحث على النت عن السؤال ده واتعلم منه، وبعدين رد بـ JSON بس بالشكل ده:\n"
               '{"summary": "ملخص 3-5 جمل بالعامية", "points": ["نقطة مفيدة للمتداول", "..."], '
-              '"questions": ["سؤال جديد طلع معاك وعايز تتعلمه بعدين", "..."], '
+              '"questions": ["سؤال جديد طلع معاك عن حاجة نقدر نختبرها على أسعار وأحجام البورصة المصرية", "..."], '
               '"idea": null أو {"title": "فكرة قابلة للاختبار على تاريخ الأسهم", "when": [{"f": "اسم", "op": "<" أو ">", "v": رقم}], "horizon": 5 أو 10}}\n'
               f"الأسماء المسموحة في when: {', '.join(f'{k} ({v})' for k, v in FEATURES.items())}.\n"
               "متخترعش مصادر ولا أرقام. لو الفكرة مش قابلة للاختبار بالأسماء دي خلي idea = null.\n"
@@ -540,6 +540,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
         take_inbox(st, today, act, teach_topic)
     lib = st.setdefault("library", [])
     done_q = {x["topic"] for x in lib}
+    from . import company   # late import (0.89.0): Rashid screens his own questions before he spends a study on them
+    company.screen(st, today, now_iso or today, act)
     picked = [x for x in q if x["q"] not in done_q][:max_topics]
     if not key or not picked:
         if picked:
@@ -603,7 +605,7 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
             st.setdefault("notebook", []).append({"date": today, "from": "النت", "lesson": p})
         new_q = [str(x)[:200] for x in (J.get("questions") or [])][:2]
         for x in new_q:
-            if x not in {y["q"] for y in q} and x not in done_q:
+            if x not in {y["q"] for y in q} and x not in done_q and company.on_topic(x):
                 q.append({"q": x, "why": f"طلع من مذاكرة: {item['q'][:50]}", "from": "فضوله"})
         if new_q:
             act("curious", f"كتب {len(new_q)} سؤال جديد عايز يعرفهم", 4, "desk")

@@ -59,6 +59,12 @@ CHECK_AR = {"recent": "آخر سنتين", "net": "بعد العمولات", "li
 
 
 # ---------- the room and the shared state ----------
+def by_shady(p):
+    """His own idea: found_by is "شادي" or "شادي (...)". "شاديه" starts with the same letters and is hers."""
+    b = str(p.get("found_by", ""))
+    return b == SHADY or b.startswith(SHADY + " ")
+
+
 def T(st):
     t = st.setdefault("team", {})
     t.setdefault("room", [])
@@ -242,7 +248,7 @@ def on_sent(st, p, today, now_iso):
 def on_verdict(st, p, res, today, now_iso):
     """Shadia judged an idea (called from shadia.round_): she says it in the room; his calibration learns."""
     t = T(st)
-    mine = str(p.get("found_by", "")).startswith(SHADY)
+    mine = by_shady(p)
     fail = next((c for c in res["checks"] if not c["ok"]), None)
     to = SHADY if mine else TEAM
     if res["ok"]:
@@ -311,7 +317,7 @@ def shady_reviews(st, dfs, level_n, today, now_iso, act):
             continue
         p["answered"] = True
         v = last_msg(st, "verdict", p["key"])
-        if not str(p.get("found_by", "")).startswith(SHADY) or not v:
+        if not by_shady(p) or not v:
             continue
         fail = next((c for c in (p.get("check") or {}).get("checks", []) if not c["ok"]), None)
         rev = revise(p, fail["key"]) if fail and p.get("found_by") == SHADY else None
@@ -547,7 +553,7 @@ def evening_note(st, today, now_iso):
         return None
     t["meet"]["evening"] = day
     studied = [x["topic"] for x in st.get("library", []) if x.get("date") == day]
-    sent = [p for p in st.get("pipeline", []) if p.get("date") == day and str(p.get("found_by", "")).startswith(SHADY)]
+    sent = [p for p in st.get("pipeline", []) if p.get("date") == day and by_shady(p)]
     disputed = [p for p in st.get("pipeline", []) if p.get("status") == "مختلفين عليها" and not p.get("shadia_reply")]
     bits = [f"ذاكرت {len(studied)} موضوع" + (f" (آخرهم: {studied[-1][:60]})" if studied else "")]
     if sent:
@@ -634,7 +640,7 @@ def people(st):
     """Who each of them is, measured: role, what they're good at, where they're weak, said in their own voice."""
     t = T(st)
     P = st.get("pipeline", [])
-    mine = [p for p in P if str(p.get("found_by", "")).startswith(SHADY) and p.get("status") != "جديدة"]
+    mine = [p for p in P if by_shady(p) and p.get("status") != "جديدة"]
     passed = sum(1 for p in mine if shadia.cleared(p))
     chal = [p for p in P if p.get("challenge") and not p.get("challenge_info")]
     caught = sum(1 for p in chal if p["challenge"].get("ok") is False)
@@ -662,10 +668,15 @@ def refresh(st, sig=None):
     t["goal"] = goal(st, sig)
     from . import designer      # late import: designer reads this module
     from . import inventor
+    from . import company
     t["people"] = dict(people(st), **council.members(st), **(designer.members(st) if st.get("design") else {}),
                        **(inventor.members(st) if st.get("inventor") else {}))
     t["status_ar"] = STATUS_AR
     t["brier"] = brier(st)
+    try:   # 0.89.0: the company view (job cards, KPIs, weekly review) never costs the round
+        t["company"] = company.view(st)
+    except Exception:  # noqa: BLE001
+        t.pop("company", None)
     return t
 
 
@@ -800,9 +811,10 @@ def night_close(st, sig, today, now_iso, ideas=None, dfs=None, level_n=0, act=No
 def newcomers(st, dfs, today, now_iso, act=None, night=False):
     """0.87.0: Youssef invents where nobody looked (nights, engine/inventor.py), and the owner's projects move one
     step (engine/projects.py). Neither may cost the round."""
-    from . import inventor, projects   # late import: both read this module
+    from . import company, inventor, projects   # late import: all read this module
     for name, run in (("يوسف", lambda: inventor.night(st, dfs, today, now_iso, act) if night else inventor.do_tasks(st, today, now_iso, act)),
-                      ("المشاريع", lambda: projects.round_(st, dfs, today, now_iso, act, night=night))):
+                      ("المشاريع", lambda: projects.round_(st, dfs, today, now_iso, act, night=night)),
+                      ("الشركة", lambda: company.round_(st, today, now_iso, act, night=night))):
         try:
             run()
         except Exception as e:  # noqa: BLE001

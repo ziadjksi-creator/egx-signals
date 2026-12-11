@@ -1328,7 +1328,7 @@ def test_research_keeps_a_stock_on_yahoo_when_yahoo_misses_once(tmp_path, monkey
 def test_shady_studies_on_his_own_and_tests_ideas_safely(tmp_path, monkeypatch):
     from engine import data, shady_mind as M
     dfs = {f"S{i}.CA": data.synthetic(f"S{i}", n=500, seed=i) for i in range(10)}
-    ans = ('{"summary": "الزخم بيستمر شوية", "points": ["الأسهم القوية بتكمل"], "questions": ["طب في مصر؟"],'
+    ans = ('{"summary": "الزخم بيستمر شوية", "points": ["الأسهم القوية بتكمل"], "questions": ["طب في البورصة المصرية؟", "إزاي الحوسبة السحابية بتشتغل؟"],'
            ' "idea": {"title": "الطالع 5 أيام بيكمل", "when": [{"f": "ret5", "op": ">", "v": 3}, {"f": "hack", "op": "<", "v": 1}], "horizon": 5}}')
     monkeypatch.setattr(M, "research", lambda key, q: (ans, [{"title": "مصدر", "uri": "https://example.org"}], "m"))
     monkeypatch.setattr(M, "inbox", lambda *a, **k: [{"id": "t1", "text": "علّمني عن التوزيعات"}])
@@ -1349,6 +1349,7 @@ def test_shady_studies_on_his_own_and_tests_ideas_safely(tmp_path, monkeypatch):
     assert st["library"][0]["topic"] == "علّمني عن التوزيعات"                        # the owner's lesson comes first
     assert st["library"][0]["sources"][0]["uri"].startswith("https://")
     assert any(q["from"] == "فضوله" for q in st["curiosity"])                          # he wrote his own next question
+    assert not any("السحابية" in q["q"] for q in st["curiosity"])                     # 0.90.0: off-topic ones never enter
     e = st["experiments"][-1]
     assert e["author"] == "شادي" and [w["f"] for w in e["when"]] == ["ret5"] and e["n"] > 0   # unknown names dropped
     assert "study" in log and "experiment" in log

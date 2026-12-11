@@ -282,7 +282,7 @@ def test_team_writes_no_message_with_a_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/team.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand", ":council", ":designer", ":inventor", ":projects"}, mods   # no model, no journal, no rules
+    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand", ":council", ":designer", ":inventor", ":projects", ":company"}, mods   # no model, no journal, no rules
 
 
 # ---------- understanding (engine/understand.py): when, how strongly and how fast an idea works ----------
@@ -376,7 +376,7 @@ def test_an_odd_dose_makes_her_ask_and_him_study_it():
 def test_his_study_builds_on_the_team_memory(monkeypatch):
     from engine import shady_mind as sm
     st = {"pipeline": [_p("k1", "متابعة", check={"ok": True, "checks": []}, understanding={"ar": ["بتشتغل لما السوق طالع بس"]})],
-          "curiosity": [{"q": "سؤال", "why": "x", "from": "فضوله"}]}
+          "curiosity": [{"q": "سؤال عن RSI في البورصة", "why": "x", "from": "فضوله"}]}
     team.lesson(st, team.SHADIA, "أفكار الحجم بتسقط", D, "x")
     seen = {}
     monkeypatch.setattr(sm, "research", lambda key, q, **k: (seen.update(k), ('{"summary":"م","points":[]}', [], "gemini"))[1])

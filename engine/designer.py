@@ -18,6 +18,7 @@ What he does, all of it measured:
 
 He never touches a trading rule, the account, money, or the page's code.
 """
+import datetime as dt
 import gzip
 import json
 import os
@@ -389,7 +390,8 @@ def propose(st, a, today, now_iso, act=None):
         if made:
             continue          # one new proposal a round, so the room isn't flooded
         fixable = c.get("fix") and tok[c["fix"]] < TOK_BOUNDS[c["fix"]][1]
-        if fixable or c.get("fix") in d["held"] or open_ or any(p["check"] == c["key"] and p["status"] == "اترفض" for p in d["proposals"]):
+        later = any(p["check"] == c["key"] and p["status"] == "مأجّل" and str(p.get("until") or "") > today for p in d["proposals"])
+        if fixable or later or c.get("fix") in d["held"] or open_ or any(p["check"] == c["key"] and p["status"] == "اترفض" for p in d["proposals"]):
             continue
         r = _research_for(st, c["key"])
         n = 1 + max((int(str(p["id"]).split(":")[-1]) for p in d["proposals"]), default=0)
@@ -400,7 +402,37 @@ def propose(st, a, today, now_iso, act=None):
         made.append(p)
         _say(st, "design_proposal", f"اقتراح لعربي (مش هطبقه من غير موافقته): {p['title']}. المعيار: {c.get('src')}.", now_iso, to="عربي", ref=p["id"])
         _act(act, "design", f"كتب اقتراح ليك: {p['title'][:80]}", 3, "board")
+    if not made:
+        made += idea_from_study(st, today, now_iso, act)
     return made
+
+
+IDEA_MAX_OPEN = 3
+
+
+def idea_from_study(st, today, now_iso, act=None):
+    """0.89.0: when no check needs a proposal, an idea from what he studied (the 'apply' line of a study with sources).
+    At most one a day, and only while fewer than IDEA_MAX_OPEN wait for the owner, so the house never floods."""
+    d = D(st)
+    if sum(1 for p in d["proposals"] if p["status"] == "معروض عليك") >= IDEA_MAX_OPEN:
+        return []
+    if any(p.get("check") == "idea" and p.get("date") == today for p in d["proposals"]):
+        return []
+    used = {p.get("from_topic") for p in d["proposals"]}
+    e = next((x for x in reversed(d["library"]) if x.get("apply") and x.get("sources") and x.get("topic") not in used), None)
+    if not e:
+        return []
+    n = 1 + max((int(str(p["id"]).split(":")[-1]) for p in d["proposals"]), default=0)
+    p = {"id": f"d:{n}", "check": "idea", "title": str(e["apply"])[:300], "evidence": f"من بحثه: {str(e['topic'])[:100]}",
+         "src": (e["sources"][0] or {}).get("title"), "research": {"topic": e["topic"], "source": (e["sources"][0] or {}).get("title")},
+         "from_topic": e["topic"], "date": today, "status": "معروض عليك"}
+    d["proposals"] = (d["proposals"] + [p])[-30:]
+    _say(st, "design_proposal", f"فكرة لعربي من بحثي (مش هطبقها من غير موافقته): {p['title'][:220]}", now_iso, to="عربي", ref=p["id"])
+    _act(act, "design", f"كتب فكرة ليك من بحثه: {p['title'][:80]}", 3, "board")
+    return [p]
+
+
+LATER_DAYS = 7
 
 
 def answer(st, ref, text, today, now_iso, act=None):
@@ -409,7 +441,15 @@ def answer(st, ref, text, today, now_iso, act=None):
     p = next((x for x in d["proposals"] if x["id"] == ref), None)
     if p is None:
         return "الاقتراح ده مش موجود عندي"
+    later = re.search(r"كمّل|كمل|بعدين|أفكار تانية|افكار تانية|شوف أفكار|شوف افكار", text or "")
     no = re.search(r"مش موافق|ارفض|رفض|^\s*لا\b|بلاش", text or "")
+    if later and not no:
+        until = (dt.date.fromisoformat(today) + dt.timedelta(days=LATER_DAYS)).isoformat()
+        p["status"], p["decided"], p["until"] = "مأجّل", today, until
+        _say(st, "design_answer", f"تمام، هسيب «{p['title'][:80]}» على جنب لحد {until}، وهكمّل شغلي وأجيبلك فكرة تانية.",
+             now_iso, to="عربي", ref=ref)
+        _act(act, "design", "أجّل اقتراح بطلبك وهيجيب فكرة تانية", 0, "board")
+        return f"اتأجّل لحد {until}، وهيجيب فكرة تانية"
     if no:
         p["status"], p["decided"] = "اترفض", today
         _say(st, "design_answer", f"تمام، شلت اقتراح «{p['title'][:90]}» ومش هرجعله.", now_iso, to="عربي", ref=ref)

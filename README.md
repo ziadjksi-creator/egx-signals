@@ -119,3 +119,12 @@ history and Nader. Projects (`engine/projects.py`): the owner sends "[مشروع
 (Shady, with sources), invention (Youssef: at most 6 hypotheses, the unseen-history verdict before anything is sent),
 verdict (Shadia and Nader) and a conclusion with the next question. None of it calls a model or touches a trading rule
 or money; the only model call is Shady's usual study of the question.
+
+**The company (0.90.0).** `engine/company.py` turns the team into an org with a job card per member: title, department,
+who they report to, a mission line, duties and two or three KPIs computed only from the team's own records against
+fixed targets (too little data reads "لسه", never a guess), what they did today and what is next. Rashid reviews
+everyone once a week on the night round (snapshot of every KPI, member of the week, a focus line for whoever missed a
+target, 12 weeks kept) and screens Shady's own follow-up questions: one that cannot lead to an idea testable on EGX
+prices and volumes leaves the queue, with the reason said in the room. Salim can now be told "keep working, show me
+other ideas": the proposal waits a week and he brings another one, including ideas from his own design studies (one a
+day, at most three waiting). No model call, trading rule, account or money is touched.
