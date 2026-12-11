@@ -1005,7 +1005,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 g_all.append(g)
                 (g_closed if shut else g_open).append(g)
         avg = lambda v: round(float(np.mean(v)), 3) if v else None
-        win = lambda v: round(float(np.mean(np.asarray(v) > 2 * strategy.FEE_PCT_PER_SIDE)) * 100, 1) if v else None
+        # a win = positive after Thndr's real round trip on 5,000 EGP (0.47%), the cost the user pays
+        win = lambda v: round(float(np.mean(np.asarray(v) > 2 * costs.real_side_pct())) * 100, 1) if v else None
         sig_bench = {"n": len(g_all), "avg_gross_pct": avg(g_all), "win_pct": win(g_all),
                      "gate_closed": {"n": len(g_closed), "avg_gross_pct": avg(g_closed)},
                      "gate_open": {"n": len(g_open), "avg_gross_pct": avg(g_open)}}
@@ -1058,7 +1059,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         ledger = None
         errors.append(f"ledger: {type(e).__name__}: {str(e)[:60]}")
     with open(os.path.join(out_dir, "backtest.json"), "w", encoding="utf-8") as f:
-        safejson.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, baseline=kb["baseline"], system=sysr,
+        safejson.dump(dict(common, fee_pct_per_side=strategy.FEE_PCT_PER_SIDE, real_side_pct=costs.real_side_pct(),
+                               real_ref_position_egp=costs.REF_POSITION_EGP, baseline=kb["baseline"], system=sysr,
                        research_ledger=ledger,
                        money=money_cfg, capital_analysis=grid, stress_slippage=brief(stress),
                        trust=trust, trust_score=f"{sum(t['ok'] for t in trust)}/{len(trust)}",

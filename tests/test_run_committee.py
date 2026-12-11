@@ -131,3 +131,16 @@ def test_score_cards_live_path_applies_judgement_adjustments():
     assert a1["conf"] == a0["conf"] + 4 and "+4 الأخبار" in a1["conf_notes"] and a1["news"]["score"] == 0.5
     assert c1["conf"] == max(1, c0["conf"] - 8) and "-8 الأخبار" in c1["conf_notes"]    # a score of -2 is clamped to -1
     assert set(a0) >= {"conf", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "insight", "peers"}
+
+
+def test_real_cost_numbers_change_what_is_shown_not_what_is_decided():
+    # same setup, before 0.83.0 (one number) and after (real-cost number shown, reference number decides)
+    old = _card(exp_ret=0.9)
+    new = _card(exp_ret=0.63, exp_ret_ref=0.9)
+    assert _votes(old) == _votes(new)                                   # the vote reads the reference average
+    spec = next(v for v in run.committee(new, False)["votes"] if v["who"] == "spec")
+    assert "+0.63%" in spec["why"] and "ثاندر" in spec["why"]         # the text shows the real-cost one
+    w = {"symbol": "HRHO.CA", "beats_pct": 92, "exp_ret": 1.3, "exp_ret_ref": 1.57, "conf": 49, "conf_rank": 53,
+         "committee": {"verdict": "ادخل"}, "entry_max": 1, "stop": 1, "target": 1}
+    a = run.strong_alerts({"date": "2026-12-11", "watchlist": [w]}, {}, "closed")
+    assert len(a) == 1 and "+1.30%" in a[0]["body"]                     # fires as before, says the real number

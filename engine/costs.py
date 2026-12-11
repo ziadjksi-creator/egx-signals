@@ -39,3 +39,15 @@ def round_trip_pct(value, exit_value=None):
 def side_pct(value):
     """One order's cost as % of its value (fees only)."""
     return order_cost(value) / value * 100 if value and value > 0 else None
+
+
+# The model and the pattern tests learn on a fixed reference cost (strategy.FEE_PCT_PER_SIDE, 0.10% a side) so
+# their choices don't move with the account size. Every number a user reads "after commission" (card confidence,
+# expected trade, a stock's own record, the research yardsticks) is shown at Thndr's real cost on this order size.
+REF_POSITION_EGP = 5000.0
+
+
+def real_side_pct(value=REF_POSITION_EGP):
+    """Thndr's real cost of one order on `value` EGP, in % (0.235% on 5,000 EGP)."""
+    return round(side_pct(value), 3)
+

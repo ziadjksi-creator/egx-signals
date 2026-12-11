@@ -16,6 +16,7 @@ Honesty rules:
 import math
 import numpy as np
 import pandas as pd
+from .strategy import REAL_EXTRA_RT_PCT
 
 FEATS = [  # key, Arabic reason when it pushes confidence up, Arabic reason when it pushes it down
     ("edge", "الأنماط دي تاريخيًا كسبانة", "الأنماط ميزتها ضعيفة"),
@@ -329,9 +330,11 @@ def calibration(p, y, ret, bins=5):
         m = (p >= a) & (p <= b) if b == edges[-1] else (p >= a) & (p < b)
         if m.sum() < 20:
             continue
+        real = ret[m] - REAL_EXTRA_RT_PCT          # the same trades at Thndr's real cost on 5,000 EGP
         rows.append({"lo": round(float(a), 5), "hi": round(float(b), 5), "n": int(m.sum()),
                      "pred_pct": round(float(p[m].mean() * 100), 1), "win_pct": round(float(y[m].mean() * 100), 1),
-                     "avg_ret_pct": round(float(ret[m].mean()), 2)})
+                     "avg_ret_pct": round(float(ret[m].mean()), 2),
+                     "win_real_pct": round(float((real > 0).mean() * 100), 1), "avg_ret_real_pct": round(float(real.mean()), 2)})
     return rows
 
 
@@ -352,21 +355,30 @@ def hold_table(rows, bins=4):
     return out
 
 
-def calibrated(model_or_cal, p):
-    """Map a raw score to the unseen-years win rate of its bucket (piecewise-linear between bucket centres)."""
+def calibrated(model_or_cal, p, real=False):
+    """Map a raw score to the unseen-years win rate of its bucket (piecewise-linear between bucket centres).
+    real=True: the win rate at Thndr's real cost, when the buckets carry it (else None)."""
     cal = model_or_cal.get("calibration") if isinstance(model_or_cal, dict) else model_or_cal
     if not cal:
-        return float(p)
+        return None if real else float(p)
+    key = "win_real_pct" if real else "win_pct"
+    if any(r.get(key) is None for r in cal):
+        return None
     xs = [r["pred_pct"] / 100 for r in cal]
-    return float(np.interp(p, xs, _pav([r["win_pct"] / 100 for r in cal], [r["n"] for r in cal])))
+    return float(np.interp(p, xs, _pav([r[key] / 100 for r in cal], [r["n"] for r in cal])))
 
 
-def expected_ret(model, p):
+def expected_ret(model, p, real=False):
+    """Average trade of the score's bucket in the unseen years. real=True: at Thndr's real cost on 5,000 EGP
+    (a model trained before the real columns existed is shifted by the exact cost difference)."""
     cal = model.get("calibration")
     if not cal:
         return None
     xs = [r["pred_pct"] / 100 for r in cal]
-    return round(float(np.interp(p, xs, _pav([r["avg_ret_pct"] for r in cal], [r["n"] for r in cal]))), 2)
+    if real and all(r.get("avg_ret_real_pct") is not None for r in cal):
+        return round(float(np.interp(p, xs, _pav([r["avg_ret_real_pct"] for r in cal], [r["n"] for r in cal]))), 2)
+    v = float(np.interp(p, xs, _pav([r["avg_ret_pct"] for r in cal], [r["n"] for r in cal])))
+    return round(v - REAL_EXTRA_RT_PCT if real else v, 2)
 
 
 def _pav(ys, ws):
@@ -513,6 +525,10 @@ def card(model, x, atrp):
     p = float(predict(model, x)[0])
     up, down = reasons(model, x)
     h = hold_days(model, atrp)
-    return {"conf": int(round(calibrated(model, p) * 100)), "beats_pct": percentile(model, p),
-            "exp_ret": expected_ret(model, p),
+    ref = int(round(calibrated(model, p) * 100))
+    real = calibrated(model, p, real=True)
+    # conf_ref / exp_ret_ref: the reference-cost numbers the ranking and the alert thresholds were set on
+    return {"conf": int(round(real * 100)) if real is not None else ref, "conf_ref": ref,
+            "conf_real": real is not None, "beats_pct": percentile(model, p),
+            "exp_ret": expected_ret(model, p, real=True), "exp_ret_ref": expected_ret(model, p),
             "hold": {k: h[k] for k in ("p25", "median", "p75")} if h else None, "why_up": up, "why_down": down}

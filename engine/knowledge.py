@@ -14,7 +14,7 @@ import numpy as np
 import pandas as pd
 from .backtest import _sim, _sim_managed
 from .features import NAMES, compute
-from .strategy import FEE_PCT_PER_SIDE, regime_series
+from .strategy import FEE_PCT_PER_SIDE, REAL_EXTRA_RT_PCT, regime_series
 from . import money
 
 MAX_HOLD = 10
@@ -660,13 +660,25 @@ def stock_track(stocks, sel, start=None, end=None):
             m &= np.asarray(st["dates"] < end)
         idx = _dedupe(np.flatnonzero(m))
         r = st["ret"][idx] if len(idx) else np.array([])
+        rr = r - REAL_EXTRA_RT_PCT    # the same trades at Thndr's real cost on 5,000 EGP
         out[st["sym"]] = {"n": int(len(r)), "wins": int((r > 0).sum()), "avg": round(float(r.mean()), 3) if len(r) else None,
+                          "wins_real": int((rr > 0).sum()), "avg_real": round(float(rr.mean()), 3) if len(r) else None,
                           "years": round((st["dates"][-1] - st["dates"][0]).days / 365.25, 1)}
-    allr = [(v["n"], v["wins"], v["avg"]) for v in out.values() if v["n"]]
-    N = sum(a for a, _, _ in allr)
-    overall = {"n": N, "win_pct": round(100 * sum(w for _, w, _ in allr) / N, 1) if N else None,
-               "avg": round(sum(a * x for a, _, x in allr) / N, 3) if N else None}
+    allr = [(v["n"], v["wins"], v["avg"], v["wins_real"], v["avg_real"]) for v in out.values() if v["n"]]
+    N = sum(x[0] for x in allr)
+    overall = {"n": N, "win_pct": round(100 * sum(x[1] for x in allr) / N, 1) if N else None,
+               "avg": round(sum(x[0] * x[2] for x in allr) / N, 3) if N else None,
+               "win_real_pct": round(100 * sum(x[3] for x in allr) / N, 1) if N else None,
+               "avg_real": round(sum(x[0] * x[4] for x in allr) / N, 3) if N else None}
     return out, overall
+
+
+def real_track(v, overall):
+    """A stock's record and the market-wide one at Thndr's real cost, in the shape shrunk() reads."""
+    if v.get("wins_real") is None or overall.get("win_real_pct") is None:
+        return None, None
+    return ({"n": v.get("n", 0), "wins": v["wins_real"], "avg": v.get("avg_real")},
+            {"n": overall["n"], "win_pct": overall["win_real_pct"], "avg": overall["avg_real"]})
 
 
 def shrunk(v, overall, k=SHRINK_K):

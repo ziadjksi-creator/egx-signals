@@ -27,3 +27,13 @@ def test_verdict_at_one_hundred_trades():
     assert good["status"] == "pass" and good["t"] > livetest.PASS_T and good["backtest"]["avg_net_pct"] == 1.19
     thin = livetest.evaluate(_book([2.0, -1.5] * 50))      # avg 0.25: positive but below the 0.40% bar
     assert thin["status"] == "fail" and thin["progress_pct"] == 100.0
+
+
+def test_earnings_flag_is_recorded_and_judged_live():
+    from engine import journal as jr
+    assert jr.earnings_soon({"warn": ["نتائج أعمال الشركة متوقعة يوم 2026-12-14: السهم ممكن يتحرك"]}) is True
+    assert jr.earnings_soon({"warn": ["الشركة خسرانة في آخر 12 شهر"]}) is False and jr.earnings_soon({}) is False
+    pos = lambda r, soon: {"status": "win" if r > 0 else "loss", "ret": r, "at_entry": {"earnings_soon": soon}}
+    j = {"positions": [pos(2.0, False), pos(-1.0, False), pos(-3.0, True), pos(1.0, None)]}
+    e = jr.by_factor(j)["earnings"]
+    assert e["clear"] == {"n": 2, "avg_ret_pct": 0.5, "win_pct": 50} and e["soon"]["n"] == 1   # old trades (None) left out

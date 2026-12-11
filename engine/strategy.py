@@ -7,10 +7,14 @@ from dataclasses import dataclass, asdict, field
 import math
 import pandas as pd
 from .indicators import add_all, sma
+from . import costs
 
-# Stamp tax 0.05% per side (law 153/2026, from 29 Jul 2026) + 0.05% allowance for exchange/FRA/clearing
-# fees (not verified yet). Thndr itself charges no commission.
+# Reference cost the model and the pattern tests are trained on (kept fixed so the system's choices don't move).
+# It is NOT what Thndr charges: a real order costs 2 EGP + 0.175% + FRA (engine/costs.py), 0.235% a side on
+# 5,000 EGP. Numbers shown to the user add REAL_EXTRA_RT_PCT so they are at the real cost.
 FEE_PCT_PER_SIDE = 0.10
+# what the real Thndr round trip on a 5,000 EGP position costs on top of the reference cost (about 0.27 points)
+REAL_EXTRA_RT_PCT = round(2 * (costs.real_side_pct() - FEE_PCT_PER_SIDE), 3)
 MIN_BARS = 60
 WEIGHTS = {"trend": 25, "momentum": 25, "volatility": 20, "rel_strength": 20, "volume": 10}
 REQ = ("sma20", "sma50", "rsi", "hist", "atr", "vol_ratio")

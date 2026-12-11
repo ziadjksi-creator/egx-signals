@@ -14,10 +14,21 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
 KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "risk_pct", "gain_pct", "rr", "shadow_ok", "paper_ok", "gated",
         "patterns_ar", "expected_edge", "hist_win_rate", "shares", "fee_pct", "fee_egp", "net_gain_pct", "risk_egp",
-        "warn", "profile", "adv", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers", "insight")
+        "warn", "profile", "adv", "conf", "conf_base", "conf_ref", "conf_rank", "conf_real", "beats_pct", "exp_ret", "exp_ret_ref", "hold", "why_up", "why_down", "news", "conf_notes", "committee", "peers", "insight")
 
 
-STRONG = {"beats_pct": 90, "exp_ret": 1.5, "conf": 52}
+# set on the reference-cost numbers (conf_rank, exp_ret_ref) when they were chosen: the alert fires exactly as before,
+# while the card and the alert text show the same setup at Thndr's real cost
+STRONG = {"beats_pct": 90, "exp_ret_ref": 1.5, "conf_rank": 52}
+
+
+def _ref(c, k):
+    """The reference-cost value of a card field; cards made before 0.83.0 only have the field itself."""
+    if k in ("exp_ret_ref", "exp_ret"):
+        return c.get("exp_ret_ref", c.get("exp_ret"))
+    if k in ("conf_rank", "conf"):
+        return c.get("conf_rank", c.get("conf"))
+    return c.get(k)
 
 
 def mom_paper(state, mom_now, quotes, dfs, now, session):
@@ -91,14 +102,15 @@ def committee(c, gate_closed):
     says no and at least two say ok. Only the speculator's side is backtested; the other two are expert rules."""
     v = []
     # 1) speculator: the backtested technical setup and how it ranks among past setups
-    b, e = c.get("beats_pct"), c.get("exp_ret")
+    # the vote uses the reference-cost average its thresholds were set on; the text shows the real-cost one
+    b, e, er = c.get("beats_pct"), _ref(c, "exp_ret"), c.get("exp_ret")
     if b is not None and b >= 60 and (e or 0) > 0.8:
-        v.append(("spec", "ok", f"الفرصة أقوى من {b}% من الفرص اللي اتجربت، والشبيهة كسبت {e:+.2f}%"))
+        v.append(("spec", "ok", f"الفرصة أقوى من {b}% من الفرص اللي اتجربت، والشبيهة كسبت {er:+.2f}% بعد عمولة ثاندر"))
     elif b is not None and b < 25:
         v.append(("spec", "caution", f"الإشارة موجودة بس أضعف من {100 - b}% من الفرص اللي اتجربت"))
     else:
         v.append(("spec", "ok" if (e or 0) > 0.5 else "caution",
-                  "النمط الفني اتأكد" + (f"، والشبيهة كسبت {e:+.2f}%" if e is not None else "")))
+                  "النمط الفني اتأكد" + (f"، والشبيهة كسبت {er:+.2f}% بعد عمولة ثاندر" if er is not None else "")))
     # 2) fundamental analyst: profitable, sensibly priced, efficient, not over-borrowed
     pr = c.get("profile") or {}
     ni, pe, roe, de = (pr.get(k) for k in ("net_income", "price_earnings_ttm", "return_on_equity", "debt_to_equity"))
@@ -155,7 +167,7 @@ def strong_alerts(final, exe, session):
         return []
     out = []
     for w in final.get("watchlist") or []:
-        if all((w.get(k) or 0) >= v for k, v in STRONG.items()) and (w.get("committee") or {}).get("verdict") == "ادخل":
+        if all((_ref(w, k) or 0) >= v for k, v in STRONG.items()) and (w.get("committee") or {}).get("verdict") == "ادخل":
             sym = w["symbol"].replace(".CA", "")
             out.append({"id": f"strong:{final['date']}:{w['symbol']}", "type": "entry", "symbol": w["symbol"], "at": 0,
                         "title": f"⭐ فرصة قوية: {sym}",
@@ -218,10 +230,14 @@ def add_insight(cards, kb, dfs, profiles):
         n = tr.get("n", 0)
         parts = {"history": round(min(years / 8, 1) * 25), "liquidity": round(pct.get(sym, 0) * 25),
                  "clean": 15 if clean else 0, "fundamentals": round(fund / 5 * 15), "signals": round(min(n / 30, 1) * 20)}
-        win, avg = knowledge.shrunk(tr, overall) if tr else (None, None)
+        # shown at Thndr's real cost on 5,000 EGP when the research run has stored it (from 0.83.0 on)
+        tr_r, ov_r = knowledge.real_track(tr, overall) if tr else (None, None)
+        T, O = (tr_r, ov_r) if tr_r else (tr, overall)
+        win, avg = knowledge.shrunk(T, O) if tr else (None, None)
         c["insight"] = {"know": int(sum(parts.values())), "parts": parts, "years": years, "clean": clean,
                         "predict": int(round(win)) if win is not None else None, "avg": avg, "n": n,
-                        "raw_win": round(100 * tr["wins"] / n, 1) if n else None, "market_win": overall.get("win_pct")}
+                        "raw_win": round(100 * T["wins"] / n, 1) if n else None, "market_win": O.get("win_pct"),
+                        "real_cost": bool(tr_r)}
 
 
 def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, profiles=None):
@@ -282,7 +298,9 @@ def score_cards(cards, dfs, kb, today=None, news_map=None, gate_closed=False, pr
                 if adj:
                     conf += adj; notes.append(f"{adj:+d} الأخبار")
                 c["news"] = nw
-            c.update(info, conf_base=info["conf"], conf=int(max(1, min(99, conf))), conf_notes=notes)
+            delta = conf - info["conf"]
+            c.update(info, conf_base=info["conf"], conf=int(max(1, min(99, conf))), conf_notes=notes,
+                     conf_rank=int(max(1, min(99, info["conf_ref"] + delta))))
     for c in cards:
         c["committee"] = committee(c, gate_closed)
 
@@ -747,7 +765,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         paper_m = None
         errors.append(f"mom_paper: {type(e).__name__}: {str(e)[:80]}")
     if ((kb or {}).get("confidence") or {}).get("rank_by_model"):
-        exe["eligible"].sort(key=lambda e: -(e.get("conf_base") or 0))
+        exe["eligible"].sort(key=lambda e: -(e.get("conf_ref", e.get("conf_base")) or 0))   # same order as before 0.83
     elif ((kb or {}).get("confidence") or {}).get("rank_by_blend"):  # patterns + model percentile (tested blend)
         exe["eligible"].sort(key=lambda e: -((e.get("expected_edge") or 0) + (e.get("beats_pct") or 0) / 100))
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]

@@ -15,7 +15,7 @@ import pandas as pd
 FUND_KEYS = ("price_earnings_ttm", "pb", "eps", "return_on_equity", "roic", "rev_growth", "ni_growth",
              "debt_to_equity", "current_ratio", "dividends_yield", "market_cap_basic", "industry")
 CARD_KEYS = ("symbol", "action", "entry", "entry_max", "stop", "target", "risk_pct", "gain_pct", "score",
-             "patterns_ar", "conf", "conf_base", "beats_pct", "exp_ret", "hold", "warn", "peers")
+             "patterns_ar", "conf", "conf_base", "conf_ref", "conf_rank", "beats_pct", "exp_ret", "exp_ret_ref", "hold", "warn", "peers")
 
 
 def path_for(root, day):
@@ -101,7 +101,7 @@ def evaluate(root, dfs, hold=10):
             f = (s.get("fund") or {}).get(c["symbol"]) or {}
             if med and isinstance(f.get("price_earnings_ttm"), (int, float)) and f["price_earnings_ttm"] > 0:
                 pe = "أرخص من قطاعه" if f["price_earnings_ttm"] <= med else "أغلى من قطاعه"
-            conf = c.get("conf")
+            conf = c.get("conf_rank", c.get("conf"))   # buckets were set on the reference-cost confidence
             ns = c.get("news_score")
             rows.append({"ret": ret,
                          "اللجنة": (c.get("committee") or {}).get("verdict"),

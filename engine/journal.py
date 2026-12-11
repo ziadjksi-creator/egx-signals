@@ -57,7 +57,7 @@ def record(journal, eligible, signal_date, max_pos=MAX_POS, capital=None):
         # what the system thought at entry, so live results can later show which signals really matter
         pos["at_entry"] = {"conf": d.get("conf"), "exp_ret": d.get("exp_ret"), "beats_pct": d.get("beats_pct"),
                            "news": (d.get("news") or {}).get("score"),
-                           "committee": (d.get("committee") or {}).get("verdict")}
+                           "committee": (d.get("committee") or {}).get("verdict"), "earnings_soon": earnings_soon(d)}
         journal["positions"].append(pos)
         added.append(pos)
         held.add(d["symbol"])
@@ -259,6 +259,13 @@ def last_trading_day(local_date):
     return str(d)
 
 
+def earnings_soon(d):
+    """Was the company's results date (TradingView's next earnings date) within 7 days when the signal came?
+    History has no earnings dates, so this can't be backtested: it is recorded on every live entry and the
+    earnings filter is judged on those trades (by_factor) before it is allowed to block anything."""
+    return any("نتائج أعمال" in str(w) for w in (d.get("warn") or []))
+
+
 def by_factor(journal):
     """Live check of the extra signals (can't be backtested): average result of closed trades split by the
     committee verdict, the news tone and the model's ranking at entry."""
@@ -277,7 +284,8 @@ def by_factor(journal):
     return {"closed": len(rows),
             "committee": grp(lambda a: a.get("committee")),
             "news": grp(lambda a: None if a.get("news") is None else ("positive" if a["news"] > 0.2 else "negative" if a["news"] < -0.2 else "neutral")),
-            "rank": grp(lambda a: None if a.get("beats_pct") is None else ("top" if a["beats_pct"] >= 70 else "rest"))}
+            "rank": grp(lambda a: None if a.get("beats_pct") is None else ("top" if a["beats_pct"] >= 70 else "rest")),
+            "earnings": grp(lambda a: None if a.get("earnings_soon") is None else ("soon" if a["earnings_soon"] else "clear"))}
 
 
 DRIFT_MIN_TRADES = 10
@@ -334,7 +342,7 @@ def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_n
                "entry_max": d["entry_max"], "risk_pct": d["risk_pct"], "gain_pct": d["gain_pct"],
                "shares": shares, "capital": capital, "status": "pending",
                "at_entry": {"conf": d.get("conf"), "exp_ret": d.get("exp_ret"), "beats_pct": d.get("beats_pct"),
-                            "committee": (d.get("committee") or {}).get("verdict")}}
+                            "committee": (d.get("committee") or {}).get("verdict"), "earnings_soon": earnings_soon(d)}}
         if d.get("max_hold"):
             pos["max_hold"] = int(d["max_hold"])
         if d.get("gated") is not None:

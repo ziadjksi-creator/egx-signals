@@ -122,13 +122,37 @@ def test_percentile_and_card():
     m = cf.fit(X, y)
     p = cf.predict(m, X)
     m["score_q"] = [float(v) for v in np.quantile(p, np.linspace(0, 1, 11))]
-    m["calibration"] = cf.calibration(p, y, ret)
+    m["calibration"] = cf.calibration(p, (ret > 0).astype(float), ret)   # as in the real rows: win = ret > 0
     m["hold"] = cf.hold_table({"X": X, "y": y, "held": np.full(len(y), 5)})
     assert cf.percentile({}, 0.5) is None
     assert cf.percentile(m, -1) == 0 and cf.percentile(m, 2) == 100
     c = cf.card(m, X[0], 0.03)
     assert 0 <= c["conf"] <= 100 and 0 <= c["beats_pct"] <= 100 and c["hold"]["median"] == 5
-    assert set(c) == {"conf", "beats_pct", "exp_ret", "hold", "why_up", "why_down"}
+    assert set(c) == {"conf", "conf_ref", "conf_real", "beats_pct", "exp_ret", "exp_ret_ref", "hold", "why_up", "why_down"}
+    # shown at Thndr's real cost: never better than the reference-cost numbers the ranking uses
+    assert c["conf_real"] and c["conf"] <= c["conf_ref"] and c["exp_ret"] < c["exp_ret_ref"]
+
+
+def test_real_cost_numbers_are_the_reference_ones_minus_the_exact_cost_gap():
+    from engine import costs, strategy
+    assert costs.real_side_pct() == 0.235                     # 2 EGP + 0.175% + 1 EGP FRA on 5,000 EGP
+    assert strategy.REAL_EXTRA_RT_PCT == 0.27
+    X, y, ret = _data(3000)
+    m = cf.fit(X, y)
+    p = cf.predict(m, X)
+    cal = cf.calibration(p, (ret > 0).astype(float), ret)
+    for r in cal:
+        assert abs(r["avg_ret_real_pct"] - (r["avg_ret_pct"] - 0.27)) <= 0.011
+        assert r["win_real_pct"] <= r["win_pct"]
+    m["calibration"] = cal
+    # a model trained before 0.83.0 has no real columns: the average is shifted by the exact gap, the win rate
+    # is not guessed
+    old = dict(m, calibration=[{k: v for k, v in r.items() if not k.endswith("real_pct")} for r in cal])
+    q = float(p[0])
+    assert cf.expected_ret(old, q, real=True) == round(cf.expected_ret(old, q) - 0.27, 2)
+    assert cf.calibrated(old, q, real=True) is None
+    c = cf.card(old, X[0], 0.03)
+    assert c["conf"] == c["conf_ref"] and c["conf_real"] is False
 
 
 def test_hmm_filter_gives_probabilities_and_add_hmm_is_a_noop_without_params():

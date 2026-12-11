@@ -16,11 +16,11 @@ import pandas as pd
 
 from . import knowledge
 from .features import NAMES
-from .strategy import FEE_PCT_PER_SIDE
+from . import costs
 
 BIG, HUGE = 0.05, 0.09
 HOLDS = (1, 5, 10)
-COST = 2 * FEE_PCT_PER_SIDE / 100      # round trip, as a fraction
+COST = 2 * costs.real_side_pct() / 100   # Thndr's real round trip on 5,000 EGP (0.47%), as a fraction
 
 
 def _r(x, k=2):
