@@ -1,6 +1,5 @@
 """The page's own money maths (win-rate interval, portfolio exposure), run in node on the real source text."""
 import json
-import re
 import shutil
 import subprocess
 from pathlib import Path
