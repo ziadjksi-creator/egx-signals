@@ -128,3 +128,12 @@ target, 12 weeks kept) and screens Shady's own follow-up questions: one that can
 prices and volumes leaves the queue, with the reason said in the room. Salim can now be told "keep working, show me
 other ideas": the proposal waits a week and he brings another one, including ideas from his own design studies (one a
 day, at most three waiting). No model call, trading rule, account or money is touched.
+
+**The 1.0 redesign (1.0.0).** A new look for the whole app: five tabs at the bottom (Home, Opportunities with its trade
+plan, My trades, Market, and System with the team house and the trust page), a large title per page that moves into the
+bar on scroll, a segmented control for the two pages that share a tab, one type scale, 44 px touch targets, and a
+desktop side rail. Speed: data files are no longer re-downloaded when they did not change (ETag revalidation in place
+of `?t=` plus `no-store`), the research file is fetched only when the signals say it changed, the first open asks for
+every file at once, the last data is kept in Cache Storage so the app opens on it at once (no more ~400 KB written to
+localStorage each minute), only the tab on screen is drawn right away and the others when the phone is idle, and the
+refresh is skipped while the app is in the background. No trading rule, account or money logic changed.
