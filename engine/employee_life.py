@@ -381,6 +381,15 @@ ROUND_GAP_MIN = 25     # a study round at most every ~25 minutes (the heartbeat 
 ROUND_TOPICS = 1
 
 
+def _context(dfs):
+    """The market around each stock (engine/context.py), built once per set of prices so every idea can use it."""
+    try:
+        from . import context
+        context.use(dfs or {})
+    except Exception:  # noqa: BLE001 - without it the ideas just find no cases for those features
+        pass
+
+
 def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None, reviews=None, ideas=None):
     """One study round inside his working hours (engine/shifts.py): a topic from his queue (the advanced one
     about candles and heavier methods once the basics are done), tested on history when it gives a testable idea.
@@ -419,6 +428,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
         act("shift", f"بدأ وردية {sh['block']} ({sh['from']} - {sh['until']})" + ("" if first else " بعد نص ساعة راحة"), 0, "door")
         if meta.get("date") != today:
             meta["rounds_today"] = 0
+    _context(dfs)
     shadia.read_handoff(st, act)   # he continues from what Shadia left in the night
     shady_mind.topup(st)
     try:
@@ -484,6 +494,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
+    _context(dfs)
     now_iso, lv = now.isoformat(timespec="seconds"), level(st["xp"])["n"]
     if os.environ.get("GEMINI_API_KEY", "").strip():   # live runs only (as in his day rounds): tasks for the night team
         try:

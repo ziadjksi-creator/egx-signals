@@ -105,3 +105,17 @@ breaks no other, at most one a day; every change is logged and the owner can und
 won't redo it on his own. Anything bigger is a proposal the owner approves or declines from the app; he never edits the
 page's code, a trading rule or money. One grounded Gemini search a day in Shady's hours (two if the owner sent a topic)
 for his design study, with sources.
+
+**New tools, the inventor and projects (0.87.0).** Ideas could only describe one stock's own chart. `engine/context.py`
+adds the market around it, built per day from all stocks with closes up to that day only (a test truncates the future):
+`mkt_breadth` (share of stocks above their 50-day average), `mkt_ret5` (the median stock's 5-day move), `rel5` (the
+stock against that median), `rank_ret20` and `rank_vol` (its rank among all stocks that day), plus `vol20` and `streak`
+in `shady_mind.FEATURES`; every search (Shady's ideas, Shadia's evolution, Nader's checks) can use them. يوسف, the
+inventor (`engine/inventor.py`), maps every pair of features the team ever combined and, once a night, invents at most
+12 hypotheses where nobody looked: ideas that already work asked in a new market context, and untried pairs (the new
+tools first). Each is scored on the training history only and counted in the team's tests (so the bar rises); the best
+two join Shadia's population as founders, and nothing reaches the paper book without her strict check, the unseen
+history and Nader. Projects (`engine/projects.py`): the owner sends "[مشروع] question"; Rashid splits it into study
+(Shady, with sources), invention (Youssef: at most 6 hypotheses, the unseen-history verdict before anything is sent),
+verdict (Shadia and Nader) and a conclusion with the next question. None of it calls a model or touches a trading rule
+or money; the only model call is Shady's usual study of the question.

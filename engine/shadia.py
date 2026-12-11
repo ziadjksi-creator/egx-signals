@@ -42,7 +42,8 @@ def content_key(d):
 
 def _feat(d):
     """Features of one stock's history, computed once per run (the same stock is read for every variant)."""
-    k = content_key(d)
+    from . import context   # the market around the stock is part of its features (0.87.0)
+    k = (content_key(d), context.ident())
     if k not in _CACHE:
         if len(_CACHE) > 400:
             _CACHE.clear()

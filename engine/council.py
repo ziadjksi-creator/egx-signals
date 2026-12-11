@@ -40,8 +40,8 @@ REFRESH_DAYS = 45
 FOCUS_DAYS = 7
 TASKS_PER_ROUND = 2
 LOOKED_AT = ("ثابتة", "متابعة", "مختلفين عليها")
-MEMBERS = ("شادي", "شاديه", NADER, RASHID, "سليم")
-_TASK_RE = re.compile(r"^\s*\[\s*(شادي|شاديه|شادية|نادر|رشيد|سليم)\s*(?:@\s*([^\]]{1,200}))?\]\s*(.*)$", re.S)
+MEMBERS = ("شادي", "شاديه", NADER, RASHID, "سليم", "يوسف")   # "[مشروع] ..." opens a project (engine/projects.py)
+_TASK_RE = re.compile(r"^\s*\[\s*(شادي|شاديه|شادية|نادر|رشيد|سليم|يوسف|مشروع)\s*(?:@\s*([^\]]{1,200}))?\]\s*(.*)$", re.S)
 
 
 def _team():
@@ -389,7 +389,9 @@ def add_task(st, who, ref, raw, today, act=None):
     from . import shady_mind as sm
     sm.task_set(st, raw, "queued", today, to=who, ref=ref)
     if act:
-        act("taught", f"{who}: {'استلمت' if who == SHADIA else 'استلم'} مهمة منك: {parse_task(raw)[2][:70]}", 0, "door")
+        name = "رشيد" if who == "مشروع" else who
+        what = "مشروع جديد" if who == "مشروع" else "مهمة"
+        act("taught", f"{name}: {'استلمت' if who == SHADIA else 'استلم'} {what} منك: {parse_task(raw)[2][:70]}", 0, "door")
 
 
 def do_tasks(st, dfs, today, now_iso, act=None, night=False):

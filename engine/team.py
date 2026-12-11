@@ -661,7 +661,9 @@ def refresh(st, sig=None):
     t["beliefs"] = beliefs(st)
     t["goal"] = goal(st, sig)
     from . import designer      # late import: designer reads this module
-    t["people"] = dict(people(st), **council.members(st), **(designer.members(st) if st.get("design") else {}))
+    from . import inventor
+    t["people"] = dict(people(st), **council.members(st), **(designer.members(st) if st.get("design") else {}),
+                       **(inventor.members(st) if st.get("inventor") else {}))
     t["status_ar"] = STATUS_AR
     t["brier"] = brier(st)
     return t
@@ -775,6 +777,7 @@ def day_round(st, dfs, sig, act, today, now_iso, level_n, reviews=None, ideas=No
     shady_reviews(st, dfs, level_n, today, now_iso, act)
     understand_ideas(st, dfs, level_n, today, now_iso, act, compute=False)
     council.day(st, today, now_iso, act)
+    newcomers(st, dfs, today, now_iso, act, night=False)
     self_tune(st, today, now_iso)
     refresh(st, sig)
 
@@ -789,5 +792,19 @@ def night_close(st, sig, today, now_iso, ideas=None, dfs=None, level_n=0, act=No
     learn_live(st, ideas, today, now_iso)
     understand_ideas(st, dfs, level_n, today, now_iso, act)
     council.night(st, dfs, today, now_iso, act)
+    newcomers(st, dfs, today, now_iso, act, night=True)
     retro(st, today, now_iso)
     refresh(st, sig)
+
+
+def newcomers(st, dfs, today, now_iso, act=None, night=False):
+    """0.87.0: Youssef invents where nobody looked (nights, engine/inventor.py), and the owner's projects move one
+    step (engine/projects.py). Neither may cost the round."""
+    from . import inventor, projects   # late import: both read this module
+    for name, run in (("يوسف", lambda: inventor.night(st, dfs, today, now_iso, act) if night else inventor.do_tasks(st, today, now_iso, act)),
+                      ("المشاريع", lambda: projects.round_(st, dfs, today, now_iso, act, night=night))):
+        try:
+            run()
+        except Exception as e:  # noqa: BLE001
+            if act:
+                act("search_fail", f"{name}: الجولة وقفت ({type(e).__name__})", 0, "desk")

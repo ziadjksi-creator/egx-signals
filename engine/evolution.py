@@ -34,7 +34,8 @@ GRAVE_MAX, NICHE_CAP = 600, 3
 QPOS = (0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.85, 0.90, 0.95)
 OPS = ("nudge", "swap", "flip", "add", "drop", "horizon", "cross", "immigrant")
 OP_AR = {"nudge": "تعديل صغير في الرقم", "swap": "تبديل مؤشر بمؤشر", "flip": "عكس الشرط", "add": "إضافة شرط",
-         "drop": "حذف شرط", "horizon": "تغيير مدة الإمساك", "cross": "تزاوج فكرتين", "immigrant": "دم جديد"}
+         "drop": "حذف شرط", "horizon": "تغيير مدة الإمساك", "cross": "تزاوج فكرتين", "immigrant": "دم جديد",
+         "web": "فكرة من مذاكرة شادي", "invent": "اختراع يوسف"}
 HOLD_T, HOLD_N, HOLD_NEFF = 2.0, 30, 15      # the verdict on unseen history: t, hits, effective hits
 FORGET = 0.97                                  # what she learned about herself fades a little every round
 
@@ -126,7 +127,8 @@ _POOLS = {}
 
 def pool_for(dfs, evo):
     """The pooled table for these prices, with the cutoff frozen in `evo` the first time it exists."""
-    key = (evo.get("cutoff"), tuple(sorted((s, shadia.content_key(d)) for s, d in dfs.items() if len(d) >= 260)))
+    from . import context
+    key = (evo.get("cutoff"), context.ident(), tuple(sorted((s, shadia.content_key(d)) for s, d in dfs.items() if len(d) >= 260)))
     if key not in _POOLS:
         _POOLS.clear()
         _POOLS[key] = Pool(dfs, evo.get("cutoff"))
@@ -279,12 +281,13 @@ def _survivors(cands, size=POP):
     return out
 
 
-def seed(st, idea):
-    """A idea Shady found on the web joins the population as a founder: evolution can refine it and mate it."""
+def seed(st, idea, origin="web"):
+    """An idea Shady found on the web (or Youssef invented, origin "invent") joins the population as a founder:
+    evolution can refine it and mate it."""
     evo = st.setdefault("evo", new_state())
     ok = sm.valid_idea(idea)
     if ok:
-        evo["seeds"] = (evo["seeds"] + [{"when": ok["when"], "horizon": ok["horizon"]}])[-10:]
+        evo["seeds"] = (evo["seeds"] + [{"when": ok["when"], "horizon": ok["horizon"], "origin": origin}])[-10:]
     return bool(ok)
 
 
@@ -327,7 +330,8 @@ def round_(st, dfs, act, today):
     gen0 = evo["gen"]
     for s in evo["seeds"]:     # founders from the web
         if all(w["f"] in pool.q for w in s["when"]):
-            g = make({"when": s["when"], "horizon": s["horizon"], "origin": "web", "anc": ["web"]}, [], "web", gen0)
+            o = s.get("origin") or "web"
+            g = make({"when": s["when"], "horizon": s["horizon"], "origin": o, "anc": [o]}, [], o, gen0)
             if g:
                 pop.append(g)
     evo["seeds"] = []

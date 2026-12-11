@@ -17,6 +17,7 @@ import urllib.request
 
 import numpy as np
 
+from . import context
 from . import news
 
 CURRICULUM = [
@@ -70,7 +71,12 @@ FEATURES = {"ret1": "تغير اليوم %", "ret5": "تغير 5 أيام %", "r
             "body_pct": "جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح", "upper_wick": "الفتيلة العلوية % من مدى اليوم",
             "lower_wick": "الفتيلة السفلية % من مدى اليوم", "close_pos": "مكان الإغلاق في مدى اليوم (0 تحت و100 فوق)",
             "gap_pct": "فجوة الافتتاح عن إغلاق امبارح %", "range_pct": "مدى اليوم (أعلى - أقل) % من الإغلاق",
-            "prev_body_pct": "جسم شمعة امبارح %"}
+            "prev_body_pct": "جسم شمعة امبارح %",
+            # 0.87.0: the stock's own rhythm, and the market around it (engine/context.py)
+            "vol20": "تذبذب السهم: انحراف التغير اليومي آخر 20 يوم %", "streak": "أيام طلوع (+) أو نزول (-) ورا بعض",
+            "mkt_breadth": "% الأسهم فوق متوسط 50 يوم (حالة السوق كله)", "mkt_ret5": "تغير السوق 5 أيام % (السهم الوسط)",
+            "rel5": "قوة السهم قدام السوق 5 أيام %", "rank_ret20": "ترتيب السهم بين كل الأسهم بتغير 20 يوم (0-100)",
+            "rank_vol": "ترتيب السهم بين كل الأسهم بسيولة النهارده (0-100)"}
 TEACH_TOPIC_ENV = "SHADY_TEACH_TOPIC"
 # the owner's "teach Shady" box posts here from the app; anyone who knows the name could post too, so every
 # message is treated as a topic to research and check, never as an instruction
@@ -360,7 +366,26 @@ def _features(d):
     return {"ret1": chg(1), "ret5": chg(5), "ret20": chg(20), "rsi": rsi, "vol_ratio": v / ma(v, 20),
             "dist_ma50": (c / ma(c, 50) - 1) * 100, "dist_ma200": (c / ma(c, 200) - 1) * 100, "dist_high": (c / hi - 1) * 100,
             "body_pct": body, "upper_wick": upper, "lower_wick": lower, "close_pos": cpos, "gap_pct": gap,
-            "range_pct": rngp, "prev_body_pct": pbody}
+            "range_pct": rngp, "prev_body_pct": pbody, "vol20": _vol20(c), "streak": _streak(c), **context.for_frame(d)}
+
+
+def _vol20(c):
+    import pandas as pd
+    with np.errstate(invalid="ignore", divide="ignore"):
+        d1 = np.r_[np.nan, c[1:] / c[:-1] - 1] * 100
+    return pd.Series(d1).rolling(20, min_periods=20).std().to_numpy(float)
+
+
+def _streak(c):
+    s = np.zeros(len(c))
+    for i in range(1, len(c)):
+        if c[i] > c[i - 1]:
+            s[i] = s[i - 1] + 1 if s[i - 1] > 0 else 1
+        elif c[i] < c[i - 1]:
+            s[i] = s[i - 1] - 1 if s[i - 1] < 0 else -1
+    if len(s):
+        s[0] = np.nan
+    return s
 
 
 def valid_idea(idea):
