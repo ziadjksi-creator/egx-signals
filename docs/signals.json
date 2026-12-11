@@ -1,6 +1,6 @@
 {
  "version": "0.84.0",
- "generated_at": "2026-12-11T21:08:50Z",
+ "generated_at": "2026-12-11T21:14:47Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9616,29 +9616,89 @@
   ]
  },
  "levels": {
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
+  "AMII.CA": {
+   "support": 7.74,
+   "resistance": 10.78,
    "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
+    "p": 8.193,
+    "r1": 8.517,
+    "s1": 7.767
    },
-   "poc": 11.22,
-   "beta": 0.42,
-   "rs_pct": 17.8
+   "poc": 9.692,
+   "beta": 2.99,
+   "rs_pct": -25.6
   },
-  "GIHD.CA": {
-   "support": 47.0,
-   "resistance": 55.44,
+  "CSAG.CA": {
+   "support": 36.5,
+   "resistance": 37.69,
    "pivot": {
-    "p": 49.077,
-    "r1": 51.833,
-    "s1": 45.653
+    "p": 36.367,
+    "r1": 38.313,
+    "s1": 33.733
    },
-   "poc": 47.978,
-   "beta": 2.32,
-   "rs_pct": -19.4
+   "poc": 38.109,
+   "beta": 1.13,
+   "rs_pct": 8.9
+  },
+  "ZEOT.CA": {
+   "support": 13.03,
+   "resistance": 13.2,
+   "pivot": {
+    "p": 13.107,
+    "r1": 13.413,
+    "s1": 12.573
+   },
+   "poc": 12.986,
+   "beta": 2.27,
+   "rs_pct": 8.0
+  },
+  "SUGR.CA": {
+   "support": 55.06,
+   "resistance": 55.9,
+   "pivot": {
+    "p": 50.473,
+    "r1": 51.827,
+    "s1": 49.447
+   },
+   "poc": 50.458,
+   "beta": 1.04,
+   "rs_pct": -2.5
+  },
+  "IDRE.CA": {
+   "support": 40.05,
+   "resistance": 43.99,
+   "pivot": {
+    "p": 41.17,
+    "r1": 43.71,
+    "s1": 38.35
+   },
+   "poc": 40.694,
+   "beta": 2.34,
+   "rs_pct": -19.3
+  },
+  "JUFO.CA": {
+   "support": 21.71,
+   "resistance": 22.7,
+   "pivot": {
+    "p": 22.167,
+    "r1": 22.623,
+    "s1": 21.633
+   },
+   "poc": 21.851,
+   "beta": 1.32,
+   "rs_pct": -11.0
+  },
+  "MOSC.CA": {
+   "support": 257.0,
+   "resistance": 286.0,
+   "pivot": {
+    "p": 283.62,
+    "r1": 289.61,
+    "s1": 274.24
+   },
+   "poc": 294.15,
+   "beta": 1.85,
+   "rs_pct": -1.2
   },
   "MILS.CA": {
    "support": 126.31,
@@ -9664,125 +9724,41 @@
    "beta": 0.98,
    "rs_pct": 3.0
   },
-  "CSAG.CA": {
-   "support": 36.5,
-   "resistance": 37.69,
+  "AIFI.CA": {
+   "support": 2.4,
+   "resistance": 2.69,
    "pivot": {
-    "p": 36.367,
-    "r1": 38.313,
-    "s1": 33.733
+    "p": 2.647,
+    "r1": 2.793,
+    "s1": 2.503
    },
-   "poc": 38.109,
-   "beta": 1.13,
-   "rs_pct": 8.9
+   "poc": 2.629,
+   "beta": 1.23,
+   "rs_pct": 16.7
   },
-  "SUGR.CA": {
-   "support": 55.06,
-   "resistance": 55.9,
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
    "pivot": {
-    "p": 50.473,
-    "r1": 51.827,
-    "s1": 49.447
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
    },
-   "poc": 50.458,
-   "beta": 1.04,
-   "rs_pct": -2.5
+   "poc": 11.22,
+   "beta": 0.42,
+   "rs_pct": 17.8
   },
-  "ACGC.CA": {
-   "support": 13.15,
-   "resistance": 14.1,
+  "GIHD.CA": {
+   "support": 47.0,
+   "resistance": 55.44,
    "pivot": {
-    "p": 13.563,
-    "r1": 13.977,
-    "s1": 13.127
+    "p": 49.077,
+    "r1": 51.833,
+    "s1": 45.653
    },
-   "poc": 14.007,
-   "beta": 0.9,
-   "rs_pct": 5.2
-  },
-  "JUFO.CA": {
-   "support": 21.71,
-   "resistance": 22.7,
-   "pivot": {
-    "p": 22.167,
-    "r1": 22.623,
-    "s1": 21.633
-   },
-   "poc": 21.851,
-   "beta": 1.32,
-   "rs_pct": -11.0
-  },
-  "IDRE.CA": {
-   "support": 40.05,
-   "resistance": 43.99,
-   "pivot": {
-    "p": 41.17,
-    "r1": 43.71,
-    "s1": 38.35
-   },
-   "poc": 40.694,
-   "beta": 2.34,
-   "rs_pct": -19.3
-  },
-  "MOSC.CA": {
-   "support": 257.0,
-   "resistance": 286.0,
-   "pivot": {
-    "p": 283.62,
-    "r1": 289.61,
-    "s1": 274.24
-   },
-   "poc": 294.15,
-   "beta": 1.85,
-   "rs_pct": -1.2
-  },
-  "ZEOT.CA": {
-   "support": 13.03,
-   "resistance": 13.2,
-   "pivot": {
-    "p": 13.107,
-    "r1": 13.413,
-    "s1": 12.573
-   },
-   "poc": 12.986,
-   "beta": 2.27,
-   "rs_pct": 8.0
-  },
-  "GOUR.CA": {
-   "support": 13.87,
-   "resistance": 14.66,
-   "pivot": {
-    "p": 13.683,
-    "r1": 14.017,
-    "s1": 13.367
-   },
-   "poc": 16.617,
-   "beta": 1.34,
-   "rs_pct": -11.1
-  },
-  "AMII.CA": {
-   "support": 7.74,
-   "resistance": 10.78,
-   "pivot": {
-    "p": 8.193,
-    "r1": 8.517,
-    "s1": 7.767
-   },
-   "poc": 9.692,
-   "beta": 2.99,
-   "rs_pct": -25.6
-  },
-  "ETEL.CA": {
-   "support": 134.1,
-   "resistance": 140.0,
-   "pivot": {
-    "p": 133.227,
-    "r1": 136.983,
-    "s1": 126.963
-   },
-   "poc": 134.85,
-   "beta": 1.32,
-   "rs_pct": 9.9
+   "poc": 47.978,
+   "beta": 2.32,
+   "rs_pct": -19.4
   },
   "SAUD.CA": {
    "support": 22.85,
@@ -9796,17 +9772,41 @@
    "beta": 1.01,
    "rs_pct": 10.4
   },
-  "AIFI.CA": {
-   "support": 2.4,
-   "resistance": 2.69,
+  "ACGC.CA": {
+   "support": 13.15,
+   "resistance": 14.1,
    "pivot": {
-    "p": 2.647,
-    "r1": 2.793,
-    "s1": 2.503
+    "p": 13.563,
+    "r1": 13.977,
+    "s1": 13.127
    },
-   "poc": 2.629,
-   "beta": 1.23,
-   "rs_pct": 16.7
+   "poc": 14.007,
+   "beta": 0.9,
+   "rs_pct": 5.2
+  },
+  "GOUR.CA": {
+   "support": 13.87,
+   "resistance": 14.66,
+   "pivot": {
+    "p": 13.683,
+    "r1": 14.017,
+    "s1": 13.367
+   },
+   "poc": 16.617,
+   "beta": 1.34,
+   "rs_pct": -11.1
+  },
+  "ETEL.CA": {
+   "support": 134.1,
+   "resistance": 140.0,
+   "pivot": {
+    "p": 133.227,
+    "r1": 136.983,
+    "s1": 126.963
+   },
+   "poc": 134.85,
+   "beta": 1.32,
+   "rs_pct": 9.9
   }
  },
  "market_extra": {
@@ -10242,16 +10242,16 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3744.0,
-    "d1": -0.05,
+    "last": 3745.3,
+    "d1": -0.01,
     "d20": -3.6,
     "date": "2026-12-11"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 82.93,
-    "d1": -8.04,
+    "last": 82.92,
+    "d1": -8.05,
     "d20": -13.5,
     "date": "2026-12-11"
    }
@@ -10433,7 +10433,9 @@
     "n": 5792,
     "pred_pct": -85.6,
     "win_pct": 45.4,
-    "avg_ret_pct": 0.52
+    "avg_ret_pct": 0.52,
+    "win_real_pct": 44.2,
+    "avg_ret_real_pct": 0.25
    },
    {
     "lo": -0.40058,
@@ -10441,7 +10443,9 @@
     "n": 5792,
     "pred_pct": -19.4,
     "win_pct": 49.0,
-    "avg_ret_pct": 0.84
+    "avg_ret_pct": 0.84,
+    "win_real_pct": 47.9,
+    "avg_ret_real_pct": 0.57
    },
    {
     "lo": -0.0099,
@@ -10449,7 +10453,9 @@
     "n": 5791,
     "pred_pct": 15.7,
     "win_pct": 51.7,
-    "avg_ret_pct": 1.12
+    "avg_ret_pct": 1.12,
+    "win_real_pct": 50.5,
+    "avg_ret_real_pct": 0.85
    },
    {
     "lo": 0.32243,
@@ -10457,7 +10463,9 @@
     "n": 5792,
     "pred_pct": 51.1,
     "win_pct": 52.2,
-    "avg_ret_pct": 1.19
+    "avg_ret_pct": 1.19,
+    "win_real_pct": 51.2,
+    "avg_ret_real_pct": 0.92
    },
    {
     "lo": 0.73886,
@@ -10465,7 +10473,9 @@
     "n": 5792,
     "pred_pct": 129.4,
     "win_pct": 54.7,
-    "avg_ret_pct": 1.76
+    "avg_ret_pct": 1.76,
+    "win_real_pct": 53.7,
+    "avg_ret_real_pct": 1.49
    }
   ],
   "by_year": [
@@ -11325,12 +11335,12 @@
       },
       "years": 10.0,
       "clean": true,
-      "predict": 54,
-      "avg": 1.642,
+      "predict": 53,
+      "avg": 1.372,
       "n": 228,
-      "raw_win": 54.4,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 53.9,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.0,
@@ -11338,9 +11348,9 @@
       "date": null,
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 7,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -11356,7 +11366,7 @@
       "تذبذب عالي",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -11442,15 +11452,15 @@
       "years": 10.0,
       "clean": true,
       "predict": 52,
-      "avg": 0.959,
+      "avg": 0.689,
       "n": 231,
-      "raw_win": 52.8,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 51.9,
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 9,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -11468,7 +11478,7 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -11551,16 +11561,16 @@
       },
       "years": 10.7,
       "clean": true,
-      "predict": 54,
-      "avg": 1.407,
+      "predict": 52,
+      "avg": 1.137,
       "n": 273,
-      "raw_win": 54.2,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 52.7,
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 22,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -11578,7 +11588,7 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -11660,11 +11670,11 @@
       "years": 10.0,
       "clean": true,
       "predict": 51,
-      "avg": 0.792,
+      "avg": 0.522,
       "n": 279,
-      "raw_win": 51.6,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 51.3,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.0,
@@ -11672,9 +11682,9 @@
       "date": null,
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 13,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -11691,7 +11701,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -11772,16 +11782,16 @@
       },
       "years": 0.8,
       "clean": true,
-      "predict": 48,
-      "avg": 0.528,
+      "predict": 47,
+      "avg": 0.258,
       "n": 21,
       "raw_win": 47.6,
-      "market_win": 47.8,
-      "real_cost": false
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 5,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -11797,7 +11807,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -11878,16 +11888,16 @@
       },
       "years": 10.0,
       "clean": true,
-      "predict": 52,
-      "avg": 1.073,
+      "predict": 51,
+      "avg": 0.803,
       "n": 253,
-      "raw_win": 52.2,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 51.4,
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 5,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -11903,7 +11913,7 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -11983,15 +11993,15 @@
       "years": 10.0,
       "clean": true,
       "predict": 60,
-      "avg": 2.554,
+      "avg": 2.284,
       "n": 64,
       "raw_win": 64.1,
-      "market_win": 47.8,
-      "real_cost": false
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 4,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12009,7 +12019,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -12094,12 +12104,12 @@
       },
       "years": 10.0,
       "clean": true,
-      "predict": 48,
-      "avg": 0.573,
+      "predict": 47,
+      "avg": 0.303,
       "n": 273,
-      "raw_win": 48.0,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 47.3,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.0,
@@ -12107,9 +12117,9 @@
       "date": "2026-12-09",
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 4,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12125,7 +12135,7 @@
       "تذبذب عالي",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -12205,15 +12215,15 @@
       "years": 10.0,
       "clean": true,
       "predict": 51,
-      "avg": 1.274,
+      "avg": 1.004,
       "n": 44,
       "raw_win": 52.3,
-      "market_win": 47.8,
-      "real_cost": false
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 5,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12230,7 +12240,7 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -12309,12 +12319,12 @@
       },
       "years": 10.0,
       "clean": true,
-      "predict": 52,
-      "avg": 1.369,
+      "predict": 51,
+      "avg": 1.099,
       "n": 259,
-      "raw_win": 52.9,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 51.0,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.0,
@@ -12322,9 +12332,9 @@
       "date": "2026-12-09",
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 5,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12341,7 +12351,7 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -12419,15 +12429,15 @@
       "years": 10.0,
       "clean": true,
       "predict": 40,
-      "avg": -0.625,
+      "avg": -0.895,
       "n": 162,
-      "raw_win": 39.5,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 38.9,
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 46,
+     "conf": 45,
      "conf_ref": 46,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 25,
      "exp_ret": 0.31,
      "exp_ret_ref": 0.58,
@@ -12443,7 +12453,7 @@
       "العائد للمخاطرة محدود",
       "أغلب السوق هابط"
      ],
-     "conf_base": 46,
+     "conf_base": 45,
      "conf_notes": [],
      "conf_rank": 46,
      "committee": {
@@ -12527,11 +12537,11 @@
       "years": 10.0,
       "clean": true,
       "predict": 52,
-      "avg": 0.694,
+      "avg": 0.424,
       "n": 275,
-      "raw_win": 52.4,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 52.0,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.0,
@@ -12539,9 +12549,9 @@
       "date": "2026-12-09",
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 4,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12557,7 +12567,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -12640,11 +12650,11 @@
       "years": 10.0,
       "clean": true,
       "predict": 52,
-      "avg": 1.308,
+      "avg": 1.038,
       "n": 269,
-      "raw_win": 52.4,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 52.0,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.0,
@@ -12652,9 +12662,9 @@
       "date": "2026-12-08",
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 4,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12671,7 +12681,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -12748,12 +12758,12 @@
       },
       "years": 10.0,
       "clean": true,
-      "predict": 46,
-      "avg": 0.334,
+      "predict": 45,
+      "avg": 0.064,
       "n": 274,
-      "raw_win": 45.6,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 45.3,
+      "market_win": 46.8,
+      "real_cost": true
      },
      "news": {
       "score": 0.2,
@@ -12761,9 +12771,9 @@
       "date": "2026-12-09",
       "at": "2026-12-11T18:20:49+00:00"
      },
-     "conf": 47,
+     "conf": 46,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 5,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12780,7 +12790,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [
       "+2 الأخبار"
      ],
@@ -12862,16 +12872,16 @@
       },
       "years": 10.0,
       "clean": true,
-      "predict": 53,
-      "avg": 0.936,
+      "predict": 52,
+      "avg": 0.666,
       "n": 303,
-      "raw_win": 53.8,
-      "market_win": 47.8,
-      "real_cost": false
+      "raw_win": 51.8,
+      "market_win": 46.8,
+      "real_cost": true
      },
-     "conf": 45,
+     "conf": 44,
      "conf_ref": 45,
-     "conf_real": false,
+     "conf_real": true,
      "beats_pct": 4,
      "exp_ret": 0.25,
      "exp_ret_ref": 0.52,
@@ -12887,7 +12897,7 @@
       "أغلب السوق هابط",
       "اتجاه السوق العام مش صاعد"
      ],
-     "conf_base": 45,
+     "conf_base": 44,
      "conf_notes": [],
      "conf_rank": 45,
      "committee": {
@@ -13052,7 +13062,7 @@
    "bench": {
     "n": 28908,
     "avg_gross_pct": 1.286,
-    "win_pct": 50.6,
+    "win_pct": 49.5,
     "gate_closed": {
      "n": 783,
      "avg_gross_pct": -0.41
@@ -13164,7 +13174,7 @@
   "VALU.CA: from TradingView (360 bars)",
   "VLMRA.CA: from TradingView (520 bars)"
  ],
- "kb_date": "2026-12-11T20:19:42Z",
+ "kb_date": "2026-12-11T21:14:00Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "pushed": 0,
  "teach_private": false
