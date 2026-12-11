@@ -323,6 +323,7 @@ nav button.on svg{transform:translateY(-1px);stroke:var(--au)}
 .hbub{min-height:44px;padding:10px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--m2);transition:opacity .3s}
 .hbub.on{color:var(--tx)}
 .xpb{height:8px;border-radius:6px;background:var(--s3);overflow:hidden;margin:8px 0 6px}.xpb i{display:block;height:100%;background:var(--au);border-radius:6px;transition:width .8s var(--ease)}
+.htabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px}.htab{flex:0 0 auto;border:1px solid var(--s3);background:transparent;color:#93a39d;border-radius:999px;padding:6px 13px;font:inherit;font-size:13px}.htab.on{background:#e3b04b;color:#1b1b1b;border-color:#e3b04b;font-weight:700}.hs{display:none}.hs.on{display:block}
 .xpb.sm{height:5px;margin:3px 0}.xpb.sm i{background:var(--a2)}
 .trs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}.trs span{font-size:13px}.trs small{font-size:11px;color:var(--m);display:block;line-height:1.4}
 #hlog .hr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);font-size:13px;border-radius:8px;transition:background .3s}
@@ -417,6 +418,7 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
     <h1><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#172427" stroke="#e3b04b" stroke-opacity=".55"/><path d="M8 6.5v11M16 5v13" stroke="#93a39d" stroke-width="1.4" stroke-linecap="round"/><rect x="6.2" y="9" width="3.6" height="6" rx="1" fill="#f2766b"/><rect x="14.2" y="7.5" width="3.6" height="7.5" rx="1" fill="#e3b04b"/></svg>إشارات البورصة المصرية</h1>
     <div style="display:flex;gap:8px"><button class="ib" id="cfg" aria-label="الإعدادات"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button><button class="ib" id="rf" aria-label="تحديث"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></button></div>
   </div>
+  <div style="text-align:center;margin:-2px 0 4px"><span id="vchip" class="ltr" style="font-size:11px;color:#e3b04b;border:1px solid rgba(227,176,75,.4);border-radius:999px;padding:1px 9px"></span></div>
   <div class="pills" id="pills"><span class="pill"><span class="dot"></span>بيحمّل…</span></div>
 </header>
 
@@ -486,11 +488,10 @@ tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{backgroun
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.66.0", "تصميم احترافي جديد: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، وعلى الشاشات الكبيرة القايمة بقت على الجنب والكروت بعرض أوسع."],
-["0.65.0", "شادي وشاديه بقوا خوارزمية حية بتتطور: شاديه بتولّد أفكار من نفسها في جيل بعد جيل (تزاوج وطفرات وموت وذاكرة للأفكار الميتة ومزاج بيزهق لما التطور يقف)، وبتتعلم أنهي تغييرات بتفيد من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة. وفحص صارم جديد على تاريخ بعد تاريخ مقفول ما اتدربتش عليه. وإصلاح كاش بيرجّع مؤشرات سهم تاني."],
-["0.64.1", "إصلاحات: كل خانة إدخال بقت ليها اسم يقرأه قارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وتحذير الاختبار بقى يطلع بس لو الحركة من غير سبب ظاهر، ونموذج الثقة بقى بيتخزن كبيانات مش كود."],
-["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.66.0';
+const CHANGES=[["0.67.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],
+["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.67.0';
+document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
 const FEE={fixed:2,varPct:0.175,fraPct:0.005,fraMin:1,fraMax:250};
@@ -734,6 +735,15 @@ function renderChamp(){const el=$('champ');if(!el)return;const C=DATA&&DATA.cham
 /* ---------- the house: Shady, the employee, doing what the log says he did ---------- */
 let EMP=null,EMR=null,HPLAY=null,SLIVE=null,HLIVE=null;
 const PLACE={door:300,shelf:58,desk:178,screen:178,board:262,bed:40};
+function shadiaSVG(){return `<g id="sd" style="display:none;transform:translate(222px,0)"><g class="sd-body">
+  <ellipse cx="0" cy="186" rx="17" ry="4" fill="rgba(0,0,0,.35)"/>
+  <rect x="-8" y="176" width="6" height="11" rx="3" fill="#4a3358"/><rect x="2" y="176" width="6" height="11" rx="3" fill="#4a3358"/>
+  <path d="M-12 152h24l4 26h-32z" fill="#8a5fb0"/><rect x="-4" y="154" width="8" height="10" rx="2" fill="#f0c8e0"/>
+  <path d="M-18 134c-2 22 4 30 6 32h-3c-6-6-7-20-3-32z M18 134c2 22-4 30-6 32h3c6-6 7-20 3-32z" fill="#2b1d33"/>
+  <circle cx="0" cy="134" r="16" fill="#f1c9a5"/><path d="M-17 131c1-15 33-15 34 0-6-7-26-7-34 0z" fill="#2b1d33"/><circle cx="12" cy="118" r="6" fill="#2b1d33"/>
+  <circle cx="-6" cy="135" r="2.1" fill="#1b1b1b"/><circle cx="6" cy="135" r="2.1" fill="#1b1b1b"/><path d="M-5 142q5 4 10 0" stroke="#7a4a32" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <rect x="-15" y="160" width="30" height="18" rx="3" fill="#e8eeea" opacity=".9"/><polyline points="-11,173 -5,167 0,170 6,163 11,166" fill="none" stroke="#8a5fb0" stroke-width="1.6"/></g>
+  <text x="0" y="112" text-anchor="middle" font-size="9" fill="#d9b8f0">شاديه 🌙</text></g>`}
 function shadySVG(){return `<g id="sh" style="transform:translate(178px,0)"><g class="sh-body">
   <ellipse class="sh-sd" cx="0" cy="186" rx="18" ry="4" fill="rgba(0,0,0,.35)"/>
   <g class="sh-legs"><rect class="lg1" x="-9" y="176" width="7" height="11" rx="3" fill="#24443f"/><rect class="lg2" x="2" y="176" width="7" height="11" rx="3" fill="#24443f"/></g>
@@ -756,11 +766,11 @@ function houseSVG(night){const hr=+(cairoParts(new Date()).hour||12),eve=!night&
    <rect x="160" y="98" width="40" height="30" rx="3" fill="#0b1416" stroke="#2a3c40" stroke-width="2"/><polyline class="hs-chart" points="${screenLine()}" fill="none" stroke="${night?'#2a3c40':'#34c98b'}" stroke-width="2"/>
    <rect x="177" y="128" width="6" height="5" fill="#2a3c40"/></g>
   <g><rect x="238" y="58" width="96" height="62" rx="3" fill="#e8eeea"/><rect x="238" y="58" width="96" height="62" rx="3" fill="none" stroke="#7d8d88" stroke-width="3"/>
-   <polyline points="246,108 262,96 274,102 292,80 306,88 324,70" fill="none" stroke="#2f6f66" stroke-width="2"/><text x="250" y="76" font-size="9" fill="#5a6b66">تجربة</text></g>
+   <polyline points="246,108 262,96 274,102 292,80 306,88 324,70" fill="none" stroke="#2f6f66" stroke-width="2"/><text x="250" y="76" font-size="9" fill="#5a6b66">لوحة الأفكار</text></g>
   <rect x="318" y="96" width="30" height="80" rx="3" fill="#2a1d14"/><circle cx="324" cy="138" r="2" fill="#e3b04b"/>
   <g transform="translate(108 40)"><circle r="13" fill="#e8eeea" stroke="#5a4030" stroke-width="2.5"/><line id="hk-h" x1="0" y1="0" x2="0" y2="-6" stroke="#1b1b1b" stroke-width="2.2" stroke-linecap="round"/><line id="hk-m" x1="0" y1="0" x2="0" y2="-9.5" stroke="#1b1b1b" stroke-width="1.4" stroke-linecap="round"/></g>
   ${night?'<circle cx="180" cy="200" r="120" fill="url(#lamp)"/>':''}<defs><radialGradient id="lamp"><stop offset="0" stop-color="#f3cf82" stop-opacity=".16"/><stop offset="1" stop-color="#f3cf82" stop-opacity="0"/></radialGradient></defs>
-  ${shadySVG()}</svg>`}
+  ${shadiaSVG()}${shadySVG()}</svg>`}
 /* the monitor shows a real price line: the first stock on today's cards, its last 3 months */
 function screenLine(){const S=(DATA&&DATA.spark)||{},k=Object.keys(S)[0],v=k?S[k]:null;if(!v||v.length<5)return'164,120 172,114 178,117 186,106 196,110';
   const lo=Math.min(...v),hi=Math.max(...v),n=v.length;return v.map((x,i)=>`${(164+i/(n-1)*32).toFixed(1)},${(124-(hi>lo?(x-lo)/(hi-lo):.5)*20).toFixed(1)}`).join(' ')}
@@ -771,6 +781,7 @@ function moodOf(mode){const c=cairoParts(new Date()),T=EMP&&EMP.today&&EMP.today
   if(xp>=60)return['🔥','متحمس (اتعلم كتير النهارده)'];if(T)return['🙂','مبسوط بشغله'];return['📚','مستني يبدأ']}
 const ICON={read:'📖',write:'✍️',type:'📈',walk:'🚶',sleep:'💤',search:'🔎',think:'💡'};
 function setShady(place,mode,say){const g=document.getElementById('sh');if(!g)return;const x=PLACE[place]??178;
+  const sd=document.getElementById('sd');if(sd)sd.style.display=shiftNow(cairoParts(new Date()).hm).s==='work'?'none':'';
   const prev=g.dataset.x;g.dataset.x=x;if(prev&&+prev!==x&&mode!=='sleep'){g.classList.add('m-walk');setTimeout(()=>g.classList.remove('m-walk'),1300)}
   const ic=g.querySelector('.sh-ic');if(ic)ic.textContent=ICON[mode]||'💡';const md=moodOf(mode),mc=document.getElementById('hmood');if(mc)mc.textContent=md[0]+' '+md[1];tickClock();
   g.style.transform=`translate(${x}px,0px)`;const wk=g.classList.contains('m-walk');g.setAttribute('class','m-'+mode+(wk?' m-walk':''));const bd=g.querySelector('.sh-body');if(mode==='sleep'){bd.style.transformOrigin='0 0';bd.setAttribute('transform','translate(8 -4) rotate(-90 0 160)')}else{bd.style.transformOrigin='';bd.removeAttribute('transform')}
@@ -813,6 +824,8 @@ function mindBox(){const M=EMP.mind||{},SD=EMP.shadia||{},H=EMP.handoff,P=EMP.pi
    ${caps.map(c=>`<div class="m" style="font-size:12.5px;line-height:1.8">${c.open?'🔓':'🔒'} مستوى ${L(c.level)}: ${esc(c.text)}</div>`).join('')}
    <div class="m" style="font-size:11.5px;margin-top:2px">كل ده بيخدم البرنامج: مفيش فكرة بتغيّر قواعد التداول، الفكرة اللي تثبت بس بتتتابع على الورق لحد ما يبان نتيجتها الحقيقية.</div></div>
   <div class="glass note" style="margin-top:10px"><b>🌙 شاديه (نوبة الليل)</b>
+   <div class="m" style="font-size:12.5px;line-height:1.8">${(()=>{const h=shiftNow(cairoParts(new Date()).hm);return h.s==='work'?`شادي شغال دلوقتي، ونوبة شاديه تبدأ مع راحته الجاية (${h.until}).`:`<b>شاديه شغالة دلوقتي</b> (شادي ${h.s==='rest'?'بيريّح لحد '+h.until:'نايم لحد 10 الصبح'}).`})()}</div>
+   ${(()=>{const mine=((EMP.today&&EMP.today.log)||[]).filter(x=>/^شاديه/.test(x.text)).slice(-4).reverse();return mine.length?mine.map(x=>`<div class="m" style="font-size:12px;line-height:1.7"><span class="ltr">${localT(Date.parse(x.t))}</span> ${esc(x.text.replace(/^شاديه:\s*/,''))}</div>`).join(''):''})()}
    <div class="m" style="font-size:12.5px;line-height:1.8">بتشتغل لما شادي ينام أو يريّح: بتفحص أفكاره فحص أصعب من اللي عمله، وبتمسح أشكال الشموع بنفسها، وبتسيبله مذكرة يكمّل منها. ${SD.rounds?`جولاتها: ${L(SD.rounds)} • فرضيات جرّبتها: ${L(M.tests_total||SD.tests_total||0)}`:'لسه ما بدأتش أول جولة.'}</div>
    ${P.length?`<div class="m" style="font-size:12.5px;line-height:1.8;margin-top:4px">الأفكار: ${st['جديدة']} ${L(cnt('جديدة'))} مستنية • ${st['ثابتة']} ${L(cnt('ثابتة'))} ثبتت • ${st['متابعة']} ${L(cnt('متابعة'))} تحت المتابعة • ${st['مش ثابتة']} ${L(cnt('مش ثابتة'))} سقطت</div>`:''}
    ${H&&(H.did||[]).length?`<div class="m" style="font-size:12.5px;line-height:1.8;margin-top:6px">📝 آخر مذكرة منها ${H.read_at?'(شادي قراها)':'(لسه شادي ما قراهاش)'}: فحصت ${L((H.did||[]).length)}، ثبت ${L((H.stable||[]).length)}، سقط ${L((H.killed||[]).length)}.${(H.killed||[]).slice(0,2).map(t=>`<br>• سقطت: ${esc(t)}`).join('')}${(H.stable||[]).slice(0,2).map(t=>`<br>• ثبتت: ${esc(t)}`).join('')}</div>`:''}
@@ -820,6 +833,13 @@ function mindBox(){const M=EMP.mind||{},SD=EMP.shadia||{},H=EMP.handoff,P=EMP.pi
   ${evoBox()}
   ${M.lesson?`<div class="glass note" style="margin-top:10px"><b>🧠 وعيه بنفسه</b><div class="m" style="font-size:12.5px;line-height:1.8">${esc(M.lesson)} ${M.first_pass_pct!=null?`وأول اختبار بيطلّع ${L(M.first_pass_pct)}% من أفكاره واعدة، لكن الفحص الصارم بيشيل أغلبها.`:''}</div></div>`:''}
   ${F&&(F.closed||F.open)?`<div class="m" style="font-size:12.5px;margin-top:8px;line-height:1.8">📈 متابعة أفكاره الحقيقية على الورق: ${L(F.closed||0)} اتقفلت${F.avg_ret_pct!=null?` بمتوسط ${pc(F.avg_ret_pct,2)}`:''} • ${L(F.open||0)} مفتوحة.</div>`:''}`}
+function shadiaCard(){const P=EMP.shadia_profile,SD=EMP.shadia||{};
+  if(!P)return `<div class="glass note"><b style="font-family:var(--disp);font-size:16px">🌙 شاديه</b><div class="m" style="font-size:12.5px;line-height:1.8;margin-top:4px">لسه ما اشتغلتش جولة بعد التحديث، وأول ما تخلص أول جولة هيظهر هنا مستواها وصفاتها.</div></div>`;
+  const pc2=P.to?Math.max(2,Math.round(100*(P.xp-P.from)/(P.to-P.from))):100;
+  return `<div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">🌙 شاديه • ${esc(P.title)}</b><span class="m ltr">${L(P.xp)} XP</span></div>
+   <div class="xpb"><i style="width:${pc2}%"></i></div><div class="m" style="font-size:12px">${P.next_title?`فاضل ${L(P.to-P.xp)} نقطة وتبقى ${esc(P.next_title)}`:'وصلت لأعلى مستوى'} • 10 نقط للجولة، 20 للفكرة اللي تفحصها، 40 للفكرة اللي تثبت</div>
+   <div class="trs">${(P.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div>
+   <div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلها: نفس عقلين جوجل بتوع شادي، لكن شغلها فحص وتحقق من أفكاره مش مذاكرة.${SD.last_round?` آخر جولة: ${esc(localT(Date.parse(SD.last_round)))}.`:''}</div></div>`}
 function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
   return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>
   <details style="margin-top:8px"><summary class="m" style="font-size:12.5px;cursor:pointer">⏰ مواعيده (بتوقيت مصر)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
@@ -832,7 +852,7 @@ function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
    • أي حاجة تعلمهاله من "علّم شادي" بيذاكرها في أول جولة بعدها.<br>
    • مهم: شادي بيذاكر ويقترح، لكن مبيغيّرش قواعد التداول. اللي بيقرر اختبار التاريخ والمراجعة كل يومين.</div></details>`}
 async function renderHouse(){
-  const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;
+  const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;{const sb=$('sysbox');if(sb)sb.innerHTML=sysBox()}
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
   const night=(()=>{const h=cairoParts(new Date()).hm;return h<6*60||h>=18*60})();
   $('house').innerHTML=`<div class="glass hbox"><span class="hmood" id="hmood"></span>${houseSVG(night)}<div class="hbub" id="hbub"></div></div>`;
@@ -841,37 +861,45 @@ async function renderHouse(){
   const n=shadyNow();setShady(n[0],n[1],n[2]);$('h-when').textContent='من '+(EMP.born||'');
   const LOG=(EMP.today&&EMP.today.log)||[];
   const st={pending:['⏳','مستنية المراجعة'],accepted:['✅','اتقبلت'],testing:['🧪','بتتجرب في الظل'],rejected:['❌','اترفضت'],noted:['📌','ملاحظة اتسجلت']};
+  let HT='a';try{HT=store.get('htab','a')||'a'}catch(e){}
   $('hpanel').innerHTML=`
+   <div class="htabs" id="htabs">${[['a','👔 شادي'],['b','🌙 شاديه'],['c','📅 يومه'],['d','📚 مذاكرته'],['e','💡 أفكاره']].map(([k,t])=>`<button class="htab${HT===k?' on':''}" data-t="${k}">${t}</button>`).join('')}</div><div class="hs" data-k="a">
    ${(EMP.messages||[]).length?`<div class="glass note msgs">${EMP.messages.slice(-3).reverse().map(m=>`<div class="cm a" style="max-width:100%"><small class="m">💬 شادي • ${esc(m.date)}</small><br>${esc(m.text)}</div>`).join('')}</div>`:''}
+   </div><div class="hs" data-k="b">${shadiaCard()}${mindBox()}</div><div class="hs" data-k="a">
    <div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">شادي • ${esc(lv.title||'')}</b><span class="m ltr">${L(lv.xp||0)} XP</span></div>
     <div class="xpb"><i style="width:${pct}%"></i></div><div class="m" style="font-size:12px">${lv.next_title?`فاضل ${L((lv.to||0)-(lv.xp||0))} نقطة ويبقى ${esc(lv.next_title)}`:'وصل لأعلى مستوى'} • النقط بييجي بس من شغل حقيقي</div>
-    <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div>${mindBox()}${brainsLine()}</div>
+    <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div>${brainsLine()}</div>
    <h2>🎓 علّم شادي</h2><div class="glass note"><div class="m" style="font-size:12.5px;margin-bottom:8px">اكتب موضوع أو سؤال أو رابط عايزه يتعلمه. هيدوّر عليه على النت في أول جلسة مذاكرة (بعد الإقفال) ويكتبلك ملخص بمصادره.</div>
     <div class="chin"><input type="text" id="tch" maxlength="280" placeholder="مثلاً: إزاي أقرا تقرير الأرباح؟" autocomplete="off"><button class="btn" id="tchs" aria-label="ابعت لشادي">↑</button></div>
     ${(JSON.parse(store.get('taught','[]'))||[]).slice(-3).reverse().map(t=>`<div class="m" style="font-size:12px;margin-top:6px">📨 ${esc(t.text)} <small>(${esc(t.date)})</small></div>`).join('')}</div>
    ${SLIVE&&SLIVE.date===cairoParts(new Date()).date&&(SLIVE.ticks||[]).length?`<h2>👀 بيتابع الجلسة معاك</h2><div class="glass note" id="hlive">${SLIVE.ticks.slice().reverse().slice(0,8).map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span></div>`).join('')}</div>`:''}
-   <h2>🧠 عايز يتعلم إيه</h2><div class="glass note">${(EMP.curiosity||[]).slice(0,7).map((x,i)=>`<div class="row" style="display:block"><div>${i===0?'⏭️ ':''}${esc(x.q)}</div><small class="m">${esc(x.from||'')}${x.why?' • '+esc(x.why):''}</small></div>`).join('')||'<div class="m">هيكتب أسئلته بعد أول جلسة مذاكرة.</div>'}
+   </div><div class="hs" data-k="d"><h2>🧠 عايز يتعلم إيه</h2><div class="glass note">${(EMP.curiosity||[]).slice(0,7).map((x,i)=>`<div class="row" style="display:block"><div>${i===0?'⏭️ ':''}${esc(x.q)}</div><small class="m">${esc(x.from||'')}${x.why?' • '+esc(x.why):''}</small></div>`).join('')||'<div class="m">هيكتب أسئلته بعد أول جلسة مذاكرة.</div>'}
     <div class="m" style="font-size:12px;margin-top:6px">الأسئلة دي هو اللي بيكتبها من اللي بيذاكره وبيجربه. محدش بيحددله غير اللي انت تعلّمهوله.</div></div>
    <h2>📚 مكتبته (اللي ذاكره من النت)</h2><div class="glass note">${(EMP.library||[]).slice().reverse().slice(0,8).map(x=>`<details class="lib"><summary><b>${esc(x.topic)}</b> <small class="m">${esc(x.date)} • ${L((x.sources||[]).length)} مصدر</small></summary>
      <p>${esc(x.summary)}</p>${x.checked?`<div class="m" style="font-size:12px">🔍 ${esc(x.checked)}</div>`:''}${(x.points||[]).length?`<ul>${x.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
      ${(x.sources||[]).map(u=>`<a class="src" href="${esc(u.uri)}" target="_blank" rel="noopener noreferrer">🔗 ${esc(u.title||'مصدر')}</a>`).join('')}</details>`).join('')||'<div class="m">لسه ما ذاكرش من النت. أول جلسة بعد الإقفال.</div>'}</div>
-   <h2>عمل إيه النهارده <small><button class="btn ghost" id="hplay" style="padding:5px 10px;font-size:12px">▶ اتفرج على يومه</button></small></h2>
+   </div><div class="hs" data-k="c"><h2>عمل إيه النهارده <small><button class="btn ghost" id="hplay" style="padding:5px 10px;font-size:12px">▶ اتفرج على يومه</button></small></h2>
    <div class="glass note" id="hlog">${LOG.length?LOG.map(x=>`<div class="hr"><span class="ltr m">${localT(Date.parse(x.t))}</span><span>${esc(x.text)}</span>${x.xp?`<b class="ltr">+${x.xp}</b>`:''}</div>`).join(''):'<div class="m">لسه ما اشتغلش النهارده (بيبدأ بعد الإقفال).</div>'}</div>
    ${(()=>{const T=(EMP.tours||[])[0];if(!T)return '';return `<h2>🗺️ جولته على السوق <small class="m">${esc(T.date)}</small></h2><div class="glass note">
     <div class="m" style="font-size:12px;margin-bottom:6px">لف على ${L(T.stocks)} سهم من أرقام التطبيق نفسها (${L(T.up)} طالع، ${L(T.down)} نازل)، مش من النت.</div>
     <p style="margin:0 0 6px;line-height:1.8">${esc(T.summary)}</p>${T.checked?`<div class="m" style="font-size:12px">🔍 ${esc(T.checked)}</div>`:''}
     ${(T.points||[]).length?`<ul style="margin:6px 0">${T.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
     ${(T.watch||[]).length?`<b style="font-size:13px">عايز يتابعهم بكرة:</b>${T.watch.map(w=>`<div class="row tw" data-s="${esc(w.sym)}" style="display:block;cursor:pointer"><b>${esc(w.sym)}</b> <small class="m">${esc(w.why)}</small></div>`).join('')}<div class="m" style="font-size:11.5px;margin-top:4px">ملاحظة من شادي، مش إشارة دخول: الدخول بيقرره النظام المختبر بس.</div>`:''}</div>`})()}
-   <h2>📝 المسودة: أفكاره وملاحظاته</h2>
+   </div><div class="hs" data-k="e"><h2>📝 المسودة: أفكاره وملاحظاته</h2>
    <div class="glass note">${(EMP.drafts||[]).length?(EMP.drafts||[]).slice().reverse().slice(0,12).map(d=>{const v=R[d.id]||{},s=st[v.status||'pending']||st.pending;
      return `<div class="dr"><div><b>${esc(d.idea)}</b></div><div class="m" style="font-size:12.5px">الدليل: ${esc(d.why)}</div><div class="m" style="font-size:12.5px">يتأكد منها إزاي: ${esc(d.test)}</div>
       <div class="rv ${v.status||'pending'}">${s[0]} ${s[1]}${v.note?` • <span>رأي Claude: ${esc(v.note)}</span>`:''}${v.date?` <small class="m">(${esc(v.date)})</small>`:''}</div></div>`}).join(''):'<div class="m">مفيش أفكار لسه. شادي مش بيكتب فكرة غير لما يبقى عنده دليل من الأرقام.</div>'}
     <div class="m" style="font-size:12px;margin-top:8px">شادي بيقترح بس. كل يومين Claude بيراجع المسودة، يختبر كل فكرة ويقول صح ولا غلط، واللي تستاهل بتتجرب في الظل قبل أي تطبيق.</div></div>
-   <h2>📓 يومياته</h2><div class="glass note">${(EMP.diary||[]).slice(0,3).map(d=>`<p style="margin:6px 0"><small class="m">${esc(d.date)}</small><br>${esc(d.text)}</p>`).join('')||'<div class="m">—</div>'}</div>
-   <h2>🧪 تجاربه الجانبية</h2><div class="glass note">${(EMP.experiments||[]).slice().reverse().slice(0,8).map(x=>`<div class="row" style="display:block"><div>${esc(x.title)}</div><div class="m" style="font-size:12.5px">${esc(x.verdict)}${x.avg_pct!=null?` • ${pc(x.avg_pct,2)} مقابل ${pc(x.base_pct,2)} في ${L(x.horizon)} أيام • ${L(x.n)} حالة`:''}</div>${x.second_opinion?`<div class="m" style="font-size:12px">💬 رأي ${esc(x.second_opinion.by)} قبل التجربة: ${esc(x.second_opinion.note)}</div>`:''}</div>`).join('')||'<div class="m">—</div>'}
+   </div><div class="hs" data-k="c"><h2>📓 يومياته</h2><div class="glass note">${(EMP.diary||[]).slice(0,3).map(d=>`<p style="margin:6px 0"><small class="m">${esc(d.date)}</small><br>${esc(d.text)}</p>`).join('')||'<div class="m">—</div>'}</div>
+   </div><div class="hs" data-k="e"><h2>🧪 تجاربه الجانبية</h2><div class="glass note">${(EMP.experiments||[]).slice().reverse().slice(0,8).map(x=>`<div class="row" style="display:block"><div>${esc(x.title)}</div><div class="m" style="font-size:12.5px">${esc(x.verdict)}${x.avg_pct!=null?` • ${pc(x.avg_pct,2)} مقابل ${pc(x.base_pct,2)} في ${L(x.horizon)} أيام • ${L(x.n)} حالة`:''}</div>${x.second_opinion?`<div class="m" style="font-size:12px">💬 رأي ${esc(x.second_opinion.by)} قبل التجربة: ${esc(x.second_opinion.note)}</div>`:''}</div>`).join('')||'<div class="m">—</div>'}
     <div class="m" style="font-size:12px;margin-top:6px">التجارب للتعلّم بس ومش بتغيّر قواعد التداول.</div></div>
    <h2>🔁 لو كنت دخلت</h2><div class="glass note">${(EMP.whatif||[]).filter(w=>w.lesson).slice().reverse().slice(0,8).map(w=>`<div class="row"><span>${esc(w.lesson)}</span></div>`).join('')||'<div class="m">بيتابع الأسهم اللي النظام سابها، والنتيجة بتظهر لما تخلص.</div>'}</div>
-   <h2>📚 الكشكول</h2><div class="glass note">${(EMP.notebook||[]).slice().reverse().slice(0,10).map(x=>`<div class="row" style="display:block"><small class="m">${esc(x.date)} • ${esc(x.from)}</small><div>${esc(x.lesson)}</div></div>`).join('')||'<div class="m">—</div>'}</div>`;
+   </div><div class="hs" data-k="d"><h2>📚 الكشكول</h2><div class="glass note">${(EMP.notebook||[]).slice().reverse().slice(0,10).map(x=>`<div class="row" style="display:block"><small class="m">${esc(x.date)} • ${esc(x.from)}</small><div>${esc(x.lesson)}</div></div>`).join('')||'<div class="m">—</div>'}</div></div>`;
+  const showTab=k=>{document.querySelectorAll('#hpanel .hs').forEach(el=>el.classList.toggle('on',el.dataset.k===k));document.querySelectorAll('#htabs .htab').forEach(el=>el.classList.toggle('on',el.dataset.t===k));try{store.set('htab',k)}catch(e){}};
+  showTab(HT);document.querySelectorAll('#htabs .htab').forEach(el=>el.onclick=()=>{buzz();showTab(el.dataset.t)});
+  (()=>{const ks=['a','b','c','d','e'],hp=$('hpanel');let x0=null,y0=null;hp.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+   hp.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.6)return;
+    let c=document.querySelector('#htabs .htab.on'),i=ks.indexOf(c?c.dataset.t:'a');i=Math.max(0,Math.min(4,i+(dx<0?1:-1)));showTab(ks[i])}})();
   $('hplay').onclick=()=>{buzz();window.scrollTo({top:0,behavior:'smooth'});replayDay()};
   document.querySelectorAll('.tw[data-s]').forEach(el=>el.onclick=()=>{buzz();openStock(el.dataset.s)});
   const sh=document.getElementById('sh');if(sh){sh.style.cursor='pointer';sh.addEventListener('click',()=>openChat())}
@@ -2117,6 +2145,24 @@ function kpiStrip(){
 }
 function renderKpis(){const el=$('kpis');if(!el)return;if(!DATA.market){el.innerHTML='';return}el.innerHTML=kpiStrip()}
 /* ---------- header + notes ---------- */
+let REG=null;
+function ageTxt(ms){const m=ms/6e4;return m<2?'دلوقتي':m<90?`من ${Math.round(m)} دقيقة`:m<2880?`من ${Math.round(m/60)} ساعة`:`من ${Math.round(m/1440)} يوم`}
+function sysHealth(){
+  const now=Date.now(),on=(()=>{try{return sessionInfo().on}catch(e){return false}})(),R=[];
+  const row=(name,t,okMs,note)=>{if(!t){R.push([name,'⚪','مفيش بيانات']);return}const a=now-new Date(t).getTime();R.push([name,a<=okMs?'✅':'⚠️',ageTxt(a)+(note?` • ${note}`:'')])};
+  if(DATA)row('الإشارات',DATA.generated_at,on?25*6e4:20*36e5,on?'الجلسة شغالة':'السوق مقفول');
+  if(BT)row('البحث اليومي (اختبار النظام)',BT.generated_at,40*36e5);
+  if(EMP){const t=[(EMP.shift||{}).last_round,(EMP.shadia||{}).last_round].filter(Boolean).sort().pop();row('شادي وشاديه (آخر جولة)',t,4*36e5)}
+  if(REG&&DATA)R.push(['نسخة المحرك والصفحة',(REG.version===DATA.version&&DATA.version===UI_VERSION)?'✅':'⏳',`صفحة v${UI_VERSION} • محرك v${DATA.version}`+(REG.version===DATA.version&&DATA.version===UI_VERSION?'':' • الصفحة هتتحدث لوحدها')]);
+  return R}
+function sysBox(){
+  const H=sysHealth(),C=(REG&&REG.counts)||{};
+  return `<details style="margin-bottom:6px"><summary style="cursor:pointer">🛰️ حالة النظام ${H.every(x=>x[1]!=='⚠️')?'✅':'⚠️'}</summary>
+   ${H.map(([n,i,t])=>`<div>${i} <b>${esc(n)}</b> <span class="m">${esc(t)}</span></div>`).join('')}
+   ${REG?`<div class="m" style="margin-top:4px">النظام بيعرف نفسه من الكود: ${L(C.modules||0)} جزء، ${L(C.workflows||0)} مهمة تلقائية، ${L(C.releases||0)} إصدار. أي تحديث بيظهر هنا وبيوصل لشادي وشاديه لوحده.</div>
+   <details style="margin:4px 0"><summary class="m" style="cursor:pointer">الأجزاء وشغلها</summary>${(REG.modules||[]).map(m=>`<div class="m" style="font-size:12px"><b class="ltr">${esc(m.name)}</b> ${esc(m.about)}</div>`).join('')}</details>`:''}
+  </details>`}
+function loadReg(){getJSON('registry.json').then(r=>{if(r){REG=r;const el=$('sysbox');if(el)el.innerHTML=sysBox()}})}
 function renderHead(){
   // the session pill follows the clock and the EGX calendar (data that stopped updating must not say "closed")
   const open=(()=>{try{return sessionInfo().on}catch(e){return DATA.session==='open'}})(),age=(Date.now()-new Date(DATA.generated_at))/6e4;
@@ -2136,7 +2182,7 @@ function renderHead(){
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=appUpdateNote()+healthNote()+N;
   try{renderKpis()}catch(e){}
-  $('ver').innerHTML=`<details style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary>${CHANGES.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('')}</details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;
+  $('ver').innerHTML=`<div id="sysbox">${sysBox()}</div><details style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary>${CHANGES.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('')}</details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار من TradingView متأخرة 15 دقيقة`;loadReg();
 }
 function strongNotify(){
   if(APP||!('Notification' in window)||Notification.permission!=='granted'||!DATA)return;

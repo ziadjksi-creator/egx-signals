@@ -147,6 +147,11 @@ def research_open(key, question, prompt_tail):
     return text, [{"title": src[i][0][:90], "uri": src[i][1]} for i in keep], m + " (مصادر مفتوحة)"
 
 
+def _sys_note():
+    from . import registry
+    return registry.brief()
+
+
 def research(key, question, lesson=None):
     """(text, [{title, uri}], model) for a question: Gemini with Google Search first, open sources if that
     search is out of quota. Raises on failure."""
@@ -156,7 +161,8 @@ def research(key, question, lesson=None):
               '"idea": null أو {"title": "فكرة قابلة للاختبار على تاريخ الأسهم", "when": [{"f": "اسم", "op": "<" أو ">", "v": رقم}], "horizon": 5 أو 10}}\n'
               f"الأسماء المسموحة في when: {', '.join(f'{k} ({v})' for k, v in FEATURES.items())}.\n"
               "متخترعش مصادر ولا أرقام. لو الفكرة مش قابلة للاختبار بالأسماء دي خلي idea = null.\n"
-              + (f"ملاحظة عن أفكارك اللي فاتت (من أرقامك أنت): {lesson}\n" if lesson else "") + "\nالسؤال: " + question)
+              + (f"ملاحظة عن أفكارك اللي فاتت (من أرقامك أنت): {lesson}\n" if lesson else "")
+              + (_sys_note() + "\n") + "\nالسؤال: " + question)
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}], "tools": [{"google_search": {}}],
                        "generationConfig": {"temperature": 0.3}}).encode()
     last = None
@@ -410,12 +416,32 @@ def second_opinion(key, idea):
     return {"by": "Gemma" if m.startswith("gemma") else "Gemini", "sound": bool(J.get("sound")), "note": str(J["note"])[:240]}
 
 
+RADAR = ["التعلم الآلي في التنبؤ بالأسهم", "إدارة المخاطر وحجم الصفقة", "تأثير السيولة والانزلاق على نتايج الاستراتيجيات",
+         "الزخم والانعكاس في الأسواق الناشئة", "مؤشرات جديدة بتقيس قوة الترند", "تحليل الشموع الحديث ودقته",
+         "الـ overfitting واختبار الاستراتيجيات بشكل سليم", "سلوك المستثمرين والمعنويات وأثره على السعر",
+         "أسواق الشرق الأوسط والبورصة المصرية", "اختبار Walk-forward وتقييم الاستراتيجيات", "نماذج التقلب (ATR، GARCH)",
+         "التداول بالأحداث: الأرباح والتوزيعات"]
+
+
+def radar_topic(today=None):
+    """One fresh 'what was published lately' topic per ISO week, so new research reaches him without anyone asking."""
+    import datetime
+    d = today or datetime.date.today()
+    y, w, _ = d.isocalendar()
+    theme = RADAR[(y * 53 + w) % len(RADAR)]
+    return f"أحدث ما اتنشر في آخر شهر عن: {theme} (أبحاث وأوراق ومقالات جديدة) [أسبوع {y}-{w}]"
+
+
 def topup(st, floor=6):
     """Keep his question queue from running dry: when fewer than `floor` topics wait, add the next advanced ones
     he has not studied (candles and heavier methods)."""
     q = st.setdefault("curiosity", [])
     seen = {x["topic"] for x in st.get("library", [])} | {x["q"] for x in q}
     added = 0
+    rt = radar_topic()
+    if rt not in seen:   # the weekly radar jumps the queue: new research is what he should read next
+        q.insert(0, {"q": rt, "why": "جديد الأسبوع ده", "from": "رادار أسبوعي"})
+        added += 1
     for t, tag in ADVANCED:
         if len(q) >= floor:
             break

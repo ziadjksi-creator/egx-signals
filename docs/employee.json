@@ -1,6 +1,6 @@
 {
  "born": "2026-12-10",
- "xp": 496,
+ "xp": 499,
  "counts": {
   "wake": 8,
   "headline": 12,
@@ -17,7 +17,8 @@
   "self_check": 12,
   "message": 1,
   "tour_start": 1,
-  "tour": 1
+  "tour": 1,
+  "scan": 1
  },
  "notebook": [
   {
@@ -958,13 +959,20 @@
     "place": "desk",
     "text": "لف على 170 سهم وكتب ملاحظاته، وعايز يتابع GIHD, ZEOT",
     "xp": 10
+   },
+   {
+    "t": "2026-12-10T23:06+00:00",
+    "kind": "scan",
+    "place": "screen",
+    "text": "شاديه: شاديه فحصت شكل الشمعة (جسم الشمعة (الإغلاق - الافتتاح) % من الا): طلع 1 حاجة تستاهل",
+    "xp": 3
    }
   ]
  },
  "level": {
   "n": 3,
   "title": "محلل مبتدئ",
-  "xp": 496,
+  "xp": 499,
   "from": 450,
   "to": 1000,
   "next_title": "محلل"
@@ -1573,6 +1581,84 @@
    ],
    "model": "gemini-3.5-flash-lite",
    "checked": "Gemma راجعه على الأرقام وطلع مظبوط"
+  }
+ ],
+ "shadia": {
+  "tests_total": 4,
+  "scan_k": 1,
+  "rounds": 1,
+  "last_round": "2026-12-10T23:06:12+00:00",
+  "last_date": "2026-12-10"
+ },
+ "pipeline": [
+  {
+   "key": "body_pct>1.589|5",
+   "title": "جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح أكبر من 1.59 ويمسك 5 يوم",
+   "when": [
+    {
+     "f": "body_pct",
+     "op": ">",
+     "v": 1.589
+    }
+   ],
+   "horizon": 5,
+   "found_by": "شاديه",
+   "date": "2026-12-10",
+   "status": "جديدة",
+   "first": {
+    "n": 15928,
+    "t": 3.68,
+    "diff_pct": 0.27
+   }
+  }
+ ],
+ "handoff": {
+  "from": "شاديه",
+  "at": "2026-12-10T23:06:12+00:00",
+  "date": "2026-12-10",
+  "did": [
+   "جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح أكبر من 1.59 ويمسك 5 يوم"
+  ],
+  "stable": [],
+  "killed": [],
+  "next": [],
+  "read_at": null
+ },
+ "mind": {
+  "ideas_found": 1,
+  "checked": 0,
+  "stable": 0,
+  "killed": 0,
+  "survival_pct": null,
+  "tests_total": 5,
+  "main_weakness": null,
+  "first_pass_pct": 0,
+  "forward": {
+   "closed": 0,
+   "open": 0,
+   "skipped": 0,
+   "win_rate_pct": null,
+   "avg_ret_pct": null,
+   "backtest_avg_ret_pct": null,
+   "notional": 10000.0
+  },
+  "lesson": "لسه مفيش فكرة اتفحصت فحص كامل، فمش عارف أنا بغلط في إيه."
+ },
+ "caps": [
+  {
+   "level": 1,
+   "text": "بيذاكر ويجرّب أفكاره على تاريخ كل الأسهم",
+   "open": true
+  },
+  {
+   "level": 2,
+   "text": "شاديه بتفحص أفكاره فحص صارم (نص التاريخ التاني، السنين، العمولات، تحريك الأرقام، وعدد الأفكار اللي اتجربت)",
+   "open": true
+  },
+  {
+   "level": 3,
+   "text": "الفكرة اللي تثبت بتتحط تحت متابعة حقيقية على الورق في دفتر لوحدها، من غير فلوس",
+   "open": true
   }
  ]
 }
