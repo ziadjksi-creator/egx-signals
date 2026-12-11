@@ -480,6 +480,11 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
     now_iso, lv = now.isoformat(timespec="seconds"), level(st["xp"])["n"]
+    if os.environ.get("GEMINI_API_KEY", "").strip():   # live runs only (as in his day rounds): tasks for the night team
+        try:
+            shady_mind.take_inbox(st, today, act)
+        except Exception:  # noqa: BLE001 - the inbox is a bonus
+            pass
     try:   # his evening note to her, her replies to his challenges, her load for tonight
         team.night_open(st, lv, today, now_iso)
     except Exception as e:  # noqa: BLE001

@@ -6,7 +6,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from engine import journal, shadia, team
+from engine import council, journal, shadia, team
 
 D, NOW = "2026-12-11", "2026-12-11T20:00:00+00:00"
 
@@ -111,6 +111,8 @@ def test_she_clears_he_approves_and_it_is_followed_only_from_level_3():
         shadia.round_(st, dfs, _act(), D, level_n=lv, now_iso=NOW)
         p = st["pipeline"][0]
         assert p["status"] == "ثابتة" and p["check"]["ok"] and p["check"]["need"] >= 3     # she no longer promotes by herself
+        if lv >= 3:
+            council.night(st, dfs, D, NOW, _act())     # Nader looks first (engine/council.py)
         team.shady_reviews(st, dfs, lv, D, NOW, _act())
         assert p["status"] == want and p["challenge"]["ok"] is True
         v = team.last_msg(st, "verdict", "k1")
@@ -280,7 +282,7 @@ def test_team_writes_no_message_with_a_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/team.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand"}, mods   # no model, no journal, no rules
+    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand", ":council"}, mods   # no model, no journal, no rules
 
 
 # ---------- understanding (engine/understand.py): when, how strongly and how fast an idea works ----------

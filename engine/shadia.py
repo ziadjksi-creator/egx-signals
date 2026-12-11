@@ -200,7 +200,9 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
     pipe = st.setdefault("pipeline", [])
     did, stable, killed = [], [], []
     if level_n >= UNLOCK_CHECK:
-        for p in [p for p in pipe if p["status"] == "جديدة"][:int(team.cfg(st, "checks_per_round"))]:
+        order = {k: i for i, k in enumerate(((st.get("team") or {}).get("plan") or {}).get("queue") or [])}
+        new = sorted((p for p in pipe if p["status"] == "جديدة"), key=lambda p: order.get(p["key"], len(order)))   # Rashid's order
+        for p in new[:int(team.cfg(st, "checks_per_round"))]:
             tested = int(sh.get("tests_total", 0)) + len(st.get("experiments", []))
             if p.get("origin") == "evolved":   # picked out of everything the search tried: all of it counts
                 tested += int((st.get("evo") or {}).get("tests", 0))

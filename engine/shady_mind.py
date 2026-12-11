@@ -472,20 +472,41 @@ def task_set(st, text, status, today, **kw):
     return t
 
 
+def take_inbox(st, today, act, teach_topic=None):
+    """Read the owner's new messages once. A message that names another member ("[نادر @idea] ...") is that
+    member's task (engine/council.py); anything else is a lesson for Shady. Either way it is a topic, never an
+    instruction."""
+    from . import council   # late import: council reads this module
+    q = st.setdefault("curiosity", [])
+    n = 0
+    for m in inbox(teach_topic or os.environ.get(TEACH_TOPIC_ENV) or TEACH_TOPIC):
+        if m["id"] in st.setdefault("taught_ids", []):
+            continue
+        st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
+        n += 1
+        who, ref, text = council.parse_task(m["text"])
+        if who and who != "شادي":
+            council.add_task(st, who, ref, m["text"], today, act)
+            continue
+        text = text if who else m["text"]
+        if not text:
+            continue
+        # the owner's lessons go first and keep their order (first sent, first studied)
+        at = 1 + max((i for i, x in enumerate(q) if x.get("from") == TASK_FROM), default=-1)
+        q.insert(at, {"q": text, "why": "طلب من صاحب البرنامج", "from": TASK_FROM})
+        task_set(st, text, "queued", today)
+        act("taught", f"لقى رسالة منك: {text[:80]}", 0, "door")
+    return n
+
+
 def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, now_iso=None):
     """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
     web, keep sources, add the questions they raised, and test any idea they produced."""
     q = st.setdefault("curiosity", [])
     if not q:
         q.extend({"q": t, "why": tag, "from": "منهج البداية"} for t, tag in CURRICULUM)
-    for m in (inbox(teach_topic or os.environ.get(TEACH_TOPIC_ENV) or TEACH_TOPIC) if key else []):
-        if m["id"] not in st.setdefault("taught_ids", []):
-            st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
-            # the owner's lessons go first and keep their order (first sent, first studied)
-            at = 1 + max((i for i, x in enumerate(q) if x.get("from") == TASK_FROM), default=-1)
-            q.insert(at, {"q": m["text"], "why": "طلب من صاحب البرنامج", "from": TASK_FROM})
-            task_set(st, m["text"], "queued", today)
-            act("taught", f"لقى رسالة منك: {m['text'][:80]}", 0, "door")
+    if key:
+        take_inbox(st, today, act, teach_topic)
     lib = st.setdefault("library", [])
     done_q = {x["topic"] for x in lib}
     picked = [x for x in q if x["q"] not in done_q][:max_topics]

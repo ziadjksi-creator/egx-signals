@@ -35,7 +35,7 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 
-from . import shadia, understand
+from . import council, shadia, understand
 
 SHADY, SHADIA, TEAM, REVIEWER = "شادي", "شاديه", "الفريق", "المراجعة (Claude)"
 ROOM_MAX, LESSONS_MAX = 300, 120   # their shared memory (raised in 0.80.0: room 160 -> 300, lessons 50 -> 120)
@@ -338,9 +338,14 @@ def shady_reviews(st, dfs, level_n, today, now_iso, act):
         waiting = p.get("status") == "ثابتة" and (p.get("challenge") or {}).get("ok") is not False and level_n >= shadia.UNLOCK_FORWARD
         if not (legacy or fresh or waiting):
             continue
+        if fresh and p.get("devil") is None and level_n >= shadia.UNLOCK_FORWARD and not council._stale_days(p.get("checked_at"), today, 2):
+            continue           # Nader looks at it first (his next night round); after two days he goes on without him
         if "challenge" not in p:
             p["challenge"] = challenge(p, dfs)
             p["challenged_at"] = today
+        dh = council.holes(p) if not legacy else []
+        if dh and not p["challenge"].get("devil"):   # Nader's holes go into his challenge: a hole stops it here
+            p["challenge"] = dict(p["challenge"], ok=False, devil=True, checks=list(p["challenge"]["checks"]) + dh)
         res = p["challenge"]
         v = last_msg(st, "verdict", p["key"])
         brief = "؛ ".join(c["ar"] for c in res["checks"][:4])
@@ -440,6 +445,7 @@ def learn_live(st, positions, today, now_iso):
                 cur.insert(0, {"q": q, "why": "فكرة خسرت في الواقع", "from": SHADIA})
             lesson(st, TEAM, f"\"{p['title'][:80]}\" خسرت في الواقع بعد ما ثبتت على التاريخ", today, "live")
         if (p.get("status") == "متابعة" and L["n"] >= PROPOSE_N and L["avg"] >= PROPOSE_MIN_AVG and (L["t"] or 0) >= PROPOSE_T
+                and not council.blocks_proposal(p)       # Nader's open hole holds it back (engine/council.py)
                 and not any(x["key"] == p["key"] for x in t["proposals"])):
             t["proposals"].append({"key": p["key"], "title": p["title"][:160], "date": today, "status": "مستنية مراجعة",
                                    "evidence": f"{L['n']} صفقة على الورق، متوسط {L['avg']:+.2f}%، t={L['t']}، نسبة كسب {L['win']}%",
@@ -654,7 +660,7 @@ def refresh(st, sig=None):
     t = T(st)
     t["beliefs"] = beliefs(st)
     t["goal"] = goal(st, sig)
-    t["people"] = people(st)
+    t["people"] = dict(people(st), **council.members(st))
     t["status_ar"] = STATUS_AR
     t["brier"] = brier(st)
     return t
@@ -767,6 +773,7 @@ def day_round(st, dfs, sig, act, today, now_iso, level_n, reviews=None, ideas=No
     learn_live(st, ideas, today, now_iso)
     shady_reviews(st, dfs, level_n, today, now_iso, act)
     understand_ideas(st, dfs, level_n, today, now_iso, act, compute=False)
+    council.day(st, today, now_iso, act)
     self_tune(st, today, now_iso)
     refresh(st, sig)
 
@@ -780,5 +787,6 @@ def night_open(st, level_n, today, now_iso):
 def night_close(st, sig, today, now_iso, ideas=None, dfs=None, level_n=0, act=None):
     learn_live(st, ideas, today, now_iso)
     understand_ideas(st, dfs, level_n, today, now_iso, act)
+    council.night(st, dfs, today, now_iso, act)
     retro(st, today, now_iso)
     refresh(st, sig)

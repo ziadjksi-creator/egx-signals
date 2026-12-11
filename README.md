@@ -81,3 +81,16 @@ idea that only ever worked in one market state is not booked in the paper ideas 
 other; from level 5 Shadia may check up to 6 ideas a round. His web study gets a short note of what the team has
 learned (beliefs, lessons, understandings, today's market), so a new study builds on it. The room keeps 300
 messages and 120 lessons. Nothing here touches a trading rule, the account or money.
+
+**The council (`engine/council.py`, 0.85.0).** Two more colleagues, both plain numbers with no model and no extra Gemini
+call. **Nader, the devil's advocate**, looks at night at every idea Shadia cleared and tries to break it three ways:
+the edge must keep at least 40% after dropping its best 10% of months, it must still have t ≥ 2 when each calendar day
+counts once (stocks move together), and it must still beat the baseline after costs when bought at the next open
+(skipping a gap above 1.5%). A hole blocks the idea from ever becoming a rule proposal, joins Shady's review (so the
+idea becomes disputed), and turns into a study question. Shady waits up to two days for Nader before he follows a fresh
+idea. **Rashid, the strategist**, ranks the ideas by evidence, sets the order in which Shadia checks new ideas, puts the
+team's own questions first in Shady's study queue and lists the open risks; he posts in the room only when the plan
+changes. The owner can send a task to any of the four from the app ("مهمة جديدة"): a message that starts with
+`[نادر @key]`, `[رشيد @key]` or `[شاديه @key]` on the same private ntfy topic goes to that member, at most two a
+round; Rashid answers in the next round, Nader and Shadia at night. The home tab is now an isometric office that places
+each of the four by what the files say they are doing. Nothing here touches a trading rule, the account or money.
