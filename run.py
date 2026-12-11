@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, burst, registry, shadia, calendar_egx, champion, confidence, data, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, burst, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
 from engine import safejson
 from engine.agents import Scout, Analyst, Executive
 
@@ -322,10 +322,32 @@ def shady_tick(out_dir, now, session, scout, exe, quotes, alerts):
         safejson.dump(live_, f, ensure_ascii=False, separators=(",", ":"))
 
 
-def _brief(out_dir):
-    """The employee's latest daily report (docs/brief.json, written by the autopilot after the close)."""
+def _brief(out_dir, sig=None, bt=None):
+    """The employee's latest daily report (docs/brief.json). `fresh` says whether its numbers match this run's."""
     b = _load(os.path.join(out_dir, "brief.json")) or {}
-    return {k: b.get(k) for k in ("at", "date", "model", "text")} if b.get("text") else None
+    if not b.get("text"):
+        return None
+    out = {k: b.get(k) for k in ("at", "date", "model", "text")}
+    if sig is not None:
+        out["fresh"] = employee.matches(b, sig, {"problems": [{"what": p} for p in (b.get("facts") or {}).get("problems") or []]}, bt)
+    return out
+
+
+def refresh_brief(out_dir, sig, bt, errors):
+    """After the close, the report is written again from the final numbers whenever they moved, so the
+    report and the card can never disagree. Problems are checked fresh, not taken from yesterday's file."""
+    if not sig.get("final"):
+        return
+    try:
+        try:
+            import autopilot
+            problems = autopilot.check(sig, bt)[0]
+        except Exception:  # noqa: BLE001
+            problems = []
+        feed = _load(os.path.join(out_dir, "news_feed.json")) or {}
+        employee.refresh_if_stale(out_dir, sig, bt, feed, problems)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"brief: {type(e).__name__}: {str(e)[:80]}")
 
 
 def brief_alert(brief, bar_date):
@@ -782,7 +804,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                  "body": (account.get("pause_reason") or f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. "
                           f"مفيش صفقات جديدة لحد {account['paused_until']}") + "، والصفقات المفتوحة بتكمل على خطتها."}]
                if account.get("paused_until") else []),
-           "brief": _brief(out_dir),
+           "brief": None,
            "champion": {"status_ar": champion.status_ar(champ_st), "note": champ_note, "champion": champ_st.get("champion"),
                         "challenger": champ_st.get("challenger"), "score": champ_st.get("score"),
                         "history": (champ_st.get("history") or [])[-5:]},
@@ -797,6 +819,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "picks": approved, "errors": (errors + scout["errors"])[:60],
            "kb_date": (kb or {}).get("generated_at"), "disclaimer": "اشارات تحليلية وليست نصيحة مالية"}
 
+    if provider == "yahoo":
+        refresh_brief(out_dir, out, bt, out["errors"])
+    out["brief"] = _brief(out_dir, out, bt)
     out["alerts"] += brief_alert(out.get("brief"), bar_date)
     try:   # Shady's latest message rings once on the phone
         emp = _load(os.path.join(out_dir, "employee.json")) or {}

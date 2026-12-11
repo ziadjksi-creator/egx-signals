@@ -124,6 +124,38 @@ def template(f):
     return "\n".join(L)
 
 
+# the numbers the report states; when any of them moves, the report is written again
+FP_KEYS = ("date", "market", "decision", "paper", "paper_active", "problems")
+
+
+def fingerprint(f):
+    """The part of the facts that must match the card on the page (news and version left out on purpose)."""
+    return json.dumps({k: (f or {}).get(k) for k in FP_KEYS}, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def matches(brief, sig, learned=None, bt=None):
+    """True when the saved report states the same numbers as today's signals."""
+    if not brief or not brief.get("facts"):
+        return False
+    return fingerprint(brief["facts"]) == fingerprint(facts(sig, None, learned, bt))
+
+
+def refresh_if_stale(out_dir, sig, bt=None, feed=None, problems=None, key=None, now=None):
+    """After the close, rewrite docs/brief.json from the final signals when its numbers no longer match them.
+    Returns the new report, or None when the saved one already matches (so the writer is called once a day)."""
+    if not sig or not sig.get("final") or not sig.get("bar_date"):
+        return None
+    learned = {"problems": problems or []}
+    try:
+        with open(os.path.join(out_dir, "brief.json"), encoding="utf-8") as fh:
+            old = json.load(fh)
+    except Exception:  # noqa: BLE001
+        old = None
+    if matches(old, sig, learned, bt):
+        return None
+    return write(out_dir, sig, None, learned, bt, feed, key=key, now=now)
+
+
 def write(out_dir, sig, journal_view=None, learned=None, bt=None, feed=None, key=None, now=None):
     """Write docs/brief.json and return it. Gemini when a key is available, the template otherwise."""
     now = now or dt.datetime.now(dt.timezone.utc)

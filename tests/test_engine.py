@@ -1662,3 +1662,38 @@ def test_registry_reads_changelog_modules_and_feeds_the_employees():
     assert any(m["name"] == "shadia" and m["about"] for m in r["modules"])
     assert any(w["file"] == "shady.yml" for w in r["workflows"])
     assert ch[0]["v"] in registry.brief(1)
+
+
+def _brief_sig(adv=82, dec=78, idx=0.69, final=True):
+    return {"version": "9.9.9", "bar_date": "2026-12-10", "generated_at": "2026-12-10T23:46:00Z", "final": final,
+            "market": {"regime": "bear", "breadth50": 29.4, "advancers": adv, "decliners": dec, "index_change_pct": idx},
+            "agents": {"executive": {"summary_ar": "استنى", "gate_closed": True}},
+            "journal": {"summary": {"closed": 0, "win_rate_pct": None, "avg_ret_pct": None, "open": 2},
+                        "active": [{"symbol": "SNFC.CA", "status": "open", "entry_price": 10, "last_price": 10.2,
+                                    "unrealized_pct": 2.0, "days": 3}]}}
+
+
+def test_employee_report_numbers_are_the_cards_numbers():
+    from engine import employee
+    sig = _brief_sig()
+    f = employee.facts(sig, None)
+    m = sig["market"]
+    assert (f["market"]["advancers"], f["market"]["decliners"], f["market"]["index_change_pct"]) == (
+        m["advancers"], m["decliners"], m["index_change_pct"])
+    assert f["date"] == sig["bar_date"] and f["paper_active"][0]["pnl_pct"] == 2.0
+    assert f["paper"]["open"] == sig["journal"]["summary"]["open"]
+
+
+def test_employee_report_is_rewritten_when_the_final_numbers_move(tmp_path):
+    from engine import employee
+    d = str(tmp_path)
+    old = employee.write(d, _brief_sig(adv=85, dec=82, idx=0.41), key="")           # written at 15:00 with early numbers
+    assert old["model"] == "template"
+    sig = _brief_sig()                                                              # the final close differs
+    assert not employee.matches(old, sig)
+    new = employee.refresh_if_stale(d, sig, key="")
+    assert new and new["facts"]["market"]["advancers"] == 82 and employee.matches(new, sig)
+    assert employee.refresh_if_stale(d, sig, key="") is None                       # same numbers: no second write
+    assert employee.refresh_if_stale(d, _brief_sig(adv=1, final=False), key="") is None   # never mid-session
+    stale_problem = employee.refresh_if_stale(d, sig, problems=[{"what": "مشكلة"}], key="")
+    assert stale_problem and stale_problem["facts"]["problems"] == ["مشكلة"]      # problems are part of the match
