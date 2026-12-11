@@ -76,6 +76,31 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
+                // the page's renderer died (low memory): rebuild instead of leaving a white screen
+                Log.w(Notifier.TAG, "renderer gone");
+                try {
+                    ((android.view.ViewGroup) view.getParent()).removeView(view);
+                    view.destroy();
+                } catch (Exception ignored) {
+                }
+                web = null;
+                recreate();
+                return true;
+            }
+
+            @Override
+            public void onReceivedError(WebView view, WebResourceRequest req, android.webkit.WebResourceError err) {
+                if (req == null || !req.isForMainFrame()) return;
+                // no connection or the site didn't answer: say so, with a retry, instead of a white page
+                String msg = "<html dir=rtl><body style='background:#0b1020;color:#e8ecf1;font-family:sans-serif;padding:32px;line-height:1.9'>"
+                        + "<h3>الصفحة ما فتحتش</h3><p>غالبًا النت فصل أو الموقع بيتحدث دلوقتي.</p>"
+                        + "<button onclick=\"location.href='" + SITE + "'\" style='font-size:18px;padding:12px 22px;border-radius:12px;border:0;background:#e3b04b'>جرّب تاني</button>"
+                        + "<p style='color:#8a96a3;font-size:13px'>" + (err != null ? String.valueOf(err.getDescription()) : "") + "</p></body></html>";
+                view.loadDataWithBaseURL(SITE, msg, "text/html", "utf-8", null);
+            }
+
+            @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 String url = req.getUrl().toString();
                 if (url.startsWith(SITE) && !url.endsWith(".apk")) return false;
@@ -88,8 +113,9 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        if (state != null) web.restoreState(state);
-        else web.loadUrl(SITE);
+        // always load the page fresh: restoreState() after Android freed the app in the background brings back
+        // the history but not the page, which showed a blank white screen
+        web.loadUrl(SITE);
         maybeSelfTest(getIntent());
         showLastCrash();
     }
