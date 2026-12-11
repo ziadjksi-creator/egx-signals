@@ -672,9 +672,11 @@ def _stale(u, today):
         return True
 
 
-def understand_ideas(st, dfs, level_n, today, now_iso, act=None):
-    """Shady (level 3+) works out, for each idea that survived her check, which market it works in, whether a
-    stronger signal does more, and how fast it acts. He tells her in the room; anything odd, she asks about."""
+def understand_ideas(st, dfs, level_n, today, now_iso, act=None, compute=True):
+    """At night, on five years of every stock (level 3+), Shadia works out for each idea that survived her check which
+    market it works in, whether a stronger signal does more, and how fast it acts, and tells him in the room;
+    anything odd goes to his study queue. In his day round (two years of prices) only today's market and the gate
+    his level opens are updated (`compute=False`)."""
     t = T(st)
     mk = understand.market_now(dfs)
     if mk:
@@ -688,9 +690,9 @@ def understand_ideas(st, dfs, level_n, today, now_iso, act=None):
         if u is not None and u.get("only") and bool(u.get("gate")) != gate:   # his level opened (or not) the gate
             u["gate"] = gate
             if gate:
-                say(st, SHADY, "understand", f"مستوايا فتح قفل جديد: فكرة «{p['title'][:60]}» مش هتتسجل في دفتر الأفكار والسوق "
+                say(st, SHADY, "understand", f"مستوى الفريق فتح قفل جديد: فكرة «{p['title'][:60]}» مش هتتسجل في دفتر الأفكار والسوق "
                     f"{'نازل' if u['only'] == 'up' else 'طالع'}، لأنها عمرها ما اشتغلت فيه", now_iso, to=SHADIA, ref=p.get("key"))
-        if done >= UNDERSTAND_PER_ROUND or p.get("status") not in UNDERSTOOD or not shadia.cleared(p):
+        if not compute or done >= UNDERSTAND_PER_ROUND or p.get("status") not in UNDERSTOOD or not shadia.cleared(p):
             continue
         if u is not None and not _stale(u, today):
             continue
@@ -700,23 +702,24 @@ def understand_ideas(st, dfs, level_n, today, now_iso, act=None):
         done += 1
         new.update(date=today, gate=gate and bool(new["only"]))
         p["understanding"] = new
-        mid = say(st, SHADY, "understand", f"فهمت فكرة «{p['title'][:60]}»: " + "، و".join(new["ar"]), now_iso, to=SHADIA, ref=p.get("key"))
+        mid = say(st, SHADIA, "understand", f"فهمت فكرة «{p['title'][:60]}» على تاريخ كل الأسهم: " + "، و".join(new["ar"]),
+                  now_iso, to=SHADY, ref=p.get("key"))
         if act:
-            act("team", f"فهم إمتى وليه فكرة «{p['title'][:50]}» بتشتغل", 4, "board")
+            act("team", f"شاديه: فهمت إمتى وليه فكرة «{p['title'][:50]}» بتشتغل", 4, "board")
         if new["only"]:
             side = "الطالع" if new["only"] == "up" else "النازل"
-            lesson(st, SHADY, f"«{p['title'][:60]}» بتشتغل في السوق {side} بس", today, "understanding")
+            lesson(st, SHADIA, f"«{p['title'][:60]}» بتشتغل في السوق {side} بس", today, "understanding")
         d = new.get("dose")
-        if d and d.get("odd"):   # a weaker signal doing clearly better is a warning sign: she asks, he studies it
+        if d and d.get("odd"):   # a weaker signal doing clearly better is a warning sign: he gets it to study
             say(st, SHADIA, "question", f"حاجة مش مريحاني: الإشارات اللي أبعد من الحد بـ {d['cut']:g} أو أكتر كسبت أقل من الأقرب ليه. "
-                "يبقى ممكن الأثر مش جاي من الشرط نفسه. يا ريت تدوّر ليه", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
+                "يبقى ممكن الأثر مش جاي من الشرط نفسه. حطيتها في أسئلتك تذاكرها", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
             q = st.setdefault("curiosity", [])
             ask = f"ليه في فكرة «{p['title'][:60]}» الإشارة الأضعف بتكسب أكتر من الأقوى؟"
             if ask not in {x.get("q") for x in q}:
-                q.insert(0, {"q": ask, "why": "سؤال من شاديه بعد ما فهموا الفكرة", "from": SHADIA})
+                q.insert(0, {"q": ask, "why": "سؤال من شاديه بعد ما فهمت الفكرة", "from": SHADIA})
         elif u is None and new.get("first_h") and new["first_h"] > p.get("horizon", 5):
-            say(st, SHADIA, "question", f"يعني بمدة إمساك {p.get('horizon', 5)} يوم إحنا بنخرج قبل ما أثرها يبان ({new['first_h']} يوم). "
-                "ده مكتوب عندي للمراجعة، ومش هغيّر مدة الإمساك من غير فحص جديد", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
+            say(st, SHADIA, "question", f"بمدة إمساك {p.get('horizon', 5)} يوم إحنا بنخرج قبل ما أثرها يبان ({new['first_h']} يوم). "
+                "كتبتها للمراجعة، ومش هغيّر مدة الإمساك من غير فحص جديد", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
     return done
 
 
@@ -752,7 +755,7 @@ def day_round(st, dfs, sig, act, today, now_iso, level_n, reviews=None, ideas=No
     read_reviews(st, reviews, today, now_iso, act)
     learn_live(st, ideas, today, now_iso)
     shady_reviews(st, dfs, level_n, today, now_iso, act)
-    understand_ideas(st, dfs, level_n, today, now_iso, act)
+    understand_ideas(st, dfs, level_n, today, now_iso, act, compute=False)
     self_tune(st, today, now_iso)
     refresh(st, sig)
 
@@ -763,7 +766,8 @@ def night_open(st, level_n, today, now_iso):
     workload(st, today, now_iso, level_n)
 
 
-def night_close(st, sig, today, now_iso, ideas=None):
+def night_close(st, sig, today, now_iso, ideas=None, dfs=None, level_n=0, act=None):
     learn_live(st, ideas, today, now_iso)
+    understand_ideas(st, dfs, level_n, today, now_iso, act)
     retro(st, today, now_iso)
     refresh(st, sig)

@@ -337,6 +337,7 @@ def test_team_understands_cleared_ideas_and_the_gate_opens_only_at_level_4():
     dfs = _regime_market()
     st = {"pipeline": [_p("k1", "متابعة", check={"ok": True, "checks": []})]}
     assert team.understand_ideas(st, dfs, 2, D, NOW) == 0 and "understanding" not in st["pipeline"][0]   # locked below 3
+    assert team.understand_ideas(st, dfs, 3, D, NOW, compute=False) == 0 and st["team"]["market"]["ar"] == "نازل"   # his day: market only
     assert team.understand_ideas(st, dfs, 3, D, NOW) == 1
     u = st["pipeline"][0]["understanding"]
     assert u["only"] == "up" and u["gate"] is False and st["team"]["market"]["ar"] == "نازل"

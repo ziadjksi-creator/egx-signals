@@ -6,9 +6,9 @@ Three questions a good analyst asks after an idea survives the tests, answered w
   2. Strength: is a stronger signal followed by a bigger move (a real effect usually is), or the opposite?
   3. Timing: how many days until the effect shows, and where is it strongest per day held?
 
-Used by the team: Shady explains the idea in the room, the paper ideas book can skip an idea on days the
-market is in the state where it never worked (only once his level unlocks it), and Shadia asks about anything
-odd. It never touches the trading rules, the account or money.
+Used by the team: Shadia explains the idea in the room, the paper ideas book can skip an idea on days the
+market is in the state where it never worked (only once his level unlocks it), and anything odd becomes a
+question for Shady to study. It never touches the trading rules, the account or money.
 """
 import numpy as np
 import pandas as pd

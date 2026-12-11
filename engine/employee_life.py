@@ -489,7 +489,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
     try:
-        team.night_close(st, sig, today, now_iso, ideas=ideas)
+        team.night_close(st, sig, today, now_iso, ideas=ideas, dfs=dfs, level_n=lv, act=act)
     except Exception as e:  # noqa: BLE001
         act("search_fail", f"شاديه: اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
     st["mind"] = shadia.mind(st, forward)

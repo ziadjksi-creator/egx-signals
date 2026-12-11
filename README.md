@@ -73,10 +73,10 @@ ruff check .                 # rules live in ruff.toml and are the same ones CI 
 - `tests/test_page_accessibility.py` fails if a form control has no accessible name.
 - The boosted confidence model is stored as plain JSON trees, never pickle; loading a model file cannot run code.
 
-**Understanding (`engine/understand.py`, 0.80.0).** For every idea that survived Shadia's check, Shady works out from
-every stock's history (numbers only): which market it works in ("rising" = at least half the stocks above their
+**Understanding (`engine/understand.py`, 0.80.0).** For every idea that survived her check, Shadia works out at night from
+five years of every stock's history (numbers only): which market it works in ("rising" = at least half the stocks above their
 200-day average), whether a stronger signal is followed by a bigger move, and after how many days the effect shows.
-He says it in the room; an odd answer makes Shadia ask and puts the question in his study queue. From level 4 an
+She says it in the room; an odd answer goes to Shady's study queue as a question. From level 4 an
 idea that only ever worked in one market state is not booked in the paper ideas book while the market is in the
 other; from level 5 Shadia may check up to 6 ideas a round. His web study gets a short note of what the team has
 learned (beliefs, lessons, understandings, today's market), so a new study builds on it. The room keeps 300
