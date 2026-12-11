@@ -45,7 +45,7 @@ jobs:
           "$ANDROID_HOME/build-tools/$BT/aapt2" dump badging "$APK" | head -4
           echo "--- signing certificate (must stay the same across versions so updates install in place)"
           "$ANDROID_HOME/build-tools/$BT/apksigner" verify --print-certs "$APK" | grep -i "SHA-256" | tee docs/apk-cert.txt
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: apk
           path: android/app/build/outputs/apk/release/app-release.apk
