@@ -808,6 +808,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                      and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
                                    + [w["symbol"] for w in final.get("watchlist", [])]
                                    + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])},
+           "spark_d": {s_: [str(x)[:10] for x in dfs[s_]["close"].iloc[-63:].index] for s_ in show if s_ in dfs
+                       and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
+                                     + [w["symbol"] for w in final.get("watchlist", [])]
+                                     + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])},
            "levels": levels, "market_extra": market_extra,
            "selected": sorted(((kb or {}).get("live_selection") or {}).keys()), "momentum_now": mom_now, "momentum_paper": paper_m, "news_status": news_status,
            "confidence_test": ((kb or {}).get("confidence") or {}).get("test"),

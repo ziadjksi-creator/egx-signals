@@ -461,6 +461,14 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}
 .tk-b.done{background:rgba(43,182,115,.2);color:#6fdc9f}.tk-b.doing{background:rgba(227,176,75,.2);color:#e3b04b}.tk-b.retry{background:rgba(244,63,94,.18);color:#fb8da0}
 .tk details summary{cursor:pointer;list-style:none}.tk .res{margin-top:6px;line-height:1.8;font-size:12.5px;color:#c4cdd0}
 .tks{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 2px;font-size:12px}.tks span{padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.07)}
+
+/* ---- 0.73: plan modes, basket ---- */
+.pmodes{display:flex;gap:6px;margin:0 0 10px}.pmodes button{flex:1;border:1px solid var(--line);background:transparent;color:#93a39d;border-radius:14px;padding:9px 4px;font:inherit;font-size:12.5px;cursor:pointer}
+.pmodes button.on{background:#e3b04b;color:#1b1b1b;border-color:#e3b04b;font-weight:700}
+.bsk{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}.bsk th{font-weight:600;color:#93a39d;font-size:11.5px;padding:4px 2px;text-align:center}.bsk td{padding:8px 2px;border-bottom:1px solid rgba(255,255,255,.06);text-align:center}.bsk td:first-child{text-align:right}
+.bsk .st{font-size:11px;display:block;color:#93a39d}
+.dchips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.dchips button{border:1px solid var(--line);background:transparent;color:#93a39d;border-radius:99px;padding:5px 11px;font:inherit;font-size:12px;cursor:pointer}.dchips button.on{border-color:#e3b04b;color:#e3b04b}
+.eqc{width:100%;height:96px;margin:8px 0 2px;direction:ltr}
 </style>
 </head>
 <body>
@@ -539,8 +547,8 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.72.1","كل مهمة بتبعتها لشادي بيظهرلها ميعاد بداية متوقع حسب دوره في الطابور ووقت شغله (10 الصبح لـ 10 بالليل، جولة كل 25 دقيقة)، والطابور بقى الأول بالأول"],["0.72.0","زرار ⚙️ على الجنب بيفتح إعدادات العرض: تختار إيه يظهر في كل كارت وتزود معلومات (حجم التداول، مدى اليوم، دعم ومقاومة…)، وشرايح ولا قايمة لكل قسم، وحجم الكروت والخط. وكل مهمة تبعتها لشادي بقت ليها حالة حقيقية: مستني / شغال / تم مع النتيجة"],["0.71.0","شكل التطبيق اتطور: الهيدر بقى صغير والشرايط بتتسحب، كروت قرار اليوم وتحت المراقبة تتصفح شرايح أو قايمة، وتاب السوق بقى أقسام تتفتح واحد واحد، والخانات أكبر وبتتحدد لما تدوس عليها وEnter بينقل للي بعدها"],["0.70.1","مراجعة كود: عنوان قرار اليوم بقى بيتصحح لما إشارة تتوقف بسبب فرق الأسعار بين المصدرين، ويوم مكتبة الأخبار بقى بتوقيت القاهرة الحقيقي (صيفي وشتوي)"],["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.72.1';
+const CHANGES=[["0.73.0","تاب الخطة اتطور: سلة الرئيسية (لو دخلت بالمبلغ ده في أسهم الرئيسية، رأس مالك هيبقى كام لو كلهم ضربوا الوقف أو وصلوا الهدف والأرجح)، ولو دخلت قبل كده (تختار يوم وتشوف مين كسب ومين خسر ورأس مالك بقى كام النهارده ومنحنى يوم بيوم)"],["0.72.1","كل مهمة بتبعتها لشادي بيظهرلها ميعاد بداية متوقع حسب دوره في الطابور ووقت شغله (10 الصبح لـ 10 بالليل، جولة كل 25 دقيقة)، والطابور بقى الأول بالأول"],["0.72.0","زرار ⚙️ على الجنب بيفتح إعدادات العرض: تختار إيه يظهر في كل كارت وتزود معلومات (حجم التداول، مدى اليوم، دعم ومقاومة…)، وشرايح ولا قايمة لكل قسم، وحجم الكروت والخط. وكل مهمة تبعتها لشادي بقت ليها حالة حقيقية: مستني / شغال / تم مع النتيجة"],["0.71.0","شكل التطبيق اتطور: الهيدر بقى صغير والشرايط بتتسحب، كروت قرار اليوم وتحت المراقبة تتصفح شرايح أو قايمة، وتاب السوق بقى أقسام تتفتح واحد واحد، والخانات أكبر وبتتحدد لما تدوس عليها وEnter بينقل للي بعدها"],["0.70.1","مراجعة كود: عنوان قرار اليوم بقى بيتصحح لما إشارة تتوقف بسبب فرق الأسعار بين المصدرين، ويوم مكتبة الأخبار بقى بتوقيت القاهرة الحقيقي (صيفي وشتوي)"],["0.70.0","مراجعة أخصائي: أقصى نزول وشارب بقوا محسوبين على قيمة الحساب كل يوم مش بس لما الصفقة تتقفل، واختبار حي بشروط مكتوبة قبل النتايج (الحكم عند 100 صفقة)، وسجل لكل تجربة بحث، وأسماء قنوات التنبيه وتعليم شادي ماعادتش بتتنشر في ملف عام، والعائد بالدولار ونسبة الوقت جوه السوق، وتحذير تحت 2,500 ج، والثقة بقت 3 درجات، وكل كارت فيه أمر ثاندر جاهز للنسخ."],["0.69.0","أي سهم سعره مختلف بين ياهو وتريدنج فيو بأكتر من 2% مبيدخلش إشارات، وشريط الحالة فوق بيوريك المصدر والتأخير والفروق، وكلمة اشتري بقت مؤهلة للدخول (تحليل). والتطبيق 1.3.3: مفتاح جيميناي مبقاش يتنسخ في النسخ الاحتياطي، والمنبه بيتظبط فوراً بعد ريستارت الموبايل"],["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.73.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1887,7 +1895,85 @@ function planFor(sym){store.set('plan_sym',tk(sym));store.set('plan_stop','');st
 function buyQty(B,entry){/* most shares whose value + buy fees fit in B */let q=Math.floor(B/entry);while(q>0&&q*entry+orderCost(q*entry)>B)q--;return Math.max(0,q)}
 function netAt(q,buy,sell){const b=q*buy,s=q*sell;return s-b-orderCost(b)-orderCost(s)}
 function breakEven(q,buy){if(!(q>0))return null;let lo=buy,hi=buy*1.2;for(let i=0;i<40;i++){const m=(lo+hi)/2;netAt(q,buy,m)<0?lo=m:hi=m}return hi}
+function prevTD(ds){let d=new Date(ds+'T12:00:00Z');do{d.setUTCDate(d.getUTCDate()-1)}while(!isTD(d.toISOString().slice(0,10)));return d.toISOString().slice(0,10)}
+function sparkDates(sym){const a=(DATA.spark||{})[sym]||[],d=(DATA.spark_d||{})[sym];if(d&&d.length===a.length)return d;
+  const out=new Array(a.length);let cur=DATA.bar_date||cairoParts(new Date()).date;for(let i=a.length-1;i>=0;i--){out[i]=cur;cur=prevTD(cur)}return out}
+function basketPicks(src){const A=DATA.agents||{},dec=((A.executive||{}).decisions)||[],wl=[...(DATA.watchlist||[]),...(DATA.preview||[])];
+  const seen=new Set(),out=[];(src==='dec'?dec:[...dec,...wl]).forEach(p=>{if(p&&p.symbol&&+p.entry>0&&+p.stop>0&&+p.target>0&&!seen.has(p.symbol)){seen.add(p.symbol);out.push(p)}});return out}
+/* how much money goes to each stock: the same loss if every stop is hit (by risk), or the same amount in each */
+function basketAlloc(picks,B,how,priceOf){
+  const n=picks.length;if(!n)return[];
+  const w=picks.map(p=>how==='eq'?1:1/Math.max(0.5,(+p.risk_pct||((priceOf(p)-p.stop)/priceOf(p)*100)||5))),sw=w.reduce((a,b)=>a+b,0);
+  return picks.map((p,i)=>{const px=priceOf(p),b=B*w[i]/sw,q=buyQty(b,px);return{p,px,q,v:q*px}})}
+function planModes(mode){return `<div class="pmodes" id="pmodes"><button data-m="one" class="${mode==='one'?'on':''}">🎯 سهم واحد</button><button data-m="now" class="${mode==='now'?'on':''}">🧺 سلة الرئيسية</button><button data-m="then" class="${mode==='then'?'on':''}">⏪ لو دخلت قبل كده</button></div>`}
+function renderBasket(mode){
+  const B=Math.max(100,+store.get('pb_cap','')||cap()),src=store.get('pb_src','all'),how=store.get('pb_alloc','risk');
+  const picks=basketPicks(src);
+  const last=DATA.bar_date||cairoParts(new Date()).date,today=cairoParts(new Date()).date;
+  let d=store.get('pb_date','')||prevTD(last);
+  const ctl=`<div class="glass note"><div class="pf"><div><label for="pbC">رأس المال اللي هتدخل بيه (ج)</label><input type="number" id="pbC" value="${Math.round(B)}" min="100" step="100"></div>
+    <div><label>الأسهم</label><div class="dchips"><button data-src="all" class="${src==='all'?'on':''}">كل اللي في الرئيسية</button><button data-src="dec" class="${src==='dec'?'on':''}">القرارات بس</button></div></div>
+    <div class="full"><label>توزيع المبلغ</label><div class="dchips"><button data-al="risk" class="${how==='risk'?'on':''}">بالمخاطرة (نفس الخسارة لكل سهم)</button><button data-al="eq" class="${how==='eq'?'on':''}">بالتساوي</button></div></div>
+    ${mode==='then'?`<div class="full"><label for="pbD">لو كنت دخلت يوم</label><input type="date" id="pbD" value="${esc(d)}" max="${esc(last)}">
+      <div class="dchips" id="pbch"><button data-d="${prevTD(last)}">آخر جلسة قبل النهارده</button><button data-d="${addTD(last,-5)}">من أسبوع</button><button data-d="${addTD(last,-10)}">من أسبوعين</button><button data-d="${addTD(last,-20)}">من شهر</button></div></div>`:''}
+   </div></div>`;
+  const nav=planModes(mode);
+  let body='';
+  if(!picks.length)body='<div class="glass empty m">مفيش أسهم عليها إشارة أو مراقبة في الرئيسية دلوقتي، فمفيش سلة تتحسب.</div>';
+  else if(mode==='now'){
+    const A=basketAlloc(picks,B,how,p=>livePrice(p.symbol,+(p.entry_max||p.entry)));
+    const rows=A.filter(x=>x.q>0).map(x=>{const p=x.p,lose=netAt(x.q,x.px,+p.stop),win=netAt(x.q,x.px,+p.target),pr=p.conf!=null?p.conf/100:null;
+      return{sym:p.symbol,q:x.q,px:x.px,paid:x.v+orderCost(x.v),lose,win,exp:pr!=null?pr*win+(1-pr)*lose:null,conf:p.conf}});
+    const skipped=A.filter(x=>x.q===0).map(x=>tk(x.p.symbol));
+    const paid=rows.reduce((a,r)=>a+r.paid,0),worst=rows.reduce((a,r)=>a+r.lose,0),best=rows.reduce((a,r)=>a+r.win,0),ex=rows.every(r=>r.exp!=null)?rows.reduce((a,r)=>a+r.exp,0):null;
+    const cashLeft=B-paid,pct=v=>(v/B*100).toFixed(1)+'%',sg=v=>(v>=0?'+':'-')+num(Math.abs(v));
+    body=`<div class="glass note"><div class="big3"><div><b class="dn">${num(B+worst)}</b><span>رأس مالك لو كلهم ضربوا الوقف (${L(pct(worst))})</span></div>${ex!=null?`<div><b>${num(B+ex)}</b><span>الأرجح بنسب الثقة (${L((ex>=0?'+':'')+pct(ex))})</span></div>`:''}<div><b class="up">${num(B+best)}</b><span>لو كلهم وصلوا الهدف (+${L(pct(best))})</span></div></div>
+     <div class="why">هتدفع ${num(paid)} ج بالعمولة والباقي ${num(cashLeft)} ج كاش. الأرقام بعد عمولة الشراء والبيع زي ثاندر. "كلهم ضربوا الوقف" أسوأ سيناريو وبعيد إنه يحصل مرة واحدة، و"الأرجح" بيعتمد على ثقة النموذج وهي تقريبية.</div>
+     <table class="bsk"><tr><th>السهم</th><th>الكمية</th><th>هتدفع</th><th>لو الوقف</th><th>لو الهدف</th></tr>${rows.map(r=>`<tr><td><b>${tk(r.sym)}</b><span class="st">${L(f(r.px))}${r.conf!=null?' • ثقة '+L(r.conf+'%'):''}</span></td><td>${L(r.q)}</td><td>${L(num(r.paid))}</td><td class="dn">${L(sg(r.lose))}</td><td class="up">${L(sg(r.win))}</td></tr>`).join('')}
+      <tr><td><b>الإجمالي</b></td><td></td><td>${L(num(paid))}</td><td class="dn">${L(sg(worst))}</td><td class="up">${L(sg(best))}</td></tr></table>
+     ${skipped.length?`<div class="m" style="font-size:12px;margin-top:6px">مفيش نصيب كفاية لسهم واحد من: ${skipped.join('، ')}</div>`:''}</div>`}
+  else{
+    // what if I had entered on day d: bought at that day's close, the same stop/target distances, out after 10 sessions at the latest
+    const A=basketAlloc(picks,B,how,p=>{const a=(DATA.spark||{})[p.symbol]||[],ds=sparkDates(p.symbol),i=ds.findIndex(x=>x>=d);return i>=0&&a[i]?a[i]:NaN});
+    const days=new Set(),res=[];
+    A.forEach(x=>{const p=x.p,a=(DATA.spark||{})[p.symbol]||[],ds=sparkDates(p.symbol);if(!(x.q>0)||!isFinite(x.px))return;
+      const i0=ds.findIndex(y=>y>=d),ref=+p.entry,sp=+p.stop/ref,tp=+p.target/ref,en=a[i0],stop=en*sp,tgt=en*tp;
+      let ex=null,why='open',j=i0;const path=[];
+      for(j=i0+1;j<a.length;j++){path.push([ds[j],a[j]]);if(a[j]<=stop){ex=a[j];why='stop';break}if(a[j]>=tgt){ex=a[j];why='target';break}if(j-i0>=10){ex=a[j];why='time';break}}
+      const endI=ex!=null?j:a.length-1,exitPx=ex!=null?ex:a[a.length-1],net=netAt(x.q,en,exitPx);
+      ds.slice(i0).forEach(y=>days.add(y));
+      res.push({sym:p.symbol,q:x.q,en,exitPx,why,net,paid:x.v+orderCost(x.v),days:endI-i0,from:ds[i0],ds,a,i0,endI,stop,tgt});
+    });
+    if(!res.length)body='<div class="glass empty m">التاريخ ده برة البيانات المتاحة (آخر 3 شهور تقريبًا) أو مفيش كمية تتشرى. جرّب تاريخ أحدث.</div>';
+    else{
+      const tot=res.reduce((a,r)=>a+r.net,0),paid=res.reduce((a,r)=>a+r.paid,0),nowCap=B+tot,pct=v=>(v/B*100).toFixed(2)+'%',sg=v=>(v>=0?'+':'-')+num(Math.abs(v));
+      const lab={stop:['❌ ضرب الوقف','dn'],target:['✅ وصل الهدف','up'],time:['⌛ خرجت بعد 10 جلسات',''],open:['⏳ لسه مفتوحة','']};
+      const win=res.filter(r=>r.net>0).length;
+      const order=res.slice().sort((a,b)=>b.net-a.net);
+      // the capital day by day
+      const D=[...days].sort(),eq=D.map(day=>{let e=B;res.forEach(r=>{const k=r.ds.indexOf(day);if(k<0||k<r.i0)return;
+          if(k>=r.endI&&r.why!=='open')e+=r.net;else e+=r.q*(r.a[k]-r.en)-orderCost(r.q*r.en)});return e});
+      const mn=Math.min(B,...eq),mx=Math.max(B,...eq),Wd=340,Hh=90,sy=v=>Hh-6-(v-mn)/((mx-mn)||1)*(Hh-12),sx=i=>D.length>1?i/(D.length-1)*Wd:Wd/2;
+      const line=eq.map((v,i)=>`${sx(i).toFixed(1)},${sy(v).toFixed(1)}`).join(' '),col=eq[eq.length-1]>=B?'#22c55e':'#f43f5e';
+      const worstDay=Math.min(...eq),dd=(worstDay-B)/B*100;
+      body=`<div class="glass note"><div class="big3"><div><b>${num(B)}</b><span>رأس مالك يوم ${esc(D[0]||d)}${D[0]&&D[0]!==d?' (أول جلسة بعد '+esc(d)+')':''}</span></div><div><b class="${tot>=0?'up':'dn'}">${num(nowCap)}</b><span>بقى النهارده (${L((tot>=0?'+':'')+pct(tot))})</span></div><div><b class="${tot>=0?'up':'dn'}">${L(sg(tot))}</b><span>صافي بعد العمولة</span></div></div>
+       <svg class="eqc" viewBox="0 0 ${Wd} ${Hh}" preserveAspectRatio="none" role="img" aria-label="رأس المال يوم بيوم"><line x1="0" x2="${Wd}" y1="${sy(B).toFixed(1)}" y2="${sy(B).toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 4"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scalable-stroke"/></svg>
+       <div class="m" style="display:flex;justify-content:space-between;font-size:11px"><span class="ltr">${esc(D[0]||'')}</span><span>أسوأ نقطة: ${L((dd>=0?'+':'')+dd.toFixed(1)+'%')}</span><span class="ltr">${esc(D[D.length-1]||'')}</span></div>
+       <div class="why">${L(win)} من ${L(res.length)} أسهم كسبت. أحسن سهم ${tk(order[0].sym)} (${L(sg(order[0].net))}) وأسوأ سهم ${tk(order[order.length-1].sym)} (${L(sg(order[order.length-1].net))}).</div>
+       <table class="bsk"><tr><th>السهم</th><th>دخل بـ</th><th>خرج/دلوقتي</th><th>الربح/الخسارة</th></tr>${order.map(r=>`<tr><td><b>${tk(r.sym)}</b><span class="st ${lab[r.why][1]}">${lab[r.why][0]} • ${L(r.days)} جلسة</span></td><td>${L(f(r.en))}<span class="st">${L(r.q)} سهم</span></td><td>${L(f(r.exitPx))}</td><td class="${r.net>=0?'up':'dn'}">${L(sg(r.net))}<span class="st">${L((r.net>=0?'+':'')+(r.net/r.paid*100).toFixed(1)+'%')}</span></td></tr>`).join('')}</table>
+       <div class="note warn" style="margin:10px 0 0;font-size:12px;line-height:1.8">⚠️ دي الأسهم اللي النظام مختارها <b>النهارده</b>، مش معناه إنه كان هيختارها يوم ${esc(d)} (ده اسمه تحيّز النظرة المتأخرة). الشراء على سعر الإقفال، والوقف والهدف بنفس المسافة بالنسبة لسعر الدخول وبيتفحصوا على أسعار الإقفال بس (مش داخل اليوم)، وأقصى مدة 10 جلسات. الغرض فهم حجم الربح والخسارة، مش إثبات إن النظام بيكسب.</div></div>`}
+  }
+  $('plan').innerHTML=nav+ctl+body+shortNote();
+  bindModes();
+  const upd=(k,v)=>{store.set(k,v);renderPlan()};
+  $('pbC').onchange=e=>upd('pb_cap',e.target.value);
+  $('plan').querySelectorAll('[data-src]').forEach(b=>b.onclick=()=>upd('pb_src',b.dataset.src));
+  $('plan').querySelectorAll('[data-al]').forEach(b=>b.onclick=()=>upd('pb_alloc',b.dataset.al));
+  if($('pbD')){$('pbD').onchange=e=>upd('pb_date',e.target.value||'');$('pbch').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{buzz();upd('pb_date',b.dataset.d)})}
+}
+function bindModes(){const el=$('pmodes');if(el)el.querySelectorAll('button').forEach(b=>b.onclick=()=>{buzz();store.set('plan_mode',b.dataset.m);renderPlan()})}
 function renderPlan(){
+  if(store.get('plan_mode','one')!=='one')return renderBasket(store.get('plan_mode','one'));
   const all=STK&&STK.stocks?Object.keys(STK.stocks).sort():[];
   const sym=(store.get('plan_sym','')||'').toUpperCase(),s=sym?sym+'.CA':'',S=s?SK(s):null;
   const B=+store.get('plan_budget',0)||cap(),riskP=+store.get('plan_risk',2)||2;
@@ -1918,7 +2004,7 @@ function renderPlan(){
   else if(sym&&!S)out=`<div class="glass empty m">مش لاقي ${esc(sym)}. اكتب رمز السهم زي COMI.</div>`;
   else out=`<div class="glass empty m">اختار سهم، والبرنامج يحسبلك الكمية والعمولة والخسارة لو ضرب الوقف والمكسب لو وصل الهدف.</div>`;
   const saved=plans();
-  $('plan').innerHTML=`<div class="glass note"><div class="pf">
+  $('plan').innerHTML=`${planModes('one')}<div class="glass note"><div class="pf">
     <div><label for="plB">ميزانية الصفقة (ج)</label><input type="number" id="plB" value="${Math.round(B)}" min="100" step="100"></div>
     <div><label for="plR">أقصى خسارة من رأس مالك (%)</label><input type="number" id="plR" value="${riskP}" min="0.5" max="10" step="0.5"></div>
     <div class="full"><label>السهم</label><input class="inp" id="plS" list="plList" value="${esc(sym)}" placeholder="COMI" style="direction:ltr;text-transform:uppercase"><datalist id="plList">${all.map(x=>`<option value="${tk(x)}">${esc(name(x))}</option>`).join('')}</datalist></div>
@@ -1931,6 +2017,7 @@ function renderPlan(){
    ${out}
    ${shortNote()}
    ${saved.length?`<h2>خططك المحفوظة</h2><div class="glass note">${saved.map((x,i)=>`<div class="row"><span data-pl="${i}" style="cursor:pointer"><b>${esc(x.sym)}</b> • ${num(x.q)} سهم بـ ${L(f(x.entry))} • وقف ${L(f(x.stop))} • هدف ${L(f(x.tgt))}<br><span class="m">${esc(x.date)}</span></span><button class="ib" data-pld="${i}" aria-label="مسح">🗑️</button></div>`).join('')}</div>`:''}`;
+  bindModes();
   const upd=(k,v)=>{store.set(k,v);renderPlan()};
   $('plB').onchange=e=>upd('plan_budget',e.target.value);$('plR').onchange=e=>upd('plan_risk',e.target.value);
   $('plS').onchange=e=>{store.set('plan_entry','');store.set('plan_stop','');store.set('plan_tgt','');upd('plan_sym',(e.target.value||'').trim().toUpperCase().replace('.CA',''))};
