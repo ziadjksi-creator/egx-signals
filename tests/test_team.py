@@ -392,3 +392,9 @@ def test_her_load_ceiling_rises_with_the_level():
         team.workload(st, (dt.date(2026, 1, 1) + dt.timedelta(days=8 * d)).isoformat(), NOW, level_n=5)
     assert team.cfg(st, "checks_per_round") == 6
     assert [c["open"] for c in shadia.caps(4)] == [True, True, True, True, False]
+
+
+def test_titles_in_the_room_are_cut_at_a_word():
+    t = team._short("جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح أكبر من 1.59 و الرسي أقل من 30 ويمسك 5 يوم", 62)
+    assert t.endswith("…") and not t[:-1].rstrip().endswith(" و")
+    assert team._short("قصير") == "قصير"

@@ -672,6 +672,17 @@ def _stale(u, today):
         return True
 
 
+def _short(title, n=70):
+    """A title cut at a word, never ending on a dangling "و"."""
+    t = str(title)
+    if len(t) <= n:
+        return t
+    t = t[:n].rsplit(" ", 1)[0]
+    while t.endswith((" و", "و")) and len(t) > 1 and t.split()[-1] == "و":
+        t = t[:-1].rstrip()
+    return t + "…"
+
+
 def understand_ideas(st, dfs, level_n, today, now_iso, act=None, compute=True):
     """At night, on five years of every stock (level 3+), Shadia works out for each idea that survived her check which
     market it works in, whether a stronger signal does more, and how fast it acts, and tells him in the room;
@@ -690,7 +701,7 @@ def understand_ideas(st, dfs, level_n, today, now_iso, act=None, compute=True):
         if u is not None and u.get("only") and bool(u.get("gate")) != gate:   # his level opened (or not) the gate
             u["gate"] = gate
             if gate:
-                say(st, SHADY, "understand", f"مستوى الفريق فتح قفل جديد: فكرة «{p['title'][:60]}» مش هتتسجل في دفتر الأفكار والسوق "
+                say(st, SHADY, "understand", f"مستوى الفريق فتح قفل جديد: فكرة «{_short(p['title'])}» مش هتتسجل في دفتر الأفكار والسوق "
                     f"{'نازل' if u['only'] == 'up' else 'طالع'}، لأنها عمرها ما اشتغلت فيه", now_iso, to=SHADIA, ref=p.get("key"))
         if not compute or done >= UNDERSTAND_PER_ROUND or p.get("status") not in UNDERSTOOD or not shadia.cleared(p):
             continue
@@ -702,19 +713,19 @@ def understand_ideas(st, dfs, level_n, today, now_iso, act=None, compute=True):
         done += 1
         new.update(date=today, gate=gate and bool(new["only"]))
         p["understanding"] = new
-        mid = say(st, SHADIA, "understand", f"فهمت فكرة «{p['title'][:60]}» على تاريخ كل الأسهم: " + "، و".join(new["ar"]),
+        mid = say(st, SHADIA, "understand", f"فهمت فكرة «{_short(p['title'])}» على تاريخ كل الأسهم: " + "، و".join(new["ar"]),
                   now_iso, to=SHADY, ref=p.get("key"))
         if act:
-            act("team", f"شاديه: فهمت إمتى وليه فكرة «{p['title'][:50]}» بتشتغل", 4, "board")
+            act("team", f"شاديه: فهمت إمتى وليه فكرة «{_short(p['title'])}» بتشتغل", 4, "board")
         if new["only"]:
             side = "الطالع" if new["only"] == "up" else "النازل"
-            lesson(st, SHADIA, f"«{p['title'][:60]}» بتشتغل في السوق {side} بس", today, "understanding")
+            lesson(st, SHADIA, f"«{_short(p['title'])}» بتشتغل في السوق {side} بس", today, "understanding")
         d = new.get("dose")
         if d and d.get("odd"):   # a weaker signal doing clearly better is a warning sign: he gets it to study
             say(st, SHADIA, "question", f"حاجة مش مريحاني: الإشارات اللي أبعد من الحد بـ {d['cut']:g} أو أكتر كسبت أقل من الأقرب ليه. "
                 "يبقى ممكن الأثر مش جاي من الشرط نفسه. حطيتها في أسئلتك تذاكرها", now_iso, to=SHADY, ref=p.get("key"), reply_to=mid)
             q = st.setdefault("curiosity", [])
-            ask = f"ليه في فكرة «{p['title'][:60]}» الإشارة الأضعف بتكسب أكتر من الأقوى؟"
+            ask = f"ليه في فكرة «{_short(p['title'])}» الإشارة الأضعف بتكسب أكتر من الأقوى؟"
             if ask not in {x.get("q") for x in q}:
                 q.insert(0, {"q": ask, "why": "سؤال من شاديه بعد ما فهمت الفكرة", "from": SHADIA})
         elif u is None and new.get("first_h") and new["first_h"] > p.get("horizon", 5):
