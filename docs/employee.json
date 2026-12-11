@@ -1,6 +1,6 @@
 {
  "born": "2026-12-10",
- "xp": 843,
+ "xp": 855,
  "counts": {
   "wake": 8,
   "headline": 12,
@@ -18,10 +18,11 @@
   "message": 1,
   "tour_start": 2,
   "tour": 2,
-  "scan": 10,
+  "scan": 11,
   "shadia_check": 1,
   "promote": 1,
-  "shift": 3
+  "shift": 3,
+  "shadia_evolve": 2
  },
  "notebook": [
   {
@@ -917,13 +918,34 @@
     "place": "desk",
     "text": "كتب 2 سؤال جديد عايز يعرفهم",
     "xp": 4
+   },
+   {
+    "t": "2026-12-11T15:14+00:00",
+    "kind": "scan",
+    "place": "screen",
+    "text": "شاديه: شاديه فحصت شكل الشمعة (مكان الإغلاق في مدى اليوم (0 تحت و100 فو): طلع 0 حاجة تستاهل",
+    "xp": 3
+   },
+   {
+    "t": "2026-12-11T15:14+00:00",
+    "kind": "shadia_evolve",
+    "place": "screen",
+    "text": "شاديه: الجيل 5: جرّبت 100 فكرة جديدة، وأحسن واحدة طلعت +4.1 على التاريخ اللي بتتدرب عليه (مزاجها: متحمسة)",
+    "xp": 3
+   },
+   {
+    "t": "2026-12-11T15:14+00:00",
+    "kind": "shadia_evolve",
+    "place": "board",
+    "text": "شاديه: فكرة اتولدت من تزاوج وتطوّر (تبديل مؤشر بمؤشر) عدّت عتبة التدريب: \"RSI 14 أقل من 23.809 والبعد عن متوسط 200 يوم % أقل من -10.81\" بتروح للفحص الصارم على تاريخ ما اتشافش",
+    "xp": 6
    }
   ]
  },
  "level": {
   "n": 3,
   "title": "محلل مبتدئ",
-  "xp": 843,
+  "xp": 855,
   "from": 450,
   "to": 1000,
   "next_title": "محلل"
@@ -1907,10 +1929,10 @@
   }
  ],
  "shadia": {
-  "tests_total": 40,
-  "scan_k": 10,
-  "rounds": 10,
-  "last_round": "2026-12-11T10:09:54+00:00",
+  "tests_total": 44,
+  "scan_k": 11,
+  "rounds": 11,
+  "last_round": "2026-12-11T15:14:24+00:00",
   "last_date": "2026-12-11"
  },
  "pipeline": [
@@ -1969,25 +1991,72 @@
    },
    "checked_at": "2026-12-11",
    "promoted_at": "2026-12-11"
+  },
+  {
+   "key": "rsi<23.809|dist_ma200<-10.814|5",
+   "title": "RSI 14 أقل من 23.809 والبعد عن متوسط 200 يوم % أقل من -10.814 ويمسك 5 يوم",
+   "when": [
+    {
+     "f": "rsi",
+     "op": "<",
+     "v": 23.809
+    },
+    {
+     "f": "dist_ma200",
+     "op": "<",
+     "v": -10.814
+    }
+   ],
+   "horizon": 5,
+   "found_by": "شاديه (تطوّر)",
+   "date": "2026-12-11",
+   "status": "جديدة",
+   "first": {
+    "n": 2011,
+    "t": 4.53,
+    "diff_pct": 1.67
+   },
+   "origin": "evolved",
+   "sig": "dist_ma200<0.1|rsi<0.1|h5",
+   "gid": "g4-75",
+   "gen": 4,
+   "lineage": [
+    {
+     "op": "immigrant"
+    },
+    {
+     "op": "immigrant"
+    },
+    {
+     "op": "cross"
+    },
+    {
+     "op": "swap"
+    }
+   ],
+   "train_fit": 4.13
   }
  ],
  "handoff": {
   "from": "شاديه",
-  "at": "2026-12-11T10:09:54+00:00",
+  "at": "2026-12-11T15:14:24+00:00",
   "date": "2026-12-11",
-  "did": [],
+  "did": [
+   "RSI 14 أقل من 23.809 والبعد عن متوسط 200 يوم % أقل من -10.814 ويمسك 5 يوم"
+  ],
   "stable": [],
   "killed": [],
   "next": [],
+  "evo": "الجيل 5: جرّبت 100 فكرة وبعت فكرة جديدة للفحص، مزاجي: متحمسة",
   "read_at": null
  },
  "mind": {
-  "ideas_found": 1,
+  "ideas_found": 2,
   "checked": 1,
   "stable": 1,
   "killed": 0,
   "survival_pct": 100,
-  "tests_total": 41,
+  "tests_total": 45,
   "main_weakness": null,
   "first_pass_pct": 0,
   "forward": {
@@ -1999,7 +2068,75 @@
    "backtest_avg_ret_pct": null,
    "notional": 10000.0
   },
-  "evo": null,
+  "evo": {
+   "gen": 5,
+   "rounds": 1,
+   "pop": 20,
+   "tests": 100,
+   "mood": "متحمسة",
+   "stagnant": 0,
+   "graveyard": 69,
+   "promoted": 1,
+   "stable": 0,
+   "killed": 0,
+   "cutoff": "2025-06-30",
+   "hist": [
+    4.13
+   ],
+   "ops": [
+    {
+     "op": "horizon",
+     "ar": "تغيير مدة الإمساك",
+     "p": 16,
+     "made": 6,
+     "better": 2
+    },
+    {
+     "op": "cross",
+     "ar": "تزاوج فكرتين",
+     "p": 16,
+     "made": 10,
+     "better": 3
+    },
+    {
+     "op": "immigrant",
+     "ar": "دم جديد",
+     "p": 16,
+     "made": 10,
+     "better": 3
+    },
+    {
+     "op": "nudge",
+     "ar": "تعديل صغير في الرقم",
+     "p": 14,
+     "made": 8,
+     "better": 2
+    },
+    {
+     "op": "swap",
+     "ar": "تبديل مؤشر بمؤشر",
+     "p": 14,
+     "made": 12,
+     "better": 3
+    }
+   ],
+   "feats": [],
+   "hall": [],
+   "lesson": "لسه بتتعلم تتطور: محتاجة أحكام أكتر من التاريخ اللي ما اتشافش.",
+   "best": {
+    "title": "RSI 14 أقل من 23.809 والبعد عن متوسط 200 يوم % أقل من -10.814 ويمسك 5 يوم",
+    "fit": 4.13,
+    "n": 2011,
+    "avg": 2.56,
+    "gen": 4,
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "swap"
+    ]
+   }
+  },
   "lesson": "من 1 فكرة اتفحصت، 1 بس ثبتت (100%). قبل ما أقترح فكرة جديدة لازم أتأكد منها دي."
  },
  "caps": [
@@ -2022,7 +2159,7 @@
  "shadia_profile": {
   "n": 2,
   "title": "مساعدة باحثة",
-  "xp": 160,
+  "xp": 170,
   "from": 100,
   "to": 300,
   "next_title": "باحثة",
@@ -2034,8 +2171,8 @@
    },
    {
     "name": "كشّافة شموع",
-    "v": 10,
-    "why": "40 اختبار على أشكال الشموع"
+    "v": 11,
+    "why": "44 اختبار على أشكال الشموع"
    },
    {
     "name": "صارمة",
@@ -2044,8 +2181,8 @@
    },
    {
     "name": "منتظمة",
-    "v": 40,
-    "why": "اشتغلت 10 جولة"
+    "v": 44,
+    "why": "اشتغلت 11 جولة"
    },
    {
     "name": "متابِعة",
@@ -2060,5 +2197,893 @@
   "block": 3,
   "last_round": "2026-12-11T14:43:57+00:00",
   "rounds_total": 11
+ },
+ "evo": {
+  "gen": 5,
+  "rounds": 1,
+  "tests": 100,
+  "pop": [
+   {
+    "id": "g4-75",
+    "gen": 4,
+    "op": "swap",
+    "parents": [
+     "g1-21"
+    ],
+    "when": [
+     {
+      "f": "rsi",
+      "op": "<",
+      "v": 23.809
+     },
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "swap"
+    ],
+    "born": "2026-12-11",
+    "fit": 4.13,
+    "n": 2011,
+    "t": 4.53,
+    "avg": 2.56,
+    "diff": 1.67,
+    "n_eff": 402.2
+   },
+   {
+    "id": "g5-94",
+    "gen": 5,
+    "op": "drop",
+    "parents": [
+     "g2-50"
+    ],
+    "when": [
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": -17.857
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "drop"
+    ],
+    "born": "2026-12-11",
+    "fit": 3.27,
+    "n": 6018,
+    "t": 3.27,
+    "avg": 1.93,
+    "diff": 1.05,
+    "n_eff": 778.0
+   },
+   {
+    "id": "g5-96",
+    "gen": 5,
+    "op": "add",
+    "parents": [
+     "g4-75"
+    ],
+    "when": [
+     {
+      "f": "rsi",
+      "op": "<",
+      "v": 23.809
+     },
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     },
+     {
+      "f": "dist_ma50",
+      "op": ">",
+      "v": -15.403
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "swap",
+     "add"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.964,
+    "n": 1050,
+    "t": 3.76,
+    "avg": 2.31,
+    "diff": 1.43,
+    "n_eff": 210.0
+   },
+   {
+    "id": "g5-84",
+    "gen": 5,
+    "op": "cross",
+    "parents": [
+     "g4-75",
+     "g4-76"
+    ],
+    "when": [
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": 6.896
+     },
+     {
+      "f": "rsi",
+      "op": "<",
+      "v": 23.809
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "cross",
+     "swap",
+     "add",
+     "nudge",
+     "cross"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.879,
+    "n": 2519,
+    "t": 3.28,
+    "avg": 2.04,
+    "diff": 1.16,
+    "n_eff": 503.8
+   },
+   {
+    "id": "g2-50",
+    "gen": 2,
+    "op": "immigrant",
+    "parents": [],
+    "when": [
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": -17.857
+     },
+     {
+      "f": "body_pct",
+      "op": ">",
+      "v": -0.686
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.87,
+    "n": 6018,
+    "t": 3.27,
+    "avg": 1.93,
+    "diff": 1.05,
+    "n_eff": 778.0
+   },
+   {
+    "id": "g3-64",
+    "gen": 3,
+    "op": "swap",
+    "parents": [
+     "g2-50"
+    ],
+    "when": [
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": -17.857
+     },
+     {
+      "f": "upper_wick",
+      "op": ">",
+      "v": 18.518
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "swap"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.42,
+    "n": 5150,
+    "t": 2.82,
+    "avg": 1.68,
+    "diff": 0.8,
+    "n_eff": 771.0
+   },
+   {
+    "id": "g2-39",
+    "gen": 2,
+    "op": "cross",
+    "parents": [
+     "g1-21",
+     "g0-8"
+    ],
+    "when": [
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     }
+    ],
+    "horizon": 10,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "immigrant",
+     "cross"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.231,
+    "n": 9949,
+    "t": 2.23,
+    "avg": 3.9,
+    "diff": 2.09,
+    "n_eff": 746.0
+   },
+   {
+    "id": "g4-73",
+    "gen": 4,
+    "op": "nudge",
+    "parents": [
+     "g2-41"
+    ],
+    "when": [
+     {
+      "f": "ret1",
+      "op": ">",
+      "v": 0.855
+     },
+     {
+      "f": "dist_high",
+      "op": "<",
+      "v": -34.578
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "horizon",
+     "nudge"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.154,
+    "n": 4975,
+    "t": 2.55,
+    "avg": 2.13,
+    "diff": 1.25,
+    "n_eff": 763.0
+   },
+   {
+    "id": "g4-83",
+    "gen": 4,
+    "op": "immigrant",
+    "parents": [],
+    "when": [
+     {
+      "f": "ret5",
+      "op": ">",
+      "v": 6.369
+     },
+     {
+      "f": "dist_ma50",
+      "op": ">",
+      "v": -0.221
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.15,
+    "n": 16319,
+    "t": 2.55,
+    "avg": 1.84,
+    "diff": 0.96,
+    "n_eff": 837.0
+   },
+   {
+    "id": "g5-88",
+    "gen": 5,
+    "op": "horizon",
+    "parents": [
+     "g4-83"
+    ],
+    "when": [
+     {
+      "f": "ret5",
+      "op": ">",
+      "v": 6.369
+     },
+     {
+      "f": "dist_ma50",
+      "op": ">",
+      "v": -0.221
+     }
+    ],
+    "horizon": 10,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "horizon"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.018,
+    "n": 16319,
+    "t": 2.42,
+    "avg": 3.06,
+    "diff": 1.26,
+    "n_eff": 837.0
+   },
+   {
+    "id": "g1-21",
+    "gen": 1,
+    "op": "cross",
+    "parents": [
+     "g0-6",
+     "g0-7"
+    ],
+    "when": [
+     {
+      "f": "close_pos",
+      "op": "<",
+      "v": 6.0
+     },
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross"
+    ],
+    "born": "2026-12-11",
+    "fit": 2.007,
+    "n": 1152,
+    "t": 2.41,
+    "avg": 2.0,
+    "diff": 1.12,
+    "n_eff": 230.4
+   },
+   {
+    "id": "g2-41",
+    "gen": 2,
+    "op": "horizon",
+    "parents": [
+     "g1-28"
+    ],
+    "when": [
+     {
+      "f": "ret1",
+      "op": ">",
+      "v": 0.0
+     },
+     {
+      "f": "dist_high",
+      "op": "<",
+      "v": -34.578
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "horizon"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.949,
+    "n": 7246,
+    "t": 2.35,
+    "avg": 1.86,
+    "diff": 0.98,
+    "n_eff": 810.0
+   },
+   {
+    "id": "g3-53",
+    "gen": 3,
+    "op": "nudge",
+    "parents": [
+     "g1-21"
+    ],
+    "when": [
+     {
+      "f": "close_pos",
+      "op": "<",
+      "v": 6.0
+     },
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -5.685
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "nudge"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.908,
+    "n": 1932,
+    "t": 2.31,
+    "avg": 1.65,
+    "diff": 0.77,
+    "n_eff": 386.4
+   },
+   {
+    "id": "g2-37",
+    "gen": 2,
+    "op": "swap",
+    "parents": [
+     "g0-7"
+    ],
+    "when": [
+     {
+      "f": "rsi",
+      "op": "<",
+      "v": 23.809
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "swap"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.905,
+    "n": 11553,
+    "t": 1.91,
+    "avg": 1.37,
+    "diff": 0.49,
+    "n_eff": 928.0
+   },
+   {
+    "id": "g4-70",
+    "gen": 4,
+    "op": "horizon",
+    "parents": [
+     "g3-64"
+    ],
+    "when": [
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": -17.857
+     },
+     {
+      "f": "upper_wick",
+      "op": ">",
+      "v": 18.518
+     }
+    ],
+    "horizon": 10,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "swap",
+     "horizon"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.758,
+    "n": 5150,
+    "t": 2.16,
+    "avg": 2.9,
+    "diff": 1.1,
+    "n_eff": 515.0
+   },
+   {
+    "id": "g0-6",
+    "gen": 0,
+    "op": "immigrant",
+    "parents": [],
+    "when": [
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.715,
+    "n": 9949,
+    "t": 1.72,
+    "avg": 2.02,
+    "diff": 1.14,
+    "n_eff": 746.0
+   },
+   {
+    "id": "g5-92",
+    "gen": 5,
+    "op": "nudge",
+    "parents": [
+     "g2-50"
+    ],
+    "when": [
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": 0.0
+     },
+     {
+      "f": "body_pct",
+      "op": ">",
+      "v": -0.686
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "nudge"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.7,
+    "n": 15350,
+    "t": 2.1,
+    "avg": 1.52,
+    "diff": 0.64,
+    "n_eff": 813.0
+   },
+   {
+    "id": "g4-76",
+    "gen": 4,
+    "op": "nudge",
+    "parents": [
+     "g2-38"
+    ],
+    "when": [
+     {
+      "f": "close_pos",
+      "op": "<",
+      "v": 13.243
+     },
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     },
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": 6.896
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "add",
+     "nudge"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.697,
+    "n": 1333,
+    "t": 2.5,
+    "avg": 1.98,
+    "diff": 1.1,
+    "n_eff": 266.6
+   },
+   {
+    "id": "g1-28",
+    "gen": 1,
+    "op": "cross",
+    "parents": [
+     "g0-2",
+     "g0-12"
+    ],
+    "when": [
+     {
+      "f": "ret1",
+      "op": ">",
+      "v": 0.0
+     },
+     {
+      "f": "dist_high",
+      "op": "<",
+      "v": -34.578
+     }
+    ],
+    "horizon": 10,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.641,
+    "n": 7246,
+    "t": 2.04,
+    "avg": 3.22,
+    "diff": 1.42,
+    "n_eff": 724.6
+   },
+   {
+    "id": "g2-38",
+    "gen": 2,
+    "op": "add",
+    "parents": [
+     "g1-21"
+    ],
+    "when": [
+     {
+      "f": "close_pos",
+      "op": "<",
+      "v": 6.0
+     },
+     {
+      "f": "dist_ma200",
+      "op": "<",
+      "v": -10.814
+     },
+     {
+      "f": "lower_wick",
+      "op": "<",
+      "v": 6.896
+     }
+    ],
+    "horizon": 5,
+    "origin": "evolved",
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "add"
+    ],
+    "born": "2026-12-11",
+    "fit": 1.607,
+    "n": 1152,
+    "t": 2.41,
+    "avg": 2.0,
+    "diff": 1.12,
+    "n_eff": 230.4
+   }
+  ],
+  "graveyard": [
+   "body_pct>0.6|vol_ratio<0.1|h10",
+   "dist_ma50>0.8|vol_ratio<0.9|h10",
+   "ret1>0.6|h10",
+   "ret20<0.4|h5",
+   "range_pct>0.6|ret5>0.6|h5",
+   "ret1>0.2|rsi>0.7|h10",
+   "vol_ratio>0.8|h10",
+   "ret1<0.3|h5",
+   "upper_wick<0.7|h5",
+   "close_pos>0.3|dist_ma200<0.9|ret5>0.6|h5",
+   "vol_ratio<0.6|h5",
+   "close_pos<0.8|prev_body_pct>0.8|h5",
+   "ret1<0.2|h5",
+   "body_pct<0.9|ret1>0.8|ret5>0.2|h10",
+   "ret5<0.8|rsi>1.0|h10",
+   "rsi<0.7|h5",
+   "close_pos<0.9|dist_ma50<0.8|upper_wick<0.5|h10",
+   "upper_wick>0.8|h10",
+   "ret1>0.2|h5",
+   "ret1<0.6|h10",
+   "close_pos>0.3|dist_ma200>0.9|ret5>0.6|h5",
+   "close_pos>0.3|dist_ma200<0.9|ret5<0.6|h5",
+   "range_pct>0.6|ret5>0.6|h10",
+   "gap_pct<1.0|rsi<0.7|h5",
+   "close_pos>0.9|dist_ma50<0.8|upper_wick<0.5|h10",
+   "vol_ratio>0.6|h10",
+   "range_pct>0.6|h5",
+   "upper_wick<0.6|h5",
+   "ret5<0.2|h10",
+   "vol_ratio>0.5|h10",
+   "dist_high<0.1|ret1<0.6|h10",
+   "dist_ma50<0.1|h5",
+   "upper_wick>0.8|h5",
+   "ret20>0.5|h10",
+   "dist_ma200<0.1|ret5>0.6|h5",
+   "close_pos<0.1|upper_wick>0.2|h5",
+   "upper_wick>0.8|vol_ratio>0.8|h10",
+   "body_pct<0.1|h5",
+   "dist_ma200<0.1|gap_pct<1.0|h5",
+   "close_pos>0.3|ret5<0.6|h5",
+   "close_pos<0.8|h5",
+   "gap_pct<1.0|h5",
+   "dist_high>0.1|ret1>0.6|h5",
+   "rsi<0.3|h5",
+   "body_pct>0.3|h5",
+   "dist_high<0.1|ret1<0.6|vol_ratio>0.6|h10",
+   "dist_ma200>0.1|h5",
+   "upper_wick>0.8|vol_ratio>0.1|h10",
+   "close_pos<0.1|dist_ma200<0.0|h5",
+   "dist_high<0.8|lower_wick>0.2|h10",
+   "dist_ma200<0.1|lower_wick<0.1|prev_body_pct>0.6|h10",
+   "dist_high>0.1|h5",
+   "close_pos<0.1|dist_ma200>0.1|lower_wick<0.3|h5",
+   "dist_high<0.1|ret5>0.6|h10",
+   "body_pct>0.3|lower_wick>0.1|h5",
+   "dist_high<0.1|dist_ma200<0.1|ret1>0.6|h10",
+   "rsi>0.1|h5",
+   "body_pct>0.3|dist_ma200>0.7|lower_wick<0.1|h5",
+   "upper_wick>0.3|h5",
+   "dist_high<0.1|dist_ma200<0.9|ret1>0.6|h5",
+   "gap_pct<1.0|lower_wick<0.6|h10",
+   "dist_ma200>0.1|h10",
+   "close_pos<0.2|dist_ma200<0.1|lower_wick>0.3|h5",
+   "lower_wick>0.1|upper_wick>0.3|h5",
+   "dist_ma200<0.1|gap_pct>1.0|rsi<0.1|h5",
+   "dist_high<0.1|gap_pct<1.0|ret1>0.7|h5",
+   "body_pct<0.1|close_pos<0.1|dist_ma200<0.2|h5",
+   "range_pct>0.1|ret5<0.9|h10",
+   "ret1<0.6|h5"
+  ],
+  "ops": {
+   "swap": {
+    "made": 11.64,
+    "better": 2.91,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "cross": {
+    "made": 9.7,
+    "better": 2.91,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "flip": {
+    "made": 14.55,
+    "better": 1.94,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "horizon": {
+    "made": 5.82,
+    "better": 1.94,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "add": {
+    "made": 13.58,
+    "better": 0.0,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "drop": {
+    "made": 4.85,
+    "better": 0.97,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "nudge": {
+    "made": 7.76,
+    "better": 1.94,
+    "stable": 0.0,
+    "killed": 0.0
+   },
+   "immigrant": {
+    "made": 9.7,
+    "better": 2.91,
+    "stable": 0.0,
+    "killed": 0.0
+   }
+  },
+  "feats": {},
+  "seeds": [],
+  "stagnant": 0,
+  "best_hist": [
+   4.13
+  ],
+  "promoted": 1,
+  "stable": 0,
+  "killed": 0,
+  "hall": [],
+  "cutoff": "2025-06-30",
+  "promoted_sigs": [
+   "dist_ma200<0.1|rsi<0.1|h5"
+  ],
+  "summary": {
+   "gen": 5,
+   "rounds": 1,
+   "pop": 20,
+   "tests": 100,
+   "mood": "متحمسة",
+   "stagnant": 0,
+   "graveyard": 69,
+   "promoted": 1,
+   "stable": 0,
+   "killed": 0,
+   "cutoff": "2025-06-30",
+   "hist": [
+    4.13
+   ],
+   "ops": [
+    {
+     "op": "horizon",
+     "ar": "تغيير مدة الإمساك",
+     "p": 16,
+     "made": 6,
+     "better": 2
+    },
+    {
+     "op": "cross",
+     "ar": "تزاوج فكرتين",
+     "p": 16,
+     "made": 10,
+     "better": 3
+    },
+    {
+     "op": "immigrant",
+     "ar": "دم جديد",
+     "p": 16,
+     "made": 10,
+     "better": 3
+    },
+    {
+     "op": "nudge",
+     "ar": "تعديل صغير في الرقم",
+     "p": 14,
+     "made": 8,
+     "better": 2
+    },
+    {
+     "op": "swap",
+     "ar": "تبديل مؤشر بمؤشر",
+     "p": 14,
+     "made": 12,
+     "better": 3
+    }
+   ],
+   "feats": [],
+   "hall": [],
+   "lesson": "لسه بتتعلم تتطور: محتاجة أحكام أكتر من التاريخ اللي ما اتشافش.",
+   "best": {
+    "title": "RSI 14 أقل من 23.809 والبعد عن متوسط 200 يوم % أقل من -10.814 ويمسك 5 يوم",
+    "fit": 4.13,
+    "n": 2011,
+    "avg": 2.56,
+    "gen": 4,
+    "anc": [
+     "immigrant",
+     "immigrant",
+     "cross",
+     "swap"
+    ]
+   }
+  }
  }
 }
