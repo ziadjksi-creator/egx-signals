@@ -808,6 +808,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                      and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
                                    + [w["symbol"] for w in final.get("watchlist", [])]
                                    + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])},
+           # open/high/low of the same 63 sessions: the app's "what if I had entered" test checks the stop and the
+           # target inside each day (and a gap open below the stop), not only at the close
+           "spark_ohl": {s_: [[round(float(o), 3), round(float(h), 3), round(float(lo), 3)] for o, h, lo in
+                              zip(dfs[s_]["open"].iloc[-63:], dfs[s_]["high"].iloc[-63:], dfs[s_]["low"].iloc[-63:])]
+                         for s_ in show if s_ in dfs and all(k in dfs[s_] for k in ("open", "high", "low"))
+                         and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
+                                       + [w["symbol"] for w in final.get("watchlist", [])]
+                                       + [p["symbol"] for p in journal["positions"] if p["status"] in ("pending", "open")])},
            "spark_d": {s_: [str(x)[:10] for x in dfs[s_]["close"].iloc[-63:].index] for s_ in show if s_ in dfs
                        and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]
                                      + [w["symbol"] for w in final.get("watchlist", [])]
