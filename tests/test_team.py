@@ -245,7 +245,10 @@ def test_goal_people_and_rituals_from_numbers():
           "handoff": {"date": D, "did": ["a"], "stable": ["a"], "killed": []}, "curiosity": [{"q": "سؤال"}]}
     sig = {"journal": {"live_test": {"n": 25, "target_n": 100}}}
     assert team.standup(st, sig, D, NOW) and team.standup(st, sig, D, NOW) is None      # once a day
-    assert "25" in team.last_msg(st, "standup")["text"]
+    assert "25" in team.last_msg(st, "standup")["text"] and team.last_msg(st, "standup")["text"].startswith("أهلًا")   # 22:00 in Cairo
+    st2 = {}
+    team.standup(st2, sig, D, "2026-12-11T07:30:00+00:00")
+    assert team.last_msg(st2, "standup")["text"].startswith("صباح الخير")
     g = team.goal(st, sig)
     assert 0 < g["pct"] < 100 and len(g["steps"]) == 5
     assert team.retro(st, D, NOW) and team.retro(st, "2026-12-14", NOW) is None and team.retro(st, "2026-12-18", NOW)

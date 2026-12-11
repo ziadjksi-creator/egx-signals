@@ -524,7 +524,13 @@ def standup(st, sig, today, now_iso):
     bz = brier(st)
     if bz is not None:
         bits.append(f"دقة توقعاتي لحكمك (Brier، الأقل أحسن): {bz}")
-    return say(st, SHADY, "standup", "صباح الخير يا شاديه. " + ". ".join(bits) + ".", now_iso, to=SHADIA)
+    try:
+        from zoneinfo import ZoneInfo
+        hr = dt.datetime.fromisoformat(now_iso).astimezone(ZoneInfo("Africa/Cairo")).hour
+    except (ValueError, TypeError):
+        hr = 10
+    hi = "صباح الخير يا شاديه" if hr < 12 else "أهلًا يا شاديه، أول جولة ليا النهارده"
+    return say(st, SHADY, "standup", f"{hi}. " + ". ".join(bits) + ".", now_iso, to=SHADIA)
 
 
 def evening_note(st, today, now_iso):
