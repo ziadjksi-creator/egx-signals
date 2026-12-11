@@ -25,6 +25,7 @@ from . import news
 from . import safejson
 from . import shadia
 from . import shifts
+from . import team
 
 LEVELS = [(0, "متدرب"), (150, "مساعد محلل"), (450, "محلل مبتدئ"), (1000, "محلل"), (2000, "محلل أول"),
           (3500, "كبير المحللين"), (6000, "خبير سوق"), (10000, "أسطورة الصالة")]
@@ -191,7 +192,7 @@ def draft_ideas(st, log, key, today, max_new=2):
         txt, m = _say(key, PERSONA + "ده اللي عملته واتعلمته النهارده فعلاً:\n" + facts +
                       "\nاقترح فكرة أو اتنين بالكتير لتحسين البرنامج أو ملاحظة مهمة لاحظتها. لكل واحدة رجّع JSON بس بالشكل ده:\n"
                       '[{"idea": "الفكرة في جملة", "why": "الدليل من الأرقام اللي فوق", "test": "إزاي نتأكد منها قبل ما نطبقها"}]'
-                      "\nلو مفيش فكرة مبنية على دليل رجّع []. متقترحش حاجة مش مبنية على الأرقام دي.", "")
+                      "\nلو مفيش فكرة مبنية على دليل رجّع []. متقترحش حاجة مش مبنية على الأرقام دي." + _review_notes(st), "")
         if m != "template":
             try:
                 a, b = txt.index("["), txt.rindex("]") + 1
@@ -207,6 +208,12 @@ def draft_ideas(st, log, key, today, max_new=2):
         out.append(d)
     st["drafts"] = drafts[-60:]
     return out
+
+
+def _review_notes(st):
+    """What Claude's reviews of his earlier drafts taught him (engine/team.py keeps them in the shared memory)."""
+    got = team.review_lessons(st)
+    return ("\nاللي المراجعة قالته على أفكارك اللي فاتت، خد بالك منه:\n" + "\n".join(f"- {x}" for x in got)) if got else ""
 
 
 def _say(key, prompt, fallback):
@@ -373,7 +380,7 @@ ROUND_GAP_MIN = 25     # a study round at most every ~25 minutes (the heartbeat 
 ROUND_TOPICS = 1
 
 
-def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None):
+def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None, reviews=None, ideas=None):
     """One study round inside his working hours (engine/shifts.py): a topic from his queue (the advanced one
     about candles and heavier methods once the basics are done), tested on history when it gives a testable idea.
     Rest breaks and the night are skipped. Returns the employee state, or None when this is not a round."""
@@ -416,9 +423,13 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None)
     try:
         if sig:
             shady_mind.tour(st, key, sig, act, today)
-        shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig)
+        shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig, now_iso=now.isoformat(timespec="seconds"))
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    try:   # the team: his stand-up, Claude's reviews, what really happened, and his challenge of what she cleared
+        team.day_round(st, dfs, sig, act, today, now.isoformat(timespec="seconds"), level(st["xp"])["n"], reviews=reviews, ideas=ideas)
+    except Exception as e:  # noqa: BLE001 - the team's talk must never cost the round
+        act("search_fail", f"اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
     st["mind"] = shadia.mind(st, forward)
     st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])
@@ -437,7 +448,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None)
 NIGHT_GAP_MIN = 45
 
 
-def night_round(out_dir, dfs, now=None, force=False, forward=None):
+def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ideas=None):
     """Shadia's round: while Shady rests or sleeps (outside his work blocks) she checks his ideas and scans candle
     shapes, then leaves him the handoff note. Returns the state, or None when it is not her time or too soon."""
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -468,10 +479,19 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None):
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
+    now_iso, lv = now.isoformat(timespec="seconds"), level(st["xp"])["n"]
+    try:   # his evening note to her, her replies to his challenges, her load for tonight
+        team.night_open(st, lv, today, now_iso)
+    except Exception as e:  # noqa: BLE001
+        act("search_fail", f"شاديه: اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
     try:
-        shadia.round_(st, dfs, act, today, level(st["xp"])["n"], now_iso=now.isoformat(timespec="seconds"))
+        shadia.round_(st, dfs, act, today, lv, now_iso=now_iso)
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    try:
+        team.night_close(st, sig, today, now_iso, ideas=ideas)
+    except Exception as e:  # noqa: BLE001
+        act("search_fail", f"شاديه: اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
     st["mind"] = shadia.mind(st, forward)
     st["shadia_profile"] = shadia.profile(st, forward)
     st["caps"] = shadia.caps(level(st["xp"])["n"])

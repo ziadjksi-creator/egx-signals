@@ -471,7 +471,7 @@ def task_set(st, text, status, today, **kw):
     return t
 
 
-def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
+def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, now_iso=None):
     """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
     web, keep sources, add the questions they raised, and test any idea they produced."""
     q = st.setdefault("curiosity", [])
@@ -563,8 +563,15 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
                            source_topic=item["q"], second_opinion=opinion)
                 rec.setdefault("title", idea["title"])
                 st.setdefault("experiments", []).append(rec)
-                from . import shadia   # late import: shadia reads this module's features
-                shadia.enqueue(st, rec, today)
+                from . import shadia, team   # late import: shadia reads this module's features
+                elig = (rec.get("t") or 0) >= 2 and (rec.get("diff_pct") or 0) > 0 and (rec.get("n") or 0) >= shadia.MIN_N and rec.get("when")
+                go, why = team.should_send(st, rec) if elig else (False, None)
+                if go:
+                    p = shadia.enqueue(st, rec, today, extra={"explore": True} if why else None)
+                    if p:
+                        team.on_sent(st, p, today, now_iso or today)
+                elif why:
+                    act("team", f"قرر ما يبعتش فكرته لشاديه: {why[:90]}", 2, "desk")
                 from . import evolution   # his idea also joins her population as a founder to be refined and mated
                 evolution.seed(st, idea)
                 msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"

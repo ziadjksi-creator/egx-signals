@@ -104,8 +104,9 @@ def _variants(idea):
     return out
 
 
-def check(idea, dfs, n_tested, evo=None):
-    """The strict test. Returns {ok, t, n, checks:[{key, ok, ar}]}; ok only when every check holds."""
+def check(idea, dfs, n_tested, evo=None, bar_bonus=0.0):
+    """The strict test. Returns {ok, t, n, need, checks:[{key, ok, ar}]}; ok only when every check holds.
+    bar_bonus: what the team added to her bar after her cleared ideas did poorly forward (engine/team.py)."""
     base = _obs(idea, dfs)
     if base is None:
         return {"ok": False, "n": 0, "t": None, "checks": [{"key": "data", "ok": False, "ar": "مفيش بيانات كفاية للفحص"}]}
@@ -115,9 +116,9 @@ def check(idea, dfs, n_tested, evo=None):
         return {"ok": False, "n": (full or {}).get("n", 0), "t": None,
                 "checks": [{"key": "n", "ok": False, "ar": f"عينة صغيرة ({(full or {}).get('n', 0)} حالة، المطلوب {MIN_N}+)"}]}
     checks = []
-    need = t_required(n_tested)
+    need = round(t_required(n_tested) + float(bar_bonus or 0), 2)
     checks.append({"key": "t", "ok": full["t"] >= need and full["diff"] > 0,
-                   "ar": f"الفرق عن أي يوم عادي {full['diff']:+.2f}% (t={full['t']:.1f}، المطلوب {need:.1f} عشان جرّبنا {n_tested} فكرة)"})
+                   "ar": f"الفرق عن أي يوم عادي {full['diff']:+.2f}% (t={full['t']:.1f}، المطلوب {need:.1f} عشان جرّبنا {n_tested} فكرة" + (f" وزيادة {bar_bonus:g} من الفريق" if bar_bonus else "") + ")"})
     halves = [_diff(r, hit, order < .5), _diff(r, hit, order >= .5)]
     hk = all(h and h["n"] >= 20 and h["diff"] > 0 for h in halves)
     checks.append({"key": "halves", "ok": hk, "ar": "نص التاريخ الأول والتاني الاتنين كسبانين" if hk else
@@ -140,7 +141,7 @@ def check(idea, dfs, n_tested, evo=None):
         from . import evolution
         checks.append(evolution.holdout_check(idea, dfs, evo))
     return {"ok": all(c["ok"] for c in checks), "n": full["n"], "t": round(full["t"], 2), "avg_pct": round(full["avg"], 2),
-            "diff_pct": round(full["diff"], 2), "checks": checks}
+            "diff_pct": round(full["diff"], 2), "need": need, "checks": checks}
 
 
 # ---------- the pipeline ----------
@@ -189,16 +190,18 @@ def scan_candles(dfs, st, k):
 
 
 def round_(st, dfs, act, today, level_n, now_iso=None):
-    """One night round: check up to 2 new ideas, scan one candle feature, leave the handoff note."""
+    """One night round: check the new ideas (how many: the team's setting), scan one candle feature, leave the
+    handoff note. An idea she clears is not followed forward yet: Shady challenges it first (engine/team.py)."""
+    from . import team
     sh = st.setdefault("shadia", {})
     pipe = st.setdefault("pipeline", [])
     did, stable, killed = [], [], []
     if level_n >= UNLOCK_CHECK:
-        for p in [p for p in pipe if p["status"] == "جديدة"][:2]:
+        for p in [p for p in pipe if p["status"] == "جديدة"][:int(team.cfg(st, "checks_per_round"))]:
             tested = int(sh.get("tests_total", 0)) + len(st.get("experiments", []))
             if p.get("origin") == "evolved":   # picked out of everything the search tried: all of it counts
                 tested += int((st.get("evo") or {}).get("tests", 0))
-            res = check(p, dfs, tested, evo=st.get("evo"))
+            res = check(p, dfs, tested, evo=st.get("evo"), bar_bonus=team.cfg(st, "bar_bonus"))
             p["check"] = res
             p["checked_at"] = today
             if res["ok"]:
@@ -213,6 +216,7 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
             if p.get("origin") == "evolved":
                 from . import evolution
                 evolution.learn(st, p, res["ok"])
+            team.on_verdict(st, p, res, today, now_iso or today)
             did.append(p["title"])
     f, found = scan_candles(dfs, st, int(sh.get("scan_k", 0)))
     sh["scan_k"] = int(sh.get("scan_k", 0)) + 1
@@ -231,12 +235,6 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
                 did.append(r["promoted"])
     except Exception as e:  # noqa: BLE001 - the search must never break the checks above
         act("shadia_evolve", f"التطور وقف الجولة دي ({type(e).__name__})", 0, "screen")
-    if level_n >= UNLOCK_FORWARD:
-        for p in pipe:
-            if p["status"] == "ثابتة":
-                p["status"] = "متابعة"
-                p["promoted_at"] = today
-                act("promote", f"فكرة \"{p['title'][:60]}\" بدأت تتتابع قدّام على الورق", 6, "board")
     nxt = [{"q": f"ليه فكرة \"{t[:80]}\" ماثبتتش؟ ({w[:60]})", "why": "شاديه: فكرة سقطت", "from": "شاديه"} for t, w in killed[:2]]
     nxt += [{"q": f"إيه الأساس النظري أو الأبحاث وراء فكرة \"{t[:80]}\"؟", "why": "شاديه: فكرة ثبتت", "from": "شاديه"} for t in stable[:1]]
     st["handoff"] = {"from": "شاديه", "at": now_iso, "date": today, "did": did[:6], "stable": stable, "killed": [t for t, _ in killed],
@@ -262,12 +260,17 @@ def read_handoff(st, act):
     return h
 
 
+def cleared(p):
+    """Did the idea pass her strict check? (Later steps - his challenge, the forward record - don't undo that.)"""
+    return bool(p["check"].get("ok")) if p.get("check") else p.get("status") in ("ثابتة", "متابعة")
+
+
 # ---------- awareness ----------
 def mind(st, forward=None):
     """What he knows about his own track record, from the numbers (never written by a model)."""
     pipe = st.get("pipeline", [])
     checked = [p for p in pipe if p["status"] != "جديدة"]
-    ok = [p for p in checked if p["status"] in ("ثابتة", "متابعة")]
+    ok = [p for p in checked if cleared(p)]   # cleared her check, whatever happened after
     fails = {}
     for p in checked:
         for c in (p.get("check") or {}).get("checks", []):
@@ -331,7 +334,7 @@ def idea_signals(pipeline, dfs, gated=False, top=4):
                 continue
             rows.append({"symbol": s, "entry": round(c, 4), "entry_max": round(c * 1.015, 4), "risk_pct": round(risk, 2),
                          "gain_pct": round(gain, 2), "max_hold": int(p["horizon"]), "gated": bool(gated), "_v": v,
-                         "idea": p["title"][:80]})
+                         "idea": p["title"][:80], "idea_key": p.get("key")})
             break
     rows.sort(key=lambda x: -x["_v"])
     for r in rows:
@@ -348,7 +351,7 @@ def profile(st, forward=None):
     sd = st.get("shadia") or {}
     pipe = st.get("pipeline", [])
     checked = [p for p in pipe if p["status"] != "جديدة"]
-    ok = [p for p in checked if p["status"] in ("ثابتة", "متابعة")]
+    ok = [p for p in checked if cleared(p)]
     rounds, tests = int(sd.get("rounds", 0)), int(sd.get("tests_total", 0))
     xp = rounds * XP_ROUND + len(checked) * XP_CHECK + len(ok) * XP_STABLE
     cur = [x for x in LEVELS if xp >= x[0]][-1]

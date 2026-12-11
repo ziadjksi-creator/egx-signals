@@ -32,10 +32,14 @@ def main(force=False):
     # judged on the part after a frozen cutoff), so the night shift reads five.
     dfs, _, _, errs = data.fetch_universe("yahoo", "2y" if sh["state"] == "work" else "5y", syms, with_index=False, cache_dir=ap.CACHE)
     fwd = ((ap._load(os.path.join(ap.DOCS, "signals.json")) or {}).get("journal") or {}).get("ideas")
+    # what really happened to the followed ideas (the paper book "ideas") and Claude's reviews of his drafts: the team
+    # learns from both (engine/team.py)
+    ideas = ((ap._load(os.path.join(ap.DOCS, "journal.json")) or {}).get("ideas") or {}).get("positions") or []
+    reviews = ap._load(os.path.join(ap.DOCS, "employee_reviews.json")) or {}
     if sh["state"] == "work":
-        st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force, forward=fwd)
+        st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force, forward=fwd, reviews=reviews, ideas=ideas)
     else:   # he is resting or asleep: Shadia works, and he continues from her note
-        st = employee_life.night_round(ap.DOCS, dfs, now=now, force=force, forward=fwd)
+        st = employee_life.night_round(ap.DOCS, dfs, now=now, force=force, forward=fwd, sig=sig, ideas=ideas)
     if st is None:
         print("shady/shadia: too soon after the last round")
         return None

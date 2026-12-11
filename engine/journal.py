@@ -339,6 +339,8 @@ def record_shadow(journal, approved, signal_date, capital=SHADOW_CAPITAL, book_n
             pos["max_hold"] = int(d["max_hold"])
         if d.get("gated") is not None:
             pos["gated"] = bool(d["gated"])
+        if d.get("idea_key"):   # the ideas book: which idea the trade belongs to, so each idea is judged on its own record
+            pos["idea_key"], pos["idea"] = d["idea_key"], str(d.get("idea") or "")[:80]
         book["positions"].append(pos)
         added.append(pos)
         held.add(d["symbol"])

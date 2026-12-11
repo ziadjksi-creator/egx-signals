@@ -1,0 +1,669 @@
+"""The team: Shady and Shadia as two colleagues who talk, argue with evidence, learn from what really happened and
+tune their own research settings.
+
+Roles (each looks at an idea with a different lens, so one can catch what the other misses):
+* Shady (شادي, day, 10:00-22:00 Cairo) is the explorer: he studies on the web, turns what he reads into testable
+  ideas, and is the second pair of eyes on every idea Shadia clears. His lens is "does it work NOW and where money
+  can really move": the last two years only, liquid stocks only, after costs, and not carried by a handful of stocks.
+* Shadia (شاديه, his breaks and the night) is the validator and the breeder: she checks every idea on all of
+  history (halves, years, costs, nudged numbers, unseen history) and runs the evolutionary search.
+
+What they do together, every round (all of it from numbers in the files; no model writes a message here):
+* talk in a shared room (`team.room`): her verdicts, his challenges, appeals, replies, the morning stand-up, his
+  evening note to her, the weekly retro. Each message can answer an earlier one (`reply_to`);
+* argue: an idea she clears goes to his challenge before it is followed forward. If he fails it she either
+  accepts or disputes with her evidence, and a disputed idea is settled by the forward paper record, which also
+  keeps score of who was right. When she kills one of his ideas he may appeal ONCE with a revision aimed at the
+  exact check that failed (the appeal counts as one more test, so the bar rises);
+* learn from real outcomes: every followed idea is scored on its own paper trades. An idea that loses forward is
+  retired, its features count against it in her search, and he gets the question "why did it fail live?";
+  her precision (how many ideas she cleared turned out good forward) raises her own bar when it is poor;
+* learn about themselves: he predicts the chance she will clear each idea he sends; his calibration is scored
+  (Brier) and he stops sending the kind of idea that keeps dying (still sending one in five, to keep learning);
+* read Claude's reviews of his drafts and keep the lessons in the shared memory.
+
+Hard limits (each has a test in tests/test_team.py):
+* nothing here changes a trading rule, the account or any money. The most an idea can earn is a PROPOSAL
+  ("مرشحة للقواعد") for a human / Claude review, and the program would still need champion / challenger;
+* the settings the team may change are a fixed whitelist with bounds (SETTINGS). A research bar is only ever
+  raised on poor evidence and lowered back toward its default only on stronger evidence; every change is logged
+  with its evidence and a version number and can be reverted (`revert`).
+"""
+import datetime as dt
+import math
+
+import numpy as np
+
+from . import shadia
+
+SHADY, SHADIA, TEAM, REVIEWER = "شادي", "شاديه", "الفريق", "المراجعة (Claude)"
+ROOM_MAX, LESSONS_MAX = 160, 50
+RECENT_MIN_N = 30            # his challenge needs at least this many cases in his two years, or it can't judge
+SPREAD_MIN_STOCKS = 8
+SPREAD_KEEP = 0.4          # without its 3 best stocks an idea must keep at least 40% of its edge
+RETIRE_N, PROPOSE_N = 8, 20  # closed paper trades before an idea can be retired / proposed for the rules
+PROPOSE_MIN_AVG, PROPOSE_T = 0.40, 1.65   # the same bar as the pre-registered live test (engine/livetest.py)
+CHANGE_COOLDOWN_DAYS = 7
+EXPLORE_EVERY = 5            # he still sends one in five of the ideas his record says will die, to keep learning
+
+# what the team may change by itself: key -> (default, low, high, step, what it is)
+SETTINGS = {
+    "bar_bonus": (0.0, 0.0, 1.5, 0.25, "زيادة على عتبة t اللي شاديه بتطلبها في الفحص الصارم"),
+    "checks_per_round": (2, 2, 4, 1, "عدد الأفكار اللي شاديه بتفحصها في الجولة"),
+    "send_min_t": (2.0, 2.0, 4.0, 1.0, "أقل t لفكرة شادي عشان يبعتها لشاديه"),
+}
+STATUS_AR = {"جديدة": "مستنية فحص شاديه", "ثابتة": "عدّت عند شاديه ومستنية مراجعة شادي", "مختلفين عليها": "شادي وقّعها وشاديه هترد",
+             "متابعة": "بتتتابع على الورق", "مش ثابتة": "سقطت", "اتسحبت": "اتسحبت بعد ما خسرت في الواقع"}
+CHECK_AR = {"recent": "آخر سنتين", "net": "بعد العمولات", "liquid": "الأسهم السايلة بس", "spread": "مش معتمدة على كام سهم"}
+
+
+# ---------- the room and the shared state ----------
+def T(st):
+    t = st.setdefault("team", {})
+    t.setdefault("room", [])
+    t.setdefault("n", 0)
+    t.setdefault("lessons", [])
+    t.setdefault("calib", {"buckets": {}, "brier": [], "skipped": 0})
+    t.setdefault("disputes", [])
+    t.setdefault("score", {SHADY: 0, SHADIA: 0})
+    t.setdefault("proposals", [])
+    t.setdefault("meet", {})
+    t.setdefault("reviews_read", [])
+    cfg = t.setdefault("config", {"v": 0, "values": {}, "changes": []})
+    for k, (d, *_rest) in SETTINGS.items():
+        cfg["values"].setdefault(k, d)
+    return t
+
+
+def say(st, who, kind, text, now_iso, to=None, ref=None, reply_to=None):
+    t = T(st)
+    t["n"] += 1
+    m = {"id": f"m{t['n']}", "t": now_iso, "from": who, "to": to, "kind": kind, "text": str(text)[:420], "ref": ref, "reply_to": reply_to}
+    t["room"] = (t["room"] + [m])[-ROOM_MAX:]
+    return m["id"]
+
+
+def last_msg(st, kind=None, ref=None, who=None):
+    for m in reversed(T(st)["room"]):
+        if (kind is None or m["kind"] == kind) and (ref is None or m.get("ref") == ref) and (who is None or m["from"] == who):
+            return m
+    return None
+
+
+def lesson(st, who, text, today, src):
+    t = T(st)
+    if any(x["text"] == text for x in t["lessons"][-15:]):
+        return
+    t["lessons"] = (t["lessons"] + [{"date": today, "by": who, "text": str(text)[:260], "src": src}])[-LESSONS_MAX:]
+
+
+# ---------- the settings they may change ----------
+def cfg(st, key):
+    return T(st)["config"]["values"].get(key, SETTINGS[key][0])
+
+
+def _recent_change(st, key, today, days=CHANGE_COOLDOWN_DAYS):
+    for c in reversed(T(st)["config"]["changes"]):
+        if c["key"] == key:
+            try:
+                return (dt.date.fromisoformat(today) - dt.date.fromisoformat(c["date"])).days < days
+            except (ValueError, TypeError):
+                return False
+    return False
+
+
+def set_cfg(st, key, value, who, why, today, now_iso, force=False):
+    """Apply one whitelisted change (clamped to its bounds), log it with a version number and say it in the room."""
+    if key not in SETTINGS:
+        return None
+    d, lo, hi, _step, what = SETTINGS[key]
+    value = type(d)(min(hi, max(lo, value)))
+    c = T(st)["config"]
+    old = c["values"].get(key, d)
+    if value == old or (not force and _recent_change(st, key, today)):
+        return None
+    c["v"] += 1
+    ch = {"v": c["v"], "date": today, "by": who, "key": key, "what": what, "from": old, "to": value, "why": str(why)[:240]}
+    c["changes"] = (c["changes"] + [ch])[-40:]
+    c["values"][key] = value
+    say(st, who, "setting", f"غيّرت إعداد (نسخة إعدادات الفريق {c['v']}): {what} من {old:g} لـ {value:g}. السبب: {why}", now_iso, to=TEAM, ref=f"cfg:{c['v']}")
+    return ch
+
+
+def revert(st, v, today, now_iso, who=REVIEWER):
+    """Undo change number v (the value goes back to what it was before it); logged as a change of its own."""
+    ch = next((x for x in T(st)["config"]["changes"] if x["v"] == v), None)
+    if not ch:
+        return None
+    return set_cfg(st, ch["key"], ch["from"], who, f"رجوع عن التغيير رقم {v}", today, now_iso, force=True)
+
+
+# ---------- Shady's lens: does it work now, where money can move? ----------
+def challenge(idea, dfs, min_len=260):
+    """His second check on an idea she cleared. Returns {ok: True/False/None (can't judge), checks:[...], n}."""
+    rows = []
+    h = int(idea.get("horizon", 5))
+    for s, d in (dfs or {}).items():
+        if len(d) < min_len:
+            continue
+        F = shadia._feat(d)
+        c = d["close"].to_numpy(float)
+        f = np.full(len(c), np.nan)
+        f[:-h] = c[h:] / c[:-h] - 1
+        m = np.ones(len(c), bool)
+        for w in idea["when"]:
+            x = F[w["f"]]
+            with np.errstate(invalid="ignore"):
+                m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
+        ok = ~np.isnan(f)
+        turn = float((d["close"] * d["volume"]).tail(60).mean())
+        rows.append((s, f[ok], m[ok], turn if np.isfinite(turn) else 0.0))
+    if not rows:
+        return {"ok": None, "n": 0, "checks": [{"key": "recent", "ok": None, "ar": "مفيش أسعار كفاية عندي أحكم بيها"}]}
+    r = np.concatenate([x[1] for x in rows])
+    hit = np.concatenate([x[2] for x in rows])
+    full = shadia._diff(r, hit)
+    n = (full or {}).get("n", 0)
+    if not full or n < RECENT_MIN_N:
+        return {"ok": None, "n": n, "checks": [{"key": "recent", "ok": None,
+                                                 "ar": f"في آخر سنتين الشرط اتحقق {n} مرة بس، أقل من {RECENT_MIN_N}: مقدرش أحكم"}]}
+    checks = [{"key": "recent", "ok": full["diff"] > 0, "ar": f"في آخر سنتين: الفرق عن أي يوم {full['diff']:+.2f}% على {n} حالة (t={full['t']:.1f})"}]
+    net = full["avg"] - shadia.COST_PCT
+    checks.append({"key": "net", "ok": net > 0, "ar": f"متوسط الصفقة {full['avg']:+.2f}% وبعد العمولات {net:+.2f}%"})
+    med = float(np.median([x[3] for x in rows]))
+    liq = [x for x in rows if x[3] >= med]
+    dl = shadia._diff(np.concatenate([x[1] for x in liq]), np.concatenate([x[2] for x in liq])) if liq else None
+    if dl and dl["n"] >= 20:
+        checks.append({"key": "liquid", "ok": dl["diff"] > 0, "ar": f"في نص الأسهم الأكتر تداول: الفرق {dl['diff']:+.2f}% على {dl['n']} حالة"})
+    else:
+        checks.append({"key": "liquid", "ok": None, "ar": "الأسهم السايلة فيها حالات قليلة: مش هحكم بيها"})
+    base = float(r.mean())
+    contrib = sorted(((float((x[1][x[2]] - base).sum()), x[0], int(x[2].sum())) for x in rows if x[2].any()), reverse=True)
+    stocks = len(contrib)
+    rest = {s for _c, s, _n in contrib[3:]}
+    ds = shadia._diff(np.concatenate([x[1] for x in rows if x[0] in rest]), np.concatenate([x[2] for x in rows if x[0] in rest])) if rest else None
+    sp_ok = stocks >= SPREAD_MIN_STOCKS and bool(ds and full["diff"] > 0 and ds["diff"] >= SPREAD_KEEP * full["diff"])
+    checks.append({"key": "spread", "ok": sp_ok, "ar": f"اتحققت في {stocks} سهم" + (f"، ومن غير أكبر 3 أسهم كسبانة الفرق {ds['diff']:+.2f}%" if ds else "")
+                   + ("" if sp_ok else f" (المطلوب {SPREAD_MIN_STOCKS}+ أسهم ومن غير أكبرهم يفضل {round(100 * SPREAD_KEEP)}% من المكسب على الأقل)")})
+    judged = [c for c in checks if c["ok"] is not None]
+    return {"ok": all(c["ok"] for c in judged), "n": n, "avg_pct": round(full["avg"], 2), "diff_pct": round(full["diff"], 2),
+            "t": round(full["t"], 2), "checks": checks}
+
+
+# ---------- his calibration: how well does he know what will survive her check? ----------
+def _bucket(t):
+    t = t or 0
+    return "<3" if t < 3 else ("3-4.5" if t < 4.5 else "4.5+")
+
+
+def predict(st, t):
+    b = T(st)["calib"]["buckets"].get(_bucket(t), {"sent": 0, "passed": 0})
+    return round((1 + b["passed"]) / (2 + b["sent"]), 2)
+
+
+def brier(st):
+    b = T(st)["calib"]["brier"]
+    return round(sum(b) / len(b), 3) if b else None
+
+
+def should_send(st, rec):
+    """Before he sends one of his ideas to her: (send?, why). His record and the shared memory may hold it back."""
+    t = T(st)
+    c = t["calib"]
+    tval = rec.get("t") or 0
+    reason = None
+    if tval < cfg(st, "send_min_t"):
+        reason = f"t بتاعها {tval:.1f} أقل من {cfg(st, 'send_min_t'):g}، وأفكاري اللي زيها كانت بتموت عندها"
+    else:
+        feats = {w["f"] for w in rec.get("when") or []}
+        mem = beliefs_by_feat(st)
+        dead = [f for f in feats if f in mem and mem[f]["killed"] >= 3 and mem[f]["stable"] == 0 and mem[f]["live_good"] == 0]
+        if feats and len(dead) == len(feats):
+            reason = "الذاكرة المشتركة بتقول إن أفكار المؤشرات دي سقطت 3 مرات أو أكتر ومثبتتش ولا مرة"
+    if not reason:
+        return True, None
+    c["skipped"] = int(c.get("skipped", 0)) + 1
+    if c["skipped"] % EXPLORE_EVERY == 0:
+        return True, "تجربة معايرة: ببعت واحدة من كل 5 عشان أتأكد إن حكمي لسه صح"
+    return False, reason
+
+
+def on_sent(st, p, today, now_iso):
+    """He sends an idea and writes down how likely he thinks she is to clear it."""
+    p["pred"] = predict(st, (p.get("first") or {}).get("t"))
+    b = T(st)["calib"]["buckets"].get(_bucket((p.get("first") or {}).get("t")), {"sent": 0})
+    say(st, SHADY, "send", f"بعتلك فكرة: \"{p['title'][:90]}\" ({(p.get('first') or {}).get('n')} حالة، t={(p.get('first') or {}).get('t')}). "
+        f"متوقع تعدّي عندك بنسبة {round(100 * p['pred'])}%" + (f" (من {b['sent']} فكرة زيها قبل كده)" if b.get("sent") else " (لسه بتعلم أقدّر)"),
+        now_iso, to=SHADIA, ref=p["key"])
+
+
+# ---------- her side ----------
+def on_verdict(st, p, res, today, now_iso):
+    """Shadia judged an idea (called from shadia.round_): she says it in the room; his calibration learns."""
+    t = T(st)
+    mine = str(p.get("found_by", "")).startswith(SHADY)
+    fail = next((c for c in res["checks"] if not c["ok"]), None)
+    to = SHADY if mine else TEAM
+    if res["ok"]:
+        txt = f"فحصت \"{p['title'][:80]}\": عدّت كل الفحوصات (t={res.get('t')} على {res.get('n')} حالة). دورك يا شادي تراجعها بعينك قبل ما تتتابع."
+    else:
+        txt = f"فحصت \"{p['title'][:80]}\": ماثبتتش. السبب: {fail['ar'] if fail else '—'}"
+    reply = last_msg(st, "send", p["key"])
+    say(st, SHADIA, "verdict", txt, now_iso, to=to, ref=p["key"], reply_to=reply["id"] if reply else None)
+    if mine and p.get("pred") is not None and not p.get("calibrated"):
+        b = t["calib"]["buckets"].setdefault(_bucket((p.get("first") or {}).get("t")), {"sent": 0, "passed": 0})
+        b["sent"] += 1
+        b["passed"] += 1 if res["ok"] else 0
+        t["calib"]["brier"] = (t["calib"]["brier"] + [round((p["pred"] - (1.0 if res["ok"] else 0.0)) ** 2, 3)])[-60:]
+        p["calibrated"] = True
+
+
+def revise(p, fail_key):
+    """His one appeal: a revision aimed at the check that failed, or None when the failure can't be argued."""
+    when = [dict(w) for w in p["when"]]
+    if fail_key == "costs" and int(p.get("horizon", 5)) == 5:
+        return dict(when=when, horizon=10, why="المكسب اختفى بعد العمولات: نمسكها 10 أيام بدل 5 عشان العمولة تتقسم على حركة أكبر")
+    if fail_key in ("halves", "years") and len(when) < 3 and not any(w["f"] == "dist_ma200" for w in when):
+        return dict(when=when + [{"f": "dist_ma200", "op": ">", "v": 0.0}], horizon=int(p.get("horizon", 5)),
+                    why="بتكسب في فترة وتخسر في فترة: نشتغل بيها بس والسهم فوق متوسط 200 يوم")
+    return None
+
+
+def shadia_replies(st, level_n, today, now_iso):
+    """She answers his challenges: accept, or dispute with her evidence and let the forward record decide."""
+    from . import evolution
+    t = T(st)
+    for p in st.get("pipeline", []):
+        if p.get("status") != "مختلفين عليها" or p.get("shadia_reply"):
+            continue
+        fails = [c for c in (p.get("challenge") or {}).get("checks", []) if c["ok"] is False]
+        tt = (p.get("check") or {}).get("t") or 0
+        need = (p.get("check") or {}).get("need") or 3.0
+        ch = last_msg(st, "challenge", p["key"])
+        if len(fails) == 1 and fails[0]["key"] in ("spread", "liquid") and tt >= 1.5 * need:
+            p["shadia_reply"] = "dispute"
+            p["disputed"] = True
+            p["status"] = "متابعة" if level_n >= shadia.UNLOCK_FORWARD else "ثابتة"
+            p["promoted_at"] = today
+            t["disputes"] = (t["disputes"] + [{"key": p["key"], "title": p["title"][:120], "date": today, "shady": fails[0]["ar"],
+                                               "shadia": f"t={tt} مقابل المطلوب {need}", "winner": None}])[-30:]
+            say(st, SHADIA, "dispute", f"مختلفة معاك في \"{p['title'][:90]}\". اعتراضك ({CHECK_AR.get(fails[0]['key'])}) نقطة واحدة، "
+                f"ودليلي قوي: t={tt} والمطلوب {need}. خليها تتتابع على الورق والواقع يحكم بينا بعد {RETIRE_N} صفقات.",
+                now_iso, to=SHADY, ref=p["key"], reply_to=ch["id"] if ch else None)
+        else:
+            p["shadia_reply"] = "accept"
+            p["status"] = "مش ثابتة"
+            p["killed_by"] = SHADY
+            if p.get("origin") == "evolved":
+                evolution.learn(st, p, False)
+            why = "، ".join(CHECK_AR.get(c["key"], c["key"]) for c in fails) or "—"
+            say(st, SHADIA, "accept", f"عندك حق في \"{p['title'][:90]}\": وقعت عندك في ({why}). شلتها، والتطور هيتعلم إن المؤشرات دي ما نفعتش.",
+                now_iso, to=SHADY, ref=p["key"], reply_to=ch["id"] if ch else None)
+            lesson(st, SHADIA, f"فكرة ثبتت على كل التاريخ ووقعت في عين شادي ({why}): التاريخ الطويل لوحده مش كفاية", today, "challenge")
+
+
+# ---------- his side ----------
+def shady_reviews(st, dfs, level_n, today, now_iso, act):
+    """He answers her verdicts on his ideas (accept or appeal once) and challenges every idea she cleared."""
+    for p in list(st.get("pipeline", [])):
+        if p.get("status") != "مش ثابتة" or p.get("answered") or p.get("killed_by") == SHADY:
+            continue
+        p["answered"] = True
+        v = last_msg(st, "verdict", p["key"])
+        if not str(p.get("found_by", "")).startswith(SHADY) or not v:
+            continue
+        fail = next((c for c in (p.get("check") or {}).get("checks", []) if not c["ok"]), None)
+        rev = revise(p, fail["key"]) if fail and p.get("found_by") == SHADY else None
+        if rev:
+            from . import shady_mind as sm
+            title = sm.describe_idea(rev) + f" ويمسك {rev['horizon']} يوم"
+            rec = {"title": title, "when": rev["when"], "horizon": rev["horizon"], "n": (p.get("first") or {}).get("n"),
+                   "t": (p.get("first") or {}).get("t"), "diff_pct": (p.get("first") or {}).get("diff_pct")}
+            q = shadia.enqueue(st, rec, today, by="شادي (طعن)", extra={"appeal_of": p["key"]})
+            if q:
+                sd = st.setdefault("shadia", {})
+                sd["tests_total"] = int(sd.get("tests_total", 0)) + 1    # an appeal is one more try: the bar rises with it
+                say(st, SHADY, "appeal", f"طعن على \"{p['title'][:90]}\": {rev['why']}. دي فرصتها الوحيدة، ولو وقعت تاني خلاص.",
+                    now_iso, to=SHADIA, ref=q["key"], reply_to=v["id"] if v else None)
+                act("team", f"قدّم طعن لشاديه: {rev['why'][:70]}", 4, "desk")
+                continue
+        say(st, SHADY, "accept", f"معاكي حق في \"{p['title'][:90]}\"." + (f" هاخد بالي إن {fail['ar'][:80]}" if fail else ""),
+            now_iso, to=SHADIA, ref=p["key"], reply_to=v["id"] if v else None)
+        if fail:
+            lesson(st, SHADY, f"فكرة وقعت عند شاديه في: {fail['ar'][:140]}", today, "verdict")
+    for p in st.get("pipeline", []):
+        legacy = p.get("status") == "متابعة" and "challenge" not in p      # followed before the team existed
+        fresh = p.get("status") == "ثابتة" and "challenge" not in p
+        waiting = p.get("status") == "ثابتة" and (p.get("challenge") or {}).get("ok") is not False and level_n >= shadia.UNLOCK_FORWARD
+        if not (legacy or fresh or waiting):
+            continue
+        if "challenge" not in p:
+            p["challenge"] = challenge(p, dfs)
+            p["challenged_at"] = today
+        res = p["challenge"]
+        v = last_msg(st, "verdict", p["key"])
+        brief = "؛ ".join(c["ar"] for c in res["checks"][:4])
+        if legacy:
+            p["challenge_info"] = True
+            say(st, SHADY, "challenge", f"راجعت \"{p['title'][:90]}\" اللي بتتتابع من قبل ما نشتغل سوا: " +
+                ("موافق" if res["ok"] else "مش مقتنع، بس الورق هو اللي هيحكم" if res["ok"] is False else "مقدرش أحكم") + f". {brief}",
+                now_iso, to=SHADIA, ref=p["key"])
+            continue
+        if res["ok"] is False:
+            p["status"] = "مختلفين عليها"
+            fails = [c for c in res["checks"] if c["ok"] is False]
+            say(st, SHADY, "challenge", f"مش مقتنع بـ \"{p['title'][:90]}\" يا شاديه: " + "؛ ".join(c["ar"] for c in fails),
+                now_iso, to=SHADIA, ref=p["key"], reply_to=v["id"] if v else None)
+            act("team", f"اعترض على فكرة عدّت عند شاديه: {fails[0]['ar'][:70]}", 6, "board")
+        elif level_n >= shadia.UNLOCK_FORWARD:
+            p["status"] = "متابعة"
+            p["promoted_at"] = today
+            say(st, SHADY, "approve", ("موافق" if res["ok"] else "مقدرش أحكم من سنتين، فخلي الورق يحكم") +
+                f" على \"{p['title'][:90]}\". {brief}. هتتتابع على الورق من الجلسة الجاية.", now_iso, to=SHADIA, ref=p["key"],
+                reply_to=v["id"] if v else None)
+            act("team", f"وافق على فكرة وبدأت تتتابع: {p['title'][:90]}", 6, "board")
+
+
+def read_reviews(st, reviews, today, now_iso, act):
+    """Claude's review of his drafts: the verdict and its reason go to the room and the shared memory."""
+    t = T(st)
+    R = (reviews or {}).get("reviews") or {}
+    drafts = {d["id"]: d for d in st.get("drafts", [])}
+    for rid, v in R.items():
+        if rid in t["reviews_read"] or not isinstance(v, dict) or not v.get("status"):
+            continue
+        t["reviews_read"] = (t["reviews_read"] + [rid])[-80:]
+        d = drafts.get(rid) or {}
+        if d:
+            d["status"] = v["status"]
+        word = {"rejected": "رفضت", "accepted": "قبلت", "testing": "حطت في التجربة", "noted": "سجّلت"}.get(v["status"], v["status"])
+        mid = say(st, REVIEWER, "review", f"{word} فكرة شادي \"{(d.get('idea') or rid)[:70]}\": {str(v.get('note') or '')[:240]}", now_iso, to=SHADY, ref=f"draft:{rid}")
+        if v["status"] == "rejected":
+            lesson(st, SHADY, f"المراجعة رفضت فكرة: {str(v.get('note') or '')[:200]}", today, "review")
+            say(st, SHADY, "ack", "اتعلمت. الفكرة الجاية لازم تبقى مبنية على نتيجة تجربة ليها نفس الموضوع بالظبط، مش رقم من تجربة تانية.",
+                now_iso, to=REVIEWER, ref=f"draft:{rid}", reply_to=mid)
+        act("team", f"قرا رأي المراجعة في مسودته ({word})", 3, "desk")
+
+
+def review_lessons(st, k=3):
+    return [x["text"] for x in T(st)["lessons"] if x["src"] == "review"][-k:]
+
+
+# ---------- what really happened (the paper book "ideas") ----------
+def _t(rets):
+    n = len(rets)
+    if n < 2:
+        return None
+    m = sum(rets) / n
+    sd = math.sqrt(sum((x - m) ** 2 for x in rets) / (n - 1))
+    return m / (sd / math.sqrt(n)) if sd > 0 else None
+
+
+def learn_live(st, positions, today, now_iso):
+    """Score every followed idea on its own forward trades; retire the losers, propose the proven, settle disputes,
+    and let her precision move her own bar."""
+    from . import evolution
+    t = T(st)
+    by = {}
+    for q in positions or []:
+        if q.get("idea_key") and q.get("status") in ("win", "loss") and q.get("ret") is not None:
+            by.setdefault(q["idea_key"], []).append(float(q["ret"]))
+    for p in st.get("pipeline", []):
+        r = by.get(p["key"])
+        if not r:
+            continue
+        tt = _t(r)
+        p["live"] = {"n": len(r), "avg": round(sum(r) / len(r), 2), "win": round(100 * sum(x > 0 for x in r) / len(r), 1),
+                     "t": round(tt, 2) if tt is not None else None}
+        L = p["live"]
+        if p.get("disputed") and L["n"] >= RETIRE_N and not p.get("dispute_winner"):
+            w = SHADIA if L["avg"] > 0 else SHADY
+            p["dispute_winner"] = w
+            t["score"][w] = t["score"].get(w, 0) + 1
+            for d in t["disputes"]:
+                if d["key"] == p["key"]:
+                    d["winner"] = w
+            say(st, TEAM, "settled", f"الواقع حكم في خلاف \"{p['title'][:90]}\": {L['n']} صفقة على الورق بمتوسط {L['avg']:+.2f}%، "
+                f"يعني {'شاديه' if w == SHADIA else 'شادي'} كان عنده حق. النتيجة: شادي {t['score'].get(SHADY, 0)} • شاديه {t['score'].get(SHADIA, 0)}.",
+                now_iso, ref=p["key"])
+        if p.get("status") == "متابعة" and L["n"] >= RETIRE_N and L["avg"] <= 0 and (L["t"] is not None and L["t"] <= -1.0):
+            p["status"] = "اتسحبت"
+            p["retired_at"] = today
+            if p.get("origin") == "evolved":
+                evolution.learn(st, p, False)
+            say(st, SHADIA, "retire", f"سحبت \"{p['title'][:90]}\" من المتابعة: في الواقع {L['n']} صفقة بمتوسط {L['avg']:+.2f}% (t={L['t']}). "
+                "كانت ثابتة على التاريخ وخسرت قدّام، فدي أهم درس.", now_iso, to=SHADY, ref=p["key"])
+            q = f"ليه فكرة \"{p['title'][:90]}\" ثبتت على التاريخ وخسرت في الواقع ({L['avg']:+.2f}% في {L['n']} صفقة)؟"
+            cur = st.setdefault("curiosity", [])
+            if q not in {x["q"] for x in cur}:
+                cur.insert(0, {"q": q, "why": "فكرة خسرت في الواقع", "from": SHADIA})
+            lesson(st, TEAM, f"\"{p['title'][:80]}\" خسرت في الواقع بعد ما ثبتت على التاريخ", today, "live")
+        if (p.get("status") == "متابعة" and L["n"] >= PROPOSE_N and L["avg"] >= PROPOSE_MIN_AVG and (L["t"] or 0) >= PROPOSE_T
+                and not any(x["key"] == p["key"] for x in t["proposals"])):
+            t["proposals"].append({"key": p["key"], "title": p["title"][:160], "date": today, "status": "مستنية مراجعة",
+                                   "evidence": f"{L['n']} صفقة على الورق، متوسط {L['avg']:+.2f}%، t={L['t']}، نسبة كسب {L['win']}%",
+                                   "next": "مراجعة بشرية/Claude، وبعدها تدخل كقواعد منافسة في الظل (champion / challenger). مش بتتطبق لوحدها."})
+            say(st, TEAM, "proposal", f"اقتراح للبرنامج: \"{p['title'][:90]}\" عدّت كل البوابات وكسبت في الواقع ({L['n']} صفقة، {L['avg']:+.2f}%). "
+                "مستنية مراجعة، ومش هتلمس قواعد التداول غير لو عدّت الظل.", now_iso, ref=p["key"])
+    # her precision: of the ideas she cleared and that have a forward record, how many turned out good
+    judged = [p for p in st.get("pipeline", []) if shadia.cleared(p) and (p.get("live") or {}).get("n", 0) >= RETIRE_N]
+    if len(judged) >= 3:
+        good = sum(1 for p in judged if p["live"]["avg"] > 0)
+        prec = good / len(judged)
+        t["precision"] = {"judged": len(judged), "good": good, "pct": round(100 * prec)}
+        b = cfg(st, "bar_bonus")
+        if prec < 0.5:
+            set_cfg(st, "bar_bonus", b + SETTINGS["bar_bonus"][3], SHADIA,
+                    f"من {len(judged)} فكرة عدّت عندي واتتابعت، {good} بس كسبت في الواقع: هشدد على نفسي", today, now_iso)
+        elif prec >= 0.7 and len(judged) >= 5 and b > 0:
+            set_cfg(st, "bar_bonus", b - SETTINGS["bar_bonus"][3], SHADIA,
+                    f"{good} من {len(judged)} فكرة عدّت عندي كسبت في الواقع: أرجع خطوة ناحية العتبة الأصلية", today, now_iso)
+
+
+# ---------- the shared memory ----------
+def beliefs_by_feat(st):
+    from . import shady_mind as sm
+    out = {}
+    for p in st.get("pipeline", []):
+        if p.get("status") == "جديدة":
+            continue
+        ok = shadia.cleared(p)
+        L = p.get("live") or {}
+        for w in p.get("when") or []:
+            b = out.setdefault(w["f"], {"f": w["f"], "ar": sm.FEATURES.get(w["f"], w["f"]), "stable": 0, "killed": 0, "live_good": 0, "live_bad": 0})
+            b["stable" if ok else "killed"] += 1
+            if L.get("n", 0) >= RETIRE_N:
+                b["live_good" if L["avg"] > 0 else "live_bad"] += 1
+    return out
+
+
+def beliefs(st):
+    rows = []
+    for b in beliefs_by_feat(st).values():
+        if b["live_good"] + b["live_bad"]:
+            txt = f"أفكار {b['ar']}: في الواقع {b['live_good']} كسبت و{b['live_bad']} خسرت"
+            conf = "قوية" if b["live_good"] + b["live_bad"] >= 3 else "مبدئية"
+        elif b["stable"] and not b["killed"]:
+            txt, conf = f"أفكار {b['ar']} بتثبت على التاريخ ({b['stable']} من {b['stable']}) ولسه مستنية الواقع", "مبدئية"
+        elif b["killed"] >= 3 and not b["stable"]:
+            txt, conf = f"أفكار {b['ar']} سقطت {b['killed']} مرات ومثبتتش ولا مرة: شادي مش هيبعت زيها غير للمعايرة", "قوية"
+        else:
+            txt, conf = f"أفكار {b['ar']}: ثبتت {b['stable']} وسقطت {b['killed']}", "مبدئية"
+        rows.append({"f": b["f"], "text": txt, "conf": conf, "weight": b["stable"] + b["killed"] + 2 * (b["live_good"] + b["live_bad"])})
+    rows.sort(key=lambda x: -x["weight"])
+    return rows[:10]
+
+
+# ---------- the daily rhythm ----------
+def _live_test(sig):
+    """The pre-registered live test of the whole system (engine/livetest.py), as run.py exports it."""
+    sig = sig or {}
+    return ((sig.get("journal") or {}).get("live_test") or sig.get("live_test") or {})
+
+
+
+def standup(st, sig, today, now_iso):
+    """His first round of the day: what she left, what he will do, and where the live test stands."""
+    t = T(st)
+    if t["meet"].get("standup") == today:
+        return None
+    t["meet"]["standup"] = today
+    h = st.get("handoff") or {}
+    lt = _live_test(sig)
+    q = (st.get("curiosity") or [{}])[0].get("q")
+    todo = sum(1 for p in st.get("pipeline", []) if p.get("status") == "ثابتة" and "challenge" not in p)
+    bits = []
+    if h.get("date"):
+        bits.append(f"قريت مذكرتك: {len(h.get('did') or [])} حاجة اتفحصت، {len(h.get('stable') or [])} ثبتت و{len(h.get('killed') or [])} سقطت")
+    if todo:
+        bits.append(f"عندي {todo} فكرة عدّت عندك هراجعها بعيني")
+    if q:
+        bits.append(f"أول حاجة هذاكرها: {q[:90]}")
+    if lt.get("n") is not None:
+        bits.append(f"الاختبار الحي: {lt['n']} صفقة مقفولة من {lt.get('target_n', 100)}")
+    bz = brier(st)
+    if bz is not None:
+        bits.append(f"دقة توقعاتي لحكمك (Brier، الأقل أحسن): {bz}")
+    return say(st, SHADY, "standup", "صباح الخير يا شاديه. " + ". ".join(bits) + ".", now_iso, to=SHADIA)
+
+
+def evening_note(st, today, now_iso):
+    """At her first round after his day: his note to her (what he studied, sent, challenged, and what he asks)."""
+    t = T(st)
+    day = (st.get("shift") or {}).get("date")
+    if not day or t["meet"].get("evening") == day:
+        return None
+    t["meet"]["evening"] = day
+    studied = [x["topic"] for x in st.get("library", []) if x.get("date") == day]
+    sent = [p for p in st.get("pipeline", []) if p.get("date") == day and str(p.get("found_by", "")).startswith(SHADY)]
+    disputed = [p for p in st.get("pipeline", []) if p.get("status") == "مختلفين عليها" and not p.get("shadia_reply")]
+    bits = [f"ذاكرت {len(studied)} موضوع" + (f" (آخرهم: {studied[-1][:60]})" if studied else "")]
+    if sent:
+        bits.append(f"بعتلك {len(sent)} فكرة")
+    if disputed:
+        bits.append(f"واعترضت على {len(disputed)} من أفكارك، ردي عليا بدليلك")
+    weak = (st.get("mind") or {}).get("main_weakness")
+    if weak:
+        bits.append(f"أكتر حاجة بتوقّع أفكارنا: {weak}، فلو تقدري ركّزي على أفكار تفاداها")
+    t0 = (st.get("shift") or {}).get("last_round") or now_iso
+    return say(st, SHADY, "evening", "مساء الخير يا شاديه، أنا مروّح. " + "، ".join(bits) + ".", t0, to=SHADIA)
+
+
+def workload(st, today, now_iso):
+    """She sizes her own checking load to the queue (both directions; this is effort, not a research bar)."""
+    backlog = sum(1 for p in st.get("pipeline", []) if p.get("status") == "جديدة")
+    k = cfg(st, "checks_per_round")
+    if backlog >= 5 and k < SETTINGS["checks_per_round"][2]:
+        set_cfg(st, "checks_per_round", k + 1, SHADIA, f"الطابور فيه {backlog} فكرة مستنية: هفحص أكتر في الجولة", today, now_iso)
+    elif backlog <= 1 and k > SETTINGS["checks_per_round"][0]:
+        set_cfg(st, "checks_per_round", k - 1, SHADIA, "الطابور فضي: أرجع للعدد العادي", today, now_iso)
+
+
+def self_tune(st, today, now_iso):
+    """His sending threshold follows his record with her."""
+    b = T(st)["calib"]["buckets"].get("<3") or {}
+    s = cfg(st, "send_min_t")
+    if b.get("sent", 0) >= 6:
+        rate = b["passed"] / b["sent"]
+        if rate <= 1 / 6 and s < 3.0:
+            set_cfg(st, "send_min_t", 3.0, SHADY, f"من {b['sent']} فكرة بعتها وt بتاعها أقل من 3، عدّى {b['passed']} بس: مش هضيّع وقتها في زيهم", today, now_iso)
+        elif rate >= 0.4 and s > 2.0:
+            set_cfg(st, "send_min_t", 2.0, SHADY, f"أفكاري الضعيفة بقت تعدّي ({b['passed']} من {b['sent']}): أرجع أبعتها", today, now_iso)
+
+
+def retro(st, today, now_iso):
+    """Once a week: the team's numbers, said plainly."""
+    t = T(st)
+    last = t["meet"].get("retro")
+    try:
+        if last and (dt.date.fromisoformat(today) - dt.date.fromisoformat(last)).days < 7:
+            return None
+    except (ValueError, TypeError):
+        pass
+    t["meet"]["retro"] = today
+    since = (dt.date.fromisoformat(today) - dt.timedelta(days=7)).isoformat()
+    P = st.get("pipeline", [])
+    wk = [p for p in P if (p.get("date") or "") >= since]
+    ch = [c for c in t["config"]["changes"] if c["date"] >= since]
+    g = goal(st)
+    return say(st, TEAM, "retro", f"مراجعة الأسبوع: {len(wk)} فكرة جديدة، {sum(1 for p in wk if (p.get('check') or {}).get('ok'))} عدّت عند شاديه، "
+               f"{sum(1 for p in wk if p.get('status') == 'متابعة')} بتتتابع، {len(ch)} تغيير في إعداداتنا. "
+               f"الخلافات: شادي {t['score'].get(SHADY, 0)} • شاديه {t['score'].get(SHADIA, 0)}. تقدّمنا ناحية الهدف: {g['pct']}%.", now_iso)
+
+
+def goal(st, sig=None):
+    """The team's goal: an edge proven on what really happened. Progress = evidence gathered, never a guess."""
+    t = T(st)
+    P = st.get("pipeline", [])
+    followed = [p for p in P if p.get("status") in ("متابعة", "اتسحبت")]
+    live_n = sum((p.get("live") or {}).get("n", 0) for p in P)
+    lt = _live_test(sig) or t.get("live_test") or {}
+    if _live_test(sig):
+        t["live_test"] = {k: lt.get(k) for k in ("n", "target_n", "status", "avg_net_pct", "t")}
+    steps = [
+        ("أفكار عدّت فحص شاديه الصارم", min(1.0, sum(1 for p in P if shadia.cleared(p)) / 3)),
+        ("أفكار عدّت عين شادي وبتتتابع", min(1.0, len(followed) / 2)),
+        (f"صفقات ورقية مقفولة للأفكار ({PROPOSE_N} للحكم)", min(1.0, live_n / PROPOSE_N)),
+        ("الاختبار الحي للنظام كله (100 صفقة)", min(1.0, (lt.get("n") or 0) / (lt.get("target_n") or 100))),
+        ("اقتراح مثبت في الواقع جاهز للمراجعة", 1.0 if t["proposals"] else 0.0),
+    ]
+    pct = round(100 * sum(v for _k, v in steps) / len(steps))
+    return {"pct": pct, "steps": [{"ar": k, "pct": round(100 * v)} for k, v in steps]}
+
+
+def people(st):
+    """Who each of them is, measured: role, what they're good at, where they're weak, said in their own voice."""
+    t = T(st)
+    P = st.get("pipeline", [])
+    mine = [p for p in P if str(p.get("found_by", "")).startswith(SHADY) and p.get("status") != "جديدة"]
+    passed = sum(1 for p in mine if shadia.cleared(p))
+    chal = [p for p in P if p.get("challenge") and not p.get("challenge_info")]
+    caught = sum(1 for p in chal if p["challenge"].get("ok") is False)
+    hers = [p for p in P if (p.get("check") or {}).get("checks")]
+    hkill = sum(1 for p in hers if not p["check"]["ok"])
+    bz = brier(st)
+    pr = t.get("precision") or {}
+    return {
+        SHADY: {"role": "المستكشف", "lens": "بيدوّر على أفكار جديدة في الأبحاث والنت، وبيراجع أفكار شاديه بعين السوق الحالي: آخر سنتين والأسهم السايلة والعمولات",
+                "stats": [f"بعت {len(mine)} فكرة واتحكم عليها، عدّى منهم {passed}", f"راجع {len(chal)} فكرة لشاديه ووقّع {caught}",
+                          f"دقة توقعه لحكمها (Brier): {bz if bz is not None else 'لسه'}", f"قدّم {sum(1 for p in P if p.get('appeal_of'))} طعن"],
+                "voice": ("لسه بتعلم أقدّر أفكاري قبل ما أبعتها." if bz is None else
+                          "بقيت بعرف قبل ما أبعت إيه اللي هيعدّي." if bz < 0.2 else "لسه بتفائل زيادة بأفكاري، وشاديه بتعلّمني.")},
+        SHADIA: {"role": "المدققة", "lens": "بتفحص كل فكرة على التاريخ كله وعلى تاريخ ما شافتوش، وبتولّد أفكار بنفسها بالتطور",
+                 "stats": [f"فحصت {len(hers)} فكرة وأسقطت {hkill}", f"دقتها في الواقع: {pr.get('good', 0)} من {pr.get('judged', 0)} كسبت" if pr else "دقتها في الواقع: لسه مفيش صفقات كفاية",
+                           f"عتبتها الحالية: +{cfg(st, 'bar_bonus'):g} فوق الأصلية", f"بتفحص {cfg(st, 'checks_per_round')} فكرة في الجولة"],
+                 "voice": ("مش بثق في أي فكرة قبل ما الواقع يقول كلمته." if not pr else
+                           "الواقع بيأكد أحكامي." if pr.get("pct", 0) >= 70 else "الواقع خالفني، فشددت على نفسي.")},
+    }
+
+
+def refresh(st, sig=None):
+    t = T(st)
+    t["beliefs"] = beliefs(st)
+    t["goal"] = goal(st, sig)
+    t["people"] = people(st)
+    t["status_ar"] = STATUS_AR
+    t["brier"] = brier(st)
+    return t
+
+
+# ---------- entry points (called by employee_life) ----------
+def day_round(st, dfs, sig, act, today, now_iso, level_n, reviews=None, ideas=None):
+    standup(st, sig, today, now_iso)
+    read_reviews(st, reviews, today, now_iso, act)
+    learn_live(st, ideas, today, now_iso)
+    shady_reviews(st, dfs, level_n, today, now_iso, act)
+    self_tune(st, today, now_iso)
+    refresh(st, sig)
+
+
+def night_open(st, level_n, today, now_iso):
+    evening_note(st, today, now_iso)
+    shadia_replies(st, level_n, today, now_iso)
+    workload(st, today, now_iso)
+
+
+def night_close(st, sig, today, now_iso, ideas=None):
+    learn_live(st, ideas, today, now_iso)
+    retro(st, today, now_iso)
+    refresh(st, sig)

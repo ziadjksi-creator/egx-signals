@@ -44,6 +44,23 @@ What keeps it honest (each has a test in `tests/test_evolution.py`):
 - on pure noise it finds nothing; on an edge that existed only in the past, the holdout kills it.
 Nothing here changes a trading rule: an idea that survives is only followed on paper.
 
+### One team (`engine/team.py`)
+
+Each looks at an idea with a different lens, and every step is said in a shared room (tab "🤝 الفريق"):
+- **Shadia, the validator** checks an idea on all of history (t bar, halves, years, costs, nudged numbers, unseen
+  history). **Shady, the explorer** sends ideas from his studies with a predicted chance she clears them (his
+  calibration is scored), then challenges every idea she clears with his own lens: the last two years, liquid
+  stocks only, after costs, and not carried by its three best stocks. Only an idea both accept is followed on paper.
+- When he fails one of hers she accepts, or disputes with her evidence and the paper record settles it (score kept).
+  When she kills one of his he may appeal once, aimed at the check that failed; the appeal counts as one more test.
+- Every followed idea is judged on its own paper trades (`idea_key` on the ideas book): a loser is retired and becomes
+  a question for him; a winner over 20 trades (avg >= 0.40% net, t >= 1.65, the live-test bar) becomes a proposal for
+  review only. Her precision on the forward record raises her own bar when it is poor. Claude's reviews of his drafts
+  become lessons and go into his next drafts.
+- The team may change only a whitelist of research settings within fixed bounds (`team.SETTINGS`), at most once a
+  week each, every change logged with its reason and a version number and revertible (`team.revert`). No message is
+  written by a model, and nothing in the team touches a trading rule, the account or money (`tests/test_team.py`).
+
 ## Development
 
 ```bash
