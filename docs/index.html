@@ -364,6 +364,51 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 .msgs{display:grid;gap:8px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .mvg{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.mvg th{font-weight:500;color:var(--m);font-size:11.5px;text-align:center;padding:3px}.mvg td{text-align:center;padding:5px 3px;border-top:1px solid rgba(255,255,255,.06)}.mvg td:first-child{text-align:start}
+/* ---------- v0.66 pro layer: elevation, KPI strip, semantic pills, desktop shell ---------- */
+:root{--e1:0 1px 0 rgba(255,255,255,.04) inset,0 1px 2px rgba(0,0,0,.25);--e2:0 1px 0 rgba(255,255,255,.06) inset,0 8px 24px -8px rgba(0,0,0,.55);--rail:92px}
+html,body{font-variant-numeric:tabular-nums}
+body{background:radial-gradient(900px 420px at 85% -80px,rgba(227,176,75,.07),transparent 70%),radial-gradient(800px 380px at 0% 0,rgba(34,211,238,.05),transparent 70%),var(--bg);background-attachment:fixed}
+::selection{background:rgba(227,176,75,.28)}
+*{scrollbar-width:thin;scrollbar-color:var(--s3) transparent}
+.glass{box-shadow:var(--e1);transition:border-color .2s,box-shadow .25s,transform .25s var(--ease)}
+@media(hover:hover){.cards>.glass:hover,.sc:hover{border-color:var(--line2);box-shadow:var(--e2)}}
+h2{display:flex;align-items:center;gap:8px}
+h2::before{content:"";width:3px;height:15px;border-radius:2px;background:var(--au);flex:none;opacity:.9}
+h2 small{margin-inline-start:auto}
+.pill{font-weight:500;letter-spacing:.1px}
+.pill.ok{color:#7fe0a8;border-color:rgba(43,182,115,.4);background:rgba(43,182,115,.1)}
+.pill.bad{color:#ff8f93;border-color:rgba(229,72,77,.4);background:rgba(229,72,77,.1)}
+.pill.warn{color:#f0c06a;border-color:rgba(232,163,61,.4);background:rgba(232,163,61,.1)}
+.pill.mute{color:var(--m2)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}
+.kp{position:relative;overflow:hidden;padding:12px 14px 12px;display:grid;gap:3px;min-width:0}
+.kp::before{content:"";position:absolute;inset-inline-start:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--kc,var(--line2))}
+.kp.up{--kc:var(--g)}.kp.dn{--kc:var(--r)}.kp.au{--kc:var(--au)}.kp.tl{--kc:var(--a2)}
+.kp small{font-size:11.5px;color:var(--m);font-weight:500}
+.kp .v{font-family:var(--disp);font-size:24px;font-weight:600;line-height:1.15;letter-spacing:-.3px;direction:ltr;text-align:right}
+.kp.up .v{color:#5fd49a}.kp.dn .v{color:#ff7b80}
+.kp .s{font-size:11.5px;color:var(--m2)}
+.kp .bar{height:5px;border-radius:3px;background:var(--s3);overflow:hidden;display:flex;margin-top:4px}
+.kp .bar i{display:block;height:100%;transition:width .8s var(--ease)}
+.kp .bar i.g{background:var(--g)}.kp .bar i.r{background:var(--r)}.kp .bar i.a{background:var(--au)}
+.seg,.chips,.sortbar{border-radius:12px}
+tbody tr{transition:background .15s}@media(hover:hover){tbody tr:hover{background:rgba(255,255,255,.03)}}
+@media(min-width:620px){.kpis{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1024px){
+ body{padding-bottom:0;padding-inline-start:var(--rail)}
+ header{padding-inline:28px}
+ main{max-width:1120px;padding:20px 28px 0}
+ nav{top:0;bottom:0;left:auto;right:0;width:var(--rail);flex-direction:column;justify-content:flex-start;gap:6px;padding:20px 8px;border-top:0;border-inline-start:1px solid var(--line);background:rgba(11,20,22,.96)}
+ nav button{flex:none;min-height:64px;border-radius:14px;font-size:11.5px}
+ nav button:hover{background:var(--s2);color:var(--tx)}
+ nav button.on{background:var(--s2)}
+ nav button::after{top:14px;bottom:14px;left:auto;right:-8px;width:3px;height:auto;border-radius:3px 0 0 3px;transform:scaleY(0)}
+ nav button.on::after{transform:scaleY(1)}
+ #decisions>.glass:first-child{grid-column:1/-1}
+ .fab{bottom:24px;left:24px}
+ .kp .v{font-size:28px}
+}
+@media(min-width:1500px){main{max-width:1240px}}
 </style>
 </head>
 <body>
@@ -379,6 +424,7 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 
 <main>
   <section class="view on" id="v-ops">
+    <div class="kpis" id="kpis" aria-live="off"></div>
     <div id="notes"></div>
     <h2>قرار اليوم <small id="dec-when"></small></h2>
     <div class="cards" id="decisions"><div class="skel"></div><div class="skel"></div></div>
@@ -442,8 +488,8 @@ html[data-slide=prev] .view.on{animation:slidePrev .34s var(--ease)}
 <div class="toast" id="toast"></div>
 
 <script>
-const CHANGES=[["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
-const UI_VERSION='0.67.2';
+const CHANGES=[["0.68.0", "واجهة احترافية جديدة للموبايل: شريط مؤشرات في أول الصفحة (المؤشر واتساع السوق والصاعد/الهابط والمراكز)، وحالة السوق بألوان واضحة، وعمق وظلال أنعم، والقايمة على الجنب في الشاشات الكبيرة. وشاديه بقت خوارزمية حية: بتولّد أفكار من نفسها جيل بعد جيل وبتتعلم من أحكام تاريخ ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة، وفيه فحص صارم على تاريخ مقفول. وإصلاحات: كل خانة إدخال ليها اسم لقارئ الشاشة، واتشال تحذير الاهتزاز قبل أول لمسة، وإصلاح كاش مؤشرات السهم."],["0.67.2","صندوق حالة النظام بقى بيوري جولات شادي وشاديه ونبض التشغيل من غير ما تفتح البيت الأول."],["0.67.1","تقرير الموظف بقى بيفرّق بين اتجاه السوق العام (هابط) وحركة النهارده (طلع أو نزل)، فمبقاش يقول إن السوق نزل في يوم طلع فيه."],["0.67.0","تقرير الموظف بقى بيتكتب تاني من أرقام الإقفال النهائية كل ما تتغير، فأرقامه بقت نفس أرقام الكارت. ولو لسه ما اتحدثش بيقولك. وصندوق حالة النظام بقى بيوري شادي وشاديه ونبض التشغيل كل واحد لوحده."],["0.66.0","النظام بقى بيعرف نفسه تلقائي: سجل بيتبني من الكود (الإصدارات والأجزاء والمهام)، وصندوق حالة النظام تحت، وشادي وشاديه بيعرفوا آخر التحديثات، ورادار أسبوعي بيجيبله أحدث الأبحاث لوحده"],["0.65.0","تاب البيت اتقسم لخمس شرايح (شادي، شاديه، يومه، مذاكرته، أفكاره) تسحب بينهم أو تدوس، وشاديه بقى ليها مستوى وصفات ونقط من شغلها الحقيقي زي شادي"],["0.64.2","رقم الإصدار ظاهر دايماً فوق في الهيدر"],["0.64.1", "شاديه بقت ظاهرة في أوضة شادي (بتقعد على المكتب لما هو ينام أو يريّح)، ولوحة الأفكار بدل \"تجربة\"، وصندوق شاديه وحالتها وآخر شغلها فوق في تاب البيت"],["0.64.0", "شاديه: نوبة الليل بتشتغل لما شادي ينام أو يريّح، بتفحص أفكاره فحص صارم وبتمسح شموع بنفسها وبتسيبله مذكرة يكمّل منها. المستويات بقت بتفتح حاجات ملموسة، وشادي بقى عنده وعي بنسبة أفكاره اللي بتثبت، والفكرة اللي تثبت بتتتابع قدّام على الورق"], ["0.63.0", "شادي بيشتغل ويذاكر من 10 الصبح لـ10 بالليل كل يوم: ساعتين شغل ونص ساعة راحة، جولة مذاكرة كل نص ساعة، منهج متقدم للشموع والأساليب المعقدة، وبيجرّب أفكار الشموع على تاريخ الأسهم"], ["0.62.1", "مراجعة تالتة: عدّاد صاعد/نازل بقى من نفس أسعار ثاندر والكروت، نسبة أكبر 5 صفقات متسقة مع العائد من غيرهم، وحكم تاب الثقة بقى بيذكر إن شراء كل الأسهم كان أعلى من النظام ومفيش 100% غلط"], ["0.62.0", "مراجعة تانية: الجلسة الجاية بعد الجمعة والسبت بقت الأحد صح، آخر يوم لصفقة متسجلة في الإجازة اتصلح، الصفحة بتحدّث نفسها لو فيه نسخة أجدد، رقم بايظ في البيانات مش هيوقف التطبيق، والنسخة الاحتياطية البايظة مش هتبوّظ صفقاتك"], ["0.61.1", "مراجعة كاملة: مقارنة النظام بالشراء والاستنى بقت على نفس الشهور بالظبط، محدش هيشوف 100% في احتمال، تنبيه آخر يوم لصفقاتك في شاشة القرار، وتوضيح إن الاختبار على الأسهم المقيدة بس"], ["0.61.0", "دفتر كل الإشارات: سجل حقيقي أسرع بكتير (60 إشارة بدل ما نستنى 20 صفقة شهور)، وإصلاح كان بيضيّع تحديثات بالليل"], ["0.60.1", "مراجعة: تجربة Momentum Burst بتستخدم بيانات النهارده بس وبنفس حساب الحجم بتاع الاختبار، ومقارنة المصدرين بتتجاهل الأسهم اللي شمعتها جت من TradingView"], ["0.60.0", "شاشة قرار النهارده، سجل التجارب، إضاءة الأوضة حسب الوقت، وسجل التحديثات ده"], ["0.59.0", "مقارنة يومية بين سعر Yahoo وسعر TradingView، وتحذير لو اختلفوا في سهم يخصك"], ["0.58.0", "اختبار فلتر \"أدخل ولا أسيب\" على فلوسك و30 تشغيلة"], ["0.57.0", "تجربة Momentum Burst على الورق (دفتر ظل لوحده)"], ["0.56.0", "اختبار قواعد Stockbee على البورصة المصرية"], ["0.55.0", "أوقات شادي الحقيقية ومواعيده، واختبار مطاردة الصاعد كنظام كامل"], ["0.54.0", "جولة شادي اليومية على كل الأسهم من أرقام التطبيق"], ["0.53.0", "ليه مش بلحق الأسهم اللي بتطير؟ (أرقام حقيقية)"], ["0.52.0", "Gemma عقل تاني لشادي من جوجل"]];
+const UI_VERSION='0.68.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -468,7 +514,7 @@ async function getJSON(u){let r;try{r=await fetch(u+'?t='+Date.now(),{cache:'no-
   try{return JSON.parse(t)}catch(e){ /* a bare NaN / Infinity value (not JSON) must not blank the whole app */
     try{return JSON.parse(t.replace(/([:\[,]\s*)(-?Infinity|NaN)(?=\s*[,\]}])/g,'$1null'))}catch(e2){return null}}}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
-function buzz(){try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}}
+function buzz(){try{if(navigator.vibrate&&(!navigator.userActivation||navigator.userActivation.hasBeenActive))navigator.vibrate(12)}catch(e){}}
 
 /* ---------- real Thndr costs and position size ---------- */
 function orderCost(v){if(!(v>0))return 0;return FEE.fixed+v*FEE.varPct/100+Math.min(Math.max(v*FEE.fraPct/100,FEE.fraMin),FEE.fraMax)}
@@ -757,6 +803,20 @@ function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP
   const step=()=>{if(i>=L.length){clearInterval(HPLAY);const n=shadyNow();setShady(n[0],n[1],n[2]);markRow(-1);return}
     const x=L[i];setShady(x.place,modeOf(x.kind),x.text);markRow(i);i++};step();HPLAY=setInterval(step,2600)}
 function markRow(i){document.querySelectorAll('#hlog .hr').forEach((r,k)=>r.classList.toggle('on',k===i))}
+const OPAR={nudge:'تعديل صغير في الرقم',swap:'تبديل مؤشر بمؤشر',flip:'عكس الشرط',add:'إضافة شرط',drop:'حذف شرط',horizon:'تغيير مدة الإمساك',cross:'تزاوج فكرتين',immigrant:'دم جديد',web:'فكرة جاية من النت'};
+function evoBox(){const V=(EMP.mind||{}).evo||(EMP.evo||{}).summary;
+  if(!V)return `<div class="glass note" style="margin-top:10px"><b>🧬 تطوّر شاديه</b><div class="m" style="font-size:12.5px;line-height:1.8">لسه ما بدأتش. أول جولة ليل بتولّد أول جيل أفكار من نفسها، وبعدها كل جولة بتخلّف جيل جديد.</div></div>`;
+  const h=V.hist||[],lo=Math.min(...h),hi=Math.max(...h),W=150,H=30,pts=h.map((v,i)=>`${(i/(Math.max(h.length-1,1))*W).toFixed(1)},${(H-2-(v-lo)/((hi-lo)||1)*(H-4)).toFixed(1)}`).join(' ');
+  const spark=h.length>1?`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="تطور أحسن درجة عبر الأجيال" style="direction:ltr"><polyline fill="none" stroke="#22d3ee" stroke-width="2" points="${pts}"/></svg>`:'';
+  const ops=(V.ops||[]).slice(0,3),B=V.best;
+  return `<div class="glass note" style="margin-top:10px"><b>🧬 تطوّر شاديه (خوارزمية حية)</b>
+   <div class="m" style="font-size:12.5px;line-height:1.8">شاديه بتعمل أفكار بنفسها من غير أي نموذج لغوي: عيلة أفكار بتتولد وتتنافس وتتزاوج وتتغير، الضعيف بيموت والميت بيتفتكر عشان ما يتكررش. كل جولة بتخلّف جيل.</div>
+   <div class="m" style="font-size:12.5px;line-height:1.9;margin-top:4px">🧬 الجيل <b>${L(V.gen||0)}</b> • 👥 ${L(V.pop||0)} فكرة حية • 🧪 جرّبت ${L(V.tests||0)} فكرة • ⚰️ ${L(V.graveyard||0)} فكرة ميتة متفتكرة${V.mood?` • مزاجها: <b>${esc(V.mood)}</b>`:''}</div>
+   ${B?`<div class="m" style="font-size:12.5px;line-height:1.8;margin-top:4px">🏆 أقوى فكرة حية: ${esc(B.title)} <span class="ltr">(درجة ${L(B.fit)} على تاريخ التدريب)</span></div>`:''}${spark?`<div style="margin-top:4px">${spark}</div>`:''}
+   <div class="m" style="font-size:12.5px;line-height:1.8;margin-top:6px">🧠 اللي اتعلمته عن نفسها: ${esc(V.lesson||'')}</div>
+   ${ops.map(o=>`<div class="m" style="font-size:12px;line-height:1.7;display:flex;gap:6px;align-items:center"><span style="min-width:120px">${esc(o.ar)}</span><div class="xpb sm" style="flex:1"><i style="width:${Math.min(100,o.p*2)}%"></i></div><span class="ltr">${L(o.p)}%</span></div>`).join('')}
+   ${(V.hall||[]).length?`<div class="m" style="font-size:12.5px;line-height:1.8;margin-top:6px">🏅 أفكار ثبتت بعد الفحص الصارم: ${V.hall.map(x=>`<div>✅ ${esc(x.title)} <small>(الجيل ${L(x.gen||0)}${(x.lineage||[]).length?' • اتولدت بـ: '+x.lineage.slice(-3).map(o=>esc(OPAR[o]||o)).join(' ← '):''})</small></div>`).join('')}</div>`:''}
+   <div class="m" style="font-size:11.5px;margin-top:6px;line-height:1.7">⚖️ الأمانة: بتتدرب على تاريخ قبل ${esc(V.cutoff||'—')} وبتتحكم عليها على تاريخ بعده ما شافتوش، وكل فكرة بتجرّبها بتعلّي العتبة اللي الفكرة الجاية لازم تعديها. الأفكار اللي بتثبت بتتتابع على الورق بس، وماحدش فيهم بيغيّر قواعد التداول.</div></div>`}
 function mindBox(){const M=EMP.mind||{},SD=EMP.shadia||{},H=EMP.handoff,P=EMP.pipeline||[],lv=(EMP.level||{}).n||1,
   caps=(EMP.caps&&EMP.caps.length?EMP.caps:[{level:1,text:'بيذاكر ويجرّب أفكاره على تاريخ كل الأسهم',open:true},{level:2,text:'شاديه بتفحص أفكاره فحص صارم',open:lv>=2},{level:3,text:'الفكرة اللي تثبت بتتتابع قدّام على الورق',open:lv>=3}]),
   F=((DATA||{}).journal||{}).ideas,cnt=k=>P.filter(p=>p.status===k).length,st={'جديدة':'🆕','ثابتة':'✅','متابعة':'📈','مش ثابتة':'❌'};
@@ -770,6 +830,7 @@ function mindBox(){const M=EMP.mind||{},SD=EMP.shadia||{},H=EMP.handoff,P=EMP.pi
    ${P.length?`<div class="m" style="font-size:12.5px;line-height:1.8;margin-top:4px">الأفكار: ${st['جديدة']} ${L(cnt('جديدة'))} مستنية • ${st['ثابتة']} ${L(cnt('ثابتة'))} ثبتت • ${st['متابعة']} ${L(cnt('متابعة'))} تحت المتابعة • ${st['مش ثابتة']} ${L(cnt('مش ثابتة'))} سقطت</div>`:''}
    ${H&&(H.did||[]).length?`<div class="m" style="font-size:12.5px;line-height:1.8;margin-top:6px">📝 آخر مذكرة منها ${H.read_at?'(شادي قراها)':'(لسه شادي ما قراهاش)'}: فحصت ${L((H.did||[]).length)}، ثبت ${L((H.stable||[]).length)}، سقط ${L((H.killed||[]).length)}.${(H.killed||[]).slice(0,2).map(t=>`<br>• سقطت: ${esc(t)}`).join('')}${(H.stable||[]).slice(0,2).map(t=>`<br>• ثبتت: ${esc(t)}`).join('')}</div>`:''}
    ${P.filter(p=>p.status==='سقطت'||p.status==='مش ثابتة').slice(-2).map(p=>`<div class="m" style="font-size:12px;margin-top:4px">❌ ${esc(p.title)}: ${esc(((p.check||{}).checks||[]).filter(c=>!c.ok).map(c=>c.ar)[0]||'')}</div>`).join('')}</div>
+  ${evoBox()}
   ${M.lesson?`<div class="glass note" style="margin-top:10px"><b>🧠 وعيه بنفسه</b><div class="m" style="font-size:12.5px;line-height:1.8">${esc(M.lesson)} ${M.first_pass_pct!=null?`وأول اختبار بيطلّع ${L(M.first_pass_pct)}% من أفكاره واعدة، لكن الفحص الصارم بيشيل أغلبها.`:''}</div></div>`:''}
   ${F&&(F.closed||F.open)?`<div class="m" style="font-size:12.5px;margin-top:8px;line-height:1.8">📈 متابعة أفكاره الحقيقية على الورق: ${L(F.closed||0)} اتقفلت${F.avg_ret_pct!=null?` بمتوسط ${pc(F.avg_ret_pct,2)}`:''} • ${L(F.open||0)} مفتوحة.</div>`:''}`}
 function shadiaCard(){const P=EMP.shadia_profile,SD=EMP.shadia||{};
@@ -1123,8 +1184,8 @@ function startAsk(p){
   $('go2').innerHTML=`<div class="glass note" style="margin-top:12px">
    ${px>lim?`<div class="note bad" style="margin:0 0 8px">⚠️ السعر دلوقتي ${L(f(px))} فوق حد الدخول ${L(f(lim))}. الخطة بتقول متشتريش غير لو نزل.</div>`:''}
    <b>نبدأ صفقة ${tk(p.symbol)}؟</b><div class="m">اكتب السعر والكمية اللي اشتريت بيهم فعلًا في ثاندر.</div>
-   <div class="m" style="margin:10px 0 4px">سعر الشراء</div><input type="number" step="0.001" id="sb" value="${f(buy)}">
-   <div class="m" style="margin:10px 0 4px">الكمية (المرشحة ${R.q})</div><input type="number" step="1" id="sq" value="${Math.max(R.q,0)}">
+   <div class="m" style="margin:10px 0 4px">سعر الشراء</div><input type="number" step="0.001" id="sb" aria-label="سعر الشراء" value="${f(buy)}">
+   <div class="m" style="margin:10px 0 4px">الكمية (المرشحة ${R.q})</div><input type="number" step="1" id="sq" aria-label="الكمية" value="${Math.max(R.q,0)}">
    <div class="btns"><button class="btn" id="yes" style="background:linear-gradient(135deg,#16a34a,#22c55e)">أيوه، نبدأ</button><button class="btn ghost" id="no">لأ</button></div></div>`;
   $('no').onclick=()=>{$('go2').innerHTML=''};
   $('yes').onclick=()=>{const b=parseFloat($('sb').value),q=parseInt($('sq').value);if(!(b>0)||!(q>0))return toast('اكتب السعر والكمية');
@@ -1218,12 +1279,12 @@ function renderReal(){
 function fillForm(sellId){
   const x=sellId?fills().find(y=>y.id===sellId):null;
   $('sheet-c').innerHTML=x?`<h3>قفلت صفقة ${esc(x.sym)}؟</h3><div class="m">اشتريت ${x.q} سهم بـ ${L(f(x.buy))}</div>
-    <div class="m" style="margin:12px 0 6px">بعت بكام؟</div><input type="number" step="0.001" id="fs" value="${f(livePrice(x.sym+'.CA',x.buy))}">
+    <div class="m" style="margin:12px 0 6px">بعت بكام؟</div><input type="number" step="0.001" id="fs" aria-label="سعر البيع" value="${f(livePrice(x.sym+'.CA',x.buy))}">
     <div class="btns"><button class="btn" id="fok">حفظ</button></div>`
    :`<h3>صفقة يدوي</h3><div class="m" style="margin-bottom:6px">السهم</div><input id="fy" placeholder="SNFC" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;direction:ltr">
-    <div class="m" style="margin:12px 0 6px">سعر الشراء</div><input type="number" step="0.001" id="fb">
-    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" step="1" id="fq">
-    <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" step="0.001" id="fs2">
+    <div class="m" style="margin:12px 0 6px">سعر الشراء</div><input type="number" step="0.001" id="fb" aria-label="سعر الشراء">
+    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" step="1" id="fq" aria-label="الكمية">
+    <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" step="0.001" id="fs2" aria-label="سعر البيع">
     <div class="btns"><button class="btn" id="fok">حفظ</button></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   $('fok').onclick=()=>{const A=fills(),today=cairoParts(new Date()).date;
@@ -1415,7 +1476,7 @@ function renderTrust(){
    <div class="glass note">
     <div class="m">حرّك الشريط وشوف النظام بيعمل إيه بكل مبلغ (اختبار على ${L(f(BT.system&&BT.system.years||3))} سنين ما اتدربش عليها، بعمولات ثاندر الحقيقية)</div>
     <div style="display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 4px"><b style="font-size:22px" id="tc-cap"></b><span class="tag" id="tc-verd"></span></div>
-    <input type="range" id="tc-r" min="0" max="${caps.length-1}" step="1" value="${caps.indexOf(TR.cap)}" style="width:100%;accent-color:#7c8cff">
+    <input type="range" id="tc-r" aria-label="رأس المال" min="0" max="${caps.length-1}" step="1" value="${caps.indexOf(TR.cap)}" style="width:100%;accent-color:#7c8cff">
     <div style="display:flex;justify-content:space-between" class="m">${caps.map(c=>`<span>${c>=1000?c/1000+'k':c}</span>`).join('')}</div>
     <div style="margin-top:14px"><div class="row" style="border:0;padding:2px 0"><span>النظام في السنة</span><b id="tc-cagr" class="ltr" data-sign="1">0%</b></div>
      <div class="bar" style="height:10px"><i id="tc-b1" style="width:0;background:linear-gradient(90deg,#7c8cff,#22d3ee)"></i></div>
@@ -1601,8 +1662,8 @@ function renderSettings(){
     <div class="btns" style="margin-top:4px">${APP.testAlarm?'<button class="btn ghost" id="ta">جرّب الصوت</button>':''}${bf===false?'<button class="btn" id="bf">اسمح بالخلفية</button>':''}</div>`}
   else al='<a class="btn" href="egx-signals.apk" style="width:100%;margin-top:8px">📲 حمّل تطبيق أندرويد</a>'+('Notification' in window?'<button class="btn ghost" id="nb" style="width:100%;margin-top:8px">🔔 فعّل إشعارات المتصفح</button>':'');
   const bk=`<div class="btns"><button class="btn ghost" id="bx">💾 نسخة احتياطية</button><button class="btn ghost" id="bi">📥 استرجاع</button></div>${backupWarn()}<div class="m" style="margin-top:4px">صفقاتك محفوظة على الجهاز ده بس.${APP&&APP.saveBackup?' التطبيق بياخد نسخة لوحده كل يوم في مجلد التنزيلات، والنسخة بتفضل حتى لو مسحت التطبيق.':' خد نسخة كل فترة، عشان لو مسحت التطبيق ما تضيعش.'}</div><div id="bkz"></div>`;
-  $('settings').innerHTML=`<label class="sw" style="margin-bottom:10px"><span>🙂 وضع بسيط: القرار والخطة بس من غير تفاصيل</span><input type="checkbox" id="simp" ${store.get('simple','')==='1'?'checked':''}></label><div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" min="100" step="100" value="${startCap()}">
-   <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
+  $('settings').innerHTML=`<label class="sw" style="margin-bottom:10px"><span>🙂 وضع بسيط: القرار والخطة بس من غير تفاصيل</span><input type="checkbox" id="simp" ${store.get('simple','')==='1'?'checked':''}></label><div class="m" style="margin-bottom:6px">رأس المال اللي بدأت بيه (جنيه): بيزيد وينقص لوحده مع صفقاتك اللي قفلتها</div><input type="number" id="cap" aria-label="رأس المال اللي بدأت بيه" min="100" step="100" value="${startCap()}">
+   <div class="m" style="margin:12px 0 6px">نسبة صندوق المؤشر من الفلوس دي (%): جزء تشتري بيه السوق كله وتسيبه. صفر يعني مفيش.</div><input type="number" id="idxp" aria-label="نسبة صندوق المؤشر" min="0" max="100" step="5" value="${idxPct()}">${al}${bk}`;
   $('bx').onclick=()=>{const m=saveBackup(true);buzz();$('bkz').innerHTML=`<div class="m" style="margin-top:6px">${esc(m||'ما قدرتش أحفظ النسخة')}</div>`};
   $('bi').onclick=()=>{$('bkz').innerHTML=(APP&&APP.lastBackup?'<button class="btn" id="blast" style="width:100%;margin-top:8px">📂 استرجع آخر نسخة حفظها التطبيق</button>':'')+'<textarea id="bt" style="width:100%;height:90px;margin-top:8px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--tx);border:1px solid var(--line);direction:ltr" placeholder="الصق النسخة هنا"></textarea><button class="btn" id="bok" style="width:100%;margin-top:6px">استرجع</button>';
     if($('blast'))$('blast').onclick=()=>{let t='';try{t=APP.lastBackup()||''}catch(e){}
@@ -1646,7 +1707,7 @@ function sorter(){const k=store.get('sort','conf');
   return {conf:byConf,near:(a,b)=>dist(a)-dist(b),pred:(a,b)=>(I(b).predict??-1)-(I(a).predict??-1),know:(a,b)=>(I(b).know??-1)-(I(a).know??-1),
     gain:(a,b)=>(b.gain_pct??-1)-(a.gain_pct??-1),risk:(a,b)=>(a.risk_pct??99)-(b.risk_pct??99),cm:(a,b)=>Cm(b)-Cm(a)||byConf(a,b),chg:(a,b)=>ch(b)-ch(a)}[k]||byConf}
 function sortBar(){const k=store.get('sort','conf');
-  return `<div class="sortbar">رتّب حسب <select class="sel" id="sortSel">${Object.entries(SORTS).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></div>`}
+  return `<div class="sortbar">رتّب حسب <select class="sel" id="sortSel" aria-label="ترتيب القائمة">${Object.entries(SORTS).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></div>`}
 function bindSort(){const s=$('sortSel');if(s)s.onchange=e=>{store.set('sort',e.target.value);buzz();renderOps()}}
 
 /* ---------- simple mode ---------- */
@@ -1745,13 +1806,13 @@ function renderPlan(){
   else out=`<div class="glass empty m">اختار سهم، والبرنامج يحسبلك الكمية والعمولة والخسارة لو ضرب الوقف والمكسب لو وصل الهدف.</div>`;
   const saved=plans();
   $('plan').innerHTML=`<div class="glass note"><div class="pf">
-    <div><label>ميزانية الصفقة (ج)</label><input type="number" id="plB" value="${Math.round(B)}" min="100" step="100"></div>
-    <div><label>أقصى خسارة من رأس مالك (%)</label><input type="number" id="plR" value="${riskP}" min="0.5" max="10" step="0.5"></div>
+    <div><label for="plB">ميزانية الصفقة (ج)</label><input type="number" id="plB" value="${Math.round(B)}" min="100" step="100"></div>
+    <div><label for="plR">أقصى خسارة من رأس مالك (%)</label><input type="number" id="plR" value="${riskP}" min="0.5" max="10" step="0.5"></div>
     <div class="full"><label>السهم</label><input class="inp" id="plS" list="plList" value="${esc(sym)}" placeholder="COMI" style="direction:ltr;text-transform:uppercase"><datalist id="plList">${all.map(x=>`<option value="${tk(x)}">${esc(name(x))}</option>`).join('')}</datalist></div>
-    <div><label>سعر الشراء</label><input type="number" id="plE" step="0.001" value="${entry?f(entry):''}"></div><div></div>
-    <div><label>الوقف</label><input type="number" id="plSt" step="0.001" value="${stop?f(stop):''}">
+    <div><label for="plE">سعر الشراء</label><input type="number" id="plE" step="0.001" value="${entry?f(entry):''}"></div><div></div>
+    <div><label for="plSt">الوقف</label><input type="number" id="plSt" step="0.001" value="${stop?f(stop):''}">
      ${S?`<div class="qchips"><button data-pst="sys">النظام</button>${S.sup&&S.sup<entry?'<button data-pst="sup">تحت الدعم</button>':''}<button data-pst="5">-5%</button><button data-pst="8">-8%</button></div>`:''}</div>
-    <div><label>الهدف</label><input type="number" id="plT" step="0.001" value="${tgt?f(tgt):''}">
+    <div><label for="plT">الهدف</label><input type="number" id="plT" step="0.001" value="${tgt?f(tgt):''}">
      ${S?`<div class="qchips"><button data-ptg="sys">النظام</button>${S.res&&S.res>entry?'<button data-ptg="res">المقاومة</button>':''}<button data-ptg="2r">2 مرة المخاطرة</button><button data-ptg="10">+10%</button></div>`:''}</div>
    </div><div class="why">رأس مالك الكلي ${num(cap())} ج (من الإعدادات). الميزانية هي اللي هتحطه في الصفقة دي بس.</div></div>
    ${out}
@@ -1781,9 +1842,9 @@ function shortNote(){const H=BT&&BT.hold_tests;if(!H||!H.rows)return '';const r=
 
 /* ---------- edit any of my trades ---------- */
 function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
-  const I=(k,t,v,step,type)=>`<div><label>${t}</label><input type="${type||'number'}" id="et_${k}" ${step?`step="${step}"`:''} value="${v??''}"></div>`;
+  const I=(k,t,v,step,type)=>`<div><label for="et_${k}">${t}</label><input type="${type||'number'}" id="et_${k}" ${step?`step="${step}"`:''} value="${v??''}"></div>`;
   $('sheet-c').innerHTML=`<h3>✏️ تعديل صفقة ${esc(x.sym)}</h3><div class="pf" style="margin-top:8px">
-    <div class="full"><label>السهم</label><input class="inp" id="et_sym" value="${esc(x.sym)}" style="direction:ltr;text-transform:uppercase"></div>
+    <div class="full"><label for="et_sym">السهم</label><input class="inp" id="et_sym" value="${esc(x.sym)}" style="direction:ltr;text-transform:uppercase"></div>
     ${I('buy','سعر الشراء',x.buy,'0.001')}${I('q','الكمية',x.q,'1')}${I('stop','الوقف',x.stop,'0.001')}${I('target','الهدف',x.target,'0.001')}
     ${I('start','تاريخ الشراء',x.start||x.date,'','date')}${I('due','آخر يوم في الخطة',x.due,'','date')}
     ${I('sell','سعر البيع (فاضي لو لسه شغالة)',x.sell,'0.001')}${I('sold','تاريخ البيع',x.sold,'','date')}</div>
@@ -1815,8 +1876,8 @@ function renderStocks(){const el=$('stocks');if(!el)return;
      <div class="sq"><div class="ltr"><b>${f(px)}</b> <span class="${ch>0?'up':ch<0?'dn':''}" style="font-size:12px">${ch!=null?(ch>0?'+':'')+ch.toFixed(2)+'%':''}</span></div>${fs!=null?`<div class="m" style="font-size:11px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
-    <div><select class="sel" id="stSec" style="width:100%"><option value="">كل القطاعات</option>${secs.map(x=>`<option ${x===sec?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
-    <div><select class="sel" id="stSort" style="width:100%">${Object.entries(SSORT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>رتّب: ${t}</option>`).join('')}</select></div></div>
+    <div><select class="sel" id="stSec" style="width:100%" aria-label="القطاع"><option value="">كل القطاعات</option>${secs.map(x=>`<option ${x===sec?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+    <div><select class="sel" id="stSort" style="width:100%" aria-label="ترتيب الأسهم">${Object.entries(SSORT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>رتّب: ${t}</option>`).join('')}</select></div></div>
    <div class="glass wlist">${rows.slice(0,showAll?999:25).map(row).join('')||'<div class="m" style="padding:12px 0">مفيش نتايج</div>'}</div>
    ${rows.length>25&&!showAll?`<button class="btn ghost" id="stAll" style="width:100%;margin-top:8px">اعرض الـ${rows.length} سهم</button>`:''}
    <div class="why">بيانات على إقفال ${esc(STK.bar_date||'')}. التقييم الفني بنفس طريقة TradingView. دوس على أي سهم تشوف صفحته.</div>`;
@@ -2072,6 +2133,17 @@ function shadowBox(){ /* the signal's own record: every approved signal, not onl
      <div class="row"><span>متوسط الصفقة</span><b class="${S.avg_ret_pct>0?'up':'dn'}">${pc(S.avg_ret_pct,2)}</b>${S.backtest_avg_ret_pct!=null?` <span class="m">(الاختبار ${pc(S.backtest_avg_ret_pct,2)})</span>`:''}</div>`:''}
    <div class="why">${left?`بالمعدل ده (${L(rate)} في الشهر) الـ${L(need)} صفقة هتكتمل خلال ${L(left)} شهر تقريبًا.`:have>=need?'العدد بقى كفاية لأول حكم على الإشارة.':'لسه بيجمع، والمعدل هيبان بعد أول أسبوعين.'} الحكم على حسابك نفسه لسه محتاج صفقاتك إنت.</div></details>`}
 
+/* ---------- KPI strip (summary of today at a glance) ---------- */
+function kpiStrip(){
+  const M=DATA.market||{},J=(DATA.journal&&DATA.journal.summary)||{},ix=M.index_change_pct,b=M.breadth50,ad=+M.advancers||0,dc=+M.decliners||0,tot=ad+dc||1;
+  const dec=((typeof SETS!=='undefined'&&SETS.dec)||[]).length;
+  const tile=(cls,lbl,v,sub,bar)=>`<div class="glass kp ${cls}"><small>${lbl}</small><span class="v">${v}</span>${bar||''}<span class="s">${sub}</span></div>`;
+  return tile(ix>0?'up':ix<0?'dn':'', 'المؤشر اليوم', ix==null?'—':(ix>0?'▲ +':ix<0?'▼ ':'')+ix+'%', ({bull:'سوق صاعد',neutral:'سوق محايد',bear:'سوق هابط'})[M.regime]||'')
+   +tile('tl','اتساع السوق', b==null?'—':Math.round(b)+'%', 'أسهم فوق متوسط 50 يوم', b==null?'':`<div class="bar"><i class="a" style="width:${Math.max(0,Math.min(100,b))}%"></i></div>`)
+   +tile('au','صاعد / هابط', `${ad} / ${dc}`, 'عدد الأسهم اليوم', `<div class="bar"><i class="g" style="width:${ad/tot*100}%"></i><i class="r" style="width:${dc/tot*100}%"></i></div>`)
+   +tile('', 'مراكز مفتوحة', `${J.open||0}`, `${dec} قرار النهارده`);
+}
+function renderKpis(){const el=$('kpis');if(!el)return;if(!DATA.market){el.innerHTML='';return}el.innerHTML=kpiStrip()}
 /* ---------- header + notes ---------- */
 let REG=null;
 function ageTxt(ms){const m=ms/6e4;return m<2?'دلوقتي':m<90?`من ${Math.round(m)} دقيقة`:m<2880?`من ${Math.round(m/60)} ساعة`:`من ${Math.round(m/1440)} يوم`}
@@ -2102,7 +2174,8 @@ function renderHead(){
   const open=(()=>{try{return sessionInfo().on}catch(e){return DATA.session==='open'}})(),age=(Date.now()-new Date(DATA.generated_at))/6e4;
   const RG={bull:'🟢 السوق صاعد',neutral:'🟡 السوق محايد',bear:'🔴 السوق هابط'}[DATA.regime]||'';
   const ago=age<1?'دلوقتي':age<60?`من ${Math.round(age)} دقيقة`:`من ${Math.round(age/60)} ساعة`;
-  $('pills').innerHTML=`<span class="pill"><span class="dot ${open?'on':''}"></span>${open?'الجلسة شغالة':'السوق مقفول'}</span><span class="pill">${RG}</span><span class="pill">تحديث ${ago}</span>`;
+  const RGc={bull:'ok',neutral:'warn',bear:'bad'}[DATA.regime]||'mute',RGt={bull:'السوق صاعد',neutral:'السوق محايد',bear:'السوق هابط'}[DATA.regime]||'';
+  $('pills').innerHTML=`<span class="pill ${open?'ok':'mute'}"><span class="dot ${open?'on':''}"></span>${open?'الجلسة شغالة':'السوق مقفول'}</span>${RGt?`<span class="pill ${RGc}">${RGt}</span>`:''}<span class="pill ${age>40?'warn':'mute'}">تحديث ${ago}</span>`;
   const cd=new Date(new Date().toLocaleString('en-US',{timeZone:'Africa/Cairo'})),hm=cd.getHours()*60+cd.getMinutes();
   // during the session (and the after-close decision) the data refreshes every 15 minutes: 40+ minutes old = a problem
   const stale=age>40&&isTD(cairoParts(new Date()).date)&&hm>=615&&hm<=900;   // trading days only: a holiday has no updates
@@ -2114,6 +2187,7 @@ function renderHead(){
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=appUpdateNote()+healthNote()+N;
+  try{renderKpis()}catch(e){}
   $('ver').innerHTML=`<div id="sysbox">${sysBox()}</div><details style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary>${CHANGES.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('')}</details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار: التاريخ من ياهو واللحظي من TradingView متأخر 15 دقيقة`;loadReg();
 }
 function strongNotify(){

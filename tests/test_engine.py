@@ -1642,6 +1642,13 @@ def test_night_round_only_outside_work(tmp_path):
     assert employee_life.night_round(str(tmp_path), dfs, now=dt.datetime(2026, 12, 11, 23, 30, tzinfo=z))["shadia"]["rounds"] == 2
 
 
+def test_result_move_alarm_only_when_unexplained():
+    import research_run as rr
+    assert rr.unexplained_move(12.0, []) is True
+    assert rr.unexplained_move(12.0, ["الأسهم نفسها"]) is False  # a changed stock set explains the move
+    assert rr.unexplained_move(3.0, []) is False
+
+
 def test_shadia_profile_is_computed_from_her_real_work():
     from engine import shadia
     empty = shadia.profile({})

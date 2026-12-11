@@ -30,9 +30,16 @@ def caps(level_n):
 _CACHE = {}
 
 
+def content_key(d):
+    """What a price table IS (not where it lives in memory: an id() is reused once the old table is freed, which
+    returned another stock's features from this cache)."""
+    c, v = d["close"].to_numpy(float), d["volume"].to_numpy(float)
+    return (len(d), str(d.index[0]), str(d.index[-1]), round(float(c.sum()), 6), round(float(v.sum()), 3))
+
+
 def _feat(d):
     """Features of one stock's history, computed once per run (the same stock is read for every variant)."""
-    k = (id(d), len(d))
+    k = content_key(d)
     if k not in _CACHE:
         if len(_CACHE) > 400:
             _CACHE.clear()
@@ -97,7 +104,7 @@ def _variants(idea):
     return out
 
 
-def check(idea, dfs, n_tested):
+def check(idea, dfs, n_tested, evo=None):
     """The strict test. Returns {ok, t, n, checks:[{key, ok, ar}]}; ok only when every check holds."""
     base = _obs(idea, dfs)
     if base is None:
@@ -129,12 +136,15 @@ def check(idea, dfs, n_tested):
         var.append(bool(d and d["n"] >= 30 and d["diff"] > 0))
     rk = bool(var) and sum(var) / len(var) >= 0.75
     checks.append({"key": "robust", "ok": rk, "ar": f"لما حرّكت أرقامها ±20% وغيّرت مدة الإمساك: {sum(var)} من {len(var)} فضلوا كسبانين"})
+    if idea.get("origin") == "evolved" and evo is not None:   # grown by the search: it must also win on history it never saw
+        from . import evolution
+        checks.append(evolution.holdout_check(idea, dfs, evo))
     return {"ok": all(c["ok"] for c in checks), "n": full["n"], "t": round(full["t"], 2), "avg_pct": round(full["avg"], 2),
             "diff_pct": round(full["diff"], 2), "checks": checks}
 
 
 # ---------- the pipeline ----------
-def enqueue(st, rec, today, by="شادي"):
+def enqueue(st, rec, today, by="شادي", extra=None):
     """Put an idea he tested into the pipeline when it looks promising: enough cases, positive, t >= 2."""
     when = rec.get("when") or []
     if not when or rec.get("n") is None or (rec.get("t") or 0) < 2 or (rec.get("diff_pct") or 0) <= 0 or rec["n"] < MIN_N:
@@ -145,6 +155,7 @@ def enqueue(st, rec, today, by="شادي"):
         return None
     p = {"key": key, "title": str(rec.get("title") or rec.get("rule") or key)[:160], "when": when, "horizon": rec.get("horizon", 5),
          "found_by": by, "date": today, "status": "جديدة", "first": {"n": rec["n"], "t": rec.get("t"), "diff_pct": rec.get("diff_pct")}}
+    p.update(extra or {})
     pipe.append(p)
     st["pipeline"] = pipe[-60:]
     return p
@@ -185,7 +196,9 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
     if level_n >= UNLOCK_CHECK:
         for p in [p for p in pipe if p["status"] == "جديدة"][:2]:
             tested = int(sh.get("tests_total", 0)) + len(st.get("experiments", []))
-            res = check(p, dfs, tested)
+            if p.get("origin") == "evolved":   # picked out of everything the search tried: all of it counts
+                tested += int((st.get("evo") or {}).get("tests", 0))
+            res = check(p, dfs, tested, evo=st.get("evo"))
             p["check"] = res
             p["checked_at"] = today
             if res["ok"]:
@@ -197,6 +210,9 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
                 why = next((c["ar"] for c in res["checks"] if not c["ok"]), "")
                 killed.append((p["title"], why))
                 act("shadia_check", f"شاديه فحصت فكرة \"{p['title'][:50]}\" وماثبتتش: {why[:90]}", 4, "board")
+            if p.get("origin") == "evolved":
+                from . import evolution
+                evolution.learn(st, p, res["ok"])
             did.append(p["title"])
     f, found = scan_candles(dfs, st, int(sh.get("scan_k", 0)))
     sh["scan_k"] = int(sh.get("scan_k", 0)) + 1
@@ -204,6 +220,17 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
     for rec in found:
         if enqueue(st, rec, today, by="شاديه"):
             did.append(rec["title"])
+    evo_line = None
+    try:   # the living search: a model-free population that evolves a little every round
+        from . import evolution
+        r = evolution.round_(st, dfs, act, today)
+        if r:
+            evo_line = (f"الجيل {r['gen']}: جرّبت {r['evals']} فكرة" + (" وبعت فكرة جديدة للفحص" if r["promoted"] else "")
+                        + f"، مزاجي: {r['mood']}")
+            if r["promoted"]:
+                did.append(r["promoted"])
+    except Exception as e:  # noqa: BLE001 - the search must never break the checks above
+        act("shadia_evolve", f"التطور وقف الجولة دي ({type(e).__name__})", 0, "screen")
     if level_n >= UNLOCK_FORWARD:
         for p in pipe:
             if p["status"] == "ثابتة":
@@ -213,7 +240,7 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
     nxt = [{"q": f"ليه فكرة \"{t[:80]}\" ماثبتتش؟ ({w[:60]})", "why": "شاديه: فكرة سقطت", "from": "شاديه"} for t, w in killed[:2]]
     nxt += [{"q": f"إيه الأساس النظري أو الأبحاث وراء فكرة \"{t[:80]}\"؟", "why": "شاديه: فكرة ثبتت", "from": "شاديه"} for t in stable[:1]]
     st["handoff"] = {"from": "شاديه", "at": now_iso, "date": today, "did": did[:6], "stable": stable, "killed": [t for t, _ in killed],
-                     "next": nxt, "read_at": None}
+                     "next": nxt, "evo": evo_line, "read_at": None}
     sh.update(rounds=int(sh.get("rounds", 0)) + 1, last_round=now_iso, last_date=today)
     return st["handoff"]
 
@@ -229,6 +256,8 @@ def read_handoff(st, act):
     q[:0] = new
     n_st = len(h.get("stable") or [])
     act("handoff", f"قرا مذكرة شاديه: {len(h.get('did', []))} حاجة اتفحصت، {n_st} ثبتت، {len(h.get('killed') or [])} سقطت. ضاف {len(new)} سؤال للمذاكرة", 10 * n_st, "desk")
+    if h.get("evo"):
+        act("handoff", f"شاديه سابتله خبر عن التطور: {h['evo']}", 2, "desk")
     h["read_at"] = True
     return h
 
@@ -254,6 +283,7 @@ def mind(st, forward=None):
     m = {"ideas_found": len(pipe), "checked": len(checked), "stable": len(ok), "killed": len(checked) - len(ok),
          "survival_pct": surv, "tests_total": int((st.get("shadia") or {}).get("tests_total", 0)) + len(ex), "main_weakness": name.get(top),
          "first_pass_pct": round(100 * sig / len(ex)) if ex else None, "forward": forward}
+    m["evo"] = (st.get("evo") or {}).get("summary")
     if surv is None:
         m["lesson"] = "لسه مفيش فكرة اتفحصت فحص كامل، فمش عارف أنا بغلط في إيه."
     else:

@@ -367,7 +367,8 @@ def _corp_actions(adjusted):
         try:
             sym, day, frac = a.split()[:3]
             n, d = frac.lstrip("x").split("/")
-            out.setdefault(sym, []).append({"date": day, "ratio": round(int(n) / int(d), 6)})
+            ratio = round(int(n) / int(d), 6)       # parse first: a bad line must not leave an empty entry behind
+            out.setdefault(sym, []).append({"date": day, "ratio": ratio})
         except (ValueError, ZeroDivisionError):
             continue
     return out

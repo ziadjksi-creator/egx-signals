@@ -21,7 +21,7 @@ jobs:
       - name: tests (the 85+ checks of the engine, the journal, the calendar, the employee...)
         run: python -m pytest -q
       - name: lint
-        run: ruff check engine run.py research_run.py autopilot.py tools tests --select E9,F,B --ignore E501,B905,B007 --line-length 140
+        run: ruff check engine run.py research_run.py autopilot.py shady_round.py tools tests scripts
       - name: the page's version must match the VERSION file
         run: |
           v=$(cat VERSION)

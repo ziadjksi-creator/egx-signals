@@ -28,7 +28,9 @@ def main(force=False):
         return None
     sig = ap._load(os.path.join(ap.DOCS, "signals.json"))
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
-    dfs, _, _, errs = data.fetch_universe("yahoo", "2y", syms, with_index=False, cache_dir=ap.CACHE)
+    # Shady's study rounds need two years; Shadia's evolution needs more (the search trains on the older part and is
+    # judged on the part after a frozen cutoff), so the night shift reads five.
+    dfs, _, _, errs = data.fetch_universe("yahoo", "2y" if sh["state"] == "work" else "5y", syms, with_index=False, cache_dir=ap.CACHE)
     fwd = ((ap._load(os.path.join(ap.DOCS, "signals.json")) or {}).get("journal") or {}).get("ideas")
     if sh["state"] == "work":
         st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force, forward=fwd)

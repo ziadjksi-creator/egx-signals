@@ -533,6 +533,8 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None):
                 st.setdefault("experiments", []).append(rec)
                 from . import shadia   # late import: shadia reads this module's features
                 shadia.enqueue(st, rec, today)
+                from . import evolution   # his idea also joins her population as a founder to be refined and mated
+                evolution.seed(st, idea)
                 msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"
                        if r.get("avg_pct") is not None else f"نتيجة فكرته: {r['verdict']}")
                 act("experiment", msg, 25, "board")
