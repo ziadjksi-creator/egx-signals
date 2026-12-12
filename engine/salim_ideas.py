@@ -143,6 +143,37 @@ def data_gaps(st, html):
     return out
 
 
+GITHUB = [   # 1.3.0: what similar open projects show their users that our page doesn't (the idea, not the code)
+    {"sig": "gh:ic_chart", "repo": "quantopian/alphalens", "absent": r"IC بالشهر|icChart",
+     "title": "نرسم لكل عامل في معمل العوامل خط الـ IC شهر بشهر، عشان نشوف إمتى اشتغل وإمتى وقف",
+     "evidence": "alphalens بيعرض لكل عامل رسم الـ IC على الزمن وتوزيعه، وإحنا بنعرض رقم واحد بس"},
+    {"sig": "gh:quantile_bars", "repo": "quantopian/alphalens", "absent": r"أعمدة الأخماس|quintileBars",
+     "title": "نعرض مكسب كل خُمس من الأسهم حسب العامل (من الأضعف للأقوى) كأعمدة",
+     "evidence": "alphalens بيرسم متوسط العائد لكل شريحة، وده بيبيّن لو الأثر متدرج ولا في الطرف بس"},
+    {"sig": "gh:agents_table", "repo": "virattt/ai-hedge-fund", "absent": r"رأي كل عضو|agentsTable",
+     "title": "جدول لكل سهم فيه رأي كل عضو في الفريق جنب بعض (مين شايفه كويس ومين لأ وليه في سطر)",
+     "evidence": "ai-hedge-fund بيعرض إشارة كل وكيل وسببه لكل سهم في جدول واحد"},
+    {"sig": "gh:debate", "repo": "TauricResearch/TradingAgents", "absent": r"المتفائل والمتشائم|bullBear",
+     "title": "نعرض نقاش متفائل ضد متشائم قبل أي فكرة تتقدم للقواعد",
+     "evidence": "TradingAgents بيعرض نقاش الباحث المتفائل والمتشائم قبل قرار المدير"},
+    {"sig": "gh:heatmap", "repo": "polakowo/vectorbt", "absent": r"خريطة حرارية|heatmap",
+     "title": "خريطة حرارية لنتيجة الفكرة لما رقم الشرط ومدة الإمساك يتغيروا",
+     "evidence": "vectorbt بيرسم شبكة نتايج لكل تركيبة أرقام، فتبان لو الفكرة ثابتة ولا نقطة محظوظة"},
+    {"sig": "gh:underwater", "repo": "quantopian/pyfolio", "absent": r"تحت الماية|underwater",
+     "title": "رسم «تحت الماية» للمحفظة: قد إيه نازلين من أعلى نقطة وكام يوم لحد ما نرجع",
+     "evidence": "pyfolio بيعرض رسم الهبوط من القمة ومدته، وده أوضح من رقم أقصى هبوط لوحده"},
+    {"sig": "gh:leaderboard", "repo": "microsoft/qlib", "absent": r"لوحة ترتيب العوامل|leaderboard",
+     "title": "لوحة ترتيب للعوامل والمعادلات بالـ IC والثبات، الأحسن فوق",
+     "evidence": "qlib بيعرض مقارنة النماذج والعوامل بمقاييس IC وICIR في جدول واحد"},
+]
+
+
+def github_ideas(html):
+    """Ideas from what similar GitHub projects show, only when the page doesn't already have it."""
+    return [{"sig": g["sig"], "title": g["title"], "evidence": g["evidence"], "src": f"مشروع مفتوح على GitHub: {g['repo']}",
+             "kind": "مشاريع مشابهة"} for g in GITHUB if not re.search(g["absent"], html)]
+
+
 THEMES = {"type_scale": r"خط|خطوط|typograph|type scale|font", "small_text": r"خط صغير|أصغر خط", "tabs": r"تبويب|tab",
           "tap": r"لمس|زرار|زراير|touch", "contrast_muted": r"تباين|contrast", "contrast_text": r"تباين|contrast",
           "motion": r"حركة|أنيميشن|animation", "rtl": r"يمين|rtl|منطقي", "weight": r"حجم الصفحة|تحميل|سرعة"}

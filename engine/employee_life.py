@@ -449,6 +449,12 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
         shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig, now_iso=now.isoformat(timespec="seconds"))
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    try:   # 1.3.0: Shady's factor lab (WorldQuant 101 judged the alphalens way) and Rashid's view of today's stocks
+        from . import alpha_lab
+        alpha_lab.factor_round(st, dfs, act, today)
+        _today_view(st, dfs, act, today)
+    except Exception as e:  # noqa: BLE001
+        act("search_fail", f"معمل العوامل وقف ({type(e).__name__})", 0, "screen")
     try:   # the team: his stand-up, Claude's reviews, what really happened, and his challenge of what she cleared
         team.day_round(st, dfs, sig, act, today, now.isoformat(timespec="seconds"), level(st["xp"])["n"], reviews=reviews, ideas=ideas)
     except Exception as e:  # noqa: BLE001 - the team's talk must never cost the round
@@ -470,6 +476,16 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
     with open(path, "w", encoding="utf-8") as f:
         safejson.dump(st, f, ensure_ascii=False, indent=1)
     return st
+
+
+def _today_view(st, dfs, act, today):
+    """Rashid: which of today's stocks the confirmed factors and the cleared ideas point at (information only)."""
+    from . import alpha_lab
+    v = alpha_lab.today_stocks(st, dfs, today)
+    if v and (v["factors"] or v["ideas"]):
+        n = sum(len(f["top"]) for f in v["factors"]) + sum(i["n"] for i in v["ideas"])
+        act("today_stocks", f"رشيد: بص على أسهم النهارده، {len(v['factors'])} عامل ثابت و{len(v['ideas'])} فكرة بيشاوروا على {n} سهم", 2, "board")
+    return v
 
 
 NIGHT_GAP_MIN = 45
@@ -521,6 +537,12 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         shadia.round_(st, dfs, act, today, lv, now_iso=now_iso)
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
+    try:   # 1.3.0: Yusuf's formula miner, once a night, and Rashid's view of today's stocks
+        from . import alpha_lab
+        alpha_lab.miner_night(st, dfs, act, today)
+        _today_view(st, dfs, act, today)
+    except Exception as e:  # noqa: BLE001
+        act("search_fail", f"يوسف: منقّب المعادلات وقف ({type(e).__name__})", 0, "screen")
     try:
         team.night_close(st, sig, today, now_iso, ideas=ideas, dfs=dfs, level_n=lv, act=act)
     except Exception as e:  # noqa: BLE001

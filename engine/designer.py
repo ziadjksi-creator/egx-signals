@@ -655,7 +655,7 @@ def ideas_round(st, html, today, now_iso, act=None):
     from . import salim_ideas as si
     d = D(st)
     made = []
-    for idea in si.measure(html) + si.data_gaps(st, html):
+    for idea in si.measure(html) + si.data_gaps(st, html) + si.github_ideas(html):
         if len(made) >= si.PER_ROUND:
             break
         if si.fresh(d, idea, today):

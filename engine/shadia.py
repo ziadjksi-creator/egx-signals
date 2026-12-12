@@ -273,6 +273,11 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
             if p.get("origin") == "evolved":   # picked out of everything the search tried: all of it counts
                 tested += int((st.get("evo") or {}).get("tests", 0))
             res = check(p, dfs, tested, evo=st.get("evo"), bar_bonus=team.cfg(st, "bar_bonus"))
+            try:   # 1.3.0: Deflated Sharpe, reported next to her verdict; it does not change the verdict
+                from . import alpha_lab
+                res["dsr"] = alpha_lab.dsr_of(p, dfs, tested)
+            except Exception:  # noqa: BLE001
+                res["dsr"] = None
             p["check"] = res
             p["checked_at"] = today
             if res["ok"]:

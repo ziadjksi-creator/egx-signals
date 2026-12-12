@@ -161,6 +161,11 @@ def devil(idea, dfs):
     # choice, 2026-12-12): an idea that fails them is not proposed for the rules until the hole is closed. A check
     # that can't be judged (too few cases) stays None and blocks nothing. The trading rules themselves are untouched.
     checks += _regime_check(r, hit, br) + _liquidity_check(r, hit, lq)
+    try:   # 1.3.0: the placebo (matched random entries). Reported only: ok stays None, so it blocks nothing.
+        from . import alpha_lab
+        checks.append(alpha_lab.placebo_check(r, hit, mon))
+    except Exception:  # noqa: BLE001
+        pass
     judged = [c for c in checks if c["ok"] is not None and not c.get("soft")]
     return {"ok": (all(c["ok"] for c in judged) if judged else None), "n": full["n"], "checks": checks}
 
