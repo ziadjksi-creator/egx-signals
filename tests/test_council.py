@@ -90,8 +90,8 @@ def test_tasks_are_parsed_by_member_and_idea():
 
 def test_nader_finds_no_hole_in_a_broad_edge():
     res = council.devil(_p(), _market(edge=0.5, seed=4, n=900))
-    assert res["ok"] is True and {c["key"] for c in res["checks"]} >= {"months", "days", "entry"} and {c["key"] for c in res["checks"] if c.get("soft")} == {"regime", "liquidity"}
-    assert all(c["ok"] for c in res["checks"] if not c.get("soft"))
+    assert res["ok"] is True and {c["key"] for c in res["checks"]} >= {"months", "days", "entry", "regime", "liquidity"}
+    assert all(c["ok"] for c in res["checks"] if c["ok"] is not None)
 
 
 def test_nader_catches_an_edge_made_in_two_months():

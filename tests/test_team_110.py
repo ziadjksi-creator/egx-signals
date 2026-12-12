@@ -103,17 +103,23 @@ def test_avoid_entries_are_never_sent():
     assert anomalies.verdict({"avg_pct": 1, "t": 3, "diff_pct": 1}, "avoid") == "مش موجودة في بورصتنا"
 
 
-def test_nader_new_checks_are_reported_but_do_not_change_his_verdict():
+def test_nader_new_checks_count_in_his_verdict():
     dfs = _two_month_market()
     context.use(dfs)
     res = council.devil(WICK, dfs)
-    soft = [c for c in res["checks"] if c.get("soft")]
-    assert {c["key"] for c in soft} == {"regime", "liquidity"}
-    hard = [c for c in res["checks"] if c["ok"] is not None and not c.get("soft")]
-    assert res["ok"] == all(c["ok"] for c in hard)
+    keys = {c["key"] for c in res["checks"]}
+    assert {"regime", "liquidity"} <= keys and not any(c.get("soft") for c in res["checks"])
+    judged = [c for c in res["checks"] if c["ok"] is not None]
+    assert res["ok"] == all(c["ok"] for c in judged)
     st = {"team": {}, "pipeline": [dict(WICK)], "curiosity": []}
     council.attack(st, st["pipeline"][0], dfs, TODAY, NOW)
     assert all(x.get("ref") == WICK["key"] and x.get("hole") for x in st["curiosity"])
+
+
+def test_failing_the_regime_check_blocks_the_proposal():
+    p = {"devil": {"ok": False, "checks": [{"key": "months", "ok": True, "ar": "a"}, {"key": "regime", "ok": False, "ar": "b"}]}}
+    assert council.blocks_proposal(p) and [h["key"] for h in council.holes(p)] == ["devil_regime"]
+    assert not council.blocks_proposal({"devil": {"ok": True, "checks": [{"key": "liquidity", "ok": None, "ar": "c"}]}})
 
 
 # ---------- near-copies ----------
@@ -225,3 +231,9 @@ def test_a_repeated_line_is_counted_not_added():
         employee_life.log_push(log, {"t": "x", "kind": "design_audit", "text": "فحص", "xp": 1})
     employee_life.log_push(log, {"t": "y", "kind": "study", "text": "ذاكر", "xp": 1})
     assert len(log) == 2 and log[0]["x"] == 5
+
+
+def test_a_verdict_without_the_new_questions_is_judged_again():
+    old = {"date": TODAY, "ok": True, "checks": [{"key": "months", "ok": True, "ar": "a"}]}
+    assert council._stale(old, TODAY)
+    assert not council._stale(dict(old, checks=old["checks"] + [{"key": "regime", "ok": True, "ar": "b"}]), TODAY)

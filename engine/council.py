@@ -157,8 +157,9 @@ def devil(idea, dfs):
         checks.append({"key": "entry", "ok": ok,
                        "ar": f"لو دخلت من فتح اليوم اللي بعده زي دفتر الأفكار (ومن غير الأيام اللي بتفتح أعلى 1.5%، ودي {sk}% من الإشارات): "
                              f"متوسط الصفقة {avg:+.2f}% (أي يوم {base_e:+.2f}%) وبعد العمولات {net:+.2f}%"})
-    # 4 and 5 (1.1.0): two more questions. They are reported and become study questions, but they do not count in
-    # his verdict: his verdict blocks a proposal to the rules, and a new gate there is the owner's call.
+    # 4 and 5 (1.1.0): two more questions. Since 1.1.1 they count in his verdict like the other three (the owner's
+    # choice, 2026-12-12): an idea that fails them is not proposed for the rules until the hole is closed. A check
+    # that can't be judged (too few cases) stays None and blocks nothing. The trading rules themselves are untouched.
     checks += _regime_check(r, hit, br) + _liquidity_check(r, hit, lq)
     judged = [c for c in checks if c["ok"] is not None and not c.get("soft")]
     return {"ok": (all(c["ok"] for c in judged) if judged else None), "n": full["n"], "checks": checks}
@@ -172,7 +173,7 @@ def _regime_check(r, hit, br):
     their 50-day average (weak, middle, strong market); the edge has to be positive (t >= 1) in two of the three."""
     ok_b = np.isfinite(br)
     if int((hit & ok_b).sum()) < 3 * LIQ_MIN_N:
-        return [{"key": "regime", "ok": None, "soft": True, "ar": "الحالات قليلة أقسّمها على حالة السوق"}]
+        return [{"key": "regime", "ok": None, "ar": "الحالات قليلة أقسّمها على حالة السوق"}]
     lo, hi = np.nanpercentile(br[ok_b], [33.3, 66.7])
     parts, good = [], 0
     for name, m in (("السوق الضعيف", ok_b & (br <= lo)), ("السوق العادي", ok_b & (br > lo) & (br <= hi)), ("السوق القوي", ok_b & (br > hi))):
@@ -182,7 +183,7 @@ def _regime_check(r, hit, br):
             good += int(d["diff"] > 0 and d["t"] >= REGIME_T)
         else:
             parts.append(f"{name}: حالات قليلة")
-    return [{"key": "regime", "ok": good >= 2, "soft": True,
+    return [{"key": "regime", "ok": good >= 2,
              "ar": "قسّمت الأيام على حالة السوق: " + "، ".join(parts) + ("" if good >= 2 else " (المطلوب تكسب في نوعين على الأقل)")}]
 
 
@@ -191,13 +192,13 @@ def _liquidity_check(r, hit, lq):
     (price x volume) is above the median stock's."""
     fin = lq[np.isfinite(lq)]
     if not len(fin):
-        return [{"key": "liquidity", "ok": None, "soft": True, "ar": "مفيش أحجام تداول أحكم منها"}]
+        return [{"key": "liquidity", "ok": None, "ar": "مفيش أحجام تداول أحكم منها"}]
     m = np.isfinite(lq) & (lq >= float(np.median(np.unique(fin))))
     d = shadia._diff(r, hit, m)
     if not d or d["n"] < LIQ_MIN_N:
-        return [{"key": "liquidity", "ok": None, "soft": True, "ar": "حالاتها في الأسهم السايلة قليلة أحكم منها"}]
+        return [{"key": "liquidity", "ok": None, "ar": "حالاتها في الأسهم السايلة قليلة أحكم منها"}]
     ok = bool(d["diff"] > 0 and d["t"] >= 2)
-    return [{"key": "liquidity", "ok": ok, "soft": True,
+    return [{"key": "liquidity", "ok": ok,
              "ar": f"في نص الأسهم اللي متوسط تداولها أعلى الفرق {d['diff']:+.2f}% (t={d['t']:.1f}، {d['n']} حالة)" + ("" if ok else " (المطلوب t 2+ وفرق موجب)")}]
 
 
@@ -209,6 +210,8 @@ DEVIL_Q = {"months": "ليه مكسب فكرة «{t}» متركّز في شهو�
 
 
 def _stale(dv, today):
+    if not any(c.get("key") == "regime" for c in dv.get("checks", [])):
+        return True   # 1.1.1: judged before his two new questions counted: judge it again with all five
     try:
         import datetime as dt
         return (dt.date.fromisoformat(today) - dt.date.fromisoformat(dv.get("date", ""))).days >= REFRESH_DAYS
@@ -280,13 +283,13 @@ def devil_round(st, dfs, today, now_iso, act=None):
 def holes(p):
     """His open holes in an idea, as failed checks Shady can carry into his challenge."""
     dv = p.get("devil") or {}
-    if dv.get("ok") is not False:
-        return []
-    return [{"key": "devil_" + x["key"], "ok": False, "ar": "نادر: " + x["ar"]} for x in dv.get("checks", []) if x["ok"] is False and not x.get("soft")]
+    # 1.1.1: a verdict stored before 1.1.1 may carry a failed "soft" check; it counts now too (the owner's choice)
+    return [{"key": "devil_" + x["key"], "ok": False, "ar": "نادر: " + x["ar"]} for x in dv.get("checks", []) if x.get("ok") is False]
 
 
 def blocks_proposal(p):
-    return (p.get("devil") or {}).get("ok") is False
+    dv = p.get("devil") or {}
+    return dv.get("ok") is False or any(x.get("ok") is False for x in dv.get("checks", []))
 
 
 # ---------- the strategist ----------
