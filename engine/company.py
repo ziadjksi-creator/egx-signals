@@ -138,6 +138,7 @@ def kpis(st, who, today):
         t = tm.T(st)
         plan = t.get("plan") or {}
         age = _days(plan.get("date"), today)
+        age = None if age is None else max(0, age)
         asked = [q for q in (plan.get("study") or [])]
         studied = {x.get("topic") for x in lib}
         wait_q = {x.get("q") for x in st.get("curiosity", [])}
@@ -304,7 +305,11 @@ def round_(st, today, now_iso, act=None, night=False):
 
 def view(st, today=None):
     """Everything the app's company section shows, computed now from the records."""
-    today = today or (st.get("shift") or {}).get("date") or dt.date.today().isoformat()
+    if not today:   # the newest day the records know: a night round's plan can be dated after the last work shift
+        from zoneinfo import ZoneInfo
+        days = [(st.get("shift") or {}).get("date"), ((st.get("team") or {}).get("plan") or {}).get("date"),
+                dt.datetime.now(ZoneInfo("Africa/Cairo")).date().isoformat()]
+        today = max(d for d in days if d)
     c = C(st)
     last = c["weeks"][-1] if c["weeks"] else None
     prev = c["weeks"][-2] if len(c["weeks"]) > 1 else None

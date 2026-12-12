@@ -90,4 +90,12 @@ def test_no_model_no_journal_no_rules():
     tree = ast.parse(open(os.path.join(ROOT, "engine/company.py"), encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "re", ":team", ":shadia", ":designer", ":inventor"}, mods
+    assert mods <= {"datetime", "re", "zoneinfo:ZoneInfo", ":team", ":shadia", ":designer", ":inventor"}, mods
+
+
+def test_a_plan_written_by_the_night_round_never_shows_a_negative_age():
+    st = {"shift": {"date": "2026-12-11"}, "team": {"plan": {"date": "2026-12-12", "study": []}}}
+    k = company.kpis(st, "رشيد", "2026-12-11")[0]
+    assert k["v"] == 0 and k["ok"] is True
+    v = company.view(st)
+    assert v["people"]["رشيد"]["kpis"][0]["v"] >= 0

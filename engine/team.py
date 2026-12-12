@@ -673,7 +673,7 @@ def refresh(st, sig=None):
                        **(inventor.members(st) if st.get("inventor") else {}))
     t["status_ar"] = STATUS_AR
     t["brier"] = brier(st)
-    try:   # 0.89.0: the company view (job cards, KPIs, weekly review) never costs the round
+    try:   # 0.90.0: the company view (job cards, KPIs, weekly review) never costs the round
         t["company"] = company.view(st)
     except Exception:  # noqa: BLE001
         t.pop("company", None)
