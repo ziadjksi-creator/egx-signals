@@ -31,6 +31,7 @@ TRAIN = 0.6
 MIN_STOCKS = 10
 TRAIN_T, HOLD_T = 2.5, 1.5
 PER_ROUND = 3
+NIGHT_FACTORS = 6      # a night round judges this many (the catalog is done in three rounds, then a month later again)
 RETEST_DAYS = 30
 
 
@@ -252,7 +253,7 @@ def factor_round(st, dfs, act, today, k=PER_ROUND):
         led[f["id"]] = rec
         cnt = st.setdefault("counts", {})
         cnt["experiment"] = int(cnt.get("experiment", 0)) + 1
-        act("factor", f"اختبر عامل من {f['src']}: {f['ar'][:60]}: {rec['verdict']}", 6, "screen")
+        act("factor", f"معمل شادي (بالليل على 5 سنين) اختبر عامل من {f['src']}: {f['ar'][:60]}: {rec['verdict']}", 6, "screen")
         done.append(rec)
     return done
 

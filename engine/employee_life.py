@@ -449,12 +449,10 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
         shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig, now_iso=now.isoformat(timespec="seconds"))
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
-    try:   # 1.3.0: Shady's factor lab (WorldQuant 101 judged the alphalens way) and Rashid's view of today's stocks
-        from . import alpha_lab
-        alpha_lab.factor_round(st, dfs, act, today)
+    try:   # 1.3.0: Rashid's view of today's stocks (Shady's factor lab runs at night, on five years of prices)
         _today_view(st, dfs, act, today)
     except Exception as e:  # noqa: BLE001
-        act("search_fail", f"معمل العوامل وقف ({type(e).__name__})", 0, "screen")
+        act("search_fail", f"رشيد: أسهم النهارده وقفت ({type(e).__name__})", 0, "screen")
     try:   # the team: his stand-up, Claude's reviews, what really happened, and his challenge of what she cleared
         team.day_round(st, dfs, sig, act, today, now.isoformat(timespec="seconds"), level(st["xp"])["n"], reviews=reviews, ideas=ideas)
     except Exception as e:  # noqa: BLE001 - the team's talk must never cost the round
@@ -537,8 +535,11 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         shadia.round_(st, dfs, act, today, lv, now_iso=now_iso)
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
-    try:   # 1.3.0: Yusuf's formula miner, once a night, and Rashid's view of today's stocks
+    try:   # 1.3.0: Shady's factor lab (WorldQuant 101 judged the alphalens way) runs here, on the five years the night
+        # reads (his day rounds read two, too short to judge a factor on dates it never saw); Yusuf's formula miner,
+        # once a night; and Rashid's view of today's stocks
         from . import alpha_lab
+        alpha_lab.factor_round(st, dfs, act, today, k=alpha_lab.NIGHT_FACTORS)
         alpha_lab.miner_night(st, dfs, act, today)
         _today_view(st, dfs, act, today)
     except Exception as e:  # noqa: BLE001
