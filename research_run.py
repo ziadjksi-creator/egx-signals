@@ -993,7 +993,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                    "bad_data": sorted(bad),
                    "profiles": profiles, "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
     try:   # the probabilities for the next 5/10/20 sessions, scored forward against what really happens
-        ol = outlook.run(dfs, out_dir, os.path.join(ROOT, "data", "outlook_log.json"))
+        ol = outlook.run(dfs, out_dir, os.path.join(ROOT, "data", "outlook_log.json") if provider == "yahoo" else os.path.join(out_dir, "outlook_log.json"))
         if ol:
             print("OUTLOOK:", {h: (m.get("verdict"), m.get("auc"), m.get("skill")) for h, m in ol["model"].items()})
     except Exception as e:  # noqa: BLE001 - a research extra must never cost the daily run
