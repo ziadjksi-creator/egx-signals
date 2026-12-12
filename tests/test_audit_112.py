@@ -47,3 +47,14 @@ def test_weekend_is_not_stale():
     assert cal.missed_sessions(thu, dt.datetime(2026, 12, 13, 12, 0)) == 0          # Sunday, session still open
     assert cal.missed_sessions(thu, dt.datetime(2026, 12, 13, 16, 0)) == 1          # Sunday after the close
     assert cal.missed_sessions(thu, dt.datetime(2026, 12, 15, 9, 0)) == 2           # Tuesday morning
+
+
+def test_clean_moves_a_stale_open_inside_the_days_range():
+    from engine import data
+    idx = pd.to_datetime(["2026-12-06", "2026-12-07", "2026-12-08"])
+    d = pd.DataFrame({"Open": [10.0, 10.0, 10.6], "High": [10.2, 10.8, 10.7], "Low": [9.9, 10.4, 10.1],
+                      "Close": [10.0, 10.6, 10.2], "Volume": [1, 1, 1]}, index=idx)
+    c = data._clean(d)
+    assert list(c["open"]) == [10.0, 10.4, 10.6]          # 10.0 was yesterday's close, below the day's 10.4 low
+    assert (c["open"] <= c["high"]).all() and (c["open"] >= c["low"]).all()
+    assert list(c["high"]) == [10.2, 10.8, 10.7] and list(c["low"]) == [9.9, 10.4, 10.1]

@@ -16,6 +16,14 @@ def _clean(d: pd.DataFrame) -> pd.DataFrame:
     for col in ("open", "high", "low"):
         bad = ~(d[col] > 0)
         d.loc[bad, col] = d.loc[bad, "close"]
+    # 1.2.2 (owner's go-ahead): a bar has to be a candle. The close is the real price; the day's range holds it.
+    # On Yahoo's EGX feed about one bar in six has an open outside its own high/low, and in nearly every such bar
+    # the open is simply the previous close (the reference price, not a trade). Entries are bought at the next
+    # open, so an open below the day's low bought cheaper than anyone could. The open is moved to the nearest
+    # price that day really traded at; high and low are left as they came (they're the real extremes).
+    d["high"] = d[["high", "close"]].max(axis=1)
+    d["low"] = d[["low", "close"]].min(axis=1)
+    d["open"] = d["open"].clip(lower=d["low"], upper=d["high"])
     d["volume"] = d["volume"].fillna(0.0)
     idx = pd.DatetimeIndex(d.index)
     if idx.tz is not None:
