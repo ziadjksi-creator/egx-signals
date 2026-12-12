@@ -4,7 +4,7 @@ import json, os, re, sys, time, datetime as dt
 import numpy as np
 import pandas as pd
 from engine import archive, confidence, momentum, movers, overfit, costs, data, knowledge, money, strategy, universe
-from engine import safejson
+from engine import outlook, safejson
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -992,6 +992,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         safejson.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
                    "bad_data": sorted(bad),
                    "profiles": profiles, "errors": errors}, f, ensure_ascii=False, indent=1, default=_jsonable)
+    try:   # the probabilities for the next 5/10/20 sessions, scored forward against what really happens
+        ol = outlook.run(dfs, out_dir, os.path.join(ROOT, "data", "outlook_log.json"))
+        if ol:
+            print("OUTLOOK:", {h: (m.get("verdict"), m.get("auc"), m.get("skill")) for h, m in ol["model"].items()})
+    except Exception as e:  # noqa: BLE001 - a research extra must never cost the daily run
+        print("outlook failed:", type(e).__name__, str(e)[:100])
     vb = [p for p in pats if p["validated"] and p["direction"] > 0]
     print(f"v{version}: {len(stocks)}/{len(syms)} stocks, {kb['period']}, split {kb['split_date']}, "
           f"{len(liquid)} liquid, {len(vb)} validated bullish patterns, runtime {time.time() - t0:.0f}s")

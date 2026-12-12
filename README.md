@@ -52,6 +52,14 @@ re-read after 3, 7, 21 and 60 days and the new reading replaces the old one (his
 the last judged ideas, and he writes one diary line a day. All of it only changes what he studies next; it cannot
 touch the trading rules.
 
+### Outlook (`engine/outlook.py`)
+
+A calibrated probability that each stock, and an equal-weight market index, is higher in 5, 10 and 20 sessions. Trained on
+the early years with a gap, calibrated and scored on the last two years it never saw, with skill judged over independent
+blocks of dates. If it does not beat the plain base rate, every stock shows the base rate and the page says "no proven
+edge". Every issued number goes in `data/outlook_log.json` and is scored against what really happened. Written daily by
+`research_run.py` to `docs/outlook.json`.
+
 ## Development
 
 ```bash
