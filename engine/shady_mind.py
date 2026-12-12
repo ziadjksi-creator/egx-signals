@@ -582,6 +582,24 @@ def test_and_send(st, idea, dfs, act, today, now_iso=None, key=None, source_topi
     return rec
 
 
+def topic_idea(st, text, dfs):
+    """1.1.3: when a study gave no testable idea, the first condition its subject names that he never tested alone:
+    the feature in its lowest or highest fifth (thresholds from the first 60% of history, like the effects catalog),
+    held 5 days. It counts as a test like any other, so Shadia's bar rises with it."""
+    from . import anomalies, projects
+    tried = {(e["when"][0]["f"], e["when"][0]["op"]) for e in st.get("experiments", []) if len(e.get("when") or []) == 1}
+    for f in projects.feats_for(text):
+        for op, qt, side in (("<", 0.2, "في أقل خُمس من قيمه"), (">", 0.8, "في أعلى خُمس من قيمه")):
+            if (f, op) in tried:
+                continue
+            v = anomalies._fit_values(dfs, f)
+            if not len(v):
+                break
+            return {"title": f"من موضوع المذاكرة: {FEATURES[f]} {side}", "horizon": 5,
+                    "when": [{"f": f, "op": op, "v": round(float(np.quantile(v, qt)), 3)}]}
+    return None
+
+
 QUANT_PER_ROUND = 3
 
 
@@ -626,7 +644,7 @@ def lab_round(st, dfs, act, today, now_iso=None):
         if not rec:
             continue
         v = anomalies.verdict(rec, idea["side"])
-        led[idea["anomaly"]] = {"date": today, "title": idea["title"], "source": idea["source"], "kind": idea["source_kind"],
+        led[idea["anomaly"]] = {"date": today, "title": idea["title"], "when": idea["when"], "source": idea["source"], "kind": idea["source_kind"],
                                 "approx": idea["approx"], "rule": rec["rule"], "horizon": idea["horizon"], "n": rec.get("n"),
                                 "t": rec.get("t"), "diff_pct": rec.get("diff_pct"), "verdict": v, "sent": rec.get("sent", False),
                                 "tests": int((led.get(idea["anomaly"]) or {}).get("tests", 0)) + 1}
@@ -721,5 +739,10 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
         idea = valid_idea(J.get("idea"))
         if idea and dfs:
             test_and_send(st, idea, dfs, act, today, now_iso, key=key, source_topic=item["q"])
+        elif dfs:   # 1.1.3: a study with no idea still tests what it was about, once per condition, labelled as such
+            ti = topic_idea(st, item["q"] + " " + entry["summary"], dfs)
+            if ti:
+                test_and_send(st, ti, dfs, act, today, now_iso, key=key, source_topic=item["q"], ask_second=False,
+                              extra={"from_topic": True})
     st["curiosity"] = q[:60]
     st["library"] = lib[-120:]

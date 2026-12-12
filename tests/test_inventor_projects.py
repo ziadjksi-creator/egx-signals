@@ -146,7 +146,7 @@ def test_at_most_three_projects_at_once():
 
 def test_no_model_no_journal_no_rules():
     for f, allowed in (("engine/inventor.py", {"itertools", "re", "zlib", "numpy", ":evolution", ":shady_mind", ":shadia", ":team", ":council", ":projects"}),
-                       ("engine/projects.py", {"datetime", "itertools", "re", ":evolution", ":shady_mind", ":shadia", ":team", ":council"}),
+                       ("engine/projects.py", {"datetime", "itertools", "re", ":evolution", ":shady_mind", ":shadia", ":team", ":council", ":anomalies"}),
                        ("engine/context.py", {"numpy", "pandas", ".shadia:content_key"})):
         tree = ast.parse(open(os.path.join(ROOT, f), encoding="utf-8").read())
         mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}

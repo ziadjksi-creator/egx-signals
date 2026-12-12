@@ -360,14 +360,16 @@ def make_plan(st, today, now_iso, act=None, ask=None, focus=None):
     fam, uniq = {}, []
     for sc_p in scored:
         p = sc_p[1]
-        head = next((h for h in uniq if shadia.near_copy(p, h[1])), None)
+        # 1.1.3: the same conditions held 5 or 10 days are one bet too (both ride the same days), so the plan's top three
+        # are three different ideas
+        head = next((h for h in uniq if shadia.near_copy(dict(p, horizon=0), dict(h[1], horizon=0))), None)
         if head is None:
             uniq.append(sc_p)
             fam[p["key"]] = 0
         else:
             fam[head[1]["key"]] += 1
     rank = [{"key": p["key"], "title": _short(p["title"], 80), "score": sc,
-             "why": "، ".join(why + ([f"ومعاها {fam[p['key']]} نسخة قريبة منها"] if fam.get(p["key"]) else [])),
+             "why": "، ".join(why + ([f"ومعاها {fam[p['key']]} نسخة قريبة منها (نفس الشرط بأرقام قريبة أو مدة تانية)"] if fam.get(p["key"]) else [])),
              "status": p.get("status"), "copies": fam.get(p["key"], 0)}
             for (sc, why), p in uniq[:6]]
     new = [p for p in st.get("pipeline", []) if p.get("status") == "جديدة"]
@@ -515,7 +517,7 @@ def do_tasks(st, dfs, today, now_iso, act=None, night=False):
                 done += 1
                 continue
             sd = st.setdefault("shadia", {})
-            tested = int(sd.get("tests_total", 0)) + len(st.get("experiments", []))
+            tested = int(sd.get("tests_total", 0)) + shadia.experiments_run(st)
             res = shadia.check(p, dfs, tested, evo=st.get("evo"), bar_bonus=tm.cfg(st, "bar_bonus"))
             p["recheck"] = {"date": today, "ok": res["ok"], "t": res.get("t")}
             fail = next((c for c in res["checks"] if not c["ok"]), None)

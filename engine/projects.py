@@ -78,8 +78,10 @@ def _step(p, stage, text, today):
     p["steps"] = (p.get("steps", []) + [{"stage": stage, "date": today, "text": str(text)[:300]}])[-12:]
 
 
-def open_(st, question, today, now_iso, act=None):
-    """Rashid opens a project: the plan, and the question at the front of Shady's study list."""
+def open_(st, question, today, now_iso, act=None, why=None, seed=None):
+    """Rashid opens a project: the plan, and the question at the front of Shady's study list. why is set when he opens
+    it himself (1.1.3), seed when it starts from an idea the team already has (its conditions become Youssef's first
+    hypothesis, and its features the project's)."""
     from . import team
     pr = P(st)
     q = str(question or "").strip()[:300]
@@ -87,18 +89,28 @@ def open_(st, question, today, now_iso, act=None):
         return None
     pr["n"] += 1
     feats = feats_for(q)
+    if seed:
+        feats = list(dict.fromkeys([w["f"] for w in seed["when"] if w["f"] in sm.FEATURES] + feats))
     p = {"id": f"p{pr['n']}", "q": q, "opened": today, "feats": feats, "hyps": [], "sent": [], "stage": STAGES[0], "steps": []}
+    if seed:
+        p["seed"] = {"when": [dict(w) for w in seed["when"]], "horizon": seed.get("horizon", 5), "title": seed.get("title")}
+    if why:
+        p["by"], p["why"] = OWNER, str(why)[:200]
     plan = ("هقسمه 4 خطوات: شادي يذاكره من مصادر، يوسف يحوّله فرضيات، شاديه ونادر يحكموا على تاريخ ما اتشافش، وأنا أكتب الخلاصة."
             + (f" المؤشرات اللي السؤال بيتكلم عنها: {'، '.join(sm.FEATURES[f] for f in feats[:4])}." if feats else ""))
     _step(p, STAGES[0], plan, today)
     cur = st.setdefault("curiosity", [])
     if q not in {x.get("q") for x in cur}:
         at = 1 + max((i for i, x in enumerate(cur) if x.get("from") == sm.TASK_FROM), default=-1)
-        cur.insert(at, {"q": q, "why": f"مشروع {p['id']} من صاحب البرنامج", "from": sm.TASK_FROM, "project": p["id"]})
+        if why:   # his own: after the owner's lessons and his questions, not ahead of them
+            cur.append({"q": q, "why": f"مشروع {p['id']} فتحه رشيد", "from": OWNER, "project": p["id"]})
+        else:
+            cur.insert(at, {"q": q, "why": f"مشروع {p['id']} من صاحب البرنامج", "from": sm.TASK_FROM, "project": p["id"]})
     pr["list"] = (pr["list"] + [p])[-KEEP:]
-    team.say(st, OWNER, "project", f"فتحت مشروع {p['id']}: «{q[:120]}». {plan}", now_iso, to=team.TEAM)
+    team.say(st, OWNER, "project", f"فتحت مشروع {p['id']}: «{q[:120]}». " + (f"ليه: {why}. " if why else "") + plan,
+             now_iso, to=team.TEAM)
     if act:
-        act("project", f"رشيد: فتح مشروع جديد منك: {q[:70]}", 4, "board")
+        act("project", (f"رشيد: فتح مشروع من نفسه: {q[:70]}" if why else f"رشيد: فتح مشروع جديد منك: {q[:70]}"), 4, "board")
     return p
 
 
@@ -110,10 +122,11 @@ def _study(st, p, today, now_iso):
     if lib:
         p["study"] = {"summary": str(lib.get("summary") or "")[:500], "sources": len(lib.get("sources") or []), "date": lib.get("date")}
         exp = next((e for e in reversed(st.get("experiments", [])) if e.get("source_topic") == p["q"] and e.get("when")), None)
-        if exp:
+        if exp and not p.get("seed"):
             p["seed"] = {"when": exp["when"], "horizon": exp.get("horizon", 5), "title": exp.get("title")}
             p["feats"] = list(dict.fromkeys([w["f"] for w in exp["when"] if w["f"] in sm.FEATURES] + p["feats"]))
-        txt = f"شادي ذاكره من {p['study']['sources']} مصدر" + (f" وطلع منه فكرة: {str(exp.get('title'))[:80]}" if exp else "، من غير فكرة تتختبر مباشرة")
+        txt = f"شادي ذاكره من {p['study']['sources']} مصدر" + (f" وطلع منه فكرة: {str(exp.get('title'))[:80]}" if exp and p["seed"].get("title") == exp.get("title")
+                                                              else "، والمشروع شغال على الفكرة اللي بدأ منها" if p.get("seed") else "، من غير فكرة تتختبر مباشرة")
     else:
         txt = "شادي ماقدرش يذاكره (مفتاح Gemini مش متاح)، فيوسف هيشتغل من كلام السؤال نفسه"
     _step(p, STAGES[1], txt, today)
@@ -225,6 +238,63 @@ def _conclude(st, p, today, now_iso):
             cur.append({"q": nxt, "why": f"رشيد: طلع من مشروع {p['id']}", "from": OWNER})
 
 
+SELF_EVERY_DAYS = 2   # 1.1.3: Rashid opens a project himself at most every two days, and only when none is running
+
+
+def _asked(st, q):
+    return q in {p.get("q") for p in P(st)["list"]}
+
+
+def self_question(st, dfs=None):
+    """What the team itself most needs answered, from facts it already has, most useful first:
+    1. a documented effect the lab found in our market (Shady's anomaly ledger), not yet a project;
+    2. a followed idea with an open hole from Nader: is there a version of it that closes the hole?
+    3. the question the last closed project left.
+    Returns (question, why, seed) or None. Nothing here is the owner's: it is labelled as Rashid's own."""
+    from . import council
+    cat = None
+    for key, v in sorted((st.get("anomalies") or {}).items(), key=lambda kv: -(kv[1].get("t") or 0)):
+        if str(v.get("verdict", "")).startswith("موجودة في بورصتنا") and not v.get("when") and dfs:
+            if cat is None:   # tested before 1.1.3 kept only the rule's text: rebuild its conditions the same way
+                from . import anomalies
+                cat = {i["anomaly"]: i for i in anomalies.ideas(dfs, side=None)}
+            if key in cat:
+                v["when"] = cat[key]["when"]
+        if str(v.get("verdict", "")).startswith("موجودة في بورصتنا") and v.get("when"):
+            q = f"الظاهرة «{v['title'][:90]}» طلعت موجودة في بورصتنا: في أنهي أسهم وأنهي حالة سوق بتشتغل أحسن؟"
+            if not _asked(st, q):
+                return q, f"معمل شادي لقاها بفرق {v.get('diff_pct')}% (t={v.get('t')}) على {v.get('n')} حالة", \
+                    {"when": v["when"], "horizon": v.get("horizon", 5), "title": v["title"]}
+    for p in st.get("pipeline", []):
+        if p.get("status") == "متابعة" and council.blocks_proposal(p) and p.get("when"):
+            hole = next((c for c in (p.get("devil") or {}).get("checks", []) if c.get("ok") is False), None)
+            q = f"فكرة «{str(p['title'])[:80]}» بتتتابع وفيها ثغرة لنادر: هل فيه نسخة منها بشرط حالة سوق تقفل الثغرة؟"
+            if hole and not _asked(st, q):
+                return q, f"ثغرة نادر فيها: {hole['ar'][:110]}", {"when": p["when"], "horizon": p.get("horizon", 5), "title": p["title"]}
+    last = next((p for p in reversed(P(st)["list"]) if p.get("stage") == "اتقفل" and p.get("next_q")), None)
+    if last and not _asked(st, last["next_q"]):
+        return last["next_q"], f"السؤال اللي طلع من مشروع {last['id']}", None
+    return None
+
+
+def self_open(st, today, now_iso, act=None, dfs=None):
+    """Rashid opens one himself when no project is running and the owner has none waiting."""
+    pr = P(st)
+    if any(p.get("stage") != "اتقفل" for p in pr["list"]):
+        return None
+    if any(x.get("to") == TAG and x.get("status") == "queued" for x in st.get("tasks", [])):
+        return None
+    if pr.get("self_last") and _days(pr["self_last"], today) < SELF_EVERY_DAYS:
+        return None
+    got = self_question(st, dfs)
+    if not got:
+        return None
+    q, why, seed = got
+    pr["self_last"] = today
+    pr["self_n"] = int(pr.get("self_n", 0)) + 1
+    return open_(st, q, today, now_iso, act, why=why, seed=seed)
+
+
 def do_tasks(st, today, now_iso, act=None):
     """Open a project for each "[مشروع] ..." the owner sent (at most MAX_ACTIVE running at once)."""
     from . import council
@@ -244,6 +314,7 @@ def round_(st, dfs, today, now_iso, act=None, night=False):
     """One step for each running project that can move. Study and conclusions any round; inventing needs the night's
     five years of prices."""
     do_tasks(st, today, now_iso, act)
+    self_open(st, today, now_iso, act, dfs)
     moved = 0
     for p in P(st)["list"]:
         st_ = p.get("stage")

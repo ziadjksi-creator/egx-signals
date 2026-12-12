@@ -149,6 +149,13 @@ def check(idea, dfs, n_tested, evo=None, bar_bonus=0.0):
 
 
 # ---------- the pipeline ----------
+def experiments_run(st):
+    """1.1.3: every experiment Shady ever ran. The list keeps only the last 40, so its length undercounted his tests
+    once the lab and the effects catalog ran several a round, and the strict bar would have dropped with it. His
+    counter of experiment results is kept for good."""
+    return max(len(st.get("experiments", [])), int((st.get("counts") or {}).get("experiment", 0)))
+
+
 def family(p):
     """An idea's family: the same conditions (feature and direction) and the same holding period."""
     return tuple(sorted((w["f"], w["op"]) for w in p.get("when") or [])), int(p.get("horizon", 5))
@@ -262,7 +269,7 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
         order = {k: i for i, k in enumerate(((st.get("team") or {}).get("plan") or {}).get("queue") or [])}
         new = sorted((p for p in pipe if p["status"] == "جديدة"), key=lambda p: order.get(p["key"], len(order)))   # Rashid's order
         for p in new[:int(team.cfg(st, "checks_per_round"))]:
-            tested = int(sh.get("tests_total", 0)) + len(st.get("experiments", []))
+            tested = int(sh.get("tests_total", 0)) + experiments_run(st)
             if p.get("origin") == "evolved":   # picked out of everything the search tried: all of it counts
                 tested += int((st.get("evo") or {}).get("tests", 0))
             res = check(p, dfs, tested, evo=st.get("evo"), bar_bonus=team.cfg(st, "bar_bonus"))
@@ -348,7 +355,7 @@ def mind(st, forward=None):
     ex = st.get("experiments", [])
     sig = sum(1 for e in ex if abs(e.get("t") or 0) >= 3)
     m = {"ideas_found": len(pipe), "checked": len(checked), "stable": len(ok), "killed": len(checked) - len(ok),
-         "survival_pct": surv, "tests_total": int((st.get("shadia") or {}).get("tests_total", 0)) + len(ex), "main_weakness": name.get(top),
+         "survival_pct": surv, "tests_total": int((st.get("shadia") or {}).get("tests_total", 0)) + experiments_run(st), "main_weakness": name.get(top),
          "first_pass_pct": round(100 * sig / len(ex)) if ex else None, "forward": forward}
     m["evo"] = (st.get("evo") or {}).get("summary")
     if surv is None:
