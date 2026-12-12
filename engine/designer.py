@@ -269,7 +269,7 @@ def _tm():
 def D(st):
     d = st.setdefault("design", {})
     d.setdefault("tokens", dict(TOK_DEFAULT))
-    for k in ("changes", "proposals", "library", "log_r", "held"):
+    for k in ("changes", "proposals", "library", "log_r", "held", "ideas"):
         d.setdefault(k, [])
     d.setdefault("v", 0)
     return d
@@ -402,9 +402,7 @@ def propose(st, a, today, now_iso, act=None):
         made.append(p)
         _say(st, "design_proposal", f"اقتراح لعربي (مش هطبقه من غير موافقته): {p['title']}. المعيار: {c.get('src')}.", now_iso, to="عربي", ref=p["id"])
         _act(act, "design", f"كتب اقتراح ليك: {p['title'][:80]}", 3, "board")
-    if not made:
-        made += idea_from_study(st, today, now_iso, act)
-    return made
+    return made   # 1.1.0: ideas from his studies go to his ideas list (engine/salim_ideas.py), not one proposal a day
 
 
 IDEA_MAX_OPEN = 3
@@ -438,7 +436,7 @@ LATER_DAYS = 7
 def answer(st, ref, text, today, now_iso, act=None):
     """The owner's answer to a proposal from the app."""
     d = D(st)
-    p = next((x for x in d["proposals"] if x["id"] == ref), None)
+    p = next((x for x in d["proposals"] + d["ideas"] if x["id"] == ref), None)
     if p is None:
         return "الاقتراح ده مش موجود عندي"
     later = re.search(r"كمّل|كمل|بعدين|أفكار تانية|افكار تانية|شوف أفكار|شوف افكار", text or "")
@@ -495,7 +493,9 @@ def study(st, key, today, now_iso, act=None):
         return None
     used = sum(1 for x in d["library"] if x.get("date") == today)
     q, check, task = topic(st, today)
-    if not q or used >= RESEARCH_PER_DAY + (OWNER_EXTRA if task else 0):
+    from . import salim_ideas as si
+    cap = si.STUDIES_WHILE_SHORT if si.today_count(d, today) < si.DAILY_TARGET else RESEARCH_PER_DAY
+    if not q or used >= cap + (OWNER_EXTRA if task else 0):
         return None
     if task:
         sm.task_set(st, task["text"], "doing", today)
@@ -504,7 +504,9 @@ def study(st, key, today, now_iso, act=None):
     prompt = (_persona() + "ابحث على النت عن الموضوع ده من مصادر رسمية لو موجودة (Apple Developer، Samsung One UI، Material، W3C)، "
               "وبعدين رد بـ JSON بس بالشكل ده:\n"
               '{"summary": "ملخص 3-5 جمل بالعامية", "points": ["قاعدة أو رقم من المصادر", "..."], '
-              '"apply": "إيه اللي ينفع يتطبق على تطبيقنا من ده، في جملتين، بناءً على أرقام تطبيقنا"}\n'
+              '"apply": "إيه اللي ينفع يتطبق على تطبيقنا من ده، في جملتين، بناءً على أرقام تطبيقنا", '
+              '"ideas": [{"title": "فكرة تصميم محددة لتطبيقنا في جملة", "why": "ليه، من المصادر", "fits": true أو false}]}\n'
+              "لحد 3 أفكار، وfits = true بس لو الفكرة تنفع تطبيق ويب عربي غامق على الموبايل زي تطبيقنا. "
               "متخترعش مصادر ولا أرقام.\n" + (f"أرقام تطبيقنا دلوقتي: {facts}\n" if facts else "") + "الموضوع: " + q)
     _act(act, "design_search", f"بيدوّر على أبحاث تصميم: {q[:80]}", 0, "screen")
     try:
@@ -515,6 +517,11 @@ def study(st, key, today, now_iso, act=None):
             sm.task_set(st, task["text"], "retry", today, note="البحث ما نجحش، هيجرب تاني")
         return None
     J = sm._json(text)
+    if "مصادر مفتوحة" in str(model):   # 1.1.0: Wikipedia pages are not design research (1.0.2's study was the "iOS" article)
+        _act(act, "search_fail", "البحث رجع من مصادر عامة مش أبحاث تصميم، فما اتسجلش وهيرجعله", 0, "screen")
+        if task:
+            sm.task_set(st, task["text"], "retry", today, note="رجع من مصادر عامة، هيجرب تاني")
+        return None
     if not J.get("summary") or not srcs:
         _act(act, "search_fail", "البحث رجع من غير مصادر، فما اتسجلش", 0, "screen")
         if task:
@@ -524,6 +531,16 @@ def study(st, key, today, now_iso, act=None):
          "points": [str(x)[:220] for x in (J.get("points") or [])][:5], "apply": str(J.get("apply") or "")[:400],
          "sources": srcs[:5], "model": model, "from": "طلب من صاحب البرنامج" if task else "منهج التصميم"}
     d["library"] = (d["library"] + [e])[-30:]
+    got = 0
+    for x in (J.get("ideas") or [])[:3]:
+        if not isinstance(x, dict) or not x.get("title") or x.get("fits") is not True:
+            continue
+        idea = {"sig": None, "title": str(x["title"])[:240], "evidence": f"من بحثه «{q[:70]}»: {str(x.get('why') or '')[:160]}",
+                "src": (srcs[0] or {}).get("title"), "kind": "بحث", "from_topic": q}
+        if si.fresh(d, idea, today):
+            si.add(d, idea, today, now_iso)
+            got += 1
+    e["ideas"] = got
     _say(st, "design_study", f"ذاكرت «{q[:80]}» من {len(srcs)} مصدر. اللي ينفع عندنا: {e['apply'] or e['summary']}"[:400], now_iso)
     _act(act, "design_study", f"ذاكر بحث تصميم: {q[:70]}", 5, "desk")
     if task:
@@ -532,8 +549,12 @@ def study(st, key, today, now_iso, act=None):
 
 
 # ---------- the round ----------
-def members(st):
+def members(st, now_iso=None):
+    from . import salim_ideas as si
     d = D(st)
+    today = str(now_iso or "")[:10] or (d.get("day") or {}).get("date")
+    n = si.today_count(d, today) if today else 0
+    rest = si.resting(d, now_iso) if now_iso else False
     a = d.get("audit") or {}
     live = [c for c in d["changes"] if not c.get("reverted") and not c.get("undo_of")]
     open_ = [p for p in d["proposals"] if p["status"] == "معروض عليك"]
@@ -543,7 +564,8 @@ def members(st):
                             "واللي أكبر من كده بيعرضه عليك",
                     "stats": [f"التطبيق عدّى {a.get('ok', 0)} من {a.get('n', 0)} معايير ({a.get('score', 0)}%)",
                               f"ذاكر {len(d['library'])} بحث تصميم بمصادره",
-                              f"غيّر {len(live)} إعداد صغير بنفسه (كله يترجع)", f"اقتراحات مستنية رأيك: {len(open_)}"],
+                              f"غيّر {len(live)} إعداد صغير بنفسه (كله يترجع)", f"اقتراحات مستنية رأيك: {len(open_)}",
+                              f"أفكار النهارده: {n} من {si.DAILY_TARGET}" + (f" (بيريّح لحد {si.cairo_hm(d['day']['rest_until'])})" if rest else "")],
                     "voice": "التصميم الحلو هو اللي ماتاخدش بالك منه: بيشتغل وخلاص." if a.get("score", 0) >= 80
                     else "كل معيار بقيسه برقم، ومبغيّرش حاجة غير لما الرقم يقول إنها أحسن."}}
 
@@ -570,7 +592,7 @@ def do_tasks(st, today, now_iso, act=None):
     n = 0
     for t in [x for x in st.get("tasks", []) if x.get("to") == SALIM and x.get("status") == "queued"]:
         _w, ref, text = council.parse_task(t["text"])
-        if ref and str(ref).startswith("d:"):
+        if ref and (str(ref).startswith("d:") or str(ref).startswith("i:")):
             sm.task_set(st, t["text"], "done", today, result=answer(st, ref, text, today, now_iso, act))
             n += 1
         elif re.search(r"رجّع|رجع|ارجع", text or ""):
@@ -598,10 +620,14 @@ def round_(st, out_dir, today, now_iso, act=None, key=None):
         return None
     d = D(st)
     do_tasks(st, today, now_iso, act)
+    from . import salim_ideas as si
+    if si.resting(d, now_iso):   # 1.1.0: he made his ideas for the day, so he rests (the owner's answers still reach him)
+        _tm().T(st).setdefault("people", {}).update(members(st, now_iso))
+        return d.get("audit")
     tune(st, html, today, now_iso, act)
     a = audit(html, clamp(tokens_of(st)))
     old = d.get("audit") or {}
-    sig = [(c["key"], c["ok"], c["value"]) for c in a["checks"]]
+    sig = [[c["key"], c["ok"], c["value"]] for c in a["checks"]]   # lists: the stored one comes back from JSON as lists
     a.update(date=today, t=now_iso)
     d["audit"] = a
     if sig != old.get("sig"):
@@ -611,8 +637,31 @@ def round_(st, out_dir, today, now_iso, act=None, key=None):
         _act(act, "design_audit", f"فحص التطبيق: {a['ok']} من {a['n']} معايير", 2, "screen")
     a["sig"] = sig
     propose(st, a, today, now_iso, act)
+    ideas_round(st, html, today, now_iso, act)
     study(st, key, today, now_iso, act)
+    until = si.rest_if_done(d, today, now_iso)
+    n = si.today_count(d, today)
+    if until:
+        _say(st, "design_rest", f"طلّعت {si.count_ar(n)} النهارده، هريّح {si.REST_HOURS} ساعات لحد {si.cairo_hm(until)} وأرجع أكمّل.", now_iso)
+        _act(act, "rest", f"خلّص {si.count_ar(n)} وهيريّح {si.REST_HOURS} ساعات", 5, "door")
     write_tokens(st, out_dir)
     tm = _tm()
-    tm.T(st).setdefault("people", {}).update(members(st))
+    tm.T(st).setdefault("people", {}).update(members(st, now_iso))
     return a
+
+
+def ideas_round(st, html, today, now_iso, act=None):
+    """New ideas measured from the page and from the team's data (engine/salim_ideas.py): a few a round."""
+    from . import salim_ideas as si
+    d = D(st)
+    made = []
+    for idea in si.measure(html) + si.data_gaps(st, html):
+        if len(made) >= si.PER_ROUND:
+            break
+        if si.fresh(d, idea, today):
+            made.append(si.add(d, idea, today, now_iso))
+    if made:
+        _act(act, "design_idea", f"طلّع {si.count_ar(len(made))} ({si.today_count(d, today)} من {si.DAILY_TARGET} النهارده)، أولها: {made[0]['title'][:70]}", 3 * len(made), "board")
+        _say(st, "design_idea", f"طلّعت {si.count_ar(len(made))} (بقوا {si.today_count(d, today)} من {si.DAILY_TARGET} النهارده). أولها: "
+             f"{made[0]['title'][:160]} ({made[0]['evidence'][:120]})", now_iso, to="عربي", ref=made[0]["id"])
+    return made

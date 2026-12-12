@@ -23,7 +23,8 @@ def main(force=False):
     except (ValueError, TypeError):
         pass
     ch = now.astimezone(shifts.CAIRO)
-    if not force and 14 * 60 + 35 <= ch.hour * 60 + ch.minute < 15 * 60 + 40:   # his daily routine (autopilot) writes the same file
+    if not force and ch.weekday() in (6, 0, 1, 2, 3) and 14 * 60 + 35 <= ch.hour * 60 + ch.minute < 15 * 60 + 40:
+        # his daily routine (autopilot, Sun-Thu) writes the same file; on Fri/Sat there is no routine (1.1.0)
         print("shady: daily routine time (14:35-15:40) - no extra round")
         return None
     sig = ap._load(os.path.join(ap.DOCS, "signals.json"))

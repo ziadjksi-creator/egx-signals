@@ -91,6 +91,18 @@ EXPERIMENTS = [
 ]
 
 
+def log_push(log, e, look=8):
+    """1.1.0: the same line again (same kind and text within the last few lines) bumps a count on it instead of a
+    new line, so a repeat can't push the other members' lines out of the day's 100."""
+    for x in reversed(log[-look:]):
+        if x.get("kind") == e["kind"] and x.get("text") == e["text"]:
+            x["x"] = int(x.get("x", 1)) + 1
+            x["t"] = e["t"]
+            return x
+    log.append(e)
+    return e
+
+
 def run_experiment(key, title, horizon, dfs):
     hit, base = [], []
     for d in dfs.values():
@@ -281,7 +293,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     def act(kind, text, xp=0, place="desk"):
         # the real time of each step (never a made-up one): the session start plus the time really spent
         clock[0] = max(clock[0], now + dt.timedelta(seconds=time.monotonic() - t0))
-        log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
+        log_push(log, {"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
@@ -419,7 +431,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
 
     def act(kind, text, xp=0, place="desk"):
         clock[0] = max(clock[0], now + dt.timedelta(seconds=time.monotonic() - t0))
-        log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
+        log_push(log, {"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 
@@ -490,7 +502,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
 
     def act(kind, text, xp=0, place="desk"):
         clock[0] = max(clock[0], now + dt.timedelta(seconds=time.monotonic() - t0))
-        log.append({"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": ("شاديه: " + text) if kind.startswith(("shadia", "scan", "promote")) else text, "xp": xp})
+        log_push(log, {"t": clock[0].isoformat(timespec="minutes"), "kind": kind, "place": place, "text": ("شاديه: " + text) if kind.startswith(("shadia", "scan", "promote")) else text, "xp": xp})
         st["xp"] = st.get("xp", 0) + xp
         st.setdefault("counts", {})[kind] = st["counts"].get(kind, 0) + 1
 

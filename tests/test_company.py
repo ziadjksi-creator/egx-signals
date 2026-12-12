@@ -90,7 +90,7 @@ def test_no_model_no_journal_no_rules():
     tree = ast.parse(open(os.path.join(ROOT, "engine/company.py"), encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "re", "zoneinfo:ZoneInfo", ":team", ":shadia", ":designer", ":inventor"}, mods
+    assert mods <= {"datetime", "re", "zoneinfo:ZoneInfo", ":team", ":shadia", ":designer", ":inventor", ":salim_ideas"}, mods
 
 
 def test_a_plan_written_by_the_night_round_never_shows_a_negative_age():

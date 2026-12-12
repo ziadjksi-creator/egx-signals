@@ -30,7 +30,8 @@ from . import evolution
 from . import shady_mind as sm
 
 NAME, ROLE = "يوسف", "المخترع"
-PER_NIGHT, SEED_MAX, LEDGER_MAX = 12, 2, 80
+PER_NIGHT, SEED_MAX, LEDGER_MAX = 12, 2, 240
+SESSIONS_PER_NIGHT = 4   # 1.1.0: up to 4 night rounds of PER_NIGHT each (1.0.2: one a night, so 12 ideas a day at most)
 EDGE = (0.2, 0.8)                     # the bottom and top fifth of a feature's range (training rows)
 CONTEXT = ("mkt_breadth", "mkt_ret5", "rel5", "rank_ret20")
 NEW_TOOLS = ("mkt_breadth", "mkt_ret5", "rel5", "rank_ret20", "rank_vol", "vol20", "streak")
@@ -126,15 +127,29 @@ def candidates(st, pool, rng):
         ca, cb = _cond(pool, a, sa), _cond(pool, b, sb)
         pairs_out.append({"when": [ca, cb], "horizon": int(rng.choice([5, 10])), "kind": "زوج جديد",
                     "why": f"محدش في الفريق جرّب يجمع «{sm.FEATURES[a]}» مع «{sm.FEATURES[b]}» قبل كده: {_side_ar(a, ca['op'])} و{_side_ar(b, cb['op'])}"})
+    # 1.1.0, a third kind: his own best inventions (a positive training score, two conditions) asked a third question,
+    # with a feature that is neither in them nor a market-context one (those are the first kind's)
+    deep = []
+    mine = sorted((x for x in state(st)["ledger"] if (x.get("fit") or 0) > 0 and len(x.get("when") or []) == 2
+                   and all(w["f"] in pool.q for w in x["when"])), key=lambda x: -x["fit"])[:3]
+    for x in mine:
+        have = {w["f"] for w in x["when"]}
+        rest = [f for f in feats if f not in have and f not in CONTEXT]
+        if not rest:
+            continue
+        f = rest[int(rng.integers(len(rest)))]
+        c = _cond(pool, f, int(rng.integers(2)))
+        deep.append({"when": [dict(w) for w in x["when"]] + [c], "horizon": x.get("horizon", 5), "kind": "شرط تالت",
+                     "why": f"اختراعي «{str(x.get('title'))[:60]}» طلع كويس على التدريب. سألت: يا ترى أحسن لما {_side_ar(f, c['op'])}؟"})
     half = PER_NIGHT // 2      # half the night for what works in a new context, half for the empty places
-    return out[:half] + pairs_out + out[half:]
+    return out[:half] + deep[:2] + pairs_out + out[half:] + deep[2:]
 
 
 def night(st, dfs, today, now_iso, act=None):
     """One night of inventing (once a day). Returns a summary dict, or None when there is no table yet."""
     inv = state(st)
     do_tasks(st, today, now_iso, act)
-    if inv.get("last") == today:
+    if inv.get("last") == today and int(inv.get("sessions_today", 0)) >= SESSIONS_PER_NIGHT:
         return None
     evo = st.get("evo")
     if not evo:
@@ -143,10 +158,12 @@ def night(st, dfs, today, now_iso, act=None):
     if pool is None:
         return None
     from . import shadia, team   # late import: team reads this module
+    first = inv.get("last") != today
+    inv["sessions_today"] = 1 if first else int(inv.get("sessions_today", 0)) + 1
     inv["last"] = today
-    inv["nights"] += 1
+    inv["nights"] += int(first)
     cov = coverage(st, pool.feats)
-    rng = np.random.default_rng(zlib.crc32(f"y|{today}|{inv['nights']}".encode()))
+    rng = np.random.default_rng(zlib.crc32(f"y|{today}|{inv['nights']}|{inv['sessions_today']}".encode()))
     dead = set(evo.get("graveyard", [])) | {x["sig"] for x in inv["ledger"]}
     dead |= {evolution.sig(g, pool) for g in evo.get("pop", []) if g.get("when") and all(w["f"] in pool.q for w in g["when"])}
     tried = []

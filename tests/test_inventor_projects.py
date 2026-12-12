@@ -55,7 +55,10 @@ def test_he_maps_what_was_tried_and_invents_in_the_empty_places():
     assert 0 <= cov["pct"] <= 100 and cov["pairs"] == len(evolution.pool_for(dfs, st["evo"]).feats) * (cov["feats"] - 1) // 2
     assert all(s["origin"] == "invent" for s in st["evo"]["seeds"]) and len(st["evo"]["seeds"]) <= inventor.SEED_MAX
     assert any(m["from"] == "يوسف" and m["kind"] == "invent" for m in st["team"]["room"])
-    assert inventor.night(st, dfs, "2026-12-11", "2026-12-11T03:00:00", act) is None   # once a night
+    for _ in range(inventor.SESSIONS_PER_NIGHT - 1):   # 1.1.0: up to 4 sessions a night, then he stops
+        assert inventor.night(st, dfs, "2026-12-11", "2026-12-11T03:00:00", act)
+    assert inventor.night(st, dfs, "2026-12-11", "2026-12-11T03:00:00", act) is None
+    assert st["inventor"]["nights"] == 1 and st["inventor"]["tried"] > 12
     # her next round takes his seeds as founders, and the search remembers where they came from
     live(dfs, rounds=1, st=st, start=5)
     assert any("invent" in (g.get("anc") or []) for g in st["evo"]["pop"]) or any(x["fate"] == "اتدفنت في البحث" for x in inv["ledger"]) \

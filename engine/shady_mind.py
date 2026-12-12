@@ -230,8 +230,18 @@ TOUR_WORDS = ("الاسهم", "الأسهم", "السوق", "البورصة", "�
 TODAY_WORDS = ("انهارده", "النهارده", "اليوم", "حالتهم", "حالة", "دلوقتي", "كل")
 
 
-def wants_tour(q):
-    return any(w in q for w in TOUR_WORDS) and any(w in q for w in TODAY_WORDS)
+_TOUR_RE = re.compile(r"(?:كل|جميع)\s+(?:ال)?[أا]سهم|(?:الأسهم|الاسهم|السوق|البورصة)\s+(?:كلها\s+)?(?:النهارده|انهارده|اليوم|دلوقتي)"
+                      r"|(?:حالة|حالتهم)\s+(?:السوق|الأسهم|الاسهم)")
+
+
+def wants_tour(q, src=None):
+    """'study all the stocks today' asks for the app's own numbers. Up to 1.0.2 any question with "السوق" and "كل"
+    anywhere matched ("السوق كله" in Nader's question about common days), so the team's data questions were answered
+    by a tour of today's prices. Now: an explicit phrase only, and never a question from a team member (those are
+    data questions for the price lab, engine/quant.py)."""
+    if src in ("نادر", "رشيد", "شاديه", "يوسف"):
+        return False
+    return bool(_TOUR_RE.search(q or ""))
 
 
 def market_tour(sig):
@@ -530,6 +540,95 @@ def take_inbox(st, today, act, teach_topic=None):
     return n
 
 
+def test_and_send(st, idea, dfs, act, today, now_iso=None, key=None, source_topic=None, author="شادي", ask_second=True, extra=None):
+    """Test an idea on every stock's history, keep the experiment (it counts as one more try, so the bar rises),
+    and send it to Shadia when it looks promising. Every experiment counts in the number of tries behind her bar. Shared by his web study, the price lab and the anomaly catalog."""
+    act("experiment_start", f"قرر يختبر فكرة: {idea['title'][:70]}", 0, "board")
+    opinion = second_opinion(key, idea) if (key and ask_second) else None
+    if opinion:
+        act("second_opinion", f"سأل {opinion['by']} عن الفكرة: {opinion['note'][:90]}", 2, "board")
+    r = run_idea(idea, dfs)
+    if not r:
+        return None
+    rec = dict(idea, **r, date=today, author=author, rule=describe_idea(idea), key="idea:" + idea["title"][:40],
+               source_topic=source_topic, second_opinion=opinion)
+    rec.update(extra or {})
+    rec.setdefault("title", idea["title"])
+    st.setdefault("experiments", []).append(rec)
+    from . import shadia, team   # late import: shadia reads this module's features
+    elig = (rec.get("t") or 0) >= 2 and (rec.get("diff_pct") or 0) > 0 and (rec.get("n") or 0) >= shadia.MIN_N and rec.get("when") \
+        and idea.get("side", "buy") == "buy"
+    go, why = team.should_send(st, rec) if elig else (False, None)
+    sent = None
+    if go:
+        sent = shadia.enqueue(st, rec, today, by=author, extra=dict({"explore": True} if why else {}, **({"anomaly": idea["anomaly"]} if idea.get("anomaly") else {})))
+        if sent:
+            team.on_sent(st, sent, today, now_iso or today)
+    elif why:
+        act("team", f"قرر ما يبعتش فكرته لشاديه: {why[:90]}", 2, "desk")
+    if idea.get("side", "buy") == "buy":
+        from . import evolution   # his idea also joins her population as a founder to be refined and mated
+        evolution.seed(st, {k: idea[k] for k in ("title", "when", "horizon")})
+    msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"
+           if r.get("avg_pct") is not None else f"نتيجة فكرته: {r['verdict']}")
+    act("experiment", msg, 25, "board")
+    rec["sent"] = bool(sent)
+    return rec
+
+
+QUANT_PER_ROUND = 3
+
+
+def lab_round(st, dfs, act, today, now_iso=None):
+    """1.1.0: the team's data questions answered on the prices (engine/quant.py), without the web or a model, and
+    two entries of the documented-effects catalog (engine/anomalies.py) tested. Returns what was done."""
+    from . import quant, anomalies
+    out = {"answered": 0, "anomalies": 0, "ideas": 0, "sent": 0}
+    if not dfs:
+        return out
+    q = st.setdefault("curiosity", [])
+    lib = st.setdefault("library", [])
+    again = [x["q"] for x in q if x.get("from") in quant.TEAM_FROM and quant.recent(st, x["q"], today)]
+    q[:] = [x for x in q if x["q"] not in again]   # answered on the prices this week: the answer is in his library
+    for item in [x for x in q if x.get("from") in quant.TEAM_FROM][:QUANT_PER_ROUND]:
+        try:
+            res = quant.answer(st, item, dfs)
+        except Exception as e:  # noqa: BLE001
+            act("lab_fail", f"معمل الأسعار ما عرفش يحسب ({str(e)[:40]})", 0, "screen")
+            continue
+        if not res:
+            continue
+        act("lab", f"حسب على الأسعار سؤال {item.get('from')}: {item['q'][:70]}", 10, "screen")
+        lib.append({"date": today, "topic": item["q"], "from": item.get("from"), "summary": res["summary"][:900],
+                    "points": [str(x)[:240] for x in res["points"]][:5], "sources": [{"title": quant.SRC_TITLE, "uri": ""}],
+                    "model": "حساب على الأسعار (من غير نموذج)", "checked": "أرقام محسوبة من الأسعار نفسها", "lab": res["kind"],
+                    "ref": res.get("ref"), "numbers": res.get("numbers")})
+        q[:] = [x for x in q if x["q"] != item["q"]]
+        out["answered"] += 1
+        for idea in res["ideas"][:2]:
+            v = valid_idea(idea)
+            if v:
+                rec = test_and_send(st, v, dfs, act, today, now_iso, source_topic=item["q"], ask_second=False, extra={"lab": res["kind"]})
+                out["ideas"] += 1
+                out["sent"] += int(bool(rec and rec.get("sent")))
+    led = st.setdefault("anomalies", {})
+    for idea in anomalies.pick(st, dfs, today):
+        rec = test_and_send(st, {k: idea[k] for k in ("title", "when", "horizon")} | {"side": idea["side"], "anomaly": idea["anomaly"]},
+                            dfs, act, today, now_iso, source_topic=f"مكتبة الظواهر: {idea['source']}", ask_second=False,
+                            extra={"source": idea["source"], "source_kind": idea["source_kind"], "approx": idea["approx"]})
+        out["anomalies"] += 1
+        if not rec:
+            continue
+        v = anomalies.verdict(rec, idea["side"])
+        led[idea["anomaly"]] = {"date": today, "title": idea["title"], "source": idea["source"], "kind": idea["source_kind"],
+                                "approx": idea["approx"], "rule": rec["rule"], "horizon": idea["horizon"], "n": rec.get("n"),
+                                "t": rec.get("t"), "diff_pct": rec.get("diff_pct"), "verdict": v, "sent": rec.get("sent", False),
+                                "tests": int((led.get(idea["anomaly"]) or {}).get("tests", 0)) + 1}
+        out["sent"] += int(bool(rec.get("sent")))
+        act("anomaly", f"اختبر ظاهرة من الأبحاث ({idea['source']}): {v}", 8, "board")
+    return out
+
+
 def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, now_iso=None):
     """Pick topics (owner's lessons first, then his own questions, then the curriculum), study them on the
     web, keep sources, add the questions they raised, and test any idea they produced."""
@@ -542,6 +641,10 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
     done_q = {x["topic"] for x in lib}
     from . import company   # late import (0.89.0): Rashid screens his own questions before he spends a study on them
     company.screen(st, today, now_iso or today, act)
+    lab = lab_round(st, dfs, act, today, now_iso) if dfs else None   # 1.1.0: the price lab first, no web or model needed
+    if lab:
+        st.setdefault("lab", {}).update(last=today, **{k: int((st.get("lab") or {}).get(k, 0)) + v for k, v in lab.items()})
+    done_q = {x["topic"] for x in lib}
     picked = [x for x in q if x["q"] not in done_q][:max_topics]
     if not key or not picked:
         if picked:
@@ -551,7 +654,7 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
         mine = item.get("from") == TASK_FROM
         if mine:
             task_set(st, item["q"], "doing", today)
-        if sig and wants_tour(item["q"]):   # "study all the stocks today": the app's own numbers, not the web
+        if sig and wants_tour(item["q"], item.get("from")):   # "study all the stocks today": the app's own numbers, not the web
             e = tour(st, key, sig, act, today, force=True)
             if e:
                 lib.append({"date": today, "topic": item["q"], "from": item.get("from"), "summary": e["summary"],
@@ -611,29 +714,6 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
             act("curious", f"كتب {len(new_q)} سؤال جديد عايز يعرفهم", 4, "desk")
         idea = valid_idea(J.get("idea"))
         if idea and dfs:
-            act("experiment_start", f"قرر يختبر فكرة اتعلمها: {idea['title'][:70]}", 0, "board")
-            opinion = second_opinion(key, idea)
-            if opinion:
-                act("second_opinion", f"سأل {opinion['by']} عن الفكرة: {opinion['note'][:90]}", 2, "board")
-            r = run_idea(idea, dfs)
-            if r:
-                rec = dict(idea, **r, date=today, author="شادي", rule=describe_idea(idea), key="idea:" + idea["title"][:40],
-                           source_topic=item["q"], second_opinion=opinion)
-                rec.setdefault("title", idea["title"])
-                st.setdefault("experiments", []).append(rec)
-                from . import shadia, team   # late import: shadia reads this module's features
-                elig = (rec.get("t") or 0) >= 2 and (rec.get("diff_pct") or 0) > 0 and (rec.get("n") or 0) >= shadia.MIN_N and rec.get("when")
-                go, why = team.should_send(st, rec) if elig else (False, None)
-                if go:
-                    p = shadia.enqueue(st, rec, today, extra={"explore": True} if why else None)
-                    if p:
-                        team.on_sent(st, p, today, now_iso or today)
-                elif why:
-                    act("team", f"قرر ما يبعتش فكرته لشاديه: {why[:90]}", 2, "desk")
-                from . import evolution   # his idea also joins her population as a founder to be refined and mated
-                evolution.seed(st, idea)
-                msg = (f"نتيجة فكرته: {r['verdict']} ({r.get('avg_pct')}% مقابل {r.get('base_pct')}%، {r['n']} حالة)"
-                       if r.get("avg_pct") is not None else f"نتيجة فكرته: {r['verdict']}")
-                act("experiment", msg, 25, "board")
+            test_and_send(st, idea, dfs, act, today, now_iso, key=key, source_topic=item["q"])
     st["curiosity"] = q[:60]
     st["library"] = lib[-120:]

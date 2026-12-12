@@ -149,6 +149,25 @@ def check(idea, dfs, n_tested, evo=None, bar_bonus=0.0):
 
 
 # ---------- the pipeline ----------
+def family(p):
+    """An idea's family: the same conditions (feature and direction) and the same holding period."""
+    return tuple(sorted((w["f"], w["op"]) for w in p.get("when") or [])), int(p.get("horizon", 5))
+
+
+NEAR_TOL = 0.06
+
+
+def near_copy(a, b, tol=NEAR_TOL):
+    """True when b is a's family with every threshold within 6% (1.1.0). Up to 1.0.2 the daily candle scan took the
+    20%/80% percentiles of a history that grows by a day, so "body > 1.522", "> 1.524" and "> 1.589" each went into
+    the pipeline as a new idea and were tested and followed as three: the same bet counted three times."""
+    if family(a) != family(b):
+        return False
+    wa = sorted(a["when"], key=lambda w: (w["f"], w["op"]))
+    wb = sorted(b["when"], key=lambda w: (w["f"], w["op"]))
+    return all(abs(float(x["v"]) - float(y["v"])) <= tol * max(abs(float(x["v"])), abs(float(y["v"])), 1.0) for x, y in zip(wa, wb))
+
+
 def enqueue(st, rec, today, by="شادي", extra=None):
     """Put an idea he tested into the pipeline when it looks promising: enough cases, positive, t >= 2."""
     when = rec.get("when") or []
@@ -157,6 +176,10 @@ def enqueue(st, rec, today, by="شادي", extra=None):
     pipe = st.setdefault("pipeline", [])
     key = "|".join(f"{w['f']}{w['op']}{w['v']:g}" for w in when) + f"|{rec.get('horizon', 5)}"
     if any(p["key"] == key for p in pipe):
+        return None
+    cand = {"when": when, "horizon": rec.get("horizon", 5)}
+    if any(near_copy(cand, p) for p in pipe):   # 1.1.0: the same idea with a threshold moved a hair is not a new idea
+        st.setdefault("shadia", {})["near_copies"] = int((st.get("shadia") or {}).get("near_copies", 0)) + 1
         return None
     p = {"key": key, "title": str(rec.get("title") or rec.get("rule") or key)[:160], "when": when, "horizon": rec.get("horizon", 5),
          "found_by": by, "date": today, "status": "جديدة", "first": {"n": rec["n"], "t": rec.get("t"), "diff_pct": rec.get("diff_pct")}}

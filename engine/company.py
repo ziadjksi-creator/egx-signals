@@ -139,21 +139,24 @@ def kpis(st, who, today):
         plan = t.get("plan") or {}
         age = _days(plan.get("date"), today)
         age = None if age is None else max(0, age)
-        asked = [q for q in (plan.get("study") or [])]
-        studied = {x.get("topic") for x in lib}
-        wait_q = {x.get("q") for x in st.get("curiosity", [])}
-        done = sum(1 for q in asked if q in studied)
-        followed = sum(1 for q in asked if q in studied or q in wait_q)
+        team_from = ("نادر", "رشيد", "شاديه")
+        answered = [x for x in lib if x.get("from") in team_from and (_days(x.get("date"), today) or 0) <= 14]
+        waiting = [x for x in st.get("curiosity", []) if x.get("from") in team_from]
+        done = len(answered)
+        asked = answered + waiting
+        followed = len(asked)
         weeks = C(st)["weeks"]
         g_now = (t.get("goal") or {}).get("pct")
         g_prev = weeks[-1].get("goal") if weeks else None
         return [_kpi("خطته متجددة (من كام يوم)", age, 1, " يوم", up=False, basis=f"آخر خطة {plan.get('date') or 'لسه'}"),
-                _kpi("أسئلته لشادي داخلة الشغل", _pct(followed, len(asked)) if asked else None, 100, "%",
-                     basis=f"{done} اتذاكرت و{followed - done} في الطابور من {len(asked)}", n=len(asked)),
+                # 1.1.0: answered, not "in the queue" (a question waiting in the queue counted as done and the card read
+                # 100% while none of them had an answer)
+                _kpi("أسئلته لشادي اتجاوبت", _pct(done, len(asked)) if asked else None, 60, "%",
+                     basis=f"{done} اتجاوبت و{followed - done} لسه في الطابور من {len(asked)}", n=len(asked)),
                 _kpi("الهدف اتقدم عن الأسبوع اللي فات", None if g_prev is None or g_now is None else g_now - g_prev, 1, " نقطة",
                      basis=f"الهدف دلوقتي {g_now}%" + (f" والأسبوع اللي فات {g_prev}%" if g_prev is not None else ""))]
     if who == "سليم":
-        from . import designer
+        from . import designer, salim_ideas as si
         d = designer.D(st)
         a = d.get("audit") or {}
         ch = [c for c in d.get("changes", []) if not c.get("undo_of")]
@@ -161,7 +164,9 @@ def kpis(st, who, today):
         return [_kpi("التطبيق عدّى معايير التصميم", a.get("score") if a.get("n") else None, 90, "%",
                      basis=f"{a.get('ok', 0)} من {a.get('n', 0)} معيار", n=a.get("n")),
                 _kpi("تغييراته اللي اترجعت", _pct(back, len(ch)) if ch else None, 10, "%", up=False,
-                     basis=f"{back} من {len(ch)} تغيير", n=len(ch))]
+                     basis=f"{back} من {len(ch)} تغيير", n=len(ch)),
+                _kpi("أفكاره النهارده (قبل ما يريّح)", si.today_count(d, today), si.DAILY_TARGET, "",
+                     basis="أفكار بقياس من كود الصفحة أو بحث بمصادر، من غير تكرار")]
     if who == "يوسف":
         from . import inventor
         inv = inventor.state(st)
@@ -269,11 +274,7 @@ def review(st, today, now_iso, act=None, force=False):
     stat = {k: status_of(v) for k, v in cards.items()}
     ranked = sorted((k for k in CHARTER if stat[k]["of"]), key=lambda k: (-stat[k]["met"] / stat[k]["of"], -stat[k]["of"]))
     star = ranked[0] if ranked and stat[ranked[0]]["met"] else None
-    focus = {}
-    for k, ks in cards.items():
-        miss = next((x for x in ks if x["ok"] is False), None)
-        if miss:
-            focus[k] = f"{miss['ar']}: {_fmt(miss['v'], miss['unit'])} والمطلوب {'≥' if miss['up'] else '≤'} {_fmt(miss['target'], miss['unit'])}"
+    focus = _focus(cards)
     goal = (tm.T(st).get("goal") or {}).get("pct")
     snap = {"date": today, "goal": goal, "star": star, "focus": focus,
             "kpi": {k: [[x["ar"], x["v"], x["ok"]] for x in ks] for k, ks in cards.items()}}
@@ -289,6 +290,15 @@ def review(st, today, now_iso, act=None, force=False):
     if act:
         act("council", "رشيد عمل المراجعة الأسبوعية للفريق بالأرقام", 3, "board")
     return snap
+
+
+def _focus(cards):
+    focus = {}
+    for k, ks in cards.items():
+        miss = next((x for x in ks if x["ok"] is False), None)
+        if miss:
+            focus[k] = f"{miss['ar']}: {_fmt(miss['v'], miss['unit'])} والمطلوب {'≥' if miss['up'] else '≤'} {_fmt(miss['target'], miss['unit'])}"
+    return focus
 
 
 def _fmt(v, unit):
@@ -313,9 +323,9 @@ def view(st, today=None):
     c = C(st)
     last = c["weeks"][-1] if c["weeks"] else None
     prev = c["weeks"][-2] if len(c["weeks"]) > 1 else None
-    people = {}
+    people, cards = {}, {}
     for k, ch in CHARTER.items():
-        ks = kpis(st, k, today)
+        ks = cards[k] = kpis(st, k, today)
         trend = None
         if last and prev:
             a = sum(1 for x in last["kpi"].get(k, []) if x[2])
@@ -323,5 +333,8 @@ def view(st, today=None):
             trend = a - b
         people[k] = dict(ch, dept=next(d["ar"] for d in ORG if k in d["members"]), kpis=ks, status=status_of(ks),
                          did=did(st, k, today), next=nxt(st, k, today), star=bool(last and last.get("star") == k), trend=trend)
+    if last:   # 1.1.0: the weekly snapshot keeps its star and date, but its focus lines are today's numbers (the snapshot's
+        # own numbers went stale within hours: "سليم 56%" while his audit said 89%)
+        last = dict(last, focus=_focus(cards), focus_at=today)
     return {"name": NAME, "owner": OWNER, "goal_ar": GOAL_AR, "org": ORG, "people": people, "today": today,
             "review": last, "weeks": len(c["weeks"]), "screen": c["screen"]}

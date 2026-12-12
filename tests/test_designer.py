@@ -150,11 +150,17 @@ def test_study_budget_sources_and_no_key(monkeypatch):
     assert d.study(st, None, TODAY, NOW) is None and not calls        # nights: no key, no call
     e = d.study(st, "k", TODAY, NOW)
     assert e and e["sources"] and calls
-    assert d.study(st, "k", TODAY, NOW) is None and len(calls) == 1      # one a day
+    from engine import salim_ideas as si
+    while d.study(st, "k", TODAY, NOW):           # 1.1.0: while today's ideas are short of 10, up to 4 studies a day
+        pass
+    assert len(calls) == si.STUDIES_WHILE_SHORT
     council.add_task(st, d.SALIM, None, "[سليم] الهزاز في iOS", TODAY)
-    assert d.study(st, "k", TODAY, NOW)["from"] == "طلب من صاحب البرنامج" and len(calls) == 2   # the owner's topic adds one
+    assert d.study(st, "k", TODAY, NOW)["from"] == "طلب من صاحب البرنامج" and len(calls) == si.STUDIES_WHILE_SHORT + 1   # the owner's topic adds one
     assert st["tasks"][0]["status"] == "done"
-    assert d.study(st, "k", "2026-12-12", NOW) and len(calls) == 3
+    st2 = _st()                                   # once the day's ideas are done: one study a day
+    st2["design"] = {"ideas": [{"id": f"i:{k}", "date": "2026-12-12", "title": f"x{k}", "status": "معروض عليك"} for k in range(10)]}
+    calls.clear()
+    assert d.study(st2, "k", "2026-12-12", NOW) and d.study(st2, "k", "2026-12-12", NOW) is None and len(calls) == 1
 
 
 def test_study_without_sources_is_not_kept(monkeypatch):
@@ -189,7 +195,7 @@ def test_designer_touches_no_rules_money_or_page_code():
     tree = ast.parse(src)
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "gzip", "json", "os", "re", ":team", ":council", ":shady_mind"}, mods
+    assert mods <= {"datetime", "gzip", "json", "os", "re", ":team", ":council", ":shady_mind", ":salim_ideas"}, mods
     writes = [n for n in ast.walk(tree) if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "open" and len(n.args) > 1
               and isinstance(n.args[1], ast.Constant) and "w" in n.args[1].value]
     assert len(writes) == 1                                             # docs/design.json only, never index.html

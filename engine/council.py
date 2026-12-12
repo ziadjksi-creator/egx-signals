@@ -22,6 +22,7 @@ fixed here (Shadia re-checks an idea, Nader attacks one, Rashid re-plans or puts
 
 Hard limits: nothing here changes a trading rule, the account or money, or calls a model.
 """
+import json
 import math
 import re
 
@@ -57,7 +58,7 @@ def _short(title, n=60):
 def _obs(idea, dfs, min_len=260):
     """Per case: forward return (close to close), month, day, next-open return and whether it opened too high."""
     h = int(idea.get("horizon", 5))
-    R, HIT, MON, DAY, E, SKIP = [], [], [], [], [], []
+    R, HIT, MON, DAY, E, SKIP, BR, LQ = [], [], [], [], [], [], [], []
     for d in (dfs or {}).values():
         if len(d) < max(min_len, h + 2):
             continue
@@ -85,9 +86,14 @@ def _obs(idea, dfs, min_len=260):
         E.append(e[ok])
         with np.errstate(invalid="ignore"):
             SKIP.append((g > GAP_SKIP)[ok])
+        BR.append(np.asarray(F.get("mkt_breadth", np.full(n, np.nan)), float)[ok])
+        v = d["volume"].to_numpy(float) if "volume" in d else np.full(n, np.nan)
+        with np.errstate(invalid="ignore"):
+            tv = float(np.nanmean(c * v)) if np.isfinite(v).any() else np.nan
+        LQ.append(np.full(int(ok.sum()), tv))   # the stock's average traded value (price x volume) over its history
     if not R:
         return None
-    return tuple(np.concatenate(x) for x in (R, HIT, MON, DAY, E, SKIP))
+    return tuple(np.concatenate(x) for x in (R, HIT, MON, DAY, E, SKIP, BR, LQ))
 
 
 def _ym(k):
@@ -101,7 +107,7 @@ def devil(idea, dfs):
     full = shadia._diff(o[0], o[1]) if o else None
     if not full or full["n"] < shadia.MIN_N:
         return {"ok": None, "n": (full or {}).get("n", 0), "checks": [{"key": "data", "ok": None, "ar": "الحالات قليلة: مقدرش أحكم"}]}
-    r, hit, mon, day, e, skip = o
+    r, hit, mon, day, e, skip, br, lq = o
     base = float(r.mean())
     ex = r[hit] - base
     checks = []
@@ -151,13 +157,55 @@ def devil(idea, dfs):
         checks.append({"key": "entry", "ok": ok,
                        "ar": f"لو دخلت من فتح اليوم اللي بعده زي دفتر الأفكار (ومن غير الأيام اللي بتفتح أعلى 1.5%، ودي {sk}% من الإشارات): "
                              f"متوسط الصفقة {avg:+.2f}% (أي يوم {base_e:+.2f}%) وبعد العمولات {net:+.2f}%"})
-    judged = [c for c in checks if c["ok"] is not None]
+    # 4 and 5 (1.1.0): two more questions. They are reported and become study questions, but they do not count in
+    # his verdict: his verdict blocks a proposal to the rules, and a new gate there is the owner's call.
+    checks += _regime_check(r, hit, br) + _liquidity_check(r, hit, lq)
+    judged = [c for c in checks if c["ok"] is not None and not c.get("soft")]
     return {"ok": (all(c["ok"] for c in judged) if judged else None), "n": full["n"], "checks": checks}
+
+
+REGIME_T, LIQ_MIN_N = 1.0, 30
+
+
+def _regime_check(r, hit, br):
+    """Does the edge live in more than one kind of market? The days are cut in three by the share of stocks above
+    their 50-day average (weak, middle, strong market); the edge has to be positive (t >= 1) in two of the three."""
+    ok_b = np.isfinite(br)
+    if int((hit & ok_b).sum()) < 3 * LIQ_MIN_N:
+        return [{"key": "regime", "ok": None, "soft": True, "ar": "الحالات قليلة أقسّمها على حالة السوق"}]
+    lo, hi = np.nanpercentile(br[ok_b], [33.3, 66.7])
+    parts, good = [], 0
+    for name, m in (("السوق الضعيف", ok_b & (br <= lo)), ("السوق العادي", ok_b & (br > lo) & (br <= hi)), ("السوق القوي", ok_b & (br > hi))):
+        d = shadia._diff(r, hit, m)
+        if d and d["n"] >= 10:
+            parts.append(f"{name} {d['diff']:+.2f}% (t={d['t']:.1f})")
+            good += int(d["diff"] > 0 and d["t"] >= REGIME_T)
+        else:
+            parts.append(f"{name}: حالات قليلة")
+    return [{"key": "regime", "ok": good >= 2, "soft": True,
+             "ar": "قسّمت الأيام على حالة السوق: " + "، ".join(parts) + ("" if good >= 2 else " (المطلوب تكسب في نوعين على الأقل)")}]
+
+
+def _liquidity_check(r, hit, lq):
+    """Does it work in the stocks one can trade? The edge in the busier half: stocks whose average traded value
+    (price x volume) is above the median stock's."""
+    fin = lq[np.isfinite(lq)]
+    if not len(fin):
+        return [{"key": "liquidity", "ok": None, "soft": True, "ar": "مفيش أحجام تداول أحكم منها"}]
+    m = np.isfinite(lq) & (lq >= float(np.median(np.unique(fin))))
+    d = shadia._diff(r, hit, m)
+    if not d or d["n"] < LIQ_MIN_N:
+        return [{"key": "liquidity", "ok": None, "soft": True, "ar": "حالاتها في الأسهم السايلة قليلة أحكم منها"}]
+    ok = bool(d["diff"] > 0 and d["t"] >= 2)
+    return [{"key": "liquidity", "ok": ok, "soft": True,
+             "ar": f"في نص الأسهم اللي متوسط تداولها أعلى الفرق {d['diff']:+.2f}% (t={d['t']:.1f}، {d['n']} حالة)" + ("" if ok else " (المطلوب t 2+ وفرق موجب)")}]
 
 
 DEVIL_Q = {"months": "ليه مكسب فكرة «{t}» متركّز في شهور قليلة؟ إيه اللي حصل في السوق ساعتها؟",
            "days": "هل فكرة «{t}» بتكسب بس في الأيام اللي السوق كله بيتحرك فيها مع بعض؟",
-           "entry": "إزاي ندخل فكرة «{t}» من غير ما فتحة اليوم اللي بعده تاكل مكسبها؟"}
+           "entry": "إزاي ندخل فكرة «{t}» من غير ما فتحة اليوم اللي بعده تاكل مكسبها؟",
+           "regime": "فكرة «{t}» بتشتغل في أنهي نوع سوق بالظبط، وإيه اللي بيحصل لها في الباقي؟",
+           "liquidity": "هل فكرة «{t}» بتكسب في الأسهم الصغيرة اللي صعب تتشري بس؟"}
 
 
 def _stale(dv, today):
@@ -179,7 +227,8 @@ def attack(st, p, dfs, today, now_iso, act=None, asked=None):
     nd["looked"] += 1
     nd["last"] = now_iso
     title = _short(p["title"])
-    fails = [x for x in res["checks"] if x["ok"] is False]
+    fails = [x for x in res["checks"] if x["ok"] is False and not x.get("soft")]
+    doubts = [x for x in res["checks"] if x["ok"] is False and x.get("soft")]
     pre = "زي ما طلبت: " if asked else ""
     if res["ok"] is False:
         nd["holes"] += 1
@@ -187,10 +236,10 @@ def attack(st, p, dfs, today, now_iso, act=None, asked=None):
         if act:
             act("council", f"نادر: لقى ثغرة في «{title}»", 3, "board")
         q = st.setdefault("curiosity", [])
-        for x in reversed(fails):   # inserted at the front one by one: reversed keeps his order
+        for x in reversed(fails + doubts):   # inserted at the front one by one: reversed keeps his order
             ask = DEVIL_Q.get(x["key"], "").format(t=title)
             if ask and ask not in {y.get("q") for y in q}:
-                _insert_front(q, {"q": ask, "why": "ثغرة لقاها نادر", "from": NADER})
+                _insert_front(q, {"q": ask, "why": "ثغرة لقاها نادر", "from": NADER, "ref": p.get("key"), "hole": x["key"]})
         tm.lesson(st, NADER, f"«{title}» فيها ثغرة: {fails[0]['ar'][:140]}", today, "devil")
         if p.get("status") == "متابعة":
             tm.say(st, tm.SHADIA, "devil_reply", f"هسيب «{title}» على الورق والواقع يحكم، بس مش هتتقترح للقواعد قبل ما ثغرة نادر تتقفل.",
@@ -198,8 +247,14 @@ def attack(st, p, dfs, today, now_iso, act=None, asked=None):
         elif p.get("status") == "ثابتة":
             tm.say(st, tm.SHADY, "devil_reply", f"هاخد ثغرة نادر في مراجعتي لـ «{title}» بكرة.", now_iso, to=NADER, ref=p.get("key"), reply_to=mid)
     elif res["ok"]:
-        tm.say(st, NADER, "devil", pre + f"دوّرت على ثغرات في «{title}» وملقتش: " + "؛ ".join(x["ar"] for x in res["checks"] if x["ok"]),
+        tm.say(st, NADER, "devil", pre + f"دوّرت على ثغرات في «{title}» وملقتش: " + "؛ ".join(x["ar"] for x in res["checks"] if x["ok"] and not x.get("soft"))
+               + (("، بس عندي شك: " + "؛ ".join(x["ar"] for x in doubts)) if doubts else ""),
                now_iso, to=tm.TEAM, ref=p.get("key"))
+        q = st.setdefault("curiosity", [])
+        for x in reversed(doubts):
+            ask = DEVIL_Q.get(x["key"], "").format(t=title)
+            if ask and ask not in {y.get("q") for y in q}:
+                _insert_front(q, {"q": ask, "why": "شك عند نادر", "from": NADER, "ref": p.get("key"), "hole": x["key"]})
         if act:
             act("council", f"نادر: دوّر على ثغرات في «{title}» وملقاش", 2, "board")
     else:
@@ -227,7 +282,7 @@ def holes(p):
     dv = p.get("devil") or {}
     if dv.get("ok") is not False:
         return []
-    return [{"key": "devil_" + x["key"], "ok": False, "ar": "نادر: " + x["ar"]} for x in dv.get("checks", []) if x["ok"] is False]
+    return [{"key": "devil_" + x["key"], "ok": False, "ar": "نادر: " + x["ar"]} for x in dv.get("checks", []) if x["ok"] is False and not x.get("soft")]
 
 
 def blocks_proposal(p):
@@ -297,8 +352,21 @@ def make_plan(st, today, now_iso, act=None, ask=None, focus=None):
     up = mk.get("up") if mk else None
     P = [p for p in st.get("pipeline", []) if p.get("status") in ("جديدة",) + LOOKED_AT]
     scored = sorted(((_score(p, up), p) for p in P), key=lambda x: (x[1].get("key") != fk, -x[0][0]))
-    rank = [{"key": p["key"], "title": _short(p["title"], 80), "score": sc, "why": "، ".join(why), "status": p.get("status")}
-            for (sc, why), p in scored[:6]]
+    # 1.1.0: near-copies (the same conditions with a threshold a hair apart) are one bet: the best of each family is
+    # ranked, and the rest are counted on it, so three copies of one idea never fill half the plan
+    fam, uniq = {}, []
+    for sc_p in scored:
+        p = sc_p[1]
+        head = next((h for h in uniq if shadia.near_copy(p, h[1])), None)
+        if head is None:
+            uniq.append(sc_p)
+            fam[p["key"]] = 0
+        else:
+            fam[head[1]["key"]] += 1
+    rank = [{"key": p["key"], "title": _short(p["title"], 80), "score": sc,
+             "why": "، ".join(why + ([f"ومعاها {fam[p['key']]} نسخة قريبة منها"] if fam.get(p["key"]) else [])),
+             "status": p.get("status"), "copies": fam.get(p["key"], 0)}
+            for (sc, why), p in uniq[:6]]
     new = [p for p in st.get("pipeline", []) if p.get("status") == "جديدة"]
     new.sort(key=lambda p: (p.get("key") != fk, -float(p.get("pred") or 0), -float((p.get("first") or {}).get("t") or 0)))
     queue = [p["key"] for p in new]
@@ -312,8 +380,9 @@ def make_plan(st, today, now_iso, act=None, ask=None, focus=None):
         fp = next((p for p in P if p["key"] == fk), None)
         if fp:
             asks.append(f"إيه اللي ممكن يبوّظ فكرة «{_short(fp['title'])}» اللي الفريق مركّز عليها الأسبوع ده؟")
+    from . import quant
     for a in asks:
-        if a not in {x.get("q") for x in q}:
+        if a not in {x.get("q") for x in q} and not quant.recent(st, a, today):   # 1.1.0: not again while this week's answer stands
             _insert_front(q, {"q": a, "why": "من خطة رشيد", "from": RASHID})
     team_q = [x for x in q if x.get("from") in (NADER, tm.SHADIA, RASHID)]
     rest = [x for x in q if x not in team_q]
@@ -338,9 +407,13 @@ def make_plan(st, today, now_iso, act=None, ask=None, focus=None):
         risks.append("مفيش أفكار في الطريق: شادي محتاج يذاكر ويجرّب أكتر")
     plan = {"date": today, "t": now_iso, "rank": rank, "rank_keys": [x["key"] for x in rank], "queue": queue, "study": study,
             "risks": risks[:4], "focus": old.get("focus") if fk else None}
-    sig = (tuple(plan["rank_keys"][:3]), tuple(queue[:3]), tuple(study), tuple(plan["risks"]), fk)
-    changed = sig != tuple(old.get("sig") or ()) or ask is not None
-    plan["sig"] = list(sig)
+    # 1.1.0: the plan is "new" only when what it decides changes (the ranking, her queue's head, the risks, the focus).
+    # The order of Shady's questions moves every round as he studies them, so it is no reason for a new version; and
+    # the signature is compared as plain JSON lists, because the stored one comes back from employee.json as lists
+    # (a tuple never equals a list, which made every round "a new plan").
+    sig = json.loads(json.dumps([plan["rank_keys"][:3], queue[:1], plan["risks"], fk], ensure_ascii=False))
+    changed = sig != old.get("sig") or ask is not None
+    plan["sig"] = sig
     c = t.setdefault("council", {})
     rd = c.setdefault("rashid", {"plans": 0})
     rd["last"] = now_iso

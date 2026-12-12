@@ -90,8 +90,8 @@ def test_tasks_are_parsed_by_member_and_idea():
 
 def test_nader_finds_no_hole_in_a_broad_edge():
     res = council.devil(_p(), _market(edge=0.5, seed=4, n=900))
-    assert res["ok"] is True and {c["key"] for c in res["checks"]} == {"months", "days", "entry"}
-    assert all(c["ok"] for c in res["checks"])
+    assert res["ok"] is True and {c["key"] for c in res["checks"]} >= {"months", "days", "entry"} and {c["key"] for c in res["checks"] if c.get("soft")} == {"regime", "liquidity"}
+    assert all(c["ok"] for c in res["checks"] if not c.get("soft"))
 
 
 def test_nader_catches_an_edge_made_in_two_months():
@@ -254,4 +254,4 @@ def test_council_calls_no_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/council.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"math", "re", "numpy", "datetime", ":shadia", ":team", ":shady_mind"}, mods
+    assert mods <= {"math", "re", "json", "numpy", "datetime", ":shadia", ":team", ":shady_mind", ":quant"}, mods
