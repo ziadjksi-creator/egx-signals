@@ -1,0 +1,221 @@
+"""تنبؤ: which liquid stocks are most likely to jump 5%+ in the next session.
+
+A gradient-boosting classifier learns P(next close >= today's close +5%) from today's price and volume only:
+the day's move and where it closed in its range, the gap, short and medium returns, volume against its average,
+RSI, distance from the 20 and 250-session highs, volatility, the up-streak, how close the stock is to the daily
+limit, and the whole market's move and breadth that day. Research shows "rose 5%+ yesterday" and "double volume"
+already carry some foresight (docs/movers.json); this puts them together.
+
+Honesty:
+- trained only on the in-sample years, judged only on the out-of-sample ones (the research's split);
+- the probability shown is the hit rate the model's score really had out of sample (calibration table), not the
+  raw model output;
+- a jump measured close to close partly happens at tomorrow's open. Someone who reads this in the evening buys at
+  the open, so the report also shows the open-to-close return of the flagged stocks: what one could have caught;
+- every evening's list is written down and judged the next session (docs/jumpcast.json), so the live record can
+  confirm or contradict the backtest. Nothing here places or changes a trade.
+"""
+import math
+import os
+import pickle
+
+import numpy as np
+import pandas as pd
+
+JUMP = 0.05
+FEATS = ["r1", "r3", "r5", "r20", "gap", "cpos", "vol_r", "vol_r5", "rsi", "d_hi20", "d_hi250", "vola20",
+         "streak", "near_lim", "mkt_r1", "mkt_breadth", "r1_rank", "liq"]
+MIN_PRICE = 1.0
+TOP = 8
+
+
+def _rsi(c, n=14):
+    d = c.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False).mean()
+    dn = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False).mean()
+    return 100 - 100 / (1 + up / dn.replace(0, np.nan))
+
+
+def features(frames):
+    """frames: {sym: OHLCV DataFrame}. Returns one long DataFrame (date, sym, FEATS..., nxt, oc_nxt)."""
+    C = pd.DataFrame({s: f["close"] for s, f in frames.items()}).sort_index()
+    O = pd.DataFrame({s: f["open"] for s, f in frames.items()}).reindex(C.index)
+    H = pd.DataFrame({s: f["high"] for s, f in frames.items()}).reindex(C.index)
+    L = pd.DataFrame({s: f["low"] for s, f in frames.items()}).reindex(C.index)
+    V = pd.DataFrame({s: f["volume"] for s, f in frames.items()}).reindex(C.index)
+    prev = C.shift(1)
+    r1 = C / prev - 1
+    val20 = (C * V).rolling(20, min_periods=10).mean()
+    liq = val20.rank(axis=1, pct=True)
+    ok = (liq >= 0.3) & (C >= MIN_PRICE)
+    vol20 = V.rolling(20, min_periods=10).mean().shift(1)
+    rng = (H - L).where(H > L)
+    up = (r1 > 0).astype(float)
+    streak = _streak(up)
+    bc = lambda ser: pd.DataFrame(np.repeat(ser.to_numpy()[:, None], C.shape[1], axis=1), index=C.index, columns=C.columns)  # noqa: E731
+    F = {
+        "r1": r1, "r3": C / C.shift(3) - 1, "r5": C / C.shift(5) - 1, "r20": C / C.shift(20) - 1,
+        "gap": O / prev - 1, "cpos": (C - L) / rng, "vol_r": np.log((V / vol20).replace(0, np.nan)),
+        "vol_r5": np.log((V.rolling(5).mean() / vol20).replace(0, np.nan)),
+        "rsi": pd.DataFrame({s: _rsi(C[s]) for s in C.columns}),
+        "d_hi20": C / H.rolling(20, min_periods=10).max() - 1, "d_hi250": C / H.rolling(250, min_periods=60).max() - 1,
+        "vola20": r1.rolling(20, min_periods=10).std(), "streak": streak,
+        "near_lim": (r1 >= 0.09).astype(float),
+        "mkt_r1": bc(r1.where(ok).mean(axis=1)),
+        "mkt_breadth": bc((r1 > 0).astype(float).where(ok).mean(axis=1)),
+        "r1_rank": r1.where(ok).rank(axis=1, pct=True), "liq": liq,
+    }
+    out = pd.concat({k: v.where(ok) for k, v in F.items()}, axis=1)
+    out = out.stack(level=1, future_stack=True)
+    out.index.names = ["date", "sym"]
+    out["nxt"] = (C.shift(-1) / C - 1).stack(future_stack=True).reindex(out.index)
+    out["oc_nxt"] = (C.shift(-1) / O.shift(-1) - 1).stack(future_stack=True).reindex(out.index)
+    out = out.dropna(subset=["r1", "r5", "vol_r", "liq"])
+    return out.replace([np.inf, -np.inf], np.nan)
+
+
+def _streak(up):
+    a = up.to_numpy(float)
+    out = np.zeros_like(a)
+    for j in range(a.shape[1]):
+        run = 0.0
+        for i in range(a.shape[0]):
+            run = run + 1 if a[i, j] == 1 else 0.0
+            out[i, j] = run
+    return pd.DataFrame(out, index=up.index, columns=up.columns)
+
+
+def _model():
+    from sklearn.ensemble import HistGradientBoostingClassifier
+    return HistGradientBoostingClassifier(max_iter=250, learning_rate=0.05, max_leaf_nodes=31, min_samples_leaf=200,
+                                          l2_regularization=1.0, random_state=7)
+
+
+def _auc(y, p):
+    y = np.asarray(y, bool)
+    n1, n0 = y.sum(), (~y).sum()
+    if not n1 or not n0:
+        return None
+    r = pd.Series(p).rank().to_numpy()
+    return float((r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
+def study(frames, split, fee_pct=1.2):
+    """Train before `split`, judge after it. Returns (model, report)."""
+    X = features(frames)
+    X = X[X["nxt"].notna()]
+    dates = X.index.get_level_values("date")
+    tr, te = X[dates < split], X[dates >= split]
+    m = _model()
+    m.fit(tr[FEATS], (tr["nxt"] >= JUMP).astype(int))
+    p = m.predict_proba(te[FEATS])[:, 1]
+    te = te.assign(p=p, hit=(te["nxt"] >= JUMP))
+    base = float(te["hit"].mean())
+    # calibration: the real hit rate in each score band, used to turn tomorrow's score into an honest chance
+    qs = np.unique(np.quantile(te["p"], [0, .5, .8, .9, .95, .98, .99, 1]))
+    te = te.assign(band=np.clip(np.searchsorted(qs, te["p"], side="right") - 1, 0, len(qs) - 2))
+    cal = []
+    for b, g in te.groupby("band"):
+        cal.append({"lo": round(float(qs[b]), 5), "hi": round(float(qs[b + 1]), 5), "n": int(len(g)),
+                    "hit_pct": round(float(g["hit"].mean() * 100), 1),
+                    "avg_next_pct": round(float(g["nxt"].mean() * 100), 2),
+                    "avg_open_close_pct": round(float(g["oc_nxt"].mean() * 100), 2)})
+    top = te.groupby(level="date", group_keys=False).apply(lambda g: g.nlargest(TOP, "p"))
+    days = top.index.get_level_values("date")
+    per_day = top.groupby(days)["oc_nxt"].mean()
+    oc_net = per_day - fee_pct / 100
+    n_eff = max(len(per_day), 1)
+    rep = {
+        "trained_until": str(pd.Timestamp(split).date()), "oos_days": int(te.index.get_level_values("date").nunique()),
+        "oos_rows": int(len(te)), "base_rate_pct": round(base * 100, 2), "auc": round(_auc(te["hit"], te["p"]) or 0, 3),
+        "top": {"n": int(len(top)), "hit_pct": round(float(top["hit"].mean() * 100), 1),
+                "lift": round(float(top["hit"].mean() / base), 2) if base else None,
+                "avg_next_pct": round(float(top["nxt"].mean() * 100), 2),
+                "avg_open_close_pct": round(float(top["oc_nxt"].mean() * 100), 2),
+                "net_open_close_pct": round(float(oc_net.mean() * 100), 2),
+                "t_net": round(float(oc_net.mean() / (oc_net.std(ddof=1) / math.sqrt(n_eff))), 2) if n_eff > 2 and oc_net.std(ddof=1) > 0 else None,
+                "gap_share_pct": round(float((top["nxt"].mean() - top["oc_nxt"].mean()) / top["nxt"].mean() * 100), 0) if top["nxt"].mean() > 0 else None},
+        "calibration": cal, "jump_pct": JUMP * 100, "per_day": TOP, "fee_pct": fee_pct,
+    }
+    return m, rep
+
+
+def chance(p, cal):
+    """Model score -> the hit rate that score band really had out of sample."""
+    for c in cal or []:
+        if c["lo"] <= p <= c["hi"] + 1e-12:
+            return c
+    return (cal or [{}])[-1] if cal and p > cal[-1]["hi"] else ((cal or [{}])[0])
+
+
+def save(model, path):
+    with open(path, "wb") as f:
+        pickle.dump(model, f)
+
+
+def load(path):
+    if not os.path.exists(path):
+        return None
+    with open(path, "rb") as f:
+        return pickle.load(f)   # noqa: S301 - written only by this repo's own research job
+
+
+def today(model, frames, rep, day):
+    """Tonight's list: the TOP stocks with the highest calibrated chance of a 5%+ jump next session."""
+    X = features(frames)
+    if X.empty:
+        return []
+    last = X.index.get_level_values("date").max()
+    if str(pd.Timestamp(last).date()) != day:
+        return []
+    T = X.xs(last, level="date").dropna(subset=["r1"])
+    if T.empty:
+        return []
+    p = model.predict_proba(T[FEATS])[:, 1]
+    T = T.assign(p=p).sort_values("p", ascending=False).head(TOP)
+    out = []
+    for s, r in T.iterrows():
+        c = chance(float(r["p"]), rep.get("calibration"))
+        out.append({"s": s, "score": round(float(r["p"]), 4), "chance_pct": c.get("hit_pct"),
+                    "base_pct": rep.get("base_rate_pct"), "avg_next_pct": c.get("avg_next_pct"),
+                    "avg_open_close_pct": c.get("avg_open_close_pct"),
+                    "why": {"r1": round(float(r["r1"]) * 100, 1), "vol_x": round(float(math.exp(r["vol_r"])), 1) if pd.notna(r["vol_r"]) else None,
+                            "rsi": round(float(r["rsi"]), 0) if pd.notna(r["rsi"]) else None,
+                            "d_hi20": round(float(r["d_hi20"]) * 100, 1) if pd.notna(r["d_hi20"]) else None}})
+    return out
+
+
+def log(st, day, picks, frames):
+    """Write tonight's list and judge earlier lists whose next session has closed."""
+    days = st.setdefault("days", [])
+    if day and picks and not any(d["date"] == day for d in days):
+        days.append({"date": day, "picks": [{"s": x["s"], "chance_pct": x["chance_pct"]} for x in picks]})
+    for d in days:
+        if d.get("done"):
+            continue
+        res = []
+        for x in d["picks"]:
+            f = frames.get(x["s"])
+            if f is None:
+                continue
+            idx = [str(t.date()) for t in f.index]
+            if d["date"] not in idx:
+                continue
+            i = idx.index(d["date"])
+            if i + 1 >= len(idx):
+                continue
+            c0, o1, c1 = float(f["close"].iloc[i]), float(f["open"].iloc[i + 1]), float(f["close"].iloc[i + 1])
+            x["next_pct"] = round((c1 / c0 - 1) * 100, 2)
+            x["open_close_pct"] = round((c1 / o1 - 1) * 100, 2) if o1 > 0 else None
+            x["hit"] = c1 / c0 - 1 >= JUMP
+            res.append(x)
+        if len(res) == len(d["picks"]) and res:
+            d["done"] = True
+            d["hits"] = sum(1 for x in res if x["hit"])
+    st["days"] = days[-250:]
+    done = [d for d in days if d.get("done")]
+    n = sum(len(d["picks"]) for d in done)
+    h = sum(d["hits"] for d in done)
+    st["live"] = {"days": len(done), "picks": n, "hits": h, "hit_pct": round(h / n * 100, 1) if n else None,
+                  "expected_pct": round(np.mean([x["chance_pct"] for d in done for x in d["picks"] if x.get("chance_pct") is not None]), 1) if n else None}
+    return st

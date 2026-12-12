@@ -1012,6 +1012,17 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                      "gate_open": {"n": len(g_open), "avg_gross_pct": avg(g_open)}}
     except Exception as e:  # noqa: BLE001
         errors.append(f"signals_bench: {type(e).__name__}: {str(e)[:80]}")
+    try:   # تنبؤ: P(5%+ jump next session), trained in-sample, judged out-of-sample (engine/jumpcast.py)
+        from engine import jumpcast
+        fr_ = {s_["sym"]: pd.DataFrame({k: s_[k] for k in ("open", "high", "low", "close", "volume")}, index=s_["dates"])
+               for s_ in stocks}
+        jm, jrep = jumpcast.study(fr_, pd.Timestamp(kb["split_date"]))
+        jumpcast.save(jm, os.path.join(ROOT, "data", "jumpcast_model.pkl"))
+        jrep["generated"] = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")
+        with open(os.path.join(out_dir, "jumpcast_study.json"), "w", encoding="utf-8") as f:
+            json.dump(jrep, f, ensure_ascii=False, indent=1)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
     try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?
         mv = movers.study(stocks, mkt, kb)
         keep = ("trades", "win_rate_pct", "cagr_pct", "total_return_pct", "max_drawdown_pct")

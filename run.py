@@ -790,6 +790,21 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             jr.record_shadow(journal, burst.candidates(fresh, scout["market"]), bar_date, book_name="burst")
         except Exception as e:  # noqa: BLE001
             errors.append(f"burst: {type(e).__name__}: {str(e)[:80]}")
+        try:   # تنبؤ: tonight's most likely 5%+ jumps, written down and judged next session (engine/jumpcast.py)
+            from engine import jumpcast
+            jm_ = jumpcast.load(os.path.join(ROOT, "data", "jumpcast_model.pkl"))
+            jrep_ = _load_json(os.path.join(out_dir, "jumpcast_study.json")) or {}
+            jpath = os.path.join(out_dir, "jumpcast.json")
+            jst = _load_json(jpath) or {}
+            picks_ = jumpcast.today(jm_, fresh, jrep_, bar_date) if jm_ is not None else []
+            jst = jumpcast.log(jst, bar_date, picks_, dfs)
+            if picks_:
+                jst["tonight"] = {"date": bar_date, "picks": picks_}
+            jst["study"] = {k: jrep_.get(k) for k in ("trained_until", "oos_days", "base_rate_pct", "auc", "top", "jump_pct", "per_day", "fee_pct")}
+            with open(jpath, "w", encoding="utf-8") as f:
+                json.dump(jst, f, ensure_ascii=False, indent=1)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
             pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
             mk = scout["market"]
