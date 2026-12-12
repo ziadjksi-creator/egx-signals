@@ -33,6 +33,7 @@ TRAIN_T, HOLD_T = 2.5, 1.5
 PER_ROUND = 3
 NIGHT_FACTORS = 6      # a night round judges this many (the catalog is done in three rounds, then a month later again)
 RETEST_DAYS = 30
+LAB_V = 2               # a record judged before the split fix (v1) is judged again
 
 
 # ---------- the price panel ----------
@@ -180,12 +181,20 @@ def split_at(index, train=TRAIN):
     return index[int(len(index) * train)] if len(index) else None
 
 
+def usable(P):
+    """The dates with at least MIN_STOCKS stocks priced: the 60/40 split is taken on these, not on every date any
+    stock ever traded (the first live night split on all dates, and the early sparse years made the "first 60%"
+    only a third of the usable days)."""
+    c = P["close"]
+    return c.index[c.notna().sum(axis=1) >= MIN_STOCKS]
+
+
 def judge(sig, ret, h=H, hold=True):
     """{train, hold, sign, verdict}: the factor on the first 60% of the dates, and (when it works there) once on the rest."""
     ic, sp = ic_series(sig, ret, h)
     if not len(ic):
         return {"train": None, "hold": None, "sign": 0, "verdict": "مفيش بيانات كفاية"}
-    cut = split_at(sig.index)
+    cut = split_at(ic.index)
     tr = stats(ic[ic.index < cut], sp[sp.index < cut])
     if not tr:
         return {"train": None, "hold": None, "sign": 0, "verdict": "مفيش بيانات كفاية"}
@@ -224,7 +233,7 @@ def line(rec):
 
 # ---------- شادي: the factor round ----------
 def _due(rec, today):
-    if not rec:
+    if not rec or int(rec.get("v", 1)) < LAB_V:
         return True
     try:
         return (pd.Timestamp(today) - pd.Timestamp(rec.get("date"))).days >= RETEST_DAYS
@@ -249,7 +258,7 @@ def factor_round(st, dfs, act, today, k=PER_ROUND):
         res = judge(s, R)
         prev = led.get(f["id"]) or {}
         rec = {"id": f["id"], "ar": f["ar"], "src": f["src"], "by": "شادي", "date": today, "h": H,
-               "stocks": int(P["close"].shape[1]), "tests": int(prev.get("tests", 0)) + 1, **res}
+               "stocks": int(P["close"].shape[1]), "tests": int(prev.get("tests", 0)) + 1, "v": LAB_V, **res}
         led[f["id"]] = rec
         cnt = st.setdefault("counts", {})
         cnt["experiment"] = int(cnt.get("experiment", 0)) + 1
@@ -373,7 +382,7 @@ def mine(dfs, seed=0, pop=GP_POP, gens=GP_GENS, seeds=()):
         return None, None, 0
     T = terminals(P)
     R = fwd(P)
-    cut = split_at(P["close"].index)
+    cut = split_at(usable(P))
     Rt = R[R.index < cut]
     seen, tried = {}, [0]
 
@@ -447,7 +456,7 @@ def miner_night(st, dfs, act, today):
     P = panel(dfs)
     sig = ev(best, terminals(P))
     res = judge(sig, fwd(P))
-    rec = {"date": today, "formula": show(best), "ar": show_ar(best), "by": "يوسف", "tried": tried, **res}
+    rec = {"date": today, "formula": show(best), "ar": show_ar(best), "by": "يوسف", "tried": tried, "v": LAB_V, **res}
     if res.get("hold"):
         gp["held_tests"] = int(gp.get("held_tests", 0)) + 1
         need = hold_bar(gp["held_tests"])

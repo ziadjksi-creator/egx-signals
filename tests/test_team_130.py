@@ -130,3 +130,22 @@ def test_the_lab_calls_no_model_and_touches_no_rules_or_money():
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
     assert mods <= {"math", "json", "os", "random", "numpy", "pandas", ":shadia", ":council", ":overfit"}, mods
+
+
+def test_the_split_is_on_dates_with_enough_stocks():
+    dfs = _market(n=30, t=1400)
+    early = pd.bdate_range("2010-01-01", periods=2000)          # one stock with a long sparse past
+    c = 50 * np.exp(np.cumsum(np.random.default_rng(9).normal(0, 0.02, 2000)))
+    dfs["OLD.CA"] = pd.DataFrame({"open": c, "high": c * 1.01, "low": c * 0.99, "close": c, "volume": 1e5}, index=early)
+    P = al.panel(dfs)
+    u = al.usable(P)
+    assert len(u) < len(P["close"].index) and al.split_at(u) > al.split_at(P["close"].index)
+    st = {}
+    al.factor_round(st, dfs, _act([]), "2026-12-12", k=len(al.CATALOG))
+    r = st["factors"]["rev5"]
+    assert r["v"] == al.LAB_V and r["hold"] and r["train"]["days"] > r["hold"]["days"]
+
+
+def test_records_judged_before_the_split_fix_are_judged_again():
+    st = {"factors": {f["id"]: {"date": "2026-12-12", "verdict": "x"} for f in al.CATALOG}}
+    assert len(al.factor_round(st, _market(), _act([]), "2026-12-13", k=3)) == 3

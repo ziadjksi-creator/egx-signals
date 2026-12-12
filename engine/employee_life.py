@@ -482,7 +482,10 @@ def _today_view(st, dfs, act, today):
     v = alpha_lab.today_stocks(st, dfs, today)
     if v and (v["factors"] or v["ideas"]):
         n = sum(len(f["top"]) for f in v["factors"]) + sum(i["n"] for i in v["ideas"])
-        act("today_stocks", f"رشيد: بص على أسهم النهارده، {len(v['factors'])} عامل ثابت و{len(v['ideas'])} فكرة بيشاوروا على {n} سهم", 2, "board")
+        nf, ni = len(v["factors"]), len(v["ideas"])
+        fa = "عامل ثابت واحد" if nf == 1 else "عاملين ثابتين" if nf == 2 else f"{nf} عوامل ثابتة"
+        ia = "فكرة واحدة" if ni == 1 else "فكرتين" if ni == 2 else f"{ni} أفكار" if ni <= 10 else f"{ni} فكرة"
+        act("today_stocks", f"رشيد: بص على أسهم آخر يوم تداول ({v['day']})، {fa} و{ia} بيشاوروا على {n} سهم (معلومة مش ترشيح)", 2, "board")
     return v
 
 
