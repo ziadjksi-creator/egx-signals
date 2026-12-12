@@ -54,7 +54,11 @@ def check(sig, bt):
     age = (today - dt.date.fromisoformat(gen)).days if gen else None
     if age is not None and age >= 2:
         problems.append({"what": f"آخر تشغيلة للإشارات من {age} يوم", "fix": "no"})
-    if (h.get("stale_days") or 0) >= 3:
+    # a weekend is not stale data: count EGX sessions missed when the server sent them, else calendar days
+    if h.get("stale_sessions") is not None:
+        if h["stale_sessions"] >= 2:
+            problems.append({"what": f"أسعار آخر {h['stale_sessions']} جلسات تداول ما وصلتش", "fix": "no"})
+    elif (h.get("stale_days") or 0) >= 4:
         problems.append({"what": f"آخر أسعار من {h['stale_days']} يوم", "fix": "no"})
     if h.get("asked") and h.get("failed", 0) > max(8, 0.15 * h["asked"]):
         problems.append({"what": f"{h['failed']} سهم من {h['asked']} ما وصلتش أسعارهم", "fix": "cache"})

@@ -364,6 +364,12 @@ def _features(d):
     o = d["open"].to_numpy(float) if "open" in d else c
     h_ = d["high"].to_numpy(float) if "high" in d else c
     l_ = d["low"].to_numpy(float) if "low" in d else c
+    with np.errstate(invalid="ignore"):
+        # 1.1.2: about one bar in six from the feed has an open outside its own high/low. Measured against that
+        # range a wick comes out negative ("lower wick < 0" = "opened below the day's low"), which is no candle at
+        # all. The day really traded at the open and the close, so the range has to hold them.
+        h_ = np.fmax(h_, np.fmax(o, c))
+        l_ = np.fmin(l_, np.fmin(o, c))
     with np.errstate(invalid="ignore", divide="ignore"):
         rng = np.where(h_ > l_, h_ - l_, np.nan)
         body = (c / np.where(o > 0, o, np.nan) - 1) * 100

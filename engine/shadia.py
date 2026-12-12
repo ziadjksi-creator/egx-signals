@@ -173,6 +173,8 @@ def enqueue(st, rec, today, by="شادي", extra=None):
     when = rec.get("when") or []
     if not when or rec.get("n") is None or (rec.get("t") or 0) < 2 or (rec.get("diff_pct") or 0) <= 0 or rec["n"] < MIN_N:
         return None
+    if impossible(when):
+        return None
     pipe = st.setdefault("pipeline", [])
     key = "|".join(f"{w['f']}{w['op']}{w['v']:g}" for w in when) + f"|{rec.get('horizon', 5)}"
     if any(p["key"] == key for p in pipe):
@@ -216,6 +218,38 @@ def scan_candles(dfs, st, k):
     return f, found
 
 
+# shares of the day's range: a real candle can't go below 0 or above 100 (engine/shady_mind.py _features)
+BOUNDED = ("upper_wick", "lower_wick", "close_pos")
+BAD_DATA_AR = ("الشرط ده مستحيل في شمعة حقيقية (الافتتاح أو الإغلاق برا أعلى وأقل سعر في اليوم): "
+               "اللي ظهر كان غلط في أسعار الافتتاح، مش ميزة في السوق")
+
+
+def impossible(when):
+    """True when a condition asks for a wick or a close position outside 0-100, which only bad price rows met."""
+    for w in when or []:
+        v = w.get("v")
+        if w.get("f") in BOUNDED and isinstance(v, (int, float)) and (
+                (w.get("op") == "<" and v <= 0) or (w.get("op") == ">" and v >= 100)):
+            return True
+    return False
+
+
+def retire_impossible(st, act=None, today=None):
+    """1.1.2: ideas found on candles that can't exist are retired once, with the reason on the idea."""
+    out = []
+    for p in st.get("pipeline", []):
+        if p.get("bad_data") or not impossible(p.get("when")):
+            continue
+        p.update(status="مش ثابتة", bad_data=True, answered=True, retired_at=today)
+        chk = p.setdefault("check", {})
+        chk["ok"] = False
+        chk["checks"] = [{"key": "data", "ok": False, "ar": BAD_DATA_AR}] + list(chk.get("checks") or [])
+        out.append(p["title"])
+    if out and act:
+        act("shadia_check", f"شاديه شالت {len(out)} فكرة كانت مبنية على شموع مستحيلة (غلط في أسعار الافتتاح)", 0, "board")
+    return out
+
+
 def round_(st, dfs, act, today, level_n, now_iso=None):
     """One night round: check the new ideas (how many: the team's setting), scan one candle feature, leave the
     handoff note. An idea she clears is not followed forward yet: Shady challenges it first (engine/team.py)."""
@@ -223,6 +257,7 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
     sh = st.setdefault("shadia", {})
     pipe = st.setdefault("pipeline", [])
     did, stable, killed = [], [], []
+    retire_impossible(st, act, today)
     if level_n >= UNLOCK_CHECK:
         order = {k: i for i, k in enumerate(((st.get("team") or {}).get("plan") or {}).get("queue") or [])}
         new = sorted((p for p in pipe if p["status"] == "جديدة"), key=lambda p: order.get(p["key"], len(order)))   # Rashid's order

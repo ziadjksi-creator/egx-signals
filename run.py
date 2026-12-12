@@ -609,6 +609,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     if bar_date:
         import datetime as _d
         health["stale_days"] = (today_cairo - _d.date.fromisoformat(bar_date)).days
+        # what "old" means for a market that is shut Fri/Sat: sessions that closed without their prices here
+        health["stale_sessions"] = cal.missed_sessions(bar_date, now.astimezone(ZoneInfo("Africa/Cairo")))
     session = jr.market_session(now)
     eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
 

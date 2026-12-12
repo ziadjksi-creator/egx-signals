@@ -97,6 +97,21 @@ class Calendar:
         s = (d if isinstance(d, dt.date) else dt.date.fromisoformat(str(d)[:10])).isoformat()
         return CLOSE_RAMADAN if any(a <= s <= b for a, b in self.ramadan) else CLOSE
 
+    def missed_sessions(self, bar_date, now_cairo):
+        """EGX sessions that ended after `bar_date` and before `now_cairo` (a naive or Cairo-aware datetime).
+        Fridays, Saturdays and holidays don't count, and today counts only an hour after its close, so
+        Thursday's prices on a Saturday are 0 sessions behind, not 2 days old."""
+        b = bar_date if isinstance(bar_date, dt.date) else dt.date.fromisoformat(str(bar_date)[:10])
+        today = now_cairo.date()
+        n, d = 0, b + dt.timedelta(days=1)
+        while d <= today:
+            if self.is_trading_day(d):
+                h, m = self.close_time(d)
+                if d < today or now_cairo.hour * 60 + now_cairo.minute >= h * 60 + m + 60:
+                    n += 1
+            d += dt.timedelta(days=1)
+        return n
+
     def export(self, start, days=400):
         """What the page needs: holidays from `start` on, and the Ramadan ranges."""
         s = start.isoformat()
