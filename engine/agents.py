@@ -125,6 +125,10 @@ class Analyst:
                 best = max(use, key=self._edge)
                 entry = s["close"]
                 stop, t1, risk, gain = _trade_levels(entry, s["atr"])
+                # the card shows prices rounded to 3 decimals (the EGX tick); state risk/gain from those
+                # same prices, so a sub-1 EGP card never says 6.15% while its own stop says 5.99%
+                if _r(entry) and _r(stop) and _r(t1):
+                    risk, gain = (1 - _r(stop) / _r(entry)) * 100, (_r(t1) / _r(entry) - 1) * 100
                 t2 = max((h["target"] for k, h in s["hits"].items() if k in use and h.get("target")), default=None)
                 bp = self.good.get(best, {})
                 setups.append({
