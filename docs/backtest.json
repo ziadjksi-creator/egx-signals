@@ -1,6 +1,6 @@
 {
- "version": "1.3.3",
- "generated_at": "2026-12-13T14:05:38Z",
+ "version": "1.3.4",
+ "generated_at": "2026-12-13T18:41:09Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4562,29 +4562,29 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.43,
-   "egp_per_usd_end": 54.22,
-   "system_total_usd_pct": 171.1,
-   "system_cagr_usd_pct": 27.8,
-   "index_total_usd_pct": 153.3
+   "egp_per_usd_end": 53.98,
+   "system_total_usd_pct": 172.3,
+   "system_cagr_usd_pct": 27.9,
+   "index_total_usd_pct": 154.5
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 22,
-  "versions": 22,
+  "runs": 23,
+  "versions": 23,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-13",
-   "version": "1.3.3",
+   "version": "1.3.4",
    "variants": 38,
    "trials": 161,
-   "pbo": 0.371,
-   "dsr": 0.408,
-   "oos_trades": 346,
-   "oos_avg_ret_pct": 1.138,
-   "cagr_pct": 42.2,
-   "mtm_dd_pct": -36.9
+   "pbo": 0.457,
+   "dsr": 0.737,
+   "oos_trades": 355,
+   "oos_avg_ret_pct": 1.44,
+   "cagr_pct": 55.5,
+   "mtm_dd_pct": -18.9
   }
  },
  "money": {
@@ -7805,12 +7805,8 @@
    "industry_guard": true,
    "split": "2022-11-16"
   },
-  "changed": [
-   "الأنماط المختارة",
-   "فلتر الاتجاه",
-   "حد القطاع"
-  ],
-  "max_cagr_move": 35.0,
+  "changed": [],
+  "max_cagr_move": 0.0,
   "alarm": false
  },
  "guardian": {
@@ -17309,10 +17305,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.43,
-   "egp_per_usd_end": 54.22,
-   "system_total_usd_pct": 171.1,
-   "system_cagr_usd_pct": 27.8,
-   "index_total_usd_pct": 153.3
+   "egp_per_usd_end": 53.98,
+   "system_total_usd_pct": 172.3,
+   "system_cagr_usd_pct": 27.9,
+   "index_total_usd_pct": 154.5
   },
   "beats_bank": true
  },
@@ -17900,5 +17896,5 @@
   "ALEX.CA: adjusted 2022-11-16 x5/3",
   "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
  ],
- "runtime_s": 465
+ "runtime_s": 441
 }
