@@ -19,9 +19,9 @@
    "entry_price": 11.79,
    "stop_price": 11.3974,
    "target_price": 12.4432,
-   "last_price": 12.06,
-   "unrealized_pct": 2.09,
-   "days": 3,
+   "last_price": 12.05,
+   "unrealized_pct": 2.01,
+   "days": 2,
    "due_today": false
   },
   {
@@ -42,9 +42,9 @@
    "entry_price": 22.0,
    "stop_price": 20.9506,
    "target_price": 23.749,
-   "last_price": 21.75,
-   "unrealized_pct": -1.34,
-   "days": 3,
+   "last_price": 21.98,
+   "unrealized_pct": -0.29,
+   "days": 2,
    "due_today": false
   }
  ],
@@ -75,9 +75,9 @@
     "entry_price": 11.31,
     "stop_price": 10.7683,
     "target_price": 12.2137,
-    "last_price": 11.6,
-    "unrealized_pct": 1.95,
-    "days": 2,
+    "last_price": 11.61,
+    "unrealized_pct": 2.04,
+    "days": 1,
     "due_today": false
    },
    {
@@ -102,9 +102,9 @@
     "entry_price": 146.9,
     "stop_price": 132.4891,
     "target_price": 161.59,
-    "last_price": 134.7,
-    "unrealized_pct": -8.9,
-    "days": 2,
+    "last_price": 141.82,
+    "unrealized_pct": -4.06,
+    "days": 1,
     "due_today": false
    },
    {
@@ -129,9 +129,9 @@
     "entry_price": 137.99,
     "stop_price": 131.0353,
     "target_price": 149.5812,
-    "last_price": 132.65,
-    "unrealized_pct": -4.47,
-    "days": 2,
+    "last_price": 135.02,
+    "unrealized_pct": -2.76,
+    "days": 1,
     "due_today": false
    },
    {
@@ -156,9 +156,9 @@
     "entry_price": 53.87,
     "stop_price": 49.1671,
     "target_price": 59.257,
-    "last_price": 53.01,
-    "unrealized_pct": -2.2,
-    "days": 2,
+    "last_price": 53.44,
+    "unrealized_pct": -1.41,
+    "days": 1,
     "due_today": false
    },
    {
@@ -183,9 +183,9 @@
     "entry_price": 36.66,
     "stop_price": 34.4971,
     "target_price": 40.2673,
-    "last_price": 36.35,
-    "unrealized_pct": -1.45,
-    "days": 2,
+    "last_price": 37.5,
+    "unrealized_pct": 1.68,
+    "days": 1,
     "due_today": false
    },
    {
@@ -266,9 +266,9 @@
     "entry_price": 504.01,
     "stop_price": 455.3226,
     "target_price": 554.411,
-    "last_price": 503.0,
-    "unrealized_pct": -0.81,
-    "days": 2,
+    "last_price": 506.34,
+    "unrealized_pct": -0.15,
+    "days": 1,
     "due_today": false
    },
    {
@@ -293,9 +293,9 @@
     "entry_price": 63.1,
     "stop_price": 58.6451,
     "target_price": 69.41,
-    "last_price": 61.7,
-    "unrealized_pct": -2.82,
-    "days": 2,
+    "last_price": 63.6,
+    "unrealized_pct": 0.18,
+    "days": 1,
     "due_today": false
    },
    {
@@ -809,6 +809,26 @@
      "earnings_soon": false
     },
     "gated": true
+   },
+   {
+    "id": "2026-12-13:ORWE.CA",
+    "symbol": "ORWE.CA",
+    "signal_date": "2026-12-13",
+    "entry_ref": 23.49,
+    "entry_max": 23.842,
+    "risk_pct": 5.39,
+    "gain_pct": 8.99,
+    "shares": 425,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": 43,
+     "exp_ret": 0.09,
+     "beats_pct": 5,
+     "committee": "ابعد",
+     "earnings_soon": false
+    },
+    "gated": true
    }
   ]
  },
@@ -1100,6 +1120,29 @@
     "risk_pct": 4.32,
     "gain_pct": 7.2,
     "shares": 678,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": null,
+     "exp_ret": null,
+     "beats_pct": null,
+     "committee": null,
+     "earnings_soon": false
+    },
+    "max_hold": 5,
+    "gated": true,
+    "idea_key": "body_pct>1.589|5",
+    "idea": "جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح أكبر من 1.59 ويمسك 5 يوم"
+   },
+   {
+    "id": "2026-12-13:VALU.CA",
+    "symbol": "VALU.CA",
+    "signal_date": "2026-12-13",
+    "entry_ref": 8.78,
+    "entry_max": 8.9117,
+    "risk_pct": 5.51,
+    "gain_pct": 9.18,
+    "shares": 1138,
     "capital": 10000.0,
     "status": "pending",
     "at_entry": {
