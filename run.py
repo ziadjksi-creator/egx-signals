@@ -805,6 +805,22 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 json.dump(jst, f, ensure_ascii=False, indent=1)
         except Exception as e:  # noqa: BLE001
             errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
+        try:   # توقع بكرة: every liquid stock's calibrated chance to beat the market tomorrow (engine/nextday.py),
+            # booked once per evening and judged next session: the live error rate shown beside the backtest one
+            from engine import nextday
+            nmodel = _load_json(os.path.join(ROOT, "data", "nextday_model.json") if out_dir == DOCS else os.path.join(out_dir, "nextday_model.json"))
+            nrep = _load_json(os.path.join(out_dir, "nextday_study.json")) or {}
+            npath = os.path.join(out_dir, "nextday.json")
+            nst = _load_json(npath) or {}
+            preds_ = nextday.today(nmodel, fresh, nrep, bar_date) if nmodel else []
+            nst = nextday.log(nst, bar_date, preds_, dfs)
+            if preds_:
+                nst["tonight"] = {"date": bar_date, "preds": preds_}
+            nst["study"] = nrep
+            with open(npath, "w", encoding="utf-8") as f:
+                json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
             pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
             mk = scout["market"]

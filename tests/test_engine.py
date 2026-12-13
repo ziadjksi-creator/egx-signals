@@ -235,6 +235,10 @@ def test_full_pipeline_offline_and_app_contract():
         # the synthetic run keeps its تنبؤ model in its own folder: the live model in data/ is never overwritten
         assert os.path.exists(os.path.join(tmp, "jumpcast_model.pkl"))
         assert (os.path.getmtime(real) if os.path.exists(real) else None) == before
+        # توقع بكرة: its model stays in the test's folder too, and its out-of-sample record is written
+        assert os.path.exists(os.path.join(tmp, "nextday_model.json"))
+        nds = json.load(open(os.path.join(tmp, "nextday_study.json"), encoding="utf-8"))
+        assert "beat" in nds["targets"] and "err_pct" in nds["targets"]["beat"]
         for f in ("patterns.json", "backtest.json", "universe.json", "movers.json"):
             assert os.path.exists(os.path.join(tmp, f)), f
         mv = json.load(open(os.path.join(tmp, "movers.json"), encoding="utf-8"))

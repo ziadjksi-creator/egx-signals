@@ -1038,6 +1038,20 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             json.dump(jrep, f, ensure_ascii=False, indent=1)
     except Exception as e:  # noqa: BLE001
         errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
+    try:   # توقع بكرة: P(beat the market tomorrow) for every liquid stock, judged year by year out of sample
+        from engine import nextday
+        frn = {s_["sym"]: pd.DataFrame({k: s_[k] for k in ("open", "high", "low", "close", "volume")}, index=s_["dates"])
+               for s_ in stocks}
+        nm, nrep = nextday.study(frn, fee_rt_pct=round(2 * costs.real_side_pct() + 2 * costs.SLIPPAGE_PCT, 3))
+        nrep["generated"] = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")
+        mpath = (os.path.join(ROOT, "data", "nextday_model.json") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs")
+                 else os.path.join(out_dir, "nextday_model.json"))
+        with open(mpath, "w", encoding="utf-8") as f:
+            json.dump(nm, f)
+        with open(os.path.join(out_dir, "nextday_study.json"), "w", encoding="utf-8") as f:
+            json.dump(nrep, f, ensure_ascii=False, indent=1)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
     try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?
         mv = movers.study(stocks, mkt, kb)
         keep = ("trades", "win_rate_pct", "cagr_pct", "total_return_pct", "max_drawdown_pct")
