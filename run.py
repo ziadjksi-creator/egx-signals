@@ -868,7 +868,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                "scout": {"summary_ar": scout["summary_ar"], "patterns_today": scout["patterns_today"],
                          "bearish_today": scout["bearish_today"]},
                "analyst": {k: analyst[k] for k in ("summary_ar", "basis", "good_patterns", "setups", "pending")},
-               "executive": {k: exe[k] for k in ("summary_ar", "mode", "gate_closed", "decisions", "rules")}},
+               "executive": {k: exe[k] for k in ("summary_ar", "mode", "gate_closed", "gate_reason_ar", "decisions", "rules")}},
            "watchlist": final["watchlist"],               # FINAL decision: what the phone notifies
            "preview": eligible[:4] if session == "open" else [],
            "exits": exits,

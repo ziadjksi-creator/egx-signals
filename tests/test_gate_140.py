@@ -49,3 +49,10 @@ def test_executive_names_the_reason():
     txt = " ".join(agents.Executive.rules({"slots": 2, "risk_cap": 0.02, "min_gain_cost": 3, "kill_dd": 0.1}))
     assert "مؤشر السوق" in txt and "200" in txt
     assert agents.GATE_AR_200 and agents.GATE_AR_WEAK
+
+
+def test_page_gets_the_gate_reason():
+    """The executive block written for the page must carry the real gate reason."""
+    import pathlib
+    src = pathlib.Path(__file__).resolve().parents[1].joinpath("run.py").read_text(encoding="utf-8")
+    assert '"gate_closed", "gate_reason_ar"' in src
