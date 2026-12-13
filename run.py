@@ -792,7 +792,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             errors.append(f"burst: {type(e).__name__}: {str(e)[:80]}")
         try:   # تنبؤ: tonight's most likely 5%+ jumps, written down and judged next session (engine/jumpcast.py)
             from engine import jumpcast
-            jm_ = jumpcast.load(os.path.join(ROOT, "data", "jumpcast_model.pkl"))
+            jm_ = jumpcast.load(os.path.join(ROOT, "data", "jumpcast_model.pkl") if out_dir == DOCS else os.path.join(out_dir, "jumpcast_model.pkl"))
             jrep_ = _load_json(os.path.join(out_dir, "jumpcast_study.json")) or {}
             jpath = os.path.join(out_dir, "jumpcast.json")
             jst = _load_json(jpath) or {}

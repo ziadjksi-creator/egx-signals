@@ -1017,7 +1017,10 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         fr_ = {s_["sym"]: pd.DataFrame({k: s_[k] for k in ("open", "high", "low", "close", "volume")}, index=s_["dates"])
                for s_ in stocks}
         jm, jrep = jumpcast.study(fr_, pd.Timestamp(kb["split_date"]))
-        jumpcast.save(jm, os.path.join(ROOT, "data", "jumpcast_model.pkl"))
+        # the real model lives in data/; a run into another folder (the tests) keeps its model there, so a test
+        # never overwrites the model the live page uses
+        jumpcast.save(jm, os.path.join(ROOT, "data", "jumpcast_model.pkl") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs")
+                      else os.path.join(out_dir, "jumpcast_model.pkl"))
         jrep["generated"] = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")
         with open(os.path.join(out_dir, "jumpcast_study.json"), "w", encoding="utf-8") as f:
             json.dump(jrep, f, ensure_ascii=False, indent=1)

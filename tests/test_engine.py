@@ -228,8 +228,13 @@ def test_executive_gate_veto_and_sizing():
 
 def test_full_pipeline_offline_and_app_contract():
     import run, research_run
+    real = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "jumpcast_model.pkl")
+    before = os.path.getmtime(real) if os.path.exists(real) else None
     with tempfile.TemporaryDirectory() as tmp:
         research_run.main("synthetic", "5y", out_dir=tmp)
+        # the synthetic run keeps its تنبؤ model in its own folder: the live model in data/ is never overwritten
+        assert os.path.exists(os.path.join(tmp, "jumpcast_model.pkl"))
+        assert (os.path.getmtime(real) if os.path.exists(real) else None) == before
         for f in ("patterns.json", "backtest.json", "universe.json", "movers.json"):
             assert os.path.exists(os.path.join(tmp, f)), f
         mv = json.load(open(os.path.join(tmp, "movers.json"), encoding="utf-8"))
