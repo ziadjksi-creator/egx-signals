@@ -62,7 +62,10 @@ def market(stocks):
     # panic rebound: breadth collapsed below 15% within the last 10 days and has since recovered 10 points
     lo = breadth.rolling(10, min_periods=3).min()
     rebound = (lo < 0.15) & (breadth >= lo + 0.10)
-    return {"liq": liq, "ew": ew, "regime": regime, "breadth": breadth, "rebound": rebound}
+    # 1.4.0 market trend gate: the equal-weight index above its own 200-day average (known at that close)
+    sma_ew = ew.rolling(200, min_periods=150).mean()
+    ew_up = (ew > sma_ew) | sma_ew.isna()   # too little history: no opinion
+    return {"liq": liq, "ew": ew, "regime": regime, "breadth": breadth, "rebound": rebound, "ew_up": ew_up}
 
 
 BAD_JUMPS = 5   # this many impossible one-day moves = the price history itself can't be trusted
@@ -271,6 +274,8 @@ def _allocate(stocks, mkt, kb, C, max_pos=MAX_POS, fee=FEE_PCT_PER_SIDE, capital
         if gate and reg == "bear" and br < GATE_BREADTH:
             if not (C.get("rebound") and bool(mkt.get("rebound", {}).get(t, False))):
                 continue  # executive: no new longs in a falling, narrow market (unless a tested panic rebound)
+        if gate and C.get("trend_gate", True) and not bool(mkt.get("ew_up", {}).get(t, True)):
+            continue  # executive (1.4.0): no new longs while the market index is under its 200-day average
         held = {p["sym"] for p in open_ if p}
         inds = {industry.get(p["sym"]) for p in open_ if p} - {None} if industry else set()
         day = C["cands"][t]

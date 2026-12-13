@@ -34,7 +34,7 @@ RULES = {"slippage": costs.SLIPPAGE_PCT, "risk_cap": money.RISK_CAP, "min_ratio"
          "kill_dd": money.KILL_DD}
 
 
-def verdict_ar(sysr, capital=None):
+def verdict_ar(sysr, capital=None, wf=None):
     if not sysr.get("trades"):
         return "مفيش نمط نجح بشكل مؤكد في الجزء الأول من التاريخ، فالنظام ما دخلش صفقات في فترة الاختبار."
     if sysr["validated"]:
@@ -55,6 +55,13 @@ def verdict_ar(sysr, capital=None):
                   f"المقارنة بالتفصيل في تاب الثقة.")
         elif ix is not None and c is not None:
             v += f" والسوق كله في نفس الفترة عمل {ix:g}% في السنة."
+    ws = wf_summary(wf) if wf else None
+    if ws and ws.get("cagr_pct") is not None and ws["years"] >= 3:
+        w = ws["cagr_pct"]
+        v += (f" الأهم: في الاختبار سنة بسنة (أنماط كل سنة اتختارت من السنين اللي قبلها بس، زي ما النظام بيشتغل فعلًا) "
+              f"عائده {w:g}% في السنة على {ws['years']} سنين، كسبان في {ws['positive']} منهم"
+              + (f"، يعني أقل من فايدة البنك النهارده ({BANK_RATE_PCT:g}%). اعتبره أداة مساعدة مش مصدر دخل مضمون."
+                 if w < BANK_RATE_PCT else "."))
     return v
 
 
@@ -142,7 +149,7 @@ def _real(stocks, mkt, kb, C, capital, slots, n_random=20, **kw):
     return knowledge.system_backtest(stocks, mkt, kb, max_pos=slots, capital=capital, cands=C, n_random=n_random, **args)
 
 
-EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3 + 1 + 2   # + idle cash in the market + 2 new-information signals
+EXTRA_TRIALS = 12 + 2 + 1 + 4 + 3 + 1 + 2 + 6   # + idle cash in the market + 2 new-information signals + 1.4.0 (RS rank x3, RS filter, 52w filter, 200d gate)
 
 
 def chase_cands(stocks, kb, C, jump=0.05, vol=1.5, near_high=None, vol_up=False):
@@ -202,7 +209,12 @@ def wf_summary(wf):
     eq = 1.0
     for y in wf:
         eq *= 1 + (y["account_pct"] or 0) / 100
-    return {"years": len(full), "positive": sum(1 for y in full if (y["account_pct"] or 0) > 0), "total_pct": round((eq - 1) * 100, 1)}
+    eqf = 1.0
+    for y in full:
+        eqf *= 1 + (y["account_pct"] or 0) / 100
+    cagr = round((eqf ** (1 / len(full)) - 1) * 100, 1) if full and eqf > 0 else None
+    return {"years": len(full), "positive": sum(1 for y in full if (y["account_pct"] or 0) > 0), "total_pct": round((eq - 1) * 100, 1),
+            "cagr_pct": cagr}
 
 
 def monte_carlo(sysr, months=12, n=4000, seed=11):
@@ -1087,7 +1099,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        without_breaker=brief(no_breaker), without_market_gate=brief(no_gate), system_reference=brief(ref),
                        signals_bench=sig_bench,
                        system_without_gap_rule=brief(sys_any),
-                       validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital), errors=errors[:80],
+                       validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital, wf), wf_summary=wf_summary(wf), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
         safejson.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
@@ -1114,7 +1126,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("MOMENTUM:", mom and [(r["capital"], r["k"], r["cagr_pct"], r["max_drawdown_pct"], r["oos_cagr_pct"], r["trades_per_year"]) for r in mom["by_capital"]],
           mom and [(g["look"], g["k"], g["cagr_pct"]) for g in mom["grid"]])
     print("CONFIDENCE:", (conf_model or {}).get("test"), "| rank test:", model_test)
-    print("verdict:", verdict_ar(sysr, capital))
+    print("verdict:", verdict_ar(sysr, capital, wf))
     return {"kb": kb, "system": sysr, "liquid": liquid}
 
 

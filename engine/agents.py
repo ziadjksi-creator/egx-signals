@@ -14,6 +14,8 @@ from .chart import BEAR as CHART_BEAR
 
 MAX_POS = 2
 GATE_BREADTH = 35.0   # % of stocks above their 50-day average
+GATE_AR_WEAK = "السوق هابط واتساعه ضعيف"
+GATE_AR_200 = "مؤشر السوق تحت متوسط 200 يوم"
 MAX_RISK_PCT = 8.0
 MIN_RR = 1.5
 
@@ -63,6 +65,8 @@ class Scout:
         cl = pd.DataFrame(closes).sort_index()
         ew = pd.DataFrame({"close": 1000.0 * (1 + (cl / cl.shift(1) - 1).mean(axis=1, skipna=True).fillna(0)).cumprod()})
         regime = strategy.market_regime(ew)
+        sma_ew = ew["close"].rolling(200, min_periods=150).mean().iloc[-1]
+        ew_above200 = None if pd.isna(sma_ew) else bool(ew["close"].iloc[-1] > sma_ew)
         for sym, s in stocks.items():
             s["liquid"] = sym in liquid
             s["tech"] = strategy.score_row(sym, s["last"], s["prev"], strategy._rel_strength(s["d"]["close"], ew), regime)
@@ -73,7 +77,7 @@ class Scout:
         today = Counter(k for s in stocks.values() for k in s["active"])
         bear_today = Counter(k for s in stocks.values() for k in s["bear_recent"])
         market = {"stocks_scanned": len(stocks), "liquid": sum(1 for s in stocks.values() if s["liquid"]),
-                  "regime": regime, "breadth50": b50, "breadth200": b200, "advancers": adv, "decliners": dec,
+                  "regime": regime, "breadth50": b50, "breadth200": b200, "ew_above200": ew_above200, "advancers": adv, "decliners": dec,
                   "index_change_pct": _r((ew["close"].iloc[-1] / ew["close"].iloc[-2] - 1) * 100, 2) if len(ew) > 1 else None}
         rg = {"bull": "صاعد", "bear": "هابط", "neutral": "محايد"}.get(regime, "غير معروف")
         summary = (f"فحصت {len(stocks)} سهم ({market['liquid']} سيولتهم كويسة). الاتجاه العام {rg}، "
@@ -211,6 +215,7 @@ class Executive:
     def rules(cfg):
         slots = int(cfg["slots"])
         return ["لا دخول جديد لو الاتجاه العام هابط وأقل من 35% من الأسهم فوق متوسط 50",
+                "لا دخول جديد لو مؤشر السوق (كل الأسهم بالتساوي) تحت متوسط 200 يوم",
                 "رفض أي سهم ظهر عليه نموذج سلبي آخر 3 جلسات",
                 "وقف الخسارة لا يزيد عن 8% من سعر الدخول",
                 "العائد المتوقع ضعف المخاطرة تقريبًا (1.5 على الأقل)",
@@ -233,7 +238,12 @@ class Executive:
         held = set(account.get("held", []))
         paused = account.get("paused_until")
         m = scout["market"]
-        gate = bool(m["regime"] == "bear" and (m["breadth50"] if m["breadth50"] is not None else 100) < GATE_BREADTH)
+        weak = bool(m["regime"] == "bear" and (m["breadth50"] if m["breadth50"] is not None else 100) < GATE_BREADTH)
+        # 1.4.0: and no new longs while the market's equal-weight index is under its own 200-day average
+        # (walk-forward, 10 luck seeds: median 3.6% -> 8.4% a year, median worst year -40.6% -> -29.4%)
+        below200 = m.get("ew_above200") is False
+        gate = weak or below200
+        gate_reason = GATE_AR_WEAK if weak else GATE_AR_200 if below200 else None
         profiles = profiles or {}
         today = account.get("today")
         trend = cfg.get("trend")
@@ -247,7 +257,7 @@ class Executive:
             # follows these, so a weak market still produces forward evidence (and tests the gate itself)
             paper_ok = bool(not vetoes and s["risk_pct"] <= MAX_RISK_PCT and s["rr"] >= MIN_RR and not below)
             if gate:
-                action, why = "راقب", "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+                action, why = "راقب", f"{gate_reason}، مفيش دخول جديد"
             elif vetoes:
                 action, why = "رفض", "ظهر نموذج سلبي مؤخرًا: " + "، ".join(NAMES[k][0] for k in vetoes)
             elif s["risk_pct"] > MAX_RISK_PCT:
@@ -306,7 +316,7 @@ class Executive:
         mode = "live" if system_validated else "trial"
         n_in = sum(1 for d in decisions if d["action"] == "ادخل")
         if gate:
-            summary = "القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده."
+            summary = f"القرار: انتظار. {gate_reason}، فمفيش صفقات جديدة النهارده."
         elif paused and eligible:
             summary = ("القرار: انتظار. " + account["pause_reason"]) if account.get("pause_reason") else \
                 f"القرار: انتظار. إيقاف مؤقت للدخول لحد {paused} بعد خسارة {cfg['kill_dd'] * 100:g}% من أعلى رصيد."
@@ -318,5 +328,5 @@ class Executive:
             summary = "القرار: انتظار. مفيش فرصة عدّت كل الشروط النهارده."
         if mode == "trial":
             summary += " (وضع تجريبي: النظام لسه ما أثبتش تفوقه على اختيار عشوائي.)"
-        return {"mode": mode, "gate_closed": gate, "decisions": decisions, "eligible": eligible[:6],
+        return {"mode": mode, "gate_closed": gate, "gate_reason_ar": gate_reason, "decisions": decisions, "eligible": eligible[:6],
                 "rules": self.rules(cfg), "money": dict(cfg, capital=capital, free_slots=free), "summary_ar": summary}

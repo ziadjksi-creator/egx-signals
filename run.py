@@ -137,7 +137,7 @@ def committee(c, gate_closed):
     # 3) risk manager: market gate, price vs plan, calendar, volatility, liquidity (can veto)
     warn = " ".join(c.get("warn") or [])
     if gate_closed:
-        v.append(("risk", "no", "السوق هابط واتساعه ضعيف"))
+        v.append(("risk", "no", gate_closed if isinstance(gate_closed, str) else "السوق هابط واتساعه ضعيف"))
     elif "نتائج" in warn:
         v.append(("risk", "no", "نتائج أعمال قريبة: السعر ممكن يقفز في أي اتجاه"))
     elif "قفزة غير طبيعية" in warn:
@@ -683,7 +683,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                                        names, now, errors) if provider == "yahoo" else ({}, "off")
     try:
         score_cards(exe["eligible"] + exe["decisions"] + list((state.get("final") or {}).get("watchlist") or []),
-                    dfs, kb, today_cairo, news_map, bool(exe.get("gate_closed")), (uni or {}).get("profiles"))
+                    dfs, kb, today_cairo, news_map, ((exe.get("gate_reason_ar") or True) if exe.get("gate_closed") else False), (uni or {}).get("profiles"))
     except Exception as e:  # noqa: BLE001 - confidence is extra information, never a reason to stop
         errors.append(f"confidence: {type(e).__name__}: {str(e)[:100]}")
     idx, market_extra, levels = None, None, {}
