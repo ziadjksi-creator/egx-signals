@@ -22,6 +22,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE_ERR = 2_000_000          # bytes: a page JSON over this slows the phone on a weak network
 SIZE_WARN = 1_000_000
+SIZE_FREE = {"employee.json"}   # the owner's call (2026-12-13): the team's records may grow as they need
 PCT_TOL = 0.15                # percentage points: rounding of risk/gain % against the prices
 SECRET = re.compile(r"(AIza[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sk-[A-Za-z0-9]{32,}"
                     r"|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
@@ -113,6 +114,8 @@ def check_json(root, rep):
                 _strict(f.read())
         except ValueError as e:
             rep.err("json", f"docs/{name} is not strict JSON: {str(e)[:80]}")
+        if name in SIZE_FREE:
+            continue
         if size > SIZE_ERR:
             rep.err("size", f"docs/{name} is {size / 1e6:.1f} MB (budget {SIZE_ERR / 1e6:.0f} MB)")
         elif size > SIZE_WARN:

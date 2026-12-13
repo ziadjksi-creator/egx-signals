@@ -94,3 +94,12 @@ def test_selfcheck_catches_version_conflicts_and_bad_json(tmp_path):
     selfcheck.check_secrets(str(tmp_path), rep)
     areas = [x["area"] for x in rep.errors]
     assert areas.count("version") == 3 and "json" in areas and "secret" in areas
+
+
+def test_the_team_file_has_no_size_budget(tmp_path):
+    os.makedirs(tmp_path / "docs")
+    (tmp_path / "docs" / "employee.json").write_text('{"a": "' + "x" * 2_100_000 + '"}', encoding="utf-8")
+    (tmp_path / "docs" / "other.json").write_text('{"a": "' + "x" * 2_100_000 + '"}', encoding="utf-8")
+    rep = selfcheck.Report()
+    selfcheck.check_json(str(tmp_path), rep)
+    assert [x["msg"].split()[0] for x in rep.errors] == ["docs/other.json"]
