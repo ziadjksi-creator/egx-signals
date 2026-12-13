@@ -799,7 +799,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             picks_ = jumpcast.today(jm_, fresh, jrep_, bar_date) if jm_ is not None else []
             jst = jumpcast.log(jst, bar_date, picks_, dfs)
             if picks_:
-                jst["tonight"] = {"date": bar_date, "picks": picks_}
+                jst["tonight"] = jumpcast.tonight(jst, bar_date, picks_)
             jst["study"] = {k: jrep_.get(k) for k in ("trained_until", "oos_days", "base_rate_pct", "auc", "top", "jump_pct", "per_day", "fee_pct")}
             with open(jpath, "w", encoding="utf-8") as f:
                 json.dump(jst, f, ensure_ascii=False, indent=1)
@@ -940,6 +940,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     out["teach_private"] = bool(os.environ.get("SHADY_TEACH_TOPIC"))
     if champ_st:
         champion.save(out_dir, champ_st)
+    try:   # the team's scoreboard: each member's forward record with its sample size, information only (engine/scoreboard.py)
+        from engine import scoreboard
+        _save(os.path.join(out_dir, "scoreboard.json"),
+              scoreboard.build(out, _load(os.path.join(out_dir, "employee.json")), _load(os.path.join(out_dir, "jumpcast.json")),
+                               _load(os.path.join(out_dir, "desk.json")), now=now))
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"scoreboard: {type(e).__name__}: {str(e)[:80]}")
     _save(os.path.join(out_dir, "signals.json"), out)
     _save(state_p, state)
     _save(journal_p, journal)

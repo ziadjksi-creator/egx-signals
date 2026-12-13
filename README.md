@@ -65,8 +65,9 @@ Each looks at an idea with a different lens, and every step is said in a shared 
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest -q          # 190+ tests, ~90 s, no network needed (providers are mocked)
+python -m pytest -q          # 360+ tests, ~90 s, no network needed (providers are mocked)
 ruff check .                 # rules live in ruff.toml and are the same ones CI runs
+python3 tools/selfcheck.py   # versions, strict JSON + sizes, stop < entry < target, no buy on a closed gate, no keys (CI runs it)
 ```
 
 - Changing `docs/index.html`: bump `VERSION` and `UI_VERSION` together (CI checks they match) and add an entry to `CHANGES`.

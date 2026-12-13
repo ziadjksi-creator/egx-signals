@@ -44,6 +44,11 @@ def main(force=False):
     if st is None:
         print("shady/shadia: too soon after the last round")
         return None
+    try:   # the team's scoreboard follows the new round (information only, engine/scoreboard.py)
+        from engine import scoreboard
+        scoreboard.write(ap.DOCS, now=now)
+    except Exception as e:  # noqa: BLE001
+        print(f"scoreboard: {type(e).__name__}: {e}")
     log = st["today"]["log"]
     who = "shady" if sh["state"] == "work" else "shadia"
     print(f"{who}: block {sh['block']} xp {st['xp']} log {len(log)}; last: {log[-1]['text'][:80] if log else ''}")

@@ -219,3 +219,14 @@ def log(st, day, picks, frames):
     st["live"] = {"days": len(done), "picks": n, "hits": h, "hit_pct": round(h / n * 100, 1) if n else None,
                   "expected_pct": round(np.mean([x["chance_pct"] for d in done for x in d["picks"] if x.get("chance_pct") is not None]), 1) if n else None}
     return st
+
+
+def tonight(st, day, picks):
+    """What the page shows for tonight. A list is booked once per day and never rewritten (forward test), so if
+    the model was retrained after booking, tonight's fresh list can differ from the one that will be judged:
+    then the page is told which list counts."""
+    out = {"date": day, "picks": picks}
+    booked = next((d for d in st.get("days") or [] if d.get("date") == day), None)
+    if booked and {x["s"] for x in booked["picks"]} != {x["s"] for x in picks}:
+        out["booked"] = [x["s"] for x in booked["picks"]]
+    return out

@@ -53,3 +53,17 @@ def test_log_judges_next_session_only():
     d1 = str(idx[-2].date())
     st = jc.log({}, d1, [{"s": "S0.CA", "chance_pct": 20}], fr)
     assert st["days"][0]["done"] and st["live"]["picks"] == 1
+
+
+def test_tonight_says_which_list_is_judged_after_a_retrain():
+    st = {"days": [{"date": "2026-12-10", "picks": [{"s": "A.CA", "chance_pct": None}, {"s": "B.CA", "chance_pct": None}]}]}
+    same = jc.tonight(st, "2026-12-10", [{"s": "B.CA"}, {"s": "A.CA"}])
+    assert "booked" not in same                       # same stocks, other order: nothing to explain
+    new = jc.tonight(st, "2026-12-10", [{"s": "C.CA"}, {"s": "A.CA"}])
+    assert new["booked"] == ["A.CA", "B.CA"] and new["picks"][0]["s"] == "C.CA"
+    assert "booked" not in jc.tonight(st, "2026-12-13", [{"s": "C.CA"}])   # a new day has no booked list yet
+    # the booked record itself is never rewritten by a later list of the same day
+    fr, idx = _frames(n_st=3, n=40, plant=False)
+    st2 = jc.log({}, str(idx[-2].date()), [{"s": "S0.CA", "chance_pct": 10}], fr)
+    st2 = jc.log(st2, str(idx[-2].date()), [{"s": "S1.CA", "chance_pct": 30}], fr)
+    assert [x["s"] for x in st2["days"][0]["picks"]] == ["S0.CA"]
