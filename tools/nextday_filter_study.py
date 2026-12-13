@@ -1,6 +1,6 @@
 """One-off walk-forward test (2019 on, capital 5000, 2 slots): does the next-day model help the swing system's entries?
 Variants: drop candidates in the bottom 30% of the day's next-day ranking; rank candidates by it; and the same drop
-with a 5-day target (H=5). Usage: H=1|5 MODES=base,drop30,rank python tools/nextday_filter_study.py prices.csv.gz
+with a 5-day target (H=5). Usage: H=1|5 MODES=base,drop30,rank,liq50,liq70 python tools/nextday_filter_study.py prices.csv.gz
 Result on 2026-12-13 (prices to 2026-12-10): none beat the current system, so nothing was adopted
 (docs/nextday_filter_test.json)."""
 import sys, os, time, json
@@ -57,6 +57,10 @@ def filt(C, mode):
             pr = pmap.get((pd.Timestamp(dt), sym))
             if mode == "drop30":
                 if pr is not None and pr[1] < float(os.environ.get("CUT", "0.30")): continue
+                out[dt].append((sc, si, i))
+            elif mode.startswith("liq"):  # liq50 / liq70: keep only the day's most traded 50% / 30%
+                lv = mkt["liq"][sym].get(pd.Timestamp(dt)) if sym in mkt["liq"] else None
+                if lv is not None and lv < int(mode[3:]) / 100: continue
                 out[dt].append((sc, si, i))
             elif mode == "rank":
                 out[dt].append(((pr[1] if pr else 0.5) * 100 + sc * 1e-3, si, i))
