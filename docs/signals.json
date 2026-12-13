@@ -1,6 +1,6 @@
 {
- "version": "1.6.0",
- "generated_at": "2026-12-13T23:39:15Z",
+ "version": "1.6.1",
+ "generated_at": "2026-12-13T23:43:26Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9609,6 +9609,42 @@
   ]
  },
  "levels": {
+  "AMES.CA": {
+   "support": 32.8,
+   "resistance": 41.6,
+   "pivot": {
+    "p": 38.04,
+    "r1": 39.96,
+    "s1": 34.48
+   },
+   "poc": 38.591,
+   "beta": 2.09,
+   "rs_pct": -26.2
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.38,
+    "r1": 11.59,
+    "s1": 11.2
+   },
+   "poc": 11.22,
+   "beta": 0.42,
+   "rs_pct": 17.8
+  },
+  "ACGC.CA": {
+   "support": 13.15,
+   "resistance": 14.1,
+   "pivot": {
+    "p": 13.563,
+    "r1": 13.977,
+    "s1": 13.127
+   },
+   "poc": 14.007,
+   "beta": 0.9,
+   "rs_pct": 5.2
+  },
   "AIFI.CA": {
    "support": 2.4,
    "resistance": 2.69,
@@ -9620,18 +9656,6 @@
    "poc": 2.629,
    "beta": 1.23,
    "rs_pct": 16.7
-  },
-  "ABUK.CA": {
-   "support": 66.66,
-   "resistance": 74.83,
-   "pivot": {
-    "p": 73.983,
-    "r1": 79.637,
-    "s1": 63.367
-   },
-   "poc": 70.192,
-   "beta": 1.0,
-   "rs_pct": -14.1
   },
   "GIHD.CA": {
    "support": 47.0,
@@ -9645,17 +9669,29 @@
    "beta": 2.32,
    "rs_pct": -19.4
   },
-  "JUFO.CA": {
-   "support": 21.71,
-   "resistance": 22.7,
+  "MOSC.CA": {
+   "support": 257.0,
+   "resistance": 286.0,
    "pivot": {
-    "p": 22.167,
-    "r1": 22.623,
-    "s1": 21.633
+    "p": 283.62,
+    "r1": 289.61,
+    "s1": 274.24
    },
-   "poc": 21.851,
-   "beta": 1.32,
-   "rs_pct": -11.0
+   "poc": 294.15,
+   "beta": 1.85,
+   "rs_pct": -1.2
+  },
+  "ABUK.CA": {
+   "support": 66.66,
+   "resistance": 74.83,
+   "pivot": {
+    "p": 73.983,
+    "r1": 79.637,
+    "s1": 63.367
+   },
+   "poc": 70.192,
+   "beta": 1.0,
+   "rs_pct": -14.1
   },
   "ETEL.CA": {
    "support": 134.1,
@@ -9681,41 +9717,29 @@
    "beta": 2.34,
    "rs_pct": -19.3
   },
-  "SUGR.CA": {
-   "support": 55.06,
-   "resistance": 55.9,
+  "CIEB.CA": {
+   "support": 23.3,
+   "resistance": 23.73,
    "pivot": {
-    "p": 50.473,
-    "r1": 51.827,
-    "s1": 49.447
+    "p": 23.557,
+    "r1": 24.363,
+    "s1": 23.113
    },
-   "poc": 50.458,
-   "beta": 1.04,
-   "rs_pct": -2.5
+   "poc": 22.944,
+   "beta": 0.98,
+   "rs_pct": 3.0
   },
-  "MILS.CA": {
-   "support": 126.31,
-   "resistance": 141.72,
+  "SAUD.CA": {
+   "support": 22.85,
+   "resistance": 23.95,
    "pivot": {
-    "p": 135.42,
-    "r1": 139.34,
-    "s1": 129.12
+    "p": 22.2,
+    "r1": 22.7,
+    "s1": 21.4
    },
-   "poc": 126.5,
-   "beta": 2.54,
-   "rs_pct": -25.2
-  },
-  "ACGC.CA": {
-   "support": 13.15,
-   "resistance": 14.1,
-   "pivot": {
-    "p": 13.563,
-    "r1": 13.977,
-    "s1": 13.127
-   },
-   "poc": 14.007,
-   "beta": 0.9,
-   "rs_pct": 5.2
+   "poc": 21.975,
+   "beta": 1.01,
+   "rs_pct": 10.4
   },
   "ORWE.CA": {
    "support": 22.92,
@@ -9741,65 +9765,41 @@
    "beta": 1.13,
    "rs_pct": 8.9
   },
-  "SAUD.CA": {
-   "support": 22.85,
-   "resistance": 23.95,
+  "MILS.CA": {
+   "support": 126.31,
+   "resistance": 141.72,
    "pivot": {
-    "p": 22.2,
-    "r1": 22.7,
-    "s1": 21.4
+    "p": 135.42,
+    "r1": 139.34,
+    "s1": 129.12
    },
-   "poc": 21.975,
-   "beta": 1.01,
-   "rs_pct": 10.4
+   "poc": 126.5,
+   "beta": 2.54,
+   "rs_pct": -25.2
   },
-  "MOSC.CA": {
-   "support": 257.0,
-   "resistance": 286.0,
+  "SUGR.CA": {
+   "support": 55.06,
+   "resistance": 55.9,
    "pivot": {
-    "p": 283.62,
-    "r1": 289.61,
-    "s1": 274.24
+    "p": 50.473,
+    "r1": 51.827,
+    "s1": 49.447
    },
-   "poc": 294.15,
-   "beta": 1.85,
-   "rs_pct": -1.2
+   "poc": 50.458,
+   "beta": 1.04,
+   "rs_pct": -2.5
   },
-  "CIEB.CA": {
-   "support": 23.3,
-   "resistance": 23.73,
+  "JUFO.CA": {
+   "support": 21.71,
+   "resistance": 22.7,
    "pivot": {
-    "p": 23.557,
-    "r1": 24.363,
-    "s1": 23.113
+    "p": 22.167,
+    "r1": 22.623,
+    "s1": 21.633
    },
-   "poc": 22.944,
-   "beta": 0.98,
-   "rs_pct": 3.0
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.38,
-    "r1": 11.59,
-    "s1": 11.2
-   },
-   "poc": 11.22,
-   "beta": 0.42,
-   "rs_pct": 17.8
-  },
-  "AMES.CA": {
-   "support": 32.8,
-   "resistance": 41.6,
-   "pivot": {
-    "p": 38.04,
-    "r1": 39.96,
-    "s1": 34.48
-   },
-   "poc": 38.591,
-   "beta": 2.09,
-   "rs_pct": -26.2
+   "poc": 21.851,
+   "beta": 1.32,
+   "rs_pct": -11.0
   }
  },
  "market_extra": {
@@ -10225,8 +10225,8 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3758.4,
-    "d1": 0.39,
+    "last": 3758.5,
+    "d1": 0.4,
     "d20": -3.3,
     "date": "2026-12-13"
    },
