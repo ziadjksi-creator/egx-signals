@@ -275,8 +275,10 @@ def study(frames, fee_rt_pct=0.67, first_year=FIRST_YEAR, X=None):
     rep["fee_rt_pct"] = fee_rt_pct
     rep["top_n"] = TOP
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
-    rep["method"] = ("logistic regression on daily cross-sectional ranks of 20 price/volume features, retrained "
-                     "every year with a 5-session embargo; isotonic calibration from the previous unseen year")
+    rep["n_feats"] = len(_cols("beat"))
+    rep["embargo"] = EMBARGO
+    rep["method"] = (f"logistic regression on daily cross-sectional ranks of {rep['n_feats']} price/volume features, "
+                     f"retrained every year with a {EMBARGO}-session embargo; isotonic calibration from the previous unseen year")
     return model, rep
 
 

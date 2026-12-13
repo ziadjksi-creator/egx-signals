@@ -276,7 +276,9 @@
  "fee_rt_pct": 0.67,
  "top_n": 10,
  "trained_until": "2026-12-09",
- "method": "logistic regression on daily cross-sectional ranks of 20 price/volume features, retrained every year with a 5-session embargo; isotonic calibration from the previous unseen year",
+ "method": "logistic regression on daily cross-sectional ranks of 23 price/volume features, retrained every year with a 5-session embargo; isotonic calibration from the previous unseen year",
  "generated": "2026-12-13T23:20Z",
- "data_note": "prices to 2026-12-10 (offline run; the daily research job replaces this)"
+ "data_note": "prices to 2026-12-10 (offline run; the daily research job replaces this)",
+ "n_feats": 23,
+ "embargo": 5
 }
