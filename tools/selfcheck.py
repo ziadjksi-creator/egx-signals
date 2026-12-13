@@ -177,7 +177,7 @@ def check_jumpcast(jc, study, rep):
         c = x.get("chance_pct")
         if c is not None and not lo <= c <= hi:
             rep.err("jumpcast", f"{x.get('s')}: chance {c}% outside the calibration table {lo}-{hi}%")
-    booked = next((d for d in jc.get("days") or [] if d.get("date") == t.get("date")), None)
+    booked = next((d for d in jc.get("days") or [] if d.get("date") == t.get("date") and not d.get("void")), None)
     if booked and t.get("picks"):
         a, b = {x["s"] for x in booked["picks"]}, {x["s"] for x in t["picks"]}
         if a != b and not t.get("booked"):

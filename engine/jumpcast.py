@@ -188,10 +188,12 @@ def today(model, frames, rep, day):
 def log(st, day, picks, frames):
     """Write tonight's list and judge earlier lists whose next session has closed."""
     days = st.setdefault("days", [])
-    if day and picks and not any(d["date"] == day for d in days):
+    # a day marked "void" (its list came from a wrong model) stays in the file for the record but is not judged,
+    # and the same day may be booked again only while that session hasn't opened yet (run.py books after a close)
+    if day and picks and not any(d["date"] == day and not d.get("void") for d in days):
         days.append({"date": day, "picks": [{"s": x["s"], "chance_pct": x["chance_pct"]} for x in picks]})
     for d in days:
-        if d.get("done"):
+        if d.get("done") or d.get("void"):
             continue
         res = []
         for x in d["picks"]:
@@ -213,7 +215,7 @@ def log(st, day, picks, frames):
             d["done"] = True
             d["hits"] = sum(1 for x in res if x["hit"])
     st["days"] = days[-250:]
-    done = [d for d in days if d.get("done")]
+    done = [d for d in days if d.get("done") and not d.get("void")]
     n = sum(len(d["picks"]) for d in done)
     h = sum(d["hits"] for d in done)
     st["live"] = {"days": len(done), "picks": n, "hits": h, "hit_pct": round(h / n * 100, 1) if n else None,
@@ -226,7 +228,7 @@ def tonight(st, day, picks):
     the model was retrained after booking, tonight's fresh list can differ from the one that will be judged:
     then the page is told which list counts."""
     out = {"date": day, "picks": picks}
-    booked = next((d for d in st.get("days") or [] if d.get("date") == day), None)
+    booked = next((d for d in st.get("days") or [] if d.get("date") == day and not d.get("void")), None)
     if booked and {x["s"] for x in booked["picks"]} != {x["s"] for x in picks}:
         out["booked"] = [x["s"] for x in booked["picks"]]
     return out

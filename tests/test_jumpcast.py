@@ -67,3 +67,13 @@ def test_tonight_says_which_list_is_judged_after_a_retrain():
     st2 = jc.log({}, str(idx[-2].date()), [{"s": "S0.CA", "chance_pct": 10}], fr)
     st2 = jc.log(st2, str(idx[-2].date()), [{"s": "S1.CA", "chance_pct": 30}], fr)
     assert [x["s"] for x in st2["days"][0]["picks"]] == ["S0.CA"]
+
+
+def test_a_void_day_is_kept_but_never_judged_and_can_be_booked_again():
+    fr, idx = _frames(n_st=3, n=40, plant=False)
+    d = str(idx[-2].date())
+    st = {"days": [{"date": d, "picks": [{"s": "S0.CA", "chance_pct": None}], "void": "test model"}]}
+    st = jc.log(st, d, [{"s": "S1.CA", "chance_pct": 12}], fr)
+    assert len(st["days"]) == 2 and st["days"][0]["void"] and not st["days"][0].get("done")   # kept, not judged
+    assert st["days"][1]["done"] and st["live"]["days"] == 1 and st["live"]["picks"] == 1     # only the real list counts
+    assert "booked" not in jc.tonight(st, d, [{"s": "S1.CA"}])
