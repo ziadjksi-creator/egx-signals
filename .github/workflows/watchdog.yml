@@ -1,0 +1,42 @@
+name: watchdog
+# 2.0 the backup team. The whole system hangs on one self-renewing heartbeat chain; if one beat dies
+# (a runner lost, an API hiccup on "pass the baton") nothing started the next one until a person noticed.
+# This run wakes when a heartbeat, signals, research or shady run finishes, and also from the end of every
+# shady round. It (1) restarts the heartbeat if no beat is queued or running, and (2) gives a failed
+# signals or research run one automatic second try. It never touches trading rules, data or secrets.
+on:
+  workflow_run:
+    workflows: [heartbeat, signals, research]
+    types: [completed]
+  workflow_dispatch: {}
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: watchdog
+  cancel-in-progress: false
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: Keep the heartbeat alive
+        run: |
+          sleep 45   # let a beat that is passing the baton finish dispatching
+          n=$(gh run list -R "$REPO" --workflow heartbeat.yml --limit 10 --json status \
+                -q '[.[]|select(.status=="queued" or .status=="in_progress" or .status=="waiting" or .status=="pending")]|length')
+          echo "live heartbeat runs: $n"
+          if [ "${n:-0}" = "0" ]; then
+            for i in 1 2 3; do gh workflow run heartbeat.yml -R "$REPO" --ref main && break; sleep $((i*20)); done
+            echo "### 🛟 الدورة كانت واقفة واتشغلت تاني" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "heartbeat ok" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: One second try for a failed signals or research run
+        if: github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt == 1 && (github.event.workflow_run.name == 'signals' || github.event.workflow_run.name == 'research')
+        run: |
+          gh run rerun ${{ github.event.workflow_run.id }} -R "$REPO" --failed \
+            && echo "### 🔁 ${{ github.event.workflow_run.name }} فشل واتعاد مرة تانية تلقائي" >> "$GITHUB_STEP_SUMMARY"

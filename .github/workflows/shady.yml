@@ -6,6 +6,7 @@ on:
   workflow_dispatch: {}
 permissions:
   contents: write
+  actions: write    # 2.0: to wake the watchdog (the backup team) at the end of every round
 concurrency:
   group: shady
   cancel-in-progress: false
@@ -32,3 +33,8 @@ jobs:
           SHADY_TEACH_TOPIC: ${{ secrets.SHADY_TEACH_TOPIC }}   # private name for teaching Shady from the app
       - name: Commit
         run: scripts/commit_outputs.sh "shady round" docs/employee.json docs/design.json docs/scoreboard.json
+      - name: Wake the watchdog (restarts the heartbeat if the chain broke)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run watchdog.yml -R "${{ github.repository }}" --ref main || echo "::warning::watchdog dispatch failed"

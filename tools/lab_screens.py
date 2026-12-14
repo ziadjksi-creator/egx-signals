@@ -26,13 +26,17 @@ with sync_playwright() as p:
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
     pg.on("console", lambda m: errs.append("console: " + m.text[:300]) if m.type == "error" else None)
-    pg.add_init_script("try{localStorage.setItem('tour_done','1');localStorage.setItem('intro_done','1')}catch(e){}")
+    pg.add_init_script("try{localStorage.setItem('tour_done','1');localStorage.setItem('intro_done','1');localStorage.setItem('onb','1');localStorage.setItem('onb2','1')}catch(e){}")
     pg.goto("http://127.0.0.1:8765/index.html", wait_until="networkidle")
     pg.wait_for_timeout(2500)
-    views = VIEWS or pg.evaluate("typeof VORD!=='undefined'?VORD:['dash']")
+    views = VIEWS or (pg.evaluate("typeof VORD!=='undefined'?VORD:['dash']") + ['sheet'])
     for v in views:
         try:
-            pg.evaluate("v=>go(v)", v)
+            if v == "sheet":   # a stock's sheet, opened on the first forecast stock (or any stock)
+                pg.evaluate("()=>{const x=(typeof fcList==='function'&&fcList()[0])||null;openStock(x?x.s:Object.keys(STK.stocks)[0])}")
+            else:
+                pg.evaluate("()=>{try{closeSheet()}catch(e){}}")
+                pg.evaluate("v=>go(v)", v)
         except Exception as e:  # noqa: BLE001
             errs.append(f"go({v}): {e}"[:200])
         pg.wait_for_timeout(1500)
