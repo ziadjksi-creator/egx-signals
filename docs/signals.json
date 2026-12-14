@@ -1,6 +1,6 @@
 {
  "version": "1.7.1",
- "generated_at": "2026-12-14T20:21:57Z",
+ "generated_at": "2026-12-14T20:30:33Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -7375,18 +7375,6 @@
    "beta": 2.03,
    "rs_pct": -8.8
   },
-  "MAAL.CA": {
-   "support": 5.66,
-   "resistance": 6.45,
-   "pivot": {
-    "p": 6.117,
-    "r1": 6.333,
-    "s1": 5.783
-   },
-   "poc": 6.321,
-   "beta": 2.14,
-   "rs_pct": -21.6
-  },
   "CCAP.CA": {
    "support": 5.55,
    "resistance": 5.69,
@@ -7398,78 +7386,6 @@
    "poc": 6.227,
    "beta": 0.86,
    "rs_pct": -9.1
-  },
-  "IEEC.CA": {
-   "support": 0.625,
-   "resistance": 0.766,
-   "pivot": {
-    "p": 0.69,
-    "r1": 0.717,
-    "s1": 0.638
-   },
-   "poc": 0.882,
-   "beta": 2.29,
-   "rs_pct": -13.6
-  },
-  "DSCW.CA": {
-   "support": 1.23,
-   "resistance": 1.51,
-   "pivot": {
-    "p": 1.41,
-    "r1": 1.44,
-    "s1": 1.36
-   },
-   "poc": 1.55,
-   "beta": 1.58,
-   "rs_pct": -15.4
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
-   },
-   "poc": 11.173,
-   "beta": 0.41,
-   "rs_pct": 17.1
-  },
-  "EGREF.CA": {
-   "support": 18.01,
-   "resistance": 20.48,
-   "pivot": {
-    "p": 21.533,
-    "r1": 22.557,
-    "s1": 20.227
-   },
-   "poc": 24.091,
-   "beta": 2.58,
-   "rs_pct": -18.0
-  },
-  "ZEOT.CA": {
-   "support": 12.8,
-   "resistance": 13.2,
-   "pivot": {
-    "p": 12.957,
-    "r1": 13.653,
-    "s1": 12.433
-   },
-   "poc": 13.212,
-   "beta": 2.27,
-   "rs_pct": 9.1
-  },
-  "RREI.CA": {
-   "support": 2.55,
-   "resistance": 2.93,
-   "pivot": {
-    "p": 2.673,
-    "r1": 2.797,
-    "s1": 2.577
-   },
-   "poc": 2.662,
-   "beta": 2.07,
-   "rs_pct": -29.0
   },
   "RUBX.CA": {
    "support": 12.06,
@@ -7483,6 +7399,78 @@
    "beta": 2.54,
    "rs_pct": 0.0
   },
+  "RREI.CA": {
+   "support": 2.55,
+   "resistance": 2.93,
+   "pivot": {
+    "p": 2.673,
+    "r1": 2.797,
+    "s1": 2.577
+   },
+   "poc": 2.662,
+   "beta": 2.07,
+   "rs_pct": -29.0
+  },
+  "IEEC.CA": {
+   "support": 0.625,
+   "resistance": 0.766,
+   "pivot": {
+    "p": 0.69,
+    "r1": 0.717,
+    "s1": 0.638
+   },
+   "poc": 0.882,
+   "beta": 2.29,
+   "rs_pct": -13.6
+  },
+  "MAAL.CA": {
+   "support": 5.66,
+   "resistance": 6.45,
+   "pivot": {
+    "p": 6.117,
+    "r1": 6.333,
+    "s1": 5.783
+   },
+   "poc": 6.321,
+   "beta": 2.14,
+   "rs_pct": -21.6
+  },
+  "DSCW.CA": {
+   "support": 1.23,
+   "resistance": 1.51,
+   "pivot": {
+    "p": 1.41,
+    "r1": 1.44,
+    "s1": 1.36
+   },
+   "poc": 1.55,
+   "beta": 1.58,
+   "rs_pct": -15.4
+  },
+  "EGREF.CA": {
+   "support": 18.01,
+   "resistance": 20.48,
+   "pivot": {
+    "p": 21.533,
+    "r1": 22.557,
+    "s1": 20.227
+   },
+   "poc": 24.091,
+   "beta": 2.58,
+   "rs_pct": -18.0
+  },
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
+   "pivot": {
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
+   },
+   "poc": 11.173,
+   "beta": 0.41,
+   "rs_pct": 17.1
+  },
   "EFIC.CA": {
    "support": 140.0,
    "resistance": 161.7,
@@ -7494,6 +7482,18 @@
    "poc": 160.075,
    "beta": 2.23,
    "rs_pct": -14.6
+  },
+  "ZEOT.CA": {
+   "support": 12.8,
+   "resistance": 13.2,
+   "pivot": {
+    "p": 12.957,
+    "r1": 13.653,
+    "s1": 12.433
+   },
+   "poc": 13.212,
+   "beta": 2.27,
+   "rs_pct": 9.1
   }
  },
  "market_extra": {
@@ -7877,16 +7877,16 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3684.2,
-    "d1": -1.59,
+    "last": 3685.2,
+    "d1": -1.56,
     "d20": -5.2,
     "date": "2026-12-14"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 85.01,
-    "d1": 0.28,
+    "last": 84.99,
+    "d1": 0.26,
     "d20": -11.3,
     "date": "2026-12-14"
    }
@@ -10159,7 +10159,7 @@
   "VLMRA.CA: from TradingView (519 bars)",
   "today's bar from TradingView for 167 stocks (Yahoo not out yet)"
  ],
- "kb_date": "2026-12-14T18:36:48Z",
+ "kb_date": "2026-12-14T20:29:32Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "desk": {
   "picks": {
