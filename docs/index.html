@@ -3353,13 +3353,14 @@ function fcStockBlock(s){const x=fcOf(s);if(!FC){loadFC();return ''}if(!x)return
   return `<h3>🔮 التوقع بالأرقام <small class="m">ترتيبه ${L(x.rank)} من ${L(fcList().length)}</small></h3>${blk('5')}${money}${blk('1')}${fcTruth('5',1)}`}
 /* «تعويض»: when one of your open trades is down, the best-ranked other stock as information. Same size, never doubled */
 function recovIdeas(){const T=fcList();if(!T.length)return [];const P=(UNI&&UNI.profiles)||{};
-  return fills().filter(x=>!(x.sell>0)).map(x=>{const s=x.sym.endsWith('.CA')?x.sym:x.sym+'.CA',lp=livePrice(s,x.buy),pl=(lp/x.buy-1)*100;
-    if(!(pl<-1))return null;const sec=(P[s]||{}).sector,own=fcOf(s);
+  const wk=Date.now()-7*864e5;   // open trades that are down, and ones you closed at a loss in the last 7 days
+  return fills().filter(x=>!(x.sell>0)||(x.sold&&new Date(x.sold).getTime()>=wk)).map(x=>{const s=x.sym.endsWith('.CA')?x.sym:x.sym+'.CA',closed=x.sell>0,lp=closed?x.sell:livePrice(s,x.buy),pl=(lp/x.buy-1)*100;
+    if(!(pl<-1))return null;const sec=(P[s]||{}).sector,own=closed?null:fcOf(s);
     const alt=T.find(y=>y.s!==s&&y.h5&&y.h5.avg>0&&y.lock!=='up'&&(!sec||(P[y.s]||{}).sector!==sec));
-    return alt?{x,s,pl,own,alt}:null}).filter(Boolean)}
+    return alt?{x,s,pl,own,alt,closed}:null}).filter(Boolean)}
 function recovCard(full){const R=recovIdeas();if(!R.length)return '';
-  return `<div class="glass rcv"><h4>🔁 عايز تعوّض؟</h4>${R.slice(0,full?5:2).map(({s,pl,own,alt})=>{const a=alt.h5,o=own&&own.h5;
-     return `<div class="rci"><div class="m">${esc(tk(s))} نازل ${L(sgp(pl))}.${o?` توقعه للخمس جلسات ${L(sgp(o.avg,2))} (يطلع ${L(Math.round(o.up)+'%')}).`:''}</div>
+  return `<div class="glass rcv"><h4>🔁 عايز تعوّض؟</h4>${R.slice(0,full?5:2).map(({s,pl,own,alt,closed})=>{const a=alt.h5,o=own&&own.h5;
+     return `<div class="rci"><div class="m">${esc(tk(s))} ${closed?'قفلته على':'نازل'} ${L(sgp(pl))}.${o?` توقعه للخمس جلسات ${L(sgp(o.avg,2))} (يطلع ${L(Math.round(o.up)+'%')}).`:''}</div>
       <button class="rcb" data-s="${esc(alt.s)}"><b>${esc(tk(alt.s))}</b> <span class="ltr ${a.avg>=0?'up':'dn'}">${sgp(a.avg,2)}</span><small>8 من 10 بين ${L(sgp(a.lo))} و${L(sgp(a.hi))} • يطلع ${L(Math.round(a.up)+'%')} • قطاع تاني</small></button></div>`}).join('')}
    <p class="m rcw">ده أعلى سهم في التوقع من قطاع مختلف، للمعلومة مش توصية. لو دخلت، بنفس المبلغ مش ضعفه: مضاعفة الحجم بعد خسارة بتخلّي غلطة تانية أكبر بكتير. والسهم الجديد ممكن ينزل هو كمان، فالخسارة اللي فاتت ما بتتعوضش بسهم معين.</p></div>`}
 function renderRecov(){const el=$('recov');if(!el)return;if(!FC&&!renderRecov._l){renderRecov._l=1;loadFC().then(renderRecov)}el.innerHTML=recovCard(1);bindRecov(el)}
