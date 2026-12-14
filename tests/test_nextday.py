@@ -74,3 +74,28 @@ def test_tonight_and_forward_record():
     assert st["live"]["days"] == 1 and st["live"]["top_picks"] == nd.TOP
     st2 = nd.log(json.loads(json.dumps(st)), day, preds, fr)   # booked once, judged once
     assert st2["live"]["days"] == 1 and len(st2["days"]) == 1
+
+
+def test_price_limit_tier_and_locks():
+    idx = pd.bdate_range("2020-01-01", periods=200)
+    r = np.tile([0.04, -0.04], 100)          # a stock that never moves more than 4% sits in the 5% band
+    r[150] = 0.05                             # closes locked at +5%
+    r[160] = 0.03                             # ordinary day
+    c = pd.Series(10 * np.cumprod(1 + r), index=idx)
+    C = pd.DataFrame({"A": c})
+    H = C * 1.0
+    H.iloc[170, 0] = C.iloc[169, 0] * 1.05    # touched +5% intraday ...
+    C.iloc[170, 0] = C.iloc[169, 0] * 1.01    # ... and closed only 1% up
+    lim, tier = nd._limits(C, H)
+    assert tier["A"].iloc[150] == 0.05
+    assert lim["lim_up"]["A"].iloc[150] == 1 and lim["lim_up"]["A"].iloc[160] == 0
+    assert lim["lim_fail"]["A"].iloc[170] == 1 and abs(lim["lim_pos"]["A"].iloc[160] - 0.6) < 1e-9
+
+
+def test_every_prediction_carries_its_error_range():
+    fr, idx = _frames(n_st=20, n=900)
+    m, rep = nd.study(fr, first_year=2019)
+    rel = rep["targets"]["beat"]["reliability"]
+    assert all(r["lo_pct"] <= r["real_pct"] <= r["hi_pct"] for r in rel if r["lo_pct"] is not None)
+    preds = nd.today(m, fr, rep)
+    assert preds and all(x["lo"] <= x["hi"] for x in preds if "lo" in x) and sum("lo" in x for x in preds) >= len(preds) // 2

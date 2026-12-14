@@ -31,7 +31,9 @@ import pandas as pd
 
 FEATS = ["kmid", "klen", "ksft", "r1", "roc5", "roc20", "roc60", "ma5", "ma20", "std20", "rsv20", "cntp20",
          "sump14", "vma5", "vma20", "gap", "d_hi250", "amihud20", "zero20", "liq",
-         "r1sq", "roc5sq", "liq_r1"]   # three bends: extreme moves either way, and reversal that depends on liquidity
+         "r1sq", "roc5sq", "liq_r1",   # three bends: extreme moves either way, and reversal that depends on liquidity
+         "lim_pos", "lim_up", "lim_dn", "lim_fail"]   # EGX daily price limits (1.7): see _limits()
+LIM_FEATS = ["lim_pos", "lim_up", "lim_dn", "lim_fail"]   # kept raw (bounded), not ranked
 MKT_FEATS = ["mkt_r1", "mkt_r5", "breadth", "mkt_trend"]   # used by the "up" model only (same value for all stocks)
 EMBARGO = 5          # sessions dropped between training and the year judged (labels look one day ahead)
 L2 = 1.0
@@ -44,6 +46,22 @@ PROB_BINS = 10
 
 def _panel(frames, col):
     return pd.DataFrame({s: f[col] for s, f in frames.items()}).sort_index()
+
+
+def _limits(C, H):
+    """EGX stocks move inside a daily band (5%, 10% or 20%, by activity tier). The tier is not in the price feed, so it
+    is read from the stock's own largest move of the 120 sessions before today. Today's close as a share of that
+    limit, a close locked at the limit (up or down), and a touch of the upper limit that did not hold."""
+    r1 = C / C.shift(1) - 1
+    mx = r1.abs().rolling(120, min_periods=40).max().shift(1)
+    tier = pd.DataFrame(np.where(mx <= 0.055, 0.05, np.where(mx <= 0.105, 0.10, 0.20)),
+                        index=C.index, columns=C.columns).where(mx.notna())
+    hi = H / C.shift(1) - 1
+    known = tier.notna()
+    return {"lim_pos": (r1 / tier).clip(-1.2, 1.2),
+            "lim_up": (r1 >= 0.95 * tier).astype(float).where(known),
+            "lim_dn": (r1 <= -0.95 * tier).astype(float).where(known),
+            "lim_fail": ((hi >= 0.95 * tier) & (r1 < 0.95 * tier)).astype(float).where(known)}, tier
 
 
 def features(frames):
@@ -76,6 +94,8 @@ def features(frames):
     }
     # every feature as a cross-sectional rank among today's liquid stocks, centred on 0 (-0.5 .. +0.5)
     F = {k: v.where(ok).rank(axis=1, pct=True) - 0.5 for k, v in raw.items()}
+    lim, tier = _limits(C, H)
+    F.update({k: v.where(ok) for k, v in lim.items()})
     F["r1sq"], F["roc5sq"], F["liq_r1"] = F["r1"] ** 2, F["roc5"] ** 2, F["liq"] * F["r1"]
     r1ok = r1.where(ok)
     eq = (1 + r1ok.mean(axis=1).fillna(0)).cumprod()
@@ -87,6 +107,7 @@ def features(frames):
     out.index.names = ["date", "sym"]
     out = out.dropna(subset=["r1", "liq", "roc5"])
     out["nxt"] = nxt.stack(future_stack=True).reindex(out.index)
+    out["tier"] = tier.stack(future_stack=True).reindex(out.index)
     out["oc_nxt"] = (C.shift(-1) / O.shift(-1) - 1).stack(future_stack=True).reindex(out.index)
     dates = out.index.get_level_values("date")
     med = out["nxt"].groupby(level="date").transform("median")
@@ -188,6 +209,7 @@ def _metrics(te, target, fee_rt_pct):
     ll = float(-np.mean(y * np.log(np.clip(p, eps, 1)) + (1 - y) * np.log(np.clip(1 - p, eps, 1))))
     acc = float(np.mean((p >= 0.5) == (y == 1)))
     bins = pd.qcut(pd.Series(p).rank(method="first"), PROB_BINS, labels=False)
+    yrs = te.index.get_level_values("date").year.to_numpy()
     rel, ece = [], 0.0
     for b in range(PROB_BINS):
         m = (bins == b).to_numpy()
@@ -195,11 +217,20 @@ def _metrics(te, target, fee_rt_pct):
             continue
         pm, ym = float(p[m].mean()), float(y[m].mean())
         ece += m.mean() * abs(pm - ym)
-        rel.append({"said_pct": round(pm * 100, 1), "real_pct": round(ym * 100, 1), "n": int(m.sum())})
+        # the error range of a prediction in this band: the best and worst year of what really happened
+        yr = pd.Series(y[m]).groupby(yrs[m]).agg(["mean", "size"])
+        yr = yr[yr["size"] >= 100]["mean"]
+        rel.append({"said_pct": round(pm * 100, 1), "real_pct": round(ym * 100, 1), "n": int(m.sum()),
+                    "p_lo": round(float(p[m].min()) * 100, 2), "p_hi": round(float(p[m].max()) * 100, 2),
+                    "lo_pct": round(float(yr.min()) * 100, 1) if len(yr) else None,
+                    "hi_pct": round(float(yr.max()) * 100, 1) if len(yr) else None, "years": int(len(yr))})
     g = te.groupby(level="date")
     ic = g.apply(lambda d: d["p"].rank().corr(d["nxt"].rank()) if len(d) >= 10 else np.nan).dropna()
     top = g.apply(lambda d: d.nlargest(TOP, "p")).droplevel(0)
     bot = g.apply(lambda d: d.nsmallest(TOP, "p")).droplevel(0)
+    # a stock that closed locked at its upper limit usually has no sellers at that price: count the top list without them
+    lk = te["lim_up"] if "lim_up" in te else pd.Series(0.0, index=te.index)
+    topb = te[lk.to_numpy() < 0.5].groupby(level="date").apply(lambda d: d.nlargest(TOP, "p")).droplevel(0)
     tday = top.groupby(level="date")
     top_ret = tday["nxt"].mean()
     mkt_ret = g["nxt"].mean().reindex(top_ret.index)
@@ -222,6 +253,8 @@ def _metrics(te, target, fee_rt_pct):
         "acc_pct": round(acc * 100, 1), "err_pct": round((1 - acc) * 100, 1),
         "top_hit_pct": round(float(top["y"].mean() * 100), 1), "top_err_pct": round(float((1 - top["y"].mean()) * 100), 1),
         "bottom_hit_pct": round(float(bot["y"].mean() * 100), 1),
+        "top_buyable_hit_pct": round(float(topb["y"].mean() * 100), 1) if len(topb) else None,
+        "top_locked_pct": round(float((lk.reindex(top.index).to_numpy() > 0.5).mean() * 100), 1),
         "brier": round(brier, 4), "brier_ref": round(ref, 4), "brier_skill_pct": round((1 - brier / ref) * 100, 2) if ref else None,
         "logloss": round(ll, 4), "ece_pct": round(float(ece) * 100, 2),
         "ic_mean": round(float(ic.mean()), 4), "ic_t": t(ic), "ic_pos_days_pct": round(float((ic > 0).mean() * 100), 1),
@@ -241,7 +274,7 @@ def study(frames, fee_rt_pct=0.67, first_year=FIRST_YEAR, X=None):
     dates = X.index.get_level_values("date")
     years = sorted(set(dates.year))
     years = [y for y in years if y >= first_year]
-    model, rep = {"feats": FEATS, "mkt_feats": MKT_FEATS}, {"targets": {}}
+    model, rep = {"feats": list(FEATS), "mkt_feats": list(MKT_FEATS)}, {"targets": {}}
     if not years or X.empty:
         return model, rep
     for target in ("beat", "up"):
@@ -278,7 +311,7 @@ def study(frames, fee_rt_pct=0.67, first_year=FIRST_YEAR, X=None):
     rep["n_feats"] = len(_cols("beat"))
     rep["embargo"] = EMBARGO
     rep["method"] = (f"logistic regression on daily cross-sectional ranks of {rep['n_feats']} price/volume features, "
-                     f"retrained every year with a {EMBARGO}-session embargo; isotonic calibration from the previous unseen year")
+                     f"plus EGX daily price-limit position, retrained every year with a {EMBARGO}-session embargo; isotonic calibration from the previous unseen year")
     return model, rep
 
 
@@ -292,10 +325,27 @@ def today(model, frames, rep, day=None, X=None):
         return []
     T = X.xs(last, level="date")
     out = []
-    pb = calibrate(predict_raw(np.array(model["beat"]["w"]), T[_cols("beat")].to_numpy()), model["beat"]["cal"])
-    pu = calibrate(predict_raw(np.array(model["up"]["w"]), T[_cols("up")].to_numpy()), model["up"]["cal"]) if "up" in model else [None] * len(T)
-    for (s, _), b, u in zip(T.iterrows(), pb, pu):
-        out.append({"s": s, "beat": round(float(b) * 100, 1), "up": round(float(u) * 100, 1) if u is not None else None})
+    # the columns the stored model was trained on (a model from before a feature was added keeps working)
+    fb = [c for c in (model.get("feats") or FEATS)]
+    fu = fb + list(model.get("mkt_feats") or MKT_FEATS)
+    if any(c not in T.columns for c in fu):
+        return []
+    pb = calibrate(predict_raw(np.array(model["beat"]["w"]), T[fb].to_numpy()), model["beat"]["cal"])
+    pu = calibrate(predict_raw(np.array(model["up"]["w"]), T[fu].to_numpy()), model["up"]["cal"]) if "up" in model else [None] * len(T)
+    rel = [q for q in (((rep or {}).get("targets", {}).get("beat", {}) or {}).get("reliability") or []) if "p_lo" in q]
+    for (s, row), b, u in zip(T.iterrows(), pb, pu):
+        x = {"s": s, "beat": round(float(b) * 100, 1), "up": round(float(u) * 100, 1) if u is not None else None}
+        if rel:   # the band this number falls in, and the best/worst year of what really happened there
+            r = min(rel, key=lambda q: 0 if q.get("p_lo", 0) <= x["beat"] <= q.get("p_hi", 100) else abs(q["said_pct"] - x["beat"]))
+            if r.get("lo_pct") is not None:
+                x["lo"], x["hi"] = r["lo_pct"], r["hi_pct"]
+        if row.get("lim_up", 0) > 0.5:
+            x["lock"] = "up"
+        elif row.get("lim_dn", 0) > 0.5:
+            x["lock"] = "dn"
+        if pd.notna(row.get("tier")):
+            x["lim"] = int(round(float(row["tier"]) * 100))
+        out.append(x)
     out.sort(key=lambda x: -x["beat"])
     for i, x in enumerate(out):
         x["rank"] = i + 1
