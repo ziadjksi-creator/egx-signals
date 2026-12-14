@@ -89,3 +89,19 @@ def test_flow_features_see_only_the_past():
     b = fc.flow_features(fr2, X.index)
     for k in fc.FLOW:
         np.testing.assert_allclose(a[k].loc[:idx[249]].to_numpy(), b[k].loc[:idx[249]].to_numpy(), equal_nan=True)
+
+
+def test_a_night_is_rebooked_only_after_a_retrain_and_before_judging():
+    p1 = [{"s": "A.CA", "px": 10.0, "rank": 1, "h1": {"lo": -1, "hi": 1}, "h5": {"lo": -3, "hi": 3}}]
+    p2 = [{"s": "A.CA", "px": 10.0, "rank": 1, "h1": {"lo": -2, "hi": 2}, "h5": {"lo": -4, "hi": 4}}]
+    st = fc.log({}, "2026-12-14", p1, "t1")
+    st = fc.log(st, "2026-12-14", p2, "t1")          # same model: the first booking stands
+    assert st["days"][0]["p"]["A.CA"][1] == -1 and "re" not in st["days"][0]
+    st = fc.log(st, "2026-12-14", p2, "t2")          # retrained on the same closes: re-booked, marked
+    assert st["days"][0]["p"]["A.CA"][1] == -2 and st["days"][0]["re"] == 1
+    st["days"][0]["h1_done"] = True
+    st = fc.log(st, "2026-12-14", p1, "t3")          # once judged, never changed
+    assert st["days"][0]["p"]["A.CA"][1] == -2
+    st = fc.log(st, "2026-12-15", p1, "t3")
+    st = fc.log(st, "2026-12-14", p1, "t4")          # an older night (a newer bar exists) is never re-booked
+    assert st["days"][0]["p"]["A.CA"][1] == -2 and len(st["days"]) == 2

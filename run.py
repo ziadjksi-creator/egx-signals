@@ -836,7 +836,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             fp_ = forecast.today(fmodel, fresh, frep, bar_date) if fmodel and full_f else []
             if fp_:
                 fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)}}
-            fst = forecast.judge(forecast.log(fst, bar_date, fp_), dfs)
+            fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated")), dfs)
             fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
             fst["study"] = forecast.summary(frep)
             fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}

@@ -556,14 +556,25 @@ def coverage_line(rep, h):
     return hr.get(hr.get("chosen") or "", {})
 
 
-def log(st, day, preds):
+def log(st, day, preds, stamp=None):
     """Book tonight's numbers (5 sessions ahead and tomorrow) and judge them once their sessions have closed:
-    did the real move land inside the 80% range, and did the top of the list beat the rest?"""
+    did the real move land inside the 80% range, and did the top of the list beat the rest?
+    A night is booked once. The one exception: the model was retrained while the newest bar is still that same night
+    (stamp = the study's time). The new numbers use the same closes and a model that saw nothing after them, so
+    the night is re-booked with them and marked "re", and the old ones are dropped before anything was judged."""
     days = st.setdefault("days", [])
-    if day and preds and not any(d["date"] == day for d in days):
-        days.append({"date": day, "p": {x["s"]: [x.get("px"), (x.get("h1") or {}).get("lo"), (x.get("h1") or {}).get("hi"),
-                                                 (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"]]
-                                        for x in preds if x.get("px")}})
+    if day and preds:
+        row = {"date": day, "p": {x["s"]: [x.get("px"), (x.get("h1") or {}).get("lo"), (x.get("h1") or {}).get("hi"),
+                                           (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"]]
+                                  for x in preds if x.get("px")}}
+        if stamp:
+            row["m"] = stamp
+        old = [i for i, d in enumerate(days) if d["date"] == day]
+        if not old:
+            days.append(row)
+        elif stamp and days[old[0]].get("m") != stamp and old[0] == len(days) - 1 and not days[old[0]].get("h1_done"):
+            row["re"] = 1
+            days[old[0]] = row
     st["days"] = days[-60:]
     return st
 
