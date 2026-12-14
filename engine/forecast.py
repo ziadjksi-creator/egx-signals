@@ -171,6 +171,62 @@ def fit_map(s, z, r):
             "qs": list(QS)}
 
 
+PCT_EDGES = [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95, 1.0001]
+EDGE_YEARS = 3
+
+
+def _pav(y, w):
+    """Weighted pool-adjacent-violators: the closest non-decreasing sequence."""
+    blocks = [[float(a), float(b), 1] for a, b in zip(y, w)]
+    i = 0
+    while i < len(blocks) - 1:
+        if blocks[i][0] > blocks[i + 1][0]:
+            a, b = blocks[i], blocks[i + 1]
+            ww = a[1] + b[1]
+            blocks[i] = [(a[0] * a[1] + b[0] * b[1]) / ww, ww, a[2] + b[2]]
+            del blocks[i + 1]
+            i = max(i - 1, 0)
+        else:
+            i += 1
+    out = []
+    for v, _, n in blocks:
+        out += [v] * n
+    return out
+
+
+def fit_edge(rows, rc):
+    """2.0: what a place in the night's ranking was really worth: per percentile band of the score (ranked inside
+    each day), the average move over that day's average (1-99% clipped), made non-decreasing. Fitted on the
+    judged years before the one it is used on (the last 3), so it carries today's weaker edge, not 2019's."""
+    if rows is None or len(rows) < 2000:
+        return None
+    r = rows[rc].to_numpy(float)
+    ok = np.isfinite(r)
+    rows, r = rows[ok], r[ok]
+    r = np.clip(r, *np.percentile(r, [1, 99]))
+    ex = r - pd.Series(r, index=rows.index).groupby(level="date").transform("mean").to_numpy()
+    pc = rows["pct"].to_numpy(float)
+    ps, es, ws = [], [], []
+    for a, b in zip(PCT_EDGES[:-1], PCT_EDGES[1:]):
+        m = (pc > a) & (pc <= b)
+        if m.sum() < 100:
+            continue
+        ps.append(float(pc[m].mean()))
+        es.append(float(ex[m].mean()))
+        ws.append(float(m.sum()))
+    if len(ps) < 4:
+        return None
+    return {"p": [round(v, 4) for v in ps], "e": [round(v, 5) for v in _pav(es, ws)]}
+
+
+def apply_edge(ed, pct, dr):
+    return np.interp(np.asarray(pct, float), np.asarray(ed["p"]), np.asarray(ed["e"])) + (dr or 0.0)
+
+
+def day_pct(score, dates):
+    return pd.Series(np.asarray(score, float), index=dates).groupby(level=0).rank(pct=True).to_numpy()
+
+
 def drift(X, h, before):
     """The typical move of any stock over h sessions in the 3 years before a date (1-99% clipped): the level the
     score's excess is added to. A single year's level swings with the market (a bull year told the next year's
@@ -330,7 +386,12 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                     trn = X[(dates < start) & X[rc].notna()]
                     zt = (BIG / 100) / (te["sig"].to_numpy() * math.sqrt(h))
                     big_prior = float((trn[rc] >= BIG / 100).mean())
-                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=mean_ret(prev_map, s, drift(X, h, start)), base_prior=float((trn[rc] > 0).mean()),
+                    pct = day_pct(s, te.index.get_level_values("date"))
+                    prior = [p_ for p_ in parts if p_.index.get_level_values("date").year.min() >= yr - EDGE_YEARS]
+                    ed = fit_edge(pd.concat(prior)[["pct", rc]] if prior else None, rc)
+                    dr = drift(X, h, start)
+                    avg_r = apply_edge(ed, pct, dr) if ed else mean_ret(prev_map, s, dr)
+                    parts.append(te.assign(score=s, pct=pct, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=avg_r, base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
                 prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
             if not parts:
@@ -342,14 +403,18 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
             if best is None or met["ic_mean"] > hrep[best]["ic_mean"]:
                 best = kind
             hrep[kind]["_map"] = prev_map
+            last = [p_ for p_ in parts if p_.index.get_level_values("date").year.min() > years[-1] - EDGE_YEARS]
+            hrep[kind]["_edge"] = fit_edge(pd.concat(last)[["pct", rc]] if last else None, rc)
         if best is None:
             continue
         # tonight's model: the champion, trained on everything; its map = the last judged year's
         mt = _train(X, h, dates.max() + pd.Timedelta(days=1), best)
         mp = hrep[best].pop("_map")
+        ed = hrep[best].pop("_edge", None)
         for k in hrep:
             hrep[k].pop("_map", None)
-        model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1))}
+            hrep[k].pop("_edge", None)
+        model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1)), "edge": ed}
         hrep["chosen"] = best
         rep["horizons"][str(h)] = hrep
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
@@ -390,7 +455,8 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         pbig = p_above(qs, (BIG / 100) / k)
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
         pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
-        mr = mean_ret(hm["map"], sc, hm.get("drift"))
+        pr = pd.Series(sc).rank(pct=True).to_numpy()
+        mr = apply_edge(hm["edge"], pr, hm.get("drift")) if hm.get("edge") else mean_ret(hm["map"], sc, hm.get("drift"))
         avg = np.round((mr if mr is not None else mean_z(hm["map"], sc) * k) * 100, 2)
         for i, s in enumerate(T.index):
             out[s][f"h{h}"] = {"avg": float(avg[i]), "mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
@@ -414,7 +480,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
             x["lock"] = "dn"
         x["sig"] = round(float(row["sig"]) * 100, 2)
     res = [x for x in out.values() if "h5" in x or "h1" in x]
-    res.sort(key=lambda x: -(x.get("h5", {}).get("score", -9)))
+    res.sort(key=lambda x: (-(x.get("h5", {}).get("score", -9)), -(x.get("h5", {}).get("avg", -99))))
     for i, x in enumerate(res):
         x["rank"] = i + 1
     return res

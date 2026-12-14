@@ -40,6 +40,8 @@ def test_today_numbers_are_ordered_and_priced():
             assert 0 <= v["up"] <= 100 and 0 <= v["big"] <= 100
             assert v["px_lo"] <= v["px_mid"] <= v["px_hi"]
     assert [x["rank"] for x in p] == list(range(1, len(p) + 1))
+    a5 = [x["h5"]["avg"] for x in p]
+    assert all(b <= a + 1e-9 for a, b in zip(a5, a5[1:]))   # a higher place never shows a lower expected move
     assert fc.today(m, fr, rep, day="1999-01-01") == []   # stale bars never produce numbers
 
 
