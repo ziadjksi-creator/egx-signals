@@ -206,7 +206,7 @@ def fit_edge(rows, rc):
     r = np.clip(r, *np.percentile(r, [1, 99]))
     ex = r - pd.Series(r, index=rows.index).groupby(level="date").transform("mean").to_numpy()
     pc = rows["pct"].to_numpy(float)
-    ps, es, ws = [], [], []
+    ps, es, ws, us = [], [], [], []
     for a, b in zip(PCT_EDGES[:-1], PCT_EDGES[1:]):
         m = (pc > a) & (pc <= b)
         if m.sum() < 100:
@@ -214,9 +214,14 @@ def fit_edge(rows, rc):
         ps.append(float(pc[m].mean()))
         es.append(float(ex[m].mean()))
         ws.append(float(m.sum()))
+        us.append(float((r[m] > 0).mean()))   # the real share that rose (an unchanged close is not a rise)
     if len(ps) < 4:
         return None
-    return {"p": [round(v, 4) for v in ps], "e": [round(v, 5) for v in _pav(es, ws)]}
+    return {"p": [round(v, 4) for v in ps], "e": [round(v, 5) for v in _pav(es, ws)], "u": [round(v, 4) for v in us]}
+
+
+def edge_up(ed, pct):
+    return np.interp(np.asarray(pct, float), np.asarray(ed["p"]), np.asarray(ed["u"]))
 
 
 def apply_edge(ed, pct, dr):
@@ -426,7 +431,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                     rm = fit_res(pd.concat(prior)[["pct", rc, "avg_r", "sig"]] if (prior and ed) else None, rc, h)
                     if rm:
                         qs = apply_res(rm, pct, avg_r / k)
-                        up = p_above(qs, np.zeros(len(qs)))
+                        up = edge_up(ed, pct)
                     parts.append(te.assign(score=s, pct=pct, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=avg_r, base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
                 prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
@@ -496,7 +501,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         mr = apply_edge(hm["edge"], pr, hm.get("drift")) if hm.get("edge") else mean_ret(hm["map"], sc, hm.get("drift"))
         if hm.get("res") and mr is not None:
             qs = apply_res(hm["res"], pr, mr / k)
-            up = p_above(qs, np.zeros(len(qs)))
+            up = edge_up(hm["edge"], pr) if hm["edge"].get("u") else p_above(qs, np.zeros(len(qs)))
         sel = _sel(qs)
         pbig = p_above(qs, (BIG / 100) / k)
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
