@@ -391,7 +391,7 @@ def _metrics(te, h, fee_rt_pct):
     }
 
 
-def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=False):
+def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=False, keep=None):
     """Walk-forward for both horizons and both learners. Returns (model, report)."""
     X = nextday.features(frames) if X is None else X
     X = add_targets(X, frames)
@@ -438,6 +438,8 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
             if not parts:
                 continue
             oos = pd.concat(parts)
+            if keep is not None:   # a study tool can ask for the out-of-sample night-by-night numbers
+                keep[(h, kind)] = oos[["score", "pct", "avg_r"]]
             met = _metrics(oos, h, fee_rt_pct)
             met["first_year"] = int(years[0])
             hrep[kind] = met
