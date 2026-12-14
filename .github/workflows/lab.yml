@@ -49,4 +49,4 @@ jobs:
           tmp=$(mktemp -d); cp -r lab_out/. "$tmp"/
           git checkout -q --orphan lab-tmp && git rm -rq --cached . >/dev/null
           git clean -fdq -e .cache && rm -rf lab_out && mkdir lab_out && cp -r "$tmp"/. lab_out/
-          git add lab_out && git commit -qm "lab: ${{ inputs.script }}" && git push -qf origin HEAD:lab-out
+          git add lab_out && git commit -qm "lab: ${{ inputs.script }}" && b="lab-${{ inputs.script }}"; git push -qf origin "HEAD:${b%.py}"
