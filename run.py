@@ -826,6 +826,24 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.0 التوقع بالأرقام: each stock's expected move, ranges and chances (1 and 5 sessions), booked and judged
+            from engine import forecast
+            fmodel = _load_json(os.path.join(ROOT, "data", "forecast_model.json") if out_dir == DOCS else os.path.join(out_dir, "forecast_model.json"))
+            frep = _load_json(os.path.join(out_dir, "forecast_study.json")) or {}
+            fpath = os.path.join(out_dir, "forecast.json")
+            fst = _load_json(fpath) or {}
+            full_f = jumpcast.pool_ok(len(fresh), len(dfs))
+            fp_ = forecast.today(fmodel, fresh, frep, bar_date) if fmodel and full_f else []
+            if fp_:
+                fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)}}
+            fst = forecast.judge(forecast.log(fst, bar_date, fp_), dfs)
+            fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
+            fst["study"] = forecast.summary(frep)
+            fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}
+            with open(fpath, "w", encoding="utf-8") as f:
+                json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
             pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
             mk = scout["market"]

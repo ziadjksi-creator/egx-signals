@@ -1,0 +1,87 @@
+import json
+
+import numpy as np
+import pandas as pd
+
+from engine import forecast as fc
+from tests.test_nextday import _frames
+
+
+def test_study_ranges_are_honest_and_model_is_plain_json():
+    fr, _ = _frames(n_st=40, n=1300)
+    m, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    json.dumps(m)   # numbers only, never a pickle
+    for h in ("1", "5"):
+        r = rep["horizons"][int(h)] if int(h) in rep["horizons"] else rep["horizons"][h]
+        c = r[r["chosen"]]
+        assert 72 <= c["cover80_pct"] <= 88, c["cover80_pct"]
+        assert 42 <= c["cover50_pct"] <= 58, c["cover50_pct"]
+    # the planted next-day pull-back is found out of sample
+    r1 = rep["horizons"].get(1) or rep["horizons"]["1"]
+    assert r1[r1["chosen"]]["ic_mean"] > 0.03
+
+
+def test_noise_finds_no_edge():
+    fr, _ = _frames(n_st=40, n=1300, plant=False, seed=11)
+    _, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    r1 = rep["horizons"].get(1) or rep["horizons"]["1"]
+    assert abs(r1[r1["chosen"]]["ic_mean"]) < 0.03
+
+
+def test_today_numbers_are_ordered_and_priced():
+    fr, idx = _frames(n_st=30, n=1100)
+    m, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    p = fc.today(m, fr, rep)
+    assert 15 <= len(p) <= 30   # penny or thin stocks are left out, as in the next-day model
+    for x in p:
+        for h in ("h1", "h5"):
+            v = x[h]
+            assert v["lo"] <= v["lo50"] <= v["mid"] <= v["hi50"] <= v["hi"]
+            assert 0 <= v["up"] <= 100 and 0 <= v["big"] <= 100
+            assert v["px_lo"] <= v["px_mid"] <= v["px_hi"]
+    assert [x["rank"] for x in p] == list(range(1, len(p) + 1))
+    assert fc.today(m, fr, rep, day="1999-01-01") == []   # stale bars never produce numbers
+
+
+def test_today_never_uses_tomorrow():
+    fr, idx = _frames(n_st=20, n=900)
+    m, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    cut = idx[700]
+    a = fc.today(m, {s: f.loc[:cut] for s, f in fr.items()}, rep)
+    fr2 = {s: f.copy() for s, f in fr.items()}
+    for f in fr2.values():
+        f.iloc[701:, :4] *= 2.0
+    b = fc.today(m, {s: f.loc[:cut] for s, f in fr2.items()}, rep)
+    assert json.dumps(a) == json.dumps(b)
+
+
+def test_log_and_judge_score_the_ranges_after_the_sessions_close():
+    fr, idx = _frames(n_st=20, n=900)
+    m, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    st = {}
+    for t in (idx[880], idx[881]):
+        day = str(t.date())
+        part = {s: f.loc[:t] for s, f in fr.items()}
+        st = fc.log(st, day, fc.today(m, part, rep, day))
+    st = fc.log(st, str(idx[881].date()), fc.today(m, {s: f.loc[:idx[881]] for s, f in fr.items()}, rep))
+    assert len(st["days"]) == 2   # the same evening is never booked twice
+    st = fc.judge(st, fr)
+    lv = st["live"]
+    n = len(st["days"][0].get("p", {})) or lv["h1_n"] // 2
+    assert lv["h1_n"] >= 20 and lv["h5_n"] == lv["h1_n"], (lv, n)
+    assert 40 <= lv["h1_cover80_pct"] <= 100
+    assert lv["top5_days"] == 2
+    json.dumps(st)
+    assert isinstance(fc.summary(rep), dict)
+
+
+def test_flow_features_see_only_the_past():
+    fr, idx = _frames(n_st=6, n=300, plant=False)
+    X = pd.DataFrame(index=pd.MultiIndex.from_product([idx, list(fr)], names=["date", "sym"]))
+    a = fc.flow_features(fr, X.index)
+    fr2 = {s: f.copy() for s, f in fr.items()}
+    for f in fr2.values():
+        f.iloc[250:] *= 1.7
+    b = fc.flow_features(fr2, X.index)
+    for k in fc.FLOW:
+        np.testing.assert_allclose(a[k].loc[:idx[249]].to_numpy(), b[k].loc[:idx[249]].to_numpy(), equal_nan=True)

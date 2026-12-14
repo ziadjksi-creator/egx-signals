@@ -38,10 +38,10 @@ FLOW = ["obv20", "upvol10", "clv5", "run", "r1_vol", "r5_vol", "dd20", "hi20"]  
 BIG = 5.0                    # the "big move" line in %, over 5 sessions
 MAX_TRAIN = 400_000           # rows per fit (most recent first); keeps a research run inside its time box
 TOP = 10
-_FLOW = True
+_FLOW = False
 
 
-def cols(flow=True):
+def cols(flow=False):
     return list(nextday.FEATS) + list(nextday.MKT_FEATS) + (list(FLOW) if flow else [])
 
 
@@ -157,11 +157,13 @@ def fit_map(s, z, r):
         if m.sum() < 50:
             continue
         q = np.quantile(z[m], QS)
-        rows.append([float(s[m].mean())] + [[round(float(v), 4) for v in q]] + [round(float((r[m] > 0).mean()), 4)])
+        rows.append([float(s[m].mean())] + [[round(float(v), 4) for v in q]] + [round(float((r[m] > 0).mean()), 4),
+                                                                              round(float(z[m].mean()), 4)])
     if len(rows) < 3:
         return None
     rows.sort(key=lambda x: x[0])
-    return {"s": [round(x[0], 5) for x in rows], "q": [x[1] for x in rows], "up": [x[2] for x in rows], "qs": list(QS)}
+    return {"s": [round(x[0], 5) for x in rows], "q": [x[1] for x in rows], "up": [x[2] for x in rows],
+            "m": [x[3] for x in rows], "qs": list(QS)}
 
 
 def apply_map(mp, s):
@@ -173,6 +175,14 @@ def apply_map(mp, s):
     qs = np.sort(qs, axis=1)
     up = np.interp(s, xs, np.asarray(mp["up"]))
     return qs, up
+
+
+def mean_z(mp, s):
+    """The real average scaled move of stocks with this score (the centre the top-10 record measures; the median
+    sits lower because big up days are bigger than big down days)."""
+    if not mp.get("m"):
+        return np.interp(np.asarray(s, float), np.asarray(mp["s"]), np.asarray(mp["q"])[:, QI[0.5]])
+    return np.interp(np.asarray(s, float), np.asarray(mp["s"]), np.asarray(mp["m"]))
 
 
 def p_above(qs, zt):
@@ -206,7 +216,11 @@ def _metrics(te, h, fee_rt_pct):
     k = te["sig"].to_numpy() * math.sqrt(h)
     lo, q25, mid, q75, hi = (te[c].to_numpy() * k for c in ("q10", "q25", "q50", "q75", "q90"))
     up = te["p_up"].to_numpy()
+    avg = te["avg_z"].to_numpy() * k
     yu = (r > 0).astype(float)
+    dq = pd.qcut(pd.Series(avg).rank(method="first"), 10, labels=False).to_numpy()
+    avg_rel = [{"said_pct": round(float(avg[dq == b].mean()) * 100, 2), "real_pct": round(float(r[dq == b].mean()) * 100, 2)}
+               for b in range(10) if (dq == b).any()]
     base_up = te["base_prior"].to_numpy()
     g = te.groupby(level="date")
     ic = g.apply(lambda d: d["score"].rank().corr(d[rc].rank()) if len(d) >= 10 else np.nan).dropna()
@@ -236,7 +250,8 @@ def _metrics(te, h, fee_rt_pct):
     return {
         "big_base_pct": round(float(yb.mean() * 100), 2), "big_brier": round(float(np.mean((pb - yb) ** 2)), 5),
         "big_brier_ref": round(float(np.mean((te["big_prior"].to_numpy() - yb) ** 2)), 5),
-        "big_top_decile_real_pct": big_rel[-1]["real_pct"] if big_rel else None, "big_rel": big_rel,
+        "big_top_decile_real_pct": big_rel[-1]["real_pct"] if big_rel else None, "big_rel": big_rel, "avg_rel": avg_rel,
+        "rmse_avg_pct": round(float(np.sqrt(np.mean((r - avg) ** 2))) * 100, 3), "rmse_zero_pct": round(float(np.sqrt(np.mean(r ** 2))) * 100, 3),
         "rows": int(len(te)), "days": int(te.index.get_level_values("date").nunique()),
         "ic_mean": round(float(ic.mean()), 4), "ic_t": ic_t, "ic_pos_days_pct": round(float((ic > 0).mean() * 100), 1),
         "cover80_pct": round(float(np.mean((r >= lo) & (r <= hi)) * 100), 1),
@@ -256,7 +271,7 @@ def _metrics(te, h, fee_rt_pct):
     }
 
 
-def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=True):
+def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=False):
     """Walk-forward for both horizons and both learners. Returns (model, report)."""
     X = nextday.features(frames) if X is None else X
     X = add_targets(X, frames)
@@ -287,7 +302,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                     trn = X[(dates < start) & X[rc].notna()]
                     zt = (BIG / 100) / (te["sig"].to_numpy() * math.sqrt(h))
                     big_prior = float((trn[rc] >= BIG / 100).mean())
-                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, base_prior=float((trn[rc] > 0).mean()),
+                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
                 prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
             if not parts:
@@ -347,8 +362,9 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         pbig = p_above(qs, (BIG / 100) / k)
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
         pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
+        avg = np.round(mean_z(hm["map"], sc) * k * 100, 2)
         for i, s in enumerate(T.index):
-            out[s][f"h{h}"] = {"mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
+            out[s][f"h{h}"] = {"avg": float(avg[i]), "mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
                                "lo50": float(pct["q25"][i]), "hi50": float(pct["q75"][i]),
                                "up": round(float(up[i]) * 100, 1), "big": round(float(pbig[i]) * 100, 1),
                                "drop": round(float(pdrop[i]) * 100, 1), "score": round(float(sc[i]), 4)}
@@ -375,6 +391,19 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
     return res
 
 
+def summary(rep):
+    """The page's copy of the study: per horizon the champion's record (without the per-bin detail), the
+    challenger's IC, and the year-by-year lines."""
+    out = {}
+    for h, r in ((rep or {}).get("horizons") or {}).items():
+        ch = r.get("chosen")
+        best = dict(r.get(ch) or {})
+        yrs = best.pop("years", None)
+        best.pop("big_rel", None)
+        out[h] = {"chosen": ch, **best, "ic_by_model": {k: (r.get(k) or {}).get("ic_mean") for k in ("lin", "gbm")}, "years": yrs}
+    return out
+
+
 def coverage_line(rep, h):
     """The record's own numbers for one horizon (the champion's), for the page and the report."""
     hr = ((rep or {}).get("horizons") or {}).get(str(h)) or {}
@@ -396,6 +425,14 @@ def log(st, day, preds):
 def judge(st, frames):
     """Fill in each booked evening's real outcome (1 session and 5 sessions later)."""
     agg = {"h1_n": 0, "h1_in": 0, "h5_n": 0, "h5_in": 0, "top_days": 0, "top_ex_sum": 0.0}
+    pos = {}
+
+    def _pos(s, f):
+        if s not in pos:
+            tail = f.index[-120:]
+            pos[s] = ({str(t.date()): i for i, t in enumerate(tail)}, f["close"].iloc[-120:].to_numpy(float))
+        return pos[s]
+
     for d in st.get("days", []):
         for h, lo_i, hi_i, key in ((1, 1, 2, "h1"), (5, 3, 4, "h5")):
             if d.get(key + "_done"):
@@ -406,20 +443,18 @@ def judge(st, frames):
                 f = frames.get(s)
                 if f is None or not v[0]:
                     continue
-                idx = [str(t.date()) for t in f.index]
-                if d["date"] not in idx:
+                where, close = _pos(s, f)
+                i = where.get(d["date"])
+                if i is None or i + h >= len(close):
                     continue
-                i = idx.index(d["date"])
-                if i + h >= len(idx):
-                    continue
-                r = (float(f["close"].iloc[i + h]) / float(f["close"].iloc[i]) - 1) * 100
+                r = float((close[i + h] / close[i] - 1) * 100)
                 rets[s] = r
                 if v[lo_i] is not None and v[hi_i] is not None:
                     n += 1
                     inside += v[lo_i] <= r <= v[hi_i]
             if len(rets) >= max(10, int(0.8 * len(d["p"]))):
                 d[key + "_done"] = True
-                d[key + "_n"], d[key + "_in"] = n, inside
+                d[key + "_n"], d[key + "_in"] = int(n), int(inside)
                 if h == 5:
                     top = sorted(rets, key=lambda s: d["p"][s][5])[:TOP]
                     d["top5_pct"] = round(float(np.mean([rets[s] for s in top])), 2)
