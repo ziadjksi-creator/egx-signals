@@ -36,11 +36,19 @@
     "trend": null,
     "industry_guard": false
    }
+  },
+  {
+   "date": "2026-12-14",
+   "event": "challenger",
+   "cfg": {
+    "trend": "sma200",
+    "industry_guard": true
+   }
   }
  ],
  "challenger": {
-  "trend": null,
-  "industry_guard": false
+  "trend": "sma200",
+  "industry_guard": true
  },
  "challenger_since": "2026-12-14",
  "score": {
