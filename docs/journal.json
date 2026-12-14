@@ -19,8 +19,8 @@
    "entry_price": 11.79,
    "stop_price": 11.3974,
    "target_price": 12.4432,
-   "last_price": 11.83,
-   "unrealized_pct": 0.14,
+   "last_price": 11.8,
+   "unrealized_pct": -0.12,
    "days": 4,
    "due_today": false
   },
@@ -37,15 +37,18 @@
    "patterns_ar": [
     "تقاطع الماكد"
    ],
-   "status": "open",
+   "status": "loss",
    "entry_date": "2026-12-09",
    "entry_price": 22.0,
    "stop_price": 20.9506,
    "target_price": 23.749,
-   "last_price": 21.45,
-   "unrealized_pct": -2.7,
    "days": 4,
-   "due_today": false
+   "due_today": false,
+   "cost_pct": 0.2,
+   "exit_date": "2026-12-14",
+   "exit_price": 20.9506,
+   "exit_reason": "stop",
+   "ret": -4.97
   }
  ],
  "shadow": {
@@ -320,8 +323,8 @@
     "entry_price": 12.05,
     "stop_price": 11.6692,
     "target_price": 12.6838,
-    "last_price": 11.83,
-    "unrealized_pct": -2.43,
+    "last_price": 11.8,
+    "unrealized_pct": -2.68,
     "days": 2,
     "due_today": false
    },
