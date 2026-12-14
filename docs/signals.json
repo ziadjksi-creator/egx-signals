@@ -1,6 +1,6 @@
 {
  "version": "1.7.1",
- "generated_at": "2026-12-14T21:09:24Z",
+ "generated_at": "2026-12-14T21:21:49Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -7363,6 +7363,30 @@
   ]
  },
  "levels": {
+  "MAAL.CA": {
+   "support": 5.66,
+   "resistance": 6.45,
+   "pivot": {
+    "p": 6.117,
+    "r1": 6.333,
+    "s1": 5.783
+   },
+   "poc": 6.321,
+   "beta": 2.14,
+   "rs_pct": -21.6
+  },
+  "ZEOT.CA": {
+   "support": 12.8,
+   "resistance": 13.2,
+   "pivot": {
+    "p": 12.957,
+    "r1": 13.653,
+    "s1": 12.433
+   },
+   "poc": 13.212,
+   "beta": 2.27,
+   "rs_pct": 9.1
+  },
   "SNFC.CA": {
    "support": 11.7,
    "resistance": 12.3,
@@ -7374,18 +7398,6 @@
    "poc": 11.173,
    "beta": 0.41,
    "rs_pct": 17.1
-  },
-  "DSCW.CA": {
-   "support": 1.23,
-   "resistance": 1.51,
-   "pivot": {
-    "p": 1.41,
-    "r1": 1.44,
-    "s1": 1.36
-   },
-   "poc": 1.55,
-   "beta": 1.58,
-   "rs_pct": -15.4
   },
   "RUBX.CA": {
    "support": 12.06,
@@ -7399,17 +7411,41 @@
    "beta": 2.54,
    "rs_pct": 0.0
   },
-  "MAAL.CA": {
-   "support": 5.66,
-   "resistance": 6.45,
+  "EFIC.CA": {
+   "support": 140.0,
+   "resistance": 161.7,
    "pivot": {
-    "p": 6.117,
-    "r1": 6.333,
-    "s1": 5.783
+    "p": 155.26,
+    "r1": 158.51,
+    "s1": 148.85
    },
-   "poc": 6.321,
-   "beta": 2.14,
-   "rs_pct": -21.6
+   "poc": 160.075,
+   "beta": 2.23,
+   "rs_pct": -14.6
+  },
+  "EGREF.CA": {
+   "support": 18.01,
+   "resistance": 20.48,
+   "pivot": {
+    "p": 21.533,
+    "r1": 22.557,
+    "s1": 20.227
+   },
+   "poc": 24.091,
+   "beta": 2.58,
+   "rs_pct": -18.0
+  },
+  "DSCW.CA": {
+   "support": 1.23,
+   "resistance": 1.51,
+   "pivot": {
+    "p": 1.41,
+    "r1": 1.44,
+    "s1": 1.36
+   },
+   "poc": 1.55,
+   "beta": 1.58,
+   "rs_pct": -15.4
   },
   "RREI.CA": {
    "support": 2.55,
@@ -7435,30 +7471,6 @@
    "beta": 0.86,
    "rs_pct": -9.1
   },
-  "MPCO.CA": {
-   "support": 2.11,
-   "resistance": 2.3,
-   "pivot": {
-    "p": 2.15,
-    "r1": 2.32,
-    "s1": 2.04
-   },
-   "poc": 2.103,
-   "beta": 2.03,
-   "rs_pct": -8.8
-  },
-  "ZEOT.CA": {
-   "support": 12.8,
-   "resistance": 13.2,
-   "pivot": {
-    "p": 12.957,
-    "r1": 13.653,
-    "s1": 12.433
-   },
-   "poc": 13.212,
-   "beta": 2.27,
-   "rs_pct": 9.1
-  },
   "IEEC.CA": {
    "support": 0.625,
    "resistance": 0.766,
@@ -7471,29 +7483,17 @@
    "beta": 2.29,
    "rs_pct": -13.6
   },
-  "EFIC.CA": {
-   "support": 140.0,
-   "resistance": 161.7,
+  "MPCO.CA": {
+   "support": 2.11,
+   "resistance": 2.3,
    "pivot": {
-    "p": 155.26,
-    "r1": 158.51,
-    "s1": 148.85
+    "p": 2.15,
+    "r1": 2.32,
+    "s1": 2.04
    },
-   "poc": 160.075,
-   "beta": 2.23,
-   "rs_pct": -14.6
-  },
-  "EGREF.CA": {
-   "support": 18.01,
-   "resistance": 20.48,
-   "pivot": {
-    "p": 21.533,
-    "r1": 22.557,
-    "s1": 20.227
-   },
-   "poc": 24.091,
-   "beta": 2.58,
-   "rs_pct": -18.0
+   "poc": 2.103,
+   "beta": 2.03,
+   "rs_pct": -8.8
   }
  },
  "market_extra": {
@@ -7877,17 +7877,17 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3681.1,
-    "d1": -1.67,
-    "d20": -5.3,
+    "last": 3686.3,
+    "d1": -1.53,
+    "d20": -5.1,
     "date": "2026-12-14"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 84.7,
-    "d1": -0.08,
-    "d20": -11.6,
+    "last": 84.83,
+    "d1": 0.07,
+    "d20": -11.5,
     "date": "2026-12-14"
    }
   ]
