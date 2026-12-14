@@ -223,6 +223,37 @@ def apply_edge(ed, pct, dr):
     return np.interp(np.asarray(pct, float), np.asarray(ed["p"]), np.asarray(ed["e"])) + (dr or 0.0)
 
 
+def fit_res(rows, rc, h):
+    """2.0: the spread around the expected move. Per percentile band of the night's ranking, the real quantiles of
+    (move - expected move) / the stock's own scale, over the judged years before (the last 3). Centring the range
+    on the calibrated expected move keeps the number, the range and the chances telling one story."""
+    if rows is None or len(rows) < 2000:
+        return None
+    k = rows["sig"].to_numpy(float) * math.sqrt(h)
+    zr = (rows[rc].to_numpy(float) - rows["avg_r"].to_numpy(float)) / k
+    pc = rows["pct"].to_numpy(float)
+    ok = np.isfinite(zr) & np.isfinite(pc)
+    zr, pc = np.clip(zr[ok], -3 * ZCLIP, 3 * ZCLIP), pc[ok]
+    ps, qq = [], []
+    for a, b in zip(PCT_EDGES[:-1], PCT_EDGES[1:]):
+        m = (pc > a) & (pc <= b)
+        if m.sum() < 200:
+            continue
+        ps.append(round(float(pc[m].mean()), 4))
+        qq.append([round(float(v), 4) for v in np.quantile(zr[m], QS)])
+    if len(ps) < 4:
+        return None
+    return {"p": ps, "q": qq}
+
+
+def apply_res(rm, pct, centre_z):
+    """The 19 quantiles of the scaled move for each stock: its band's spread, shifted to its expected move."""
+    pct = np.asarray(pct, float)
+    Q = np.asarray(rm["q"])
+    qs = np.column_stack([np.interp(pct, np.asarray(rm["p"]), Q[:, j]) for j in range(Q.shape[1])])
+    return np.sort(qs, axis=1) + np.asarray(centre_z, float)[:, None]
+
+
 def day_pct(score, dates):
     return pd.Series(np.asarray(score, float), index=dates).groupby(level=0).rank(pct=True).to_numpy()
 
@@ -391,6 +422,11 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                     ed = fit_edge(pd.concat(prior)[["pct", rc]] if prior else None, rc)
                     dr = drift(X, h, start)
                     avg_r = apply_edge(ed, pct, dr) if ed else mean_ret(prev_map, s, dr)
+                    k = te["sig"].to_numpy() * math.sqrt(h)
+                    rm = fit_res(pd.concat(prior)[["pct", rc, "avg_r", "sig"]] if (prior and ed) else None, rc, h)
+                    if rm:
+                        qs = apply_res(rm, pct, avg_r / k)
+                        up = p_above(qs, np.zeros(len(qs)))
                     parts.append(te.assign(score=s, pct=pct, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=avg_r, base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
                 prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
@@ -405,16 +441,20 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
             hrep[kind]["_map"] = prev_map
             last = [p_ for p_ in parts if p_.index.get_level_values("date").year.min() > years[-1] - EDGE_YEARS]
             hrep[kind]["_edge"] = fit_edge(pd.concat(last)[["pct", rc]] if last else None, rc)
+            hrep[kind]["_res"] = fit_res(pd.concat(last)[["pct", rc, "avg_r", "sig"]] if last else None, rc, h)
         if best is None:
             continue
         # tonight's model: the champion, trained on everything; its map = the last judged year's
         mt = _train(X, h, dates.max() + pd.Timedelta(days=1), best)
         mp = hrep[best].pop("_map")
         ed = hrep[best].pop("_edge", None)
+        res = hrep[best].pop("_res", None)
         for k in hrep:
             hrep[k].pop("_map", None)
             hrep[k].pop("_edge", None)
-        model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1)), "edge": ed}
+            hrep[k].pop("_res", None)
+        model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1)), "edge": ed,
+                                     "res": res if ed else None}
         hrep["chosen"] = best
         rep["horizons"][str(h)] = hrep
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
@@ -422,7 +462,8 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
     rep["embargo"] = EMBARGO
     rep["method"] = ("volatility-scaled return forecast (ridge vs gradient-boosted trees, the better out-of-sample IC "
                      "serves), walk-forward by year with a horizon+embargo purge; ranges and chances from the "
-                     "previous unseen year's real outcomes")
+                     "previous unseen year's real outcomes; from 2.0 the expected move is what that place in the night's ranking "
+                     "really made over the last 3 judged years, and the ranges are that place's real spread around it")
     return model, rep
 
 
@@ -451,12 +492,15 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         sc = predict(hm["model"], A)
         qs, up = apply_map(hm["map"], sc)
         k = T["sig"].to_numpy() * math.sqrt(h)
+        pr = pd.Series(sc).rank(pct=True).to_numpy()
+        mr = apply_edge(hm["edge"], pr, hm.get("drift")) if hm.get("edge") else mean_ret(hm["map"], sc, hm.get("drift"))
+        if hm.get("res") and mr is not None:
+            qs = apply_res(hm["res"], pr, mr / k)
+            up = p_above(qs, np.zeros(len(qs)))
         sel = _sel(qs)
         pbig = p_above(qs, (BIG / 100) / k)
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
         pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
-        pr = pd.Series(sc).rank(pct=True).to_numpy()
-        mr = apply_edge(hm["edge"], pr, hm.get("drift")) if hm.get("edge") else mean_ret(hm["map"], sc, hm.get("drift"))
         avg = np.round((mr if mr is not None else mean_z(hm["map"], sc) * k) * 100, 2)
         for i, s in enumerate(T.index):
             out[s][f"h{h}"] = {"avg": float(avg[i]), "mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),

@@ -31,6 +31,7 @@ def test_noise_finds_no_edge():
 def test_today_numbers_are_ordered_and_priced():
     fr, idx = _frames(n_st=30, n=1100)
     m, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    assert all(m["horizons"][h].get("res") for h in ("1", "5"))   # ranges centred on the expected move
     p = fc.today(m, fr, rep)
     assert 15 <= len(p) <= 30   # penny or thin stocks are left out, as in the next-day model
     for x in p:
@@ -39,6 +40,7 @@ def test_today_numbers_are_ordered_and_priced():
             assert v["lo"] <= v["lo50"] <= v["mid"] <= v["hi50"] <= v["hi"]
             assert 0 <= v["up"] <= 100 and 0 <= v["big"] <= 100
             assert v["px_lo"] <= v["px_mid"] <= v["px_hi"]
+            assert v["lo"] <= v["avg"] <= v["hi"]   # the number sits inside its own range: one story
     assert [x["rank"] for x in p] == list(range(1, len(p) + 1))
     a5 = [x["h5"]["avg"] for x in p]
     assert all(b <= a + 1e-9 for a, b in zip(a5, a5[1:]))   # a higher place never shows a lower expected move
