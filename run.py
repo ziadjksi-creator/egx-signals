@@ -796,10 +796,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             jrep_ = _load_json(os.path.join(out_dir, "jumpcast_study.json")) or {}
             jpath = os.path.join(out_dir, "jumpcast.json")
             jst = _load_json(jpath) or {}
-            picks_ = jumpcast.today(jm_, fresh, jrep_, bar_date) if jm_ is not None else []
+            pool_ = (len(fresh), len(dfs))
+            full_ = jumpcast.pool_ok(*pool_)   # a list from a partial pool (night data gap) is not booked nor shown
+            picks_ = jumpcast.today(jm_, fresh, jrep_, bar_date) if jm_ is not None and full_ else []
             jst = jumpcast.log(jst, bar_date, picks_, dfs)
+            jst["pool_check"] = {"date": bar_date, "n": pool_[0], "of": pool_[1], "ok": full_}
             if picks_:
-                jst["tonight"] = jumpcast.tonight(jst, bar_date, picks_)
+                jst["tonight"] = jumpcast.tonight(jst, bar_date, picks_, pool=pool_)
             jst["study"] = {k: jrep_.get(k) for k in ("trained_until", "oos_days", "base_rate_pct", "auc", "top", "jump_pct", "per_day", "fee_pct")}
             with open(jpath, "w", encoding="utf-8") as f:
                 json.dump(jst, f, ensure_ascii=False, indent=1)
@@ -807,15 +810,17 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
         try:   # توقع بكرة: every liquid stock's calibrated chance to beat the market tomorrow (engine/nextday.py),
             # booked once per evening and judged next session: the live error rate shown beside the backtest one
-            from engine import nextday
+            from engine import jumpcast, nextday
             nmodel = _load_json(os.path.join(ROOT, "data", "nextday_model.json") if out_dir == DOCS else os.path.join(out_dir, "nextday_model.json"))
             nrep = _load_json(os.path.join(out_dir, "nextday_study.json")) or {}
             npath = os.path.join(out_dir, "nextday.json")
             nst = _load_json(npath) or {}
-            preds_ = nextday.today(nmodel, fresh, nrep, bar_date) if nmodel else []
+            full_n = jumpcast.pool_ok(len(fresh), len(dfs))   # same night data-gap guard as تنبؤ
+            preds_ = nextday.today(nmodel, fresh, nrep, bar_date) if nmodel and full_n else []
             nst = nextday.log(nst, bar_date, preds_, dfs)
+            nst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_n}
             if preds_:
-                nst["tonight"] = {"date": bar_date, "preds": preds_}
+                nst["tonight"] = {"date": bar_date, "preds": preds_, "pool": {"n": len(fresh), "of": len(dfs)}}
             nst["study"] = nrep
             with open(npath, "w", encoding="utf-8") as f:
                 json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
@@ -957,10 +962,15 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     if champ_st:
         champion.save(out_dir, champ_st)
     try:   # the team's scoreboard: each member's forward record with its sample size, information only (engine/scoreboard.py)
-        from engine import scoreboard
-        _save(os.path.join(out_dir, "scoreboard.json"),
-              scoreboard.build(out, _load(os.path.join(out_dir, "employee.json")), _load(os.path.join(out_dir, "jumpcast.json")),
-                               _load(os.path.join(out_dir, "desk.json")), now=now))
+        from engine import daychange, scoreboard
+        sb_p, jc_ = os.path.join(out_dir, "scoreboard.json"), _load(os.path.join(out_dir, "jumpcast.json"))
+        sb_ = scoreboard.build(out, _load(os.path.join(out_dir, "employee.json")), jc_,
+                               _load(os.path.join(out_dir, "desk.json")), now=now)
+        try:   # the team's "what changed since the last session" note (engine/daychange.py), information only
+            sb_["daychange"] = daychange.update((_load(sb_p) or {}).get("daychange"), out, jc_)
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"daychange: {type(e).__name__}: {str(e)[:80]}")
+        _save(sb_p, sb_)
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"scoreboard: {type(e).__name__}: {str(e)[:80]}")
     _save(os.path.join(out_dir, "signals.json"), out)

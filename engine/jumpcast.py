@@ -27,6 +27,14 @@ FEATS = ["r1", "r3", "r5", "r20", "gap", "cpos", "vol_r", "vol_r5", "rsi", "d_hi
          "streak", "near_lim", "mkt_r1", "mkt_breadth", "r1_rank", "liq"]
 MIN_PRICE = 1.0
 TOP = 8
+MIN_POOL_SHARE = 0.6   # tonight's list only when at least this share of the universe has tonight's bar
+
+
+def pool_ok(n_fresh, n_all, share=MIN_POOL_SHARE):
+    """True when enough stocks have tonight's bar to rank them fairly. At night the main data source sometimes
+    drops the day's bar and only the fallback source's ~25 stocks have it: a list ranked inside that small pool is
+    not the model's real top, so it is neither booked nor shown (the page keeps the list booked after the close)."""
+    return bool(n_all) and n_fresh >= share * n_all
 
 
 def _rsi(c, n=14):
@@ -223,11 +231,13 @@ def log(st, day, picks, frames):
     return st
 
 
-def tonight(st, day, picks):
+def tonight(st, day, picks, pool=None):
     """What the page shows for tonight. A list is booked once per day and never rewritten (forward test), so if
     the model was retrained after booking, tonight's fresh list can differ from the one that will be judged:
     then the page is told which list counts."""
     out = {"date": day, "picks": picks}
+    if pool:
+        out["pool"] = {"n": int(pool[0]), "of": int(pool[1])}
     booked = next((d for d in st.get("days") or [] if d.get("date") == day and not d.get("void")), None)
     if booked and {x["s"] for x in booked["picks"]} != {x["s"] for x in picks}:
         out["booked"] = [x["s"] for x in booked["picks"]]
