@@ -1773,3 +1773,41 @@ def test_price_mismatch_blocks_new_entry():
     exe2 = {"decisions": [{"symbol": "A.CA", "action": "ادخل"}], "eligible": [{"symbol": "A.CA"}], "summary_ar": "القرار: 1 صفقة مناسبة"}
     run.block_mismatched(exe2, ["A.CA"])
     assert exe2["summary_ar"].startswith("القرار: انتظار")
+
+
+def test_news_get_retries_once_on_429(monkeypatch):
+    import urllib.error
+    from engine import agency
+    calls = []
+
+    class R:
+        def read(self):
+            return b"ok"
+
+    def fake(req, timeout=20):
+        calls.append(1)
+        if len(calls) == 1:
+            raise urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
+        return R()
+    monkeypatch.setattr(agency.urllib.request, "urlopen", fake)
+    monkeypatch.setattr(agency.time, "sleep", lambda s: None)
+    assert agency._get("http://x") == b"ok" and len(calls) == 2
+    calls.clear()
+
+    def always(req, timeout=20):
+        calls.append(1)
+        raise urllib.error.HTTPError("u", 429, "Too Many Requests", {}, None)
+    monkeypatch.setattr(agency.urllib.request, "urlopen", always)
+    import pytest
+    with pytest.raises(urllib.error.HTTPError):
+        agency._get("http://x")
+    assert len(calls) == 2          # one retry only, never a loop that stalls the signals run
+
+    def notfound(req, timeout=20):
+        calls.append(1)
+        raise urllib.error.HTTPError("u", 404, "nf", {}, None)
+    calls.clear()
+    monkeypatch.setattr(agency.urllib.request, "urlopen", notfound)
+    with pytest.raises(urllib.error.HTTPError):
+        agency._get("http://x")
+    assert len(calls) == 1          # other errors are not retried

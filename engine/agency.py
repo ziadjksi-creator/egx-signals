@@ -15,6 +15,8 @@ import hashlib
 import json
 import os
 import re
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -40,9 +42,18 @@ EVENTS = [("توزيع", "توزيعات"), ("كوبون", "توزيعات"), ("
           ("سعر الفائدة", "الفايدة"), ("أسعار الفائدة", "الفايدة")]
 
 
-def _get(url, timeout=20):
+RETRY_WAIT_S = 6   # Google News sometimes answers a burst of queries with 429: one calm retry usually gets through
+
+
+def _get(url, timeout=20, retries=1):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (egx-signals news desk)"})
-    return urllib.request.urlopen(req, timeout=timeout).read()
+    for attempt in range(retries + 1):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout).read()
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt >= retries:
+                raise
+            time.sleep(RETRY_WAIT_S * (attempt + 1))
 
 
 def google_news(q, days=3):
