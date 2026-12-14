@@ -3295,7 +3295,11 @@ async function load(manual){
 let FC=null,FCQ='',FCS=null;
 async function loadFC(){if(FC)return FC;const d=await getJSON('forecast.json');if(d&&(d.tonight||d.study))FC=d;
   else{const s=await getJSON('forecast_study.json');if(s&&s.horizons){const st={};Object.entries(s.horizons).forEach(([h,r])=>{st[h]=Object.assign({chosen:r.chosen},r[r.chosen]||{})});FC={study:st,study_only:1}}}
+  if(FC&&!FC.filt){const ft=await getJSON('forecast_filter_test.json');if(ft&&ft.modes)FC.filt=ft}
   return FC}
+/* 2.0: the champion-challenger test: would the forecast have helped the system's own entries? */
+function fcFilt(){const F=FC&&FC.filt,m=F&&F.modes;if(!m||!m.base||!m.drop30)return '';const b=m.base,d=m.drop30,yrs=Object.keys(b.by_year).filter(y=>y>='2024');
+  return `<p class="m">⚖️ جربنا نستخدمه فلتر على دخول النظام (نشيل أي فرصة في آخر 30% من الترتيب) على سنين ما شافهاش: في ${yrs.map(y=>`${L(y)} ${L(sgp(b.by_year[y],1))} بقت ${L(sgp(d.by_year[y],1))}`).join('، ')}، بس على كل السنين من 2019 العائد السنوي نزل من ${L(b.cagr_pct+'%')} لـ ${L(d.cagr_pct+'%')} (2021 خسرت كتير)، فمحرك التداول ما اتغيرش والتوقع لسه معلومة جنبه.</p>`}
 function fcH(){return store.get('fc_h','5')==='1'?'1':'5'}
 function fcRec(h){return ((FC&&FC.study)||{})[h]||null}
 function fcList(){return (FC&&FC.tonight&&FC.tonight.preds)||[]}
@@ -3319,6 +3323,7 @@ function fcTruth(h,short){const r=fcRec(h);if(!r)return '';const lv=(FC&&FC.live
     <div><b class="ltr ${r.top_net_pct>0?'up':'dn'}">${sgp(r.top_net_pct,2)}</b><small>بعد عمولة ثاندر</small></div></div>
    <p class="m">اتقاس على ${L(num(r.days))} جلسة من ${L(r.first_year||2019)} لحد دلوقتي، كل سنة بنموذج ما شافهاش. ${h==='5'?'في 5 جلسات':'في الجلسة الواحدة'} أعلى 10 سهم عملوا في المتوسط ${L(sgp(r.top_ret_pct,2))} والسهم العادي ${L(sgp(r.mkt_ret_pct,2))} وأقل 10 ${L(sgp(r.bottom_ret_pct,2))}. ده متوسط على مئات الأيام: في اليوم الواحد أعلى 10 طلعوا فعلًا ${L(r.top_hit_up_pct+'%')} بس من المرات.${y?` ودقة الترتيب بتقل مع الوقت (${L(ly)}: ${L(y.ic)} بعد ما كانت أعلى في الأول)، فاعتبرها ترجيح.`:''}</p>
    ${(()=>{const ar=r.avg_rel||[],t=ar[ar.length-1],b=ar[0];if(!t)return '';return `<p class="m">🎯 الرقم الملون نفسه: أعلى عُشر في الترتيب قال ${L(sgp(t.said_pct,2))} وحصل ${L(sgp(t.real_pct,2))}، وأقل عُشر قال ${L(sgp(b.said_pct,2))} وحصل ${L(sgp(b.real_pct,2))}. بس السهم الواحد بيبعد عن رقمه كتير: متوسط الغلط ±${L(r.rmse_avg_pct)}% (ولو قلنا صفر لكل سهم ±${L(r.rmse_zero_pct)}%)، وعشان كده المدى أهم من الرقم.</p>`})()}
+   ${fcFilt()}
    ${ln?`<p class="m">📒 من ساعة ما بدأ يتسجل: المدى صدق ${L(lc+'%')} من ${L(ln)} توقع اتحاسب${lv.top5_days?` • أعلى 10 عملوا ${L(sgp(lv.top5_excess_pct,2))} فوق السوق في ${L(lv.top5_days)} أسبوع`:''}.</p>`:'<p class="m">📒 كل توقع بيتسجل قبل الجلسة ويتحاسب بعدها، والنتيجة الحقيقية هتظهر هنا.</p>'}</div>`}
 function fcMissed(){return `<details class="glass fmiss"><summary>ليه أسهم طلعت كتير في ثاندر والتطبيق ما قالهاش؟</summary>
   <p class="m">بصّينا على أعلى 15 سهم طلعوا كل يوم في آخر 10 جلسات (150 حالة لحد 13 ديسمبر):</p>
