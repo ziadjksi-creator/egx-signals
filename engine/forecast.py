@@ -157,13 +157,16 @@ def fit_map(s, z, r):
         if m.sum() < 50:
             continue
         q = np.quantile(z[m], QS)
-        rows.append([float(s[m].mean())] + [[round(float(v), 4) for v in q]] + [round(float((r[m] > 0).mean()), 4),
-                                                                              round(float(z[m].mean()), 4)])
+        rm = r[m]
+        lo_, hi_ = np.percentile(rm, [1, 99])
+        rows.append([float(s[m].mean())] + [[round(float(v), 4) for v in q]] + [round(float((rm > 0).mean()), 4),
+                                                                              round(float(z[m].mean()), 4),
+                                                                              round(float(np.clip(rm, lo_, hi_).mean()), 5)])
     if len(rows) < 3:
         return None
     rows.sort(key=lambda x: x[0])
     return {"s": [round(x[0], 5) for x in rows], "q": [x[1] for x in rows], "up": [x[2] for x in rows],
-            "m": [x[3] for x in rows], "qs": list(QS)}
+            "m": [x[3] for x in rows], "mr": [x[4] for x in rows], "qs": list(QS)}
 
 
 def apply_map(mp, s):
@@ -175,6 +178,15 @@ def apply_map(mp, s):
     qs = np.sort(qs, axis=1)
     up = np.interp(s, xs, np.asarray(mp["up"]))
     return qs, up
+
+
+def mean_ret(mp, s):
+    """2.0.1: the expected move as a plain return: the real average move (1st-99th percentile) of the previous
+    unseen year's stocks with this score. Scaling the average z by each stock's own volatility (mean_z) told the
+    wildest stocks they would move 3x what such stocks really did; this is calibrated by construction."""
+    if not mp.get("mr"):
+        return None
+    return np.interp(np.asarray(s, float), np.asarray(mp["s"]), np.asarray(mp["mr"]))
 
 
 def mean_z(mp, s):
@@ -216,7 +228,7 @@ def _metrics(te, h, fee_rt_pct):
     k = te["sig"].to_numpy() * math.sqrt(h)
     lo, q25, mid, q75, hi = (te[c].to_numpy() * k for c in ("q10", "q25", "q50", "q75", "q90"))
     up = te["p_up"].to_numpy()
-    avg = te["avg_z"].to_numpy() * k
+    avg = te["avg_r"].to_numpy() if "avg_r" in te else te["avg_z"].to_numpy() * k
     yu = (r > 0).astype(float)
     dq = pd.qcut(pd.Series(avg).rank(method="first"), 10, labels=False).to_numpy()
     avg_rel = [{"said_pct": round(float(avg[dq == b].mean()) * 100, 2), "real_pct": round(float(r[dq == b].mean()) * 100, 2)}
@@ -302,7 +314,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                     trn = X[(dates < start) & X[rc].notna()]
                     zt = (BIG / 100) / (te["sig"].to_numpy() * math.sqrt(h))
                     big_prior = float((trn[rc] >= BIG / 100).mean())
-                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), base_prior=float((trn[rc] > 0).mean()),
+                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=mean_ret(prev_map, s), base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
                 prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
             if not parts:
@@ -362,7 +374,8 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         pbig = p_above(qs, (BIG / 100) / k)
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
         pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
-        avg = np.round(mean_z(hm["map"], sc) * k * 100, 2)
+        mr = mean_ret(hm["map"], sc)
+        avg = np.round((mr if mr is not None else mean_z(hm["map"], sc) * k) * 100, 2)
         for i, s in enumerate(T.index):
             out[s][f"h{h}"] = {"avg": float(avg[i]), "mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
                                "lo50": float(pct["q25"][i]), "hi50": float(pct["q75"][i]),
