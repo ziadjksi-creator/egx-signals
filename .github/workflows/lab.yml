@@ -1,0 +1,52 @@
+name: lab
+# A one-off study on the real price history (the research cache), started by hand. It runs tools/<script>
+# and pushes what it writes in lab_out/ to the lab-out branch, never to main: a study informs a decision,
+# it does not change the app by itself.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: 'tools/<name>.py to run'
+        required: true
+        default: 'lab_movers.py'
+permissions:
+  contents: write
+concurrency:
+  group: lab
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q -r requirements.txt
+      - name: Research price cache (read only)
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/prices
+          key: prices-none
+          restore-keys: prices-
+      - run: mkdir -p .cache && mv .cache/prices .cache/research || mkdir -p .cache/research
+      - name: Live price cache (read only, the newest closes)
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/prices
+          key: live-prices-none
+          restore-keys: live-prices-
+      - run: mv .cache/prices .cache/live || mkdir -p .cache/live
+      - name: Run
+        run: |
+          mkdir -p lab_out
+          case "${{ inputs.script }}" in *[!A-Za-z0-9_.-]*) echo "bad name"; exit 1;; esac
+          python "tools/${{ inputs.script }}" 2>&1 | tee lab_out/log.txt
+      - name: Push the results to lab-out
+        if: always()
+        run: |
+          git config user.name "signals-bot"; git config user.email "bot@users.noreply.github.com"
+          tmp=$(mktemp -d); cp -r lab_out/. "$tmp"/
+          git checkout -q --orphan lab-tmp && git rm -rq --cached . >/dev/null
+          git clean -fdq -e .cache && rm -rf lab_out && mkdir lab_out && cp -r "$tmp"/. lab_out/
+          git add lab_out && git commit -qm "lab: ${{ inputs.script }}" && git push -qf origin HEAD:lab-out
