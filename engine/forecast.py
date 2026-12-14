@@ -1,0 +1,442 @@
+"""التوقع بالأرقام (2.0): for every liquid EGX stock, the move expected tomorrow and over the next 5 sessions, in %,
+with a range and the chance it closes higher; every number shown next to the error it really had on years the
+model never saw.
+
+Why this shape (and not a single "target price"):
+- a daily stock move is mostly noise; a point forecast alone looks precise and is usually wrong. What a model can
+  honestly give is a centre, a range that holds a known share of the time, and a probability. So each stock gets
+  a 10-90% range (meant to hold 8 times in 10) and a 25-75% range (meant to hold 5 times in 10), and the share of
+  out-of-sample days on which each range really held is printed next to it ("coverage", the conformal idea);
+- moves are scaled by the stock's own recent volatility (z = return / (20-day stdev x sqrt(horizon))), so one
+  model serves calm banks and wild small caps, and the range widens by itself for a jumpy stock;
+- two learners compete on the same walk-forward record: a ridge regression (linear, the strong simple baseline)
+  and shallow gradient-boosted trees (non-linear mixes, Gu, Kelly & Xiu 2020). The one with the better
+  out-of-sample rank correlation (IC) serves tonight; both scores are kept (champion / challenger);
+- walk-forward by calendar year with a purge + embargo (horizon + 5 sessions). The map from a model score to a
+  real range / chance is fitted on the PREVIOUS unseen year (like nextday's isotonic calibration), so every number
+  in the record was produced the way tonight's is.
+
+Nothing here places a trade, and no range is a promise: an 80% range misses about 1 day in 5 by design.
+"""
+import math
+
+import numpy as np
+import pandas as pd
+
+from . import nextday
+from .confidence import _export_trees, _tree_predict
+
+HORIZONS = (1, 5)
+EMBARGO = nextday.EMBARGO
+FIRST_YEAR = nextday.FIRST_YEAR
+ZCLIP = 5.0
+SIG_FLOOR = 0.004            # 0.4%/day: a stock with almost no recent moves still gets a real range
+EDGES = [0, 2, 5, 10, 20, 30, 40, 50, 60, 70, 80, 90, 95, 98, 100]   # score percentiles of the calibration bins
+QS = tuple(round(0.05 * i, 2) for i in range(1, 20))   # 5%..95%: the whole shape, so any threshold can be read off
+QI = {0.10: 1, 0.25: 4, 0.50: 9, 0.75: 14, 0.90: 17}  # where the shown quantiles sit in QS
+FLOW = ["obv20", "upvol10", "clv5", "run", "r1_vol", "r5_vol", "dd20", "hi20"]   # 2.0: order-flow / run features
+BIG = 5.0                    # the "big move" line in %, over 5 sessions
+MAX_TRAIN = 400_000           # rows per fit (most recent first); keeps a research run inside its time box
+TOP = 10
+_FLOW = True
+
+
+def cols(flow=True):
+    return list(nextday.FEATS) + list(nextday.MKT_FEATS) + (list(FLOW) if flow else [])
+
+
+def flow_features(frames, index):
+    """Money-flow and run measures the next-day model lacks (2.0, from the study of last week's big risers: they
+    came on volume, in runs of several days, often while the market fell). Cross-sectional ranks like nextday's."""
+    C = nextday._panel(frames, "close")
+    H, L, V = (nextday._panel(frames, k).reindex(C.index) for k in ("high", "low", "volume"))
+    r1 = C / C.shift(1) - 1
+    sgn = np.sign(r1)
+    v20 = V.rolling(20, min_periods=10).sum().replace(0, np.nan)
+    rng = (H - L).replace(0, np.nan)
+    up = (r1 > 0).astype(float).where(r1.notna())
+    run = _run_len(up)
+    vrel = V / V.rolling(20, min_periods=10).mean().shift(1).replace(0, np.nan)
+    raw = {"obv20": (sgn * V).rolling(20, min_periods=10).sum() / v20,
+           "upvol10": (V * (r1 > 0)).rolling(10, min_periods=5).sum() / V.rolling(10, min_periods=5).sum().replace(0, np.nan),
+           "clv5": (((C - L) - (H - C)) / rng).rolling(5, min_periods=3).mean(),
+           "run": run,
+           "r1_vol": r1 * np.log1p(vrel.clip(lower=0)),
+           "r5_vol": (C / C.shift(5) - 1) * np.log1p((V.rolling(5).mean() / V.rolling(60, min_periods=20).mean().replace(0, np.nan)).clip(lower=0)),
+           "dd20": C / C.rolling(20, min_periods=10).max() - 1,
+           "hi20": (C >= H.rolling(20, min_periods=10).max().shift(1)).astype(float).where(C.notna())}
+    out = {}
+    for k, v in raw.items():
+        out[k] = (v.rank(axis=1, pct=True) - 0.5).stack(future_stack=True).reindex(index).fillna(0.0).to_numpy()
+    return pd.DataFrame(out, index=index)
+
+
+def _run_len(up):
+    """Consecutive up closes up to today (0 after a down day)."""
+    a = up.fillna(0).to_numpy()
+    out = np.zeros_like(a)
+    for i in range(len(a)):
+        out[i] = (out[i - 1] + 1) * a[i] if i else a[i]
+    return pd.DataFrame(out, index=up.index, columns=up.columns).where(up.notna())
+
+
+def add_targets(X, frames):
+    """Adds sig (20-day stdev of daily returns, raw), n5 (close -> close 5 sessions later) and the scaled z1, z5."""
+    C = nextday._panel(frames, "close")
+    r1 = C / C.shift(1) - 1
+    sig = r1.rolling(20, min_periods=10).std().clip(lower=SIG_FLOOR)
+    n5 = C.shift(-5) / C - 1
+    X = X.copy()
+    fl = flow_features(frames, X.index)
+    for k in FLOW:
+        X[k] = fl[k].to_numpy()
+    X["sig"] = sig.stack(future_stack=True).reindex(X.index)
+    X["n5"] = n5.stack(future_stack=True).reindex(X.index)
+    X["sig"] = X["sig"].fillna(X["sig"].median() if X["sig"].notna().any() else 0.02)
+    for h, col in ((1, "nxt"), (5, "n5")):
+        X[f"z{h}"] = (X[col] / (X["sig"] * math.sqrt(h))).clip(-ZCLIP, ZCLIP)
+    return X
+
+
+def _ret_col(h):
+    return "nxt" if h == 1 else "n5"
+
+
+# ---------- learners
+def fit_lin(A, y, lam=200.0):
+    Z1 = np.column_stack([np.ones(len(A)), A])
+    R = lam * np.eye(Z1.shape[1])
+    R[0, 0] = 0
+    w = np.linalg.solve(Z1.T @ Z1 + R, Z1.T @ y)
+    return {"kind": "lin", "w": [round(float(x), 6) for x in w]}
+
+
+def fit_gbm(A, y):
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    m = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=150, min_samples_leaf=800,
+                                      l2_regularization=2.0, random_state=0).fit(A, y)
+    return {"kind": "gbm", "boost": _export_trees(m)}
+
+
+def predict(m, A):
+    A = np.asarray(A, float)
+    if m["kind"] == "lin":
+        w = np.asarray(m["w"])
+        return w[0] + A @ w[1:]
+    return _tree_predict(m["boost"], A)
+
+
+LEARNERS = {"lin": fit_lin, "gbm": fit_gbm}
+
+
+def _train(X, h, end, kind):
+    dates = X.index.get_level_values("date")
+    ud = np.sort(dates.unique())
+    cut_i = np.searchsorted(ud, np.datetime64(end)) - EMBARGO - h
+    if cut_i <= 250:
+        return None
+    tr = X[(dates < ud[cut_i]) & X[f"z{h}"].notna()]
+    if len(tr) > MAX_TRAIN:
+        tr = tr.iloc[-MAX_TRAIN:]
+    return LEARNERS[kind](tr[cols(_FLOW)].to_numpy(), tr[f"z{h}"].to_numpy())
+
+
+# ---------- calibration: score -> real quantiles of z and the real chance of a rise
+def fit_map(s, z, r):
+    """s: model scores, z: what really happened (scaled), r: raw return. Bins by score percentile; per bin the real
+    quantiles of z, the real share of rises and the bin's mean score (for interpolation)."""
+    s, z, r = (np.asarray(v, float) for v in (s, z, r))
+    ok = np.isfinite(s) & np.isfinite(z) & np.isfinite(r)
+    s, z, r = s[ok], z[ok], r[ok]
+    if len(s) < 500:
+        return None
+    cuts = np.percentile(s, EDGES)
+    rows = []
+    for i in range(len(EDGES) - 1):
+        m = (s >= cuts[i]) & ((s <= cuts[i + 1]) if i == len(EDGES) - 2 else (s < cuts[i + 1]))
+        if m.sum() < 50:
+            continue
+        q = np.quantile(z[m], QS)
+        rows.append([float(s[m].mean())] + [[round(float(v), 4) for v in q]] + [round(float((r[m] > 0).mean()), 4)])
+    if len(rows) < 3:
+        return None
+    rows.sort(key=lambda x: x[0])
+    return {"s": [round(x[0], 5) for x in rows], "q": [x[1] for x in rows], "up": [x[2] for x in rows], "qs": list(QS)}
+
+
+def apply_map(mp, s):
+    """Returns (the 19 quantiles of z for each score, P(rise)). Quantiles interpolated between bin centres."""
+    s = np.asarray(s, float)
+    xs = np.asarray(mp["s"])
+    Q = np.asarray(mp["q"])
+    qs = np.column_stack([np.interp(s, xs, Q[:, j]) for j in range(Q.shape[1])])
+    qs = np.sort(qs, axis=1)
+    up = np.interp(s, xs, np.asarray(mp["up"]))
+    return qs, up
+
+
+def p_above(qs, zt):
+    """P(z >= zt) read off the 19 quantiles (linear between them, 2.5% beyond the ends)."""
+    lv = np.asarray(QS)
+    out = np.empty(len(qs))
+    for i in range(len(qs)):
+        q = qs[i]
+        if zt[i] <= q[0]:
+            out[i] = 1 - lv[0] / 2
+        elif zt[i] >= q[-1]:
+            out[i] = (1 - lv[-1]) / 2
+        else:
+            out[i] = 1 - float(np.interp(zt[i], q, lv))
+    return out
+
+
+def _sel(qs):
+    return {k: qs[:, j] for k, j in (("q10", QI[0.10]), ("q25", QI[0.25]), ("q50", QI[0.50]), ("q75", QI[0.75]), ("q90", QI[0.90]))}
+
+
+# ---------- the honest record
+def _t(s):
+    s = pd.Series(s).dropna()
+    return round(float(s.mean() / (s.std(ddof=1) / math.sqrt(len(s)))), 2) if len(s) > 2 and s.std(ddof=1) > 0 else None
+
+
+def _metrics(te, h, fee_rt_pct):
+    rc = _ret_col(h)
+    r = te[rc].to_numpy()
+    k = te["sig"].to_numpy() * math.sqrt(h)
+    lo, q25, mid, q75, hi = (te[c].to_numpy() * k for c in ("q10", "q25", "q50", "q75", "q90"))
+    up = te["p_up"].to_numpy()
+    yu = (r > 0).astype(float)
+    base_up = te["base_prior"].to_numpy()
+    g = te.groupby(level="date")
+    ic = g.apply(lambda d: d["score"].rank().corr(d[rc].rank()) if len(d) >= 10 else np.nan).dropna()
+    # with a 5-session horizon, overlapping days are not independent: the t-stat uses every 5th day
+    ic_t = _t(ic.iloc[::h]) if h > 1 else _t(ic)
+    top = g.apply(lambda d: d.nlargest(TOP, "score")).droplevel(0)
+    bot = g.apply(lambda d: d.nsmallest(TOP, "score")).droplevel(0)
+    top_r = top.groupby(level="date")[rc].mean()
+    mkt_r = g[rc].mean().reindex(top_r.index)
+    ex = (top_r - mkt_r).dropna()
+    net = (top_r - fee_rt_pct / 100).dropna()
+    yrs = {}
+    for yr, d in te.groupby(te.index.get_level_values("date").year):
+        icy = ic[ic.index.year == yr]
+        tp = top[top.index.get_level_values("date").year == yr]
+        rr = d[rc].to_numpy()
+        kk = d["sig"].to_numpy() * math.sqrt(h)
+        yrs[str(yr)] = {"ic": round(float(icy.mean()), 3) if len(icy) else None,
+                        "cover80_pct": round(float(np.mean((rr >= d["q10"] * kk) & (rr <= d["q90"] * kk)) * 100), 1),
+                        "top_pct": round(float(tp[rc].mean() * 100), 2) if len(tp) else None,
+                        "mkt_pct": round(float(d[rc].mean() * 100), 2)}
+    yb = (r >= BIG / 100).astype(float)
+    pb = te["p_big"].to_numpy()
+    bq = pd.qcut(pd.Series(pb).rank(method="first"), 10, labels=False).to_numpy()
+    big_rel = [{"said_pct": round(float(pb[bq == b].mean()) * 100, 1), "real_pct": round(float(yb[bq == b].mean()) * 100, 1),
+                "n": int((bq == b).sum())} for b in range(10) if (bq == b).any()]
+    return {
+        "big_base_pct": round(float(yb.mean() * 100), 2), "big_brier": round(float(np.mean((pb - yb) ** 2)), 5),
+        "big_brier_ref": round(float(np.mean((te["big_prior"].to_numpy() - yb) ** 2)), 5),
+        "big_top_decile_real_pct": big_rel[-1]["real_pct"] if big_rel else None, "big_rel": big_rel,
+        "rows": int(len(te)), "days": int(te.index.get_level_values("date").nunique()),
+        "ic_mean": round(float(ic.mean()), 4), "ic_t": ic_t, "ic_pos_days_pct": round(float((ic > 0).mean() * 100), 1),
+        "cover80_pct": round(float(np.mean((r >= lo) & (r <= hi)) * 100), 1),
+        "cover50_pct": round(float(np.mean((r >= q25) & (r <= q75)) * 100), 1),
+        "width80_pct": round(float(np.median(hi - lo) * 100), 2),
+        "mae_model_pct": round(float(np.mean(np.abs(r - mid)) * 100), 3),
+        "mae_zero_pct": round(float(np.mean(np.abs(r)) * 100), 3),
+        "dir_hit_pct": round(float(np.mean(np.sign(mid[np.abs(mid) > 1e-9]) == np.sign(r[np.abs(mid) > 1e-9])) * 100), 1),
+        "up_brier": round(float(np.mean((up - yu) ** 2)), 4), "up_brier_ref": round(float(np.mean((base_up - yu) ** 2)), 4),
+        "up_base_pct": round(float(yu.mean() * 100), 1),
+        "top_ret_pct": round(float(top_r.mean() * 100), 3), "mkt_ret_pct": round(float(mkt_r.mean() * 100), 3),
+        "bottom_ret_pct": round(float(bot.groupby(level="date")[rc].mean().mean() * 100), 3),
+        "top_excess_pct": round(float(ex.mean() * 100), 3), "top_excess_t": _t(ex.iloc[::h]) if h > 1 else _t(ex),
+        "top_hit_up_pct": round(float((top[rc] > 0).mean() * 100), 1),
+        "top_net_pct": round(float(net.mean() * 100), 3), "top_net_t": _t(net.iloc[::h]) if h > 1 else _t(net),
+        "years": yrs,
+    }
+
+
+def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=True):
+    """Walk-forward for both horizons and both learners. Returns (model, report)."""
+    X = nextday.features(frames) if X is None else X
+    X = add_targets(X, frames)
+    dates = X.index.get_level_values("date")
+    years = [y for y in sorted(set(dates.year)) if y >= first_year]
+    global _FLOW
+    _FLOW = flow
+    model, rep = {"feats": cols(flow), "horizons": {}}, {"horizons": {}, "fee_rt_pct": fee_rt_pct}
+    if not years:
+        return model, rep
+    for h in HORIZONS:
+        rc = _ret_col(h)
+        hrep = {}
+        best = None
+        for kind in kinds:
+            parts, prev_map = [], None
+            for yr in [years[0] - 1] + years:
+                start = pd.Timestamp(f"{yr}-01-01")
+                m = _train(X, h, start, kind)
+                if m is None:
+                    continue
+                te = X[(dates.year == yr) & X[f"z{h}"].notna()]
+                if te.empty:
+                    continue
+                s = predict(m, te[cols(_FLOW)].to_numpy())
+                if prev_map is not None and yr >= years[0]:
+                    qs, up = apply_map(prev_map, s)
+                    trn = X[(dates < start) & X[rc].notna()]
+                    zt = (BIG / 100) / (te["sig"].to_numpy() * math.sqrt(h))
+                    big_prior = float((trn[rc] >= BIG / 100).mean())
+                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, base_prior=float((trn[rc] > 0).mean()),
+                                           p_big=p_above(qs, zt), big_prior=big_prior))
+                prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
+            if not parts:
+                continue
+            oos = pd.concat(parts)
+            met = _metrics(oos, h, fee_rt_pct)
+            met["first_year"] = int(years[0])
+            hrep[kind] = met
+            if best is None or met["ic_mean"] > hrep[best]["ic_mean"]:
+                best = kind
+            hrep[kind]["_map"] = prev_map
+        if best is None:
+            continue
+        # tonight's model: the champion, trained on everything; its map = the last judged year's
+        mt = _train(X, h, dates.max() + pd.Timedelta(days=1), best)
+        mp = hrep[best].pop("_map")
+        for k in hrep:
+            hrep[k].pop("_map", None)
+        model["horizons"][str(h)] = {"model": mt, "map": mp}
+        hrep["chosen"] = best
+        rep["horizons"][str(h)] = hrep
+    rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
+    rep["n_feats"] = len(cols(flow))
+    rep["embargo"] = EMBARGO
+    rep["method"] = ("volatility-scaled return forecast (ridge vs gradient-boosted trees, the better out-of-sample IC "
+                     "serves), walk-forward by year with a horizon+embargo purge; ranges and chances from the "
+                     "previous unseen year's real outcomes")
+    return model, rep
+
+
+def today(model, frames, rep=None, day=None, X=None, prices=None):
+    """Tonight's numbers for every liquid stock: per horizon the centre, 80% and 50% ranges (in %, and as prices),
+    the chance of a rise, and the record's real coverage next to them."""
+    if not model or not model.get("horizons"):
+        return []
+    X = nextday.features(frames) if X is None else X
+    if X.empty:
+        return []
+    X = add_targets(X, frames)
+    last = X.index.get_level_values("date").max()
+    if day and str(pd.Timestamp(last).date()) != day:
+        return []
+    T = X.xs(last, level="date")
+    fc = model.get("feats") or cols()
+    if any(c not in T.columns for c in fc):
+        return []
+    A = T[fc].to_numpy()
+    out = {s: {"s": s} for s in T.index}
+    for hk, hm in model["horizons"].items():
+        h = int(hk)
+        if not hm.get("model") or not hm.get("map"):
+            continue
+        sc = predict(hm["model"], A)
+        qs, up = apply_map(hm["map"], sc)
+        k = T["sig"].to_numpy() * math.sqrt(h)
+        sel = _sel(qs)
+        pbig = p_above(qs, (BIG / 100) / k)
+        pdrop = 1 - p_above(qs, -(BIG / 100) / k)
+        pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
+        for i, s in enumerate(T.index):
+            out[s][f"h{h}"] = {"mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
+                               "lo50": float(pct["q25"][i]), "hi50": float(pct["q75"][i]),
+                               "up": round(float(up[i]) * 100, 1), "big": round(float(pbig[i]) * 100, 1),
+                               "drop": round(float(pdrop[i]) * 100, 1), "score": round(float(sc[i]), 4)}
+    close = nextday._panel(frames, "close")
+    for s, x in out.items():
+        px = (prices or {}).get(s) or (float(close[s].dropna().iloc[-1]) if s in close and close[s].notna().any() else None)
+        if px:
+            x["px"] = round(px, 3)
+            for hk in ("h1", "h5"):
+                if hk in x:
+                    x[hk]["px_lo"] = round(px * (1 + x[hk]["lo"] / 100), 3)
+                    x[hk]["px_mid"] = round(px * (1 + x[hk]["mid"] / 100), 3)
+                    x[hk]["px_hi"] = round(px * (1 + x[hk]["hi"] / 100), 3)
+        row = T.loc[s]
+        if row.get("lim_up", 0) > 0.5:
+            x["lock"] = "up"
+        elif row.get("lim_dn", 0) > 0.5:
+            x["lock"] = "dn"
+        x["sig"] = round(float(row["sig"]) * 100, 2)
+    res = [x for x in out.values() if "h5" in x or "h1" in x]
+    res.sort(key=lambda x: -(x.get("h5", {}).get("score", -9)))
+    for i, x in enumerate(res):
+        x["rank"] = i + 1
+    return res
+
+
+def coverage_line(rep, h):
+    """The record's own numbers for one horizon (the champion's), for the page and the report."""
+    hr = ((rep or {}).get("horizons") or {}).get(str(h)) or {}
+    return hr.get(hr.get("chosen") or "", {})
+
+
+def log(st, day, preds):
+    """Book tonight's numbers (5 sessions ahead and tomorrow) and judge them once their sessions have closed:
+    did the real move land inside the 80% range, and did the top of the list beat the rest?"""
+    days = st.setdefault("days", [])
+    if day and preds and not any(d["date"] == day for d in days):
+        days.append({"date": day, "p": {x["s"]: [x.get("px"), (x.get("h1") or {}).get("lo"), (x.get("h1") or {}).get("hi"),
+                                                 (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"]]
+                                        for x in preds if x.get("px")}})
+    st["days"] = days[-60:]
+    return st
+
+
+def judge(st, frames):
+    """Fill in each booked evening's real outcome (1 session and 5 sessions later)."""
+    agg = {"h1_n": 0, "h1_in": 0, "h5_n": 0, "h5_in": 0, "top_days": 0, "top_ex_sum": 0.0}
+    for d in st.get("days", []):
+        for h, lo_i, hi_i, key in ((1, 1, 2, "h1"), (5, 3, 4, "h5")):
+            if d.get(key + "_done"):
+                continue
+            n = inside = 0
+            rets = {}
+            for s, v in d["p"].items():
+                f = frames.get(s)
+                if f is None or not v[0]:
+                    continue
+                idx = [str(t.date()) for t in f.index]
+                if d["date"] not in idx:
+                    continue
+                i = idx.index(d["date"])
+                if i + h >= len(idx):
+                    continue
+                r = (float(f["close"].iloc[i + h]) / float(f["close"].iloc[i]) - 1) * 100
+                rets[s] = r
+                if v[lo_i] is not None and v[hi_i] is not None:
+                    n += 1
+                    inside += v[lo_i] <= r <= v[hi_i]
+            if len(rets) >= max(10, int(0.8 * len(d["p"]))):
+                d[key + "_done"] = True
+                d[key + "_n"], d[key + "_in"] = n, inside
+                if h == 5:
+                    top = sorted(rets, key=lambda s: d["p"][s][5])[:TOP]
+                    d["top5_pct"] = round(float(np.mean([rets[s] for s in top])), 2)
+                    d["all5_pct"] = round(float(np.mean(list(rets.values()))), 2)
+    for d in st.get("days", []):
+        for key in ("h1", "h5"):
+            if d.get(key + "_done"):
+                agg[key + "_n"] += d.get(key + "_n", 0)
+                agg[key + "_in"] += d.get(key + "_in", 0)
+        if d.get("top5_pct") is not None:
+            agg["top_days"] += 1
+            agg["top_ex_sum"] += d["top5_pct"] - d["all5_pct"]
+    for d in st.get("days", [])[:-6]:
+        if d.get("h1_done") and d.get("h5_done"):
+            d.pop("p", None)
+    st["live"] = {"h1_cover80_pct": round(agg["h1_in"] / agg["h1_n"] * 100, 1) if agg["h1_n"] else None, "h1_n": agg["h1_n"],
+                  "h5_cover80_pct": round(agg["h5_in"] / agg["h5_n"] * 100, 1) if agg["h5_n"] else None, "h5_n": agg["h5_n"],
+                  "top5_days": agg["top_days"],
+                  "top5_excess_pct": round(agg["top_ex_sum"] / agg["top_days"], 2) if agg["top_days"] else None}
+    return st
