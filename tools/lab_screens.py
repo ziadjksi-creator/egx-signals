@@ -29,10 +29,14 @@ with sync_playwright() as p:
     pg.add_init_script("try{localStorage.setItem('tour_done','1');localStorage.setItem('intro_done','1');localStorage.setItem('onb','1');localStorage.setItem('onb2','1')}catch(e){}")
     pg.goto("http://127.0.0.1:8765/index.html", wait_until="networkidle")
     pg.wait_for_timeout(2500)
-    views = VIEWS or (pg.evaluate("typeof VORD!=='undefined'?VORD:['dash']") + ['sheet'])
+    views = VIEWS or (pg.evaluate("typeof VORD!=='undefined'?VORD:['dash']") + ['sheet', 'recov'])
     for v in views:
         try:
-            if v == "sheet":   # a stock's sheet, opened on the first forecast stock (or any stock)
+            if v == "recov":   # my trades with one open loser and one closed at a loss: the recovery card
+                pg.evaluate("""()=>{const L=fcList(),a=L[L.length-1],b=L[L.length-2],t=new Date().toISOString().slice(0,10);
+                  store.set('fills',JSON.stringify([{id:'t1',sym:a.s.replace('.CA',''),buy:+(a.px*1.12).toFixed(2),q:100,date:t},
+                    {id:'t2',sym:b.s.replace('.CA',''),buy:+(b.px*1.08).toFixed(2),q:100,date:t,sell:b.px,sold:t}]));go('mine')}""")
+            elif v == "sheet":   # a stock's sheet, opened on the first forecast stock (or any stock)
                 pg.evaluate("()=>{const x=(typeof fcList==='function'&&fcList()[0])||null;openStock(x?x.s:Object.keys(STK.stocks)[0])}")
             else:
                 pg.evaluate("()=>{try{closeSheet()}catch(e){}}")
