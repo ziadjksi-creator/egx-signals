@@ -157,16 +157,30 @@ def fit_map(s, z, r):
         if m.sum() < 50:
             continue
         q = np.quantile(z[m], QS)
-        rm = r[m]
-        lo_, hi_ = np.percentile(rm, [1, 99])
+        rm = np.clip(r[m], *np.percentile(r, [1, 99]))
+        lo_, hi_ = -np.inf, np.inf
         rows.append([float(s[m].mean())] + [[round(float(v), 4) for v in q]] + [round(float((rm > 0).mean()), 4),
                                                                               round(float(z[m].mean()), 4),
                                                                               round(float(np.clip(rm, lo_, hi_).mean()), 5)])
     if len(rows) < 3:
         return None
     rows.sort(key=lambda x: x[0])
+    allm = float(np.clip(r, *np.percentile(r, [1, 99])).mean())
     return {"s": [round(x[0], 5) for x in rows], "q": [x[1] for x in rows], "up": [x[2] for x in rows],
-            "m": [x[3] for x in rows], "mr": [x[4] for x in rows], "qs": list(QS)}
+            "m": [x[3] for x in rows], "mr": [x[4] for x in rows], "mx": [round(x[4] - allm, 5) for x in rows],
+            "qs": list(QS)}
+
+
+def drift(X, h, before):
+    """The typical move of any stock over h sessions in the 3 years before a date (1-99% clipped): the level the
+    score's excess is added to. A single year's level swings with the market (a bull year told the next year's
+    stocks they would all rise), so the map keeps only each score's edge over the year's average."""
+    rc = _ret_col(h)
+    d = X.index.get_level_values("date")
+    w = X.loc[(d < before - pd.Timedelta(days=10)) & (d >= before - pd.Timedelta(days=3 * 365)), rc].dropna().to_numpy()
+    if len(w) < 1000:
+        return None
+    return round(float(np.clip(w, *np.percentile(w, [1, 99])).mean()), 5)
 
 
 def apply_map(mp, s):
@@ -180,12 +194,14 @@ def apply_map(mp, s):
     return qs, up
 
 
-def mean_ret(mp, s):
+def mean_ret(mp, s, dr=None):
     """2.0.1: the expected move as a plain return: the real average move (1st-99th percentile) of the previous
     unseen year's stocks with this score. Scaling the average z by each stock's own volatility (mean_z) told the
     wildest stocks they would move 3x what such stocks really did; this is calibrated by construction."""
     if not mp.get("mr"):
         return None
+    if dr is not None and mp.get("mx"):
+        return np.interp(np.asarray(s, float), np.asarray(mp["s"]), np.asarray(mp["mx"])) + dr
     return np.interp(np.asarray(s, float), np.asarray(mp["s"]), np.asarray(mp["mr"]))
 
 
@@ -314,7 +330,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                     trn = X[(dates < start) & X[rc].notna()]
                     zt = (BIG / 100) / (te["sig"].to_numpy() * math.sqrt(h))
                     big_prior = float((trn[rc] >= BIG / 100).mean())
-                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=mean_ret(prev_map, s), base_prior=float((trn[rc] > 0).mean()),
+                    parts.append(te.assign(score=s, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=mean_ret(prev_map, s, drift(X, h, start)), base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
                 prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
             if not parts:
@@ -333,7 +349,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
         mp = hrep[best].pop("_map")
         for k in hrep:
             hrep[k].pop("_map", None)
-        model["horizons"][str(h)] = {"model": mt, "map": mp}
+        model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1))}
         hrep["chosen"] = best
         rep["horizons"][str(h)] = hrep
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
@@ -374,7 +390,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         pbig = p_above(qs, (BIG / 100) / k)
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
         pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
-        mr = mean_ret(hm["map"], sc)
+        mr = mean_ret(hm["map"], sc, hm.get("drift"))
         avg = np.round((mr if mr is not None else mean_z(hm["map"], sc) * k) * 100, 2)
         for i, s in enumerate(T.index):
             out[s][f"h{h}"] = {"avg": float(avg[i]), "mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
