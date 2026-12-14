@@ -33,7 +33,7 @@ with sync_playwright() as p:
     for v in views:
         try:
             if v == "recov":   # my trades with one open loser and one closed at a loss: the recovery card
-                pg.evaluate("""()=>{const L=fcList(),a=L[L.length-1],b=L[L.length-2],t=new Date().toISOString().slice(0,10);
+                pg.evaluate("""()=>{try{closeSheet()}catch(e){}const L=fcList(),a=L[L.length-1],b=L[L.length-2],t=new Date().toISOString().slice(0,10);
                   store.set('fills',JSON.stringify([{id:'t1',sym:a.s.replace('.CA',''),buy:+(a.px*1.12).toFixed(2),q:100,date:t},
                     {id:'t2',sym:b.s.replace('.CA',''),buy:+(b.px*1.08).toFixed(2),q:100,date:t,sell:b.px,sold:t}]));go('mine')}""")
             elif v == "sheet":   # a stock's sheet, opened on the first forecast stock (or any stock)
