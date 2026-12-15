@@ -61,10 +61,11 @@ CFG_250_GBM = {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samp
 # of 12 setups tried on the same unseen years 2019-2026 (disclosed in the research log): the ranking (IC) 0.131 -> 0.134,
 # better in 7 of 8 years; the top-10 margin 0.74% -> 0.77% a day, better in 6 years and worse in 1; the daily list at
 # 5,000 EGP after Thndr's real fees better in 5 of 8 years and in all of 2023-2026, worst fall -74% -> -75%.
-# 2.16.0: the next-day model is a team of 3 (different random seeds, averaged), like the 5-day one. Same unseen years:
-# the ranking (IC) 0.134 -> 0.137, better in all 8 years; the top-10 margin 0.77% -> 0.79% a day, better in 6 years;
-# the daily list at 5,000 EGP after Thndr's real fees better in 6 of 8 years, 7 years up instead of 6, worst fall
-# -76% -> -74% (2022 and 2026 lower). The research run takes about 2 minutes longer.
+# 2.16.0: the next-day model is a team of 3 (different random seeds, averaged), like the 5-day one. Checked on the
+# server's own history (2.17.0): the research run's ranking (IC) 0.134 -> 0.138 against the 2.10 setup, better in all
+# 8 unseen years, the top-10 margin 0.81% -> 0.86% a day; the daily list at 5,000 EGP after Thndr's real fees +0.79% ->
+# +0.81% a day, better in 5 of 8 years, worst fall -65% -> -72%. The like-for-like lab (tools/lab_day_ab.py) gives IC
+# 0.131 (2.10) / 0.133 (2.11) / 0.136 (2.16). The research run takes about 2 minutes longer.
 CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3,
        "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
                "l2_regularization": 2.0, "max_features": 0.6},
@@ -739,9 +740,10 @@ def _breadth_now(frames):
 
 def breadth_on(frames, th=None, n=None):
     """2.14 (a trial, not the rule): per session, the share of stocks above their own `n`-session average, and whether
-    it is over `th`. Tested on 2019-2026 at 5,000 EGP as the daily list's market rule: worst fall -75% -> -33% and
-    7 of 8 years up instead of 6, but less in the big years (2020, 2021, 2024), so it is followed on the real record
-    beside the rule in use until the user picks one."""
+    it is over `th`. Tested on 2019-2026 at 5,000 EGP as the daily list's market rule, on the server's own history with
+    the 2.16 model (tools/lab_day_ab.py): worst fall -78% -> -44%, per day +0.58% -> +0.66%, the same 6 of 8 years up,
+    but much less in the big years (2020, 2021, 2024), so it is followed on the real record beside the rule in use
+    until the user picks one."""
     th = DAY.get("breadth", 0.5) if th is None else th
     n = n or DAY["ma"]
     C = nextday._panel(frames, "close")
