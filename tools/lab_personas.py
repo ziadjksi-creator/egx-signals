@@ -185,6 +185,12 @@ def walk(b, p):
                 pg.locator("#fab").click()
                 pg.wait_for_timeout(900)
             elif st == "offline":
+                # a real visitor's phone has the page's helper (service worker) ready by the time the network drops
+                try:
+                    rec["sw_ready"] = bool(pg.evaluate("()=>navigator.serviceWorker?Promise.race([navigator.serviceWorker.ready.then(()=>true),new Promise(r=>setTimeout(()=>r(false),8000))]):false"))
+                    pg.wait_for_timeout(1500)
+                except Exception:  # noqa: BLE001
+                    rec["sw_ready"] = None
                 ctx.set_offline(True)
                 t2 = time.time()
                 pg.reload(wait_until="domcontentloaded")
@@ -194,6 +200,10 @@ def walk(b, p):
                 except Exception:  # noqa: BLE001
                     rec["offline_content_ms"] = None
                 pg.wait_for_timeout(1200)
+                try:
+                    rec["offline_note"] = bool(pg.evaluate("()=>document.body.innerText.includes('مفيش نت')"))
+                except Exception:  # noqa: BLE001
+                    rec["offline_note"] = None
         except Exception as e:  # noqa: BLE001
             rec["error"] = f"{type(e).__name__}: {str(e)[:160]}"
         rec["ms"] = round((time.time() - t) * 1000)
