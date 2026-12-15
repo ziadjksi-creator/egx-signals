@@ -37,7 +37,7 @@ def stats(df, col, y, h, top=10):
     for yr, dy in df.groupby(df.index.get_level_values("date").year):
         if yr < 2023:
             continue
-        ics, ex, ch = [], [], []
+        ics, ex, ch, hist = [], [], [], []
         for d, g in dy.groupby(level="date"):
             if len(g) < 30:
                 continue
@@ -48,10 +48,15 @@ def stats(df, col, y, h, top=10):
             if prev is not None:
                 ch.append(1 - len(names & prev) / top)
             prev = names
+            hist.append((names, ex[-1]))
         churn = float(np.mean(ch)) if ch else None
         # rough: the changed share of the list pays one round trip (same rough charge on both rankings, so it compares)
         net = float(np.mean(ex)) - (churn or 0) * fee
-        out[str(yr)] = {"ic": round(float(np.nanmean(ics)), 4), "top_ex": round(float(np.mean(ex)), 3),
+        # a follower who buys the top 10 and swaps them only every h nights: the changed share between those nights
+        # pays one round trip, and the gain is the h-night excess on the nights they rebuild
+        reb = [(1 - len(hist[i][0] & hist[i - h][0]) / top, hist[i][1]) for i in range(h, len(hist), h)]
+        out_reb = round(float(np.mean([e - c * fee for c, e in reb])), 3) if reb else None
+        out[str(yr)] = {"every_h_net": out_reb, "every_h_churn": round(float(np.mean([c for c, _ in reb])), 3) if reb else None, "ic": round(float(np.nanmean(ics)), 4), "top_ex": round(float(np.mean(ex)), 3),
                         "churn": round(churn, 3) if churn is not None else None, "net_ex": round(net, 3), "days": len(ex)}
     return out
 
