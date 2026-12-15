@@ -854,7 +854,9 @@ function name(s){const p=((UNI&&UNI.profiles)||{})[s]||{};return p.description||
 /* 2.3.0: find a stock by what you'd type: its ticker, its Arabic name or part of it, or the English name Thndr
    shows. Arabic is compared without hamza forms, taa marbuta, alef maqsura, diacritics or spaces. */
 let NAMES=null;
-async function loadNames(){if(NAMES)return NAMES;const d=await getJSON('names.json');NAMES=d&&typeof d==='object'?d:{};return NAMES}
+async function loadNames(){if(NAMES)return NAMES;const d=await getJSON('names.json');NAMES=d&&typeof d==='object'?d:{};
+  /* the first time the names arrive, redraw the lists already on screen so they show the Arabic names */
+  if(Object.keys(NAMES).length)setTimeout(()=>{try{renderDash()}catch(e){}try{if(FC&&$('fc'))renderFC()}catch(e){}},0);return NAMES}
 function arName(s){const n=(NAMES||{})[s];return n&&n.length?n[0]:''}
 const snN=t=>String(t||'').toLowerCase().replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[\u064B-\u0652\u0640]/g,'')
   .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\.ca\b/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
