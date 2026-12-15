@@ -54,7 +54,18 @@ STOCK_KEEP = 800
 # a company name in a headline that is not about the company: bank exchange-rate tables ("the dollar at CIB") and
 # football (Abu Qir Fertilizers, ENPPI and others field league teams)
 STOCK_DROP = ("سعر الدولار", "سعر اليورو", "سعر الريال", "سعر الجنيه الإسترليني", "سعر الدرهم", "أسعار العملات", "سعر صرف",
-              "الدوري", "مباراة", "مواجهة", "المباراة", "لاعب", "المدير الفني", "كأس مصر", "كأس الرابطة", "منتخب", "التشكيل")
+              "تردد قناة", "تردد القناة", "الدوري", "مباراة", "مواجهة", "المباراة", "لاعب", "المدير الفني", "كأس مصر", "كأس الرابطة", "منتخب", "التشكيل")
+
+
+# a company headline counts on the stock only when it says something about the business or the share
+MARKET_WORDS = ("سهم", "أسهم", "البورصة", "أرباح", "ارباح", "نتائج", "توزيع", "كوبون", "رأس المال", "رأسمال", "استحواذ", "صفقة",
+                "إفصاح", "عمومية", "الجمعية العامة", "مجلس الإدارة", "إيرادات", "مبيعات", "خسائر", "القوائم المالية", "عرض شراء",
+                "زيادة رأس", "عقد", "تعاقد", "اتفاقية", "قرض", "تمويل", "سندات", "صكوك", "طرح", "اندماج", "تجزئة", "شطب", "إيقاف")
+
+
+def about_market(title):
+    t = _norm(title)
+    return any(_norm(w) in t for w in MARKET_WORDS)
 
 
 def not_about_company(title):
@@ -234,7 +245,7 @@ def sweep(feed, idx, universe, now, errors=None):
         try:
             for h in google_news(q, days=SWEEP_DAYS):
                 h["k"] = _key(h)
-                if not h["t"] or h["k"] in have or not_about_company(h["t"]):
+                if not h["t"] or h["k"] in have or not_about_company(h["t"]) or not about_market(h["t"]):
                     continue
                 s = match(h["t"], idx, universe)
                 if s is None:
@@ -247,7 +258,7 @@ def sweep(feed, idx, universe, now, errors=None):
                 errors.append(f"news sweep: {type(e).__name__}: {str(e)[:60]}")
     feed["sweep"] = {"i": (i + SWEEP_SLICE) % len(groups), "groups": len(groups), "at": now.isoformat(timespec="seconds")}
     cut = (now - dt.timedelta(hours=STOCK_KEEP_H)).isoformat(timespec="minutes")
-    items = [it for it in new + feed.get("stock_items", []) if (it.get("at") or "") >= cut and not not_about_company(it.get("t"))]
+    items = [it for it in new + feed.get("stock_items", []) if (it.get("at") or "") >= cut and not not_about_company(it.get("t")) and about_market(it.get("t") or "")]
     feed["stock_items"] = sorted(items, key=lambda h: h.get("at") or "", reverse=True)[:STOCK_KEEP]
     return new
 
