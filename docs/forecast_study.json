@@ -737,89 +737,846 @@
   }
  },
  "day": {
-  "k": 3,
+  "k": 2,
   "ma": 50,
   "gap_skip_pct": 9.0,
-  "fee_rt_pct": 0.67,
-  "all": {
-   "acct_pct": 284189.0,
-   "worst_pct": -72.7,
-   "per_day_pct": 0.624,
-   "in_pct": 72.1,
-   "hit_pct": 56.2,
-   "days": 1928
-  },
-  "years": {
-   "2019": {
-    "acct_pct": 34.5,
-    "worst_pct": -12.8,
-    "per_day_pct": 0.296,
-    "in_pct": 45.3,
-    "hit_pct": 60.2,
-    "days": 243
+  "slip_side_pct": 0.1,
+  "caps": {
+   "2000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 1.15,
+    "all": {
+     "acct_pct": 8552.4,
+     "worst_pct": -90.3,
+     "per_day_pct": 0.409,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": -16.7,
+      "worst_pct": -25.9,
+      "per_day_pct": -0.12,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 501.4,
+      "worst_pct": -20.3,
+      "per_day_pct": 1.024,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 671.4,
+      "worst_pct": -40.3,
+      "per_day_pct": 1.423,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -52.1,
+      "worst_pct": -51.8,
+      "per_day_pct": -0.496,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": -56.9,
+      "worst_pct": -68.7,
+      "per_day_pct": -0.235,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 678.2,
+      "worst_pct": -17.9,
+      "per_day_pct": 1.214,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": -10.1,
+      "worst_pct": -36.9,
+      "per_day_pct": 0.032,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 55.1,
+      "worst_pct": -33.0,
+      "per_day_pct": 0.368,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 4,
+    "capital": 2000,
+    "pos_egp": 1000
    },
-   "2020": {
-    "acct_pct": 998.9,
-    "worst_pct": -12.1,
-    "per_day_pct": 1.34,
-    "in_pct": 76.1,
-    "hit_pct": 67.0,
-    "days": 243
+   "3000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.95,
+    "all": {
+     "acct_pct": 107800.2,
+     "worst_pct": -81.3,
+     "per_day_pct": 0.589,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 2.9,
+      "worst_pct": -18.8,
+      "per_day_pct": 0.067,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 752.8,
+      "worst_pct": -19.3,
+      "per_day_pct": 1.213,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 919.1,
+      "worst_pct": -38.0,
+      "per_day_pct": 1.604,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -38.0,
+      "worst_pct": -43.1,
+      "per_day_pct": -0.306,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": -34.6,
+      "worst_pct": -58.8,
+      "per_day_pct": -0.052,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 954.3,
+      "worst_pct": -14.7,
+      "per_day_pct": 1.377,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 35.2,
+      "worst_pct": -26.7,
+      "per_day_pct": 0.206,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 108.7,
+      "worst_pct": -30.6,
+      "per_day_pct": 0.548,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 6,
+    "capital": 3000,
+    "pos_egp": 1500
    },
-   "2021": {
-    "acct_pct": 979.9,
-    "worst_pct": -30.4,
-    "per_day_pct": 1.609,
-    "in_pct": 63.1,
-    "hit_pct": 70.6,
-    "days": 244
+   "5000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.79,
+    "all": {
+     "acct_pct": 809451.9,
+     "worst_pct": -69.9,
+     "per_day_pct": 0.733,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 21.8,
+      "worst_pct": -13.8,
+      "per_day_pct": 0.217,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1027.1,
+      "worst_pct": -18.5,
+      "per_day_pct": 1.365,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1173.1,
+      "worst_pct": -36.4,
+      "per_day_pct": 1.749,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -23.7,
+      "worst_pct": -36.1,
+      "per_day_pct": -0.154,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": -8.8,
+      "worst_pct": -54.9,
+      "per_day_pct": 0.094,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1243.7,
+      "worst_pct": -13.4,
+      "per_day_pct": 1.508,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 87.4,
+      "worst_pct": -25.1,
+      "per_day_pct": 0.344,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 164.4,
+      "worst_pct": -28.5,
+      "per_day_pct": 0.692,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 6,
+    "capital": 5000,
+    "pos_egp": 2500
    },
-   "2022": {
-    "acct_pct": -25.6,
-    "worst_pct": -31.2,
-    "per_day_pct": -0.186,
-    "in_pct": 54.9,
-    "hit_pct": 42.0,
-    "days": 244
+   "7500": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.71,
+    "all": {
+     "acct_pct": 2214838.0,
+     "worst_pct": -62.7,
+     "per_day_pct": 0.805,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 32.5,
+      "worst_pct": -11.7,
+      "per_day_pct": 0.292,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1195.5,
+      "worst_pct": -18.1,
+      "per_day_pct": 1.44,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1322.7,
+      "worst_pct": -35.6,
+      "per_day_pct": 1.822,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -15.3,
+      "worst_pct": -32.2,
+      "per_day_pct": -0.079,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 7.6,
+      "worst_pct": -54.1,
+      "per_day_pct": 0.167,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1416.7,
+      "worst_pct": -12.8,
+      "per_day_pct": 1.573,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 120.5,
+      "worst_pct": -24.9,
+      "per_day_pct": 0.414,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 197.6,
+      "worst_pct": -27.5,
+      "per_day_pct": 0.764,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 7,
+    "capital": 7500,
+    "pos_egp": 3750
    },
-   "2023": {
-    "acct_pct": -24.8,
-    "worst_pct": -52.3,
-    "per_day_pct": -0.06,
-    "in_pct": 93.4,
-    "hit_pct": 44.7,
-    "days": 242
+   "10000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.67,
+    "all": {
+     "acct_pct": 3662560.6,
+     "worst_pct": -58.5,
+     "per_day_pct": 0.841,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 38.2,
+      "worst_pct": -11.4,
+      "per_day_pct": 0.329,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1288.9,
+      "worst_pct": -17.9,
+      "per_day_pct": 1.478,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1403.9,
+      "worst_pct": -35.2,
+      "per_day_pct": 1.858,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -10.9,
+      "worst_pct": -30.3,
+      "per_day_pct": -0.041,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 16.9,
+      "worst_pct": -53.7,
+      "per_day_pct": 0.203,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1511.3,
+      "worst_pct": -12.5,
+      "per_day_pct": 1.606,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 139.2,
+      "worst_pct": -24.8,
+      "per_day_pct": 0.449,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 215.7,
+      "worst_pct": -27.0,
+      "per_day_pct": 0.8,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 7,
+    "capital": 10000,
+    "pos_egp": 5000
    },
-   "2024": {
-    "acct_pct": 667.3,
-    "worst_pct": -14.5,
-    "per_day_pct": 1.163,
-    "in_pct": 76.9,
-    "hit_pct": 55.2,
-    "days": 242
+   "15000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.63,
+    "all": {
+     "acct_pct": 6055394.9,
+     "worst_pct": -53.9,
+     "per_day_pct": 0.877,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 44.2,
+      "worst_pct": -11.2,
+      "per_day_pct": 0.366,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1389.0,
+      "worst_pct": -17.7,
+      "per_day_pct": 1.516,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1489.7,
+      "worst_pct": -34.8,
+      "per_day_pct": 1.894,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -6.1,
+      "worst_pct": -28.2,
+      "per_day_pct": -0.003,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 27.0,
+      "worst_pct": -53.3,
+      "per_day_pct": 0.24,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1611.9,
+      "worst_pct": -12.2,
+      "per_day_pct": 1.638,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 159.5,
+      "worst_pct": -24.7,
+      "per_day_pct": 0.483,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 234.9,
+      "worst_pct": -26.5,
+      "per_day_pct": 0.836,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 7,
+    "capital": 15000,
+    "pos_egp": 7500
    },
-   "2025": {
-    "acct_pct": 94.6,
-    "worst_pct": -19.7,
-    "per_day_pct": 0.329,
-    "in_pct": 96.3,
-    "hit_pct": 55.2,
-    "days": 242
+   "20000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.61,
+    "all": {
+     "acct_pct": 7785558.5,
+     "worst_pct": -53.0,
+     "per_day_pct": 0.895,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 47.2,
+      "worst_pct": -11.0,
+      "per_day_pct": 0.385,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1441.7,
+      "worst_pct": -17.6,
+      "per_day_pct": 1.535,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1534.5,
+      "worst_pct": -34.6,
+      "per_day_pct": 1.912,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -3.7,
+      "worst_pct": -27.2,
+      "per_day_pct": 0.016,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 32.4,
+      "worst_pct": -53.0,
+      "per_day_pct": 0.258,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1664.4,
+      "worst_pct": -12.2,
+      "per_day_pct": 1.655,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 170.3,
+      "worst_pct": -24.6,
+      "per_day_pct": 0.501,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 245.0,
+      "worst_pct": -26.2,
+      "per_day_pct": 0.854,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 7,
+    "capital": 20000,
+    "pos_egp": 10000
    },
-   "2026": {
-    "acct_pct": 113.2,
-    "worst_pct": -20.8,
-    "per_day_pct": 0.522,
-    "in_pct": 71.1,
-    "hit_pct": 58.0,
-    "days": 228
+   "30000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.59,
+    "all": {
+     "acct_pct": 10009588.0,
+     "worst_pct": -52.8,
+     "per_day_pct": 0.913,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 50.4,
+      "worst_pct": -10.9,
+      "per_day_pct": 0.404,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1496.3,
+      "worst_pct": -17.5,
+      "per_day_pct": 1.554,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1580.4,
+      "worst_pct": -34.4,
+      "per_day_pct": 1.93,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": -1.1,
+      "worst_pct": -26.1,
+      "per_day_pct": 0.035,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 38.0,
+      "worst_pct": -52.8,
+      "per_day_pct": 0.277,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1718.6,
+      "worst_pct": -12.2,
+      "per_day_pct": 1.671,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 181.5,
+      "worst_pct": -24.6,
+      "per_day_pct": 0.518,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 255.3,
+      "worst_pct": -25.9,
+      "per_day_pct": 0.872,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 7,
+    "capital": 30000,
+    "pos_egp": 15000
+   },
+   "50000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.576,
+    "all": {
+     "acct_pct": 11934173.2,
+     "worst_pct": -52.7,
+     "per_day_pct": 0.926,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 52.6,
+      "worst_pct": -10.8,
+      "per_day_pct": 0.417,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1535.6,
+      "worst_pct": -17.4,
+      "per_day_pct": 1.567,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1613.4,
+      "worst_pct": -34.3,
+      "per_day_pct": 1.943,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": 0.7,
+      "worst_pct": -25.3,
+      "per_day_pct": 0.048,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 42.1,
+      "worst_pct": -52.7,
+      "per_day_pct": 0.289,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1757.5,
+      "worst_pct": -12.2,
+      "per_day_pct": 1.683,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 189.7,
+      "worst_pct": -24.6,
+      "per_day_pct": 0.53,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 262.7,
+      "worst_pct": -25.8,
+      "per_day_pct": 0.885,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 8,
+    "capital": 50000,
+    "pos_egp": 25000
+   },
+   "100000": {
+    "k": 2,
+    "ma": 50,
+    "gap_skip_pct": 9.0,
+    "fee_rt_pct": 0.568,
+    "all": {
+     "acct_pct": 13195664.9,
+     "worst_pct": -52.6,
+     "per_day_pct": 0.933,
+     "in_pct": 72.1,
+     "hit_pct": 57.9,
+     "days": 1928
+    },
+    "years": {
+     "2019": {
+      "acct_pct": 53.9,
+      "worst_pct": -10.7,
+      "per_day_pct": 0.425,
+      "in_pct": 45.3,
+      "hit_pct": 60.5,
+      "days": 243
+     },
+     "2020": {
+      "acct_pct": 1558.5,
+      "worst_pct": -17.4,
+      "per_day_pct": 1.575,
+      "in_pct": 76.1,
+      "hit_pct": 70.8,
+      "days": 243
+     },
+     "2021": {
+      "acct_pct": 1632.5,
+      "worst_pct": -34.2,
+      "per_day_pct": 1.95,
+      "in_pct": 63.1,
+      "hit_pct": 71.1,
+      "days": 244
+     },
+     "2022": {
+      "acct_pct": 1.7,
+      "worst_pct": -24.9,
+      "per_day_pct": 0.056,
+      "in_pct": 54.9,
+      "hit_pct": 41.8,
+      "days": 244
+     },
+     "2023": {
+      "acct_pct": 44.4,
+      "worst_pct": -52.6,
+      "per_day_pct": 0.297,
+      "in_pct": 93.4,
+      "hit_pct": 47.6,
+      "days": 242
+     },
+     "2024": {
+      "acct_pct": 1780.1,
+      "worst_pct": -12.2,
+      "per_day_pct": 1.689,
+      "in_pct": 76.9,
+      "hit_pct": 58.6,
+      "days": 242
+     },
+     "2025": {
+      "acct_pct": 194.4,
+      "worst_pct": -24.5,
+      "per_day_pct": 0.537,
+      "in_pct": 96.3,
+      "hit_pct": 55.8,
+      "days": 242
+     },
+     "2026": {
+      "acct_pct": 267.0,
+      "worst_pct": -25.7,
+      "per_day_pct": 0.892,
+      "in_pct": 71.1,
+      "hit_pct": 58.6,
+      "days": 228
+     }
+    },
+    "pos_years": 8,
+    "capital": 100000,
+    "pos_egp": 50000
    }
-  },
-  "pos_years": 6
+  }
  },
  "trained_until": "2026-12-14",
  "n_feats": 55,
  "embargo": 5,
  "method": "volatility-scaled return forecast (ridge vs gradient-boosted trees, the better out-of-sample IC serves), walk-forward by year with a horizon+embargo purge; ranges and chances from the previous unseen year's real outcomes; from 2.0 the expected move is what that place in the night's ranking really made over the last 3 judged years, and the ranges are that place's real spread around it",
- "generated": "2026-12-15T17:55Z"
+ "generated": "2026-12-15T18:28Z"
 }
