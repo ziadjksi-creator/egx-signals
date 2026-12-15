@@ -3537,7 +3537,7 @@ function fcRiskChip(x,h){const r=fcRisk(x,h);return r?`<span class="rkc ${r[1]}"
 function fcRow(x,h,M){const v=x['h'+h];if(!v)return '';const nm=arName(x.s)||name(x.s);
   return `<button class="fcr" data-s="${esc(x.s)}"><span class="rk ltr">${x.rank}</span><span class="nm"><b>${esc(tk(x.s))}</b>${x.lock==='up'?' 🔒':''} ${newsChip(x.s)}<small>${esc(nm?nm.slice(0,26):'')}</small></span>
    <span class="ev ${v.avg>=0?'up':'dn'} ltr">${sgp(v.avg,2)}</span>${fcBar(v,M)}
-   <span class="pr"><span class="ltr">${sgp(v.lo)} … ${sgp(v.hi)}</span>${fcRiskChip(x,h)}<span class="ch"><span title="يطلع في ${Math.round(v.up)}% من الحالات الشبهه">يطلع ${nf(v.up)}</span>${h==='5'?` • <span title="+5% أو أكتر في ${Math.round(v.big)}% من الحالات الشبهه">+5% في ${nf(v.big)}</span>`:''}</span></span></button>`}
+   <span class="pr"><span class="ltr">${sgp(v.lo)} … ${sgp(v.hi)}</span>${fcRiskChip(x,h)}<span class="ch"><span title="يطلع في ${Math.round(v.up)}% من الحالات الشبهه">يطلع ${nf(v.up)}</span>${h==='5'?` • <span title="+5% أو أكتر في ${Math.round(v.big)}% من الحالات الشبهه">${L('+5%')} في ${nf(v.big)}</span>`:''}</span></span></button>`}
 /* the record next to the numbers: how often the 80% range held, and what the top 10 really did vs the market */
 function fcTruth(h,short){const r=fcRec(h);if(!r)return '';const lv=(FC&&FC.live)||{},ln=lv['h'+h+'_n'],lc=lv['h'+h+'_cover80_pct'];
   const yrs=r.years||{},ly=Object.keys(yrs).sort().slice(-1)[0],y=ly?yrs[ly]:null;
