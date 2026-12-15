@@ -62,6 +62,21 @@ def build(sig, emp, jc, desk, now=None):
                      lv.get("days"), NEED_DAYS, lv.get("hit_pct"), lv.get("expected_pct"), "%",
                      pending=sum(1 for d in jc.get("days") or [] if not d.get("done"))))
 
+    # 2.0.3: the «don't enter» voice (market gate / committee «راقب» and «رفض»): the setups it kept us out of,
+    # followed on paper by Shady with the journal's own rules (employee.json whatif). If they lose on average the
+    # block was right, so lower is better. Forward-only information: it never opens or blocks anything itself.
+    wi = [w for w in emp.get("whatif") or [] if isinstance(w, dict)]
+    shut = [w for w in wi if w.get("status") in ("win", "loss") and isinstance(w.get("ret"), (int, float))]
+    live = [w["unrealized_pct"] for w in wi if w.get("status") == "open" and isinstance(w.get("unrealized_pct"), (int, float))]
+    g = _row("gate", "صوت «ما تدخلش»", "الفرص اللي اتمنعت (السوق هابط أو اللجنة قالت راقب/رفض) متابعة على الورق: "
+             "متوسط الصفقة، ولو بالسالب يبقى المنع كان صح", len(shut), NEED,
+             sum(w["ret"] for w in shut) / len(shut) if shut else None, 0.0, "%", better="lower",
+             pending=sum(1 for w in wi if w.get("status") in ("open", "pending")))
+    if live:
+        g["now_ar"] = (f"دلوقتي {len(live)} صفقة ممنوعة مفتوحة على الورق متوسطها \u2066{sum(live) / len(live):+.2f}%\u2069 "
+                       "(مش محسوبة لسه، بتتحسب لما تقفل)")
+    rows.append(g)
+
     # the whole system's live test (the account's rules, on paper)
     lt = J.get("live_test") or {}
     rows.append(_row("system", "النظام كله", "الاختبار الحي لقواعد الحساب: متوسط الصفقة بعد العمولة مقابل الاختبار التاريخي",

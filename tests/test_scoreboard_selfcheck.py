@@ -41,7 +41,7 @@ def test_scoreboard_on_the_real_records_is_strict_json():
     b = scoreboard.build(*(json.load(open(os.path.join(ROOT, "docs", n))) if os.path.exists(os.path.join(ROOT, "docs", n)) else None
                            for n in ("signals.json", "employee.json", "jumpcast.json", "desk.json")))
     json.loads(json.dumps(b), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
-    assert {r["key"] for r in b["rows"]} == {"shady", "committee", "ideas", "desk", "jumpcast", "system"}
+    assert {r["key"] for r in b["rows"]} == {"shady", "committee", "ideas", "desk", "jumpcast", "gate", "system"}
 
 
 def test_page_shows_the_scoreboard_and_the_booked_list():
@@ -103,3 +103,42 @@ def test_the_team_file_has_no_size_budget(tmp_path):
     rep = selfcheck.Report()
     selfcheck.check_json(str(tmp_path), rep)
     assert [x["msg"].split()[0] for x in rep.errors] == ["docs/other.json"]
+
+
+def _wi(status, ret=None, unreal=None):
+    w = {"id": "x", "symbol": "AAA.CA", "status": status}
+    if ret is not None:
+        w["ret"] = ret
+    if unreal is not None:
+        w["unrealized_pct"] = unreal
+    return w
+
+
+def test_gate_row_scores_the_blocked_setups_lower_is_better():
+    # 2.0.3: the «don't enter» voice gets its own record from Shady's paper follow-up of what it blocked
+    few = {"whatif": [_wi("loss", -3.0), _wi("open", unreal=1.5), _wi("pending")]}
+    R = {r["key"]: r for r in scoreboard.build(_sig(), few, {}, {})["rows"]}
+    g = R["gate"]
+    assert g["n"] == 1 and g["status"] == "early" and g["pending"] == 2 and g["better"] == "lower"
+    assert "+1.50%" in g["now_ar"] and "مش محسوبة" in g["now_ar"]       # open trades shown, never counted
+    many = {"whatif": [_wi("loss", -2.0)] * 20 + [_wi("win", 1.0)] * 10}
+    g = {r["key"]: r for r in scoreboard.build(_sig(), many, {}, {})["rows"]}["gate"]
+    assert g["n"] == 30 and g["value"] == -1.0 and g["status"] == "ahead"   # blocked trades lost: the block was right
+    bad = {"whatif": [_wi("win", 2.0)] * 30}
+    g = {r["key"]: r for r in scoreboard.build(_sig(), bad, {}, {})["rows"]}["gate"]
+    assert g["status"] == "behind" and "مش أحسن" in g["verdict_ar"]
+    assert "now_ar" not in g and json.dumps(g)                               # nothing open: no extra line
+
+
+def test_gate_row_survives_odd_records():
+    odd = {"whatif": [None, "x", {"status": "win", "ret": None}, {"status": "skipped"}]}
+    g = {r["key"]: r for r in scoreboard.build(_sig(), odd, {}, {})["rows"]}["gate"]
+    assert g["n"] == 0 and g["status"] == "none"
+
+
+def test_page_look_pass_203():
+    html = open(os.path.join(ROOT, "docs", "index.html"), encoding="utf-8").read()
+    assert "function arN(" in html and "r.now_ar" in html
+    assert "ساعة`" not in html.split("function ageTxt")[1].split("\n")[0]      # no more «4 ساعة»
+    assert ".dzx::after" in html and "main details>summary{padding-block:8px}" in html
+    assert 'class="ltr nw"' in html                                          # ▲n ▼n never split across lines
