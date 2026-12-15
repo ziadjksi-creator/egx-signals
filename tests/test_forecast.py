@@ -202,7 +202,7 @@ def test_real_record_follows_tomorrows_list_the_chances_and_the_daily_list():
     for j, t in enumerate(idx[880:885]):
         day = str(t.date())
         part = {s: f.loc[:t] for s, f in fr.items()}
-        st = fc.log(st, day, fc.today(m, part, rep, day), on=(j != 3))
+        st = fc.log(st, day, fc.today(m, part, rep, day), on=(j != 3), on_b=(j not in (1, 2)))
     # a night booked before 2.10 (no score, no chances) gets the new fields from the same numbers, once
     old = {"days": [{"date": st["days"][0]["date"], "m": "x", "p": {s: v[:6] for s, v in st["days"][0]["p"].items()}}]}
     part = {s: f.loc[:idx[880]] for s, f in fr.items()}
@@ -221,6 +221,21 @@ def test_real_record_follows_tomorrows_list_the_chances_and_the_daily_list():
     # a held name still in the top 3 is kept, so only a changed name pays a new round trip
     for a, b in zip(rows, rows[1:3]):
         assert b[2] == round(len(set(b[5]) - set(a[5])) / 2, 2)
+    # 2.14: the breadth rule on trial runs its own list beside it, night by night on the same numbers
+    rb = lv["day_rows_b"]
+    assert [r[0] for r in rb] == [r[0] for r in rows]
+    assert rb[0][5] == rows[0][5] and rb[0][1] == rows[0][1]
+    assert rb[1][5] == [] and rb[1][4] == 1 and rb[2][5] == [] and rb[2][4] == 0
+    assert len(rb[3][5]) == 2 and rb[3][2] == 1.0 and rb[3][3] == 1   # in the market while the rule in use is in cash
     st = fc.judge(st, fr)
-    assert len(st["live"]["day_rows"]) == 5
+    assert len(st["live"]["day_rows"]) == 5 and len(st["live"]["day_rows_b"]) == 5
     json.dumps(st)
+
+
+def test_breadth_rule_reads_the_share_of_stocks_above_their_own_average():
+    fr, idx = _frames(n_st=20, n=300)
+    on, b = fc.breadth_on(fr)
+    assert b.iloc[:49].eq(0).all() and 0 <= b.iloc[-1] <= 1
+    assert bool(on.iloc[-1]) == (b.iloc[-1] > 0.5)
+    mk = fc.market_now(fr)
+    assert mk["b_th"] == 50 and mk["b_on"] == bool(on.iloc[-1]) and mk["b_pct"] == round(float(b.iloc[-1] * 100), 1)

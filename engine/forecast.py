@@ -719,7 +719,28 @@ def market_now(frames):
         return None
     avg = mk.rolling(DAY["ma"], min_periods=DAY["ma"]).mean().iloc[-1]
     return {"on": bool(on.iloc[-1]), "vs_ma_pct": round(float((mk.iloc[-1] / avg - 1) * 100), 2) if avg == avg else None,
-            "ma": DAY["ma"], "date": str(pd.Timestamp(mk.index[-1]).date())}
+            "ma": DAY["ma"], "date": str(pd.Timestamp(mk.index[-1]).date()), **_breadth_now(frames)}
+
+
+def _breadth_now(frames):
+    try:
+        on, b = breadth_on(frames)
+        v = b.iloc[-1]
+        return {"b_on": bool(on.iloc[-1]), "b_pct": round(float(v * 100), 1), "b_th": round(DAY.get("breadth", 0.5) * 100)} if v == v else {}
+    except Exception:
+        return {}
+
+
+def breadth_on(frames, th=None, n=None):
+    """2.14 (a trial, not the rule): per session, the share of stocks above their own `n`-session average, and whether
+    it is over `th`. Tested on 2019-2026 at 5,000 EGP as the daily list's market rule: worst fall -75% -> -33% and
+    7 of 8 years up instead of 6, but less in the big years (2020, 2021, 2024), so it is followed on the real record
+    beside the rule in use until the user picks one."""
+    th = DAY.get("breadth", 0.5) if th is None else th
+    n = n or DAY["ma"]
+    C = nextday._panel(frames, "close")
+    b = (C > C.rolling(n, min_periods=n).mean()).where(C.notna()).mean(axis=1)
+    return b > th, b
 
 
 def day_fee_pct(capital, k=None):
@@ -826,7 +847,7 @@ def coverage_line(rep, h):
     return hr.get(hr.get("chosen") or "", {})
 
 
-def log(st, day, preds, stamp=None, on=None):
+def log(st, day, preds, stamp=None, on=None, on_b=None):
     """Book tonight's numbers (5 sessions ahead and tomorrow) and judge them once their sessions have closed:
     did the real move land inside the 80% range, and did the top of the list beat the rest?
     A night is booked once. The one exception: the model was retrained while the newest bar is still that same night
@@ -844,6 +865,8 @@ def log(st, day, preds, stamp=None, on=None):
             row["m"] = stamp
         if on is not None:
             row["on"] = bool(on)
+        if on_b is not None:   # 2.14: the breadth rule on trial, followed beside the rule in use
+            row["ob"] = bool(on_b)
         old = [i for i, d in enumerate(days) if d["date"] == day]
         if not old:
             days.append(row)
@@ -858,8 +881,25 @@ def log(st, day, preds, stamp=None, on=None):
                     d0["p"][s] = v
             if on is not None and "on" not in d0:
                 d0["on"] = bool(on)
+            if on_b is not None and "ob" not in d0:
+                d0["ob"] = bool(on_b)
     st["days"] = days[-60:]
     return st
+
+
+def _day_pick(ok, held, on, k, hold):
+    """The daily list's names for one night: cash when the rule is off, else keep held names still in the top `hold`."""
+    if not on:
+        return []
+    keep = [s for s in ok[:max(hold, k)] if s in held]
+    return keep[:k] + [s for s in ok if s not in keep][:k - len(keep[:k])]
+
+
+def _day_book(d, names, held, oo, sfx):
+    d["dn" + sfx] = sorted(names)
+    d["day_pct" + sfx] = round(float(np.mean([oo[s] for s in names])), 2) if names else 0.0
+    d["day_turn" + sfx] = round(len(set(names) - held) / len(names), 2) if names else 0.0
+    d["day_out" + sfx] = int(bool(held) and not names)
 
 
 def judge(st, frames):
@@ -906,17 +946,18 @@ def judge(st, frames):
                     d[key + "_up_said"] = round(float(np.mean([c[0] for c in ch])), 1)
                     d[key + "_up_real"] = round(float(np.mean([c[1] for c in ch]) * 100), 1)
                     d[key + "_up_n"] = len(ch)
-    prev = set()
+    prev, prevb = set(), set()
     for d in st.get("days", []):
         # 2.10: tomorrow's list and the daily list, judged on what really happened. The daily list buys at the next
         # open and sells at the open after, with the same rules as the page (skip a 9%+ gap up, keep a held name
         # while it stays in the top `hold`, cash when the market rule is off)
         if d.get("x1_done"):
             prev = set(d.get("dn") or [])
+            prevb = set(d.get("dnb") or []) if "ob" in d else set()
             continue
         P = {s: v for s, v in (d.get("p") or {}).items() if len(v) >= 9 and v[6] is not None}
         if not P:
-            prev = set()
+            prev, prevb = set(), set()
             continue
         c1, oo, gp = {}, {}, {}
         for s, v in P.items():
@@ -937,16 +978,16 @@ def judge(st, frames):
         d["top1_pct"] = round(float(np.mean([c1[s] for s in top])), 2)
         d["all1_pct"] = round(float(np.mean(list(c1.values()))), 2)
         k, hold = DAY["k"], DAY.get("hold", DAY["k"])
-        if d.get("on", True):
-            ok = [s for s in order if not gp[s] >= DAY["gap_skip"]]
-            keep = [s for s in ok[:max(hold, k)] if s in prev]
-            names = keep[:k] + [s for s in ok if s not in keep][:k - len(keep[:k])]
+        ok = [s for s in order if not gp[s] >= DAY["gap_skip"]]
+
+        names = _day_pick(ok, prev, d.get("on", True), k, hold)
+        _day_book(d, names, prev, oo, "")
+        if "ob" in d:
+            nb = _day_pick(ok, prevb, d["ob"], k, hold)
+            _day_book(d, nb, prevb, oo, "b")
+            prevb = set(nb)
         else:
-            names = []
-        d["dn"] = sorted(names)
-        d["day_pct"] = round(float(np.mean([oo[s] for s in names])), 2) if names else 0.0
-        d["day_turn"] = round(len(set(names) - prev) / len(names), 2) if names else 0.0
-        d["day_out"] = int(bool(prev) and not names)
+            prevb = set()
         d["x1_done"] = True
         prev = set(names)
     for d in st.get("days", []):
@@ -962,7 +1003,7 @@ def judge(st, frames):
             agg["top_ex_sum"] += d["top5_pct"] - d["all5_pct"]
     up = {"h1": [0.0, 0.0, 0], "h5": [0.0, 0.0, 0]}
     t1 = []
-    drow = []
+    drow, brow = [], []
     for d in st.get("days", []):
         for key in ("h1", "h5"):
             if d.get(key + "_up_n"):
@@ -974,6 +1015,8 @@ def judge(st, frames):
             t1.append(d["top1_pct"] - d["all1_pct"])
         if d.get("x1_done"):
             drow.append([d["date"], d.get("day_pct", 0.0), d.get("day_turn", 0.0), int(bool(d.get("dn"))), d.get("day_out", 0), d.get("dn") or []])
+            if "ob" in d:
+                brow.append([d["date"], d.get("day_pctb", 0.0), d.get("day_turnb", 0.0), int(bool(d.get("dnb"))), d.get("day_outb", 0), d.get("dnb") or []])
     for d in st.get("days", [])[:-6]:
         if d.get("h1_done") and d.get("h5_done") and (d.get("x1_done") or len(next(iter((d.get("p") or {"": [0]}).values()), [])) < 9):
             d.pop("p", None)
@@ -988,5 +1031,7 @@ def judge(st, frames):
                   "up5_said": round(up["h5"][0] / up["h5"][2], 1) if up["h5"][2] else None,
                   "up5_real": round(up["h5"][1] / up["h5"][2], 1) if up["h5"][2] else None, "up5_n": up["h5"][2],
                   # the daily list night by night: [night, gross % before fees, share of names bought new, in the market, went to cash, names]
-                  "day_rows": drow[-60:]}
+                  "day_rows": drow[-60:],
+                  # 2.14: the same list with the breadth rule on trial, from the first night it was booked
+                  "day_rows_b": brow[-60:]}
     return st

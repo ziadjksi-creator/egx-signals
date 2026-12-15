@@ -842,7 +842,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             except Exception:  # noqa: BLE001
                 mk_now = None
             fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated"),
-                                              on=(mk_now or {}).get("on") if fp_ else None), dfs)
+                                              on=(mk_now or {}).get("on") if fp_ else None,
+                                              on_b=(mk_now or {}).get("b_on") if fp_ else None), dfs)
             fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
             fst["study"] = forecast.summary(frep)
             try:   # 2.7.0 التداول اليومي: the rotation's record on unseen years and tonight's market rule
