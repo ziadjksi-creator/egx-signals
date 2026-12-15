@@ -1065,6 +1065,17 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 json.dump(fm, f)
         with open(os.path.join(out_dir, "forecast_study.json"), "w", encoding="utf-8") as f:
             json.dump(frep, f, ensure_ascii=False, indent=1)
+        # 2.3.0: the page reads its study numbers from forecast.json, which run.py only rewrites after the close,
+        # so a retrain in the morning left the forecasts tab showing the old model's record all day. Refresh just
+        # the study there now; the booked days and tonight's list stay as they are until the next close.
+        fjp = os.path.join(out_dir, "forecast.json")
+        if os.path.exists(fjp):
+            with open(fjp, encoding="utf-8") as f:
+                fst = json.load(f)
+            fst["study"] = forecast.summary(frep)
+            fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}
+            with open(fjp, "w", encoding="utf-8") as f:
+                json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
     try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?
@@ -1130,6 +1141,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        system_without_gap_rule=brief(sys_any),
                        validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital, wf), wf_summary=wf_summary(wf), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
+    try:   # 2.3.0: the Arabic and short names the page's stock search knows
+        from engine import names_page
+        names_page.write(out_dir)
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"names: {type(e).__name__}: {str(e)[:80]}")
     with open(os.path.join(out_dir, "universe.json"), "w", encoding="utf-8") as f:
         safejson.dump({"generated_at": _now(), "fetched": len(stocks), "requested": len(syms), "liquid": liquid,
                    "bad_data": sorted(bad),

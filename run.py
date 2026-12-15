@@ -835,7 +835,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             full_f = jumpcast.pool_ok(len(fresh), len(dfs))
             fp_ = forecast.today(fmodel, fresh, frep, bar_date) if fmodel and full_f else []
             if fp_:
-                fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)}}
+                fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)},
+                                  "model_gen": frep.get("generated")}
             fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated")), dfs)
             fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
             fst["study"] = forecast.summary(frep)
