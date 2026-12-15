@@ -3307,8 +3307,10 @@ async function loadFC(){if(FC)return FC;const d=await getJSON('forecast.json');i
   if(FC&&!FC.filt){const ft=await getJSON('forecast_filter_test.json');if(ft&&ft.modes)FC.filt=ft}
   return FC}
 /* 2.0: the champion-challenger test: would the forecast have helped the system's own entries? */
-function fcFilt(){const F=FC&&FC.filt,m=F&&F.modes;if(!m||!m.base||!m.drop30)return '';const b=m.base,d=m.drop30,yrs=Object.keys(b.by_year).filter(y=>y>='2024');
-  return `<p class="m">⚖️ جربنا نستخدمه فلتر على دخول النظام (نشيل أي فرصة في آخر 30% من الترتيب) على سنين ما شافهاش: في ${yrs.map(y=>`${L(y)} ${L(sgp(b.by_year[y],1))} بقت ${L(sgp(d.by_year[y],1))}`).join('، ')}، بس على كل السنين من 2019 العائد السنوي نزل من ${L(b.cagr_pct+'%')} لـ ${L(d.cagr_pct+'%')} (2021 خسرت كتير)، فمحرك التداول ما اتغيرش والتوقع لسه معلومة جنبه.</p>`}
+function fcFilt(){const F=FC&&FC.filt,m=F&&F.modes;if(!m||!m.base||!m.drop30)return '';const b=m.base,d=m.drop30,r=m.rank,yrs=Object.keys(b.by_year).filter(y=>y>='2024');
+  const worse=Object.keys(b.by_year).filter(y=>d.by_year[y]<b.by_year[y]-5);
+  const best=Math.max(d.cagr_pct,r?r.cagr_pct:-99);
+  return `<p class="m">⚖️ جربنا نستخدمه فلتر على دخول النظام (نشيل أي فرصة في آخر 30% من الترتيب) على سنين ما شافهاش: في ${yrs.map(y=>`${L(y)} ${L(sgp(b.by_year[y],1))} بقت ${L(sgp(d.by_year[y],1))}`).join('، ')}، بس على كل السنين من 2019 العائد السنوي ${d.cagr_pct<b.cagr_pct?'نزل':'بقى'} من ${L(b.cagr_pct+'%')} لـ ${L(d.cagr_pct+'%')}${worse.length?` (${worse.map(y=>L(y)).join(' و')} ${worse.length>1?'كانوا أوحش':'كانت أوحش'})`:''}.${r?` ولو رتّبنا فرص النظام بالتوقع: ${L(r.positive)} سنين كسبانة من ${L(r.years)} بدل ${L(b.positive)}، بس العائد السنوي ${L(r.cagr_pct+'%')} بدل ${L(b.cagr_pct+'%')}.`:''} ${b.cagr_pct>=best?'فمحرك التداول ما اتغيرش والتوقع لسه معلومة جنبه.':''}${F.made?` (اختبار ${L(esc(F.made))})`:''}</p>`}
 function fcH(){return store.get('fc_h','5')==='1'?'1':'5'}
 function fcRec(h){return ((FC&&FC.study)||{})[h]||null}
 function fcList(){return (FC&&FC.tonight&&FC.tonight.preds)||[]}
