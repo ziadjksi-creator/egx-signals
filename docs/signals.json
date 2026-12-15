@@ -1,6 +1,6 @@
 {
- "version": "2.3.1",
- "generated_at": "2026-12-15T12:43:39Z",
+ "version": "2.4.0",
+ "generated_at": "2026-12-15T12:49:23Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -6965,54 +6965,6 @@
   ]
  },
  "levels": {
-  "MPCO.CA": {
-   "support": 2.11,
-   "resistance": 2.3,
-   "pivot": {
-    "p": 2.15,
-    "r1": 2.32,
-    "s1": 2.04
-   },
-   "poc": 2.103,
-   "beta": 2.03,
-   "rs_pct": -8.8
-  },
-  "IEEC.CA": {
-   "support": 0.625,
-   "resistance": 0.766,
-   "pivot": {
-    "p": 0.69,
-    "r1": 0.717,
-    "s1": 0.638
-   },
-   "poc": 0.882,
-   "beta": 2.29,
-   "rs_pct": -13.6
-  },
-  "EGREF.CA": {
-   "support": 18.01,
-   "resistance": 20.48,
-   "pivot": {
-    "p": 21.533,
-    "r1": 22.557,
-    "s1": 20.227
-   },
-   "poc": 24.091,
-   "beta": 2.59,
-   "rs_pct": -18.1
-  },
-  "SNFC.CA": {
-   "support": 11.7,
-   "resistance": 12.3,
-   "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
-   },
-   "poc": 11.173,
-   "beta": 0.41,
-   "rs_pct": 15.1
-  },
   "RREI.CA": {
    "support": 2.55,
    "resistance": 2.93,
@@ -7024,18 +6976,6 @@
    "poc": 2.662,
    "beta": 2.07,
    "rs_pct": -29.0
-  },
-  "DSCW.CA": {
-   "support": 1.23,
-   "resistance": 1.51,
-   "pivot": {
-    "p": 1.41,
-    "r1": 1.44,
-    "s1": 1.36
-   },
-   "poc": 1.55,
-   "beta": 1.58,
-   "rs_pct": -15.4
   },
   "CCAP.CA": {
    "support": 5.55,
@@ -7049,29 +6989,29 @@
    "beta": 0.86,
    "rs_pct": -9.1
   },
-  "ZEOT.CA": {
-   "support": 12.8,
-   "resistance": 13.2,
+  "SNFC.CA": {
+   "support": 11.7,
+   "resistance": 12.3,
    "pivot": {
-    "p": 12.957,
-    "r1": 13.653,
-    "s1": 12.433
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
    },
-   "poc": 13.212,
-   "beta": 2.27,
-   "rs_pct": 9.1
+   "poc": 11.173,
+   "beta": 0.41,
+   "rs_pct": 15.1
   },
-  "RUBX.CA": {
-   "support": 12.06,
-   "resistance": 13.1,
+  "IEEC.CA": {
+   "support": 0.625,
+   "resistance": 0.766,
    "pivot": {
-    "p": 12.707,
-    "r1": 13.333,
-    "s1": 11.733
+    "p": 0.69,
+    "r1": 0.717,
+    "s1": 0.638
    },
-   "poc": 18.034,
-   "beta": 2.54,
-   "rs_pct": 0.0
+   "poc": 0.882,
+   "beta": 2.29,
+   "rs_pct": -13.6
   },
   "EFIC.CA": {
    "support": 140.0,
@@ -7084,6 +7024,66 @@
    "poc": 160.075,
    "beta": 2.23,
    "rs_pct": -14.6
+  },
+  "EGREF.CA": {
+   "support": 18.01,
+   "resistance": 20.48,
+   "pivot": {
+    "p": 21.533,
+    "r1": 22.557,
+    "s1": 20.227
+   },
+   "poc": 24.091,
+   "beta": 2.59,
+   "rs_pct": -18.1
+  },
+  "ZEOT.CA": {
+   "support": 12.8,
+   "resistance": 13.2,
+   "pivot": {
+    "p": 12.957,
+    "r1": 13.653,
+    "s1": 12.433
+   },
+   "poc": 13.212,
+   "beta": 2.27,
+   "rs_pct": 9.1
+  },
+  "DSCW.CA": {
+   "support": 1.23,
+   "resistance": 1.51,
+   "pivot": {
+    "p": 1.41,
+    "r1": 1.44,
+    "s1": 1.36
+   },
+   "poc": 1.55,
+   "beta": 1.58,
+   "rs_pct": -15.4
+  },
+  "MPCO.CA": {
+   "support": 2.11,
+   "resistance": 2.3,
+   "pivot": {
+    "p": 2.15,
+    "r1": 2.32,
+    "s1": 2.04
+   },
+   "poc": 2.103,
+   "beta": 2.03,
+   "rs_pct": -8.8
+  },
+  "RUBX.CA": {
+   "support": 12.06,
+   "resistance": 13.1,
+   "pivot": {
+    "p": 12.707,
+    "r1": 13.333,
+    "s1": 11.733
+   },
+   "poc": 18.034,
+   "beta": 2.54,
+   "rs_pct": 0.0
   }
  },
  "market_extra": {
@@ -7459,24 +7459,24 @@
    {
     "key": "EGP=X",
     "ar": "الدولار بالجنيه",
-    "last": 54.17,
-    "d1": 2.66,
+    "last": 54.2,
+    "d1": 2.71,
     "d20": 1.0,
     "date": "2026-12-15"
    },
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3727.3,
-    "d1": 1.02,
+    "last": 3726.5,
+    "d1": 1.0,
     "d20": -3.3,
     "date": "2026-12-15"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 82.83,
-    "d1": -2.3,
+    "last": 82.82,
+    "d1": -2.31,
     "d20": -10.4,
     "date": "2026-12-15"
    }
