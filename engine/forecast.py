@@ -270,6 +270,11 @@ def fit_map(s, z, r):
 
 
 PCT_EDGES = [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95, 1.0001]
+# 2.5.2: the 5-session expected move uses extra bands at both ends (2.5% and 5%), so fewer stocks at the very top
+# and bottom share one clamped number. Judged on 2019-2026 (tools/lab_edge.py, variant C): squared error,
+# calibration and the chance to rise all a little better for 5 sessions; for 1 session it was a little worse, so
+# tomorrow's number keeps the usual bands.
+PCT_EDGES_FINE = [0, .025, .05, .1, .2, .3, .4, .5, .6, .7, .8, .9, .95, .975, 1.0001]
 EDGE_YEARS = 3
 
 
@@ -305,7 +310,8 @@ def fit_edge(rows, rc):
     ex = r - pd.Series(r, index=rows.index).groupby(level="date").transform("mean").to_numpy()
     pc = rows["pct"].to_numpy(float)
     ps, es, ws, us = [], [], [], []
-    for a, b in zip(PCT_EDGES[:-1], PCT_EDGES[1:]):
+    edges = PCT_EDGES_FINE if rc == _ret_col(5) else PCT_EDGES
+    for a, b in zip(edges[:-1], edges[1:]):
         m = (pc > a) & (pc <= b)
         if m.sum() < 100:
             continue

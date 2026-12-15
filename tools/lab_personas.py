@@ -31,7 +31,7 @@ URL = "http://127.0.0.1:8766/index.html"
 SEEN = "try{['tour_done','intro_done','onb','onb2'].forEach(k=>localStorage.setItem(k,'1'))}catch(e){}"
 
 P = [
-    dict(id="p01", name="مبتدئ أول مرة يفتح", vp=(390, 844), first=True, steps=["load", "scroll", "tab:fc", "stock", "tab:mine"]),
+    dict(id="p01", name="مبتدئ أول مرة يفتح", vp=(390, 844), first=True, steps=["load", "skip", "scroll", "tab:fc", "stock", "tab:mine"]),
     dict(id="p02", name="مضارب يومي", vp=(390, 844), steps=["load", "search:COMI", "search:comi", "tab:fc", "stock", "buy"]),
     dict(id="p03", name="مستثمر طويل المدى على الكمبيوتر", vp=(1280, 800), steps=["load", "view:mkt", "stock", "tab:fc"]),
     dict(id="p04", name="موبايل صغير قديم 320", vp=(320, 640), steps=["load", "tab:fc", "stock", "tab:mine", "tab:more"]),
@@ -94,6 +94,7 @@ def walk(b, p):
                         locale="ar-EG", color_scheme=p.get("scheme", "dark"), reduced_motion=p.get("motion", "no-preference"),
                         is_mobile=p["vp"][0] < 900 and p["vp"][0] < p["vp"][1] + 500, has_touch=p["vp"][0] < 900)
     pg = ctx.new_page()
+    pg.set_default_timeout(15000)
     errs, bytes_ = [], [0]
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     pg.on("console", lambda m: errs.append("console: " + m.text[:200]) if m.type == "error" else None)
@@ -110,7 +111,7 @@ def walk(b, p):
     if init:
         pg.add_init_script(init)
     if p.get("slow"):
-        def slow(route, ms=p["slow"]):
+        def slow(route, request=None, ms=p["slow"]):   # playwright passes (route, request): ms must not take the request
             time.sleep(ms / 1000)
             route.continue_()
         pg.route("**/*", slow)
@@ -127,6 +128,12 @@ def walk(b, p):
                 if p.get("trades"):
                     pg.evaluate(trades_script(p["trades"]))
                 rec["onboarding_shown"] = pg.evaluate("()=>!!document.querySelector('.sheet.on,.onb,.tour,.intro')")
+            elif st == "skip":   # a first-time user who does not want the three-card intro
+                b_ = pg.locator("#onskip")
+                rec["skip_button"] = bool(b_.count())
+                (b_.first.click() if b_.count() else pg.keyboard.press("Escape"))
+                pg.wait_for_timeout(500)
+                rec["intro_gone"] = pg.evaluate("()=>!document.querySelector('.onb')")
             elif st == "scroll":
                 pg.evaluate("()=>window.scrollTo(0,document.body.scrollHeight)")
                 pg.wait_for_timeout(600)
