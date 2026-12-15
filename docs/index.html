@@ -262,6 +262,7 @@ h2.fold.closed::after{transform:rotate(135deg)}
 .skel{height:180px;border-radius:var(--rad);background:linear-gradient(90deg,var(--s1),var(--s2),var(--s1));background-size:200% 100%;animation:sh 1.3s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .ltr{direction:ltr;display:inline-block;unicode-bidi:isolate}
+td.ltr,th.ltr{display:table-cell}/* 2.20.0: a table cell keeps its cell layout (inline-block broke the year table in ⚡ يومي) */
 .up{color:var(--g)}.dn{color:var(--r)}
 .px,.lvl b,.kpi b,.ltr,.lad-l b,.wr-q,.ins b,.kp .v,.big3 b{font-variant-numeric:tabular-nums}
 .flash-up{animation:fu 1.2s}.flash-dn{animation:fd 1.2s}
@@ -822,8 +823,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.19.0", "تحذير اليومي بقى يقارن بقايمة الخمس جلسات: حتى لو اخترت بس من أكتر 30% أسهم في التداول، أول 10 فيها سبقوا متوسط السوق في الـ8 سنين، عكس اليومي."], ["2.18.0", "تحذير اليومي بقى بالأرقام: لو القايمة بتختار بس من أكتر 30% أسهم في التداول، المكسب بيقع لسنتين كسبانين من 8، يعني أغلب المكسب من أسهم تداولها خفيف وصعب تتنفذ بكمية."], ["2.17.0", "أرقام قاعدة الاتساع التجريبية في اليومي بقت من بيانات السيرفر نفسها بدل التجربة على جهازي: أسوأ نزول −44% بدل −78%، ومتوسط اليوم أعلى شوية، بس مكسب أقل في السنين الكبيرة. واتأكدت إن فريق الـ3 موديلات (2.16) أدق على السيرفر في الـ8 سنين."], ["2.16.0", "🤝 توقع بكرة بقى فريق من 3 موديلات بيتلموا على رأي واحد بدل موديل واحد. على السنين اللي النموذج ما شافهاش: الترتيب بقى أدق في 8 سنين من 8، والتداول اليومي بـ5,000 ج أحسن في 6 سنين من 8 وبقى كسبان في 7 سنين بدل 6 (بس 2026 أقل)."], ["2.15.0", "🔒 تصحيح أمانة في التداول اليومي: السهم اللي حده اليومي 5% لو فتح طالع 4.5% أو أكتر بقى بيتساب زي اللي بيفتح 9% (على الحد غالبًا مفيش بايع). النتيجة القديمة كانت بتحسب إننا اشترينا وده مش واقعي، فالأرقام نزلت شوية (بـ5,000 ج: 2024 من +292% لـ+261%) بس بقت أصدق. والسهم ده مكتوب جنبه «حده ±5%»."], ["2.14.0", "🧪 في التداول اليومي بقت فيه قاعدة تانية بتتجرب على الحقيقة جنب القاعدة الحالية: نشتري بس لو أكتر من نص الأسهم فوق متوسطها. كل ليلة بتتسجل الاتنين، وهتشوف الحساب بكل قاعدة على نفس الليالي قبل ما تقرر."]];
-const UI_VERSION='2.19.0';
+const CHANGES=[["2.20.0", "🔄 تنبؤ والتوقعات وتوقع بكرة ومكتب المحلل بقوا يتحدثوا لوحدهم: قبل كده كانوا بيتقروا مرة واحدة لما تفتح التطبيق، والتطبيق بيفضل مفتوح في الخلفية أيام، فقايمة تنبؤ كانت بتفضل على ليلة قديمة حتى لو دوست تحديث. دلوقتي كل ما البيانات تتحدث أو تدوس 🔄 بيجيب القوايم دي تاني ويرسم اللي اتغير بس. وفي «⚡ يومي» جدول السنين كان متكسر على الموبايل (كل رقم «أيام في السوق» نازل في سطر لوحده) واتصلح، وفوق القايمة بقى مكتوب اسم الجلسة اللي هتشتري فيها (مثلًا «جلسة الأربعاء، 16 ديسمبر»). الأرقام وقواعد النظام زي ما هي."], ["2.19.0", "تحذير اليومي بقى يقارن بقايمة الخمس جلسات: حتى لو اخترت بس من أكتر 30% أسهم في التداول، أول 10 فيها سبقوا متوسط السوق في الـ8 سنين، عكس اليومي."], ["2.18.0", "تحذير اليومي بقى بالأرقام: لو القايمة بتختار بس من أكتر 30% أسهم في التداول، المكسب بيقع لسنتين كسبانين من 8، يعني أغلب المكسب من أسهم تداولها خفيف وصعب تتنفذ بكمية."], ["2.17.0", "أرقام قاعدة الاتساع التجريبية في اليومي بقت من بيانات السيرفر نفسها بدل التجربة على جهازي: أسوأ نزول −44% بدل −78%، ومتوسط اليوم أعلى شوية، بس مكسب أقل في السنين الكبيرة. واتأكدت إن فريق الـ3 موديلات (2.16) أدق على السيرفر في الـ8 سنين."], ["2.16.0", "🤝 توقع بكرة بقى فريق من 3 موديلات بيتلموا على رأي واحد بدل موديل واحد. على السنين اللي النموذج ما شافهاش: الترتيب بقى أدق في 8 سنين من 8، والتداول اليومي بـ5,000 ج أحسن في 6 سنين من 8 وبقى كسبان في 7 سنين بدل 6 (بس 2026 أقل)."], ["2.15.0", "🔒 تصحيح أمانة في التداول اليومي: السهم اللي حده اليومي 5% لو فتح طالع 4.5% أو أكتر بقى بيتساب زي اللي بيفتح 9% (على الحد غالبًا مفيش بايع). النتيجة القديمة كانت بتحسب إننا اشترينا وده مش واقعي، فالأرقام نزلت شوية (بـ5,000 ج: 2024 من +292% لـ+261%) بس بقت أصدق. والسهم ده مكتوب جنبه «حده ±5%»."], ["2.14.0", "🧪 في التداول اليومي بقت فيه قاعدة تانية بتتجرب على الحقيقة جنب القاعدة الحالية: نشتري بس لو أكتر من نص الأسهم فوق متوسطها. كل ليلة بتتسجل الاتنين، وهتشوف الحساب بكل قاعدة على نفس الليالي قبل ما تقرر."]];
+const UI_VERSION='2.20.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3458,6 +3459,20 @@ async function bootCache(offline){if(DATA)return false;
   DATA=cleanSyms(d);BT=b||BT;UNI=u||UNI;if(k&&k.stocks&&!STK)STK=k;FROMCACHE=true;if(offline)NETFAIL=true;
   try{applyCorp()}catch(e){}
   paint(PAINT.filter(fn=>/^render/.test(fn.name)));window.__ok=true;return true}
+/* 2.20.0: the daily lists (تنبؤ، التوقعات، توقع بكرة، المكتب) were read once per page life: the Android app keeps the
+   page open for days, so the تنبؤ list stayed on an old night even after a refresh. Now every new signals file or
+   refresh asks for them again (an unchanged file is a few hundred bytes) and redraws only what changed. */
+const dayKey=x=>x?[x.tonight&&x.tonight.date,x.tonight&&x.tonight.model_gen,(x.days||[]).length,JSON.stringify(x.live||null),JSON.stringify((x.days||[]).slice(-1))].join('|'):'';
+async function refreshDaily(){
+  const want=[['forecast.json',FC&&!FC.study_only?FC:null],['jumpcast.json',JC],['nextday.json',ND],['desk.json',DESK]].filter(x=>x[1]);
+  if(!want.length)return [];
+  const got=await Promise.all(want.map(x=>getJSON(x[0]))),out=[];
+  want.forEach(([f,old],i)=>{const d=got[i];if(!d||dayKey(d)===dayKey(old))return;out.push(f);
+    if(f==='forecast.json'){if(d.tonight||d.study){d.filt=FC.filt;FC=d;FC_OLD=0}}
+    else if(f==='jumpcast.json')JC=d;else if(f==='nextday.json')ND=d;else DESK=d});
+  const R={'forecast.json':[renderFC,renderDash,renderRecov],'jumpcast.json':[renderCast],'nextday.json':[renderNext],'desk.json':[()=>{try{renderDesk()}catch(e){}}]};
+  out.forEach(f=>R[f].forEach(fn=>{try{const r=fn();if(r&&r.catch)r.catch(()=>{})}catch(e){}}));
+  return out}
 async function load(manual){
   const rf=$('rf');rf.classList.add('spin');
   // the research file changes once or twice a day: it is fetched again only when the signals say it changed
@@ -3486,7 +3501,8 @@ async function load(manual){
   else if(cached)paint(PAINT.filter(fn=>!/^render/.test(fn.name)||fn===renderHead));   // same data as the copy on screen: only the live parts
   window.__ok=true;
   if(cached)try{['last_signals','last_bt','last_stocks'].forEach(x=>localStorage.removeItem(x))}catch(e){}   // the old copies (now in Cache Storage)
-  if(manual)toast(changed?'اتحدّث ✓':'ده آخر تحديث');
+  let dly=[];if(changed||manual||cached)try{dly=await refreshDaily()}catch(e){}
+  if(manual)toast(changed||dly.length?'اتحدّث ✓':'ده آخر تحديث');
 }
 /* ---------- 2.0 التوقعات: every liquid stock's expected move in numbers (5 sessions and tomorrow), its 80% range,
    its chance of rising, and next to them the record measured on years the model never trained on ---------- */
@@ -3538,7 +3554,7 @@ function dayPanel(){const D=(FC&&FC.day)||{},R0=D.rec,M=D.mkt,all=fcList().filte
   const live=dayLive(feeP)+dayTrial(feeP,M);
   const cap0=R&&R.capital,big=R0&&R0.caps?R0.caps[Object.keys(R0.caps).map(Number).sort((a,b)=>a-b).pop()]:null;
   return `<div class="glass dayc"><h4>⚡ التداول اليومي</h4>
-   <p class="m">أول ${L(top.length)} أسهم في توقع الجلسة الجاية، بطريقة اتجربت على سنين النموذج ما اتدربش عليها.</p>${st}
+   <p class="m">أول ${L(top.length)} أسهم في توقع ${(()=>{const t=FC&&FC.tonight;try{return t?'جلسة '+L(esc(fcDate(nextTD(t.date)))):'الجلسة الجاية'}catch(e){return 'الجلسة الجاية'}})()}، بطريقة اتجربت على سنين النموذج ما اتدربش عليها.</p>${st}
    <div class="fcl">${rows||'<div class="m">قايمة بكرة بتطلع بعد إقفال الجلسة.</div>'}</div>${keepOnly.length?`<div class="m daykeep">↩️ ${keepOnly.map((x,i)=>`رقم ${L(k+i+1)}: <b>${esc(tk(x.s))}</b>`).join(' • ')}: لو معاك من قبل خليه، بس متشتريهوش جديد.</div>`:''}${top.length?feeLine:''}${live}
    <h4 style="margin-top:12px">الطريقة</h4><ol class="dayr">
     <li>اشتري الـ${L(top.length)} على فتح الجلسة الجاية بمبالغ متساوية.</li>
@@ -3621,7 +3637,7 @@ async function renderFC(){const el=$('fc');if(!el)return;if(!FC){el.innerHTML='<
   const M=Math.max(4,...rows.slice(0,60).map(x=>Math.max(Math.abs(x['h'+h].lo),Math.abs(x['h'+h].hi))));
   el.innerHTML=`<div class="fhd"><div class="segm" role="tablist"><button data-h="5" class="${h==='5'?'on':''}">5 جلسات</button><button data-h="1" class="${h==='1'&&!dm?'on':''}">بكرة</button><button data-h="d" class="${dm?'on':''}">⚡ يومي</button></div>
     <select id="fcSort" aria-label="ترتيب"><option value="rank">الترتيب</option><option value="up">أعلى احتمال يطلع</option><option value="big">أعلى احتمال +5%</option><option value="safe">أقل نزول متوقع</option></select></div>
-   ${t?`<div class="m fdt">توقعات بعد إقفال ${L(esc(fcDate(t.date)))} لـ${fcDays(h)} • ${L(all.length)} سهم سايل${t.pool&&t.pool.of?` من ${L(t.pool.of)}`:''}</div>${fcStale()}`:'<div class="glass note">أرقام النموذج جاهزة، وأول قايمة للأسهم بتطلع بعد إقفال الجلسة الجاية.</div>'}
+   ${t?`<div class="m fdt">توقعات بعد إقفال ${L(esc(fcDate(t.date)))} عن ${fcDays(h)} • ${L(all.length)} سهم سايل${t.pool&&t.pool.of?` من ${L(t.pool.of)}`:''}</div>${fcStale()}`:'<div class="glass note">أرقام النموذج جاهزة، وأول قايمة للأسهم بتطلع بعد إقفال الجلسة الجاية.</div>'}
    ${fcHow(dm)}${dm?dayPanel():fcTruth(h)}
    ${dm?'':all.length?`<input id="fcQ" class="fq" placeholder="دوّر على سهم" value="${esc(FCQ)}" inputmode="search"><div class="fcl">${rows.slice(0,FCS||40).map(x=>fcRow(x,h,M)).join('')||'<div class="m">مفيش سهم بالاسم ده</div>'}</div>${rows.length>(FCS||40)?`<button class="btn" id="fcMore" style="width:100%">اعرض الباقي (${L(rows.length-(FCS||40))})</button>`:''}`:''}
    ${dm?'':fcMissed()}`;
