@@ -840,6 +840,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated")), dfs)
             fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
             fst["study"] = forecast.summary(frep)
+            try:   # 2.7.0 التداول اليومي: the rotation's record on unseen years and tonight's market rule
+                fst["day"] = {"rec": frep.get("day"), "mkt": forecast.market_now(fresh) if fresh else None}
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"forecast day: {type(e).__name__}: {str(e)[:80]}")
             fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}
             with open(fpath, "w", encoding="utf-8") as f:
                 json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))

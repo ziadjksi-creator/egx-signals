@@ -531,6 +531,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
     if not years:
         return model, rep
     base = _CFG
+    day_oos = {}
     for h in HORIZONS:
         _CFG = {**base, **(base.get("by_h") or {}).get(h, {})}   # 2.6.0: a horizon can keep its own training setup
         rc = _ret_col(h)
@@ -570,6 +571,8 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
             oos = pd.concat(parts)
             if keep is not None:   # a study tool can ask for the out-of-sample night-by-night numbers
                 keep[(h, kind)] = oos[["score", "pct", "avg_r"]]
+            if h == 1:
+                day_oos[kind] = oos["score"]
             met = _metrics(oos, h, fee_rt_pct)
             met["first_year"] = int(years[0])
             hrep[kind] = met
@@ -595,6 +598,12 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
         hrep["chosen"] = best
         rep["horizons"][str(h)] = hrep
     _CFG = base
+    ch1 = (rep["horizons"].get("1") or {}).get("chosen")
+    if ch1 in day_oos:
+        try:
+            rep["day"] = day_record(day_oos[ch1], frames, fee_rt_pct)
+        except Exception:  # noqa: BLE001
+            rep["day"] = None
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
     rep["n_feats"] = len(cols(flow))
     rep["embargo"] = EMBARGO
@@ -666,6 +675,77 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
     for i, x in enumerate(res):
         x["rank"] = i + 1
     return res
+
+
+# ---------- 2.7.0 التداول اليومي: the next-day list traded every session, judged on years the model never saw
+# Tonight's top DAY["k"] by the next-day score are bought at tomorrow's open and kept while they stay in the top k; one
+# that drops out is sold at the next open (fees only on the changes). No new buys while the market (every stock in the
+# list, equal weight) is under its 50-session average; then the account sits in cash. A stock that opens at +9% or more
+# is skipped: at the limit there is usually nobody selling. Chosen in the lab (15 Dec, 2019-2026 unseen): buying at
+# the close isn't possible after the list comes out, and buying at the open and selling the same close lost after fees
+# in 6 years of 8; keeping the names while they stay on top cut the fees by about a seventh, and the market rule cut
+# the worst fall from about -90% to about -69%.
+DAY = {"k": 3, "ma": 50, "gap_skip": 0.09}
+
+
+def market_on(frames, ma=None):
+    """Per session: is the equal-weight market above its own `ma`-session average (True = new buys allowed)."""
+    ma = ma or DAY["ma"]
+    C = nextday._panel(frames, "close")
+    mk = (1 + C.pct_change(fill_method=None).mean(axis=1).fillna(0)).cumprod()
+    return (mk > mk.rolling(ma, min_periods=ma).mean()), mk
+
+
+def market_now(frames):
+    """Tonight's market rule for the daily list: on/off and how far the market is from its average, in %."""
+    on, mk = market_on(frames)
+    if mk.empty:
+        return None
+    avg = mk.rolling(DAY["ma"], min_periods=DAY["ma"]).mean().iloc[-1]
+    return {"on": bool(on.iloc[-1]), "vs_ma_pct": round(float((mk.iloc[-1] / avg - 1) * 100), 2) if avg == avg else None,
+            "ma": DAY["ma"], "date": str(pd.Timestamp(mk.index[-1]).date())}
+
+
+def day_record(score, frames, fee_rt_pct=0.67, k=None):
+    """score: out-of-sample next-day scores (index date, symbol). The rotation above, session by session, in % of
+    the account after fees. Returns per year the account's change, its worst fall and the share of sessions in the
+    market, and the same for the whole run."""
+    k = k or DAY["k"]
+    C = nextday._panel(frames, "close")
+    O = nextday._panel(frames, "open").reindex(C.index)
+    oo = (O.shift(-2) / O.shift(-1) - 1).stack(future_stack=True)
+    gap = (O.shift(-1) / C - 1).stack(future_stack=True)
+    on, _ = market_on(frames)
+    df = pd.DataFrame({"score": score})
+    df["oo"] = oo.reindex(df.index).to_numpy()
+    df["gap"] = gap.reindex(df.index).to_numpy()
+    df = df[np.isfinite(df["oo"])]
+    rows, prev = [], set()
+    for d, g in df.groupby(level="date"):
+        g = g[~(g["gap"] >= DAY["gap_skip"])]
+        pick = g.nlargest(k, "score") if bool(on.get(d, True)) else g.iloc[:0]
+        names = set(pick.index.get_level_values(1))
+        if not names:
+            rows.append((d, -(fee_rt_pct / 2) if prev else 0.0, 0, 0.0))
+            prev = set()
+            continue
+        turn = len(names - prev) / len(names)
+        rows.append((d, float(pick["oo"].mean() * 100 - fee_rt_pct * turn), 1, float((pick["oo"] > 0).mean())))
+        prev = names
+    if not rows:
+        return None
+    R = pd.DataFrame(rows, columns=["d", "net", "in", "hit"]).set_index("d")
+    R.index = pd.to_datetime(R.index)
+
+    def block(x):
+        eq = (1 + x["net"] / 100).cumprod()
+        inn = x[x["in"] > 0]
+        return {"acct_pct": round(float((eq.iloc[-1] - 1) * 100), 1), "worst_pct": round(float((eq / eq.cummax() - 1).min() * 100), 1),
+                "per_day_pct": round(float(inn["net"].mean()), 3) if len(inn) else None, "in_pct": round(float(x["in"].mean() * 100), 1),
+                "hit_pct": round(float(inn["hit"].mean() * 100), 1) if len(inn) else None, "days": int(len(x))}
+    yrs = {str(y): block(x) for y, x in R.groupby(R.index.year)}
+    return {"k": k, "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "fee_rt_pct": fee_rt_pct, "all": block(R),
+            "years": yrs, "pos_years": sum(1 for v in yrs.values() if v["acct_pct"] > 0)}
 
 
 def summary(rep):

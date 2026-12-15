@@ -132,3 +132,27 @@ def test_a_horizon_can_keep_its_own_training_setup():
     assert c["gbm"].get("max_leaf_nodes") == 31 and c["bag"] == 1
     h5 = {**c, **c["by_h"][5]}
     assert h5["gbm"] == fc.CFG_250_GBM and h5["bag"] == 3 and h5["target"] == c["target"]
+
+
+def test_daily_list_record_is_judged_after_fees_and_follows_the_market_rule():
+    """2.7.0: the daily rotation's record comes with the study, years unseen, fees only on the names that change."""
+    fr, _ = _frames(n_st=40, n=1300)
+    _, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    d = rep.get("day")
+    assert d and d["k"] == fc.DAY["k"] and d["years"] and d["fee_rt_pct"] == 0.67
+    a = d["all"]
+    assert a["worst_pct"] <= 0 and 0 <= a["in_pct"] <= 100 and a["days"] > 200
+    assert set(d["years"]) <= {str(y) for y in range(2019, 2031)}
+    m = fc.market_now(fr)
+    assert m and isinstance(m["on"], bool) and m["ma"] == fc.DAY["ma"]
+    # with the market rule off on every session, the account never trades and never moves
+    on, _ = fc.market_on(fr)
+    score = pd.Series(np.random.default_rng(0).normal(size=200),
+                      index=pd.MultiIndex.from_product([on.index[-50:], list(fr)[:4]], names=["date", "sym"]))
+    old = fc.DAY["ma"]
+    try:
+        fc.DAY["ma"] = 10 ** 6       # the average never exists, so the rule is never "on"
+        r = fc.day_record(score, fr)
+    finally:
+        fc.DAY["ma"] = old
+    assert r["all"]["in_pct"] == 0 and r["all"]["acct_pct"] == 0
