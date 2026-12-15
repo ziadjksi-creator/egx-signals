@@ -54,18 +54,18 @@ CURRICULUM = [
 
 # 1.2.0: official pages per curriculum topic. Gemini's own web search runs out of quota most days, and the open-source
 # fallback (Wikipedia) is general text, so he studies the standard's own page instead: fetched by us, summarised by
-# the model, and those pages are the sources. Static pages only (W3C, web.dev, Material 2, Android docs).
+# the model, and those pages are the sources. Static pages only (W3C, web.dev); material.io is drawn by script, so it is not used.
 OFFICIAL = {
     "tap": ["https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html", "https://web.dev/articles/accessible-tap-targets"],
     "contrast_muted": ["https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"],
-    "tabs": ["https://m2.material.io/components/bottom-navigation"],
-    "type_scale": ["https://m2.material.io/design/typography/the-type-system.html", "https://web.dev/learn/design/typography"],
+    "tabs": ["https://web.dev/learn/design/ui-patterns"],
+    "type_scale": ["https://web.dev/learn/design/typography"],
     "motion": ["https://web.dev/articles/prefers-reduced-motion", "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"],
     "rtl": ["https://web.dev/learn/css/logical-properties", "https://www.w3.org/International/questions/qa-html-dir"],
-    "one_hand": ["https://web.dev/learn/design/ui-patterns", "https://m2.material.io/design/layout/understanding-layout.html"],
+    "one_hand": ["https://web.dev/learn/design/ui-patterns", "https://web.dev/learn/design/interaction"],
     "weight": ["https://web.dev/articles/performance-budgets-101", "https://web.dev/articles/vitals"],
-    "loading": ["https://web.dev/articles/optimize-cls", "https://m2.material.io/design/communication/launch-screen.html"],
-    "numbers": ["https://web.dev/learn/design/typography", "https://m2.material.io/design/communication/data-visualization.html"],
+    "loading": ["https://web.dev/articles/optimize-cls", "https://web.dev/articles/lcp"],
+    "numbers": ["https://web.dev/learn/design/typography", "https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html"],
 }
 TOPIC_ALT = [None, None, None, None, None, None, "one_hand", None, "loading", "numbers"]   # curriculum topics with no audit check
 TOPIC_KEY = {q: (k or alt) for (q, k), alt in zip(CURRICULUM, TOPIC_ALT)}

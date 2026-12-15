@@ -165,6 +165,10 @@ def test_study_budget_sources_and_no_key(monkeypatch):
 
 def test_study_without_sources_is_not_kept(monkeypatch):
     monkeypatch.setattr(shady_mind, "grounded", lambda k, p, q: ('{"summary": "x"}', [], "m"))
+
+    def offline(*a, **k):
+        raise OSError("no network in tests")
+    monkeypatch.setattr(shady_mind, "_get", offline)
     st = _st()
     assert d.study(st, "k", TODAY, NOW) is None and st["design"]["library"] == []
 
