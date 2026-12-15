@@ -1,6 +1,6 @@
 {
- "version": "2.10.0",
- "generated_at": "2026-12-15T20:31:11Z",
+ "version": "2.15.0",
+ "generated_at": "2026-12-15T21:10:43Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4556,13 +4556,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 50,
-  "versions": 50,
+  "runs": 51,
+  "versions": 51,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-15",
-   "version": "2.10.0",
+   "version": "2.15.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.471,
@@ -8055,25 +8055,25 @@
    },
    {
     "label": "بيع",
-    "n": 154043,
+    "n": 154040,
     "days": 2950,
-    "avg_excess_pct": -0.11,
+    "avg_excess_pct": -0.109,
     "avg_ret_pct": 0.992,
     "beat_pct": 42.3,
     "t": -5.15
    },
    {
     "label": "محايد",
-    "n": 56021,
+    "n": 56024,
     "days": 2713,
-    "avg_excess_pct": -0.249,
+    "avg_excess_pct": -0.25,
     "avg_ret_pct": 1.093,
     "beat_pct": 40.5,
-    "t": -3.46
+    "t": -3.47
    },
    {
     "label": "شراء",
-    "n": 154393,
+    "n": 154392,
     "days": 2903,
     "avg_excess_pct": -0.094,
     "avg_ret_pct": 1.437,
@@ -8082,7 +8082,7 @@
    },
    {
     "label": "شراء قوي",
-    "n": 70391,
+    "n": 70392,
     "days": 2653,
     "avg_excess_pct": 0.781,
     "avg_ret_pct": 2.72,
@@ -8108,21 +8108,21 @@
     },
     {
      "label": "بيع",
-     "n": 59857,
+     "n": 59854,
      "days": 975,
      "avg_excess_pct": -0.114,
      "avg_ret_pct": 1.635,
      "beat_pct": 39.2,
-     "t": -4.15
+     "t": -4.13
     },
     {
      "label": "محايد",
-     "n": 24960,
+     "n": 24963,
      "days": 975,
-     "avg_excess_pct": -0.42,
-     "avg_ret_pct": 1.377,
+     "avg_excess_pct": -0.421,
+     "avg_ret_pct": 1.375,
      "beat_pct": 37.4,
-     "t": -6.94
+     "t": -6.97
     },
     {
      "label": "شراء",
@@ -17911,5 +17911,5 @@
   "ALEX.CA: adjusted 2022-11-16 x5/3",
   "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
  ],
- "runtime_s": 583
+ "runtime_s": 702
 }
