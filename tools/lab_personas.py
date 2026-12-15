@@ -57,7 +57,8 @@ P = [
 CHECK = """()=>{const W=document.documentElement.clientWidth;const sc=document.querySelector('.sheet.on')?'#sheet ':'.view.on ';
  const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0};
  const all=[...document.querySelectorAll(sc+'*')].filter(vis);
- const over=all.filter(e=>e.getBoundingClientRect().right>W+2||e.getBoundingClientRect().left<-2).slice(0,6).map(e=>e.tagName+'.'+(e.className||'').toString().slice(0,30));
+ const inScroll=e=>{for(let p=e.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll')return true;if(o==='hidden'||o==='clip'){const r=p.getBoundingClientRect();if(r.right<=W+2&&r.left>=-2)return true}}return false};
+ const over=all.filter(e=>(e.getBoundingClientRect().right>W+2||e.getBoundingClientRect().left<-2)&&!inScroll(e)).slice(0,6).map(e=>e.tagName+'.'+(e.className||'').toString().slice(0,30));
  const taps=[...document.querySelectorAll(sc+'button,'+sc+'a,'+sc+'input,'+sc+'select')].filter(vis);
  const small=taps.filter(e=>{const r=e.getBoundingClientRect();return r.height<30||r.width<30}).map(e=>(e.innerText||e.getAttribute('aria-label')||e.tagName).trim().slice(0,24));
  const tiny=[];for(const e of all){if(!e.childNodes.length)continue;const t=[...e.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
