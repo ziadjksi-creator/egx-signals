@@ -768,6 +768,7 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
     <div id="sboard"></div>
     <div id="desk"></div>
     <div id="champ"></div>
+    <div id="rlog"></div>
     <div id="learned"></div>
     <div id="settings" style="display:none"></div>
   </section>
@@ -1687,12 +1688,27 @@ function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
    • كل يومين 7:47 بالليل: براجع مسودته وأقرر إيه يتجرب وإيه يترفض.<br>
    • أي حاجة تبعتهاله من "مهمة جديدة" بيذاكرها في أول جولة بعدها.<br>
    • مهم: شادي بيذاكر ويقترح، لكن مبيغيّرش قواعد التداول. اللي بيقرر اختبار التاريخ والمراجعة كل يومين.</div></details>`}
+/* 2.5.0: the team reads tonight's forecast list, each from their own angle. Information only: it changes no rule */
+function teamFC(){if(!FC){loadFC().then(()=>{const e=$('tfc');if(e&&FC)e.innerHTML=teamFC()});return '<span class="sk" style="display:block;height:60px"></span>'}
+  const T=fcList().filter(x=>x.h5).sort((a,b)=>a.rank-b.rank),top=T.slice(0,10),lv=FC.live||{},P=(UNI&&UNI.profiles)||{},out=[];
+  if(!top.length)return 'مفيش قايمة توقع الليلة، فالفريق مستني الإقفال الجاي.';
+  const who=k=>{const m=MEM.find(x=>x.k===k)||{};return `<b>${m.ic||''} ${esc(m.n||'')}</b>`};
+  out.push(`${who('sd')}: ${lv.h1_n?`توقع الجلسة الواحدة اتحاسب على ${L(lv.h1_n)} سهم لحد دلوقتي، والسعر وقع جوه مداه ${L(lv.h1_cover80_pct+'%')} من المرات (المفروض حوالي 80%).`:'لسه ما اتحاسبش ولا يوم من التوقع الجديد.'} ${lv.h5_n?`ومدى الخمس جلسات ${L(lv.h5_cover80_pct+'%')} على ${L(lv.h5_n)} سهم.`:'ومدى الخمس جلسات أول حساب ليه بعد 5 جلسات من أول قايمة.'} أقل من 30 جلسة يعني لسه بدري على حكم.`);
+  const sec={};top.forEach(x=>{const k=SEC_AR[(P[x.s]||{}).sector]||(P[x.s]||{}).sector||'غير معروف';sec[k]=(sec[k]||0)+1});
+  const big=Object.entries(sec).sort((a,b)=>b[1]-a[1])[0],wild=top.filter(x=>(fcRisk(x,5)||[])[1]==='hi').length;
+  out.push(`${who('nd')}: ${big&&big[1]>=4?`${L(big[1])} من أعلى 10 في قطاع واحد (${esc(big[0])})، فلو القطاع ده وقع هيوقعوا مع بعض. وزّع لو هتشتري أكتر من سهم.`:`أعلى 10 متوزعين على ${L(Object.keys(sec).length)} قطاعات، مفيش قطاع واخد أكتر من ${L(big?big[1]:0)}.`} و${L(wild)} منهم حركتهم عنيفة، يعني الخسارة فيهم ممكن تبقى أكبر من المتوسط بكتير.`);
+  const sig=new Set(allCards().map(c=>c.symbol)),both=top.filter(x=>sig.has(x.s));
+  out.push(`${who('rd')}: ${both.length?`${L(both.length)} من أعلى 10 في التوقع عليهم إشارة من النظام كمان (${both.map(x=>tk(x.s)).join('، ')})، ودول اللي الطريقتين متفقين عليهم.`:'ولا سهم من أعلى 10 في التوقع عليه إشارة من النظام النهارده، فالطريقتين مش متفقين على حاجة، والأفضل تستنى.'}`);
+  const t1=top[0],v=t1.h5;
+  out.push(`${who('sh')}: أول واحد في الترتيب ${tk(t1.s)}${arName(t1.s)?' ('+esc(arName(t1.s))+')':''}: متوسط اللي عملته الأسهم في مكانه ${L(sgp(v.avg,2))} في 5 جلسات، بس 8 مرات من 10 بين ${L(sgp(v.lo,1))} و${L(sgp(v.hi,1))}، فالرقم ترجيح مش وعد.`);
+  return out.map(x=>`<p style="margin:6px 0">${x}</p>`).join('')}
 async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;{const sb=$('sysbox');if(sb)sb.innerHTML=sysBox()}
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
   const night=(()=>{const h=cairoParts(new Date()).hm;return h<6*60||h>=18*60})();
   $('house').innerHTML=`<div class="glass hbox">${officeHead()}<div class="ofc">${officeSVG(night)}<div class="obadges">${MEM.map(m=>`<div class="obg" id="ob-${m.k}"></div>`).join('')}</div></div><div class="hbub" id="hbub"></div><div class="hchat" id="hchat" style="display:none" title="افتح كلامهم كله"></div></div>
    ${EMP&&CO()?`<h2>🏢 الشركة</h2>${companyBox()}`:''}
+   <h2>🔮 الفريق على التوقع <small>كل واحد بيبص من ناحيته</small></h2><div class="glass note" id="tfc">${teamFC()}</div>
    ${EMP&&(EMP.design||{}).audit?`<h2>🎨 أفكار سليم ليك</h2>${salimIdeas()}`:''}
    ${EMP?`<h2>👥 الفريق</h2><div class="ogrid" id="o-team"></div>
    <h2>⚡ اللي بيحصل دلوقتي</h2><div class="glass note" id="o-feed">${officeFeed()}</div>
@@ -2402,7 +2418,14 @@ function moversBox(){
     <div class="m" style="font-size:12px">تشغيلة واحدة لكل واحدة على نفس الأيام، فالفرق الصغير ممكن يكون صدفة.</div>`:''}
    ${lt.length?`<div class="m" style="margin-top:8px;font-size:13px">آخر جلسة اتحسبت (${esc(MOV.latest_session.date)}): ${lt.slice(0,3).map(x=>`${esc(x.sym.replace('.CA',''))} طلع ${L((+x.change_pct).toFixed(1))}% ${x.on_list_day_before?'(كان في قايمتنا)':'(ما كانش في قايمتنا)'}`).join('، ')}</div>`:''}
    <div class="m" style="margin-top:8px;font-size:12px">من ${esc(MOV.oos_from||'')} لحد ${esc((MOV.period||{}).end||'')}، ${L(MOV.stocks)} سهم، أسعار حقيقية بعد العمولة. بيتحدث مع البحث اليومي.</div></details>`}
-function renderTrust(){
+/* 2.5.0: every idea the team tried, kept in one file: what it was, what it did on years the model never saw, and the verdict */
+async function renderRlog(){const el=$('rlog');if(!el)return;const R=await getJSON('research_log.json');if(!Array.isArray(R)||!R.length){el.innerHTML='';return}
+  const ok=R.filter(x=>x.ok===1).length,no=R.filter(x=>x.ok===0).length,na=R.filter(x=>x.ok===-1).length;
+  const who=k=>{const m=MEM.find(x=>x.k===k);return m?m.ic+' '+esc(m.n):''};
+  const tag=x=>x.ok===1?'<span class="chip g">اتقبلت</span>':x.ok===0?'<span class="chip r">اترفضت</span>':'<span class="chip">مفيش بيانات</span>';
+  el.innerHTML=`<h2>🧪 سجل التجارب <small>كل فكرة اتجربت</small></h2><div class="glass note"><p style="margin:0 0 6px">اتجرب ${L(R.length)} فكرة: ${L(ok)} اتقبلت، ${L(no)} اترفضت لأنها ما حسّنتش على سنين النموذج ما شافهاش، و${L(na)} مفيش ليها بيانات دلوقتي. الفكرة بتدخل التطبيق بس لو كسبت.</p>
+   <details><summary style="cursor:pointer">شوف التجارب</summary>${R.map(x=>`<div style="padding:8px 0;border-top:1px solid var(--line2)"><div>${tag(x)} <b>${esc(x.t)}</b></div><div class="m" style="font-size:13px">${esc(x.r)} • ${who(x.who)} • <span class="ltr">v${esc(x.v)}</span></div></div>`).join('')}</details></div>`}
+function renderTrust(){renderRlog();
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
   const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
   if(TR.cap==null){const c=cap();TR.cap=caps.filter(x=>x<=c).pop()||caps[0]}
