@@ -42,6 +42,15 @@ EVENTS = [("توزيع", "توزيعات"), ("كوبون", "توزيعات"), ("
           ("سعر الفائدة", "الفايدة"), ("أسعار الفائدة", "الفايدة")]
 
 
+# 2.4: every company's own headlines, not only the ones that reach the market queries above. The traded companies
+# with a checked Arabic name are asked about in groups (a few names OR'ed in one query), a slice of groups per run,
+# so a whole round takes about an hour of 15-minute runs and no run waits long on Google.
+SWEEP_GROUP = 5          # companies per query
+SWEEP_SLICE = 9          # queries per run
+SWEEP_DAYS = 2           # each query looks this many days back
+STOCK_KEEP_H = 72        # a stock headline stays in the feed this long
+STOCK_KEEP = 800
+
 RETRY_WAIT_S = 6   # Google News sometimes answers a burst of queries with 429: one calm retry usually gets through
 
 
@@ -189,6 +198,63 @@ def add_to_library(lib_dir, items, now):
     return len(fresh)
 
 
+def sweep_groups(universe):
+    """The query groups: traded companies with a checked Arabic name, two press names each."""
+    syms = sorted(s for s in AR if s in universe)
+    out = []
+    for i in range(0, len(syms), SWEEP_GROUP):
+        part = syms[i:i + SWEEP_GROUP]
+        names = [n for s in part for n in sorted(AR[s], key=len, reverse=True)[:2]]
+        out.append((part, " OR ".join(f'"{n}"' for n in names)))
+    return out
+
+
+def sweep(feed, idx, universe, now, errors=None):
+    """One slice of the per-company round. Returns the headlines that are new to the feed (with s set)."""
+    groups = sweep_groups(universe)
+    st = feed.get("sweep") or {}
+    if not groups:
+        return []
+    i = int(st.get("i", 0)) % len(groups)
+    have = {it.get("k") for it in feed.get("stock_items", [])} | {it.get("k") for it in feed.get("items", [])}
+    new = []
+    for j in range(min(SWEEP_SLICE, len(groups))):
+        part, q = groups[(i + j) % len(groups)]
+        try:
+            for h in google_news(q, days=SWEEP_DAYS):
+                h["k"] = _key(h)
+                if not h["t"] or h["k"] in have:
+                    continue
+                s = match(h["t"], idx, universe)
+                if s is None:
+                    continue          # the headline names none of the listed companies after all
+                have.add(h["k"])
+                h["s"], h["ev"] = s, event_of(h["t"])
+                new.append(h)
+        except Exception as e:  # noqa: BLE001 - news must never stop the signals
+            if errors is not None:
+                errors.append(f"news sweep: {type(e).__name__}: {str(e)[:60]}")
+    feed["sweep"] = {"i": (i + SWEEP_SLICE) % len(groups), "groups": len(groups), "at": now.isoformat(timespec="seconds")}
+    cut = (now - dt.timedelta(hours=STOCK_KEEP_H)).isoformat(timespec="minutes")
+    items = [it for it in new + feed.get("stock_items", []) if (it.get("at") or "") >= cut]
+    feed["stock_items"] = sorted(items, key=lambda h: h.get("at") or "", reverse=True)[:STOCK_KEEP]
+    return new
+
+
+def _alerts_for(new, watch, alerted, now):
+    out = []
+    for h in new:
+        if (h.get("s") in watch and h.get("ev")) or egypt_rate_decision(h):
+            aid = "news:" + h["k"]
+            if aid in alerted:
+                continue
+            alerted.append(aid)
+            out.append({"id": aid, "type": "news", "symbol": h["s"] or "", "at": 0, "made": now.isoformat(timespec="seconds"),
+                        "title": f"📰 {h['s'].replace('.CA', '') if h['s'] else 'السوق'}: {h['ev']}",
+                        "body": h["t"][:180] + (f" ({h['src']})" if h.get("src") else "")})
+    return out[:3]
+
+
 def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
     """Refresh the feed when stale; returns (feed dict, new alerts list)."""
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -204,7 +270,6 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
     # that no longer belong go, stocks are matched again, and an alert that today's rules would not raise
     # is withdrawn before any phone rings for it
     idx0 = name_index(profiles)
-    before_items, before_alerts = len(feed.get("items", [])), len(feed.get("recent_alerts", []))
     kept = []
     for it in feed.get("items", []):
         if any(_norm(w) in _norm(it.get("t")) for w in DROP):
@@ -216,14 +281,23 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
     by_key = {it["k"]: it for it in kept if it.get("k")}
     feed["recent_alerts"] = [a for a in feed.get("recent_alerts", [])
                              if _still_alertable(a, by_key.get(str(a.get("id", "")).replace("news:", "")), watch)]
+    swept = sweep(feed, idx0, universe, now, errors)
+    if swept:
+        feed.setdefault("alerted", [])
+        feed["recent_alerts"] = recent(feed.get("recent_alerts", []) + _alerts_for(swept, watch, feed["alerted"], now))
+        if lib_dir:
+            try:
+                add_to_library(lib_dir, swept, now)
+            except Exception as e:  # noqa: BLE001
+                if errors is not None:
+                    errors.append(f"library: {type(e).__name__}: {str(e)[:60]}")
     last = feed.get("fetched_at")
     if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < FEED_TTL_MIN * 60:
-        if (len(kept), len(feed["recent_alerts"])) != (before_items, before_alerts):
-            try:    # the clean-up above changed what is stored: the page should see it now, not in 45 minutes
-                with open(path, "w", encoding="utf-8") as f:
-                    safejson.dump(feed, f, ensure_ascii=False, indent=1)
-            except OSError:
-                pass
+        try:    # the sweep moved on (and the clean-up may have changed what is stored): the page sees it now
+            with open(path, "w", encoding="utf-8") as f:
+                safejson.dump(feed, f, ensure_ascii=False, indent=1)
+        except OSError:
+            pass
         return feed, recent(feed.get("recent_alerts", []))
     idx = name_index(profiles)
     seen = {it["k"] for it in feed.get("items", [])}
@@ -245,20 +319,11 @@ def run(out_dir, lib_dir, profiles, universe, watch, now=None, errors=None):
                 errors.append(f"news desk ({q}): {type(e).__name__}: {str(e)[:60]}")
     items = sorted(new + feed.get("items", []), key=lambda h: h.get("at") or "", reverse=True)[:KEEP]
     alerted = feed.get("alerted", [])
-    alerts = []
-    for h in new:
-        if (h["s"] in watch and h["ev"]) or egypt_rate_decision(h):
-            aid = "news:" + h["k"]
-            if aid in alerted:
-                continue
-            alerted.append(aid)
-            alerts.append({"id": aid, "type": "news", "symbol": h["s"] or "", "at": 0, "made": now.isoformat(timespec="seconds"),
-                           "title": f"📰 {h['s'].replace('.CA', '') if h['s'] else 'السوق'}: {h['ev']}",
-                           "body": h["t"][:180] + (f" ({h['src']})" if h["src"] else "")})
-    alerts = alerts[:3]
+    alerts = _alerts_for(new, watch, alerted, now)
     rec = recent(feed.get("recent_alerts", []) + alerts)
     feed = {"fetched_at": now.isoformat(timespec="seconds"), "items": items, "alerted": alerted[-300:],
-            "recent_alerts": rec, "queries": QUERIES, "new": len(new)}
+            "recent_alerts": rec, "queries": QUERIES, "new": len(new),
+            "stock_items": feed.get("stock_items", []), "sweep": feed.get("sweep")}
     try:
         with open(path, "w", encoding="utf-8") as f:
             safejson.dump(feed, f, ensure_ascii=False, indent=1)

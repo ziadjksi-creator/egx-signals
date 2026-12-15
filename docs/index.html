@@ -87,6 +87,9 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 .rkc{display:inline-block;font-size:10.5px;padding:1px 6px;border-radius:8px;margin-inline-end:4px;border:1px solid var(--line)}
 .rkc.lo{color:#86efac;border-color:rgba(134,239,172,.35)}.rkc.md{color:#fcd34d;border-color:rgba(252,211,77,.35)}.rkc.hi{color:#fda4af;border-color:rgba(253,164,175,.4)}
 .fstl{font-size:12px;margin:4px 2px 8px;color:#fcd34d;line-height:1.6}.fdd{display:block;font-weight:400;font-size:11.5px;margin-top:2px}
+.nwc{display:inline-block;font-size:10.5px;font-weight:400;padding:1px 6px;border-radius:8px;margin-inline-start:2px;color:#93c5fd;border:1px solid rgba(147,197,253,.4);vertical-align:middle}
+.nmv{padding:12px;margin:10px 0}.nmr{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:start;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;cursor:pointer}
+.nmr .nm{flex:1;min-width:0}.nmr small{display:block;font-size:12px;opacity:.75;line-height:1.5;margin-top:2px}.nmr>span.ltr{font-weight:700;white-space:nowrap}
 .ssum{padding:10px 12px;margin-top:10px}.ssum b{font-size:14px}.ssum .m{margin-top:4px;line-height:1.6}
 .spl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.spk{display:flex;gap:8px;align-items:center;text-align:start;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;cursor:pointer}
 .spk b{min-width:52px}.spk span{flex:1;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.spk i{font-style:normal;font-size:12px;opacity:.7}.spk0{padding:6px 2px}
@@ -1147,7 +1150,9 @@ async function renderDash(){
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
   const mine=`<button class="glass drow" data-go="mine"><span class="mi">💼</span><span class="mt"><b>${F.length?`صفقاتي: <span class="ltr ${unreal+real>=0?'up':'dn'}">${sg(unreal+real)} ج</span>`:'صفقاتي'}</b><small>${F.length?`${open.length?L(open.length)+' مفتوحة':'مفيش مفتوح'} • مقفول ${L(sg(real))} ج`:'سجّل صفقاتك عشان التطبيق يتابعها'}</small></span><span class="ch">‹</span></button>`;
   const lv=(FC&&FC.live)||{},hl=healthLine();
-  el.innerHTML=`${hero}${fcard}${sys}${mine}${recovCard(0)}${hl}`;
+  el.innerHTML=`${hero}${fcard}${newsMovers()}${sys}${mine}${recovCard(0)}${hl}`;
+  el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
+  el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
   bindRecov(el);
   el.querySelectorAll('.fcr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.s)});
   el.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{buzz();goTab(c.dataset.go)})}
@@ -2688,6 +2693,7 @@ function stockSum(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.age
   const fr=x&&n?x.rank/n:null,fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0,tz=S.tr==null?0:S.tr>0.1?1:S.tr<-0.1?-1:0,sz=card?1:ex.gate_closed?-1:0;
   const parts=[x?`التوقع: ترتيبه ${L(x.rank)} من ${L(n)}${fz>0?' (من الأعلى)':fz<0?' (من الأقل)':''}`:'التوقع: مش داخل في القايمة',
     `النظام: ${card?'عليه إشارة':ex.gate_closed?'قافل الدخول النهارده':'مفيش إشارة'}`,`الشارت: ${ta?ta[0]:'—'}`];
+  const nw=newsOf(s,24);if(nw.length)parts.push(`الأخبار: عليه ${nw.length>1?L(nw.length)+' أخبار':'خبر'} في آخر 24 ساعة، شوفه تحت قبل ما تقرر`);
   const z=[fz,tz,sz].filter(v=>v),agree=z.length>=2&&z.every(v=>v===z[0]);
   const verdict=agree?(z[0]>0?'الإشارات متفقة إنه أحسن من غيره، بس برضه ترجيح مش ضمان.':'الإشارات متفقة إنه مش وقته.')
     :z.length?'الإشارات مختلفة على السهم ده، فاعتبر أي إشارة فيهم ترجيح ضعيف لوحدها.':'مفيش إشارة واضحة في أي اتجاه.';
@@ -2977,7 +2983,7 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   rows.sort((a,b)=>val(b)-val(a));
   const fv=Object.entries(STK.stocks).filter(([s])=>favs.includes(s));
   const row=([s,S])=>{const q=Q(s),px=q&&q.price?q.price:S.c,ch=q&&q.change_pct!=null?q.change_pct:S.ch1,fs=fundScore(S);
-    return `<div class="srow" data-stk="${s}"><div><span class="sym">${tk(s)}</span> ${rbadge(S.tr)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
+    return `<div class="srow" data-stk="${s}"><div><span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
      <div class="sq"><div class="ltr"><b>${f(px)}</b> <span class="${ch>0?'up':ch<0?'dn':''}" style="font-size:12px">${ch!=null?(ch>0?'+':'')+ch.toFixed(2)+'%':''}</span></div>${fs!=null?`<div class="m" style="font-size:11px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
@@ -3083,7 +3089,24 @@ function newsBox(){if(!NEWS||!(NEWS.items||[]).length)return '';
   return `<h2>📰 آخر الأخبار <small>${agoAr(NEWS.fetched_at)}</small></h2><div class="glass note">${it.map(newsRow).join('')}
    ${NEWS.items.length>12&&store.get('news_all','')!=='1'?'<button class="btn ghost" id="newsAll" style="width:100%;margin-top:8px">اعرض أخبار أكتر</button>':''}
    <div class="why">عناوين من Google News بتتجمع لوحدها كل 45 دقيقة وبتتحفظ في مكتبة البرنامج. الخبر المهم عن سهم معاك أو تحت المراقبة بيوصلك إشعار.</div></div>`}
-function stockNews(s){const it=((NEWS&&NEWS.items)||[]).filter(h=>h.s===s).slice(0,5);
+/* 2.4: each company's own headlines (the per-company round) next to the market feed, one list, newest first */
+function newsAll(){if(!NEWS)return [];if(NEWS._all)return NEWS._all;const seen=new Set(),out=[];
+  for(const h of [...(NEWS.stock_items||[]),...(NEWS.items||[])]){if(!h||!h.s||seen.has(h.k))continue;seen.add(h.k);out.push(h)}
+  out.sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')));return NEWS._all=out}
+function newsOf(s,hours){const lim=Date.now()-(hours||24)*36e5;return newsAll().filter(h=>h.s===s&&(!hours||new Date(h.at).getTime()>=lim))}
+function newsChip(s){const it=newsOf(s,24);if(!it.length)return '';const e=it.find(h=>h.ev);
+  return `<span class="nwc" title="${esc(it[0].t)}">📰 ${e?esc(e.ev):'خبر'}</span>`}
+function newsMovers(){/* stocks with their own headline in the last 24 hours, the biggest movers first */
+  const by=new Map();for(const h of newsAll()){if(Date.now()-new Date(h.at).getTime()>864e5)continue;if(!by.has(h.s))by.set(h.s,[]);by.get(h.s).push(h)}
+  if(!by.size)return '';const chg=s=>{const q=Q(s),S=SK(s);return q&&q.change_pct!=null?q.change_pct:S?S.ch1:null};
+  const rows=[...by.entries()].sort((a,b)=>Math.abs(chg(b[0])??0)-Math.abs(chg(a[0])??0)).slice(0,store.get('nm_all','')==='1'?30:5);
+  return `<div class="glass nmv"><div class="dfh"><h4>📰 أسهم عليها خبر في آخر 24 ساعة<small class="m fdd">${L(by.size)} سهم • الأكبر حركة الأول</small></h4></div>
+   ${rows.map(([s,hs])=>{const c=chg(s),e=hs.find(h=>h.ev);return `<button class="nmr" data-stk="${esc(s)}"><span class="nm"><b>${esc(tk(s))}</b> ${e?`<span class="nwc">${esc(e.ev)}</span>`:''}<small>${esc(hs[0].t.slice(0,90))}</small></span>
+     <span class="ltr ${c==null?'':c>=0?'up':'dn'}">${c==null?'—':sgp(c,2)}</span></button>`}).join('')}
+   ${by.size>5?`<button class="lnk" data-nmall="1">${store.get('nm_all','')==='1'?'أقل':'كل الأسهم ('+L(by.size)+')'}</button>`:''}
+   <div class="why">${NEWS_NOTE}</div></div>`}
+const NEWS_NOTE='الخبر هنا معلومة تشوفها قبل ما تقرر، مش جزء من حساب التوقع: جربناه على 6 سنين ما اتدربش عليها والنتيجة في «إيه الجديد».';
+function stockNews(s){const it=newsOf(s,0).slice(0,5);
   return it.length?`<h3>📰 أخبار السهم</h3>${it.map(newsRow).join('')}`:''}
 function calBox(){/* the results dates TradingView publishes, next 45 days */
   const P=(UNI&&UNI.profiles)||{},now=new Date(),lim=new Date(Date.now()+45*864e5);
@@ -3388,7 +3411,7 @@ function fcRisk(x,h){const v=x['h'+h];if(!v||!FC)return null;const k='_w'+h;
   return i<1/3?['حركة هادية','lo']:i<2/3?['حركة متوسطة','md']:['حركة عنيفة','hi']}
 function fcRiskChip(x,h){const r=fcRisk(x,h);return r?`<span class="rkc ${r[1]}">${r[0]}</span>`:''}
 function fcRow(x,h,M){const v=x['h'+h];if(!v)return '';const nm=arName(x.s)||name(x.s);
-  return `<button class="fcr" data-s="${esc(x.s)}"><span class="rk ltr">${x.rank}</span><span class="nm"><b>${esc(tk(x.s))}</b>${x.lock==='up'?' 🔒':''}<small>${esc(nm?nm.slice(0,26):'')}</small></span>
+  return `<button class="fcr" data-s="${esc(x.s)}"><span class="rk ltr">${x.rank}</span><span class="nm"><b>${esc(tk(x.s))}</b>${x.lock==='up'?' 🔒':''} ${newsChip(x.s)}<small>${esc(nm?nm.slice(0,26):'')}</small></span>
    <span class="ev ${v.avg>=0?'up':'dn'} ltr">${sgp(v.avg,2)}</span>${fcBar(v,M)}
    <span class="pr"><span class="ltr">${sgp(v.lo)} … ${sgp(v.hi)}</span><span>${fcRiskChip(x,h)} يطلع ${L(Math.round(v.up)+'%')}${h==='5'?` • +5% ${L(Math.round(v.big)+'%')}`:''}</span></span></button>`}
 /* the record next to the numbers: how often the 80% range held, and what the top 10 really did vs the market */

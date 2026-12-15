@@ -1811,3 +1811,31 @@ def test_news_get_retries_once_on_429(monkeypatch):
     with pytest.raises(urllib.error.HTTPError):
         agency._get("http://x")
     assert len(calls) == 1          # other errors are not retried
+
+
+def test_news_sweep_asks_every_company_in_slices_and_keeps_only_named_ones(tmp_path, monkeypatch):
+    import datetime as dt
+    from engine import agency
+    asked = []
+
+    def fake(q, days=3):
+        asked.append(q)
+        if "التجاري الدولي" in q:
+            return [{"t": "البنك التجاري الدولي يعلن نتائج أعمال الربع الثالث", "src": "مباشر", "u": "", "at": "2026-12-15T09:00+00:00"},
+                    {"t": "الدولار يتراجع أمام الجنيه", "src": "x", "u": "", "at": "2026-12-15T09:00+00:00"}]
+        return []
+    monkeypatch.setattr(agency, "google_news", fake)
+    uni = set(list(agency.AR)[:30]) | {"COMI.CA"}
+    groups = agency.sweep_groups(uni)
+    assert sum(len(p) for p, _ in groups) == len(uni) and all(len(p) <= agency.SWEEP_GROUP for p, _ in groups)
+    now = dt.datetime(2026, 12, 15, 12, 0, tzinfo=dt.timezone.utc)
+    feed = {"items": []}
+    seen = []
+    for k in range(-(-len(groups) // agency.SWEEP_SLICE)):     # one full round of runs
+        seen += agency.sweep(feed, agency.name_index({}), uni, now + dt.timedelta(minutes=15 * k))
+    assert len(asked) >= len(groups)
+    assert [h["s"] for h in seen] == ["COMI.CA"] and seen[0]["ev"] == "نتايج"     # the dollar headline names no company
+    assert [h["s"] for h in feed["stock_items"]] == ["COMI.CA"]
+    # three days later the headline has left the feed
+    agency.sweep(feed, agency.name_index({}), uni, now + dt.timedelta(hours=agency.STOCK_KEEP_H + 1))
+    assert feed["stock_items"] == []
