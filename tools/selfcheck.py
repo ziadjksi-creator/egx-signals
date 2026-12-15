@@ -95,6 +95,15 @@ def check_versions(root, rep):
         rep.err("version", f"CHANGES is not a plain list: {e}")
         return
     vs = [c[0] for c in ch]
+    old = os.path.join(root, "docs", "changes.json")   # 2.5.0: the older notes live beside the page, loaded when opened
+    if os.path.exists(old):
+        try:
+            with open(old, encoding="utf-8") as fh:
+                vs_old = [c[0] for c in json.load(fh)]
+        except ValueError as e:
+            rep.err("version", f"docs/changes.json is not a plain list: {e}")
+            vs_old = []
+        vs = vs + vs_old
     if not vs or vs[0] != v:
         rep.err("version", f"first CHANGES entry is {vs[0] if vs else None}, VERSION is {v}")
     dup = sorted({x for x in vs if vs.count(x) > 1})
