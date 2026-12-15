@@ -51,6 +51,17 @@ SWEEP_DAYS = 2           # each query looks this many days back
 STOCK_KEEP_H = 72        # a stock headline stays in the feed this long
 STOCK_KEEP = 800
 
+# a company name in a headline that is not about the company: bank exchange-rate tables ("the dollar at CIB") and
+# football (Abu Qir Fertilizers, ENPPI and others field league teams)
+STOCK_DROP = ("سعر الدولار", "سعر اليورو", "سعر الريال", "سعر الجنيه الإسترليني", "سعر الدرهم", "أسعار العملات", "سعر صرف",
+              "الدوري", "مباراة", "مواجهة", "المباراة", "لاعب", "المدير الفني", "كأس مصر", "كأس الرابطة", "منتخب", "التشكيل")
+
+
+def not_about_company(title):
+    t = _norm(title)
+    return any(_norm(w) in t for w in STOCK_DROP)
+
+
 RETRY_WAIT_S = 6   # Google News sometimes answers a burst of queries with 429: one calm retry usually gets through
 
 
@@ -223,7 +234,7 @@ def sweep(feed, idx, universe, now, errors=None):
         try:
             for h in google_news(q, days=SWEEP_DAYS):
                 h["k"] = _key(h)
-                if not h["t"] or h["k"] in have:
+                if not h["t"] or h["k"] in have or not_about_company(h["t"]):
                     continue
                 s = match(h["t"], idx, universe)
                 if s is None:
@@ -236,7 +247,7 @@ def sweep(feed, idx, universe, now, errors=None):
                 errors.append(f"news sweep: {type(e).__name__}: {str(e)[:60]}")
     feed["sweep"] = {"i": (i + SWEEP_SLICE) % len(groups), "groups": len(groups), "at": now.isoformat(timespec="seconds")}
     cut = (now - dt.timedelta(hours=STOCK_KEEP_H)).isoformat(timespec="minutes")
-    items = [it for it in new + feed.get("stock_items", []) if (it.get("at") or "") >= cut]
+    items = [it for it in new + feed.get("stock_items", []) if (it.get("at") or "") >= cut and not not_about_company(it.get("t"))]
     feed["stock_items"] = sorted(items, key=lambda h: h.get("at") or "", reverse=True)[:STOCK_KEEP]
     return new
 

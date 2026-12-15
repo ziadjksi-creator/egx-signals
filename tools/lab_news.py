@@ -110,7 +110,7 @@ def fetch(sym, names):
             stats["raw"] += 1
             if not (dt.datetime.combine(a, dt.time()) - dt.timedelta(days=3) <= when < dt.datetime.combine(b, dt.time()) + dt.timedelta(days=3)):
                 stats["out_of_window"] += 1
-            if mentions(title, names):
+            if mentions(title, names) and not agency.not_about_company(title):
                 got[(agency._key({"t": title}), when.date())] = (when, title)
         time.sleep(0.3)
     return sym, sorted(got.values()), stats
