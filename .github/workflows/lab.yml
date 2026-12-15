@@ -42,8 +42,12 @@ jobs:
           mkdir -p lab_out
           case "${{ inputs.script }}" in *[!A-Za-z0-9_.-]*) echo "bad name"; exit 1;; esac
           python "tools/${{ inputs.script }}" 2>&1 | tee lab_out/log.txt
-      - name: Push the results to lab-out
+      - name: Keep lab_out as an artifact
         if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: lab-out, path: lab_out, retention-days: 3 }
+      - name: Push the results to lab-out
+        if: always() && inputs.script != 'lab_dump.py'
         run: |
           git config user.name "signals-bot"; git config user.email "bot@users.noreply.github.com"
           tmp=$(mktemp -d); cp -r lab_out/. "$tmp"/
