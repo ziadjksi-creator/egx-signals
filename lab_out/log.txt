@@ -1,0 +1,20 @@
+rows 268744 stocks 226
+features built 5
+base 0 1 {'ic_mean': 0.1225, 'top_excess_pct': 0.705}
+base 0 5 {'ic_mean': 0.1171, 'top_excess_pct': 0.989}
+secrel 0 1 {'ic_mean': 0.1221, 'top_excess_pct': 0.7}
+secrel 0 5 {'ic_mean': 0.1175, 'top_excess_pct': 0.99}
+VERDICT secrel {"by_h": {"1": {"d_ic": -0.0004, "d_top": -0.005, "years_better": "0/4"}, "5": {"d_ic": 0.0004, "d_top": 0.001, "years_better": "1/4"}}, "pass": false, "seeds": {}}
+lim20 0 1 {'ic_mean': 0.1229, 'top_excess_pct': 0.709}
+lim20 0 5 {'ic_mean': 0.1177, 'top_excess_pct': 0.994}
+VERDICT lim20 {"by_h": {"1": {"d_ic": 0.0004, "d_top": 0.004, "years_better": "3/4"}, "5": {"d_ic": 0.0006, "d_top": 0.005, "years_better": "3/4"}}, "pass": false, "seeds": {}}
+ovn 0 1 {'ic_mean': 0.1225, 'top_excess_pct': 0.709}
+ovn 0 5 {'ic_mean': 0.1167, 'top_excess_pct': 0.99}
+VERDICT ovn {"by_h": {"1": {"d_ic": 0.0, "d_top": 0.004, "years_better": "3/4"}, "5": {"d_ic": -0.0004, "d_top": 0.001, "years_better": "2/4"}}, "pass": false, "seeds": {}}
+streak 0 1 {'ic_mean': 0.1232, 'top_excess_pct': 0.689}
+streak 0 5 {'ic_mean': 0.1161, 'top_excess_pct': 1.012}
+VERDICT streak {"by_h": {"1": {"d_ic": 0.0007, "d_top": -0.016, "years_better": "2/4"}, "5": {"d_ic": -0.001, "d_top": 0.023, "years_better": "1/4"}}, "pass": false, "seeds": {}}
+obv 0 1 {'ic_mean': 0.1227, 'top_excess_pct': 0.703}
+obv 0 5 {'ic_mean': 0.1178, 'top_excess_pct': 0.992}
+VERDICT obv {"by_h": {"1": {"d_ic": 0.0002, "d_top": -0.002, "years_better": "2/4"}, "5": {"d_ic": 0.0007, "d_top": 0.003, "years_better": "2/4"}}, "pass": false, "seeds": {}}
+done 829
