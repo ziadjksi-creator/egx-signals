@@ -207,7 +207,7 @@ def test_real_record_follows_tomorrows_list_the_chances_and_the_daily_list():
     old = {"days": [{"date": st["days"][0]["date"], "m": "x", "p": {s: v[:6] for s, v in st["days"][0]["p"].items()}}]}
     part = {s: f.loc[:idx[880]] for s, f in fr.items()}
     old = fc.log(old, st["days"][0]["date"], fc.today(m, part, rep, st["days"][0]["date"]), "x")
-    assert all(len(v) == 9 for v in old["days"][0]["p"].values())
+    assert all(len(v) == 10 for v in old["days"][0]["p"].values())
     # judged only once the sessions it needs have closed: the last night waits for the open after next
     cut = {s: f.loc[:idx[885]] for s, f in fr.items()}
     st = fc.judge(st, cut)
@@ -239,3 +239,8 @@ def test_breadth_rule_reads_the_share_of_stocks_above_their_own_average():
     assert bool(on.iloc[-1]) == (b.iloc[-1] > 0.5)
     mk = fc.market_now(fr)
     assert mk["b_th"] == 50 and mk["b_on"] == bool(on.iloc[-1]) and mk["b_pct"] == round(float(b.iloc[-1] * 100), 1)
+
+
+def test_daily_list_skips_an_open_near_the_stocks_own_limit():
+    # 2.15: 90% of the stock's own band, at most 9%: 4.5% for a 5% stock, 9% for 10% and 20%, 9% when the band is unknown
+    assert [round(float(x), 4) for x in fc.gap_line([0.05, 0.10, 0.20, float("nan")])] == [0.045, 0.09, 0.09, 0.09]

@@ -679,6 +679,8 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         elif row.get("lim_dn", 0) > 0.5:
             x["lock"] = "dn"
         x["sig"] = round(float(row["sig"]) * 100, 2)
+        if "tier" in row and row["tier"] == row["tier"]:
+            x["lim"] = int(round(float(row["tier"]) * 100))   # 2.15: the stock's daily price band (5, 10 or 20%)
     res = [x for x in out.values() if "h5" in x or "h1" in x]
     res.sort(key=lambda x: (-(x.get("h5", {}).get("score", -9)), -(x.get("h5", {}).get("avg", -99))))
     for i, x in enumerate(res):
@@ -700,7 +702,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
 # 2.9.0: a name already held is kept while it stays in the top DAY["hold"] (3), not only the top k (2). Fewer swaps,
 # so less of Thndr's fee: on the unseen years it did better in 6 of 8 at every account size from 3,000 to 50,000 EGP
 # (worse in 2019 and 2023, worst fall 1 to 3 points deeper). Chosen on those same years, said so in the research log.
-DAY = {"k": 2, "ma": 50, "gap_skip": 0.09, "hold": 3}
+DAY = {"k": 2, "ma": 50, "gap_skip": 0.09, "gap_lim": 0.9, "hold": 3}
 DAY_CAPS = (2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000)
 
 
@@ -749,6 +751,14 @@ def day_fee_pct(capital, k=None):
     return round(costs.round_trip_pct(pos) + 2 * costs.SLIPPAGE_PCT, 3)
 
 
+def gap_line(tier):
+    """2.15: the opening gap at which a name on the daily list is skipped: 90% of its own daily band (4.5% for a stock
+    held to 5%, 9% for 10%), at most DAY["gap_skip"]. Until 2.14 it was 9% for every stock, so a 5%-band stock opening
+    locked at its limit counted as bought, though at the limit there is usually nobody selling."""
+    t = np.asarray(tier, float)
+    return np.where(np.isfinite(t), np.minimum(DAY["gap_skip"], DAY.get("gap_lim", 1.0) * t), DAY["gap_skip"])
+
+
 def _day_rows(score, frames, k, hold=None):
     """The rotation session by session before costs: gross % of the account, the share of names bought new
     (each pays a round trip), whether the account was in the market, the share of names that went up, and
@@ -757,15 +767,17 @@ def _day_rows(score, frames, k, hold=None):
     O = nextday._panel(frames, "open").reindex(C.index)
     oo = (O.shift(-2) / O.shift(-1) - 1).stack(future_stack=True)
     gap = (O.shift(-1) / C - 1).stack(future_stack=True)
+    _, tier = nextday._limits(C, nextday._panel(frames, "high").reindex(C.index))
     on, _ = market_on(frames)
     df = pd.DataFrame({"score": score})
     df["oo"] = oo.reindex(df.index).to_numpy()
     df["gap"] = gap.reindex(df.index).to_numpy()
+    df["skip"] = gap_line(tier.stack(future_stack=True).reindex(df.index).to_numpy())
     df = df[np.isfinite(df["oo"])]
     hold = DAY.get("hold", k) if hold is None else hold
     rows, prev = [], set()
     for d, g in df.groupby(level="date"):
-        g = g[~(g["gap"] >= DAY["gap_skip"])]
+        g = g[~(g["gap"] >= g["skip"])]
         if bool(on.get(d, True)):
             order = list(g.sort_values("score", ascending=False).index.get_level_values(1))
             keep = [s for s in order[:max(hold, k)] if s in prev]
@@ -859,7 +871,7 @@ def log(st, day, preds, stamp=None, on=None, on_b=None):
         # follow the daily list, the top of tomorrow's list and the chances, not only the ranges
         row = {"date": day, "p": {x["s"]: [x.get("px"), (x.get("h1") or {}).get("lo"), (x.get("h1") or {}).get("hi"),
                                            (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"],
-                                           (x.get("h1") or {}).get("score"), (x.get("h1") or {}).get("up"), (x.get("h5") or {}).get("up")]
+                                           (x.get("h1") or {}).get("score"), (x.get("h1") or {}).get("up"), (x.get("h5") or {}).get("up"), x.get("lim")]
                                   for x in preds if x.get("px")}}
         if stamp:
             row["m"] = stamp
@@ -978,7 +990,7 @@ def judge(st, frames):
         d["top1_pct"] = round(float(np.mean([c1[s] for s in top])), 2)
         d["all1_pct"] = round(float(np.mean(list(c1.values()))), 2)
         k, hold = DAY["k"], DAY.get("hold", DAY["k"])
-        ok = [s for s in order if not gp[s] >= DAY["gap_skip"]]
+        ok = [s for s in order if not gp[s] >= float(gap_line([P[s][9] / 100 if len(P[s]) >= 10 and P[s][9] else np.nan])[0])]
 
         names = _day_pick(ok, prev, d.get("on", True), k, hold)
         _day_book(d, names, prev, oo, "")
