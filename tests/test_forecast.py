@@ -124,3 +124,11 @@ def test_edge_map_has_no_flat_steps():
     v = fc.apply_edge(ed, np.array([0.52, 0.58, 0.64]), 0.0)
     assert v[0] < v[1] < v[2]
     assert 0 <= fc.edge_up(ed, np.array([0.5]))[0] <= 1
+
+
+def test_a_horizon_can_keep_its_own_training_setup():
+    """2.6.1: the next-day forecast uses the leaf-wise trees, the 5-day one keeps the 2.5 setup (by_h)."""
+    c = fc.CFG
+    assert c["gbm"].get("max_leaf_nodes") == 31 and c["bag"] == 1
+    h5 = {**c, **c["by_h"][5]}
+    assert h5["gbm"] == fc.CFG_250_GBM and h5["bag"] == 3 and h5["target"] == c["target"]

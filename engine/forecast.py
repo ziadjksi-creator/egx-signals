@@ -49,19 +49,19 @@ EXTRA = ["roc120", "roc250", "mom12_1", "max20", "min20", "skew60", "beta60", "i
 #   model learns "who beats whom", which is what the list is used for, and one wild stock no longer drags the fit;
 # - recent years weigh more (half-life 2 years): the market changed after 2022 and the old pull-backs faded;
 # - 17 extra measures (EXTRA) and slightly deeper trees.
-# 2.6.0: trees grown leaf by leaf (up to 31 leaves, the LightGBM way, inside scikit-learn so no new package) with a
-# slower learning rate and more rounds. Judged walk-forward 2019-2026 on years the model never saw: the next-day
-# ranking (IC) rose from 0.123 to 0.131, better in all 8 years, and the 5-day top-10 margin over the market from
-# 0.95% to 1.00%, equal or better in each of 2023-2026 (full study, 15 Dec).
-# One model instead of a team of three: the team added little to the leaf-wise trees and tripled the file.
+# 2.6.0: for the next-day forecast, trees grown leaf by leaf (up to 31 leaves, the LightGBM way, inside scikit-learn so
+# no new package) with a slower learning rate and more rounds, one model instead of a team of three. Judged walk-forward
+# 2019-2026 on years the model never saw, on the server's data: the next-day ranking (IC) rose from 0.122 to 0.134,
+# better in all 8 years, and the top-10 margin over the market from 0.76% to 0.81% a day.
+# The 5-day forecast keeps the 2.5 setup (by_h): the same change there was a wash (IC 0.120 -> 0.122 but the top-10
+# margin 1.12% -> 1.09%, better in 3 years and worse in 4), and a change has to hold up to be taken.
+CFG_250_GBM = {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samples_leaf": 1500, "l2_regularization": 2.0,
+               "max_features": 0.6}
 CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 1,
        "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 31, "min_samples_leaf": 800,
-               "l2_regularization": 2.0, "max_features": 0.6}}
-CFG_250 = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3,
-           "gbm": {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samples_leaf": 1500,
-                   "l2_regularization": 2.0, "max_features": 0.6}}
-OLD_CFG = {"target": "z", "half_life": None, "extra": False,
-           "gbm": {"max_iter": 150, "learning_rate": 0.05, "max_depth": 3, "min_samples_leaf": 800, "l2_regularization": 2.0}}
+               "l2_regularization": 2.0, "max_features": 0.6},
+       "by_h": {5: {"bag": 3, "gbm": CFG_250_GBM}}}
+CFG_250 = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "gbm": CFG_250_GBM}
 _CFG = CFG
 
 
@@ -526,11 +526,13 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
     global _FLOW, _CFG
     _FLOW = flow
     _CFG = cfg or CFG
-    model, rep = {"feats": cols(flow), "horizons": {}, "cfg": {k: v for k, v in _CFG.items() if k != "gbm"}}, \
+    model, rep = {"feats": cols(flow), "horizons": {}, "cfg": {k: v for k, v in _CFG.items() if k not in ("gbm", "by_h")}}, \
         {"horizons": {}, "fee_rt_pct": fee_rt_pct, "cfg": _CFG}
     if not years:
         return model, rep
+    base = _CFG
     for h in HORIZONS:
+        _CFG = {**base, **(base.get("by_h") or {}).get(h, {})}   # 2.6.0: a horizon can keep its own training setup
         rc = _ret_col(h)
         hrep = {}
         best = None
@@ -592,6 +594,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                                      "res": res if ed else None}
         hrep["chosen"] = best
         rep["horizons"][str(h)] = hrep
+    _CFG = base
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
     rep["n_feats"] = len(cols(flow))
     rep["embargo"] = EMBARGO

@@ -210,6 +210,10 @@ def test_design_study_rejects_open_sources(monkeypatch):
     monkeypatch.setattr(sm, "grounded", lambda k, p, q: (json.dumps({"summary": "s", "apply": "a", "ideas": [{"title": "t", "fits": True}]}),
                                                          [{"title": "iOS - Wikipedia", "uri": "https://en.wikipedia.org/wiki/IOS"}],
                                                          "gemini (مصادر مفتوحة)"))
+
+    def offline(*a, **k):   # 1.2.0 then tries the official pages: no network in tests
+        raise OSError("offline")
+    monkeypatch.setattr(sm, "_get", offline)
     st = {"tasks": [], "team": {"room": []}}
     assert designer.study(st, "k", TODAY, NOW) is None and not designer.D(st)["library"] and not designer.D(st)["ideas"]
 
