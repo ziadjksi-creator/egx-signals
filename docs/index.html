@@ -1425,7 +1425,9 @@ function officeScene(){const S=OSTATE=officeState();let wi=0;const SP={};
   const on=MEM.filter(m=>['on','warn','done'].includes(S[m.k].tone)&&S[m.k].spot!=='out').length,c=$('o-cnt');if(c)c.innerHTML=`👥 ${L(MEM.length)} في الفريق • ${L(on)} شغال`;
   clearInterval(OWALK);let step=0;OWALK=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(OWALK);return}step++;
     let w=0;MEM.forEach(m=>{if(OSTATE[m.k].spot==='walk'){placeMem(m.k,OSPOT.walk[(step+w*3)%OSPOT.walk.length]);w++}})},3800);
-  const tb=$('o-team');if(tb)tb.innerHTML=officeCards()}
+  const tb=$('o-team');if(tb)tb.innerHTML=officeCards();
+  /* the office is drawn while its page may still be hidden (zero size): fit the badges again once it shows or resizes */
+  const of=document.querySelector('#house .ofc');if(of&&window.ResizeObserver&&!of._ro){of._ro=new ResizeObserver(()=>of.querySelectorAll('.obg').forEach(x=>fitBadge(x)));of._ro.observe(of)}}
 function officeHead(){const c=cairoParts(new Date()),R=((EMP||{}).team||{}).room||[],LG=(EMP&&EMP.today&&EMP.today.date===c.date&&EMP.today.log)||[],G=((EMP||{}).team||{}).goal;
   const msgs=R.filter(m=>String(m.t).slice(0,10)===c.date).length;
   return `<div class="ohead"><span class="opill">🏢 مكتب فريق البورصة</span><span class="opill" id="o-cnt">👥 ${L(MEM.length)} في الفريق</span>
