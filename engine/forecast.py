@@ -39,10 +39,52 @@ BIG = 5.0                    # the "big move" line in %, over 5 sessions
 MAX_TRAIN = 400_000           # rows per fit (most recent first); keeps a research run inside its time box
 TOP = 10
 _FLOW = False
+# 2.1: longer momentum, market-relative (residual) momentum, lottery/volatility shape, beta, turnover trend, price level
+EXTRA = ["roc120", "roc250", "mom12_1", "max20", "min20", "skew60", "beta60", "ivol60", "rmom20", "rmom60", "vratio",
+         "turn_tr", "d_lo250", "upshare60", "lprice", "corr60", "hl20"]
+# 2.1 training setup, each part kept only because it beat 2.0.2 on every judged year 2023-2026 (lab study, 15 Dec):
+# - the target is the stock's place in the day's ranking (cross-sectional percentile), not its scaled return: the
+#   model learns "who beats whom", which is what the list is used for, and one wild stock no longer drags the fit;
+# - recent years weigh more (half-life 2 years): the market changed after 2022 and the old pull-backs faded;
+# - 17 extra measures (EXTRA) and slightly deeper trees.
+CFG = {"target": "rank", "half_life": 2.0, "extra": True,
+       "gbm": {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samples_leaf": 1500, "l2_regularization": 2.0}}
+OLD_CFG = {"target": "z", "half_life": None, "extra": False,
+           "gbm": {"max_iter": 150, "learning_rate": 0.05, "max_depth": 3, "min_samples_leaf": 800, "l2_regularization": 2.0}}
+_CFG = CFG
 
 
-def cols(flow=False):
-    return list(nextday.FEATS) + list(nextday.MKT_FEATS) + (list(FLOW) if flow else [])
+def cols(flow=False, extra=None):
+    extra = _CFG.get("extra") if extra is None else extra
+    return list(nextday.FEATS) + list(nextday.MKT_FEATS) + (list(FLOW) if flow else []) + (list(EXTRA) if extra else [])
+
+
+def extra_features(frames, index):
+    """2.1 measures, each a cross-sectional rank among the day's liquid stocks (the rows of `index`), centred on 0."""
+    C = nextday._panel(frames, "close")
+    L, V = (nextday._panel(frames, k).reindex(C.index) for k in ("low", "volume"))
+    H = nextday._panel(frames, "high").reindex(C.index)
+    r1 = C / C.shift(1) - 1
+    mkt = r1.clip(-0.2, 0.2).mean(axis=1)
+    val = C * V
+    b60 = r1.rolling(60, min_periods=30).cov(mkt).div(mkt.rolling(60, min_periods=30).var(), axis=0)
+    res = r1 - b60.mul(mkt, axis=0)
+    raw = {"roc120": C / C.shift(120) - 1, "roc250": C / C.shift(250) - 1, "mom12_1": C.shift(20) / C.shift(250) - 1,
+           "max20": r1.rolling(20, min_periods=10).max(), "min20": r1.rolling(20, min_periods=10).min(),
+           "skew60": r1.rolling(60, min_periods=30).skew(), "beta60": b60, "ivol60": res.rolling(60, min_periods=30).std(),
+           "rmom20": res.rolling(20, min_periods=10).sum(), "rmom60": res.rolling(60, min_periods=30).sum(),
+           "vratio": r1.rolling(5, min_periods=3).std() / r1.rolling(60, min_periods=30).std(),
+           "turn_tr": val.rolling(5, min_periods=3).mean() / val.rolling(60, min_periods=30).mean(),
+           "d_lo250": C / L.rolling(250, min_periods=60).min() - 1,
+           "upshare60": (r1 > 0).astype(float).where(r1.notna()).rolling(60, min_periods=30).mean(),
+           "lprice": np.log(C.where(C > 0)), "corr60": r1.rolling(60, min_periods=30).corr(mkt),
+           "hl20": ((H - L) / C).rolling(20, min_periods=10).mean()}
+    cols_ = {}
+    for k, v in raw.items():
+        v = v.replace([np.inf, -np.inf], np.nan).stack(future_stack=True).reindex(index)
+        cols_[k] = v.to_numpy(float)
+    F = pd.DataFrame(cols_, index=index)
+    return (F.groupby(level="date").rank(pct=True) - 0.5).fillna(0.0)
 
 
 def flow_features(frames, index):
@@ -90,11 +132,15 @@ def add_targets(X, frames):
     fl = flow_features(frames, X.index)
     for k in FLOW:
         X[k] = fl[k].to_numpy()
+    ex = extra_features(frames, X.index)
+    for k in EXTRA:
+        X[k] = ex[k].to_numpy()
     X["sig"] = sig.stack(future_stack=True).reindex(X.index)
     X["n5"] = n5.stack(future_stack=True).reindex(X.index)
     X["sig"] = X["sig"].fillna(X["sig"].median() if X["sig"].notna().any() else 0.02)
     for h, col in ((1, "nxt"), (5, "n5")):
         X[f"z{h}"] = (X[col] / (X["sig"] * math.sqrt(h))).clip(-ZCLIP, ZCLIP)
+        X[f"k{h}"] = X[col].groupby(level="date").rank(pct=True) - 0.5   # 2.1: the day's ranking, the model's target
     return X
 
 
@@ -103,19 +149,28 @@ def _ret_col(h):
 
 
 # ---------- learners
-def fit_lin(A, y, lam=200.0):
+def fit_lin(A, y, w=None, lam=200.0):
     Z1 = np.column_stack([np.ones(len(A)), A])
-    R = lam * np.eye(Z1.shape[1])
+    wv = np.ones(len(A)) if w is None else np.asarray(w, float)
+    R = lam * float(wv.mean()) * np.eye(Z1.shape[1])
     R[0, 0] = 0
-    w = np.linalg.solve(Z1.T @ Z1 + R, Z1.T @ y)
-    return {"kind": "lin", "w": [round(float(x), 6) for x in w]}
+    Zw = Z1 * wv[:, None]
+    b = np.linalg.solve(Z1.T @ Zw + R, Zw.T @ y)
+    return {"kind": "lin", "w": [round(float(x), 6) for x in b]}
 
 
-def fit_gbm(A, y):
+def fit_gbm(A, y, w=None):
     from sklearn.ensemble import HistGradientBoostingRegressor
-    m = HistGradientBoostingRegressor(max_depth=3, learning_rate=0.05, max_iter=150, min_samples_leaf=800,
-                                      l2_regularization=2.0, random_state=0).fit(A, y)
-    return {"kind": "gbm", "boost": _export_trees(m)}
+    m = HistGradientBoostingRegressor(random_state=0, **_CFG["gbm"]).fit(A, y, sample_weight=w)
+    return {"kind": "gbm", "boost": _compact(_export_trees(m))}
+
+
+def _compact(b):
+    """Smaller model file: leaf values and thresholds rounded (far below any effect on a ranking)."""
+    for t in b["trees"]:
+        t["value"] = [round(float(v), 7) for v in t["value"]]
+        t["num_threshold"] = [round(float(v), 6) for v in t["num_threshold"]]
+    return b
 
 
 def predict(m, A):
@@ -135,10 +190,15 @@ def _train(X, h, end, kind):
     cut_i = np.searchsorted(ud, np.datetime64(end)) - EMBARGO - h
     if cut_i <= 250:
         return None
-    tr = X[(dates < ud[cut_i]) & X[f"z{h}"].notna()]
+    tgt = f"k{h}" if _CFG.get("target") == "rank" else f"z{h}"
+    tr = X[(dates < ud[cut_i]) & X[f"z{h}"].notna() & X[tgt].notna()]
     if len(tr) > MAX_TRAIN:
         tr = tr.iloc[-MAX_TRAIN:]
-    return LEARNERS[kind](tr[cols(_FLOW)].to_numpy(), tr[f"z{h}"].to_numpy())
+    w = None
+    if _CFG.get("half_life"):
+        age = (ud[cut_i] - tr.index.get_level_values("date").values).astype("timedelta64[D]").astype(float) / 365.0
+        w = 0.5 ** (age / _CFG["half_life"])
+    return LEARNERS[kind](tr[cols(_FLOW)].to_numpy(), tr[tgt].to_numpy(), w)
 
 
 # ---------- calibration: score -> real quantiles of z and the real chance of a rise
@@ -391,15 +451,17 @@ def _metrics(te, h, fee_rt_pct):
     }
 
 
-def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=False, keep=None):
-    """Walk-forward for both horizons and both learners. Returns (model, report)."""
+def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=False, keep=None, cfg=None):
+    """Walk-forward for both horizons and both learners. Returns (model, report). cfg: the training setup (CFG)."""
     X = nextday.features(frames) if X is None else X
     X = add_targets(X, frames)
     dates = X.index.get_level_values("date")
     years = [y for y in sorted(set(dates.year)) if y >= first_year]
-    global _FLOW
+    global _FLOW, _CFG
     _FLOW = flow
-    model, rep = {"feats": cols(flow), "horizons": {}}, {"horizons": {}, "fee_rt_pct": fee_rt_pct}
+    _CFG = cfg or CFG
+    model, rep = {"feats": cols(flow), "horizons": {}, "cfg": {k: v for k, v in _CFG.items() if k != "gbm"}}, \
+        {"horizons": {}, "fee_rt_pct": fee_rt_pct, "cfg": _CFG}
     if not years:
         return model, rep
     for h in HORIZONS:
