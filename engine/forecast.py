@@ -61,7 +61,11 @@ CFG_250_GBM = {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samp
 # of 12 setups tried on the same unseen years 2019-2026 (disclosed in the research log): the ranking (IC) 0.131 -> 0.134,
 # better in 7 of 8 years; the top-10 margin 0.74% -> 0.77% a day, better in 6 years and worse in 1; the daily list at
 # 5,000 EGP after Thndr's real fees better in 5 of 8 years and in all of 2023-2026, worst fall -74% -> -75%.
-CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 1,
+# 2.16.0: the next-day model is a team of 3 (different random seeds, averaged), like the 5-day one. Same unseen years:
+# the ranking (IC) 0.134 -> 0.137, better in all 8 years; the top-10 margin 0.77% -> 0.79% a day, better in 6 years;
+# the daily list at 5,000 EGP after Thndr's real fees better in 6 of 8 years, 7 years up instead of 6, worst fall
+# -76% -> -74% (2022 and 2026 lower). The research run takes about 2 minutes longer.
+CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3,
        "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
                "l2_regularization": 2.0, "max_features": 0.6},
        "by_h": {5: {"bag": 3, "gbm": CFG_250_GBM}}}
@@ -741,7 +745,7 @@ def breadth_on(frames, th=None, n=None):
     th = DAY.get("breadth", 0.5) if th is None else th
     n = n or DAY["ma"]
     C = nextday._panel(frames, "close")
-    b = (C > C.rolling(n, min_periods=n).mean()).where(C.notna()).mean(axis=1)
+    b = (C > C.rolling(n, min_periods=n).mean()).astype(float).where(C.notna()).mean(axis=1)
     return b > th, b
 
 
