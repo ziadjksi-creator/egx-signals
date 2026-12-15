@@ -16,6 +16,10 @@ def test_study_ranges_are_honest_and_model_is_plain_json():
         c = r[r["chosen"]]
         assert 72 <= c["cover80_pct"] <= 88, c["cover80_pct"]
         assert 42 <= c["cover50_pct"] <= 58, c["cover50_pct"]
+        # 2.10: the chance to rise is checked in fifths, and each fifth is roughly what it said
+        ur = c["up_rel"]
+        assert len(ur) == 5 and sum(b["n"] for b in ur) == c["rows"]
+        assert all(abs(b["said_pct"] - b["real_pct"]) < 15 for b in ur), ur
     # the planted next-day pull-back is found out of sample
     r1 = rep["horizons"].get(1) or rep["horizons"]["1"]
     assert r1[r1["chosen"]]["ic_mean"] > 0.03
@@ -188,3 +192,34 @@ def test_daily_list_keeps_a_held_name_while_it_stays_in_the_top_hold():
     b = fc._day_rows(score, fr, 2, hold=3)
     assert b["turn"].sum() < a["turn"].sum()
     assert fc.day_by_capital(score, fr, caps=(5000,))["caps"]["5000"]["hold"] == fc.DAY["hold"]
+
+
+def test_real_record_follows_tomorrows_list_the_chances_and_the_daily_list():
+    fr, idx = _frames(n_st=20, n=900)
+    m, rep = fc.study(fr, first_year=2019, kinds=("lin",))
+    st = {}
+    for j, t in enumerate(idx[880:885]):
+        day = str(t.date())
+        part = {s: f.loc[:t] for s, f in fr.items()}
+        st = fc.log(st, day, fc.today(m, part, rep, day), on=(j != 3))
+    # a night booked before 2.10 (no score, no chances) gets the new fields from the same numbers, once
+    old = {"days": [{"date": st["days"][0]["date"], "m": "x", "p": {s: v[:6] for s, v in st["days"][0]["p"].items()}}]}
+    part = {s: f.loc[:idx[880]] for s, f in fr.items()}
+    old = fc.log(old, st["days"][0]["date"], fc.today(m, part, rep, st["days"][0]["date"]), "x")
+    assert all(len(v) == 9 for v in old["days"][0]["p"].values())
+    # judged only once the sessions it needs have closed: the last night waits for the open after next
+    cut = {s: f.loc[:idx[885]] for s, f in fr.items()}
+    st = fc.judge(st, cut)
+    lv = st["live"]
+    assert lv["top1_days"] == 4 and lv["top1_excess_pct"] is not None
+    assert lv["up1_n"] >= 50 and 0 <= lv["up1_said"] <= 100 and 0 <= lv["up1_real"] <= 100
+    rows = lv["day_rows"]
+    assert len(rows) == 4, rows
+    assert all(len(r[5]) == 2 for r, j in zip(rows, range(4)) if j != 3)
+    assert rows[3][3] == 0 and rows[3][4] == 1 and rows[3][5] == []   # market rule off: cash, the held names sold
+    # a held name still in the top 3 is kept, so only a changed name pays a new round trip
+    for a, b in zip(rows, rows[1:3]):
+        assert b[2] == round(len(set(b[5]) - set(a[5])) / 2, 2)
+    st = fc.judge(st, fr)
+    assert len(st["live"]["day_rows"]) == 5
+    json.dumps(st)

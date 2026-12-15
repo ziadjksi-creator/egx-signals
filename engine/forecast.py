@@ -493,7 +493,12 @@ def _metrics(te, h, fee_rt_pct):
     bq = pd.qcut(pd.Series(pb).rank(method="first"), 10, labels=False).to_numpy()
     big_rel = [{"said_pct": round(float(pb[bq == b].mean()) * 100, 1), "real_pct": round(float(yb[bq == b].mean()) * 100, 1),
                 "n": int((bq == b).sum())} for b in range(10) if (bq == b).any()]
+    # 2.10: the chance-to-rise check, in fifths: "we said X in 10 would rise, and Y in 10 really did"
+    uq = pd.qcut(pd.Series(up).rank(method="first"), 5, labels=False).to_numpy()
+    up_rel = [{"said_pct": round(float(up[uq == b].mean()) * 100, 1), "real_pct": round(float(yu[uq == b].mean()) * 100, 1),
+               "n": int((uq == b).sum())} for b in range(5) if (uq == b).any()]
     return {
+        "up_rel": up_rel,
         "big_base_pct": round(float(yb.mean() * 100), 2), "big_brier": round(float(np.mean((pb - yb) ** 2)), 5),
         "big_brier_ref": round(float(np.mean((te["big_prior"].to_numpy() - yb) ** 2)), 5),
         "big_top_decile_real_pct": big_rel[-1]["real_pct"] if big_rel else None, "big_rel": big_rel, "avg_rel": avg_rel,
@@ -817,7 +822,7 @@ def coverage_line(rep, h):
     return hr.get(hr.get("chosen") or "", {})
 
 
-def log(st, day, preds, stamp=None):
+def log(st, day, preds, stamp=None, on=None):
     """Book tonight's numbers (5 sessions ahead and tomorrow) and judge them once their sessions have closed:
     did the real move land inside the 80% range, and did the top of the list beat the rest?
     A night is booked once. The one exception: the model was retrained while the newest bar is still that same night
@@ -825,17 +830,30 @@ def log(st, day, preds, stamp=None):
     the night is re-booked with them and marked "re", and the old ones are dropped before anything was judged."""
     days = st.setdefault("days", [])
     if day and preds:
+        # 2.10: each stock also carries tomorrow's ranking score and both chances to rise, so the real record can
+        # follow the daily list, the top of tomorrow's list and the chances, not only the ranges
         row = {"date": day, "p": {x["s"]: [x.get("px"), (x.get("h1") or {}).get("lo"), (x.get("h1") or {}).get("hi"),
-                                           (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"]]
+                                           (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"],
+                                           (x.get("h1") or {}).get("score"), (x.get("h1") or {}).get("up"), (x.get("h5") or {}).get("up")]
                                   for x in preds if x.get("px")}}
         if stamp:
             row["m"] = stamp
+        if on is not None:
+            row["on"] = bool(on)
         old = [i for i, d in enumerate(days) if d["date"] == day]
         if not old:
             days.append(row)
         elif stamp and days[old[0]].get("m") != stamp and old[0] == len(days) - 1 and not days[old[0]].get("h1_done"):
             row["re"] = 1
             days[old[0]] = row
+        elif old[0] == len(days) - 1 and not days[old[0]].get("h1_done") and days[old[0]].get("m") == stamp:
+            # the same night and the same model, booked before 2.10: add the new fields (same numbers, still before the session)
+            d0 = days[old[0]]
+            for s, v in row["p"].items():
+                if s in d0.get("p", {}) and len(d0["p"][s]) < len(v) and d0["p"][s][:6] == v[:6]:
+                    d0["p"][s] = v
+            if on is not None and "on" not in d0:
+                d0["on"] = bool(on)
     st["days"] = days[-60:]
     return st
 
@@ -848,7 +866,8 @@ def judge(st, frames):
     def _pos(s, f):
         if s not in pos:
             tail = f.index[-120:]
-            pos[s] = ({str(t.date()): i for i, t in enumerate(tail)}, f["close"].iloc[-120:].to_numpy(float))
+            pos[s] = ({str(t.date()): i for i, t in enumerate(tail)}, f["close"].iloc[-120:].to_numpy(float),
+                      f["open"].iloc[-120:].to_numpy(float) if "open" in f else None)
         return pos[s]
 
     for d in st.get("days", []):
@@ -861,7 +880,7 @@ def judge(st, frames):
                 f = frames.get(s)
                 if f is None or not v[0]:
                     continue
-                where, close = _pos(s, f)
+                where, close, _o = _pos(s, f)
                 i = where.get(d["date"])
                 if i is None or i + h >= len(close):
                     continue
@@ -878,6 +897,54 @@ def judge(st, frames):
                     top = sorted(rets, key=lambda s: d["p"][s][5])[:TOP]
                     d["top5_pct"] = round(float(np.mean([rets[s] for s in top])), 2)
                     d["all5_pct"] = round(float(np.mean(list(rets.values()))), 2)
+                ch = [(d["p"][s][7 if h == 1 else 8], rets[s] > 0) for s in rets if len(d["p"][s]) >= 9 and d["p"][s][7 if h == 1 else 8] is not None]
+                if ch:   # 2.10: the chance to rise, said vs what happened
+                    d[key + "_up_said"] = round(float(np.mean([c[0] for c in ch])), 1)
+                    d[key + "_up_real"] = round(float(np.mean([c[1] for c in ch]) * 100), 1)
+                    d[key + "_up_n"] = len(ch)
+    prev = set()
+    for d in st.get("days", []):
+        # 2.10: tomorrow's list and the daily list, judged on what really happened. The daily list buys at the next
+        # open and sells at the open after, with the same rules as the page (skip a 9%+ gap up, keep a held name
+        # while it stays in the top `hold`, cash when the market rule is off)
+        if d.get("x1_done"):
+            prev = set(d.get("dn") or [])
+            continue
+        P = {s: v for s, v in (d.get("p") or {}).items() if len(v) >= 9 and v[6] is not None}
+        if not P:
+            prev = set()
+            continue
+        c1, oo, gp = {}, {}, {}
+        for s, v in P.items():
+            f = frames.get(s)
+            if f is None or not v[0]:
+                continue
+            where, close, opn = _pos(s, f)
+            i = where.get(d["date"])
+            if i is None or opn is None or i + 2 >= len(close):
+                continue
+            c1[s] = float((close[i + 1] / close[i] - 1) * 100)
+            oo[s] = float((opn[i + 2] / opn[i + 1] - 1) * 100)
+            gp[s] = float(opn[i + 1] / close[i] - 1)
+        if len(c1) < max(10, int(0.8 * len(P))):
+            break   # later nights can't be judged before this one (the daily list carries its names forward)
+        order = sorted(c1, key=lambda s: -P[s][6])
+        top = order[:TOP]
+        d["top1_pct"] = round(float(np.mean([c1[s] for s in top])), 2)
+        d["all1_pct"] = round(float(np.mean(list(c1.values()))), 2)
+        k, hold = DAY["k"], DAY.get("hold", DAY["k"])
+        if d.get("on", True):
+            ok = [s for s in order if not gp[s] >= DAY["gap_skip"]]
+            keep = [s for s in ok[:max(hold, k)] if s in prev]
+            names = keep[:k] + [s for s in ok if s not in keep][:k - len(keep[:k])]
+        else:
+            names = []
+        d["dn"] = sorted(names)
+        d["day_pct"] = round(float(np.mean([oo[s] for s in names])), 2) if names else 0.0
+        d["day_turn"] = round(len(set(names) - prev) / len(names), 2) if names else 0.0
+        d["day_out"] = int(bool(prev) and not names)
+        d["x1_done"] = True
+        prev = set(names)
     for d in st.get("days", []):
         for key in ("h1", "h5"):
             if d.get(key + "_done"):
@@ -889,12 +956,33 @@ def judge(st, frames):
         if d.get("top5_pct") is not None:
             agg["top_days"] += 1
             agg["top_ex_sum"] += d["top5_pct"] - d["all5_pct"]
+    up = {"h1": [0.0, 0.0, 0], "h5": [0.0, 0.0, 0]}
+    t1 = []
+    drow = []
+    for d in st.get("days", []):
+        for key in ("h1", "h5"):
+            if d.get(key + "_up_n"):
+                n = d[key + "_up_n"]
+                up[key][0] += d[key + "_up_said"] * n
+                up[key][1] += d[key + "_up_real"] * n
+                up[key][2] += n
+        if d.get("top1_pct") is not None:
+            t1.append(d["top1_pct"] - d["all1_pct"])
+        if d.get("x1_done"):
+            drow.append([d["date"], d.get("day_pct", 0.0), d.get("day_turn", 0.0), int(bool(d.get("dn"))), d.get("day_out", 0), d.get("dn") or []])
     for d in st.get("days", [])[:-6]:
-        if d.get("h1_done") and d.get("h5_done"):
+        if d.get("h1_done") and d.get("h5_done") and (d.get("x1_done") or len(next(iter((d.get("p") or {"": [0]}).values()), [])) < 9):
             d.pop("p", None)
     st["live"] = {"h1_cover80_pct": round(agg["h1_in"] / agg["h1_n"] * 100, 1) if agg["h1_n"] else None, "h1_n": agg["h1_n"],
                   "h5_cover80_pct": round(agg["h5_in"] / agg["h5_n"] * 100, 1) if agg["h5_n"] else None, "h5_n": agg["h5_n"],
                   "h1_miss_n": agg["h1_upn"], "h1_miss_above": agg["h1_up"], "h5_miss_n": agg["h5_upn"], "h5_miss_above": agg["h5_up"],
                   "top5_days": agg["top_days"],
-                  "top5_excess_pct": round(agg["top_ex_sum"] / agg["top_days"], 2) if agg["top_days"] else None}
+                  "top5_excess_pct": round(agg["top_ex_sum"] / agg["top_days"], 2) if agg["top_days"] else None,
+                  "top1_days": len(t1), "top1_excess_pct": round(float(np.mean(t1)), 2) if t1 else None,
+                  "up1_said": round(up["h1"][0] / up["h1"][2], 1) if up["h1"][2] else None,
+                  "up1_real": round(up["h1"][1] / up["h1"][2], 1) if up["h1"][2] else None, "up1_n": up["h1"][2],
+                  "up5_said": round(up["h5"][0] / up["h5"][2], 1) if up["h5"][2] else None,
+                  "up5_real": round(up["h5"][1] / up["h5"][2], 1) if up["h5"][2] else None, "up5_n": up["h5"][2],
+                  # the daily list night by night: [night, gross % before fees, share of names bought new, in the market, went to cash, names]
+                  "day_rows": drow[-60:]}
     return st

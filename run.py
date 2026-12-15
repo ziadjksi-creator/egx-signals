@@ -837,11 +837,16 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             if fp_:
                 fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)},
                                   "model_gen": frep.get("generated")}
-            fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated")), dfs)
+            try:   # 2.10: tonight's market rule is booked with the night, so the real daily record follows it
+                mk_now = forecast.market_now(fresh) if fresh else None
+            except Exception:  # noqa: BLE001
+                mk_now = None
+            fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated"),
+                                              on=(mk_now or {}).get("on") if fp_ else None), dfs)
             fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
             fst["study"] = forecast.summary(frep)
             try:   # 2.7.0 التداول اليومي: the rotation's record on unseen years and tonight's market rule
-                fst["day"] = {"rec": frep.get("day"), "mkt": forecast.market_now(fresh) if fresh else None}
+                fst["day"] = {"rec": frep.get("day"), "mkt": mk_now}
             except Exception as e:  # noqa: BLE001
                 errors.append(f"forecast day: {type(e).__name__}: {str(e)[:80]}")
             fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}
