@@ -75,6 +75,8 @@ def test_log_and_judge_score_the_ranges_after_the_sessions_close():
     assert lv["h1_n"] >= 20 and lv["h5_n"] == lv["h1_n"], (lv, n)
     assert 40 <= lv["h1_cover80_pct"] <= 100
     assert lv["top5_days"] == 2
+    assert lv["h1_miss_n"] == lv["h1_n"] - round(lv["h1_n"] * lv["h1_cover80_pct"] / 100)
+    assert 0 <= lv["h1_miss_above"] <= lv["h1_miss_n"]
     json.dumps(st)
     assert isinstance(fc.summary(rep), dict)
 

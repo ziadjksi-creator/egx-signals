@@ -695,7 +695,7 @@ def log(st, day, preds, stamp=None):
 
 def judge(st, frames):
     """Fill in each booked evening's real outcome (1 session and 5 sessions later)."""
-    agg = {"h1_n": 0, "h1_in": 0, "h5_n": 0, "h5_in": 0, "top_days": 0, "top_ex_sum": 0.0}
+    agg = {"h1_n": 0, "h1_in": 0, "h5_n": 0, "h5_in": 0, "h1_up": 0, "h1_upn": 0, "h5_up": 0, "h5_upn": 0, "top_days": 0, "top_ex_sum": 0.0}
     pos = {}
 
     def _pos(s, f):
@@ -708,7 +708,7 @@ def judge(st, frames):
         for h, lo_i, hi_i, key in ((1, 1, 2, "h1"), (5, 3, 4, "h5")):
             if d.get(key + "_done"):
                 continue
-            n = inside = 0
+            n = inside = above = 0
             rets = {}
             for s, v in d["p"].items():
                 f = frames.get(s)
@@ -723,9 +723,10 @@ def judge(st, frames):
                 if v[lo_i] is not None and v[hi_i] is not None:
                     n += 1
                     inside += v[lo_i] <= r <= v[hi_i]
+                    above += r > v[hi_i]
             if len(rets) >= max(10, int(0.8 * len(d["p"]))):
                 d[key + "_done"] = True
-                d[key + "_n"], d[key + "_in"] = int(n), int(inside)
+                d[key + "_n"], d[key + "_in"], d[key + "_up"] = int(n), int(inside), int(above)
                 if h == 5:
                     top = sorted(rets, key=lambda s: d["p"][s][5])[:TOP]
                     d["top5_pct"] = round(float(np.mean([rets[s] for s in top])), 2)
@@ -735,6 +736,9 @@ def judge(st, frames):
             if d.get(key + "_done"):
                 agg[key + "_n"] += d.get(key + "_n", 0)
                 agg[key + "_in"] += d.get(key + "_in", 0)
+                if key + "_up" in d:   # misses split by side (kept from 2.5.0 on): a lopsided split means the centre is off
+                    agg[key + "_upn"] += d[key + "_n"] - d[key + "_in"]
+                    agg[key + "_up"] += d[key + "_up"]
         if d.get("top5_pct") is not None:
             agg["top_days"] += 1
             agg["top_ex_sum"] += d["top5_pct"] - d["all5_pct"]
@@ -743,6 +747,7 @@ def judge(st, frames):
             d.pop("p", None)
     st["live"] = {"h1_cover80_pct": round(agg["h1_in"] / agg["h1_n"] * 100, 1) if agg["h1_n"] else None, "h1_n": agg["h1_n"],
                   "h5_cover80_pct": round(agg["h5_in"] / agg["h5_n"] * 100, 1) if agg["h5_n"] else None, "h5_n": agg["h5_n"],
+                  "h1_miss_n": agg["h1_upn"], "h1_miss_above": agg["h1_up"], "h5_miss_n": agg["h5_upn"], "h5_miss_above": agg["h5_up"],
                   "top5_days": agg["top_days"],
                   "top5_excess_pct": round(agg["top_ex_sum"] / agg["top_days"], 2) if agg["top_days"] else None}
     return st

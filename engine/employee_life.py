@@ -11,6 +11,7 @@ Every day after the close (autopilot) he:
 Experience points, his level and his traits come only from those counts and results, so the character
 grows exactly as fast as the work he really does. Everything is kept in docs/employee.json.
 """
+import re
 import datetime as dt
 import json
 import math
@@ -245,6 +246,18 @@ PERSONA = ("إنت شادي، موظف تحليل صغير في برنامج إ�
            "اعتمد على الحقايق اللي هتتقالك بس ومتخترعش أرقام.\n")
 
 
+_GLUED = re.compile(r"[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]")
+_WORD = re.compile(r"[A-Za-z][A-Za-z.&-]*")
+
+
+def latin_leak(text):
+    """True when Arabic text carries English that a reader would trip on: a Latin word glued to Arabic letters, or a
+    word that isn't a ticker or an acronym (all capitals, at most 6 letters, like RSI or EGX)."""
+    if _GLUED.search(text or ""):
+        return True
+    return any(not (w.isupper() and len(w.strip(".&-")) <= 6) for w in _WORD.findall(text or ""))
+
+
 def send_message(st, log, key, today, clock, act):
     """A short message to the owner when the day taught him something worth saying (at most one a day)."""
     worth = [x for x in log if x["kind"] in ("study", "experiment", "review") or (x["kind"] == "whatif" and "هتخسر" not in x["text"])]
@@ -253,6 +266,11 @@ def send_message(st, log, key, today, clock, act):
         msg, mm = _say(key, PERSONA + "ده أهم اللي عملته النهارده فعلاً:\n" + facts_m +
                        "\nابعت رسالة قصيرة لصاحب البرنامج (عربي) زي رسايل الواتساب: جملتين أو تلاتة، أهم حاجة اتعلمتها أو لاحظتها "
                        "وليه تهمه في فلوسه. من غير تحية طويلة، ومن غير توصية شراء أو بيع.", "")
+        if msg and latin_leak(msg):   # a stray English word glued into the Arabic ("بDistinction"): ask once more, else stay quiet
+            msg, mm = _say(key, PERSONA + "ده أهم اللي عملته النهارده فعلاً:\n" + facts_m +
+                           "\nابعت رسالة قصيرة لصاحب البرنامج بالعامية المصرية بس، ممنوع أي كلمة إنجليزي، جملتين أو تلاتة.", "")
+            if msg and latin_leak(msg):
+                msg = ""
         if msg and mm != "template":
             st.setdefault("messages", []).append({"date": today, "at": clock[0].isoformat(timespec="minutes"), "text": msg[:500]})
             st["messages"] = st["messages"][-30:]
