@@ -12,7 +12,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: lab
+  group: lab-${{ inputs.script }}
   cancel-in-progress: false
 jobs:
   run:
