@@ -194,7 +194,7 @@ def fit_gbm(A, y, w=None):
     n = int(_CFG.get("bag", 1))
     base, trees = 0.0, []
     for seed in range(n):
-        m = HistGradientBoostingRegressor(random_state=seed, **_CFG["gbm"]).fit(A, y, sample_weight=w)
+        m = HistGradientBoostingRegressor(random_state=seed + int(_CFG.get("seed0", 0)), **_CFG["gbm"]).fit(A, y, sample_weight=w)
         b = _export_trees(m)
         base += b["base"] / n
         for t in b["trees"]:
