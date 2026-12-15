@@ -1,6 +1,6 @@
 {
- "version": "2.0.3",
- "generated_at": "2026-12-15T03:13:33Z",
+ "version": "2.1.1",
+ "generated_at": "2026-12-15T07:56:47Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4526,21 +4526,21 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.45,
-   "egp_per_usd_end": 54.17,
-   "system_total_usd_pct": 59.9,
+   "egp_per_usd_end": 54.3,
+   "system_total_usd_pct": 59.6,
    "system_cagr_usd_pct": 12.2,
-   "index_total_usd_pct": 139.5
+   "index_total_usd_pct": 139.0
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 34,
-  "versions": 34,
+  "runs": 35,
+  "versions": 35,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-15",
-   "version": "2.0.3",
+   "version": "2.1.1",
    "variants": 38,
    "trials": 167,
    "pbo": 0.214,
@@ -8031,16 +8031,16 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52547,
+    "n": 52543,
     "days": 2760,
     "avg_excess_pct": -0.187,
-    "avg_ret_pct": 0.746,
+    "avg_ret_pct": 0.747,
     "beat_pct": 43.6,
-    "t": -8.31
+    "t": -8.29
    },
    {
     "label": "بيع",
-    "n": 154041,
+    "n": 154047,
     "days": 2950,
     "avg_excess_pct": -0.11,
     "avg_ret_pct": 0.997,
@@ -8049,25 +8049,25 @@
    },
    {
     "label": "محايد",
-    "n": 56032,
+    "n": 56054,
     "days": 2719,
-    "avg_excess_pct": -0.251,
-    "avg_ret_pct": 1.094,
+    "avg_excess_pct": -0.252,
+    "avg_ret_pct": 1.095,
     "beat_pct": 40.5,
-    "t": -3.27
+    "t": -3.28
    },
    {
     "label": "شراء",
-    "n": 154323,
+    "n": 154298,
     "days": 2900,
     "avg_excess_pct": -0.091,
-    "avg_ret_pct": 1.443,
+    "avg_ret_pct": 1.442,
     "beat_pct": 40.8,
-    "t": -1.13
+    "t": -1.12
    },
    {
     "label": "شراء قوي",
-    "n": 70407,
+    "n": 70408,
     "days": 2653,
     "avg_excess_pct": 0.779,
     "avg_ret_pct": 2.722,
@@ -17261,10 +17261,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.45,
-   "egp_per_usd_end": 54.17,
-   "system_total_usd_pct": 59.9,
+   "egp_per_usd_end": 54.3,
+   "system_total_usd_pct": 59.6,
    "system_cagr_usd_pct": 12.2,
-   "index_total_usd_pct": 139.5
+   "index_total_usd_pct": 139.0
   },
   "beats_bank": true
  },
@@ -17747,6 +17747,12 @@
     "gross": 10.0
    },
    {
+    "date": "2026-07-19",
+    "symbol": "MILS.CA",
+    "ret": 9.8,
+    "gross": 10.0
+   },
+   {
     "date": "2023-05-22",
     "symbol": "RREI.CA",
     "ret": 9.8,
@@ -17755,12 +17761,6 @@
    {
     "date": "2025-06-22",
     "symbol": "DSCW.CA",
-    "ret": 9.8,
-    "gross": 10.0
-   },
-   {
-    "date": "2026-07-19",
-    "symbol": "MILS.CA",
     "ret": 9.8,
     "gross": 10.0
    }
@@ -17858,5 +17858,5 @@
   "ALEX.CA: adjusted 2022-11-16 x5/3",
   "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
  ],
- "runtime_s": 473
+ "runtime_s": 690
 }
