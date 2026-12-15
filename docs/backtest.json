@@ -1,6 +1,6 @@
 {
- "version": "2.3.1",
- "generated_at": "2026-12-15T11:10:26Z",
+ "version": "2.4.0",
+ "generated_at": "2026-12-15T13:00:43Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4548,21 +4548,21 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.45,
-   "egp_per_usd_end": 54.21,
-   "system_total_usd_pct": 196.4,
+   "egp_per_usd_end": 54.2,
+   "system_total_usd_pct": 196.5,
    "system_cagr_usd_pct": 30.6,
-   "index_total_usd_pct": 137.1
+   "index_total_usd_pct": 137.2
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 37,
-  "versions": 37,
+  "runs": 38,
+  "versions": 38,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-15",
-   "version": "2.3.1",
+   "version": "2.4.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.471,
@@ -7565,7 +7565,7 @@
   "from": "2022-12",
   "to": "2026-12",
   "dividends": {
-   "index_pct": 4.1,
+   "index_pct": 4.11,
    "ew_pct": 3.92,
    "stocks": 86
   },
@@ -7595,21 +7595,21 @@
    {
     "key": "egx30",
     "ar": "مؤشر EGX30 (السعر بس، من غير توزيعات)",
-    "cagr_pct": 37.8,
+    "cagr_pct": 38.2,
     "max_dd_pct": -15.6,
     "months": 49
    },
    {
     "key": "egx30_tr",
-    "ar": "EGX30 + التوزيعات (تقدير 4.1% في السنة، قبل الضريبة)",
-    "cagr_pct": 43.3,
+    "ar": "EGX30 + التوزيعات (تقدير 4.11% في السنة، قبل الضريبة)",
+    "cagr_pct": 43.7,
     "max_dd_pct": -15.0,
     "months": 49
    },
    {
     "key": "mix",
     "ar": "نص في صفقات النظام ونص في EGX30 بتوزيعاته",
-    "cagr_pct": 50.6,
+    "cagr_pct": 50.7,
     "max_dd_pct": -13.4,
     "months": 49
    },
@@ -17314,10 +17314,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.45,
-   "egp_per_usd_end": 54.21,
-   "system_total_usd_pct": 196.4,
+   "egp_per_usd_end": 54.2,
+   "system_total_usd_pct": 196.5,
    "system_cagr_usd_pct": 30.6,
-   "index_total_usd_pct": 137.1
+   "index_total_usd_pct": 137.2
   },
   "beats_bank": true
  },
@@ -17911,5 +17911,5 @@
   "ALEX.CA: adjusted 2022-11-16 x5/3",
   "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
  ],
- "runtime_s": 785
+ "runtime_s": 784
 }
