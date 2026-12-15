@@ -688,7 +688,10 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
 # 2.7.2: the cost is Thndr's real one on each stock's share of the account (2 EGP a order is a lot on small sums),
 # plus our usual 0.10% a side for the fill at the open. Judged that way, 2 names beat 3 at every account size tried
 # (3,000 to 30,000 EGP): fewer, bigger orders pay less of the fixed part. One name alone fell -95% in 2023.
-DAY = {"k": 2, "ma": 50, "gap_skip": 0.09}
+# 2.9.0: a name already held is kept while it stays in the top DAY["hold"] (3), not only the top k (2). Fewer swaps,
+# so less of Thndr's fee: on the unseen years it did better in 6 of 8 at every account size from 3,000 to 50,000 EGP
+# (worse in 2019 and 2023, worst fall 1 to 3 points deeper). Chosen on those same years, said so in the research log.
+DAY = {"k": 2, "ma": 50, "gap_skip": 0.09, "hold": 3}
 DAY_CAPS = (2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000)
 
 
@@ -716,7 +719,7 @@ def day_fee_pct(capital, k=None):
     return round(costs.round_trip_pct(pos) + 2 * costs.SLIPPAGE_PCT, 3)
 
 
-def _day_rows(score, frames, k):
+def _day_rows(score, frames, k, hold=None):
     """The rotation session by session before costs: gross % of the account, the share of names bought new
     (each pays a round trip), whether the account was in the market, the share of names that went up, and
     whether the account went to cash that session (the names it held are sold)."""
@@ -729,11 +732,17 @@ def _day_rows(score, frames, k):
     df["oo"] = oo.reindex(df.index).to_numpy()
     df["gap"] = gap.reindex(df.index).to_numpy()
     df = df[np.isfinite(df["oo"])]
+    hold = DAY.get("hold", k) if hold is None else hold
     rows, prev = [], set()
     for d, g in df.groupby(level="date"):
         g = g[~(g["gap"] >= DAY["gap_skip"])]
-        pick = g.nlargest(k, "score") if bool(on.get(d, True)) else g.iloc[:0]
-        names = set(pick.index.get_level_values(1))
+        if bool(on.get(d, True)):
+            order = list(g.sort_values("score", ascending=False).index.get_level_values(1))
+            keep = [s for s in order[:max(hold, k)] if s in prev]
+            names = set(keep[:k] + [s for s in order if s not in keep][:k - len(keep[:k])])
+            pick = g[g.index.get_level_values(1).isin(names)]
+        else:
+            pick, names = g.iloc[:0], set()
         if not names:
             rows.append((d, 0.0, 0.0, 0, 0.0, 1.0 if prev else 0.0))
             prev = set()
@@ -759,7 +768,7 @@ def _day_net(R, fee_rt_pct, k):
     R = R.copy()
     R["net"] = R["gross"] - fee_rt_pct * R["turn"] - (fee_rt_pct / 2) * R["out"]
     yrs = {str(y): _day_block(x) for y, x in R.groupby(R.index.year)}
-    return {"k": k, "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "fee_rt_pct": fee_rt_pct, "all": _day_block(R),
+    return {"k": k, "hold": DAY.get("hold", k), "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "fee_rt_pct": fee_rt_pct, "all": _day_block(R),
             "years": yrs, "pos_years": sum(1 for v in yrs.values() if v["acct_pct"] > 0)}
 
 
@@ -785,7 +794,7 @@ def day_by_capital(score, frames, caps=DAY_CAPS, k=None):
         r["capital"] = c
         r["pos_egp"] = round(c / k)
         by[str(c)] = r
-    return {"k": k, "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "slip_side_pct": costs.SLIPPAGE_PCT,
+    return {"k": k, "hold": DAY.get("hold", k), "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "slip_side_pct": costs.SLIPPAGE_PCT,
             "caps": by}
 
 

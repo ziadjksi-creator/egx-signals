@@ -174,3 +174,17 @@ def test_daily_list_pays_thndr_real_fees_on_each_stocks_share():
     small, big = by["2000"], by["50000"]
     assert small["fee_rt_pct"] > big["fee_rt_pct"] and small["pos_egp"] == round(2000 / k)
     assert small["all"]["acct_pct"] <= big["all"]["acct_pct"]
+
+
+def test_daily_list_keeps_a_held_name_while_it_stays_in_the_top_hold():
+    """2.9.0: a name already held stays while it is still in the top DAY["hold"] (3), so the list swaps less often
+    than buying the top k (2) afresh every night, and each kept name pays no new round trip."""
+    assert fc.DAY["hold"] >= fc.DAY["k"]
+    fr, _ = _frames(n_st=30, n=900)
+    on, _ = fc.market_on(fr)
+    idx = pd.MultiIndex.from_product([on.index[-300:], list(fr)], names=["date", "sym"])
+    score = pd.Series(np.random.default_rng(2).normal(size=len(idx)), index=idx)
+    a = fc._day_rows(score, fr, 2, hold=2)
+    b = fc._day_rows(score, fr, 2, hold=3)
+    assert b["turn"].sum() < a["turn"].sum()
+    assert fc.day_by_capital(score, fr, caps=(5000,))["caps"]["5000"]["hold"] == fc.DAY["hold"]
