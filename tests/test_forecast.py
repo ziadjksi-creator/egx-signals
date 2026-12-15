@@ -105,3 +105,20 @@ def test_a_night_is_rebooked_only_after_a_retrain_and_before_judging():
     st = fc.log(st, "2026-12-15", p1, "t3")
     st = fc.log(st, "2026-12-14", p1, "t4")          # an older night (a newer bar exists) is never re-booked
     assert st["days"][0]["p"]["A.CA"][1] == -2 and len(st["days"]) == 2
+
+
+def test_edge_map_has_no_flat_steps():
+    """2.5.0: bands pooled by the non-decreasing fit become one point, so two stocks at different places in the
+    ranking never get the same expected move from a flat step (the chance to rise keeps its own band centres)."""
+    rng = np.random.default_rng(3)
+    days = pd.bdate_range("2023-01-02", periods=300)
+    idx = pd.MultiIndex.from_product([days, [f"S{i}" for i in range(60)]], names=["date", "symbol"])
+    pct = pd.Series(rng.random(len(idx)), index=idx).groupby(level="date").rank(pct=True)
+    # a true edge with a dip in the middle that the fit has to pool
+    r = 0.002 * pct.to_numpy() - 0.004 * ((pct.to_numpy() > 0.5) & (pct.to_numpy() < 0.7)) + rng.normal(0, 0.001, len(idx))
+    ed = fc.fit_edge(pd.DataFrame({"pct": pct.to_numpy(), "n5": r}, index=idx), "n5")
+    assert ed and len(ed["p"]) < len(ed["pu"]) == len(ed["u"])
+    assert all(b > a for a, b in zip(ed["e"], ed["e"][1:]))
+    v = fc.apply_edge(ed, np.array([0.52, 0.58, 0.64]), 0.0)
+    assert v[0] < v[1] < v[2]
+    assert 0 <= fc.edge_up(ed, np.array([0.5]))[0] <= 1

@@ -315,11 +315,25 @@ def fit_edge(rows, rc):
         us.append(float((r[m] > 0).mean()))   # the real share that rose (an unchanged close is not a rise)
     if len(ps) < 4:
         return None
-    return {"p": [round(v, 4) for v in ps], "e": [round(v, 5) for v in _pav(es, ws)], "u": [round(v, 4) for v in us]}
+    e = _pav(es, ws)
+    # 2.5.0: bands pooled into one value become one point at their weighted centre, so the map is a line between
+    # pools instead of a flat step: on the live list ~14 stocks in a row showed the same +0.84%. Judged on 2019-2026
+    # (tools/lab_edge.py): the squared error and the calibration error are a little lower on both horizons, the
+    # chance to rise is unchanged (it keeps its own band centres in "pu").
+    P, E, i = [], [], 0
+    while i < len(e):
+        j = i
+        while j + 1 < len(e) and abs(e[j + 1] - e[i]) < 1e-12:
+            j += 1
+        P.append(float(np.average(ps[i:j + 1], weights=ws[i:j + 1])))
+        E.append(e[i])
+        i = j + 1
+    return {"p": [round(v, 4) for v in P], "e": [round(v, 5) for v in E], "pu": [round(v, 4) for v in ps],
+            "u": [round(v, 4) for v in us]}
 
 
 def edge_up(ed, pct):
-    return np.interp(np.asarray(pct, float), np.asarray(ed["p"]), np.asarray(ed["u"]))
+    return np.interp(np.asarray(pct, float), np.asarray(ed.get("pu", ed["p"])), np.asarray(ed["u"]))
 
 
 def apply_edge(ed, pct, dr):

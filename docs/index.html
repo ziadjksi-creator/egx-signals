@@ -2003,7 +2003,9 @@ function renderMine(){
   const mineSyms=new Set(fills().filter(x=>!x.sell).map(x=>String(x.sym||'').replace('.CA','')));
   // an exit for a stock you never logged is the system's practice trade: say so, it only matters if you bought it too
   const card=a=>`<div class="glass note ${a.type==='risk'?'warn':a.type==='exit'?'bad':'ok'}">${a.type==='exit'?'🔔':a.type==='risk'?'⚠️':'🟢'} <b>${esc(a.title)}</b>${a.type==='exit'&&a.symbol&&!mineSyms.has(String(a.symbol).replace('.CA',''))?' <small class="m">(صفقة النظام التجريبية، تهمك لو اشتريته معاه)</small>':''}<br>${esc(a.body)}</div>`;
-  const imp=cur.filter(a=>a.type==='exit'||a.type==='risk'),info=cur.filter(a=>a.type!=='exit'&&a.type!=='risk');
+  // 2.5.0: an exit for the system's practice trade (a stock you never logged) is not yours to act on: it folds with the messages
+  const demo=a=>a.type==='exit'&&a.symbol&&!mineSyms.has(String(a.symbol).replace('.CA',''));
+  const imp=cur.filter(a=>(a.type==='exit'||a.type==='risk')&&!demo(a)),info=[...cur.filter(demo).map(a=>({...a,title:a.title+' (صفقة النظام التجريبية)'})),...cur.filter(a=>a.type!=='exit'&&a.type!=='risk')];
   // 2.0: only what asks you to act stays open; the team's and the market's messages fold into one line
   $('alerts').innerHTML=imp.map(card).join('')
     +(info.length?`<details class="glass note m ainfo"><summary>📨 ${L(info.length)}&nbsp;${info.length>2&&info.length<11?'رسايل':'رسالة'} من الفريق والسوق (للمعرفة)</summary>${info.map(a=>`<p><b>${esc(a.title)}</b><br>${esc(a.body)}</p>`).join('')}</details>`:'')
