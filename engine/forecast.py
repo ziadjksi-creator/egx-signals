@@ -49,8 +49,9 @@ EXTRA = ["roc120", "roc250", "mom12_1", "max20", "min20", "skew60", "beta60", "i
 #   model learns "who beats whom", which is what the list is used for, and one wild stock no longer drags the fit;
 # - recent years weigh more (half-life 2 years): the market changed after 2022 and the old pull-backs faded;
 # - 17 extra measures (EXTRA) and slightly deeper trees.
-CFG = {"target": "rank", "half_life": 2.0, "extra": True,
-       "gbm": {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samples_leaf": 1500, "l2_regularization": 2.0}}
+CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3,
+       "gbm": {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samples_leaf": 1500, "l2_regularization": 2.0,
+               "max_features": 0.6}}
 OLD_CFG = {"target": "z", "half_life": None, "extra": False,
            "gbm": {"max_iter": 150, "learning_rate": 0.05, "max_depth": 3, "min_samples_leaf": 800, "l2_regularization": 2.0}}
 _CFG = CFG
@@ -187,16 +188,26 @@ def fit_lin(A, y, w=None, lam=200.0):
 
 
 def fit_gbm(A, y, w=None):
+    """A team of `bag` boosted-tree models, each seeing a random 60% of the measures at every split, averaged.
+    The average is stored as one model: the trees of all members with their leaf values divided by the team size."""
     from sklearn.ensemble import HistGradientBoostingRegressor
-    m = HistGradientBoostingRegressor(random_state=0, **_CFG["gbm"]).fit(A, y, sample_weight=w)
-    return {"kind": "gbm", "boost": _compact(_export_trees(m))}
+    n = int(_CFG.get("bag", 1))
+    base, trees = 0.0, []
+    for seed in range(n):
+        m = HistGradientBoostingRegressor(random_state=seed, **_CFG["gbm"]).fit(A, y, sample_weight=w)
+        b = _export_trees(m)
+        base += b["base"] / n
+        for t in b["trees"]:
+            t["value"] = [v / n for v in t["value"]]
+            trees.append(t)
+    return {"kind": "gbm", "boost": _compact({"base": base, "trees": trees})}
 
 
 def _compact(b):
-    """Smaller model file: leaf values and thresholds rounded (far below any effect on a ranking)."""
+    """Smaller model file: leaf values rounded (far below any effect on a ranking). Split points stay exact:
+    rounding them sent about 1 row in 100 down the wrong branch."""
     for t in b["trees"]:
         t["value"] = [round(float(v), 7) for v in t["value"]]
-        t["num_threshold"] = [round(float(v), 6) for v in t["num_threshold"]]
     return b
 
 
