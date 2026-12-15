@@ -41,7 +41,9 @@ TOP = 10
 _FLOW = False
 # 2.1: longer momentum, market-relative (residual) momentum, lottery/volatility shape, beta, turnover trend, price level
 EXTRA = ["roc120", "roc250", "mom12_1", "max20", "min20", "skew60", "beta60", "ivol60", "rmom20", "rmom60", "vratio",
-         "turn_tr", "d_lo250", "upshare60", "lprice", "corr60", "hl20"]
+         "turn_tr", "d_lo250", "upshare60", "lprice", "corr60", "hl20",
+         # 2.1.1: qlib Alpha158 measures the set lacked (price-volume correlation, days since the 20-day high/low, trend fit)
+         "corr_cv20", "cord20", "imax20", "imin20", "rsqr20", "rsqr60", "wvma20"]
 # 2.1 training setup, each part kept only because it beat 2.0.2 on every judged year 2023-2026 (lab study, 15 Dec):
 # - the target is the stock's place in the day's ranking (cross-sectional percentile), not its scaled return: the
 #   model learns "who beats whom", which is what the list is used for, and one wild stock no longer drags the fit;
@@ -57,6 +59,26 @@ _CFG = CFG
 def cols(flow=False, extra=None):
     extra = _CFG.get("extra") if extra is None else extra
     return list(nextday.FEATS) + list(nextday.MKT_FEATS) + (list(FLOW) if flow else []) + (list(EXTRA) if extra else [])
+
+
+def _since(C, n, arg):
+    """Sessions since the highest (argmax) or lowest (argmin) close of the last n (NaN until n closes exist)."""
+    from numpy.lib.stride_tricks import sliding_window_view
+    a = C.to_numpy(float)
+    out = np.full(a.shape, np.nan)
+    if len(a) >= n:
+        w = sliding_window_view(np.where(np.isnan(a), -np.inf if arg is np.argmax else np.inf, a), n, axis=0)
+        out[n - 1:] = n - 1 - arg(w, axis=-1)
+        bad = sliding_window_view(np.isnan(a), n, axis=0).sum(axis=-1) > n // 2
+        out[n - 1:][bad] = np.nan
+    return pd.DataFrame(out, index=C.index, columns=C.columns)
+
+
+def _rsqr(C, n):
+    """How straight the last n closes ran (R² of log price on time), signed by the direction."""
+    t = pd.Series(np.arange(len(C), dtype=float), index=C.index)
+    c = np.log(C.where(C > 0)).rolling(n, min_periods=n // 2).corr(t)
+    return c ** 2 * np.sign(c)
 
 
 def extra_features(frames, index):
@@ -78,7 +100,12 @@ def extra_features(frames, index):
            "d_lo250": C / L.rolling(250, min_periods=60).min() - 1,
            "upshare60": (r1 > 0).astype(float).where(r1.notna()).rolling(60, min_periods=30).mean(),
            "lprice": np.log(C.where(C > 0)), "corr60": r1.rolling(60, min_periods=30).corr(mkt),
-           "hl20": ((H - L) / C).rolling(20, min_periods=10).mean()}
+           "hl20": ((H - L) / C).rolling(20, min_periods=10).mean(),
+           "corr_cv20": C.rolling(20, min_periods=10).corr(np.log1p(V)),
+           "cord20": r1.rolling(20, min_periods=10).corr(np.log((V / V.shift(1)).replace(0, np.nan))),
+           "imax20": _since(C, 20, np.argmax), "imin20": _since(C, 20, np.argmin),
+           "rsqr20": _rsqr(C, 20), "rsqr60": _rsqr(C, 60),
+           "wvma20": (r1.abs() * V).rolling(20, min_periods=10).std() / (r1.abs() * V).rolling(20, min_periods=10).mean()}
     cols_ = {}
     for k, v in raw.items():
         v = v.replace([np.inf, -np.inf], np.nan).stack(future_stack=True).reindex(index)
