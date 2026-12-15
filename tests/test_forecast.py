@@ -131,9 +131,10 @@ def test_edge_map_has_no_flat_steps():
 
 
 def test_a_horizon_can_keep_its_own_training_setup():
-    """2.6.1: the next-day forecast uses the leaf-wise trees, the 5-day one keeps the 2.5 setup (by_h)."""
+    """2.6.1: the next-day forecast uses the leaf-wise trees, the 5-day one keeps the 2.5 setup (by_h).
+    2.11.0: the next-day trees have room for 63 leaves of at least 400 rows; the 5-day setup is untouched."""
     c = fc.CFG
-    assert c["gbm"].get("max_leaf_nodes") == 31 and c["bag"] == 1
+    assert c["gbm"].get("max_leaf_nodes") == 63 and c["gbm"]["min_samples_leaf"] == 400 and c["bag"] == 1
     h5 = {**c, **c["by_h"][5]}
     assert h5["gbm"] == fc.CFG_250_GBM and h5["bag"] == 3 and h5["target"] == c["target"]
 

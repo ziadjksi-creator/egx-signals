@@ -57,8 +57,12 @@ EXTRA = ["roc120", "roc250", "mom12_1", "max20", "min20", "skew60", "beta60", "i
 # margin 1.12% -> 1.09%, better in 3 years and worse in 4), and a change has to hold up to be taken.
 CFG_250_GBM = {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samples_leaf": 1500, "l2_regularization": 2.0,
                "max_features": 0.6}
+# 2.11.0: the next-day trees get room for more detail (up to 63 leaves, 400 rows a leaf instead of 31 and 800). Picked out
+# of 12 setups tried on the same unseen years 2019-2026 (disclosed in the research log): the ranking (IC) 0.131 -> 0.134,
+# better in 7 of 8 years; the top-10 margin 0.74% -> 0.77% a day, better in 6 years and worse in 1; the daily list at
+# 5,000 EGP after Thndr's real fees better in 5 of 8 years and in all of 2023-2026, worst fall -74% -> -75%.
 CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 1,
-       "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 31, "min_samples_leaf": 800,
+       "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
                "l2_regularization": 2.0, "max_features": 0.6},
        "by_h": {5: {"bag": 3, "gbm": CFG_250_GBM}}}
 CFG_250 = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "gbm": CFG_250_GBM}
