@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from engine import forecast as fc
+from engine import costs, forecast as fc
 from tests.test_nextday import _frames
 
 
@@ -138,8 +138,10 @@ def test_daily_list_record_is_judged_after_fees_and_follows_the_market_rule():
     """2.7.0: the daily rotation's record comes with the study, years unseen, fees only on the names that change."""
     fr, _ = _frames(n_st=40, n=1300)
     _, rep = fc.study(fr, first_year=2019, kinds=("lin",))
-    d = rep.get("day")
-    assert d and d["k"] == fc.DAY["k"] and d["years"] and d["fee_rt_pct"] == 0.67
+    D = rep.get("day")
+    assert D and D["k"] == fc.DAY["k"] and set(D["caps"]) == {str(c) for c in fc.DAY_CAPS}
+    d = D["caps"]["5000"]
+    assert d["years"] and d["fee_rt_pct"] == fc.day_fee_pct(5000)
     a = d["all"]
     assert a["worst_pct"] <= 0 and 0 <= a["in_pct"] <= 100 and a["days"] > 200
     assert set(d["years"]) <= {str(y) for y in range(2019, 2031)}
@@ -156,3 +158,19 @@ def test_daily_list_record_is_judged_after_fees_and_follows_the_market_rule():
     finally:
         fc.DAY["ma"] = old
     assert r["all"]["in_pct"] == 0 and r["all"]["acct_pct"] == 0
+
+
+def test_daily_list_pays_thndr_real_fees_on_each_stocks_share():
+    """2.7.2: the cost is Thndr's real round trip on account / k plus the fill, so a small account pays more,
+    and the same picks lose more on it."""
+    k = fc.DAY["k"]
+    assert fc.day_fee_pct(5000) == round(costs.round_trip_pct(5000 / k) + 2 * costs.SLIPPAGE_PCT, 3)
+    assert fc.day_fee_pct(2000) > fc.day_fee_pct(5000) > fc.day_fee_pct(50000) > 0.5
+    fr, _ = _frames(n_st=30, n=900)
+    on, _ = fc.market_on(fr)
+    idx = pd.MultiIndex.from_product([on.index[-300:], list(fr)], names=["date", "sym"])
+    score = pd.Series(np.random.default_rng(1).normal(size=len(idx)), index=idx)
+    by = fc.day_by_capital(score, fr, caps=(2000, 50000))["caps"]
+    small, big = by["2000"], by["50000"]
+    assert small["fee_rt_pct"] > big["fee_rt_pct"] and small["pos_egp"] == round(2000 / k)
+    assert small["all"]["acct_pct"] <= big["all"]["acct_pct"]

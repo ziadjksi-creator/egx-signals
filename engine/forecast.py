@@ -23,7 +23,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from . import nextday
+from . import costs, nextday
 from .confidence import _export_trees, _tree_predict
 
 HORIZONS = (1, 5)
@@ -601,7 +601,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
     ch1 = (rep["horizons"].get("1") or {}).get("chosen")
     if ch1 in day_oos:
         try:
-            rep["day"] = day_record(day_oos[ch1], frames, fee_rt_pct)
+            rep["day"] = day_by_capital(day_oos[ch1], frames)
         except Exception:  # noqa: BLE001
             rep["day"] = None
     rep["trained_until"] = str(pd.Timestamp(dates.max()).date())
@@ -685,7 +685,11 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
 # the close isn't possible after the list comes out, and buying at the open and selling the same close lost after fees
 # in 6 years of 8; keeping the names while they stay on top cut the fees by about a seventh, and the market rule cut
 # the worst fall from about -90% to about -69%.
-DAY = {"k": 3, "ma": 50, "gap_skip": 0.09}
+# 2.7.2: the cost is Thndr's real one on each stock's share of the account (2 EGP a order is a lot on small sums),
+# plus our usual 0.10% a side for the fill at the open. Judged that way, 2 names beat 3 at every account size tried
+# (3,000 to 30,000 EGP): fewer, bigger orders pay less of the fixed part. One name alone fell -95% in 2023.
+DAY = {"k": 2, "ma": 50, "gap_skip": 0.09}
+DAY_CAPS = (2000, 3000, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 100000)
 
 
 def market_on(frames, ma=None):
@@ -706,11 +710,16 @@ def market_now(frames):
             "ma": DAY["ma"], "date": str(pd.Timestamp(mk.index[-1]).date())}
 
 
-def day_record(score, frames, fee_rt_pct=0.67, k=None):
-    """score: out-of-sample next-day scores (index date, symbol). The rotation above, session by session, in % of
-    the account after fees. Returns per year the account's change, its worst fall and the share of sessions in the
-    market, and the same for the whole run."""
-    k = k or DAY["k"]
+def day_fee_pct(capital, k=None):
+    """Round trip on one stock's share of the account: Thndr's real fees on that sum + the fill at the open, in %."""
+    pos = capital / (k or DAY["k"])
+    return round(costs.round_trip_pct(pos) + 2 * costs.SLIPPAGE_PCT, 3)
+
+
+def _day_rows(score, frames, k):
+    """The rotation session by session before costs: gross % of the account, the share of names bought new
+    (each pays a round trip), whether the account was in the market, the share of names that went up, and
+    whether the account went to cash that session (the names it held are sold)."""
     C = nextday._panel(frames, "close")
     O = nextday._panel(frames, "open").reindex(C.index)
     oo = (O.shift(-2) / O.shift(-1) - 1).stack(future_stack=True)
@@ -726,26 +735,58 @@ def day_record(score, frames, fee_rt_pct=0.67, k=None):
         pick = g.nlargest(k, "score") if bool(on.get(d, True)) else g.iloc[:0]
         names = set(pick.index.get_level_values(1))
         if not names:
-            rows.append((d, -(fee_rt_pct / 2) if prev else 0.0, 0, 0.0))
+            rows.append((d, 0.0, 0.0, 0, 0.0, 1.0 if prev else 0.0))
             prev = set()
             continue
-        turn = len(names - prev) / len(names)
-        rows.append((d, float(pick["oo"].mean() * 100 - fee_rt_pct * turn), 1, float((pick["oo"] > 0).mean())))
+        rows.append((d, float(pick["oo"].mean() * 100), len(names - prev) / len(names), 1, float((pick["oo"] > 0).mean()), 0.0))
         prev = names
     if not rows:
         return None
-    R = pd.DataFrame(rows, columns=["d", "net", "in", "hit"]).set_index("d")
+    R = pd.DataFrame(rows, columns=["d", "gross", "turn", "in", "hit", "out"]).set_index("d")
     R.index = pd.to_datetime(R.index)
+    return R
 
-    def block(x):
-        eq = (1 + x["net"] / 100).cumprod()
-        inn = x[x["in"] > 0]
-        return {"acct_pct": round(float((eq.iloc[-1] - 1) * 100), 1), "worst_pct": round(float((eq / eq.cummax() - 1).min() * 100), 1),
-                "per_day_pct": round(float(inn["net"].mean()), 3) if len(inn) else None, "in_pct": round(float(x["in"].mean() * 100), 1),
-                "hit_pct": round(float(inn["hit"].mean() * 100), 1) if len(inn) else None, "days": int(len(x))}
-    yrs = {str(y): block(x) for y, x in R.groupby(R.index.year)}
-    return {"k": k, "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "fee_rt_pct": fee_rt_pct, "all": block(R),
+
+def _day_block(x):
+    eq = (1 + x["net"] / 100).cumprod()
+    inn = x[x["in"] > 0]
+    return {"acct_pct": round(float((eq.iloc[-1] - 1) * 100), 1), "worst_pct": round(float((eq / eq.cummax() - 1).min() * 100), 1),
+            "per_day_pct": round(float(inn["net"].mean()), 3) if len(inn) else None, "in_pct": round(float(x["in"].mean() * 100), 1),
+            "hit_pct": round(float(inn["hit"].mean() * 100), 1) if len(inn) else None, "days": int(len(x))}
+
+
+def _day_net(R, fee_rt_pct, k):
+    R = R.copy()
+    R["net"] = R["gross"] - fee_rt_pct * R["turn"] - (fee_rt_pct / 2) * R["out"]
+    yrs = {str(y): _day_block(x) for y, x in R.groupby(R.index.year)}
+    return {"k": k, "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "fee_rt_pct": fee_rt_pct, "all": _day_block(R),
             "years": yrs, "pos_years": sum(1 for v in yrs.values() if v["acct_pct"] > 0)}
+
+
+def day_record(score, frames, fee_rt_pct=0.67, k=None):
+    """score: out-of-sample next-day scores (index date, symbol). The rotation above, session by session, in % of
+    the account after a fixed round-trip cost. Returns per year the account's change, its worst fall and the share
+    of sessions in the market, and the same for the whole run."""
+    k = k or DAY["k"]
+    R = _day_rows(score, frames, k)
+    return _day_net(R, fee_rt_pct, k) if R is not None else None
+
+
+def day_by_capital(score, frames, caps=DAY_CAPS, k=None):
+    """The same record at Thndr's real cost for each account size in `caps` (the page shows the row for the
+    user's own account, rounded down to the nearest size, so the cost is never lower than theirs)."""
+    k = k or DAY["k"]
+    R = _day_rows(score, frames, k)
+    if R is None:
+        return None
+    by = {}
+    for c in caps:
+        r = _day_net(R, day_fee_pct(c, k), k)
+        r["capital"] = c
+        r["pos_egp"] = round(c / k)
+        by[str(c)] = r
+    return {"k": k, "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "slip_side_pct": costs.SLIPPAGE_PCT,
+            "caps": by}
 
 
 def summary(rep):
