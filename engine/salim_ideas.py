@@ -212,6 +212,18 @@ def fresh(d, idea, today):
     return True
 
 
+def mark_solved(d, st, html, today):
+    """1.2.0: an open idea whose measurement no longer fires (or whose GitHub feature or data key the page now has)
+    is closed as done, so the list shows what was applied and only what is still waiting."""
+    live = {x["sig"] for x in measure(html) + data_gaps(st, html) + github_ideas(html)}
+    done = []
+    for x in d.get("ideas", []):
+        if x.get("status") == "معروض عليك" and x.get("sig") and x["sig"] not in live and x.get("kind") != "بحث":
+            x.update(status="اتنفذت", closed=today)
+            done.append(x)
+    return done
+
+
 def today_count(d, today):
     return sum(1 for x in d.get("ideas", []) if x.get("date") == today) + \
         sum(1 for p in d.get("proposals", []) if p.get("date") == today)

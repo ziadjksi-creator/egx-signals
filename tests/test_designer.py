@@ -235,3 +235,21 @@ def test_ideas_from_his_studies_one_a_day_and_never_more_than_three_waiting():
     waiting = [x for x in d.D(st)["proposals"] if x["status"] == "معروض عليك"]
     assert len(waiting) == d.IDEA_MAX_OPEN
     assert all(x["from_topic"] != "من غير مصدر" for x in d.D(st)["proposals"])
+
+
+def test_failed_topic_moves_on_and_page_done_ideas_close():
+    """1.2.0: a topic that failed today is skipped until tomorrow, and an idea the page now does is closed."""
+    st = {}
+    D = d.D(st)
+    q0, _, _ = d.topic(st, TODAY)
+    d._fail(D, q0, TODAY)
+    q1, _, _ = d.topic(st, TODAY)
+    assert q1 and q1 != q0
+    assert d.topic(st, "2099-01-01")[0] == q0 or d.topic(st, "2099-01-01")[0] is not None
+    assert set(d.TOPIC_KEY.values()) <= set(d.OFFICIAL)
+    from engine import salim_ideas as si
+    D["ideas"] = [{"id": "i:1", "sig": "text_wrap", "title": "t", "kind": "قياس", "status": "معروض عليك"},
+                  {"id": "i:2", "sig": None, "title": "r", "kind": "بحث", "status": "معروض عليك"}]
+    html = "<h2>x</h2>" * 25 + "<style>h2{text-wrap:balance}</style>"
+    done = si.mark_solved(D, st, html, TODAY)
+    assert [x["id"] for x in done] == ["i:1"] and D["ideas"][1]["status"] == "معروض عليك"

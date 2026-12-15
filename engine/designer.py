@@ -1,4 +1,4 @@
-"""سليم, the app designer (0.86.0). He works every round, day and night, on the app itself (docs/index.html).
+"""سليم, the app designer (0.86.0; 1.2.0: studies the standards' own pages when web search is out, moves on from a failed topic, closes ideas the page now does). He works every round, day and night, on the app itself (docs/index.html).
 
 What he does, all of it measured:
 - He audits the page by the numbers against the published rules of Apple (Human Interface Guidelines), Samsung
@@ -51,6 +51,50 @@ CURRICULUM = [
     ("الهزاز (haptics) وشاشات التحميل (skeleton) في تطبيقات Apple وSamsung", None),
     ("إزاي تطبيقات التداول الكبيرة بتعرض الأرقام والرسوم البيانية على شاشة الموبايل", None),
 ]
+
+# 1.2.0: official pages per curriculum topic. Gemini's own web search runs out of quota most days, and the open-source
+# fallback (Wikipedia) is general text, so he studies the standard's own page instead: fetched by us, summarised by
+# the model, and those pages are the sources. Static pages only (W3C, web.dev, Material 2, Android docs).
+OFFICIAL = {
+    "tap": ["https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html", "https://web.dev/articles/accessible-tap-targets"],
+    "contrast_muted": ["https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"],
+    "tabs": ["https://m2.material.io/components/bottom-navigation"],
+    "type_scale": ["https://m2.material.io/design/typography/the-type-system.html", "https://web.dev/learn/design/typography"],
+    "motion": ["https://web.dev/articles/prefers-reduced-motion", "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"],
+    "rtl": ["https://web.dev/learn/css/logical-properties", "https://www.w3.org/International/questions/qa-html-dir"],
+    "one_hand": ["https://web.dev/learn/design/ui-patterns", "https://m2.material.io/design/layout/understanding-layout.html"],
+    "weight": ["https://web.dev/articles/performance-budgets-101", "https://web.dev/articles/vitals"],
+    "loading": ["https://web.dev/articles/optimize-cls", "https://m2.material.io/design/communication/launch-screen.html"],
+    "numbers": ["https://web.dev/learn/design/typography", "https://m2.material.io/design/communication/data-visualization.html"],
+}
+TOPIC_ALT = [None, None, None, None, None, None, "one_hand", None, "loading", "numbers"]   # curriculum topics with no audit check
+TOPIC_KEY = {q: (k or alt) for (q, k), alt in zip(CURRICULUM, TOPIC_ALT)}
+
+
+def _page_text(html, n=3500):
+    html = re.sub(r"(?is)<(script|style|nav|header|footer|svg)[^>]*>.*?</\1>", " ", html)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html)).strip()[:n]
+
+
+def official_study(key, q, tail):
+    """(text, sources, model) from the topic's official pages, or None. One model call, no web search quota."""
+    from . import shady_mind as sm
+    urls = OFFICIAL.get(TOPIC_KEY.get(q) or "", [])
+    got = []
+    for u in urls:
+        try:
+            t = _page_text(sm._get(u, timeout=25).decode("utf-8", "ignore"))
+        except Exception:  # noqa: BLE001
+            continue
+        if len(t) > 400:
+            got.append((u, t))
+    if not got:
+        return None
+    blocks = "\n\n".join(f"[{i + 1}] {u}\n{t}" for i, (u, t) in enumerate(got))
+    text, m = sm.news._call(key, _persona() + "دي نصوص من الصفحات الرسمية للمعيار. اعتمد عليها بس، ولو مش كفاية قول كده:\n"
+                         + blocks + "\n\n" + tail, search=False)
+    return text, [{"title": re.sub(r"^https?://(www\.)?", "", u)[:90], "uri": u} for u, _ in got], f"{m} (صفحات رسمية)"
+
 
 CHECK_AR = {"contrast_text": "تباين النص الأساسي", "contrast_muted": "تباين النص الثانوي", "tap": "مساحة اللمس",
             "small_text": "أصغر خط", "type_scale": "عدد أحجام الخطوط", "tabs": "عدد التبويبات", "motion": "تقليل الحركة",
@@ -478,12 +522,22 @@ def topic(st, today):
         return council.parse_task(own[0]["text"])[2] or own[0]["text"], None, own[0]
     a = d.get("audit") or {"checks": []}
     failing = {c["key"] for c in a["checks"] if not c["ok"]}
-    left = [(q, k) for q, k in CURRICULUM if q not in done]
+    failed = set(((d.get("day") or {}).get("failed") or []) if (d.get("day") or {}).get("date") == today else [])
+    left = [(q, k) for q, k in CURRICULUM if q not in done and q not in failed]   # 1.2.0: a topic that failed today waits
     left.sort(key=lambda x: x[1] not in failing)
     if left:
         return left[0][0], left[0][1], None
     radar = f"أحدث اتجاهات تصميم تطبيقات الموبايل (Apple وSamsung) في {today[:7]}"
-    return (radar, None, None) if radar not in done else (None, None, None)
+    return (radar, None, None) if radar not in done and radar not in failed else (None, None, None)
+
+
+def _fail(d, q, today):
+    """1.2.0: remember a topic that failed today, so the next round studies the next topic and not the same one again."""
+    day = d.setdefault("day", {})
+    if day.get("date") != today:
+        day.clear()
+        day["date"] = today
+    day["failed"] = (day.get("failed") or []) + [q]
 
 
 def study(st, key, today, now_iso, act=None):
@@ -512,17 +566,27 @@ def study(st, key, today, now_iso, act=None):
     try:
         text, srcs, model = sm.grounded(key, prompt, q)
     except Exception as e:  # noqa: BLE001
+        _fail(d, q, today)
         _act(act, "search_fail", f"بحث التصميم ما نجحش ({str(e)[:40]})، هيرجعله بكرة", 0, "screen")
         if task:
             sm.task_set(st, task["text"], "retry", today, note="البحث ما نجحش، هيجرب تاني")
         return None
-    J = sm._json(text)
     if "مصادر مفتوحة" in str(model):   # 1.1.0: Wikipedia pages are not design research (1.0.2's study was the "iOS" article)
-        _act(act, "search_fail", "البحث رجع من مصادر عامة مش أبحاث تصميم، فما اتسجلش وهيرجعله", 0, "screen")
-        if task:
-            sm.task_set(st, task["text"], "retry", today, note="رجع من مصادر عامة، هيجرب تاني")
-        return None
+        off = None
+        try:   # 1.2.0: read the standard's own pages instead
+            off = official_study(key, q, prompt[prompt.index("رد بـ JSON"):])
+        except Exception:  # noqa: BLE001
+            off = None
+        if not off:
+            _fail(d, q, today)
+            _act(act, "search_fail", "البحث رجع من مصادر عامة والصفحات الرسمية ما فتحتش، فهيذاكر الموضوع اللي بعده", 0, "screen")
+            if task:
+                sm.task_set(st, task["text"], "retry", today, note="رجع من مصادر عامة، هيجرب تاني")
+            return None
+        text, srcs, model = off
+    J = sm._json(text)
     if not J.get("summary") or not srcs:
+        _fail(d, q, today)
         _act(act, "search_fail", "البحث رجع من غير مصادر، فما اتسجلش", 0, "screen")
         if task:
             sm.task_set(st, task["text"], "retry", today, note="رجع من غير مصادر، هيجرب تاني")
@@ -654,6 +718,10 @@ def ideas_round(st, html, today, now_iso, act=None):
     """New ideas measured from the page and from the team's data (engine/salim_ideas.py): a few a round."""
     from . import salim_ideas as si
     d = D(st)
+    solved = si.mark_solved(d, st, html, today)   # 1.2.0: an idea the page now does is closed as done
+    if solved:
+        _say(st, "design_solved", f"{si.count_ar(len(solved))} من أفكاري اتنفذت في الصفحة: " + "، ".join(x["title"][:50] for x in solved[:3]), now_iso)
+        _act(act, "design_solved", f"{si.count_ar(len(solved))} من أفكاره اتنفذت", 3, "board")
     made = []
     for idea in si.measure(html) + si.data_gaps(st, html) + si.github_ideas(html):
         if len(made) >= si.PER_ROUND:
