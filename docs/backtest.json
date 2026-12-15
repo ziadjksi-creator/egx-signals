@@ -1,6 +1,6 @@
 {
  "version": "2.3.1",
- "generated_at": "2026-12-15T09:35:10Z",
+ "generated_at": "2026-12-15T11:10:26Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4548,10 +4548,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.45,
-   "egp_per_usd_end": 54.14,
-   "system_total_usd_pct": 196.8,
+   "egp_per_usd_end": 54.21,
+   "system_total_usd_pct": 196.4,
    "system_cagr_usd_pct": 30.6,
-   "index_total_usd_pct": 137.5
+   "index_total_usd_pct": 137.1
   },
   "beats_bank": true
  },
@@ -7595,21 +7595,21 @@
    {
     "key": "egx30",
     "ar": "مؤشر EGX30 (السعر بس، من غير توزيعات)",
-    "cagr_pct": 38.1,
+    "cagr_pct": 37.8,
     "max_dd_pct": -15.6,
     "months": 49
    },
    {
     "key": "egx30_tr",
     "ar": "EGX30 + التوزيعات (تقدير 4.1% في السنة، قبل الضريبة)",
-    "cagr_pct": 43.7,
+    "cagr_pct": 43.3,
     "max_dd_pct": -15.0,
     "months": 49
    },
    {
     "key": "mix",
     "ar": "نص في صفقات النظام ونص في EGX30 بتوزيعاته",
-    "cagr_pct": 50.7,
+    "cagr_pct": 50.6,
     "max_dd_pct": -13.4,
     "months": 49
    },
@@ -7811,7 +7811,7 @@
    "split": "2022-11-20"
   },
   "changed": [],
-  "max_cagr_move": 0.9,
+  "max_cagr_move": 0.0,
   "alarm": false
  },
  "guardian": {
@@ -8046,43 +8046,43 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52540,
+    "n": 52536,
     "days": 2760,
     "avg_excess_pct": -0.183,
     "avg_ret_pct": 0.747,
     "beat_pct": 43.6,
-    "t": -8.2
+    "t": -8.18
    },
    {
     "label": "بيع",
-    "n": 154043,
+    "n": 154047,
     "days": 2950,
-    "avg_excess_pct": -0.11,
+    "avg_excess_pct": -0.109,
     "avg_ret_pct": 0.992,
     "beat_pct": 42.3,
     "t": -5.15
    },
    {
     "label": "محايد",
-    "n": 56021,
+    "n": 56049,
     "days": 2713,
-    "avg_excess_pct": -0.249,
+    "avg_excess_pct": -0.25,
     "avg_ret_pct": 1.093,
     "beat_pct": 40.5,
-    "t": -3.46
+    "t": -3.47
    },
    {
     "label": "شراء",
-    "n": 154393,
+    "n": 154364,
     "days": 2903,
     "avg_excess_pct": -0.094,
     "avg_ret_pct": 1.437,
     "beat_pct": 40.8,
-    "t": -1.2
+    "t": -1.19
    },
    {
     "label": "شراء قوي",
-    "n": 70391,
+    "n": 70392,
     "days": 2653,
     "avg_excess_pct": 0.781,
     "avg_ret_pct": 2.72,
@@ -8108,21 +8108,21 @@
     },
     {
      "label": "بيع",
-     "n": 59857,
+     "n": 59854,
      "days": 975,
      "avg_excess_pct": -0.114,
      "avg_ret_pct": 1.635,
      "beat_pct": 39.2,
-     "t": -4.15
+     "t": -4.13
     },
     {
      "label": "محايد",
-     "n": 24960,
+     "n": 24963,
      "days": 975,
-     "avg_excess_pct": -0.42,
-     "avg_ret_pct": 1.377,
+     "avg_excess_pct": -0.421,
+     "avg_ret_pct": 1.375,
      "beat_pct": 37.4,
-     "t": -6.94
+     "t": -6.97
     },
     {
      "label": "شراء",
@@ -17314,10 +17314,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.45,
-   "egp_per_usd_end": 54.14,
-   "system_total_usd_pct": 196.8,
+   "egp_per_usd_end": 54.21,
+   "system_total_usd_pct": 196.4,
    "system_cagr_usd_pct": 30.6,
-   "index_total_usd_pct": 137.5
+   "index_total_usd_pct": 137.1
   },
   "beats_bank": true
  },
@@ -17806,14 +17806,14 @@
     "gross": 10.0
    },
    {
-    "date": "2025-06-22",
-    "symbol": "DSCW.CA",
+    "date": "2026-07-19",
+    "symbol": "MILS.CA",
     "ret": 9.8,
     "gross": 10.0
    },
    {
-    "date": "2026-07-19",
-    "symbol": "MILS.CA",
+    "date": "2025-06-22",
+    "symbol": "DSCW.CA",
     "ret": 9.8,
     "gross": 10.0
    }
@@ -17911,5 +17911,5 @@
   "ALEX.CA: adjusted 2022-11-16 x5/3",
   "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
  ],
- "runtime_s": 553
+ "runtime_s": 785
 }
