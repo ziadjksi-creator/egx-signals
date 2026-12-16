@@ -344,7 +344,7 @@
   "picks": [
    {
     "s": "LCSW.CA",
-    "score": 0.2682,
+    "score": 0.2343,
     "chance_pct": 14.5,
     "base_pct": 5.36,
     "avg_next_pct": 0.33,
@@ -357,22 +357,8 @@
     }
    },
    {
-    "s": "INFI.CA",
-    "score": 0.1549,
-    "chance_pct": 11.0,
-    "base_pct": 5.36,
-    "avg_next_pct": 0.21,
-    "avg_open_close_pct": 0.12,
-    "why": {
-     "r1": 5.3,
-     "vol_x": 1.2,
-     "rsi": 52.0,
-     "d_hi20": -17.5
-    }
-   },
-   {
     "s": "GTWL.CA",
-    "score": 0.1526,
+    "score": 0.1339,
     "chance_pct": 11.0,
     "base_pct": 5.36,
     "avg_next_pct": 0.21,
@@ -385,8 +371,22 @@
     }
    },
    {
+    "s": "INFI.CA",
+    "score": 0.1308,
+    "chance_pct": 11.0,
+    "base_pct": 5.36,
+    "avg_next_pct": 0.21,
+    "avg_open_close_pct": 0.12,
+    "why": {
+     "r1": 5.3,
+     "vol_x": 1.2,
+     "rsi": 52.0,
+     "d_hi20": -17.5
+    }
+   },
+   {
     "s": "TWSA.CA",
-    "score": 0.1267,
+    "score": 0.1045,
     "chance_pct": 11.0,
     "base_pct": 5.36,
     "avg_next_pct": 0.21,
@@ -400,11 +400,11 @@
    },
    {
     "s": "ASCM.CA",
-    "score": 0.1215,
-    "chance_pct": 11.0,
+    "score": 0.1015,
+    "chance_pct": 8.5,
     "base_pct": 5.36,
-    "avg_next_pct": 0.21,
-    "avg_open_close_pct": 0.12,
+    "avg_next_pct": 0.22,
+    "avg_open_close_pct": 0.13,
     "why": {
      "r1": -4.0,
      "vol_x": 1.7,
@@ -414,11 +414,11 @@
    },
    {
     "s": "RUBX.CA",
-    "score": 0.1156,
-    "chance_pct": 11.0,
+    "score": 0.0944,
+    "chance_pct": 8.5,
     "base_pct": 5.36,
-    "avg_next_pct": 0.21,
-    "avg_open_close_pct": 0.12,
+    "avg_next_pct": 0.22,
+    "avg_open_close_pct": 0.13,
     "why": {
      "r1": 4.0,
      "vol_x": 4.6,
@@ -427,38 +427,48 @@
     }
    },
    {
-    "s": "MPRC.CA",
-    "score": 0.1041,
-    "chance_pct": 11.0,
-    "base_pct": 5.36,
-    "avg_next_pct": 0.21,
-    "avg_open_close_pct": 0.12,
-    "why": {
-     "r1": -6.3,
-     "vol_x": 0.9,
-     "rsi": 31.0,
-     "d_hi20": -30.0
-    }
-   },
-   {
     "s": "KZPC.CA",
-    "score": 0.1031,
-    "chance_pct": 11.0,
+    "score": 0.0874,
+    "chance_pct": 8.5,
     "base_pct": 5.36,
-    "avg_next_pct": 0.21,
-    "avg_open_close_pct": 0.12,
+    "avg_next_pct": 0.22,
+    "avg_open_close_pct": 0.13,
     "why": {
      "r1": -2.6,
      "vol_x": 0.3,
      "rsi": 32.0,
      "d_hi20": -25.3
     }
+   },
+   {
+    "s": "AFDI.CA",
+    "score": 0.0854,
+    "chance_pct": 8.5,
+    "base_pct": 5.36,
+    "avg_next_pct": 0.22,
+    "avg_open_close_pct": 0.13,
+    "why": {
+     "r1": -0.9,
+     "vol_x": 0.4,
+     "rsi": 46.0,
+     "d_hi20": -16.2
+    }
    }
   ],
   "pool": {
    "n": 170,
    "of": 170
-  }
+  },
+  "booked": [
+   "LCSW.CA",
+   "INFI.CA",
+   "GTWL.CA",
+   "TWSA.CA",
+   "ASCM.CA",
+   "RUBX.CA",
+   "MPRC.CA",
+   "KZPC.CA"
+  ]
  },
  "study": {
   "trained_until": "2022-11-21",
