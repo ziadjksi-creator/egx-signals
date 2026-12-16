@@ -228,7 +228,30 @@ def log(st, day, picks, frames):
     h = sum(d["hits"] for d in done)
     st["live"] = {"days": len(done), "picks": n, "hits": h, "hit_pct": round(h / n * 100, 1) if n else None,
                   "expected_pct": round(np.mean([x["chance_pct"] for d in done for x in d["picks"] if x.get("chance_pct") is not None]), 1) if n else None}
+    st["live"].update(luck(done))
     return st
+
+
+def luck(done):
+    """2.21.0 team capability: تنبؤ checks its own record against its own promises. If every judged pick's chance
+    were exactly right, how likely is a count of hits this low (or this high) by plain luck? Exact
+    Poisson-binomial over the booked chances. Information only: it changes no list and no rule, and with few
+    judged days almost any count is "luck"; a small p_low is a warning sign, not proof the model is broken."""
+    ps = [min(max(float(x["chance_pct"]) / 100, 0.0), 1.0) for d in done for x in d.get("picks") or []
+          if x.get("chance_pct") is not None and x.get("hit") is not None]
+    if not ps:
+        return {}
+    h = sum(1 for d in done for x in d.get("picks") or [] if x.get("chance_pct") is not None and x.get("hit"))
+    dist = [1.0]                      # dist[k] = P(k hits so far)
+    for p in ps:
+        nxt = [0.0] * (len(dist) + 1)
+        for k, q in enumerate(dist):
+            nxt[k] += q * (1 - p)
+            nxt[k + 1] += q * p
+        dist = nxt
+    return {"exp_hits": round(sum(ps), 1), "luck_n": len(ps),
+            "p_low_pct": round(min(sum(dist[:h + 1]), 1.0) * 100, 1),
+            "p_high_pct": round(min(sum(dist[h:]), 1.0) * 100, 1)}
 
 
 def tonight(st, day, picks, pool=None):

@@ -11,8 +11,11 @@ It only reads files. It checks:
     match the prices, no "ادخل" while the market gate is closed, no stock open twice in one book, closed trades
     exiting on a trading day, تنبؤ chances inside the model's own calibration table, a judged تنبؤ list that is
     the list the page shows
+  * 2.21.0, the owner's top priority: تنبؤ / التوقعات / توقع بكرة carry the last finished session's night, every
+    past day is judged once and only after its next session, and no live day waits unjudged for long
   * no API key or token pasted into docs/ or data/
 """
+import datetime as dt
 import json
 import os
 import re
@@ -199,6 +202,80 @@ def check_jumpcast(jc, study, rep):
             rep.err("jumpcast", f"{d.get('date')}: more hits than picks")
 
 
+DAILY = ("jumpcast", "forecast", "nextday")   # the owner's daily lists: their night must follow the market's
+CLOSE_HOUR = 15                               # Cairo: after 15:00 on a trading day today's session is finished
+GRACE_H = 14                                  # hours after the close for the evening runs to book the night
+
+
+def last_session(now, is_td):
+    """The last EGX session that has finished at `now` (an aware datetime), in Cairo time."""
+    try:
+        from zoneinfo import ZoneInfo
+        loc = now.astimezone(ZoneInfo("Africa/Cairo"))
+    except Exception:  # noqa: BLE001 - no tz database: Egypt's winter offset is close enough for a day count
+        loc = now.astimezone(dt.timezone(dt.timedelta(hours=2)))
+    d = loc.date()
+    if is_td(d) and loc.hour >= CLOSE_HOUR:
+        return d
+    d -= dt.timedelta(days=1)
+    while not is_td(d):
+        d -= dt.timedelta(days=1)
+    return d
+
+
+def _hours_since_close(now, day):
+    close = dt.datetime(day.year, day.month, day.day, CLOSE_HOUR, tzinfo=dt.timezone(dt.timedelta(hours=2)))
+    return (now - close).total_seconds() / 3600
+
+
+def sessions_after(day, last, is_td):
+    """How many sessions finished after `day` up to and including `last` (0 when day is the last one)."""
+    d, n = dt.date.fromisoformat(str(day)[:10]), 0
+    while d < last:
+        d += dt.timedelta(days=1)
+        n += 1 if is_td(d) else 0
+    return n
+
+
+def check_daily(files, rep, now, is_td):
+    """files: {"jumpcast": json, "forecast": json, "nextday": json}. Warn when tonight's list is one session behind
+    in the evening (the runs may not have landed yet), error by the next morning or when two or more behind, when a day is booked
+    twice, judged before its next session, or still unjudged more than two sessions later."""
+    if not is_td:
+        return
+    last = last_session(now, is_td)
+    for name in DAILY:
+        j = files.get(name)
+        if not j:
+            rep.err("daily", f"{name}.json is missing")
+            continue
+        t = (j.get("tonight") or {}).get("date")
+        if not t:
+            rep.err("daily", f"{name}: no tonight list")
+        else:
+            lag = sessions_after(t, last, is_td)
+            if lag >= 2 or (lag == 1 and _hours_since_close(now, last) > GRACE_H):
+                rep.err("daily", f"{name}: tonight is {t}, {lag} session(s) behind the last finished session {last}")
+            elif lag == 1:
+                rep.warn("daily", f"{name}: tonight is {t}; the {last} night is not booked yet")
+        if name == "forecast":   # forecast judges 1 and 5 sessions on its own fields; its freshness is enough here
+            continue
+        seen = {}
+        for d in j.get("days") or []:
+            day = d.get("date")
+            if not day or d.get("void"):
+                continue
+            seen[day] = seen.get(day, 0) + 1
+            gone = sessions_after(day, last, is_td)
+            if d.get("done") and gone < 1:
+                rep.err("daily", f"{name}: {day} was judged before its next session finished")
+            elif not d.get("done") and gone > 2:
+                rep.err("daily", f"{name}: {day} is still not judged {gone} sessions later")
+        for day, k in seen.items():
+            if k > 1:
+                rep.err("daily", f"{name}: {day} is booked {k} times")
+
+
 def check_secrets(root, rep):
     for top in ("docs", "data"):
         for d, _, fs in os.walk(os.path.join(root, top)):
@@ -213,7 +290,7 @@ def check_secrets(root, rep):
                     continue
 
 
-def run(root=ROOT):
+def run(root=ROOT, now=None):
     rep = Report()
     check_markers(root, rep)
     check_versions(root, rep)
@@ -234,6 +311,10 @@ def run(root=ROOT):
         check_jumpcast(_load(root, "docs/jumpcast.json"), _load(root, "docs/jumpcast_study.json"), rep)
     except (ValueError, OSError) as e:
         rep.err("load", f"jumpcast: {e}")
+    try:
+        check_daily({n: _load(root, f"docs/{n}.json") for n in DAILY}, rep, now or dt.datetime.now(dt.timezone.utc), is_td)
+    except (ValueError, OSError) as e:
+        rep.err("load", f"daily lists: {e}")
     check_secrets(root, rep)
     return rep
 

@@ -60,7 +60,7 @@ def build(sig, emp, jc, desk, now=None):
     lv = jc.get("live") or {}
     rows.append(_row("jumpcast", "تنبؤ", "نسبة الأسهم اللي قفزت 5%+ فعلًا مقابل اللي النموذج وعد بيه",
                      lv.get("days"), NEED_DAYS, lv.get("hit_pct"), lv.get("expected_pct"), "%",
-                     pending=sum(1 for d in jc.get("days") or [] if not d.get("done"))))
+                     pending=sum(1 for d in jc.get("days") or [] if not d.get("done") and not d.get("void"))))
 
     # 2.0.3: the «don't enter» voice (market gate / committee «راقب» and «رفض»): the setups it kept us out of,
     # followed on paper by Shady with the journal's own rules (employee.json whatif). If they lose on average the
