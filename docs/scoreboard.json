@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-16T12:44Z",
+ "generated": "2026-12-16T13:00Z",
  "rows": [
   {
    "key": "shady",
@@ -19,15 +19,15 @@
    "key": "committee",
    "who": "اللجنة",
    "what": "كروت النظام على الورق: متوسط الصفقة قبل العمولة مقابل أي سهم",
-   "n": 14,
+   "n": 16,
    "need": 30,
-   "value": -5.54,
+   "value": -5.44,
    "base": 1.05,
    "unit": "%",
    "better": "higher",
    "status": "early",
    "verdict_ar": "لسه بدري على أي حكم (محتاج 30 على الأقل)",
-   "pending": 21
+   "pending": 24
   },
   {
    "key": "ideas",
@@ -55,15 +55,15 @@
    "better": "higher",
    "status": "none",
    "verdict_ar": "لسه مفيش حاجة اتحكم عليها",
-   "pending": 3
+   "pending": 4
   },
   {
    "key": "jumpcast",
    "who": "تنبؤ",
    "what": "نسبة الأسهم اللي قفزت 5%+ فعلًا مقابل اللي النموذج وعد بيه",
-   "n": 3,
+   "n": 4,
    "need": 20,
-   "value": 4.2,
+   "value": 3.1,
    "base": 11.3,
    "unit": "%",
    "better": "higher",
@@ -98,13 +98,63 @@
    "better": "higher",
    "status": "none",
    "verdict_ar": "لسه مفيش حاجة اتحكم عليها",
-   "pending": 21
+   "pending": 24
   }
  ],
  "head_ar": "1 من 7 عندهم سجل كفاية للمقارنة؛ الباقي لسه بدري.",
  "note_ar": "معلومة بس: اللوحة دي ما بتغيّرش أي قاعدة ولا بتفتح صفقة. أي رقم فوق المقارنة قبل الحد الأدنى ممكن يكون صدفة.",
  "daychange": {
   "cur": {
+   "date": "2026-12-16",
+   "regime": "bear",
+   "breadth": 13.5,
+   "index": -1.11,
+   "gate": true,
+   "watch": [
+    "ABUK.CA",
+    "ARAB.CA",
+    "ARCC.CA",
+    "ASPI.CA",
+    "BTFH.CA",
+    "CNFN.CA",
+    "COSG.CA",
+    "CPME.CA",
+    "DTPP.CA",
+    "INFI.CA",
+    "MBEG.CA",
+    "SNFC.CA",
+    "SWDY.CA",
+    "TWSA.CA",
+    "ZEOT.CA"
+   ],
+   "buy": 0,
+   "open": 1,
+   "jc": [
+    "LCSW.CA",
+    "INFI.CA",
+    "GTWL.CA",
+    "TWSA.CA",
+    "ASCM.CA",
+    "RUBX.CA",
+    "MPRC.CA",
+    "KZPC.CA"
+   ],
+   "pool": [
+    170,
+    170
+   ],
+   "stale": 0
+  },
+  "lines": [
+   "اتجاه السوق زي ما هو: هابط.",
+   "الأسهم اللي فوق متوسط 50 يوم: 18% ← 14% (ضعفت).",
+   "باب الدخول لسه مقفول.",
+   "دخلوا القايمة: ABUK، ARAB، ARCC، ASPI، BTFH، CNFN و6 كمان • خرجوا منها: AIFI، BINV، EFID، MENA، RUBX، SKPC و1 كمان.",
+   "تنبؤ سجّل 8 سهم للجلسة الجاية، منهم 4 كانوا في قايمة امبارح."
+  ],
+  "since": "2026-12-15",
+  "note_ar": "ملاحظة بيكتبها الفريق من سجلاته بس. معلومة، مش توصية، وما بتغيّرش أي قاعدة.",
+  "prev": {
    "date": "2026-12-15",
    "regime": "bear",
    "breadth": 17.6,
@@ -139,11 +189,6 @@
     170
    ],
    "stale": 1
-  },
-  "lines": [
-   "أول ملاحظة للفريق: السوق هابط، وباب الدخول مقفول."
-  ],
-  "since": null,
-  "note_ar": "ملاحظة بيكتبها الفريق من سجلاته بس. معلومة، مش توصية، وما بتغيّرش أي قاعدة."
+  }
  }
 }
