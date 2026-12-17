@@ -1558,7 +1558,9 @@ function bindOfficeTask(){const pick=k=>{try{store.set('otask',k)}catch(e){}docu
 const ISSUE_NEW='https://github.com/ziadjksi-creator/egx-signals/issues/new';
 function jlist(k){try{const v=JSON.parse(store.get(k,'[]'));return Array.isArray(v)?v.filter(x=>x&&typeof x.text==='string'):[]}catch(e){return []}}
 function teachTopic(){return store.get('teach_topic','')||(DATA&&DATA.teach_private?'':'egx-shady-teach-7f3a91c2')}
-function issueURL(msg){return ISSUE_NEW+'?title='+encodeURIComponent('[للفريق] '+String(msg).replace(/\s+/g,' ').slice(0,70))+'&body='+encodeURIComponent(msg)}
+function ideaOf(msg){const m=/^\[[^\]@]*@([^\]]+)\]/.exec(msg||''),D=(EMP||{}).design;if(!m||!D)return null;return (D.proposals||[]).concat(D.ideas||[]).find(p=>String(p.id)===m[1].trim())||null}
+function readable(msg){const[w,t]=taskWho(msg),i=ideaOf(msg);return `${w}: ${t}${i?` على «${String(i.title).slice(0,60)}»`:''}`}
+function issueURL(msg){return ISSUE_NEW+'?title='+encodeURIComponent('[للفريق] '+readable(msg).replace(/\s+/g,' ').slice(0,110))+'&body='+encodeURIComponent(msg)}
 function noteSent(msg,via){const a=jlist('taught').filter(x=>x.text!==msg);a.push({text:msg,date:cairoParts(new Date()).date,via});store.set('taught',JSON.stringify(a.slice(-20)));
   store.set('pending_sends',JSON.stringify(jlist('pending_sends').filter(x=>x.text!==msg)))}
 function keepPending(msg,name,why){const q=jlist('pending_sends').filter(x=>x.text!==msg);q.push({text:msg,name,why,date:cairoParts(new Date()).date});store.set('pending_sends',JSON.stringify(q.slice(-30)))}
@@ -1576,7 +1578,7 @@ async function flushPending(){const q=jlist('pending_sends'),topic=teachTopic();
   if(n){toast(`اتبعت ${n} رد كان مستني ✓`);reHouse()}}
 window.addEventListener('online',()=>{PTRY=0;flushPending()});
 function pendingBox(){const q=jlist('pending_sends');if(!q.length)return '';
-  return `<h2>⏳ ردود مستنية تتبعت <small>${q.length}</small></h2><div class="glass note" id="pendbox">${q.map(x=>{const[w,t]=taskWho(x.text);return `<div class="row" style="display:block"><div><b>${esc(x.name||w)}</b>: ${esc(t)}</div>
+  return `<h2>⏳ ردود مستنية تتبعت <small>${q.length}</small></h2><div class="glass note" id="pendbox">${q.map(x=>{const[w,t]=taskWho(x.text),i=ideaOf(x.text);return `<div class="row" style="display:block"><div><b>${esc(x.name||w)}</b>: ${esc(t)}${i?` <span class="m">على «${esc(String(i.title).slice(0,70))}»</span>`:''}</div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><a class="btn" style="text-decoration:none" href="${esc(issueURL(x.text))}" target="_blank" rel="noopener" data-ghsend="${esc(x.text)}">📨 ابعته عن طريق GitHub</a><button class="btn ghost" data-retry="${esc(x.text)}">🔁 جرّب تاني</button></div></div>`}).join('')}
    <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">خدمة الإرسال السريع رافضة الرسايل دلوقتي، فردك محفوظ هنا على موبايلك ومش هيضيع. زرار GitHub بيفتحلك صفحة فيها الرد جاهز: دوس <b>Submit new issue</b> والفريق يقراه في جولته الجاية (الصفحة دي ظاهرة للناس زي باقي المشروع).</div></div>`}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-ghsend]');if(g){buzz();try{noteSent(g.dataset.ghsend,'github')}catch(x){}setTimeout(reHouse,400);return}
