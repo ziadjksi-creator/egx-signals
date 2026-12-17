@@ -407,11 +407,11 @@
   "picks": [
    {
     "s": "TWSA.CA",
-    "score": 0.3573,
-    "chance_pct": 23.8,
-    "base_pct": 5.32,
-    "avg_next_pct": 1.06,
-    "avg_open_close_pct": 0.59,
+    "score": 0.2994,
+    "chance_pct": 18.1,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.71,
+    "avg_open_close_pct": 0.4,
     "why": {
      "r1": 9.7,
      "vol_x": 5.6,
@@ -421,11 +421,11 @@
    },
    {
     "s": "ASCM.CA",
-    "score": 0.1737,
-    "chance_pct": 14.2,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.44,
-    "avg_open_close_pct": 0.28,
+    "score": 0.1542,
+    "chance_pct": 11.1,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.2,
+    "avg_open_close_pct": 0.12,
     "why": {
      "r1": -1.6,
      "vol_x": 0.7,
@@ -435,11 +435,11 @@
    },
    {
     "s": "RUBX.CA",
-    "score": 0.1396,
+    "score": 0.144,
     "chance_pct": 11.1,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.14,
-    "avg_open_close_pct": 0.08,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.2,
+    "avg_open_close_pct": 0.12,
     "why": {
      "r1": -35.0,
      "vol_x": 4.8,
@@ -449,25 +449,25 @@
    },
    {
     "s": "GTWL.CA",
-    "score": 0.1106,
-    "chance_pct": 11.1,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.14,
-    "avg_open_close_pct": 0.08,
+    "score": 0.0848,
+    "chance_pct": 8.4,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.21,
+    "avg_open_close_pct": 0.11,
     "why": {
      "r1": 1.2,
-     "vol_x": 0.5,
-     "rsi": 47.0,
+     "vol_x": 0.4,
+     "rsi": 45.0,
      "d_hi20": -27.1
     }
    },
    {
     "s": "LCSW.CA",
-    "score": 0.1039,
-    "chance_pct": 11.1,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.14,
-    "avg_open_close_pct": 0.08,
+    "score": 0.0774,
+    "chance_pct": 8.4,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.21,
+    "avg_open_close_pct": 0.11,
     "why": {
      "r1": -5.7,
      "vol_x": 1.7,
@@ -476,26 +476,12 @@
     }
    },
    {
-    "s": "KZPC.CA",
-    "score": 0.0899,
-    "chance_pct": 8.3,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.16,
-    "avg_open_close_pct": 0.07,
-    "why": {
-     "r1": -2.2,
-     "vol_x": 0.5,
-     "rsi": 31.0,
-     "d_hi20": -25.7
-    }
-   },
-   {
     "s": "FWRY.CA",
-    "score": 0.086,
-    "chance_pct": 8.3,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.16,
-    "avg_open_close_pct": 0.07,
+    "score": 0.0742,
+    "chance_pct": 8.4,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.21,
+    "avg_open_close_pct": 0.11,
     "why": {
      "r1": 4.9,
      "vol_x": 2.1,
@@ -504,23 +490,37 @@
     }
    },
    {
-    "s": "MBEG.CA",
-    "score": 0.0838,
-    "chance_pct": 8.3,
-    "base_pct": 5.32,
-    "avg_next_pct": 0.16,
-    "avg_open_close_pct": 0.07,
+    "s": "ELEC.CA",
+    "score": 0.0707,
+    "chance_pct": 8.4,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.21,
+    "avg_open_close_pct": 0.11,
     "why": {
-     "r1": -2.1,
+     "r1": 3.4,
+     "vol_x": 6.0,
+     "rsi": 43.0,
+     "d_hi20": -7.3
+    }
+   },
+   {
+    "s": "KZPC.CA",
+    "score": 0.0689,
+    "chance_pct": 5.6,
+    "base_pct": 5.35,
+    "avg_next_pct": 0.18,
+    "avg_open_close_pct": 0.12,
+    "why": {
+     "r1": -2.2,
      "vol_x": 0.5,
-     "rsi": 50.0,
-     "d_hi20": -24.6
+     "rsi": 31.0,
+     "d_hi20": -25.7
     }
    }
   ],
   "pool": {
-   "n": 171,
-   "of": 171
+   "n": 170,
+   "of": 170
   },
   "booked": [
    "TWSA.CA",
@@ -534,19 +534,19 @@
   ]
  },
  "study": {
-  "trained_until": "2022-09-11",
-  "oos_days": 1036,
-  "base_rate_pct": 5.32,
-  "auc": 0.685,
+  "trained_until": "2022-11-21",
+  "oos_days": 986,
+  "base_rate_pct": 5.35,
+  "auc": 0.686,
   "top": {
-   "n": 8264,
+   "n": 7866,
    "hit_pct": 14.3,
-   "lift": 2.69,
-   "avg_next_pct": 0.39,
-   "avg_open_close_pct": 0.2,
-   "net_open_close_pct": -1.0,
-   "t_net": -13.37,
-   "gap_share_pct": 48.0
+   "lift": 2.66,
+   "avg_next_pct": 0.41,
+   "avg_open_close_pct": 0.24,
+   "net_open_close_pct": -0.97,
+   "t_net": -12.63,
+   "gap_share_pct": 43.0
   },
   "jump_pct": 5.0,
   "per_day": 8,
@@ -554,8 +554,8 @@
  },
  "pool_check": {
   "date": "2026-12-17",
-  "n": 171,
-  "of": 171,
+  "n": 170,
+  "of": 170,
   "ok": true
  }
 }
