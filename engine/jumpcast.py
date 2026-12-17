@@ -264,4 +264,8 @@ def tonight(st, day, picks, pool=None):
     booked = next((d for d in st.get("days") or [] if d.get("date") == day and not d.get("void")), None)
     if booked and {x["s"] for x in booked["picks"]} != {x["s"] for x in picks}:
         out["booked"] = [x["s"] for x in booked["picks"]]
+    elif booked:   # 2.22.0: same list, but a retrain in between can move a chance (14.0% shown, 14.5% judged)
+        bc = {x["s"]: x.get("chance_pct") for x in booked["picks"]}
+        out["picks"] = [dict(x, booked_pct=bc[x["s"]]) if bc.get(x["s"]) is not None and bc[x["s"]] != x.get("chance_pct")
+                        else x for x in picks]
     return out

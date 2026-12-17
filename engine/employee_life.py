@@ -105,7 +105,7 @@ def log_push(log, e, look=8):
 
 
 def run_experiment(key, title, horizon, dfs):
-    hit, base = [], []
+    hit, base, when = [], [], set()
     for d in dfs.values():
         if len(d) < 260:
             continue
@@ -114,6 +114,7 @@ def run_experiment(key, title, horizon, dfs):
         ok = ~np.isnan(f)
         hit.append(f[ok & m])
         base.append(f[ok])
+        when.update(d.index[ok & m])
     if not hit:
         return None
     h, b = np.concatenate(hit), np.concatenate(base)
@@ -125,7 +126,8 @@ def run_experiment(key, title, horizon, dfs):
     verdict = ("أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح")
     return {"key": key, "title": title, "horizon": horizon, "n": int(len(h)), "avg_pct": round(h.mean() * 100, 2),
             "base_pct": round(b.mean() * 100, 2), "diff_pct": round(diff * 100, 2), "win_pct": round(float((h > 0).mean()) * 100, 1),
-            "t": round(t, 2), "verdict": verdict}
+            "t": round(t, 2), "verdict": verdict, "days": len(when),
+            "t_eff": (te := shady_mind.strict_t(t, len(h), horizon, len(when))), "verdict_strict": shady_mind.strict_verdict(te)}
 
 
 # ---------- what if I had entered ----------
@@ -380,7 +382,8 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
             msg = (f"نتيجة التجربة: {r['verdict']} (متوسط {r.get('avg_pct')}% مقابل {r.get('base_pct')}% لأي يوم عادي، على {r['n']} حالة)"
                    if r.get("avg_pct") is not None else f"نتيجة التجربة: {r['verdict']}")
             act("experiment", msg, XP["experiment"], "board")
-            st["notebook"].append({"date": today, "from": "تجربة", "lesson": f"{r['title']} → {r['verdict']}"})
+            st["notebook"].append({"date": today, "from": "تجربة", "lesson": f"{r['title']} → {r['verdict']}"
+                                   + (f" ({r['verdict_strict']})" if r.get("verdict_strict") else "")})
     # 5) ideas go to the draft, never into the rules: Claude reviews the draft every two days
     ideas = draft_ideas(st, log, key, today)
     for i in ideas:

@@ -9,6 +9,7 @@
   stock's history the same day. Results go to his notebook; nothing here can touch the trading rules.
 """
 import json
+import math
 import os
 import re
 import urllib.error
@@ -413,9 +414,33 @@ def valid_idea(idea):
     return {"title": str(idea["title"])[:160], "when": when, "horizon": h} if when else None
 
 
+STRICT_T = 3.0   # the same bar as the plain verdict, applied to the honest (de-overlapped) t
+
+
+def strict_t(t, n, horizon, days=None):
+    """2.22.0 team capability: an honest t for a side experiment. Rows of an h-day forward return overlap (day 1's
+    5-day window shares 4 days with day 2's) and stocks that move together share days, so n rows hold at most
+    n/h independent windows and never more than the number of distinct days. The plain t treats all n as
+    independent and comes out ~sqrt(h) times too big. Information only: it changes no rule and no pick."""
+    if t is None or not n:
+        return None
+    n_eff = n / max(1, int(horizon or 1))
+    if days:
+        n_eff = min(n_eff, float(days))
+    n_eff = max(1.0, n_eff)
+    return round(float(t) * math.sqrt(n_eff / n), 2)
+
+
+def strict_verdict(t_eff):
+    if t_eff is None:
+        return None
+    return ("ثابت حتى بعد التصحيح" if t_eff >= STRICT_T else "عكسه ثابت حتى بعد التصحيح" if t_eff <= -STRICT_T
+            else "مش ثابت بعد التصحيح")
+
+
 def run_idea(idea, dfs):
     """Forward return after the days that meet every condition vs. after any day, over every stock."""
-    hit, base = [], []
+    hit, base, when = [], [], set()
     for d in dfs.values():
         if len(d) < 260:
             continue
@@ -432,6 +457,7 @@ def run_idea(idea, dfs):
         ok = ~np.isnan(f)
         hit.append(f[ok & m])
         base.append(f[ok])
+        when.update(d.index[ok & m])
     if not hit:
         return None
     a, b = np.concatenate(hit), np.concatenate(base)
@@ -439,9 +465,11 @@ def run_idea(idea, dfs):
         return {"n": int(len(a)), "verdict": "عينة صغيرة"}
     diff = float(a.mean() - b.mean())
     t = diff / (a.std(ddof=1) / np.sqrt(len(a))) if a.std() > 0 else 0.0
+    te = strict_t(t, len(a), idea["horizon"], len(when))
     return {"n": int(len(a)), "avg_pct": round(a.mean() * 100, 2), "base_pct": round(b.mean() * 100, 2),
             "diff_pct": round(diff * 100, 2), "win_pct": round(float((a > 0).mean()) * 100, 1), "t": round(float(t), 2),
-            "verdict": "أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح"}
+            "verdict": "أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح",
+            "days": len(when), "t_eff": te, "verdict_strict": strict_verdict(te)}
 
 
 def describe_idea(idea):

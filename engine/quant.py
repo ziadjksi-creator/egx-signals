@@ -269,7 +269,8 @@ def regime(st, dfs):
             continue
         seen.add(k)
         when = [w for w in p["when"] if w["f"] != "mkt_breadth"][:2] + [{"f": "mkt_breadth", "op": "<", "v": 40.0}]
-        v = {"title": f"{_short(p['title'], 70)} في سوق نازل", "when": when, "horizon": p["horizon"]}
+        base_t = _short(p["title"].replace(" في سوق نازل", ""), 70)   # 2.22.0: a cut of a cut said «في سوق نازل في سوق نازل»
+        v = {"title": f"{base_t} في سوق نازل", "when": when, "horizon": p["horizon"]}
         r = sm.run_idea(v, dfs)
         sd = st.setdefault("shadia", {})
         sd["tests_total"] = int(sd.get("tests_total", 0)) + 1   # every cut tried is one more try behind the bar
