@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-17T12:47Z",
+ "generated": "2026-12-17T13:03Z",
  "rows": [
   {
    "key": "shady",
@@ -19,29 +19,29 @@
    "key": "committee",
    "who": "اللجنة",
    "what": "كروت النظام على الورق: متوسط الصفقة قبل العمولة مقابل أي سهم",
-   "n": 16,
+   "n": 17,
    "need": 30,
-   "value": -5.44,
+   "value": -5.42,
    "base": 1.05,
    "unit": "%",
    "better": "higher",
    "status": "early",
    "verdict_ar": "لسه بدري على أي حكم (محتاج 30 على الأقل)",
-   "pending": 24
+   "pending": 31
   },
   {
    "key": "ideas",
    "who": "أفكار شادي",
    "what": "الأفكار اللي عدّت شاديه على الورق: متوسط الصفقة مقابل صفر",
-   "n": 5,
+   "n": 10,
    "need": 30,
-   "value": -5.97,
+   "value": -3.56,
    "base": 0.0,
    "unit": "%",
    "better": "higher",
    "status": "early",
    "verdict_ar": "لسه بدري على أي حكم (محتاج 30 على الأقل)",
-   "pending": 12
+   "pending": 11
   },
   {
    "key": "desk",
@@ -55,16 +55,16 @@
    "better": "higher",
    "status": "none",
    "verdict_ar": "لسه مفيش حاجة اتحكم عليها",
-   "pending": 4
+   "pending": 5
   },
   {
    "key": "jumpcast",
    "who": "تنبؤ",
    "what": "نسبة الأسهم اللي قفزت 5%+ فعلًا مقابل اللي النموذج وعد بيه",
-   "n": 4,
+   "n": 5,
    "need": 20,
-   "value": 3.1,
-   "base": 11.3,
+   "value": 5.0,
+   "base": 11.4,
    "unit": "%",
    "better": "higher",
    "status": "early",
@@ -98,13 +98,63 @@
    "better": "higher",
    "status": "none",
    "verdict_ar": "لسه مفيش حاجة اتحكم عليها",
-   "pending": 24
+   "pending": 31
   }
  ],
  "head_ar": "1 من 7 عندهم سجل كفاية للمقارنة؛ الباقي لسه بدري.",
  "note_ar": "معلومة بس: اللوحة دي ما بتغيّرش أي قاعدة ولا بتفتح صفقة. أي رقم فوق المقارنة قبل الحد الأدنى ممكن يكون صدفة.",
  "daychange": {
   "cur": {
+   "date": "2026-12-17",
+   "regime": "bear",
+   "breadth": 17.3,
+   "index": -0.52,
+   "gate": true,
+   "watch": [
+    "ACAP.CA",
+    "ADIB.CA",
+    "COMI.CA",
+    "CPME.CA",
+    "ETEL.CA",
+    "FWRY.CA",
+    "MFPC.CA",
+    "ORWE.CA",
+    "PHGC.CA",
+    "PRMH.CA",
+    "QNBE.CA",
+    "SDTI.CA",
+    "TMGH.CA",
+    "TWSA.CA",
+    "ZMID.CA"
+   ],
+   "buy": 0,
+   "open": 1,
+   "jc": [
+    "TWSA.CA",
+    "ASCM.CA",
+    "RUBX.CA",
+    "AFDI.CA",
+    "LCSW.CA",
+    "FWRY.CA",
+    "GTWL.CA",
+    "KZPC.CA"
+   ],
+   "pool": [
+    168,
+    168
+   ],
+   "stale": 0
+  },
+  "lines": [
+   "اتجاه السوق زي ما هو: هابط.",
+   "الأسهم اللي فوق متوسط 50 يوم: 14% ← 17% (اتحسنت).",
+   "باب الدخول لسه مقفول.",
+   "دخلوا القايمة: ACAP، ADIB، COMI، ETEL، FWRY، MFPC و7 كمان • خرجوا منها: ABUK، ARAB، ARCC، ASPI، BTFH، COSG و7 كمان.",
+   "تنبؤ سجّل 8 سهم للجلسة الجاية، منهم 6 كانوا في قايمة امبارح."
+  ],
+  "since": "2026-12-16",
+  "note_ar": "ملاحظة بيكتبها الفريق من سجلاته بس. معلومة، مش توصية، وما بتغيّرش أي قاعدة.",
+  "prev": {
    "date": "2026-12-16",
    "regime": "bear",
    "breadth": 13.7,
@@ -144,11 +194,6 @@
     168
    ],
    "stale": 1
-  },
-  "lines": [
-   "أول ملاحظة للفريق: السوق هابط، وباب الدخول مقفول."
-  ],
-  "since": null,
-  "note_ar": "ملاحظة بيكتبها الفريق من سجلاته بس. معلومة، مش توصية، وما بتغيّرش أي قاعدة."
+  }
  }
 }
