@@ -1,0 +1,51 @@
+study done 184 s
+{
+ "summary": {
+  "A": {
+   "brier": 0.24436,
+   "cal": 2.07,
+   "weak_said": 40.6,
+   "weak_real": 41.6,
+   "strong_said": 40.6,
+   "strong_real": 43.0,
+   "n": 198872,
+   "weak_n": 47427
+  },
+  "B": {
+   "brier": 0.24402,
+   "cal": 1.74,
+   "weak_said": 38.9,
+   "weak_real": 41.6,
+   "strong_said": 41.9,
+   "strong_real": 43.0,
+   "n": 198872,
+   "weak_n": 47427
+  },
+  "C": {
+   "brier": 0.24414,
+   "cal": 2.17,
+   "weak_said": 40.2,
+   "weak_real": 41.6,
+   "strong_said": 41.2,
+   "strong_real": 43.0,
+   "n": 198872,
+   "weak_n": 47427
+  }
+ },
+ "verdict": {
+  "B": {
+   "years_better": "5/7",
+   "brier_better": true,
+   "weak_gap_before": 1.0,
+   "weak_gap_after": 2.7,
+   "adopt": false
+  },
+  "C": {
+   "years_better": "2/7",
+   "brier_better": true,
+   "weak_gap_before": 1.0,
+   "weak_gap_after": 1.4,
+   "adopt": false
+  }
+ }
+}
