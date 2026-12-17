@@ -82,8 +82,7 @@ for yr in yrs:
     pB = sig(lg(pA) + shiftB)
     # C: last-5-session move in 3 bands
     c1, c2 = np.quantile(prior["r5"], [1 / 3, 2 / 3])
-    band = lambda v: np.digitize(v, [c1, c2])   # noqa: E731
-    pb, tb = band(prior["r5"].to_numpy()), band(te["r5"].to_numpy())
+    pb, tb = np.digitize(prior["r5"].to_numpy(), [c1, c2]), np.digitize(te["r5"].to_numpy(), [c1, c2])
     sh = {k: lg(prior["y"].to_numpy()[pb == k].mean()) - lg(b_all) for k in range(3)}
     pC = sig(lg(pA) + np.vectorize(sh.get)(tb))
     y = te["y"].to_numpy()
