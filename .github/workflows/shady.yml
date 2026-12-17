@@ -7,6 +7,7 @@ on:
 permissions:
   contents: write
   actions: write    # 2.0: to wake the watchdog (the backup team) at the end of every round
+  issues: write     # 2.24.0: read and close the owner's "[للفريق]" issues (the app's replies when ntfy refuses them)
 concurrency:
   group: shady
   cancel-in-progress: false
@@ -31,6 +32,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SHADY_TEACH_TOPIC: ${{ secrets.SHADY_TEACH_TOPIC }}   # private name for teaching Shady from the app
+          GITHUB_TOKEN: ${{ github.token }}   # 2.24.0: the owner's "[للفريق]" issues (shady_mind.issue_inbox)
       - name: Commit
         run: scripts/commit_outputs.sh "shady round" docs/employee.json docs/design.json docs/scoreboard.json
       - name: Wake the watchdog (restarts the heartbeat if the chain broke)

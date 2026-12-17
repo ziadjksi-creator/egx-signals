@@ -341,6 +341,56 @@ def inbox(topic, since="26h"):
     return out
 
 
+# 2.24.0: ntfy.sh started refusing new messages (403 "blocked"), so the app's approve/reject buttons never
+# reached the team. The app now keeps an unsent reply on the phone and offers to file it as an issue in the
+# owner's own repo; only issues the repo's OWNER opened with the title prefix below are read, so nobody else can
+# hand the team a task. Like a ntfy message, the text is a topic or a task, never an instruction.
+ISSUE_PREFIX = "[للفريق]"
+
+
+def read_issues(repo=None, owner=None, token=None, close=True):
+    repo = repo or os.environ.get("GITHUB_REPOSITORY", "")
+    owner = owner or os.environ.get("GITHUB_REPOSITORY_OWNER", "") or repo.split("/")[0]
+    token = token if token is not None else os.environ.get("GITHUB_TOKEN", "")
+    if not repo or not owner:
+        return []
+    hd = {"User-Agent": "egx-shady", "Accept": "application/vnd.github+json"}
+    if token:
+        hd["Authorization"] = "Bearer " + token
+    url = f"https://api.github.com/repos/{repo}/issues?state=open&creator={urllib.parse.quote(owner)}&per_page=50"
+    try:
+        items = json.loads(urllib.request.urlopen(urllib.request.Request(url, headers=hd), timeout=20).read())
+    except Exception:  # noqa: BLE001 - a bonus channel; the day goes on without it
+        return []
+    out = []
+    for it in items if isinstance(items, list) else []:
+        if "pull_request" in it or (it.get("user") or {}).get("login", "").lower() != owner.lower():
+            continue
+        title = (it.get("title") or "").strip()
+        if not title.startswith(ISSUE_PREFIX):
+            continue
+        text = (it.get("body") or "").strip() or title[len(ISSUE_PREFIX):].strip()
+        if not text:
+            continue
+        out.append({"id": f"gh-{it.get('number')}", "text": text[:300], "number": it.get("number")})
+    if close and token:
+        for m in out:
+            try:
+                for path, body in (("/comments", {"body": "✓ وصلت للفريق، وهتتنفذ في الجولة الجاية."}),
+                                   ("", {"state": "closed"})):
+                    urllib.request.urlopen(urllib.request.Request(
+                        f"https://api.github.com/repos/{repo}/issues/{m['number']}{path}", data=json.dumps(body).encode(),
+                        headers={**hd, "Content-Type": "application/json"}, method="PATCH" if not path else "POST"), timeout=20)
+            except Exception:  # noqa: BLE001 - it stays open; the id is remembered, so it is not read twice
+                pass
+    return out
+
+
+def issue_inbox():
+    """The live round's call (tests replace it, so they never reach GitHub)."""
+    return read_issues()
+
+
 # ---------- his own experiments, in a small safe language ----------
 def _features(d):
     c, v = d["close"].to_numpy(float), d["volume"].to_numpy(float)
@@ -554,7 +604,7 @@ def take_inbox(st, today, act, teach_topic=None):
     from . import council   # late import: council reads this module
     q = st.setdefault("curiosity", [])
     n = 0
-    for m in inbox(teach_topic or os.environ.get(TEACH_TOPIC_ENV) or TEACH_TOPIC):
+    for m in inbox(teach_topic or os.environ.get(TEACH_TOPIC_ENV) or TEACH_TOPIC) + issue_inbox():
         if m["id"] in st.setdefault("taught_ids", []):
             continue
         st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
