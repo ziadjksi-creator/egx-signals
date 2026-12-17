@@ -448,20 +448,6 @@
     }
    },
    {
-    "s": "AFDI.CA",
-    "score": 0.0934,
-    "chance_pct": 8.5,
-    "base_pct": 5.36,
-    "avg_next_pct": 0.18,
-    "avg_open_close_pct": 0.1,
-    "why": {
-     "r1": 0.8,
-     "vol_x": 0.3,
-     "rsi": 48.0,
-     "d_hi20": -15.0
-    }
-   },
-   {
     "s": "LCSW.CA",
     "score": 0.0864,
     "chance_pct": 8.5,
@@ -477,7 +463,7 @@
    },
    {
     "s": "FWRY.CA",
-    "score": 0.0857,
+    "score": 0.0852,
     "chance_pct": 8.5,
     "base_pct": 5.36,
     "avg_next_pct": 0.18,
@@ -491,15 +477,15 @@
    },
    {
     "s": "GTWL.CA",
-    "score": 0.0856,
+    "score": 0.0832,
     "chance_pct": 8.5,
     "base_pct": 5.36,
     "avg_next_pct": 0.18,
     "avg_open_close_pct": 0.1,
     "why": {
      "r1": 1.2,
-     "vol_x": 0.5,
-     "rsi": 47.0,
+     "vol_x": 0.4,
+     "rsi": 45.0,
      "d_hi20": -27.1
     }
    },
@@ -516,12 +502,36 @@
      "rsi": 31.0,
      "d_hi20": -25.7
     }
+   },
+   {
+    "s": "ELEC.CA",
+    "score": 0.0664,
+    "chance_pct": 5.6,
+    "base_pct": 5.36,
+    "avg_next_pct": 0.18,
+    "avg_open_close_pct": 0.12,
+    "why": {
+     "r1": 3.4,
+     "vol_x": 6.0,
+     "rsi": 43.0,
+     "d_hi20": -7.3
+    }
    }
   ],
   "pool": {
    "n": 168,
    "of": 168
-  }
+  },
+  "booked": [
+   "TWSA.CA",
+   "ASCM.CA",
+   "RUBX.CA",
+   "AFDI.CA",
+   "LCSW.CA",
+   "FWRY.CA",
+   "GTWL.CA",
+   "KZPC.CA"
+  ]
  },
  "study": {
   "trained_until": "2022-11-21",
