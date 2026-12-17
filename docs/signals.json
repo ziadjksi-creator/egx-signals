@@ -1,6 +1,6 @@
 {
  "version": "2.22.0",
- "generated_at": "2026-12-17T13:48:38Z",
+ "generated_at": "2026-12-17T13:58:55Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 168,
   "got": 168,
-  "from_tv": 24,
+  "from_tv": 23,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,6 +25,7 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
+   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -135,6 +136,12 @@
    {
     "date": "2025-10-05",
     "ratio": 0.2
+   }
+  ],
+  "GTWL.CA": [
+   {
+    "date": "2026-11-29",
+    "ratio": 0.333333
    }
   ],
   "HDBK.CA": [
@@ -9601,42 +9608,6 @@
   ]
  },
  "levels": {
-  "QNBE.CA": {
-   "support": 55.04,
-   "resistance": 56.97,
-   "pivot": {
-    "p": 56.03,
-    "r1": 57.04,
-    "s1": 54.59
-   },
-   "poc": 53.891,
-   "beta": 0.93,
-   "rs_pct": -2.5
-  },
-  "COMI.CA": {
-   "support": 124.55,
-   "resistance": 127.4,
-   "pivot": {
-    "p": 125.873,
-    "r1": 127.027,
-    "s1": 124.347
-   },
-   "poc": 125.088,
-   "beta": 0.74,
-   "rs_pct": 5.1
-  },
-  "PHGC.CA": {
-   "support": 0.076,
-   "resistance": 0.08,
-   "pivot": {
-    "p": 0.08,
-    "r1": 0.083,
-    "s1": 0.077
-   },
-   "poc": 0.081,
-   "beta": 0.56,
-   "rs_pct": -1.6
-  },
   "TWSA.CA": {
    "support": 7.05,
    "resistance": 8.1,
@@ -9648,66 +9619,6 @@
    "poc": 6.851,
    "beta": 1.54,
    "rs_pct": 18.5
-  },
-  "FWRY.CA": {
-   "support": 17.7,
-   "resistance": 18.5,
-   "pivot": {
-    "p": 18.417,
-    "r1": 19.023,
-    "s1": 17.893
-   },
-   "poc": 18.681,
-   "beta": 1.16,
-   "rs_pct": 3.5
-  },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": null,
-   "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
-   },
-   "poc": 11.254,
-   "beta": 0.38,
-   "rs_pct": 16.0
-  },
-  "PRMH.CA": {
-   "support": 1.81,
-   "resistance": 2.0,
-   "pivot": {
-    "p": 2.023,
-    "r1": 2.057,
-    "s1": 1.967
-   },
-   "poc": 2.059,
-   "beta": 1.81,
-   "rs_pct": -15.0
-  },
-  "ORWE.CA": {
-   "support": 22.62,
-   "resistance": 23.24,
-   "pivot": {
-    "p": 23.933,
-    "r1": 24.857,
-    "s1": 22.567
-   },
-   "poc": 26.039,
-   "beta": 0.61,
-   "rs_pct": -9.0
-  },
-  "ZMID.CA": {
-   "support": 6.01,
-   "resistance": 6.69,
-   "pivot": {
-    "p": 6.66,
-    "r1": 6.84,
-    "s1": 6.3
-   },
-   "poc": 6.65,
-   "beta": 1.52,
-   "rs_pct": -17.5
   },
   "CPME.CA": {
    "support": 35.0,
@@ -9721,18 +9632,6 @@
    "beta": 0.73,
    "rs_pct": 7.9
   },
-  "SDTI.CA": {
-   "support": 82.8,
-   "resistance": 87.85,
-   "pivot": {
-    "p": 90.207,
-    "r1": 93.763,
-    "s1": 84.413
-   },
-   "poc": 85.828,
-   "beta": 0.56,
-   "rs_pct": 17.1
-  },
   "ETEL.CA": {
    "support": 142.0,
    "resistance": 147.0,
@@ -9745,29 +9644,17 @@
    "beta": 1.32,
    "rs_pct": 12.9
   },
-  "ADIB.CA": {
-   "support": 46.02,
-   "resistance": 47.0,
+  "TMGH.CA": {
+   "support": 81.22,
+   "resistance": 86.48,
    "pivot": {
-    "p": 47.333,
-    "r1": 48.067,
-    "s1": 46.067
+    "p": 88.64,
+    "r1": 90.55,
+    "s1": 85.74
    },
-   "poc": 48.588,
-   "beta": 1.06,
-   "rs_pct": -2.9
-  },
-  "ACAP.CA": {
-   "support": 6.0,
-   "resistance": 7.47,
-   "pivot": {
-    "p": 6.907,
-    "r1": 7.283,
-    "s1": 6.563
-   },
-   "poc": 7.013,
-   "beta": 2.09,
-   "rs_pct": -17.7
+   "poc": 87.355,
+   "beta": 1.21,
+   "rs_pct": -2.2
   },
   "MFPC.CA": {
    "support": 34.22,
@@ -9781,17 +9668,137 @@
    "beta": 0.79,
    "rs_pct": -19.3
   },
-  "TMGH.CA": {
-   "support": 81.22,
-   "resistance": 86.48,
+  "QNBE.CA": {
+   "support": 55.04,
+   "resistance": 56.97,
    "pivot": {
-    "p": 88.64,
-    "r1": 90.55,
-    "s1": 85.74
+    "p": 56.03,
+    "r1": 57.04,
+    "s1": 54.59
    },
-   "poc": 87.355,
-   "beta": 1.21,
-   "rs_pct": -2.2
+   "poc": 53.891,
+   "beta": 0.93,
+   "rs_pct": -2.5
+  },
+  "ACAP.CA": {
+   "support": 6.0,
+   "resistance": 7.47,
+   "pivot": {
+    "p": 6.907,
+    "r1": 7.283,
+    "s1": 6.563
+   },
+   "poc": 7.013,
+   "beta": 2.09,
+   "rs_pct": -17.7
+  },
+  "FWRY.CA": {
+   "support": 17.7,
+   "resistance": 18.5,
+   "pivot": {
+    "p": 18.417,
+    "r1": 19.023,
+    "s1": 17.893
+   },
+   "poc": 18.681,
+   "beta": 1.16,
+   "rs_pct": 3.5
+  },
+  "COMI.CA": {
+   "support": 124.55,
+   "resistance": 127.4,
+   "pivot": {
+    "p": 125.873,
+    "r1": 127.027,
+    "s1": 124.347
+   },
+   "poc": 125.088,
+   "beta": 0.74,
+   "rs_pct": 5.1
+  },
+  "SDTI.CA": {
+   "support": 82.8,
+   "resistance": 87.85,
+   "pivot": {
+    "p": 90.207,
+    "r1": 93.763,
+    "s1": 84.413
+   },
+   "poc": 85.828,
+   "beta": 0.56,
+   "rs_pct": 17.1
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
+   "pivot": {
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
+   },
+   "poc": 11.254,
+   "beta": 0.38,
+   "rs_pct": 16.0
+  },
+  "ZMID.CA": {
+   "support": 6.01,
+   "resistance": 6.69,
+   "pivot": {
+    "p": 6.66,
+    "r1": 6.84,
+    "s1": 6.3
+   },
+   "poc": 6.65,
+   "beta": 1.52,
+   "rs_pct": -17.5
+  },
+  "PRMH.CA": {
+   "support": 1.81,
+   "resistance": 2.0,
+   "pivot": {
+    "p": 2.023,
+    "r1": 2.057,
+    "s1": 1.967
+   },
+   "poc": 2.059,
+   "beta": 1.81,
+   "rs_pct": -15.0
+  },
+  "ADIB.CA": {
+   "support": 46.02,
+   "resistance": 47.0,
+   "pivot": {
+    "p": 47.333,
+    "r1": 48.067,
+    "s1": 46.067
+   },
+   "poc": 48.588,
+   "beta": 1.06,
+   "rs_pct": -2.9
+  },
+  "PHGC.CA": {
+   "support": 0.076,
+   "resistance": 0.08,
+   "pivot": {
+    "p": 0.08,
+    "r1": 0.083,
+    "s1": 0.077
+   },
+   "poc": 0.081,
+   "beta": 0.56,
+   "rs_pct": -1.6
+  },
+  "ORWE.CA": {
+   "support": 22.62,
+   "resistance": 23.24,
+   "pivot": {
+    "p": 23.933,
+    "r1": 24.857,
+    "s1": 22.567
+   },
+   "poc": 26.039,
+   "beta": 0.61,
+   "rs_pct": -9.0
   }
  },
  "market_extra": {
@@ -10167,25 +10174,25 @@
    {
     "key": "EGP=X",
     "ar": "الدولار بالجنيه",
-    "last": 54.0,
-    "d1": -0.38,
-    "d20": 0.5,
+    "last": 54.1,
+    "d1": -0.2,
+    "d20": 0.7,
     "date": "2026-12-17"
    },
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3699.7,
-    "d1": 1.67,
-    "d20": -1.1,
+    "last": 3695.3,
+    "d1": 1.55,
+    "d20": -1.2,
     "date": "2026-12-17"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 86.88,
-    "d1": 0.81,
-    "d20": -5.5,
+    "last": 86.98,
+    "d1": 0.93,
+    "d20": -5.4,
     "date": "2026-12-17"
    }
   ]
@@ -10227,9 +10234,9 @@
    },
    {
     "symbol": "GTWL.CA",
-    "mom_pct": 191.1,
+    "mom_pct": 203.8,
     "price": 42.3,
-    "sma200": 36.913
+    "sma200": 35.528
    },
    {
     "symbol": "ICFC.CA",
@@ -10542,14 +10549,14 @@
      "count": 6
     },
     {
-     "name": "sym_triangle",
-     "ar": "المثلث المتماثل",
+     "name": "poc_bounce",
+     "ar": "ارتداد من أكتر سعر اتداول عنده (Volume Profile)",
      "count": 6
     },
     {
-     "name": "poc_bounce",
-     "ar": "ارتداد من أكتر سعر اتداول عنده (Volume Profile)",
-     "count": 5
+     "name": "sym_triangle",
+     "ar": "المثلث المتماثل",
+     "count": 6
     }
    ],
    "bearish_today": [
@@ -10642,7 +10649,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 50.6,
      "hist_trades": 5853,
-     "score": 27.2,
+     "score": 27.1,
      "bear_recent_ar": [],
      "adv": 14291178
     },
@@ -10886,7 +10893,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.6,
      "hist_trades": 9290,
-     "score": 13.0,
+     "score": 12.9,
      "bear_recent_ar": [],
      "adv": 169096265
     },
@@ -10910,7 +10917,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.6,
      "hist_trades": 9290,
-     "score": 13.0,
+     "score": 12.9,
      "bear_recent_ar": [],
      "adv": 83905073
     },
@@ -11307,7 +11314,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 50.6,
      "hist_trades": 5853,
-     "score": 27.2,
+     "score": 27.1,
      "bear_recent_ar": [],
      "adv": 14291178,
      "action": "راقب",
@@ -12375,7 +12382,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.6,
      "hist_trades": 9290,
-     "score": 13.0,
+     "score": 12.9,
      "bear_recent_ar": [],
      "adv": 169096265,
      "action": "راقب",
@@ -12417,12 +12424,12 @@
       "market_win": 46.3,
       "real_cost": true
      },
-     "conf": 47,
-     "conf_ref": 48,
+     "conf": 48,
+     "conf_ref": 49,
      "conf_real": true,
-     "beats_pct": 43,
-     "exp_ret": 0.43,
-     "exp_ret_ref": 0.7,
+     "beats_pct": 48,
+     "exp_ret": 0.56,
+     "exp_ret_ref": 0.83,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12435,15 +12442,15 @@
       "أغلب السوق هابط",
       "السهم تحت متوسط 200 يوم"
      ],
-     "conf_base": 47,
+     "conf_base": 48,
      "conf_notes": [],
-     "conf_rank": 48,
+     "conf_rank": 49,
      "committee": {
       "votes": [
        {
         "who": "spec",
         "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.43% بعد عمولة ثاندر"
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.56% بعد عمولة ثاندر"
        },
        {
         "who": "fund",
@@ -12480,7 +12487,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.6,
      "hist_trades": 9290,
-     "score": 13.0,
+     "score": 12.9,
      "bear_recent_ar": [],
      "adv": 83905073,
      "action": "راقب",
@@ -12524,7 +12531,7 @@
      "conf": 43,
      "conf_ref": 44,
      "conf_real": true,
-     "beats_pct": 15,
+     "beats_pct": 14,
      "exp_ret": 0.1,
      "exp_ret_ref": 0.37,
      "hold": {
@@ -12547,7 +12554,7 @@
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 85% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 86% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -12730,9 +12737,9 @@
      "conf": 45,
      "conf_ref": 46,
      "conf_real": true,
-     "beats_pct": 35,
-     "exp_ret": 0.26,
-     "exp_ret_ref": 0.53,
+     "beats_pct": 34,
+     "exp_ret": 0.24,
+     "exp_ret_ref": 0.51,
      "hold": {
       "p25": 3,
       "median": 7,
@@ -12753,7 +12760,7 @@
        {
         "who": "spec",
         "vote": "ok",
-        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.26% بعد عمولة ثاندر"
+        "why": "النمط الفني اتأكد، والشبيهة كسبت +0.24% بعد عمولة ثاندر"
        },
        {
         "who": "fund",
@@ -13089,7 +13096,6 @@
   "GGRN.CA: from TradingView (441 bars)",
   "GOUR.CA: from TradingView (207 bars)",
   "GPIM.CA: from TradingView (519 bars)",
-  "GTWL.CA: from TradingView (519 bars)",
   "KORA.CA: from TradingView (130 bars)",
   "KRDI.CA: from TradingView (519 bars)",
   "NARE.CA: from TradingView (519 bars)",
@@ -13101,8 +13107,7 @@
   "TYCN.CA: from TradingView (519 bars)",
   "VALU.CA: from TradingView (364 bars)",
   "VLMRA.CA: from TradingView (519 bars)",
-  "today's bar from TradingView for 168 stocks (Yahoo not out yet)",
-  "news sweep: HTTPError: HTTP Error 429: Too Many Requests"
+  "today's bar from TradingView for 168 stocks (Yahoo not out yet)"
  ],
  "kb_date": "2026-12-17T03:22:46Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
