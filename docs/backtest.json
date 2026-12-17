@@ -1,6 +1,6 @@
 {
- "version": "2.23.0",
- "generated_at": "2026-12-17T18:47:50Z",
+ "version": "2.24.0",
+ "generated_at": "2026-12-17T19:38:46Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4273,13 +4273,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 57,
-  "versions": 57,
+  "runs": 58,
+  "versions": 58,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-17",
-   "version": "2.23.0",
+   "version": "2.24.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.471,
@@ -7522,14 +7522,8 @@
    "industry_guard": true,
    "split": "2022-11-21"
   },
-  "changed": [
-   "عدد الأسهم",
-   "الأسهم نفسها",
-   "الأنماط المختارة",
-   "حد القطاع",
-   "تاريخ التقسيم"
-  ],
-  "max_cagr_move": 28.8,
+  "changed": [],
+  "max_cagr_move": 0.0,
   "alarm": false
  },
  "guardian": {
@@ -17611,5 +17605,5 @@
   "ALEX.CA: adjusted 2022-11-16 x5/3",
   "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
  ],
- "runtime_s": 776
+ "runtime_s": 643
 }
