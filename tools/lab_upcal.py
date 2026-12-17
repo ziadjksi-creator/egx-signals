@@ -32,7 +32,7 @@ Xt = forecast.add_targets(X, fr)
 print("study done", round(time.time() - t0), "s", flush=True)
 
 # market state known at the close of each night
-C = pd.DataFrame({s: f["Close"] for s, f in fr.items()}).sort_index()
+C = pd.DataFrame({s: f["close"] for s, f in fr.items()}).sort_index()
 r1 = C.pct_change(fill_method=None).clip(-0.2, 0.2)
 eq = (1 + r1.mean(axis=1).fillna(0)).cumprod()
 st = pd.DataFrame({"ma50": (eq / eq.rolling(50, min_periods=40).mean() - 1), "r5": eq / eq.shift(5) - 1})
