@@ -1,0 +1,4 @@
+GET poll status 200
+POST test status 403 acao=None body={"code":40399,"http":403,"error":"blocked","origin":"ntlb"}
+
+OPTIONS status 200 {'Access-Control-Allow-Headers': '*', 'Access-Control-Allow-Methods': 'GET, PUT, POST, PATCH, DELETE', 'Access-Control-Allow-Origin': '*'}
