@@ -502,10 +502,10 @@ FIXES = {
     "num_keyboard": "خانات الأرقام بتفتح كيبورد الأرقام على طول",
     "named_buttons": "كل زرار عليه أيقونة بس بقى ليه اسم بيتقري لقارئ الشاشة",
 }
-SIG_FIX = {"motion": "calm_motion", "motion_tokens": "calm_motion", "tabular": "tabular", "text_wrap": "balance",
+SIG_FIX = {"motion": "calm_motion", "tabular": "tabular", "text_wrap": "balance",
            "tap": "coarse_tap", "more_contrast": "contrast_more", "contrast_muted": "contrast_more", "aria_live": "live_status",
            "inputmode": "num_keyboard", "btn_names": "named_buttons"}
-FIX_WORDS = [("calm_motion", ("الحركة", "حركة", "أنيميشن", "انيميشن", "motion", "parallax", "بارالاكس")),
+FIX_WORDS = [("calm_motion", ("تقليل الحركة", "reduced-motion", "reduce motion", "parallax", "بارالاكس", "الدوخة")),
              ("coarse_tap", ("مساحة اللمس", "اللمس", "coarse", "fitts", "تكبير الزراير", "حجم الزرار")),
              ("contrast_more", ("تباين", "contrast")),
              ("tabular", ("tabular", "عرض ثابت")),
