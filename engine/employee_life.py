@@ -410,8 +410,8 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     return st
 
 
-ROUND_GAP_MIN = 25     # a study round at most every ~25 minutes (the heartbeat beats every 15)
-ROUND_TOPICS = 1
+ROUND_GAP_MIN = 15     # 2.29.0 (the owner: no limit on their learning): a study round every heartbeat (every 15 minutes)
+ROUND_TOPICS = 2       # 2.29.0: two topics a round (was one)
 
 
 def _context(dfs):
@@ -510,7 +510,7 @@ def _today_view(st, dfs, act, today):
     return v
 
 
-NIGHT_GAP_MIN = 45
+NIGHT_GAP_MIN = 25     # 2.29.0: was 45
 
 
 def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ideas=None):

@@ -238,7 +238,7 @@ def _conclude(st, p, today, now_iso):
             cur.append({"q": nxt, "why": f"رشيد: طلع من مشروع {p['id']}", "from": OWNER})
 
 
-SELF_EVERY_DAYS = 2   # 1.1.3: Rashid opens a project himself at most every two days, and only when none is running
+SELF_EVERY_DAYS = 1   # 1.1.3: Rashid opens a project himself at most every two days, and only when none is running
 
 
 def _asked(st, q):

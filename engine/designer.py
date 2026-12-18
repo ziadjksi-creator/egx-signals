@@ -36,7 +36,7 @@ MAX_SIZES = 12
 MAX_TABS = 5            # HIG: a tab bar shows up to five tabs on iPhone
 MAX_PHYS_SHARE = 0.25
 MAX_KB = 150           # what the phone downloads (gzip, as GitHub Pages serves it)
-RESEARCH_PER_DAY = 1    # Gemini searches a day for his own curriculum; the owner's topics may add one
+RESEARCH_PER_DAY = 4    # 2.29.0: was 1; Gemini searches a day for his own curriculum; the owner's topics may add one
 OWNER_EXTRA = 1
 
 CURRICULUM = [
@@ -228,8 +228,9 @@ def clamp(tok):
 
 
 # ---------- the audit ----------
-def audit(html, tok=None):
-    """Every check with its numbers. tok: the design settings to judge the page with (the page applies them)."""
+def audit(html, tok=None, fixes=()):
+    """Every check with its numbers. tok: the design settings to judge the page with (the page applies them);
+    fixes: Salim's switched-on fixes (2.29.0), which the page applies too."""
     tok = clamp(tok or {})
     css = _style(html)
     rules = _rules(css)
@@ -263,7 +264,7 @@ def audit(html, tok=None):
             p.update(_props(rules, "." + parts[1]))
         p.update(_props(rules, sel))
         if p:
-            hs[sel] = max(_height(p, root), float(tok["tap"] or 0))
+            hs[sel] = max(_height(p, root), float(tok["tap"] or 0), float(TAP_MIN if "coarse_tap" in fixes else 0))
     if hs:
         lo = min(hs, key=hs.get)
         put("tap", hs[lo] >= TAP_MIN, hs[lo], TAP_MIN,
@@ -285,7 +286,7 @@ def audit(html, tok=None):
         nt = len(re.findall(r"<button\b", nav.group(0)))
         put("tabs", nt <= MAX_TABS, nt, MAX_TABS, f"شريط التنقل فيه {nt} تبويبات (Apple بتقول لحد {MAX_TABS} على الموبايل)")
     anim = len(re.findall(r"animation:[^;}]*infinite", css))
-    reduce = re.search(r"prefers-reduced-motion:\s*reduce\)\s*\{\s*\*", css) is not None
+    reduce = re.search(r"prefers-reduced-motion:\s*reduce\)\s*\{\s*\*", css) is not None or "calm_motion" in fixes
     put("motion", reduce, anim, None, (f"فيه {anim} حركة شغالة على طول، و" + ("إعداد تقليل الحركة في الموبايل بيوقفها كلها" if reduce
                                      else "إعداد تقليل الحركة في الموبايل مش بيوقفها")))
     phys = len(re.findall(r"(?:margin|padding|border)-(?:left|right)\s*:|(?<![\w-])(?:left|right)\s*:\s*[-\d.]", css + "".join(inline)))
@@ -388,6 +389,18 @@ def revert(st, today, now_iso, act=None, by="عربي"):
     if not live:
         return None
     c = live[-1]
+    if str(c["key"]).startswith("fix:"):
+        f = c["key"][4:]
+        d["fixes"] = [x for x in (d.get("fixes") or []) if x != f]
+        d.setdefault("held_fixes", [])
+        if f not in d["held_fixes"]:
+            d["held_fixes"].append(f)
+        c["reverted"] = today
+        d["v"] += 1
+        d["changes"].append({"v": d["v"], "date": today, "key": c["key"], "from": 1, "to": 0, "check": c.get("check"),
+                             "why": f"رجوع بطلب من {by}", "by": by, "undo_of": c["v"]})
+        _say(st, "design_answer", f"رجّعت «{FIXES.get(f, f)}» زي ما كانت، ومش هطبقها تاني لوحدي.", now_iso, to=by)
+        return d["changes"][-1]
     d["tokens"] = clamp(dict(tokens_of(st), **{c["key"]: c["from"]}))
     c["reverted"] = today
     if c["key"] not in d["held"]:
@@ -444,12 +457,12 @@ def propose(st, a, today, now_iso, act=None):
              "date": today, "status": "معروض عليك"}
         d["proposals"] = (d["proposals"] + [p])[-30:]
         made.append(p)
-        _say(st, "design_proposal", f"اقتراح لعربي (مش هطبقه من غير موافقته): {p['title']}. المعيار: {c.get('src')}.", now_iso, to="عربي", ref=p["id"])
+        _say(st, "design_proposal", f"فكرة جديدة: {p['title']}. المعيار: {c.get('src')}. لو ليها تصليح جاهز هطبقه بنفسي، ولو محتاجة كود تدخل طابور الكود.", now_iso, to="عربي", ref=p["id"])
         _act(act, "design", f"كتب اقتراح ليك: {p['title'][:80]}", 3, "board")
     return made   # 1.1.0: ideas from his studies go to his ideas list (engine/salim_ideas.py), not one proposal a day
 
 
-IDEA_MAX_OPEN = 3
+IDEA_MAX_OPEN = 10   # 2.29.0: was 3 (ideas no longer wait for the owner)
 
 
 def idea_from_study(st, today, now_iso, act=None):
@@ -469,9 +482,84 @@ def idea_from_study(st, today, now_iso, act=None):
          "src": (e["sources"][0] or {}).get("title"), "research": {"topic": e["topic"], "source": (e["sources"][0] or {}).get("title")},
          "from_topic": e["topic"], "date": today, "status": "معروض عليك"}
     d["proposals"] = (d["proposals"] + [p])[-30:]
-    _say(st, "design_proposal", f"فكرة لعربي من بحثي (مش هطبقها من غير موافقته): {p['title'][:220]}", now_iso, to="عربي", ref=p["id"])
+    _say(st, "design_proposal", f"فكرة من بحثي: {p['title'][:220]}. هطبقها بنفسي لو ليها تصليح جاهز.", now_iso, to="عربي", ref=p["id"])
     _act(act, "design", f"كتب فكرة ليك من بحثه: {p['title'][:80]}", 3, "board")
     return [p]
+
+
+# 2.29.0: the owner (18 Dec 2026): "المصمم لما يعمل افكار تطبق ع طول ع البرنامج بدون الرجوع ليا". Salim now applies
+# an idea himself when the page has a ready, tested fix for it: each fix below is written into docs/index.html behind
+# a switch (html.dz-<name>), the tests run every one of them, design.json turns it on, and "[سليم] رجّع" (or the
+# owner's own switch on his phone) turns it off again. An idea with no ready fix goes to the code queue on its own,
+# with nobody's approval needed; it is built in the next code update.
+FIXES = {
+    "calm_motion": "الحركة بتقف كلها لما الموبايل مضبوط على «تقليل الحركة»",
+    "tabular": "الأرقام بقت بعرض ثابت، فالأعمدة والأسعار متتهزش لما الرقم يتغير",
+    "balance": "العناوين الطويلة بتتقسم سطور متوازنة من غير كلمة لوحدها في سطر",
+    "coarse_tap": "الزراير والتبويبات على شاشة اللمس بقت 44 نقطة على الأقل",
+    "contrast_more": "النص الثانوي أوضح شوية، وأوضح أكتر لما الموبايل مضبوط على «زيادة التباين»",
+    "live_status": "الرسايل اللي بتظهر لوحدها بقت بتتقري لقارئ الشاشة",
+    "num_keyboard": "خانات الأرقام بتفتح كيبورد الأرقام على طول",
+    "named_buttons": "كل زرار عليه أيقونة بس بقى ليه اسم بيتقري لقارئ الشاشة",
+}
+SIG_FIX = {"motion": "calm_motion", "motion_tokens": "calm_motion", "tabular": "tabular", "text_wrap": "balance",
+           "tap": "coarse_tap", "more_contrast": "contrast_more", "contrast_muted": "contrast_more", "aria_live": "live_status",
+           "inputmode": "num_keyboard", "btn_names": "named_buttons"}
+FIX_WORDS = [("calm_motion", ("الحركة", "حركة", "أنيميشن", "انيميشن", "motion", "parallax", "بارالاكس")),
+             ("coarse_tap", ("مساحة اللمس", "اللمس", "coarse", "fitts", "تكبير الزراير", "حجم الزرار")),
+             ("contrast_more", ("تباين", "contrast")),
+             ("tabular", ("tabular", "عرض ثابت")),
+             ("balance", ("text-wrap", "balance")),
+             ("live_status", ("aria-live", "قارئ الشاشة يعلن", "تتعلن")),
+             ("num_keyboard", ("inputmode", "كيبورد الأرقام")),
+             ("named_buttons", ("aria-label", "اسم مقروء"))]
+AUTO_PER_ROUND = 3
+OPEN = ("معروض عليك", "اتوافق عليه")
+
+
+def fix_for(x):
+    """The ready fix that does what an idea or proposal asks, or None."""
+    f = SIG_FIX.get(x.get("sig") or "") or SIG_FIX.get(x.get("check") or "")
+    if f:
+        return f
+    t = str(x.get("title") or "").lower()
+    return next((f for f, ws in FIX_WORDS if any(w.lower() in t for w in ws)), None)
+
+
+def fixes_on(st):
+    return [f for f in (D(st).get("fixes") or []) if f in FIXES]
+
+
+def auto_apply(st, today, now_iso, act=None):
+    """Apply, without asking, the open ideas and proposals that a ready fix covers; the rest join the code queue."""
+    d = D(st)
+    on, held = set(fixes_on(st)), set(d.setdefault("held_fixes", []))
+    done = []
+    for x in d["proposals"] + d["ideas"]:
+        if x.get("status") not in OPEN:
+            continue
+        f = fix_for(x)
+        if f and f in on:
+            x.update(status="اتطبقت", closed=today, fix=f)
+            continue
+        if not f or f in held:
+            if x.get("status") == "معروض عليك":
+                x.update(status="في طابور الكود", queued=today)
+            continue
+        if len(done) >= AUTO_PER_ROUND:
+            continue
+        on.add(f)
+        d["v"] += 1
+        d["changes"] = (d["changes"] + [{"v": d["v"], "date": today, "key": "fix:" + f, "from": 0, "to": 1, "check": x.get("check"),
+                                         "why": str(x.get("title") or "")[:200], "by": SALIM, "idea": x.get("id")}])[-40:]
+        x.update(status="اتطبقت", closed=today, fix=f)
+        done.append((x, f))
+    d["fixes"] = sorted(on)
+    for x, f in done:
+        _say(st, "design_change", f"طبّقت فكرة «{str(x['title'])[:90]}» على التطبيق بنفسي: {FIXES[f]}. "
+             "لو مش عاجبك ابعتلي «رجّع» وترجع زي ما كانت.", now_iso, to="عربي", ref=x.get("id"))
+        _act(act, "design", f"طبّق بنفسه: {FIXES[f][:70]}", 5, "desk")
+    return done
 
 
 LATER_DAYS = 7
@@ -621,14 +709,14 @@ def members(st, now_iso=None):
     rest = si.resting(d, now_iso) if now_iso else False
     a = d.get("audit") or {}
     live = [c for c in d["changes"] if not c.get("reverted") and not c.get("undo_of")]
-    open_ = [p for p in d["proposals"] if p["status"] == "معروض عليك"]
+    open_ = [p for p in d["proposals"] + d["ideas"] if p["status"] in ("معروض عليك", "في طابور الكود")]
     return {SALIM: {"role": ROLE,
                     "lens": "بيفحص التطبيق بالأرقام كل جولة بمعايير Apple وSamsung وWCAG (مساحة اللمس، التباين، الخطوط، التبويبات، "
-                            "الحركة، العربي من اليمين، حجم الصفحة)، وبيذاكر أبحاث تصميم، وبيظبط حاجتين صغيرين في حدود ثابتة، "
-                            "واللي أكبر من كده بيعرضه عليك",
+                            "الحركة، العربي من اليمين، حجم الصفحة)، وبيذاكر أبحاث تصميم، وبيطبق بنفسه الأفكار اللي ليها تصليح جاهز ومتجرب، "
+                            "واللي محتاج كود بيدخل طابور الكود",
                     "stats": [f"التطبيق عدّى {a.get('ok', 0)} من {a.get('n', 0)} معايير ({a.get('score', 0)}%)",
                               f"ذاكر {len(d['library'])} بحث تصميم بمصادره",
-                              f"غيّر {len(live)} إعداد صغير بنفسه (كله يترجع)", f"اقتراحات مستنية رأيك: {len(open_)}",
+                              f"غيّر {len(live)} حاجة بنفسه (كله يترجع)", f"في طابور الكود: {len(open_)}",
                               f"أفكار النهارده: {n} من {si.DAILY_TARGET}" + (f" (بيريّح لحد {si.cairo_hm(d['day']['rest_until'])})" if rest else "")],
                     "voice": "التصميم الحلو هو اللي ماتاخدش بالك منه: بيشتغل وخلاص." if a.get("score", 0) >= 80
                     else "كل معيار بقيسه برقم، ومبغيّرش حاجة غير لما الرقم يقول إنها أحسن."}}
@@ -637,6 +725,7 @@ def members(st, now_iso=None):
 def write_tokens(st, out_dir):
     d = D(st)
     data = {"v": d["v"], "tokens": clamp(tokens_of(st)), "bounds": {k: list(v) for k, v in TOK_BOUNDS.items()},
+            "fixes": fixes_on(st), "fix_titles": {f: FIXES[f] for f in fixes_on(st)},
             "by": SALIM, "changes": [{k: c.get(k) for k in ("v", "date", "key", "from", "to", "why")} for c in d["changes"][-5:]]}
     path = os.path.join(out_dir, "design.json")
     try:
@@ -689,7 +778,7 @@ def round_(st, out_dir, today, now_iso, act=None, key=None):
         _tm().T(st).setdefault("people", {}).update(members(st, now_iso))
         return d.get("audit")
     tune(st, html, today, now_iso, act)
-    a = audit(html, clamp(tokens_of(st)))
+    a = audit(html, clamp(tokens_of(st)), fixes_on(st))
     old = d.get("audit") or {}
     sig = [[c["key"], c["ok"], c["value"]] for c in a["checks"]]   # lists: the stored one comes back from JSON as lists
     a.update(date=today, t=now_iso)
@@ -703,6 +792,7 @@ def round_(st, out_dir, today, now_iso, act=None, key=None):
     propose(st, a, today, now_iso, act)
     ideas_round(st, html, today, now_iso, act)
     study(st, key, today, now_iso, act)
+    auto_apply(st, today, now_iso, act)
     until = si.rest_if_done(d, today, now_iso)
     n = si.today_count(d, today)
     if until:

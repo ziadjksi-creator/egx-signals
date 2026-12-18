@@ -157,10 +157,12 @@ def test_study_budget_sources_and_no_key(monkeypatch):
     council.add_task(st, d.SALIM, None, "[سليم] الهزاز في iOS", TODAY)
     assert d.study(st, "k", TODAY, NOW)["from"] == "طلب من صاحب البرنامج" and len(calls) == si.STUDIES_WHILE_SHORT + 1   # the owner's topic adds one
     assert st["tasks"][0]["status"] == "done"
-    st2 = _st()                                   # once the day's ideas are done: one study a day
+    st2 = _st()                                   # once the day's ideas are done: RESEARCH_PER_DAY studies (2.29.0: 4, was 1)
     st2["design"] = {"ideas": [{"id": f"i:{k}", "date": "2026-12-12", "title": f"x{k}", "status": "معروض عليك"} for k in range(10)]}
     calls.clear()
-    assert d.study(st2, "k", "2026-12-12", NOW) and d.study(st2, "k", "2026-12-12", NOW) is None and len(calls) == 1
+    while d.study(st2, "k", "2026-12-12", NOW):
+        pass
+    assert len(calls) == d.RESEARCH_PER_DAY
 
 
 def test_study_without_sources_is_not_kept(monkeypatch):
@@ -237,7 +239,7 @@ def test_ideas_from_his_studies_one_a_day_and_never_more_than_three_waiting():
         day = f"2026-12-{10 + k:02d}"
         d.idea_from_study(st, day, NOW)
     waiting = [x for x in d.D(st)["proposals"] if x["status"] == "معروض عليك"]
-    assert len(waiting) == d.IDEA_MAX_OPEN
+    assert len(waiting) == min(5, d.IDEA_MAX_OPEN)          # 2.29.0: up to 10 waiting (was 3); one a day still
     assert all(x["from_topic"] != "من غير مصدر" for x in d.D(st)["proposals"])
 
 

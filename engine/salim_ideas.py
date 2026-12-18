@@ -19,10 +19,10 @@ import datetime as dt
 import re
 
 DAILY_TARGET = 10
-REST_HOURS = 5
+REST_HOURS = 0          # 2.29.0 (the owner: "يطورو اكتر ومع نفسهم بدون قيود"): no rest after the day's target
 REPEAT_DAYS = 14
-PER_ROUND = 4           # measured ideas a round, so a day's ideas come with his work and not all at 10 am
-STUDIES_WHILE_SHORT = 4
+PER_ROUND = 6           # measured ideas a round, so a day's ideas come with his work and not all at 10 am
+STUDIES_WHILE_SHORT = 8
 
 STD = {"material_shape": "Material 3: سُلّم استدارة (shape scale) من 5 مستويات",
        "grid8": "Material وApple: مسافات على شبكة 4/8 نقط",
@@ -201,9 +201,9 @@ def fresh(d, idea, today):
         if (x.get("sig") and x.get("sig") == idea.get("sig")) or similar(x["title"], idea["title"]):
             if x.get("status") == "اترفض" or _recent(x, today, REPEAT_DAYS):
                 return False
-    open_checks = {p["check"] for p in d.get("proposals", []) if p["status"] in ("معروض عليك", "اتوافق عليه", "مأجّل")}
+    open_checks = {p["check"] for p in d.get("proposals", []) if p["status"] in ("معروض عليك", "اتوافق عليه", "مأجّل", "في طابور الكود")}
     for p in d.get("proposals", []):
-        if p["status"] in ("معروض عليك", "اتوافق عليه", "مأجّل") and similar(p["title"], idea["title"]):
+        if p["status"] in ("معروض عليك", "اتوافق عليه", "مأجّل", "في طابور الكود") and similar(p["title"], idea["title"]):
             return False
     for ck in open_checks:
         pat = THEMES.get(ck)
@@ -218,7 +218,7 @@ def mark_solved(d, st, html, today):
     live = {x["sig"] for x in measure(html) + data_gaps(st, html) + github_ideas(html)}
     done = []
     for x in d.get("ideas", []):
-        if x.get("status") == "معروض عليك" and x.get("sig") and x["sig"] not in live and x.get("kind") != "بحث":
+        if x.get("status") in ("معروض عليك", "في طابور الكود") and x.get("sig") and x["sig"] not in live and x.get("kind") != "بحث":
             x.update(status="اتنفذت", closed=today)
             done.append(x)
     return done
@@ -262,7 +262,7 @@ def rest_if_done(d, today, now_iso):
     if day.get("date") != today:
         day.clear()
         day["date"] = today
-    if day.get("rested") or today_count(d, today) < DAILY_TARGET or not now_iso:
+    if REST_HOURS <= 0 or day.get("rested") or today_count(d, today) < DAILY_TARGET or not now_iso:
         return None
     try:
         until = (dt.datetime.fromisoformat(str(now_iso)) + dt.timedelta(hours=REST_HOURS)).isoformat(timespec="seconds")

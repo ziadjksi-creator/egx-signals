@@ -678,7 +678,7 @@ def topic_idea(st, text, dfs):
     return None
 
 
-QUANT_PER_ROUND = 3
+QUANT_PER_ROUND = 5   # 2.29.0: was 3
 
 
 def lab_round(st, dfs, act, today, now_iso=None):

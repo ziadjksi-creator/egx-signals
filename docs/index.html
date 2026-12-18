@@ -823,8 +823,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.28.0", "من فيديو «مهندس بورصة»: ⚡ خانة «تداول أعلى من المعتاد» (الأسهم اللي اتداولت 3 أضعاف متوسطها أو أكتر في آخر جلسة)، و🧮 حاسبة متوسط السعر في صفحة كل سهم بعمولة ثاندر الحقيقية. الاتنين معلومة وحساب، مش جزء من التوقع"], ["2.27.1", "تصليح صغير: سطر «مين اشترى ومين باع» في صفحة السهم بقى من غير نقطة زيادة لما الخبر مالوش مصدر"], ["2.27.0", "👥 خانة جديدة «مين بيشتري ومين بيبيع»: صافي شراء الأجانب والعرب والمصريين والمؤسسات والأفراد في آخر جلسة من أرقام البورصة، وأخبار الكبار في أسهم بعينها (الشركة بتشتري أسهمها، حد كبير اشترى أو باع، صفقة كبيرة). معلومة بس: أخبار الكبار اتجربت على 2021 لـ 2026 وما حسّنتش التوقع"], ["2.26.0", "⚠️ تنبؤ بقى عنده «صوت فحص البيانات»: لو سهم في القايمة اتحرك في يوم أكتر من الحد اليومي العادي للبورصة (20%)، زي RUBX اللي ظاهر نازل 35% بسبب حق اكتتاب، بيظهر تحته تحذير إن الحركة غالبًا تعديل سعر مش حركة حقيقية والنموذج ممكن يكون اتلخبط بيها. معلومة بس، القايمة وترتيبها ونسبها زي ما هي. وفي الشكل: تاريخ الإقفال في تنبؤ وتوقع بكرة بقى مكتوب باسم اليوم (الخميس، 17 ديسمبر) بدل 2026-12-17 اللي كان بيتقلب في الكتابة العربي، ونسبة «أي سهم» ما بقتش تتقسم بين سطرين."], ["2.25.0", "🧪 رقم «يطلع كام من 10» طلع متفائل على الحقيقة الأيام دي (قال 4.4 وطلع 3.1 من 10). اختبرنا قبل ما نشوف النتيجة فكرتين يعدّلوه حسب حالة السوق على 2020–2026: ولا واحدة عدّت الشرط، ولقينا إن في الأيام اللي السوق فيها ضعيف الرقم كان مظبوط (قال 4.1 وطلع 4.2). فالرقم فضل زي ما هو، وتحت أرقام الاختبار في التوقعات بقى فيه سطر صريح بيقول الفرق الحقيقي ده وسببه. قواعد النظام زي ما هي."], ["2.24.0", "زرار موافق ورفض على أفكار سليم (وأي مهمة للفريق) بقى ما يضيعش: خدمة الإرسال السريع ntfy.sh بقت رافضة الرسايل، فردك بيتحفظ على موبايلك في «ردود مستنية تتبعت» وبيتجرب تاني لوحده، وتقدر تبعته بزرار واحد عن طريق GitHub والفريق يقراه في جولته الجاية"]];
-const UI_VERSION='2.28.0';
+const CHANGES=[["2.29.0", "🧠 الفريق من غير حدود: شادي بيذاكر موضوعين كل ربع ساعة (كان موضوع كل نص ساعة)، شاديه بتفحص كل 25 دقيقة بالليل، يوسف ضعف جولات الاختراع، رشيد بيفتح مشروع كل يوم، وسليم مبقاش بيريّح وبيذاكر 4 أبحاث في اليوم. 🎨 أفكار سليم بتتطبق لوحدها على التطبيق لو ليها تصليح جاهز ومتجرب، من غير ما تستنى موافقتك، وكل تغيير بيترجع بزرار «رجّع آخر تغيير» أو تشيله من موبايلك بس. اللي محتاج كود بيدخل «طابور الكود»"], ["2.28.0", "من فيديو «مهندس بورصة»: ⚡ خانة «تداول أعلى من المعتاد» (الأسهم اللي اتداولت 3 أضعاف متوسطها أو أكتر في آخر جلسة)، و🧮 حاسبة متوسط السعر في صفحة كل سهم بعمولة ثاندر الحقيقية. الاتنين معلومة وحساب، مش جزء من التوقع"], ["2.27.1", "تصليح صغير: سطر «مين اشترى ومين باع» في صفحة السهم بقى من غير نقطة زيادة لما الخبر مالوش مصدر"], ["2.27.0", "👥 خانة جديدة «مين بيشتري ومين بيبيع»: صافي شراء الأجانب والعرب والمصريين والمؤسسات والأفراد في آخر جلسة من أرقام البورصة، وأخبار الكبار في أسهم بعينها (الشركة بتشتري أسهمها، حد كبير اشترى أو باع، صفقة كبيرة). معلومة بس: أخبار الكبار اتجربت على 2021 لـ 2026 وما حسّنتش التوقع"], ["2.26.0", "⚠️ تنبؤ بقى عنده «صوت فحص البيانات»: لو سهم في القايمة اتحرك في يوم أكتر من الحد اليومي العادي للبورصة (20%)، زي RUBX اللي ظاهر نازل 35% بسبب حق اكتتاب، بيظهر تحته تحذير إن الحركة غالبًا تعديل سعر مش حركة حقيقية والنموذج ممكن يكون اتلخبط بيها. معلومة بس، القايمة وترتيبها ونسبها زي ما هي. وفي الشكل: تاريخ الإقفال في تنبؤ وتوقع بكرة بقى مكتوب باسم اليوم (الخميس، 17 ديسمبر) بدل 2026-12-17 اللي كان بيتقلب في الكتابة العربي، ونسبة «أي سهم» ما بقتش تتقسم بين سطرين."], ["2.25.0", "🧪 رقم «يطلع كام من 10» طلع متفائل على الحقيقة الأيام دي (قال 4.4 وطلع 3.1 من 10). اختبرنا قبل ما نشوف النتيجة فكرتين يعدّلوه حسب حالة السوق على 2020–2026: ولا واحدة عدّت الشرط، ولقينا إن في الأيام اللي السوق فيها ضعيف الرقم كان مظبوط (قال 4.1 وطلع 4.2). فالرقم فضل زي ما هو، وتحت أرقام الاختبار في التوقعات بقى فيه سطر صريح بيقول الفرق الحقيقي ده وسببه. قواعد النظام زي ما هي."]];
+const UI_VERSION='2.29.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1522,15 +1522,26 @@ function companyBox(){const C=CO();if(!C)return '';const R=C.review,S=C.screen||
    ${R?`<div class="jl"><b>📋 مراجعة رشيد للأسبوع (${esc(R.date)})</b><div class="m">${R.star?'🏆 زميل الأسبوع: '+esc(R.star):'لسه مفيش حد حقق كل أهدافه'}</div>${Object.entries(R.focus||{}).slice(0,5).map(([k,v])=>`<div class="m">• ${esc(k)} يركّز على ${esc(v)}</div>`).join('')}</div>`:'<div class="m" style="font-size:12px;margin-top:6px">أول مراجعة أسبوعية لرشيد بتتعمل في جولة الليل.</div>'}
    ${S.dropped?`<div class="m" style="font-size:12px;margin-top:6px">✂️ رشيد شال ${L(S.dropped)} سؤال من طابور شادي لأنهم مش هيوصلوا لفكرة تتجرب على البورصة.</div>`:''}
    <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">دوس على أي حد يفتح كارته. كل رقم محسوب من شغلهم نفسه، واللي جنبه "لسه" لسه مفيش بيانات كفاية تحكم عليه.</div></div>`}
-function salimIdeas(){const D=(EMP||{}).design;if(!D)return '';const ALL=(D.proposals||[]).concat(D.ideas||[]),PR=ALL.filter(p=>p.status==='معروض عليك').sort((a,b)=>String(b.t||b.date||'').localeCompare(String(a.t||a.date||''))).slice(0,12),LT=ALL.filter(p=>p.status==='مأجّل').length;
-  const DY=D.day||{},TD=DY.date||'',NT=ALL.filter(p=>p.date&&p.date===TD).length,RU=DY.rest_until&&Date.parse(DY.rest_until)>Date.now()?localT(Date.parse(DY.rest_until)):'';
-  const IC={'قياس':'📏','بيانات':'📊','بحث':'🔎'};
+function salimIdeas(){/* 2.29.0: his ideas apply themselves when the page has a ready fix; the rest join the code queue. Nothing waits for the owner */
+  const D=(EMP||{}).design;if(!D)return '';const ALL=(D.proposals||[]).concat(D.ideas||[]),by=(a,b)=>String(b.closed||b.t||b.date||'').localeCompare(String(a.closed||a.t||a.date||''));
+  const DONE=ALL.filter(p=>p.status==='اتطبقت').sort(by),Q=ALL.filter(p=>p.status==='في طابور الكود'||p.status==='معروض عليك'||p.status==='اتوافق عليه').sort(by),BUILT=ALL.filter(p=>p.status==='اتنفذت'||p.status==='اتحلت').length;
+  const DY=D.day||{},TD=DY.date||'',NT=ALL.filter(p=>p.date&&p.date===TD).length,FX=((DESIGN||{}).fix_titles)||{},off=store.get('sf_off','')==='1';
+  const IC={'قياس':'📏','بيانات':'📊','بحث':'🔎'},ic=p=>p.kind?(IC[p.kind]||'💡'):p.check==='idea'?'💡':'📐';
   const TG=jlist('taught'),PQ=jlist('pending_sends'),pre=id=>`[سليم @${id}]`;
   const mine=id=>TG.filter(x=>x.text.indexOf(pre(id))===0).slice(-1)[0],wait=id=>PQ.filter(x=>x.text.indexOf(pre(id))===0).slice(-1)[0];
-  return `<div class="glass note">${TD?`<div class="m" style="font-size:12px;margin-bottom:6px">💡 أفكار النهارده: <b class="ltr">${NT}</b> من <b class="ltr">10</b>${RU?` • بيريّح لحد <span class="ltr">${esc(RU)}</span>`:''}</div>`:''}${PR.length?PR.map(p=>{const A=mine(p.id),W=wait(p.id),a=A&&A.text;return `<div class="row" style="display:block"><div>${p.kind?(IC[p.kind]||'💡'):p.check==='idea'?'💡':'📐'} ${esc(p.title)}</div><small class="m" style="display:block">${esc(p.evidence||'')}${p.src?' • المصدر: '+esc(p.src):''}</small>
-    ${W?`<div class="m" style="font-size:12px;margin-top:6px">⏳ ردك محفوظ على موبايلك: ${esc(W.text.replace(/^\[[^\]]*\]\s*/,''))}. ابعته من «ردود مستنية تتبعت» فوق</div>`:a?`<div class="m" style="font-size:12px;margin-top:6px">${A.via==='github'?`📨 ردك اتجهّز في GitHub: ${esc(a.replace(/^\[[^\]]*\]\s*/,''))}. لو دوست Submit بيتنفذ في جولته الجاية • <a href="${esc(issueURL(a))}" target="_blank" rel="noopener">افتحه تاني</a>`:`✓ ردك وصله: ${esc(a.replace(/^\[[^\]]*\]\s*/,''))}، وبيتنفذ في جولته الجاية`}</div>`:`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><button class="btn" data-dsend="[سليم @${esc(p.id)}] موافق">👍 موافق</button><button class="btn ghost" data-dsend="[سليم @${esc(p.id)}] مش موافق">✗ رفض</button><button class="btn ghost" data-dsend="[سليم @${esc(p.id)}] كمّل شغلك وشوف أفكار تانية">▶️ كمّل وشوف أفكار تانية</button></div>`}</div>`}).join(''):'<div class="m" style="font-size:13px;line-height:1.7">مفيش أفكار مستنية رأيك دلوقتي. سليم بيكمّل فحص التطبيق، وأول ما يلاقي حاجة أو يطلع بفكرة من بحثه هتظهر هنا.</div>'}
-   ${LT?`<div class="m" style="font-size:12px;margin-top:6px">⏸️ ${L(LT)} فكرة متأجلة بطلبك، وبترجع بعد أسبوع لو لسه محتاجة.</div>`:''}
-   <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">ردك بيوصله كمهمة ويتنفذ في جولته الجاية. "كمّل" بيأجّل الفكرة أسبوع ويخليه يجيبلك فكرة تانية. أفكار باقي الفريق بتتناقش مع Claude في المراجعة.</div></div>`}
+  const veto=p=>{const A=mine(p.id),W=wait(p.id);return W?`<div class="m" style="font-size:12px;margin-top:4px">⏳ «بلاش» محفوظة على موبايلك، ابعتها من «ردود مستنية تتبعت» فوق</div>`
+    :A?`<div class="m" style="font-size:12px;margin-top:4px">✓ قلتله «بلاش»، وهيشيلها في جولته الجاية</div>`:`<button class="lnk" style="margin-top:2px" data-dsend="[سليم @${esc(p.id)}] مش موافق">✗ بلاش الفكرة دي</button>`};
+  return `<div class="glass note">
+   ${TD?`<div class="m" style="font-size:12px;margin-bottom:6px">💡 أفكار النهارده: <b class="ltr">${NT}</b> • اتطبقت لوحدها <b class="ltr">${DONE.length}</b> • اتعملت في الكود <b class="ltr">${BUILT}</b></div>`:''}
+   ${DONE.length?`<b style="font-size:13.5px">✅ طبّقها بنفسه على التطبيق</b>${DONE.slice(0,5).map(p=>`<div class="row" style="display:block"><div>${ic(p)} ${esc(p.title)}</div>
+     <small class="m" style="display:block">${p.fix&&FX[p.fix]?'اللي اتغير: '+esc(FX[p.fix])+' • ':''}${esc(p.closed||'')}</small></div>`).join('')}
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px"><button class="btn ghost" data-dsend="[سليم] رجّع">↩️ رجّع آخر تغيير</button><button class="btn ghost" data-sfoff="1">${off?'🎨 رجّع تغييراته على موبايلي':'🎨 شيل تغييراته من موبايلي بس'}</button></div>`:''}
+   ${Q.length?`<b style="font-size:13.5px;display:block;margin-top:8px">🛠️ في طابور الكود (${L(Q.length)})</b><div class="m" style="font-size:12px">دي محتاجة تعديل في كود الصفحة نفسه، فبتتعمل في أقرب تحديث للكود من غير ما تستنى رأيك.</div>
+     ${Q.slice(0,6).map(p=>`<div class="row" style="display:block"><div>${ic(p)} ${esc(p.title)}</div><small class="m" style="display:block">${esc(p.evidence||'')}${p.src?' • المصدر: '+esc(p.src):''}</small>${veto(p)}</div>`).join('')}`
+     :'<div class="m" style="font-size:13px;line-height:1.7">مفيش أفكار في الطابور دلوقتي. سليم بيكمّل فحص التطبيق وأبحاثه، وأول ما يطلع بفكرة يطبقها بنفسه لو ليها تصليح جاهز.</div>'}
+   <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">سليم بيطبق بنفسه الأفكار اللي ليها تصليح جاهز ومتجرب في الصفحة، وكل تغيير بيترجع بزرار. مش محتاج موافقتك، ولو فكرة مش عاجباك دوس «بلاش».</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-sfoff]');if(!b)return;buzz();const on=store.get('sf_off','')==='1';store.set('sf_off',on?'':'1');
+  applyFixes();toast(on?'رجعت تغييرات سليم':'اتشالت تغييرات سليم من موبايلك');reHouse()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-jo]');if(!b)return;buzz();openJob(b.dataset.jo)});
 function officeFeed(){const c=cairoParts(new Date()),LG=((EMP&&EMP.today&&EMP.today.date===c.date&&EMP.today.log)||[]).slice(-12).reverse();
   if(!LG.length)return '<div class="m" style="font-size:13px">لسه مفيش شغل النهارده. أول جولة هتظهر هنا لحظتها.</div>';
@@ -1602,7 +1613,7 @@ function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,c
   if(SH.s==='off')return['bed','sleep','نايم… وشاديه شغالة بدله، وهيصحى 10 الصبح يكمّل من مذكرتها'];
   if(td&&hm>=600&&hm<ch*60+cm)return['screen','type','بيتابع الجلسة دلوقتي مع النظام'];
   if(td&&!T&&hm>=ch*60+cm&&hm<15*60+40)return['desk','type','مستني الإقفال يتأكد عشان يبدأ يومه الأساسي'];
-  if(T){const L=EMP.today.log,last=L[L.length-1];return[last.place==='bed'?'shelf':last.place,'read',`بيذاكر دلوقتي (وردية ${SH.block} لحد ${SH.until}، جولة كل نص ساعة تقريبًا)`]}
+  if(T){const L=EMP.today.log,last=L[L.length-1];return[last.place==='bed'?'shelf':last.place,'read',`بيذاكر دلوقتي (وردية ${SH.block} لحد ${SH.until}، جولة كل ربع ساعة تقريبًا)`]}
   return['shelf','read',`بيذاكر دلوقتي (وردية ${SH.block} لحد ${SH.until})`]}
 function modeOf(kind){return{headline:'read',lesson:'write',review:'write',whatif:'type',experiment_start:'write',experiment:'write',draft:'write',diary:'write',wake:'walk'}[kind]||'walk'}
 function replayDay(){if(!EMP||!EMP.today)return;clearInterval(HPLAY);const L=EMP.today.log.filter(x=>whoOf(x.text)==='sh');let i=0;OREPLAY=true;
@@ -1672,13 +1683,13 @@ function designBox(){const D=(EMP||{}).design;if(!D||!D.audit)return '';const A=
     ${CH.map(c=>`<div class="m" style="font-size:12px;line-height:1.7">${c.reverted?'↩︎':'•'} نسخة ${esc(String(c.v))} (${esc(c.date||'')}): ${esc(DTK[c.key]||c.key)} ${esc(tokTxt(c.key,c.from))} ← ${esc(tokTxt(c.key,c.to))}${c.before!=null?` • الرقم قبلها ${esc(String(c.before))} وبعدها ${esc(String(c.after))}`:''}${c.undo_of?' • رجوع بطلبك':''}${c.reverted?' • اترجع':''}</div>`).join('')}
     ${held.length?`<div class="m" style="font-size:12px;line-height:1.7">وقّف تظبيط ${esc(held.map(k=>DTK[k]||k).join('، '))} بنفسه لأنك رجّعته.</div>`:''}
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">${live?`<button class="btn ghost" data-dsend="[سليم] رجّع آخر تغيير">↩︎ رجّع آخر تغيير</button>`:''}${held.length?`<button class="btn ghost" data-dsend="[سليم] كمّل">▶️ خليه يكمّل تظبيط</button>`:''}</div></div>
-   ${PR.length?`<div style="margin-top:10px"><b style="font-size:13px">📝 اقتراحاته ليك (مش بيطبقها من غير موافقتك)</b>${PR.map(p=>`<div class="row" style="display:block"><div>${st[p.status]||'•'} ${esc(p.title)}</div>
+   ${PR.length?`<div style="margin-top:10px"><b style="font-size:13px">📝 اقتراحاته (بيطبق بنفسه اللي ليه تصليح جاهز)</b>${PR.map(p=>`<div class="row" style="display:block"><div>${st[p.status]||'•'} ${esc(p.title)}</div>
      <small class="m" style="display:block">${esc(p.status)} • المعيار: ${esc(p.src||'')}${p.research&&p.research.topic?' • من بحثه: '+esc(String(p.research.topic).slice(0,60)):''}</small>
      ${p.status==='معروض عليك'?`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-dsend="[سليم @${esc(p.id)}] موافق">👍 موافق</button><button class="btn ghost" data-dsend="[سليم @${esc(p.id)}] مش موافق">مش موافق</button><button class="btn ghost" data-dsend="[سليم @${esc(p.id)}] كمّل شغلك وشوف أفكار تانية">▶️ كمّل وشوف أفكار تانية</button></div>`:''}</div>`).join('')}</div>`:''}
    ${LB.length?`<div style="margin-top:10px"><b style="font-size:13px">📚 أبحاث التصميم اللي ذاكرها</b>${LB.map(x=>`<details class="row" style="display:block"><summary>${esc(x.topic)} <small class="m">(${esc(x.date||'')} • ${L((x.sources||[]).length)} مصدر)</small></summary>
      <div class="m" style="font-size:12px;line-height:1.7;margin-top:4px">${esc(x.summary||'')}</div>${(x.points||[]).map(q=>`<div class="m" style="font-size:12px;line-height:1.7">• ${esc(q)}</div>`).join('')}
      ${x.apply?`<div style="font-size:13px;margin-top:4px">🎯 عندنا: ${esc(x.apply)}</div>`:''}<div class="m" style="font-size:11.5px;margin-top:2px">المصادر: ${(x.sources||[]).map(z=>esc(z.title||'')).join(' • ')}</div></details>`).join('')}</div>`:''}
-   <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">الفحص محسوب من كود الصفحة نفسه (مش من نموذج لغوي). سليم مبيلمسش قواعد التداول ولا الفلوس، وتغييراته الصغيرة متسجلة وتترجع، وأي حاجة أكبر بتبقى اقتراح يستنى رأيك.</div></div>`}
+   <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">الفحص محسوب من كود الصفحة نفسه (مش من نموذج لغوي). سليم مبيلمسش قواعد التداول ولا الفلوس، وتغييراته متسجلة وتترجع بزرار، واللي محتاج كود بيدخل طابور الكود من غير ما يستنى رأيك.</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dsend]');if(!b)return;buzz();sendTask(b.dataset.dsend,'سليم')});
 /* his small settings (docs/design.json), clamped here again to the same limits */
 let DESIGN=null;
@@ -1686,7 +1697,25 @@ function applyDesign(d){if(!d||!d.tokens||DESIGN)return;DESIGN=d;const r=documen
   if(tap>0)r.style.setProperty('--tap',Math.min(48,Math.max(40,tap))+'px');
   if(mu>0){const cs=getComputedStyle(r),hx=v=>{const m=/^#([0-9a-f]{6})$/i.exec(String(v||'').trim());return m?[0,2,4].map(i=>parseInt(m[1].substr(i,2),16)):null},tx=hx(cs.getPropertyValue('--tx'));
     ['--m','--m2','--sl'].forEach(k=>{const c=hx(cs.getPropertyValue(k));if(c&&tx)r.style.setProperty(k,'#'+c.map((x,i)=>Math.round(x+(tx[i]-x)*mu).toString(16).padStart(2,'0')).join(''))})}}
-getJSON('design.json').then(applyDesign).catch(()=>{});
+/* 2.29.0: Salim's switched-on fixes. Each is written here and tested; design.json says which are on. Built as strings so
+   the page's own code is what his audit measures, not a fix that is switched off. The owner can switch them off on
+   his phone (store sf_off) or have Salim undo the last one. */
+const SF={calm_motion:'@media (prefers-reduced-'+'motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}',
+ tabular:'.ltr,td,.kpis b,.row b{font-variant-numeric:tabular'+'-nums}',
+ balance:'h1,h2,h3,h4{text'+'-wrap:balance}',
+ coarse_tap:'@media (pointer:coarse){.btn,.htab,.ib,.chip.ntc,.vcd .seg button,.lnk{min-height:44px}}',
+ contrast_more:'@media (prefers-'+'contrast: more){:root{--m:var(--tx);--m2:var(--tx);--sl:var(--tx)}}'};
+const SFJS={live_status:()=>{const t=$('toast');if(t){t.setAttribute('role','status');t.setAttribute('aria'+'-live','polite')}},
+ num_keyboard:root=>(root||document).querySelectorAll('input[type=number]:not([inputmode])').forEach(i=>i.setAttribute('input'+'mode',i.step==='1'?'numeric':'decimal')),
+ named_buttons:root=>(root||document).querySelectorAll('button:not([aria-label])').forEach(b=>{if(!b.textContent.trim().replace(/[^\p{L}\p{N}]/gu,'')&&b.title)b.setAttribute('aria-label',b.title)})};
+let SFOBS=null;
+function applyFixes(){const on=store.get('sf_off','')==='1'?[]:(((DESIGN||{}).fixes)||[]).filter(f=>SF[f]||SFJS[f]);let el=document.getElementById('sfcss');
+  const css=on.filter(f=>SF[f]).map(f=>SF[f]).join('\n');if(!el){el=document.createElement('style');el.id='sfcss';document.head.appendChild(el)}el.textContent=css;
+  if(on.includes('contrast_more')&&!(DESIGN&&DESIGN._mu))try{const r=document.documentElement;['--m','--m2'].forEach(k=>{const v=getComputedStyle(r).getPropertyValue(k).trim();if(/^#[0-9a-f]{6}$/i.test(v)){const c=[1,3,5].map(i=>parseInt(v.substr(i,2),16)),t=getComputedStyle(r).getPropertyValue('--tx').trim(),T=/^#[0-9a-f]{6}$/i.test(t)?[1,3,5].map(i=>parseInt(t.substr(i,2),16)):null;if(T)r.style.setProperty(k,'#'+c.map((x,i)=>Math.round(x+(T[i]-x)*.12).toString(16).padStart(2,'0')).join(''))}});DESIGN._mu=1}catch(e){}
+  const js=on.filter(f=>SFJS[f]);const run=root=>js.forEach(f=>{try{SFJS[f](root)}catch(e){}});run();
+  if(SFOBS){SFOBS.disconnect();SFOBS=null}
+  if(js.length&&window.MutationObserver){let q=0;SFOBS=new MutationObserver(()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;run()})});SFOBS.observe(document.body,{childList:true,subtree:true})}}
+getJSON('design.json').then(d=>{applyDesign(d);applyFixes()}).catch(()=>{});
 /* 0.87: the owner's projects (engine/projects.py) and Youssef's inventions (engine/inventor.py) */
 const PSTG=['بحث','اختراع','حكم','خلاصة'],PSTG_AR={'بحث':'📚 شادي بيذاكر','اختراع':'💡 يوسف بيحوّله فرضيات','حكم':'⚖️ شاديه ونادر بيحكموا','خلاصة':'🧭 رشيد بيكتب الخلاصة','اتقفل':'✅ خلص'};
 function projectsBox(){const PJ=(((EMP||{}).projects||{}).list||[]).slice(-6).reverse();
@@ -1761,7 +1790,7 @@ function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
   return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>
   <details style="margin-top:8px"><summary class="m" style="font-size:13px;cursor:pointer">⏰ مواعيده (بتوقيت مصر)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
    • <b>كل يوم من 10 الصبح لـ 10 بالليل</b> بيشتغل ويذاكر: ساعتين شغل ونص ساعة راحة. الورديات: 10:00-12:00 • 12:30-14:30 • 3:00-5:00 • 5:30-7:30 • 8:00-10:00 (الراحة 12:00 و2:30 و5:00 و7:30). بالليل بينام.<br>
-   • جولة مذاكرة كل نص ساعة تقريبًا في الوردية: موضوع جديد (شموع ما يعرفهاش، أساليب معقدة، أبحاث)، وبيجرّب اللي يتعلمه على تاريخ الأسهم لو يتجرّب.<br>
+   • جولة مذاكرة كل ربع ساعة تقريبًا في الوردية: موضوعين جداد (شموع ما يعرفهاش، أساليب معقدة، أبحاث)، وبيجرّب اللي يتعلمه على تاريخ الأسهم لو يتجرّب.<br>
    • أيام التداول: من 9:45 الصبح لـ 3:30 العصر بيتابع الجلسة معاك كل ربع ساعة.<br>
    • 3:00 العصر: يومه الأساسي: يقرا الأخبار، يلف على كل الأسهم، يراجع الصفقات اللي اتقفلت، يجرب أفكاره، يكتب يومياته ويبعتلك رسالة لو عنده حاجة.<br>
    • 3:45 العصر: البحث اليومي اللي بيختبر النظام كله (ده اللي بيقرر، مش شادي).<br>

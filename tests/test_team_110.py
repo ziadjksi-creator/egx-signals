@@ -170,29 +170,25 @@ def test_measured_ideas_have_numbers_and_a_standard():
     assert not [x for x in si.measure(good) if x["sig"] in ("radius", "grid8", "btn_names")]
 
 
-def test_salim_makes_ten_ideas_then_rests_five_hours(tmp_path):
+def test_salim_makes_ten_ideas_and_keeps_going_without_rest(tmp_path):
+    """2.29.0 (the owner: "عايزهم يطورو اكتر ومع نفسهم بدون قيود"): no 5-hour rest after the day's ten ideas."""
     (tmp_path / "index.html").write_text(PAGE, encoding="utf-8")
     st = {"tasks": [], "team": {"room": []}, "anomalies": {"a": 1}, "lab": {"x": 1}}
     import datetime as dt
     t0 = dt.datetime(2026, 12, 12, 7, 0, tzinfo=dt.timezone.utc)
-    rested_at = None
     for k in range(12):
         now = (t0 + dt.timedelta(minutes=25 * k)).isoformat(timespec="seconds")
         designer.round_(st, str(tmp_path), TODAY, now, None, None)
-        if (st["design"].get("day") or {}).get("rest_until") and rested_at is None:
-            rested_at = now
+        assert not (st["design"].get("day") or {}).get("rest_until")
     d = st["design"]
-    assert si.today_count(d, TODAY) >= si.DAILY_TARGET and rested_at
+    assert si.today_count(d, TODAY) >= si.DAILY_TARGET
     assert len({x["title"] for x in d["ideas"]}) == len(d["ideas"])            # no repeats
     assert any(x["kind"] == "بيانات" for x in d["ideas"])
-    n = len(d["ideas"])
-    during = (dt.datetime.fromisoformat(rested_at) + dt.timedelta(hours=2)).isoformat()
-    assert si.resting(d, during) and not si.resting(d, (dt.datetime.fromisoformat(rested_at) + dt.timedelta(hours=5, minutes=1)).isoformat())
-    designer.round_(st, str(tmp_path), TODAY, during, None, None)
-    assert len(d["ideas"]) == n                                                    # resting: nothing new
-    assert any(m["kind"] == "design_rest" for m in st["team"]["room"])
-    i = d["ideas"][0]["id"]                                                        # the owner answers an idea from the app
-    assert "اتوافق" in designer.answer(st, i, "موافق", TODAY, during)
+    assert not any(m["kind"] == "design_rest" for m in st["team"]["room"])
+    # nothing waits for the owner: an idea is applied by a ready fix, or it joins the code queue
+    assert not [x for x in d["ideas"] + d["proposals"] if x["status"] == "معروض عليك"]
+    i = d["ideas"][0]["id"]                                                        # the owner can still refuse one from the app
+    assert "اترفض" in designer.answer(st, i, "مش موافق", TODAY, now)
 
 
 def test_repeats_and_refused_ideas_are_skipped():
