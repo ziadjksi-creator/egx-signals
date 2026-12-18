@@ -33,9 +33,9 @@ EVQ = {
     "deal": '"تنفيذ صفقة على" OR "صفقة على أسهم" OR "صفقة على سهم" OR "صفقات على أسهم" OR "نقل ملكية"',
     "insider": '("عضو مجلس" OR "رئيس مجلس" OR "مساهم رئيسي" OR "أطراف مرتبطة" OR "العضو المنتدب") (يشتري OR يبيع OR شراء OR بيع) سهم',
 }
-BUY_W = [N(w) for w in ("شراء", "يشتري", "تشتري", "اشترى", "اشترت", "مشتريات", "يرفع", "ترفع", "رفع", "زيادة", "يزيد", "تزيد",
+BUY_W = [N(w) for w in ("شراء", "يشتري", "تشتري", "اشترى", "اشترت", "اشتروا", "مشتريات", "يرفع", "ترفع", "رفع", "زيادة", "يزيد", "تزيد",
                         "تجميع", "يستحوذ", "تستحوذ")]
-SELL_W = [N(w) for w in ("بيع", "يبيع", "تبيع", "باع", "باعت", "مبيعات", "يخفض", "تخفض", "خفض", "تقلص", "يقلص", "تخارج", "يتخارج",
+SELL_W = [N(w) for w in ("بيع", "يبيع", "تبيع", "باع", "باعت", "باعوا", "مبيعات", "يخفض", "تخفض", "خفض", "تقلص", "يقلص", "تخارج", "يتخارج",
                          "تتخارج", "تسييل")]
 KIND_AR = {"buy": "شراء", "sell": "بيع", "treasury": "الشركة بتشتري أسهمها", "deal": "صفقة كبيرة"}
 
@@ -116,7 +116,7 @@ def name_spans(title, universe):
     """every listed company named in the headline, with where its name starts"""
     t = N(title).lower()
     taken, out = [], []
-    cue = any(N(c) in t for c in agency.CUES)
+    cue = any(N(c) in t for c in agency.CUES + ("الكبار", "حصة", "حصته", "حصتها", "صفقة", "خزينة"))
     for frag, s in agency.name_index({}):
         if s not in universe:
             continue
@@ -146,6 +146,9 @@ def _nearest_dir(t, pos, back=45):
     return best[1] if best else 0
 
 
+FAM_RX_DEAL = "|".join(N(w) for w in ("صفقة على", "صفقات على", "على أسهم", "على سهم", "نقل ملكية"))
+
+
 def classify(fam, title, universe):
     """-> [(symbol, kind)], kind in buy / sell / treasury / deal"""
     if not title or agency.not_about_company(title):
@@ -154,14 +157,18 @@ def classify(fam, title, universe):
     if not names:
         return []
     if fam == "treasury":
-        if not re.search(N("خزين"), t) or any(N(w) in t for w in ("بيع أسهم الخزينة", "بيع أسهم خزينة", "إعدام", "تخفيض رأس")):
+        if N("خزينة") not in t or any(N(w) in t for w in ("بيع أسهم الخزينة", "بيع أسهم خزينة", "إعدام", "تخفيض رأس")):
             return []
         return [(names[0][1], "treasury")]
     if fam in ("stake_up", "stake_down"):
         m = re.search(" " + N("في") + " ", t)
-        tgt = [s for p, s in names if m and p > m.start()] or [names[-1][1]]
+        tgt = [s for p, s in names if p > m.start()] if m else [names[-1][1]]
+        if not tgt:          # "raises its stake in its subsidiary": the stock that changed hands is not named
+            return []
         return [(tgt[0], "buy" if fam == "stake_up" else "sell")]
     if fam == "deal":
+        if not re.search(FAM_RX_DEAL, t):
+            return []
         return [(names[0][1], "deal")]
     out = []
     for p, s in names:
@@ -175,12 +182,12 @@ def classify(fam, title, universe):
 
 
 FAM_RX = [
-    ("treasury", N("خزين")),
+    ("treasury", N("خزينة")),
     ("roundup", N("الكبار")),
     ("stake_up", "(" + "|".join(N(w) for w in ("ترفع", "يرفع", "رفع", "زيادة", "يزيد", "تزيد")) + ")" + r"\s+" + N("حص")),
     ("stake_down", "(" + "|".join(N(w) for w in ("تخفض", "يخفض", "خفض", "تقلص", "يقلص", "تبيع", "يبيع", "بيع")) + ")" + r"\s+" + N("حص")
      + "|" + N("تخارج") + "|" + N("يتخارج") + "|" + N("تتخارج")),
-    ("deal", N("صفقة على") + "|" + N("صفقات على") + "|" + N("تنفيذ صفقة") + "|" + N("نقل ملكية")),
+    ("deal", N("صفقة على") + "|" + N("صفقات على") + "|" + N("على أسهم") + "|" + N("على سهم") + "|" + N("نقل ملكية")),
     ("insider", "|".join(N(w) for w in ("عضو مجلس", "رئيس مجلس", "مساهم رئيسي", "أطراف مرتبطة", "العضو المنتدب"))),
 ]
 

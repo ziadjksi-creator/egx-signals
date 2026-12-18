@@ -6,7 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
-from engine import agency, archive, burst, livetest, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, journal as jr
+from engine import agency, archive, burst, livetest, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, whobuys, journal as jr
 from engine import safejson
 from engine.agents import Scout, Analyst, Executive
 
@@ -976,6 +976,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             out["alerts"] += [{k: v for k, v in a.items() if k != "made"} for a in news_alerts]
         except Exception as e:  # noqa: BLE001
             out["errors"].append(f"news desk: {type(e).__name__}: {str(e)[:80]}")
+        try:   # who bought and who sold: market flows by investor group + per-company events (information only)
+            whobuys.run(out_dir, os.path.join(ROOT, "data", "whobuys"), set(dfs), now, out["errors"])
+        except Exception as e:  # noqa: BLE001
+            out["errors"].append(f"who bought: {type(e).__name__}: {str(e)[:80]}")
     if provider == "yahoo":
         if "pushed" not in state:   # first run with server push: don't replay alerts that were already due
             state["pushed"] = [a["id"] for a in out["alerts"] if not a.get("at") or a["at"] <= int(now.timestamp() * 1000)]
