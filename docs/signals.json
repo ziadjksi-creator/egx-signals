@@ -1,6 +1,6 @@
 {
- "version": "2.27.1",
- "generated_at": "2026-12-18T23:23:41Z",
+ "version": "2.28.0",
+ "generated_at": "2026-12-18T23:34:04Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9603,66 +9603,6 @@
   ]
  },
  "levels": {
-  "ORWE.CA": {
-   "support": 22.62,
-   "resistance": 23.24,
-   "pivot": {
-    "p": 23.933,
-    "r1": 24.857,
-    "s1": 22.567
-   },
-   "poc": 26.039,
-   "beta": 0.61,
-   "rs_pct": -9.0
-  },
-  "SDTI.CA": {
-   "support": 82.8,
-   "resistance": 87.85,
-   "pivot": {
-    "p": 90.207,
-    "r1": 93.763,
-    "s1": 84.413
-   },
-   "poc": 85.828,
-   "beta": 0.56,
-   "rs_pct": 17.1
-  },
-  "ELEC.CA": {
-   "support": 1.51,
-   "resistance": 1.64,
-   "pivot": {
-    "p": 1.553,
-    "r1": 1.587,
-    "s1": 1.507
-   },
-   "poc": 1.785,
-   "beta": 1.87,
-   "rs_pct": -13.9
-  },
-  "FWRY.CA": {
-   "support": 17.7,
-   "resistance": 18.5,
-   "pivot": {
-    "p": 18.417,
-    "r1": 19.023,
-    "s1": 17.893
-   },
-   "poc": 18.681,
-   "beta": 1.16,
-   "rs_pct": 3.5
-  },
-  "PHGC.CA": {
-   "support": 0.076,
-   "resistance": 0.08,
-   "pivot": {
-    "p": 0.08,
-    "r1": 0.083,
-    "s1": 0.077
-   },
-   "poc": 0.081,
-   "beta": 0.56,
-   "rs_pct": -1.6
-  },
   "MFPC.CA": {
    "support": 34.22,
    "resistance": 37.89,
@@ -9674,30 +9614,6 @@
    "poc": 38.148,
    "beta": 0.79,
    "rs_pct": -19.3
-  },
-  "ZMID.CA": {
-   "support": 6.01,
-   "resistance": 6.69,
-   "pivot": {
-    "p": 6.66,
-    "r1": 6.84,
-    "s1": 6.3
-   },
-   "poc": 6.65,
-   "beta": 1.52,
-   "rs_pct": -17.5
-  },
-  "COMI.CA": {
-   "support": 124.55,
-   "resistance": 127.4,
-   "pivot": {
-    "p": 125.873,
-    "r1": 127.027,
-    "s1": 124.347
-   },
-   "poc": 125.088,
-   "beta": 0.74,
-   "rs_pct": 5.1
   },
   "TWSA.CA": {
    "support": 7.05,
@@ -9723,53 +9639,17 @@
    "beta": 0.73,
    "rs_pct": 7.9
   },
-  "TMGH.CA": {
-   "support": 81.22,
-   "resistance": 86.48,
+  "FWRY.CA": {
+   "support": 17.7,
+   "resistance": 18.5,
    "pivot": {
-    "p": 88.64,
-    "r1": 90.55,
-    "s1": 85.74
+    "p": 18.417,
+    "r1": 19.023,
+    "s1": 17.893
    },
-   "poc": 87.355,
-   "beta": 1.21,
-   "rs_pct": -2.2
-  },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": null,
-   "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
-   },
-   "poc": 11.254,
-   "beta": 0.38,
-   "rs_pct": 16.0
-  },
-  "PRMH.CA": {
-   "support": 1.81,
-   "resistance": 2.0,
-   "pivot": {
-    "p": 2.023,
-    "r1": 2.057,
-    "s1": 1.967
-   },
-   "poc": 2.059,
-   "beta": 1.82,
-   "rs_pct": -14.6
-  },
-  "ADIB.CA": {
-   "support": 46.02,
-   "resistance": 47.0,
-   "pivot": {
-    "p": 47.333,
-    "r1": 48.067,
-    "s1": 46.067
-   },
-   "poc": 48.588,
-   "beta": 1.06,
-   "rs_pct": -2.9
+   "poc": 18.681,
+   "beta": 1.16,
+   "rs_pct": 3.5
   },
   "QNBE.CA": {
    "support": 55.04,
@@ -9783,6 +9663,66 @@
    "beta": 0.93,
    "rs_pct": -2.5
   },
+  "PHGC.CA": {
+   "support": 0.076,
+   "resistance": 0.08,
+   "pivot": {
+    "p": 0.08,
+    "r1": 0.083,
+    "s1": 0.077
+   },
+   "poc": 0.081,
+   "beta": 0.56,
+   "rs_pct": -1.6
+  },
+  "ELEC.CA": {
+   "support": 1.51,
+   "resistance": 1.64,
+   "pivot": {
+    "p": 1.553,
+    "r1": 1.587,
+    "s1": 1.507
+   },
+   "poc": 1.785,
+   "beta": 1.87,
+   "rs_pct": -13.9
+  },
+  "COMI.CA": {
+   "support": 124.55,
+   "resistance": 127.4,
+   "pivot": {
+    "p": 125.873,
+    "r1": 127.027,
+    "s1": 124.347
+   },
+   "poc": 125.088,
+   "beta": 0.74,
+   "rs_pct": 5.1
+  },
+  "ADIB.CA": {
+   "support": 46.02,
+   "resistance": 47.0,
+   "pivot": {
+    "p": 47.333,
+    "r1": 48.067,
+    "s1": 46.067
+   },
+   "poc": 48.588,
+   "beta": 1.06,
+   "rs_pct": -2.9
+  },
+  "PRMH.CA": {
+   "support": 1.81,
+   "resistance": 2.0,
+   "pivot": {
+    "p": 2.023,
+    "r1": 2.057,
+    "s1": 1.967
+   },
+   "poc": 2.059,
+   "beta": 1.82,
+   "rs_pct": -14.6
+  },
   "ETEL.CA": {
    "support": 142.0,
    "resistance": 147.0,
@@ -9794,6 +9734,66 @@
    "poc": 134.85,
    "beta": 1.32,
    "rs_pct": 12.9
+  },
+  "TMGH.CA": {
+   "support": 81.22,
+   "resistance": 86.48,
+   "pivot": {
+    "p": 88.64,
+    "r1": 90.55,
+    "s1": 85.74
+   },
+   "poc": 87.355,
+   "beta": 1.21,
+   "rs_pct": -2.2
+  },
+  "ZMID.CA": {
+   "support": 6.01,
+   "resistance": 6.69,
+   "pivot": {
+    "p": 6.66,
+    "r1": 6.84,
+    "s1": 6.3
+   },
+   "poc": 6.65,
+   "beta": 1.52,
+   "rs_pct": -17.5
+  },
+  "SDTI.CA": {
+   "support": 82.8,
+   "resistance": 87.85,
+   "pivot": {
+    "p": 90.207,
+    "r1": 93.763,
+    "s1": 84.413
+   },
+   "poc": 85.828,
+   "beta": 0.56,
+   "rs_pct": 17.1
+  },
+  "ORWE.CA": {
+   "support": 22.62,
+   "resistance": 23.24,
+   "pivot": {
+    "p": 23.933,
+    "r1": 24.857,
+    "s1": 22.567
+   },
+   "poc": 26.039,
+   "beta": 0.61,
+   "rs_pct": -9.0
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
+   "pivot": {
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
+   },
+   "poc": 11.254,
+   "beta": 0.38,
+   "rs_pct": 16.0
   }
  },
  "market_extra": {
@@ -12805,14 +12805,6 @@
    "at": 0,
    "title": "📰 ZMID: توزيعات",
    "body": "عمومية زهراء المعادي تعتمد مقترح توزيعات الأرباح (آراب فاينانس)"
-  },
-  {
-   "id": "news:092101c634b0",
-   "type": "news",
-   "symbol": "ELEC.CA",
-   "at": 0,
-   "title": "📰 ELEC: زيادة رأس مال",
-   "body": "الرقابة المالية توافق مبدئيًا على دعوة قدامى مساهمي «الكابلات الكهربائية المصرية » للاكتتاب في زيادة رأسمال بـ650 مليون جنيه (جريدة باور نيوز الاخبارية)"
   }
  ],
  "brief": {
@@ -13084,6 +13076,6 @@
  ],
  "kb_date": "2026-12-18T23:09:29Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
- "pushed": 1,
+ "pushed": 0,
  "teach_private": false
 }
