@@ -168,6 +168,23 @@ def load(path):
         return pickle.load(f)   # noqa: S301 - written only by this repo's own research job
 
 
+DAY_LIMIT_PCT = 20.0   # EGX's normal daily price limit: a close-to-close move beyond it is almost never a real trading move
+
+
+def odd_move(r1_pct, limit=DAY_LIMIT_PCT):
+    """2.26.0 data-sanity voice (information only, never changes the list): a one-day move bigger than the exchange's
+    daily limit is almost always a price adjustment from a corporate action (rights issue, stock dividend, split) that the
+    data did not adjust, so the model may be reacting to a fake drop or jump. Returns a plain Arabic warning or None."""
+    try:
+        r = float(r1_pct)
+    except (TypeError, ValueError):
+        return None
+    if r != r or abs(r) <= limit + 0.5:
+        return None
+    return (f"حركة النهارده ({r:+.1f}%) أكبر من الحد اليومي العادي للبورصة ({limit:.0f}%)، فغالبًا ده تعديل سعر بسبب إجراء "
+            "على السهم (زي حق اكتتاب أو توزيع أسهم) مش حركة حقيقية، والنموذج ممكن يكون اتلخبط بيها.")
+
+
 def today(model, frames, rep, day):
     """Tonight's list: the TOP stocks with the highest calibrated chance of a 5%+ jump next session."""
     X = features(frames)
@@ -190,6 +207,9 @@ def today(model, frames, rep, day):
                     "why": {"r1": round(float(r["r1"]) * 100, 1), "vol_x": round(float(math.exp(r["vol_r"])), 1) if pd.notna(r["vol_r"]) else None,
                             "rsi": round(float(r["rsi"]), 0) if pd.notna(r["rsi"]) else None,
                             "d_hi20": round(float(r["d_hi20"]) * 100, 1) if pd.notna(r["d_hi20"]) else None}})
+        odd = odd_move(out[-1]["why"]["r1"])
+        if odd:
+            out[-1]["odd_ar"] = odd
     return out
 
 
