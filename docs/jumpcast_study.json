@@ -1,79 +1,79 @@
 {
- "trained_until": "2022-11-21",
+ "trained_until": "2022-11-22",
  "oos_days": 986,
- "oos_rows": 130448,
+ "oos_rows": 130343,
  "base_rate_pct": 5.35,
- "auc": 0.686,
+ "auc": 0.687,
  "top": {
   "n": 7866,
-  "hit_pct": 14.3,
-  "lift": 2.66,
-  "avg_next_pct": 0.41,
-  "avg_open_close_pct": 0.24,
+  "hit_pct": 14.5,
+  "lift": 2.71,
+  "avg_next_pct": 0.42,
+  "avg_open_close_pct": 0.23,
   "net_open_close_pct": -0.97,
-  "t_net": -12.63,
-  "gap_share_pct": 43.0
+  "t_net": -12.37,
+  "gap_share_pct": 44.0
  },
  "calibration": [
   {
-   "lo": 0.00206,
-   "hi": 0.03121,
-   "n": 65224,
+   "lo": 0.00242,
+   "hi": 0.03153,
+   "n": 65171,
    "hit_pct": 2.8,
-   "avg_next_pct": 0.09,
-   "avg_open_close_pct": 0.07
+   "avg_next_pct": 0.08,
+   "avg_open_close_pct": 0.06
   },
   {
-   "lo": 0.03121,
-   "hi": 0.07011,
-   "n": 39134,
+   "lo": 0.03153,
+   "hi": 0.07016,
+   "n": 39103,
    "hit_pct": 5.6,
    "avg_next_pct": 0.18,
    "avg_open_close_pct": 0.12
   },
   {
-   "lo": 0.07011,
-   "hi": 0.10438,
-   "n": 13045,
-   "hit_pct": 8.4,
-   "avg_next_pct": 0.21,
-   "avg_open_close_pct": 0.12
-  },
-  {
-   "lo": 0.10438,
-   "hi": 0.16047,
-   "n": 6522,
-   "hit_pct": 11.1,
+   "lo": 0.07016,
+   "hi": 0.10319,
+   "n": 13034,
+   "hit_pct": 8.6,
    "avg_next_pct": 0.2,
    "avg_open_close_pct": 0.12
   },
   {
-   "lo": 0.16047,
-   "hi": 0.27235,
-   "n": 3914,
-   "hit_pct": 14.7,
-   "avg_next_pct": 0.46,
-   "avg_open_close_pct": 0.33
+   "lo": 0.10319,
+   "hi": 0.16092,
+   "n": 6517,
+   "hit_pct": 11.2,
+   "avg_next_pct": 0.28,
+   "avg_open_close_pct": 0.18
   },
   {
-   "lo": 0.27235,
-   "hi": 0.33138,
+   "lo": 0.16092,
+   "hi": 0.27775,
+   "n": 3911,
+   "hit_pct": 14.4,
+   "avg_next_pct": 0.41,
+   "avg_open_close_pct": 0.27
+  },
+  {
+   "lo": 0.27775,
+   "hi": 0.33076,
+   "n": 1303,
+   "hit_pct": 19.6,
+   "avg_next_pct": 0.75,
+   "avg_open_close_pct": 0.46
+  },
+  {
+   "lo": 0.33076,
+   "hi": 0.62728,
    "n": 1304,
-   "hit_pct": 18.1,
-   "avg_next_pct": 0.71,
-   "avg_open_close_pct": 0.4
-  },
-  {
-   "lo": 0.33138,
-   "hi": 0.66185,
-   "n": 1305,
-   "hit_pct": 23.0,
-   "avg_next_pct": 0.96,
-   "avg_open_close_pct": 0.56
+   "hit_pct": 23.5,
+   "avg_next_pct": 1.05,
+   "avg_open_close_pct": 0.61
   }
  ],
  "jump_pct": 5.0,
  "per_day": 8,
  "fee_pct": 1.2,
- "generated": "2026-12-17T20:07Z"
+ "generated": "2026-12-18T03:16Z"
 }
