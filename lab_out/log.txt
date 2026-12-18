@@ -1,0 +1,75 @@
+stocks 226 {'research': 226, 'live': 174, 'fresh': 0}
+events treasury 326 {'q': 72} 34
+events roundup 138 {'q': 72} 35
+events stake_up 599 {'q': 72} 36
+events stake_down 475 {'q': 72} 36
+events deal 1053 {'q': 72} 38
+events insider 700 {'q': 72} 40
+classified events Counter({'sell': 82, 'buy': 79, 'treasury': 48, 'deal': 30})
+by year {'2021': 17, '2022': 21, '2023': 14, '2024': 20, '2025': 44, '2026': 123}
+flow headlines 7460 days with none 571 125
+flow coverage {'2021': 0.0, '2022': 0.0, '2023': 0.004132231404958678, '2024': 0.01652892561983471, '2025': 0.028925619834710745, '2026': 0.2875536480686695}
+flow foreign ew {"buy_days": 16, "sell_days": 30, "diff1_pct": 0.34, "t1": 0.73, "ctrl1_pct": 0.14, "diff5_pct": -0.03, "t5": -0.01, "ctrl5_pct": 0.165, "same_day_diff_pct": 0.89}
+    2026 {'buy_days': 11, 'sell_days': 30, 'diff1_pct': 0.394, 't1': 0.81, 'ctrl1_pct': 0.155, 'diff5_pct': -1.145, 't5': -0.29, 'ctrl5_pct': -0.393, 'same_day_diff_pct': 1.126}
+flow foreign big {"buy_days": 16, "sell_days": 30, "diff1_pct": 0.383, "t1": 0.74, "ctrl1_pct": 0.138, "diff5_pct": 0.265, "t5": 0.07, "ctrl5_pct": 0.397, "same_day_diff_pct": 0.955}
+    2026 {'buy_days': 11, 'sell_days': 30, 'diff1_pct': 0.469, 't1': 0.91, 'ctrl1_pct': 0.171, 'diff5_pct': -1.444, 't5': -0.33, 'ctrl5_pct': -0.482, 'same_day_diff_pct': 1.164}
+flow arab ew null
+flow arab big null
+flow egyptian ew {"buy_days": 12, "sell_days": 10, "diff1_pct": 0.034, "t1": 0.05, "ctrl1_pct": 0.015, "diff5_pct": -0.285, "t5": -0.07, "ctrl5_pct": -0.118, "same_day_diff_pct": 0.288}
+flow egyptian big {"buy_days": 12, "sell_days": 10, "diff1_pct": 0.735, "t1": 0.64, "ctrl1_pct": 0.402, "diff5_pct": -0.762, "t5": -0.12, "ctrl5_pct": -0.257, "same_day_diff_pct": 0.296}
+flow institutions ew null
+flow institutions big null
+flow individuals ew null
+flow individuals big null
+event stock-days {'buy': 68, 'sell': 71, 'treasury': 41, 'deal': 27}
+base 1 {'ic_mean': 0.1366, 'ic_t': 39.85, 'top_excess_pct': 0.797, 'top_net_pct': 0.242}
+    2019 {'ic': 0.173, 'cover80_pct': 80.7, 'top_pct': 0.63, 'mkt_pct': -0.06}
+    2020 {'ic': 0.2, 'cover80_pct': 78.3, 'top_pct': 1.75, 'mkt_pct': 0.13}
+    2021 {'ic': 0.184, 'cover80_pct': 80.0, 'top_pct': 1.77, 'mkt_pct': 0.08}
+    2022 {'ic': 0.096, 'cover80_pct': 80.8, 'top_pct': 0.54, 'mkt_pct': 0.1}
+    2023 {'ic': 0.079, 'cover80_pct': 81.3, 'top_pct': 0.68, 'mkt_pct': 0.27}
+    2024 {'ic': 0.111, 'cover80_pct': 80.1, 'top_pct': 0.91, 'mkt_pct': 0.12}
+    2025 {'ic': 0.129, 'cover80_pct': 80.5, 'top_pct': 0.56, 'mkt_pct': 0.15}
+    2026 {'ic': 0.118, 'cover80_pct': 78.9, 'top_pct': 0.46, 'mkt_pct': 0.05}
+base 5 {'ic_mean': 0.1177, 'ic_t': 15.77, 'top_excess_pct': 1.029, 'top_net_pct': 0.949}
+    2019 {'ic': 0.12, 'cover80_pct': 79.6, 'top_pct': 0.43, 'mkt_pct': -0.32}
+    2020 {'ic': 0.102, 'cover80_pct': 77.9, 'top_pct': 1.42, 'mkt_pct': 0.94}
+    2021 {'ic': 0.115, 'cover80_pct': 80.7, 'top_pct': 2.14, 'mkt_pct': 0.4}
+    2022 {'ic': 0.152, 'cover80_pct': 80.8, 'top_pct': 2.08, 'mkt_pct': 0.53}
+    2023 {'ic': 0.098, 'cover80_pct': 82.0, 'top_pct': 2.15, 'mkt_pct': 1.29}
+    2024 {'ic': 0.122, 'cover80_pct': 82.0, 'top_pct': 2.23, 'mkt_pct': 0.72}
+    2025 {'ic': 0.107, 'cover80_pct': 81.7, 'top_pct': 1.39, 'mkt_pct': 0.75}
+    2026 {'ic': 0.125, 'cover80_pct': 78.8, 'top_pct': 1.14, 'mkt_pct': 0.43}
+who 1 {'ic_mean': 0.1363, 'ic_t': 40.08, 'top_excess_pct': 0.794, 'top_net_pct': 0.239}
+    2019 {'ic': 0.176, 'cover80_pct': 80.7, 'top_pct': 0.61, 'mkt_pct': -0.06}
+    2020 {'ic': 0.201, 'cover80_pct': 78.2, 'top_pct': 1.77, 'mkt_pct': 0.13}
+    2021 {'ic': 0.183, 'cover80_pct': 80.0, 'top_pct': 1.75, 'mkt_pct': 0.08}
+    2022 {'ic': 0.096, 'cover80_pct': 80.8, 'top_pct': 0.53, 'mkt_pct': 0.1}
+    2023 {'ic': 0.077, 'cover80_pct': 81.2, 'top_pct': 0.68, 'mkt_pct': 0.27}
+    2024 {'ic': 0.113, 'cover80_pct': 80.0, 'top_pct': 0.91, 'mkt_pct': 0.12}
+    2025 {'ic': 0.129, 'cover80_pct': 80.5, 'top_pct': 0.56, 'mkt_pct': 0.15}
+    2026 {'ic': 0.114, 'cover80_pct': 78.9, 'top_pct': 0.48, 'mkt_pct': 0.05}
+who 5 {'ic_mean': 0.1176, 'ic_t': 15.88, 'top_excess_pct': 0.983, 'top_net_pct': 0.903}
+    2019 {'ic': 0.122, 'cover80_pct': 79.7, 'top_pct': 0.49, 'mkt_pct': -0.32}
+    2020 {'ic': 0.105, 'cover80_pct': 78.0, 'top_pct': 1.42, 'mkt_pct': 0.94}
+    2021 {'ic': 0.111, 'cover80_pct': 80.7, 'top_pct': 1.92, 'mkt_pct': 0.4}
+    2022 {'ic': 0.15, 'cover80_pct': 80.9, 'top_pct': 2.01, 'mkt_pct': 0.53}
+    2023 {'ic': 0.098, 'cover80_pct': 82.1, 'top_pct': 2.09, 'mkt_pct': 1.29}
+    2024 {'ic': 0.122, 'cover80_pct': 82.1, 'top_pct': 2.11, 'mkt_pct': 0.72}
+    2025 {'ic': 0.107, 'cover80_pct': 81.6, 'top_pct': 1.36, 'mkt_pct': 0.75}
+    2026 {'ic': 0.126, 'cover80_pct': 78.8, 'top_pct': 1.21, 'mkt_pct': 0.43}
+event 1 {'year': 2021, 'buy_any_n': 7, 'buy_any_raw': -6.9, 'buy_any_after_fc': -5.81, 'buy_any_t': None, 'treasury_n': 0, 'buy_n': 7, 'buy_raw': -6.9, 'buy_after_fc': -5.81, 'buy_t': None, 'sell_n': 6, 'sell_raw': -5.83, 'sell_after_fc': -8.11, 'sell_t': None, 'deal_n': 2, 'deal_raw': 27.61, 'deal_after_fc': 25.57, 'deal_t': None}
+event 1 {'year': 2022, 'buy_any_n': 4, 'buy_any_raw': 4.07, 'buy_any_after_fc': 7.71, 'buy_any_t': None, 'treasury_n': 1, 'treasury_raw': -20.87, 'treasury_after_fc': -24.83, 'treasury_t': None, 'buy_n': 3, 'buy_raw': 12.38, 'buy_after_fc': 18.56, 'buy_t': None, 'sell_n': 9, 'sell_raw': -22.96, 'sell_after_fc': -21.74, 'sell_t': None, 'deal_n': 6, 'deal_raw': 11.31, 'deal_after_fc': 12.11, 'deal_t': None}
+event 1 {'year': 2023, 'buy_any_n': 7, 'buy_any_raw': 0.81, 'buy_any_after_fc': 0.13, 'buy_any_t': None, 'treasury_n': 0, 'buy_n': 7, 'buy_raw': 0.81, 'buy_after_fc': 0.13, 'buy_t': None, 'sell_n': 4, 'sell_raw': 1.31, 'sell_after_fc': 3.75, 'sell_t': None, 'deal_n': 2, 'deal_raw': -15.77, 'deal_after_fc': -20.01, 'deal_t': None}
+event 1 {'year': 2024, 'buy_any_n': 11, 'buy_any_raw': 2.39, 'buy_any_after_fc': 2.62, 'buy_any_t': None, 'treasury_n': 5, 'treasury_raw': 5.52, 'treasury_after_fc': 6.09, 'treasury_t': None, 'buy_n': 6, 'buy_raw': -0.22, 'buy_after_fc': -0.27, 'buy_t': None, 'sell_n': 5, 'sell_raw': -5.88, 'sell_after_fc': -7.97, 'sell_t': None, 'deal_n': 2, 'deal_raw': 10.23, 'deal_after_fc': 7.52, 'deal_t': None}
+event 1 {'year': 2025, 'buy_any_n': 21, 'buy_any_raw': 7.01, 'buy_any_after_fc': 8.18, 'buy_any_t': 1.36, 'treasury_n': 6, 'treasury_raw': 1.75, 'treasury_after_fc': 2.07, 'treasury_t': None, 'buy_n': 15, 'buy_raw': 9.11, 'buy_after_fc': 10.62, 'buy_t': 1.13, 'sell_n': 10, 'sell_raw': -8.17, 'sell_after_fc': -5.73, 'sell_t': None, 'deal_n': 5, 'deal_raw': -14.32, 'deal_after_fc': -12.62, 'deal_t': None}
+event 1 {'year': 2026, 'buy_any_n': 59, 'buy_any_raw': 2.13, 'buy_any_after_fc': 2.49, 'buy_any_t': 0.8, 'treasury_n': 29, 'treasury_raw': 2.41, 'treasury_after_fc': 3.1, 'treasury_t': 0.71, 'buy_n': 30, 'buy_raw': 1.86, 'buy_after_fc': 1.91, 'buy_t': 0.44, 'sell_n': 35, 'sell_raw': 1.2, 'sell_after_fc': 1.62, 'sell_t': 0.04, 'deal_n': 10, 'deal_raw': -3.11, 'deal_after_fc': -5.85, 'deal_t': None}
+event 1 {'year': 'all', 'buy_any_n': 109, 'buy_any_raw': 2.5, 'buy_any_after_fc': 3.11, 'buy_any_t': 1.49, 'treasury_n': 41, 'treasury_raw': 2.12, 'treasury_after_fc': 2.63, 'treasury_t': 0.7, 'buy_n': 68, 'buy_raw': 2.73, 'buy_after_fc': 3.39, 'buy_t': 1.16, 'sell_n': 69, 'sell_raw': -4.43, 'sell_after_fc': -3.91, 'sell_t': -1.39, 'deal_n': 27, 'deal_raw': 0.34, 'deal_after_fc': -0.84, 'deal_t': -0.11}
+event 5 {'year': 2021, 'buy_any_n': 7, 'buy_any_raw': -13.39, 'buy_any_after_fc': -12.7, 'buy_any_t': None, 'treasury_n': 0, 'buy_n': 7, 'buy_raw': -13.39, 'buy_after_fc': -12.7, 'buy_t': None, 'sell_n': 6, 'sell_raw': -12.37, 'sell_after_fc': -13.6, 'sell_t': None, 'deal_n': 2, 'deal_raw': 29.57, 'deal_after_fc': 29.74, 'deal_t': None}
+event 5 {'year': 2022, 'buy_any_n': 4, 'buy_any_raw': 9.38, 'buy_any_after_fc': 12.05, 'buy_any_t': None, 'treasury_n': 1, 'treasury_raw': -26.96, 'treasury_after_fc': -29.26, 'treasury_t': None, 'buy_n': 3, 'buy_raw': 21.49, 'buy_after_fc': 25.82, 'buy_t': None, 'sell_n': 9, 'sell_raw': -12.76, 'sell_after_fc': -11.42, 'sell_t': None, 'deal_n': 6, 'deal_raw': 10.35, 'deal_after_fc': 13.08, 'deal_t': None}
+event 5 {'year': 2023, 'buy_any_n': 7, 'buy_any_raw': -14.48, 'buy_any_after_fc': -13.81, 'buy_any_t': None, 'treasury_n': 0, 'buy_n': 7, 'buy_raw': -14.48, 'buy_after_fc': -13.81, 'buy_t': None, 'sell_n': 4, 'sell_raw': 10.93, 'sell_after_fc': 12.53, 'sell_t': None, 'deal_n': 2, 'deal_raw': -9.7, 'deal_after_fc': -12.74, 'deal_t': None}
+event 5 {'year': 2024, 'buy_any_n': 10, 'buy_any_raw': 6.38, 'buy_any_after_fc': 8.67, 'buy_any_t': None, 'treasury_n': 4, 'treasury_raw': 32.92, 'treasury_after_fc': 35.99, 'treasury_t': None, 'buy_n': 6, 'buy_raw': -11.31, 'buy_after_fc': -9.55, 'buy_t': None, 'sell_n': 5, 'sell_raw': 12.01, 'sell_after_fc': 11.77, 'sell_t': None, 'deal_n': 2, 'deal_raw': 11.07, 'deal_after_fc': 11.56, 'deal_t': None}
+event 5 {'year': 2025, 'buy_any_n': 21, 'buy_any_raw': 5.36, 'buy_any_after_fc': 6.07, 'buy_any_t': 0.41, 'treasury_n': 6, 'treasury_raw': 20.0, 'treasury_after_fc': 20.44, 'treasury_t': None, 'buy_n': 15, 'buy_raw': -0.49, 'buy_after_fc': 0.32, 'buy_t': 0.02, 'sell_n': 10, 'sell_raw': 3.58, 'sell_after_fc': 4.87, 'sell_t': None, 'deal_n': 5, 'deal_raw': -0.71, 'deal_after_fc': -0.04, 'deal_t': None}
+event 5 {'year': 2026, 'buy_any_n': 56, 'buy_any_raw': 0.89, 'buy_any_after_fc': 0.89, 'buy_any_t': 0.25, 'treasury_n': 27, 'treasury_raw': 2.86, 'treasury_after_fc': 2.42, 'treasury_t': 0.19, 'buy_n': 29, 'buy_raw': -0.94, 'buy_after_fc': -0.54, 'buy_t': 0.05, 'sell_n': 29, 'sell_raw': -9.06, 'sell_after_fc': -8.97, 'sell_t': -0.66, 'deal_n': 9, 'deal_raw': -19.15, 'deal_after_fc': -20.31, 'deal_t': None}
+event 5 {'year': 'all', 'buy_any_n': 105, 'buy_any_raw': 0.65, 'buy_any_after_fc': 1.2, 'buy_any_t': 0.33, 'treasury_n': 38, 'treasury_raw': 7.94, 'treasury_after_fc': 7.96, 'treasury_t': 0.86, 'buy_n': 67, 'buy_raw': -3.48, 'buy_after_fc': -2.63, 'buy_t': -0.2, 'sell_n': 63, 'sell_raw': -4.96, 'sell_after_fc': -4.55, 'sell_t': -0.37, 'deal_n': 26, 'deal_raw': -2.0, 'deal_after_fc': -1.82, 'deal_t': -0.01}
+done 695
