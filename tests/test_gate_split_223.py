@@ -35,4 +35,5 @@ console.log(JSON.stringify([strip(gateSplit(S)),strip(gateSplit(S2)),gateSplit({
 def test_banner_uses_split_and_versions_match():
     assert "${gateSplit(S)}" in _grab("function todayBanner(", "function renderOps(")
     ver = (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
-    assert f"const UI_VERSION='{ver}'" in PAGE and PAGE.index(f'["{ver}",') < PAGE.index('["2.22.0",')
+    # the page's version, and the newest entry of its change list is this version (older ones move to changes.json)
+    assert f"const UI_VERSION='{ver}'" in PAGE and f'const CHANGES=[["{ver}",' in PAGE

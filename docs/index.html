@@ -3310,10 +3310,10 @@ function avgCalc(s,S){/* how many shares at today's price bring an average down 
   const px=S&&S.c?S.c:'';
   return `<h3>🧮 حاسبة متوسط السعر</h3><div class="glass note avgc" data-s="${esc(s)}">
    <div class="m" style="font-size:12.5px;margin-bottom:6px">لو معاك السهم ده بسعر تاني، تعرف هنا محتاج تشتري كام سهم بسعر النهارده عشان متوسطك يوصل للرقم اللي عايزه، والتكلفة بعمولة ثاندر.</div>
-   <div class="avgf"><label>متوسطك دلوقتي<input class="inp" type="number" inputmode="decimal" step="any" data-a="old"></label>
-    <label>كميتك (سهم)<input class="inp" type="number" inputmode="numeric" step="1" data-a="q"></label>
-    <label>سعر الشراء الجديد<input class="inp" type="number" inputmode="decimal" step="any" data-a="now" value="${px}"></label>
-    <label>المتوسط اللي عايزه<input class="inp" type="number" inputmode="decimal" step="any" data-a="tgt"></label></div>
+   <div class="avgf"><label>متوسطك دلوقتي<input class="inp" type="number" inputmode="decimal" step="any" data-a="old" aria-label="متوسطك دلوقتي"></label>
+    <label>كميتك (سهم)<input class="inp" type="number" inputmode="numeric" step="1" data-a="q" aria-label="كميتك (سهم)"></label>
+    <label>سعر الشراء الجديد<input class="inp" type="number" inputmode="decimal" step="any" data-a="now" aria-label="سعر الشراء الجديد" value="${px}"></label>
+    <label>المتوسط اللي عايزه<input class="inp" type="number" inputmode="decimal" step="any" data-a="tgt" aria-label="المتوسط اللي عايزه"></label></div>
    <div class="avgo m" style="margin-top:8px;font-size:13.5px;line-height:1.8">اكتب الأرقام وهيظهر الحساب هنا.</div>
    <div class="m" style="font-size:12px;margin-top:4px">ده حساب بس، مش نصيحة إنك تزوّد. الشراء في سهم نازل بيكبّر فلوسك فيه.</div></div>`}
 function avgCalcRun(box){const g=k=>parseFloat((box.querySelector(`[data-a="${k}"]`)||{}).value),o=box.querySelector('.avgo');
