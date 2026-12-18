@@ -1,6 +1,6 @@
 {
  "version": "2.29.1",
- "generated_at": "2026-12-18T23:49:44Z",
+ "generated_at": "2026-12-18T23:53:36Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9603,6 +9603,18 @@
   ]
  },
  "levels": {
+  "ETEL.CA": {
+   "support": 142.0,
+   "resistance": 147.0,
+   "pivot": {
+    "p": 134.45,
+    "r1": 139.87,
+    "s1": 129.6
+   },
+   "poc": 134.85,
+   "beta": 1.32,
+   "rs_pct": 12.9
+  },
   "PRMH.CA": {
    "support": 1.81,
    "resistance": 2.0,
@@ -9627,54 +9639,6 @@
    "beta": 1.06,
    "rs_pct": -2.9
   },
-  "PHGC.CA": {
-   "support": 0.076,
-   "resistance": 0.08,
-   "pivot": {
-    "p": 0.08,
-    "r1": 0.083,
-    "s1": 0.077
-   },
-   "poc": 0.081,
-   "beta": 0.56,
-   "rs_pct": -1.6
-  },
-  "ZMID.CA": {
-   "support": 6.01,
-   "resistance": 6.69,
-   "pivot": {
-    "p": 6.66,
-    "r1": 6.84,
-    "s1": 6.3
-   },
-   "poc": 6.65,
-   "beta": 1.52,
-   "rs_pct": -17.5
-  },
-  "ELEC.CA": {
-   "support": 1.51,
-   "resistance": 1.64,
-   "pivot": {
-    "p": 1.553,
-    "r1": 1.587,
-    "s1": 1.507
-   },
-   "poc": 1.785,
-   "beta": 1.87,
-   "rs_pct": -13.9
-  },
-  "ETEL.CA": {
-   "support": 142.0,
-   "resistance": 147.0,
-   "pivot": {
-    "p": 134.45,
-    "r1": 139.87,
-    "s1": 129.6
-   },
-   "poc": 134.85,
-   "beta": 1.32,
-   "rs_pct": 12.9
-  },
   "CPME.CA": {
    "support": 35.0,
    "resistance": 36.21,
@@ -9686,42 +9650,6 @@
    "poc": 35.886,
    "beta": 0.73,
    "rs_pct": 7.9
-  },
-  "TMGH.CA": {
-   "support": 81.22,
-   "resistance": 86.48,
-   "pivot": {
-    "p": 88.64,
-    "r1": 90.55,
-    "s1": 85.74
-   },
-   "poc": 87.355,
-   "beta": 1.21,
-   "rs_pct": -2.2
-  },
-  "TWSA.CA": {
-   "support": 7.05,
-   "resistance": 8.1,
-   "pivot": {
-    "p": 6.147,
-    "r1": 6.273,
-    "s1": 5.923
-   },
-   "poc": 6.851,
-   "beta": 1.54,
-   "rs_pct": 18.5
-  },
-  "FWRY.CA": {
-   "support": 17.7,
-   "resistance": 18.5,
-   "pivot": {
-    "p": 18.417,
-    "r1": 19.023,
-    "s1": 17.893
-   },
-   "poc": 18.681,
-   "beta": 1.16,
-   "rs_pct": 3.5
   },
   "COMI.CA": {
    "support": 124.55,
@@ -9747,17 +9675,41 @@
    "beta": 0.79,
    "rs_pct": -19.3
   },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": null,
+  "ELEC.CA": {
+   "support": 1.51,
+   "resistance": 1.64,
    "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
+    "p": 1.553,
+    "r1": 1.587,
+    "s1": 1.507
    },
-   "poc": 11.254,
-   "beta": 0.38,
-   "rs_pct": 16.0
+   "poc": 1.785,
+   "beta": 1.87,
+   "rs_pct": -13.9
+  },
+  "PHGC.CA": {
+   "support": 0.076,
+   "resistance": 0.08,
+   "pivot": {
+    "p": 0.08,
+    "r1": 0.083,
+    "s1": 0.077
+   },
+   "poc": 0.081,
+   "beta": 0.56,
+   "rs_pct": -1.6
+  },
+  "ZMID.CA": {
+   "support": 6.01,
+   "resistance": 6.69,
+   "pivot": {
+    "p": 6.66,
+    "r1": 6.84,
+    "s1": 6.3
+   },
+   "poc": 6.65,
+   "beta": 1.52,
+   "rs_pct": -17.5
   },
   "QNBE.CA": {
    "support": 55.04,
@@ -9771,18 +9723,6 @@
    "beta": 0.93,
    "rs_pct": -2.5
   },
-  "ORWE.CA": {
-   "support": 22.62,
-   "resistance": 23.24,
-   "pivot": {
-    "p": 23.933,
-    "r1": 24.857,
-    "s1": 22.567
-   },
-   "poc": 26.039,
-   "beta": 0.61,
-   "rs_pct": -9.0
-  },
   "SDTI.CA": {
    "support": 82.8,
    "resistance": 87.85,
@@ -9794,6 +9734,66 @@
    "poc": 85.828,
    "beta": 0.56,
    "rs_pct": 17.1
+  },
+  "TMGH.CA": {
+   "support": 81.22,
+   "resistance": 86.48,
+   "pivot": {
+    "p": 88.64,
+    "r1": 90.55,
+    "s1": 85.74
+   },
+   "poc": 87.355,
+   "beta": 1.21,
+   "rs_pct": -2.2
+  },
+  "FWRY.CA": {
+   "support": 17.7,
+   "resistance": 18.5,
+   "pivot": {
+    "p": 18.417,
+    "r1": 19.023,
+    "s1": 17.893
+   },
+   "poc": 18.681,
+   "beta": 1.16,
+   "rs_pct": 3.5
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
+   "pivot": {
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
+   },
+   "poc": 11.254,
+   "beta": 0.38,
+   "rs_pct": 16.0
+  },
+  "TWSA.CA": {
+   "support": 7.05,
+   "resistance": 8.1,
+   "pivot": {
+    "p": 6.147,
+    "r1": 6.273,
+    "s1": 5.923
+   },
+   "poc": 6.851,
+   "beta": 1.54,
+   "rs_pct": 18.5
+  },
+  "ORWE.CA": {
+   "support": 22.62,
+   "resistance": 23.24,
+   "pivot": {
+    "p": 23.933,
+    "r1": 24.857,
+    "s1": 22.567
+   },
+   "poc": 26.039,
+   "beta": 0.61,
+   "rs_pct": -9.0
   }
  },
  "market_extra": {
