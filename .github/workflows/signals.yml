@@ -24,7 +24,7 @@ jobs:
         with:
           path: ~/egx-keys/egx-release.p12
           key: egx-release-key-v1
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - name: Last good prices (so one flaky download can't change today's decision)
         uses: actions/cache@v4

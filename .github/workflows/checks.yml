@@ -15,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: {python-version: '3.12'}
       - run: pip install -q -r requirements-dev.txt
       - name: tests (the 85+ checks of the engine, the journal, the calendar, the employee...)
