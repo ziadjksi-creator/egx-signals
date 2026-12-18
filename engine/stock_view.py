@@ -215,7 +215,10 @@ def snapshot(sym, df, p, med, idx=None, today=None):
     risk, gain = exits(px, a) if a == a and a > 0 else (None, None)
     ch = lambda n: round(float(px / c.iloc[-1 - n] - 1) * 100, 2) if len(c) > n and c.iloc[-1 - n] > 0 else None  # noqa: E731
     br = beta_rs(df, idx) if idx is not None else {}
-    val20 = float((c * df["volume"]).iloc[-20:].mean())
+    tv = c * df["volume"]
+    val20 = float(tv.iloc[-20:].mean())
+    prev20 = float(tv.iloc[-21:-1].mean()) if len(tv) > 21 else 0.0
+    vx = round(float(tv.iloc[-1]) / prev20, 2) if prev20 > 0 else None   # today's traded value vs the 20 sessions before
     rsv = ind.rsi(c).iloc[-1]
     r3 = lambda x: round(float(x), 3) if x is not None and x == x else None  # noqa: E731
     return {
@@ -225,7 +228,7 @@ def snapshot(sym, df, p, med, idx=None, today=None):
         "atr": r3(a), "stop": r3(px * (1 - risk / 100)) if risk else None, "target": r3(px * (1 + gain / 100)) if gain else None,
         "risk_pct": round(float(risk), 2) if risk else None, "gain_pct": round(float(gain), 2) if gain else None,
         "sup": lv.get("support"), "res": lv.get("resistance"), "poc": lv.get("poc"), "pivot": lv.get("pivot"),
-        "adv": round(val20), "rsi": round(float(rsv), 1) if rsv == rsv else None,
+        "adv": round(val20), "tv": round(float(tv.iloc[-1])), "vx": vx, "rsi": round(float(rsv), 1) if rsv == rsv else None,
         "tr": round(float(tr["all"]), 2) if tr["all"] == tr["all"] else None,
         "tr_ma": round(float(tr["ma"]), 2) if tr["ma"] == tr["ma"] else None,
         "tr_osc": round(float(tr["osc"]), 2) if tr["osc"] == tr["osc"] else None,

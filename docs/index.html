@@ -95,7 +95,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .rkc b{font-weight:700;color:inherit}.rkc.lo{color:#86efac;border-color:rgba(134,239,172,.35)}.rkc.md{color:#fcd34d;border-color:rgba(252,211,77,.35)}.rkc.hi{color:#fda4af;border-color:rgba(253,164,175,.4)}
 .fstl{font-size:12px;margin:4px 2px 8px;color:#fcd34d;line-height:1.6}.fdd{display:block;font-weight:400;font-size:11.5px;margin-top:2px}
 .nwc{display:inline-block;font-size:11.5px;font-weight:400;padding:1px 6px;border-radius:8px;margin-inline-start:2px;color:#93c5fd;border:1px solid rgba(147,197,253,.4);vertical-align:middle}
-.nmv{padding:12px;margin:10px 0}.nmr{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:start;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;cursor:pointer}
+.nmv{padding:12px;margin:10px 0}.avgf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.avgf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}.avgf .inp{width:100%;box-sizing:border-box}.nmr{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:start;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;cursor:pointer}
 .nmr .nm{flex:1;min-width:0}.nmr small{display:block;font-size:12px;opacity:.75;line-height:1.5;margin-top:2px}.nmr>span.ltr{font-weight:700;white-space:nowrap}
 .ssum{padding:10px 12px;margin-top:10px}.ssum b{font-size:14px}.ssum .m{margin-top:4px;line-height:1.6}
 .spl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.spk{display:flex;gap:8px;align-items:center;text-align:start;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;cursor:pointer}
@@ -823,8 +823,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.27.1", "تصليح صغير: سطر «مين اشترى ومين باع» في صفحة السهم بقى من غير نقطة زيادة لما الخبر مالوش مصدر"], ["2.27.0", "👥 خانة جديدة «مين بيشتري ومين بيبيع»: صافي شراء الأجانب والعرب والمصريين والمؤسسات والأفراد في آخر جلسة من أرقام البورصة، وأخبار الكبار في أسهم بعينها (الشركة بتشتري أسهمها، حد كبير اشترى أو باع، صفقة كبيرة). معلومة بس: أخبار الكبار اتجربت على 2021 لـ 2026 وما حسّنتش التوقع"], ["2.26.0", "⚠️ تنبؤ بقى عنده «صوت فحص البيانات»: لو سهم في القايمة اتحرك في يوم أكتر من الحد اليومي العادي للبورصة (20%)، زي RUBX اللي ظاهر نازل 35% بسبب حق اكتتاب، بيظهر تحته تحذير إن الحركة غالبًا تعديل سعر مش حركة حقيقية والنموذج ممكن يكون اتلخبط بيها. معلومة بس، القايمة وترتيبها ونسبها زي ما هي. وفي الشكل: تاريخ الإقفال في تنبؤ وتوقع بكرة بقى مكتوب باسم اليوم (الخميس، 17 ديسمبر) بدل 2026-12-17 اللي كان بيتقلب في الكتابة العربي، ونسبة «أي سهم» ما بقتش تتقسم بين سطرين."], ["2.25.0", "🧪 رقم «يطلع كام من 10» طلع متفائل على الحقيقة الأيام دي (قال 4.4 وطلع 3.1 من 10). اختبرنا قبل ما نشوف النتيجة فكرتين يعدّلوه حسب حالة السوق على 2020–2026: ولا واحدة عدّت الشرط، ولقينا إن في الأيام اللي السوق فيها ضعيف الرقم كان مظبوط (قال 4.1 وطلع 4.2). فالرقم فضل زي ما هو، وتحت أرقام الاختبار في التوقعات بقى فيه سطر صريح بيقول الفرق الحقيقي ده وسببه. قواعد النظام زي ما هي."], ["2.24.0", "زرار موافق ورفض على أفكار سليم (وأي مهمة للفريق) بقى ما يضيعش: خدمة الإرسال السريع ntfy.sh بقت رافضة الرسايل، فردك بيتحفظ على موبايلك في «ردود مستنية تتبعت» وبيتجرب تاني لوحده، وتقدر تبعته بزرار واحد عن طريق GitHub والفريق يقراه في جولته الجاية"], ["2.23.0", "⚖️ «دفتر كل الإشارات» بقى يفصل أيام السوق المقفول عن المفتوح: الإشارات اللي اتقفلت لحد دلوقتي كلها في أيام النظام كان قافل فيها الدخول، فبقت تتقارن بمتوسط الاختبار لنفس النوع من الأيام (حوالي −1.3%) مش بالمتوسط العام (+1%). والحكم الحقيقي هيبقى على الإشارات اللي في أيام مفتوحة. قواعد النظام والأرقام نفسها ما اتغيرتش."]];
-const UI_VERSION='2.27.1';
+const CHANGES=[["2.28.0", "من فيديو «مهندس بورصة»: ⚡ خانة «تداول أعلى من المعتاد» (الأسهم اللي اتداولت 3 أضعاف متوسطها أو أكتر في آخر جلسة)، و🧮 حاسبة متوسط السعر في صفحة كل سهم بعمولة ثاندر الحقيقية. الاتنين معلومة وحساب، مش جزء من التوقع"], ["2.27.1", "تصليح صغير: سطر «مين اشترى ومين باع» في صفحة السهم بقى من غير نقطة زيادة لما الخبر مالوش مصدر"], ["2.27.0", "👥 خانة جديدة «مين بيشتري ومين بيبيع»: صافي شراء الأجانب والعرب والمصريين والمؤسسات والأفراد في آخر جلسة من أرقام البورصة، وأخبار الكبار في أسهم بعينها (الشركة بتشتري أسهمها، حد كبير اشترى أو باع، صفقة كبيرة). معلومة بس: أخبار الكبار اتجربت على 2021 لـ 2026 وما حسّنتش التوقع"], ["2.26.0", "⚠️ تنبؤ بقى عنده «صوت فحص البيانات»: لو سهم في القايمة اتحرك في يوم أكتر من الحد اليومي العادي للبورصة (20%)، زي RUBX اللي ظاهر نازل 35% بسبب حق اكتتاب، بيظهر تحته تحذير إن الحركة غالبًا تعديل سعر مش حركة حقيقية والنموذج ممكن يكون اتلخبط بيها. معلومة بس، القايمة وترتيبها ونسبها زي ما هي. وفي الشكل: تاريخ الإقفال في تنبؤ وتوقع بكرة بقى مكتوب باسم اليوم (الخميس، 17 ديسمبر) بدل 2026-12-17 اللي كان بيتقلب في الكتابة العربي، ونسبة «أي سهم» ما بقتش تتقسم بين سطرين."], ["2.25.0", "🧪 رقم «يطلع كام من 10» طلع متفائل على الحقيقة الأيام دي (قال 4.4 وطلع 3.1 من 10). اختبرنا قبل ما نشوف النتيجة فكرتين يعدّلوه حسب حالة السوق على 2020–2026: ولا واحدة عدّت الشرط، ولقينا إن في الأيام اللي السوق فيها ضعيف الرقم كان مظبوط (قال 4.1 وطلع 4.2). فالرقم فضل زي ما هو، وتحت أرقام الاختبار في التوقعات بقى فيه سطر صريح بيقول الفرق الحقيقي ده وسببه. قواعد النظام زي ما هي."], ["2.24.0", "زرار موافق ورفض على أفكار سليم (وأي مهمة للفريق) بقى ما يضيعش: خدمة الإرسال السريع ntfy.sh بقت رافضة الرسايل، فردك بيتحفظ على موبايلك في «ردود مستنية تتبعت» وبيتجرب تاني لوحده، وتقدر تبعته بزرار واحد عن طريق GitHub والفريق يقراه في جولته الجاية"]];
+const UI_VERSION='2.28.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1186,10 +1186,11 @@ async function renderDash(){
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
   const mine=`<button class="glass drow" data-go="mine"><span class="mi">💼</span><span class="mt"><b>${F.length?`صفقاتي: <span class="ltr ${unreal+real>=0?'up':'dn'}">${sg(unreal+real)} ج</span>`:'صفقاتي'}</b><small>${F.length?`${open.length?L(open.length)+' مفتوحة':'مفيش مفتوح'} • مقفول ${L(sg(real))} ج`:'سجّل صفقاتك عشان التطبيق يتابعها'}</small></span><span class="ch">‹</span></button>`;
   const lv=(FC&&FC.live)||{},hl=healthLine();
-  el.innerHTML=`${hero}${fcard}${newsMovers()}${wbBox()}${sys}${mine}${recovCard(0)}${hl}`;
+  el.innerHTML=`${hero}${fcard}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
   el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
   el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
   el.querySelectorAll('[data-wball]').forEach(b=>b.onclick=()=>{store.set('wb_all',store.get('wb_all','')==='1'?'':'1');renderDash()});
+  el.querySelectorAll('[data-vxall]').forEach(b=>b.onclick=()=>{store.set('vx_all',store.get('vx_all','')==='1'?'':'1');renderDash()});
   bindRecov(el);
   el.querySelectorAll('.fcr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.s)});
   el.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{buzz();goTab(c.dataset.go)})}
@@ -2870,7 +2871,7 @@ function openStock(sym){
    ${(S.tips||[]).length?`<h3>💡 حاجات تعرفها</h3>${S.tips.map(([k,t])=>`<div class="tip"><i>${{up:'🟢',dn:'🔴',warn:'⚠️',info:'ℹ️'}[k]||'•'}</i>${esc(t)}</div>`).join('')}`:''}
    <h3>📐 لو دخلت بقواعد النظام</h3>${ladder(p)}
    <div class="m">وقف 1.5 مرة متوسط الحركة اليومية (${pc(-S.risk_pct,1)})، وهدف 2.5 مرة لحد 10% (${pc(S.gain_pct,1)})، ولحد 10 أيام تداول.</div>
-   ${alertBox(s)}${stockNews(s)}${wbStock(s)}
+   ${alertBox(s)}${stockNews(s)}${wbStock(s)}${avgCalc(s,S)}
    <h3>أرقام</h3>
    <div class="row"><span>أعلى / أقل سعر في سنة</span><b class="ltr">${f(S.hi52)} / ${f(S.lo52)}</b></div>
    <div class="row"><span>التغير: أسبوع • شهر • 3 شهور</span><b class="ltr">${pc(S.ch5)} • ${pc(S.ch20)} • ${pc(S.ch60)}</b></div>
@@ -3296,6 +3297,39 @@ function wbStock(s){const it=wbOf(s,0);if(!it.length)return '';
     return `<div class="nrow"><div><span class="nwc">${k[0]} ${esc(k[1])}</span> ${esc(e.t)}</div><small class="m">${e.src?esc(e.src)+' • ':''}${esc(new Date(e.at).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}))}</small></div>`}).join('')}
    <div class="m" style="font-size:12px">${WB_NOTE}</div>`}
 const WB_NOTE='البورصة مش بتنشر ببلاش مين اشترى كل سهم لوحده. اللي متاح: أرقامها لكل فئة على السوق كله، وأخبار الكبار في أسهم بعينها. جربنا أخبار الكبار على 270 حدث من 2021 لـ 2026 وما حسّنتش التوقع، فده معلومة مش جزء من الحساب. أرقام الأجانب اليومية متاحة من آخر أكتوبر بس، وبنحفظها كل يوم عشان نجربها لما تكتر.';
+/* 2.28.0, from the "مهندس بورصة" video: stocks traded far above their usual value today, and an average-price calculator. */
+function volBox(){if(!STK||!STK.stocks)return '';const last=STK.bar_date;
+  const rows=Object.entries(STK.stocks).filter(([s,x])=>x&&x.vx>=3&&x.tv>=1e6&&(!last||x.d===last)).sort((a,b)=>b[1].vx-a[1].vx);
+  if(!rows.length)return '';const n=store.get('vx_all','')==='1'?20:5;
+  return `<div class="glass nmv"><div class="dfh"><h4>⚡ تداول أعلى من المعتاد<small class="m fdd">${L(rows.length)} سهم • آخر جلسة</small></h4></div>
+   ${rows.slice(0,n).map(([s,x])=>`<button class="nmr" data-stk="${esc(s)}"><span class="nm"><b>${esc(tk(s))}</b> <span class="nwc">${L(x.vx.toFixed(1))} ضعف المعتاد</span><small>${esc(name(s))} • اتداول بـ ${wbMoney(x.tv/1e6)} ج</small></span>
+     <span class="ltr ${x.ch1==null?'':x.ch1>=0?'up':'dn'}">${x.ch1==null?'—':sgp(x.ch1,2)}</span></button>`).join('')}
+   ${rows.length>5?`<button class="lnk" data-vxall="1">${store.get('vx_all','')==='1'?'أقل':'الكل ('+L(rows.length)+')'}</button>`:''}
+   <div class="why">«ضعف المعتاد» = قيمة تداول آخر جلسة قصاد متوسط الـ20 جلسة اللي قبلها. اتجرب كإشارة في التوقع على 2019 لـ 2026 وما زوّدش الدقة بشكل ثابت، فده معلومة تشوف بيها فين الحركة، مش ترشيح.</div></div>`}
+function avgCalc(s,S){/* how many shares at today's price bring an average down (or up) to a target, after Thndr's real fees */
+  const px=S&&S.c?S.c:'';
+  return `<h3>🧮 حاسبة متوسط السعر</h3><div class="glass note avgc" data-s="${esc(s)}">
+   <div class="m" style="font-size:12.5px;margin-bottom:6px">لو معاك السهم ده بسعر تاني، تعرف هنا محتاج تشتري كام سهم بسعر النهارده عشان متوسطك يوصل للرقم اللي عايزه، والتكلفة بعمولة ثاندر.</div>
+   <div class="avgf"><label>متوسطك دلوقتي<input class="inp" type="number" inputmode="decimal" step="any" data-a="old"></label>
+    <label>كميتك (سهم)<input class="inp" type="number" inputmode="numeric" step="1" data-a="q"></label>
+    <label>سعر الشراء الجديد<input class="inp" type="number" inputmode="decimal" step="any" data-a="now" value="${px}"></label>
+    <label>المتوسط اللي عايزه<input class="inp" type="number" inputmode="decimal" step="any" data-a="tgt"></label></div>
+   <div class="avgo m" style="margin-top:8px;font-size:13.5px;line-height:1.8">اكتب الأرقام وهيظهر الحساب هنا.</div>
+   <div class="m" style="font-size:12px;margin-top:4px">ده حساب بس، مش نصيحة إنك تزوّد. الشراء في سهم نازل بيكبّر فلوسك فيه.</div></div>`}
+function avgCalcRun(box){const g=k=>parseFloat((box.querySelector(`[data-a="${k}"]`)||{}).value),o=box.querySelector('.avgo');
+  const old=g('old'),q=g('q'),now=g('now'),tgt=g('tgt');
+  if(!(old>0&&q>0&&now>0&&tgt>0)){o.textContent='اكتب الأرقام وهيظهر الحساب هنا.';return}
+  const r=avgSolve(old,q,now,tgt);
+  if(r.err){o.textContent=r.err;return}
+  o.innerHTML=`محتاج تشتري <b>${L(num(r.n))} سهم</b> بسعر ${L(now)}، يعني ${L(num(Math.round(r.val)))} ج + عمولة ثاندر حوالي ${L(num(Math.round(r.fee)))} ج.<br>متوسطك هيبقى ${L(r.avg.toFixed(3))} على ${L(num(q+r.n))} سهم${r.feeAvg?`، ولو حسبت العمولة جوه السعر ${L(r.feeAvg.toFixed(3))}`:''}.`}
+function avgSolve(old,q,now,tgt){/* pure: shares n so that (old*q + now*n)/(q+n) <= tgt (rounded up) */
+  if(Math.abs(tgt-old)<1e-9)return {err:'المتوسط اللي عايزه هو نفس متوسطك.'};
+  if(tgt<old&&!(now<tgt))return {err:'عشان المتوسط ينزل لازم سعر الشراء الجديد يبقى أقل من المتوسط اللي عايزه.'};
+  if(tgt>old&&!(now>tgt))return {err:'عشان المتوسط يطلع لازم سعر الشراء الجديد يبقى أعلى من المتوسط اللي عايزه.'};
+  const n=Math.ceil(q*(old-tgt)/(tgt-now)-1e-9);if(!(n>0)||n>1e9)return {err:'الأرقام دي مش هتوصل للمتوسط ده.'};
+  const val=n*now,fee=typeof orderCost==='function'?orderCost(val):0,avg=(old*q+now*n)/(q+n);
+  return {n,val,fee,avg,feeAvg:fee>0?(old*q+val+fee)/(q+n):null}}
+document.addEventListener('input',e=>{const b=e.target.closest&&e.target.closest('.avgc');if(b)avgCalcRun(b)});
 function stockNews(s){const it=newsOf(s,0).slice(0,5);
   return it.length?`<h3>📰 أخبار السهم</h3>${it.map(newsRow).join('')}`:''}
 function calBox(){/* the results dates TradingView publishes, next 45 days */

@@ -56,3 +56,15 @@ def test_errors_never_raise(tmp_path):
     now = dt.datetime(2026, 12, 18, 15, tzinfo=dt.timezone.utc)
     page = wb.run(str(tmp_path), str(tmp_path / "d"), UNI, now, errs, get=lambda *a, **k: 1 / 0, news=lambda *a, **k: 1 / 0)
     assert page["flows"] == [] and page["events"] == [] and errs
+
+
+def test_snapshot_has_todays_value_vs_usual():
+    import numpy as np
+    import pandas as pd
+    from engine import stock_view
+    idx = pd.bdate_range("2026-01-01", periods=80)
+    vol = np.full(80, 1000.0)
+    vol[-1] = 5000.0
+    df = pd.DataFrame({"open": 10.0, "high": 10.5, "low": 9.5, "close": 10.0, "volume": vol}, index=idx)
+    snap = stock_view.snapshot("X.CA", df, {}, {})
+    assert snap["vx"] == 5.0 and snap["tv"] == 50000
