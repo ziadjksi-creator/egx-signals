@@ -225,6 +225,60 @@ def _json(text):
         return {"summary": sm.group(1)} if sm else {}
 
 
+# ---------- 2.29.3: language guard. Gemini sometimes slips a word of another language into the Arabic text: Thai
+# "เท่ากับ" ("equals") in "قيمة tเท่ากับ 2.4", Hebrew letters inside an Arabic word ("اشتבت"). The notebook and the
+# library are read by the owner and quoted back to the team, so a known slip is translated, a stray foreign word is
+# removed, and a sentence whose Arabic word itself is broken is not written to the notebook.
+_STRAY = re.compile(r"[\u0590-\u05FF\u0E00-\u0E7F\u0400-\u04FF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]+")
+_STRAY_FIX = {"เท่ากับ": " = "}
+_AR = re.compile(r"[\u0600-\u06FF]")
+
+
+def script_guard(text):
+    """(clean text, status): status "ok" (nothing foreign), "fixed" (a known slip translated or a whole foreign
+    word removed) or "broken" (foreign letters glued inside an Arabic word: the meaning is lost; they are removed
+    from the returned text, but the caller should not trust the sentence)."""
+    s = str(text or "")
+    if not _STRAY.search(s):
+        return s, "ok"
+    for k, v in _STRAY_FIX.items():
+        s = s.replace(k, v)
+    broken = False
+
+    def cut(m):
+        nonlocal broken
+        a, b = m.start(), m.end()
+        if (a > 0 and _AR.match(s[a - 1])) or (b < len(s) and _AR.match(s[b])):
+            broken = True
+        return ""
+    s = _STRAY.sub(cut, s)
+    s = re.sub(r"[ \t]{2,}", " ", s).replace(" .", ".").strip()
+    return s, ("broken" if broken else "fixed")
+
+
+def guard_entry(st, entry):
+    """Apply script_guard to a study/tour entry in place: points with a broken word are dropped, the summary is kept
+    (cleaned) with a note. Counts go to brain_checks["script"] so the page can show them. Returns the entry."""
+    n = 0
+    s, how = script_guard(entry.get("summary"))
+    if how != "ok":
+        n += 1
+        entry["summary"] = s
+        if how == "broken":
+            entry["checked"] = ((entry.get("checked") or "") + " • اتشال منه حروف من لغة تانية لزقت في الكلام").strip(" •")
+    pts = []
+    for p in entry.get("points") or []:
+        c, h = script_guard(p)
+        n += h != "ok"
+        if h != "broken":
+            pts.append(c)
+    entry["points"] = pts
+    if n:
+        rev = st.setdefault("brain_checks", {"gemma": 0, "gemini": 0, "fixed": 0})
+        rev["script"] = int(rev.get("script") or 0) + n
+    return entry
+
+
 # ---------- a tour of the whole market, from the app's own numbers (no web, nothing invented) ----------
 APP_SRC = {"title": "بيانات التطبيق: أسعار وإشارات كل الأسهم النهارده", "uri": "https://ziadjksi-creator.github.io/egx-signals/signals.json"}
 TOUR_WORDS = ("الاسهم", "الأسهم", "السوق", "البورصة", "الاسهم كلها")
@@ -311,6 +365,7 @@ def tour(st, key, sig, act, today, force=False):
         pass
     e = {"date": today, "stocks": F["عدد_الأسهم"], "up": F["صاعد"], "down": F["هابط"], "summary": str(J["summary"])[:900],
          "points": [str(x)[:240] for x in (J.get("points") or [])][:5], "watch": watch, "model": model, "checked": checked}
+    guard_entry(st, e)
     st["tours"] = ([e] + [t for t in st.get("tours", []) if t.get("date") != today])[:20]
     q = st.setdefault("curiosity", [])
     for x in [str(y)[:200] for y in (J.get("questions") or [])][:1]:
@@ -801,6 +856,7 @@ def study(st, key, dfs, act, today, max_topics=3, teach_topic=None, sig=None, no
         entry = {"date": today, "topic": item["q"], "from": item.get("from"), "summary": str(J.get("summary") or text)[:900],
                  "points": [str(p)[:240] for p in (J.get("points") or [])][:5], "sources": srcs, "model": model,
                  "checked": J.get("checked")}
+        guard_entry(st, entry)
         lib.append(entry)
         q[:] = [x for x in q if x["q"] != item["q"]]
         if mine:

@@ -348,6 +348,12 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
                       "\nطلّع منها درس أو اتنين بس للمتداول (كل درس سطر واحد يبدأ بـ - ). لو مفيش درس مفيد قول - مفيش درس جديد النهارده.",
                       f"- قريت {len(items)} خبر النهارده؛ أهمهم عن {', '.join(sorted({(h.get('s') or 'السوق').replace('.CA', '') for h in items})[:4])}.")
         for line in [x.strip(" -•*") for x in txt.splitlines() if x.strip().startswith(("-", "•", "*"))][:2]:
+            line, how = shady_mind.script_guard(line)   # 2.29.3: no stray Thai/Hebrew word in the notebook
+            if how != "ok":
+                rc = st.setdefault("brain_checks", {"gemma": 0, "gemini": 0, "fixed": 0})
+                rc["script"] = int(rc.get("script") or 0) + 1
+            if how == "broken" or not line:
+                continue
             st["notebook"].append({"date": today, "from": "الأخبار", "lesson": line[:220]})
             act("lesson", f"كتب في الكشكول: {line[:90]}", XP["lesson"], "desk")
     # 1b) his own study: topics he chose (or you taught him), researched on the open web with sources
