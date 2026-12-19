@@ -513,7 +513,7 @@ FIX_WORDS = [("calm_motion", ("تقليل الحركة", "reduced-motion", "redu
              ("live_status", ("aria-live", "قارئ الشاشة يعلن", "تتعلن")),
              ("num_keyboard", ("inputmode", "كيبورد الأرقام")),
              ("named_buttons", ("aria-label", "اسم مقروء"))]
-AUTO_PER_ROUND = 3
+AUTO_PER_ROUND = len(FIXES)   # every idea a ready fix covers is applied in the same round
 OPEN = ("معروض عليك", "اتوافق عليه")
 
 
