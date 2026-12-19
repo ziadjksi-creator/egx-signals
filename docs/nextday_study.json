@@ -1,7 +1,7 @@
 {
  "targets": {
   "beat": {
-   "rows": 233910,
+   "rows": 233911,
    "days": 1932,
    "base_pct": 46.8,
    "acc_pct": 53.7,
@@ -30,7 +30,7 @@
     {
      "said_pct": 39.0,
      "real_pct": 39.9,
-     "n": 23391,
+     "n": 23392,
      "p_lo": 34.35,
      "p_hi": 40.62,
      "lo_pct": 36.5,
@@ -53,7 +53,7 @@
      "n": 23391,
      "p_lo": 43.07,
      "p_hi": 44.43,
-     "lo_pct": 41.3,
+     "lo_pct": 41.2,
      "hi_pct": 49.1,
      "years": 8
     },
@@ -189,7 +189,7 @@
    "first_year": 2019
   },
   "up": {
-   "rows": 233910,
+   "rows": 233911,
    "days": 1932,
    "base_pct": 41.4,
    "acc_pct": 58.8,
@@ -218,7 +218,7 @@
     {
      "said_pct": 23.8,
      "real_pct": 24.4,
-     "n": 23391,
+     "n": 23392,
      "p_lo": 5.42,
      "p_hi": 30.65,
      "lo_pct": 13.1,
@@ -383,5 +383,5 @@
  "n_feats": 27,
  "embargo": 5,
  "method": "logistic regression on daily cross-sectional ranks of 27 price/volume features, plus EGX daily price-limit position, retrained every year with a 5-session embargo; isotonic calibration from the previous unseen year",
- "generated": "2026-12-18T23:58Z"
+ "generated": "2026-12-19T00:16Z"
 }
