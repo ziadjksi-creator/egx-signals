@@ -1,6 +1,6 @@
 {
  "born": "2026-12-10",
- "xp": 16317,
+ "xp": 16328,
  "counts": {
   "wake": 18,
   "headline": 96,
@@ -18,16 +18,16 @@
   "message": 6,
   "tour_start": 19,
   "tour": 19,
-  "scan": 133,
+  "scan": 134,
   "shadia_check": 130,
   "promote": 2,
   "shift": 40,
-  "shadia_evolve": 146,
+  "shadia_evolve": 147,
   "handoff": 50,
   "team": 204,
   "council": 223,
   "invent": 39,
-  "design": 20,
+  "design": 21,
   "design_audit": 48,
   "design_search": 63,
   "design_study": 10,
@@ -39,7 +39,7 @@
   "project": 17,
   "factor": 22,
   "gp": 8,
-  "today_stocks": 221,
+  "today_stocks": 222,
   "whatif": 17,
   "design_solved": 1
  },
@@ -3348,17 +3348,33 @@
     "xp": 3
    },
    {
-    "t": "2026-12-19T04:36+00:00",
+    "t": "2026-12-19T05:07+00:00",
     "kind": "today_stocks",
     "place": "board",
     "text": "رشيد: بص على أسهم آخر يوم تداول (2026-12-17)، 5 عوامل ثابتة و9 أفكار بيشاوروا على 216 سهم (معلومة مش ترشيح)",
-    "xp": 2
+    "xp": 2,
+    "x": 2
    },
    {
-    "t": "2026-12-19T04:36+00:00",
+    "t": "2026-12-19T05:07+00:00",
     "kind": "design",
     "place": "board",
     "text": "سليم: كتب اقتراح ليك: نكبّر كل خط أقل من 11px لـ 11px على الأقل، والنص المهم لـ 12px (56 مكان خطه أقل ",
+    "xp": 3,
+    "x": 2
+   },
+   {
+    "t": "2026-12-19T05:07+00:00",
+    "kind": "scan",
+    "place": "screen",
+    "text": "شاديه: شاديه فحصت شكل الشمعة (جسم الشمعة (الإغلاق - الافتتاح) % من الا): طلع 2 حاجة تستاهل",
+    "xp": 3
+   },
+   {
+    "t": "2026-12-19T05:07+00:00",
+    "kind": "shadia_evolve",
+    "place": "screen",
+    "text": "شاديه: الجيل 620: جرّبت 80 فكرة جديدة، وأحسن واحدة طلعت +5.3 على التاريخ اللي بتتدرب عليه (مزاجها: زهقانة وعايزة تجرّب حاجة جديدة)",
     "xp": 3
    }
   ]
@@ -3366,7 +3382,7 @@
  "level": {
   "n": 8,
   "title": "أسطورة الصالة",
-  "xp": 16317,
+  "xp": 16328,
   "from": 10000,
   "to": null,
   "next_title": null
@@ -7028,12 +7044,12 @@
   }
  ],
  "shadia": {
-  "tests_total": 775,
-  "scan_k": 133,
-  "rounds": 133,
-  "last_round": "2026-12-19T04:36:47+00:00",
+  "tests_total": 779,
+  "scan_k": 134,
+  "rounds": 134,
+  "last_round": "2026-12-19T05:07:30+00:00",
   "last_date": "2026-12-19",
-  "near_copies": 57
+  "near_copies": 60
  },
  "pipeline": [
   {
@@ -19265,13 +19281,13 @@
  ],
  "handoff": {
   "from": "شاديه",
-  "at": "2026-12-19T04:36:47+00:00",
+  "at": "2026-12-19T05:07:30+00:00",
   "date": "2026-12-19",
   "did": [],
   "stable": [],
   "killed": [],
   "next": [],
-  "evo": "الجيل 615: جرّبت 80 فكرة، مزاجي: زهقانة وعايزة تجرّب حاجة جديدة",
+  "evo": "الجيل 620: جرّبت 80 فكرة، مزاجي: زهقانة وعايزة تجرّب حاجة جديدة",
   "read_at": null
  },
  "mind": {
@@ -19280,7 +19296,7 @@
   "stable": 50,
   "killed": 10,
   "survival_pct": 83,
-  "tests_total": 993,
+  "tests_total": 997,
   "main_weakness": "بتتبوّظ لما الأرقام تتحرك شوية",
   "first_pass_pct": 50,
   "forward": {
@@ -19295,19 +19311,18 @@
    "per_month": 10.0
   },
   "evo": {
-   "gen": 615,
-   "rounds": 123,
+   "gen": 620,
+   "rounds": 124,
    "pop": 20,
-   "tests": 10384,
+   "tests": 10464,
    "mood": "زهقانة وعايزة تجرّب حاجة جديدة",
-   "stagnant": 13,
+   "stagnant": 14,
    "graveyard": 600,
    "promoted": 23,
    "stable": 15,
    "killed": 19,
    "cutoff": "2025-06-30",
    "hist": [
-    5.32,
     5.3,
     5.3,
     5.3,
@@ -19336,6 +19351,7 @@
     5.78,
     5.29,
     5.78,
+    5.29,
     5.29
    ],
    "ops": [
@@ -19343,35 +19359,35 @@
      "op": "add",
      "ar": "إضافة شرط",
      "p": 33,
-     "made": 53,
+     "made": 54,
      "better": 1
     },
     {
      "op": "nudge",
      "ar": "تعديل صغير في الرقم",
      "p": 16,
-     "made": 393,
+     "made": 390,
      "better": 4
+    },
+    {
+     "op": "flip",
+     "ar": "عكس الشرط",
+     "p": 12,
+     "made": 99,
+     "better": 0
     },
     {
      "op": "horizon",
      "ar": "تغيير مدة الإمساك",
      "p": 12,
-     "made": 262,
+     "made": 263,
      "better": 2
-    },
-    {
-     "op": "flip",
-     "ar": "عكس الشرط",
-     "p": 11,
-     "made": 100,
-     "better": 0
     },
     {
      "op": "cross",
      "ar": "تزاوج فكرتين",
      "p": 11,
-     "made": 306,
+     "made": 312,
      "better": 2
     }
    ],
@@ -19379,14 +19395,14 @@
     {
      "f": "rank_ret20",
      "ar": "ترتيب السهم بين كل الأسهم بتغير 20 يوم (0-100)",
-     "stable": 2.1,
+     "stable": 2.0,
      "killed": 1.3
     },
     {
      "f": "rsi",
      "ar": "RSI 14",
-     "stable": 3.4,
-     "killed": 2.8
+     "stable": 3.3,
+     "killed": 2.7
     },
     {
      "f": "dist_ma200",
@@ -19397,8 +19413,8 @@
     {
      "f": "dist_high",
      "ar": "البعد عن أعلى سعر في سنة %",
-     "stable": 2.4,
-     "killed": 2.1
+     "stable": 2.3,
+     "killed": 2.0
     }
    ],
    "hall": [
@@ -19491,7 +19507,7 @@
  "shadia_profile": {
   "n": 6,
   "title": "خبيرة تحقق",
-  "xp": 4530,
+  "xp": 4540,
   "from": 3000,
   "to": null,
   "next_title": null,
@@ -19504,7 +19520,7 @@
    {
     "name": "كشّافة شموع",
     "v": 100,
-    "why": "775 اختبار على أشكال الشموع"
+    "why": "779 اختبار على أشكال الشموع"
    },
    {
     "name": "صارمة",
@@ -19514,7 +19530,7 @@
    {
     "name": "منتظمة",
     "v": 100,
-    "why": "اشتغلت 133 جولة"
+    "why": "اشتغلت 134 جولة"
    },
    {
     "name": "متابِعة",
@@ -19531,9 +19547,9 @@
   "rounds_total": 153
  },
  "evo": {
-  "gen": 615,
-  "rounds": 123,
-  "tests": 10384,
+  "gen": 620,
+  "rounds": 124,
+  "tests": 10464,
   "pop": [
    {
     "id": "g548-64",
@@ -20363,39 +20379,6 @@
    }
   ],
   "graveyard": [
-   "mkt_ret5>0.3|rsi<0.7|h5",
-   "rel5>0.8|h10",
-   "rank_vol<0.9|ret20<0.6|vol_ratio>0.3|h5",
-   "body_pct>0.1|range_pct<0.8|h10",
-   "dist_high<0.1|mkt_breadth<0.4|rsi>0.2|h10",
-   "dist_high<0.1|mkt_breadth<0.5|range_pct<0.1|h10",
-   "dist_high<0.9|h10",
-   "streak>0.6|h10",
-   "gap_pct<0.9|rsi>0.2|h10",
-   "lower_wick<0.9|ret20<0.2|vol20>0.1|h5",
-   "mkt_ret5>0.2|h5",
-   "dist_ma200<0.1|rsi>0.2|vol20<0.9|h5",
-   "vol20<1.0|h5",
-   "dist_high<0.1|rank_ret20>0.0|vol20<0.9|h5",
-   "dist_high>0.5|gap_pct>0.9|prev_body_pct<0.8|h10",
-   "mkt_breadth>0.4|h10",
-   "lower_wick>0.5|h5",
-   "close_pos>0.8|prev_body_pct>0.3|h5",
-   "close_pos>0.7|rank_ret20<0.7|vol20<0.1|h10",
-   "rank_vol>0.2|ret5<0.1|h10",
-   "dist_ma200<0.1|lower_wick<0.2|rank_ret20>0.0|h5",
-   "dist_high>0.1|mkt_breadth<0.4|rsi<0.2|h10",
-   "vol20>0.4|h5",
-   "dist_high<0.6|range_pct>0.9|h10",
-   "body_pct<0.8|h5",
-   "close_pos>0.7|h10",
-   "ret1<0.1|vol_ratio<1.0|h5",
-   "prev_body_pct>0.6|rank_ret20<0.6|h10",
-   "dist_high<0.2|rank_ret20>0.0|rsi<0.1|h5",
-   "rank_vol<0.2|h5",
-   "mkt_breadth<0.1|rsi<0.2|vol_ratio>0.9|h5",
-   "dist_ma50>0.8|h5",
-   "dist_high<0.1|mkt_breadth>0.4|rsi<0.1|h10",
    "range_pct<0.1|rank_ret20>0.0|rsi<0.1|h10",
    "rank_ret20>0.5|h10",
    "lower_wick>0.9|range_pct<0.4|ret5>0.3|h10",
@@ -20962,116 +20945,148 @@
    "mkt_breadth>0.8|mkt_ret5>0.1|rsi<0.4|h5",
    "dist_ma200>0.8|mkt_ret5<0.2|h10",
    "dist_ma200>0.7|prev_body_pct<0.6|h10",
-   "dist_ma200>0.2|ret20>0.9|vol_ratio<0.4|h10"
+   "dist_ma200>0.2|ret20>0.9|vol_ratio<0.4|h10",
+   "dist_high<0.1|rsi>0.1|vol20<0.8|h5",
+   "dist_ma200>0.9|vol20<0.3|h10",
+   "ret20<0.7|h10",
+   "dist_ma50<0.2|h10",
+   "rank_ret20<0.6|ret1<0.7|h5",
+   "ret20>0.9|h10",
+   "dist_high<0.1|vol20<0.8|vol_ratio<0.1|h5",
+   "mkt_breadth<0.4|rank_ret20>0.0|h5",
+   "mkt_ret5>0.0|range_pct<0.7|h10",
+   "gap_pct>0.9|mkt_breadth>0.6|h10",
+   "mkt_breadth>0.1|mkt_ret5<0.9|range_pct<0.2|h5",
+   "dist_ma200>0.5|lower_wick<0.3|h5",
+   "range_pct<0.8|rank_vol>0.5|h10",
+   "rank_ret20>0.1|rsi<0.1|vol20<0.9|h5",
+   "rank_ret20>0.0|vol20<0.9|h5",
+   "range_pct>0.2|rank_ret20<0.9|vol20>0.8|h5",
+   "lower_wick<1.0|rel5>0.5|h5",
+   "dist_high>0.0|h10",
+   "ret5<0.9|upper_wick>0.4|h5",
+   "lower_wick<0.6|rank_vol>0.0|streak<0.6|h10",
+   "dist_ma200<0.2|range_pct<0.2|h5",
+   "dist_ma200<0.2|rank_ret20>0.1|vol20<0.9|h5",
+   "body_pct>0.0|dist_high<0.6|vol20<0.8|h5",
+   "mkt_ret5>0.6|streak<0.1|h10",
+   "mkt_ret5>0.1|h5",
+   "gap_pct<0.9|rank_vol<0.4|h5",
+   "dist_ma50>0.8|prev_body_pct<0.9|h10",
+   "ret20>0.1|rsi<0.5|h5",
+   "dist_ma200<0.1|rank_ret20<0.0|rsi<0.2|h5",
+   "gap_pct>0.1|ret5<0.6|h5",
+   "lower_wick<1.0|prev_body_pct<0.2|h5",
+   "vol_ratio<0.0|h5",
+   "body_pct<0.7|gap_pct<0.9|h5"
   ],
   "ops": {
    "swap": {
-    "made": 336.379,
-    "better": 0.583,
-    "stable": 0.152,
-    "killed": 0.312
+    "made": 333.078,
+    "better": 0.566,
+    "stable": 0.147,
+    "killed": 0.303
    },
    "cross": {
-    "made": 306.492,
-    "better": 1.928,
-    "stable": 4.591,
-    "killed": 3.832
+    "made": 311.847,
+    "better": 1.87,
+    "stable": 4.453,
+    "killed": 3.717
    },
    "flip": {
-    "made": 100.022,
-    "better": 0.047,
+    "made": 98.961,
+    "better": 0.046,
     "stable": 0.0,
     "killed": 0.0
    },
    "horizon": {
-    "made": 261.867,
-    "better": 1.921,
-    "stable": 1.618,
-    "killed": 1.846
+    "made": 262.741,
+    "better": 1.863,
+    "stable": 1.569,
+    "killed": 1.791
    },
    "add": {
-    "made": 53.211,
-    "better": 0.696,
-    "stable": 1.656,
-    "killed": 1.573
+    "made": 53.555,
+    "better": 0.675,
+    "stable": 1.606,
+    "killed": 1.526
    },
    "drop": {
-    "made": 226.702,
-    "better": 0.406,
-    "stable": 0.506,
-    "killed": 0.796
+    "made": 225.721,
+    "better": 0.394,
+    "stable": 0.491,
+    "killed": 0.772
    },
    "nudge": {
-    "made": 392.606,
-    "better": 3.983,
-    "stable": 10.872,
-    "killed": 7.229
+    "made": 389.558,
+    "better": 3.864,
+    "stable": 10.546,
+    "killed": 7.012
    },
    "immigrant": {
-    "made": 848.343,
-    "better": 0.455,
-    "stable": 0.048,
-    "killed": 0.239
+    "made": 851.993,
+    "better": 0.441,
+    "stable": 0.047,
+    "killed": 0.232
    },
    "web": {
     "made": 0.0,
     "better": 0.0,
-    "stable": 0.113,
-    "killed": 0.148
+    "stable": 0.11,
+    "killed": 0.144
    },
    "invent": {
     "made": 0.0,
     "better": 0.0,
-    "stable": 0.506,
-    "killed": 0.708
+    "stable": 0.491,
+    "killed": 0.687
    }
   },
   "feats": {
    "rsi": {
-    "stable": 3.418,
-    "killed": 2.762
+    "stable": 3.315,
+    "killed": 2.679
    },
    "dist_ma200": {
-    "stable": 1.015,
-    "killed": 0.708
+    "stable": 0.985,
+    "killed": 0.687
    },
    "dist_high": {
-    "stable": 2.404,
-    "killed": 2.052
+    "stable": 2.332,
+    "killed": 1.99
    },
    "close_pos": {
     "stable": 0.0,
-    "killed": 0.239
+    "killed": 0.232
    },
    "body_pct": {
     "stable": 0.0,
-    "killed": 0.053
+    "killed": 0.051
    },
    "ret1": {
     "stable": 0.0,
-    "killed": 0.061
+    "killed": 0.059
    },
    "mkt_ret5": {
     "stable": 0.0,
-    "killed": 0.065
+    "killed": 0.063
    },
    "mkt_breadth": {
-    "stable": 0.588,
-    "killed": 0.646
+    "stable": 0.57,
+    "killed": 0.627
    },
    "vol20": {
-    "stable": 0.635,
-    "killed": 0.755
+    "stable": 0.616,
+    "killed": 0.732
    },
    "rank_ret20": {
-    "stable": 2.1,
-    "killed": 1.3
+    "stable": 2.037,
+    "killed": 1.261
    }
   },
   "seeds": [],
-  "stagnant": 13,
+  "stagnant": 14,
   "best_hist": [
-   5.17,
    5.25,
    5.25,
    5.25,
@@ -21130,6 +21145,7 @@
    5.78,
    5.29,
    5.78,
+   5.29,
    5.29
   ],
   "promoted": 23,
@@ -21267,19 +21283,18 @@
    "dist_high<0.1|rank_ret20>0.0|rsi<0.1|h10"
   ],
   "summary": {
-   "gen": 615,
-   "rounds": 123,
+   "gen": 620,
+   "rounds": 124,
    "pop": 20,
-   "tests": 10384,
+   "tests": 10464,
    "mood": "زهقانة وعايزة تجرّب حاجة جديدة",
-   "stagnant": 13,
+   "stagnant": 14,
    "graveyard": 600,
    "promoted": 23,
    "stable": 15,
    "killed": 19,
    "cutoff": "2025-06-30",
    "hist": [
-    5.32,
     5.3,
     5.3,
     5.3,
@@ -21308,6 +21323,7 @@
     5.78,
     5.29,
     5.78,
+    5.29,
     5.29
    ],
    "ops": [
@@ -21315,35 +21331,35 @@
      "op": "add",
      "ar": "إضافة شرط",
      "p": 33,
-     "made": 53,
+     "made": 54,
      "better": 1
     },
     {
      "op": "nudge",
      "ar": "تعديل صغير في الرقم",
      "p": 16,
-     "made": 393,
+     "made": 390,
      "better": 4
+    },
+    {
+     "op": "flip",
+     "ar": "عكس الشرط",
+     "p": 12,
+     "made": 99,
+     "better": 0
     },
     {
      "op": "horizon",
      "ar": "تغيير مدة الإمساك",
      "p": 12,
-     "made": 262,
+     "made": 263,
      "better": 2
-    },
-    {
-     "op": "flip",
-     "ar": "عكس الشرط",
-     "p": 11,
-     "made": 100,
-     "better": 0
     },
     {
      "op": "cross",
      "ar": "تزاوج فكرتين",
      "p": 11,
-     "made": 306,
+     "made": 312,
      "better": 2
     }
    ],
@@ -21351,14 +21367,14 @@
     {
      "f": "rank_ret20",
      "ar": "ترتيب السهم بين كل الأسهم بتغير 20 يوم (0-100)",
-     "stable": 2.1,
+     "stable": 2.0,
      "killed": 1.3
     },
     {
      "f": "rsi",
      "ar": "RSI 14",
-     "stable": 3.4,
-     "killed": 2.8
+     "stable": 3.3,
+     "killed": 2.7
     },
     {
      "f": "dist_ma200",
@@ -21369,8 +21385,8 @@
     {
      "f": "dist_high",
      "ar": "البعد عن أعلى سعر في سنة %",
-     "stable": 2.4,
-     "killed": 2.1
+     "stable": 2.3,
+     "killed": 2.0
     }
    ],
    "hall": [
@@ -21434,16 +21450,6 @@
  },
  "team": {
   "room": [
-   {
-    "id": "m696",
-    "t": "2026-12-16T10:43:18+00:00",
-    "from": "شادي",
-    "to": "شاديه",
-    "kind": "send",
-    "text": "بعتلك فكرة: \"اختبار الارتداد بعد الهبوط الحاد والبعد عن أعلى سعر بس لما % الأسهم… في سوق نازل\" (2385 حالة، t=9.99). متوقع تعدّي عندك بنسبة 93% (من 40 فكرة زيها قبل كده)",
-    "ref": "dist_high<-20|rsi<30|mkt_breadth<40|5",
-    "reply_to": null
-   },
    {
     "id": "m697",
     "t": "2026-12-16T10:43:18+00:00",
@@ -24433,9 +24439,19 @@
     "text": "فكرة جديدة: نكبّر كل خط أقل من 11px لـ 11px على الأقل، والنص المهم لـ 12px (56 مكان خطه أقل من 12px من 530، منهم 2 أقل من 11px (أصغر حجم 10.5px)). المعيار: Apple HIG: أقل خط 11pt. لو ليها تصليح جاهز هطبقه بنفسي، ولو محتاجة كود تدخل طابور الكود.",
     "ref": "d:15",
     "reply_to": null
+   },
+   {
+    "id": "m996",
+    "t": "2026-12-19T05:07:30+00:00",
+    "from": "سليم",
+    "to": "عربي",
+    "kind": "design_proposal",
+    "text": "فكرة جديدة: نكبّر كل خط أقل من 11px لـ 11px على الأقل، والنص المهم لـ 12px (56 مكان خطه أقل من 12px من 530، منهم 2 أقل من 11px (أصغر حجم 10.5px)). المعيار: Apple HIG: أقل خط 11pt. لو ليها تصليح جاهز هطبقه بنفسي، ولو محتاجة كود تدخل طابور الكود.",
+    "ref": "d:16",
+    "reply_to": null
    }
   ],
-  "n": 995,
+  "n": 996,
   "lessons": [
    {
     "date": "2026-12-13",
@@ -25446,8 +25462,8 @@
      "التطبيق عدّى 6 من 9 معايير (67%)",
      "ذاكر 10 بحث تصميم بمصادره",
      "غيّر 5 حاجة بنفسه (كله يترجع)",
-     "في طابور الكود: 40",
-     "أفكار النهارده: 9 من 10"
+     "في طابور الكود: 41",
+     "أفكار النهارده: 10 من 10"
     ],
     "voice": "كل معيار بقيسه برقم، ومبغيّرش حاجة غير لما الرقم يقول إنها أحسن."
    },
@@ -25486,12 +25502,12 @@
    },
    "rashid": {
     "plans": 114,
-    "last": "2026-12-19T04:36:47+00:00"
+    "last": "2026-12-19T05:07:30+00:00"
    }
   },
   "plan": {
    "date": "2026-12-19",
-   "t": "2026-12-19T04:36:47+00:00",
+   "t": "2026-12-19T05:07:30+00:00",
    "rank": [
     {
      "key": "rsi<34.88|dist_ma200<-8.01|mkt_breadth<53.209|10",
@@ -25913,7 +25929,7 @@
       },
       {
        "ar": "أفكاره النهارده (قبل ما يريّح)",
-       "v": 8,
+       "v": 9,
        "target": 10,
        "unit": "",
        "up": true,
@@ -25930,11 +25946,11 @@
      },
      "did": [
       {
-       "t": "2026-12-19T03:36:05+00:00",
+       "t": "2026-12-19T04:06:28+00:00",
        "text": "فكرة جديدة: نكبّر كل خط أقل من 11px لـ 11px على الأقل، والنص المهم لـ 12px (56 مكان خطه أقل من 12px من 530، منهم 2 أقل من 11px (أصغر حجم 10.5px)). المعيار: Appl"
       },
       {
-       "t": "2026-12-19T04:06:28+00:00",
+       "t": "2026-12-19T04:36:47+00:00",
        "text": "فكرة جديدة: نكبّر كل خط أقل من 11px لـ 11px على الأقل، والنص المهم لـ 12px (56 مكان خطه أقل من 12px من 530، منهم 2 أقل من 11px (أصغر حجم 10.5px)). المعيار: Appl"
       }
      ],
@@ -33928,6 +33944,17 @@
     "date": "2026-12-19",
     "status": "في طابور الكود",
     "queued": "2026-12-19"
+   },
+   {
+    "id": "d:16",
+    "check": "small_text",
+    "title": "نكبّر كل خط أقل من 11px لـ 11px على الأقل، والنص المهم لـ 12px (56 مكان خطه أقل من 12px من 530، منهم 2 أقل من 11px (أصغر حجم 10.5px))",
+    "evidence": "56 مكان خطه أقل من 12px من 530، منهم 2 أقل من 11px (أصغر حجم 10.5px)",
+    "src": "Apple HIG: أقل خط 11pt",
+    "research": null,
+    "date": "2026-12-19",
+    "status": "في طابور الكود",
+    "queued": "2026-12-19"
    }
   ],
   "library": [
@@ -34278,7 +34305,7 @@
    "n": 9,
    "score": 67,
    "date": "2026-12-19",
-   "t": "2026-12-19T04:36:47+00:00",
+   "t": "2026-12-19T05:07:30+00:00",
    "sig": [
     [
      "contrast_text",
