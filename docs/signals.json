@@ -1,6 +1,6 @@
 {
  "version": "2.29.3",
- "generated_at": "2026-12-19T03:10:23Z",
+ "generated_at": "2026-12-19T03:22:51Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 168,
   "got": 168,
-  "from_tv": 24,
+  "from_tv": 23,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,6 +25,7 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
+   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -142,6 +143,12 @@
    {
     "date": "2025-10-05",
     "ratio": 0.2
+   }
+  ],
+  "GTWL.CA": [
+   {
+    "date": "2026-11-29",
+    "ratio": 0.333333
    }
   ],
   "HDBK.CA": [
@@ -9614,17 +9621,17 @@
   ]
  },
  "levels": {
-  "ADIB.CA": {
-   "support": 46.02,
-   "resistance": 47.0,
+  "TMGH.CA": {
+   "support": 81.22,
+   "resistance": 86.48,
    "pivot": {
-    "p": 47.333,
-    "r1": 48.067,
-    "s1": 46.067
+    "p": 88.64,
+    "r1": 90.55,
+    "s1": 85.74
    },
-   "poc": 48.588,
-   "beta": 1.06,
-   "rs_pct": -2.9
+   "poc": 87.355,
+   "beta": 1.21,
+   "rs_pct": -2.2
   },
   "MFPC.CA": {
    "support": 34.22,
@@ -9638,78 +9645,6 @@
    "beta": 0.79,
    "rs_pct": -19.3
   },
-  "FWRY.CA": {
-   "support": 17.7,
-   "resistance": 18.5,
-   "pivot": {
-    "p": 18.417,
-    "r1": 19.023,
-    "s1": 17.893
-   },
-   "poc": 18.681,
-   "beta": 1.16,
-   "rs_pct": 3.5
-  },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": null,
-   "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
-   },
-   "poc": 11.254,
-   "beta": 0.38,
-   "rs_pct": 16.0
-  },
-  "TWSA.CA": {
-   "support": 7.05,
-   "resistance": 8.1,
-   "pivot": {
-    "p": 6.147,
-    "r1": 6.273,
-    "s1": 5.923
-   },
-   "poc": 6.851,
-   "beta": 1.54,
-   "rs_pct": 18.5
-  },
-  "ETEL.CA": {
-   "support": 142.0,
-   "resistance": 147.0,
-   "pivot": {
-    "p": 134.45,
-    "r1": 139.87,
-    "s1": 129.6
-   },
-   "poc": 134.85,
-   "beta": 1.32,
-   "rs_pct": 12.9
-  },
-  "ORWE.CA": {
-   "support": 22.62,
-   "resistance": 23.24,
-   "pivot": {
-    "p": 23.933,
-    "r1": 24.857,
-    "s1": 22.567
-   },
-   "poc": 26.039,
-   "beta": 0.61,
-   "rs_pct": -9.0
-  },
-  "TMGH.CA": {
-   "support": 81.22,
-   "resistance": 86.48,
-   "pivot": {
-    "p": 88.64,
-    "r1": 90.55,
-    "s1": 85.74
-   },
-   "poc": 87.355,
-   "beta": 1.21,
-   "rs_pct": -2.2
-  },
   "CPME.CA": {
    "support": 35.0,
    "resistance": 36.21,
@@ -9722,17 +9657,17 @@
    "beta": 0.73,
    "rs_pct": 7.9
   },
-  "PRMH.CA": {
-   "support": 1.81,
-   "resistance": 2.0,
+  "FWRY.CA": {
+   "support": 17.7,
+   "resistance": 18.5,
    "pivot": {
-    "p": 2.023,
-    "r1": 2.057,
-    "s1": 1.967
+    "p": 18.417,
+    "r1": 19.023,
+    "s1": 17.893
    },
-   "poc": 2.059,
-   "beta": 1.82,
-   "rs_pct": -14.6
+   "poc": 18.681,
+   "beta": 1.16,
+   "rs_pct": 3.5
   },
   "ZMID.CA": {
    "support": 6.01,
@@ -9746,17 +9681,29 @@
    "beta": 1.52,
    "rs_pct": -17.5
   },
-  "ELEC.CA": {
-   "support": 1.51,
-   "resistance": 1.64,
+  "SDTI.CA": {
+   "support": 82.8,
+   "resistance": 87.85,
    "pivot": {
-    "p": 1.553,
-    "r1": 1.587,
-    "s1": 1.507
+    "p": 90.207,
+    "r1": 93.763,
+    "s1": 84.413
    },
-   "poc": 1.785,
-   "beta": 1.87,
-   "rs_pct": -13.9
+   "poc": 85.828,
+   "beta": 0.56,
+   "rs_pct": 17.1
+  },
+  "TWSA.CA": {
+   "support": 7.05,
+   "resistance": 8.1,
+   "pivot": {
+    "p": 6.147,
+    "r1": 6.273,
+    "s1": 5.923
+   },
+   "poc": 6.851,
+   "beta": 1.54,
+   "rs_pct": 18.5
   },
   "PHGC.CA": {
    "support": 0.076,
@@ -9770,17 +9717,41 @@
    "beta": 0.56,
    "rs_pct": -1.6
   },
-  "SDTI.CA": {
-   "support": 82.8,
-   "resistance": 87.85,
+  "ELEC.CA": {
+   "support": 1.51,
+   "resistance": 1.64,
    "pivot": {
-    "p": 90.207,
-    "r1": 93.763,
-    "s1": 84.413
+    "p": 1.553,
+    "r1": 1.587,
+    "s1": 1.507
    },
-   "poc": 85.828,
-   "beta": 0.56,
-   "rs_pct": 17.1
+   "poc": 1.785,
+   "beta": 1.87,
+   "rs_pct": -13.9
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
+   "pivot": {
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
+   },
+   "poc": 11.254,
+   "beta": 0.38,
+   "rs_pct": 16.0
+  },
+  "ADIB.CA": {
+   "support": 46.02,
+   "resistance": 47.0,
+   "pivot": {
+    "p": 47.333,
+    "r1": 48.067,
+    "s1": 46.067
+   },
+   "poc": 48.588,
+   "beta": 1.06,
+   "rs_pct": -2.9
   },
   "COMI.CA": {
    "support": 124.55,
@@ -9805,6 +9776,42 @@
    "poc": 53.891,
    "beta": 0.93,
    "rs_pct": -2.5
+  },
+  "ETEL.CA": {
+   "support": 142.0,
+   "resistance": 147.0,
+   "pivot": {
+    "p": 134.45,
+    "r1": 139.87,
+    "s1": 129.6
+   },
+   "poc": 134.85,
+   "beta": 1.32,
+   "rs_pct": 12.9
+  },
+  "PRMH.CA": {
+   "support": 1.81,
+   "resistance": 2.0,
+   "pivot": {
+    "p": 2.023,
+    "r1": 2.057,
+    "s1": 1.967
+   },
+   "poc": 2.059,
+   "beta": 1.82,
+   "rs_pct": -14.6
+  },
+  "ORWE.CA": {
+   "support": 22.62,
+   "resistance": 23.24,
+   "pivot": {
+    "p": 23.933,
+    "r1": 24.857,
+    "s1": 22.567
+   },
+   "poc": 26.039,
+   "beta": 0.61,
+   "rs_pct": -9.0
   }
  },
  "market_extra": {
@@ -10245,9 +10252,9 @@
    },
    {
     "symbol": "GTWL.CA",
-    "mom_pct": 191.1,
+    "mom_pct": 203.8,
     "price": 42.3,
-    "sma200": 36.913
+    "sma200": 35.528
    },
    {
     "symbol": "ICFC.CA",
@@ -10565,8 +10572,8 @@
      "count": 6
     },
     {
-     "name": "dragonfly_doji",
-     "ar": "دوجي اليعسوب",
+     "name": "poc_bounce",
+     "ar": "ارتداد من أكتر سعر اتداول عنده (Volume Profile)",
      "count": 6
     }
    ],
@@ -10756,7 +10763,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5462,
-     "score": 47.3,
+     "score": 47.2,
      "bear_recent_ar": [],
      "adv": 8842717
     },
@@ -10852,7 +10859,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.1,
      "hist_trades": 11637,
-     "score": 23.5,
+     "score": 23.4,
      "bear_recent_ar": [],
      "adv": 5732754
     },
@@ -10902,7 +10909,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
      "hist_trades": 9305,
-     "score": 13.0,
+     "score": 12.9,
      "bear_recent_ar": [],
      "adv": 169096265
     },
@@ -10974,7 +10981,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
      "hist_trades": 9305,
-     "score": 30.1,
+     "score": 30.0,
      "bear_recent_ar": [],
      "adv": 14792216
     }
@@ -11738,7 +11745,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5462,
-     "score": 47.3,
+     "score": 47.2,
      "bear_recent_ar": [],
      "adv": 8842717,
      "action": "راقب",
@@ -12167,7 +12174,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.1,
      "hist_trades": 11637,
-     "score": 23.5,
+     "score": 23.4,
      "bear_recent_ar": [],
      "adv": 5732754,
      "action": "راقب",
@@ -12367,7 +12374,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
      "hist_trades": 9305,
-     "score": 13.0,
+     "score": 12.9,
      "bear_recent_ar": [],
      "adv": 169096265,
      "action": "راقب",
@@ -12410,7 +12417,7 @@
      "conf": 44,
      "conf_ref": 44,
      "conf_real": true,
-     "beats_pct": 10,
+     "beats_pct": 14,
      "exp_ret": 0.13,
      "exp_ret_ref": 0.4,
      "hold": {
@@ -12433,7 +12440,7 @@
        {
         "who": "spec",
         "vote": "caution",
-        "why": "الإشارة موجودة بس أضعف من 90% من الفرص اللي اتجربت"
+        "why": "الإشارة موجودة بس أضعف من 86% من الفرص اللي اتجربت"
        },
        {
         "who": "fund",
@@ -12674,7 +12681,7 @@
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
      "hist_trades": 9305,
-     "score": 30.1,
+     "score": 30.0,
      "bear_recent_ar": [],
      "adv": 14792216,
      "action": "راقب",
@@ -12808,14 +12815,6 @@
    "at": 0,
    "title": "💬 رسالة من شادي",
    "body": "يا باشا، لاحظت النهارده من شغلنا على الأرقام إن في أفكار حققت فرق ثابت إحصائيًا معانا، زي فكرة جسم الشمعة اللي جابت 1.5% مقابل 0.89% على 23056 حالة، وفكرة تانية جابت 1.37% على 15660 حالة، ده غير أفكار تانية مكنش ليها فرق"
-  },
-  {
-   "id": "news:529555f1eff2",
-   "type": "news",
-   "symbol": "ZMID.CA",
-   "at": 0,
-   "title": "📰 ZMID: توزيعات",
-   "body": "عمومية زهراء المعادي تعتمد مقترح توزيعات الأرباح (آراب فاينانس)"
   }
  ],
  "brief": {
@@ -13073,7 +13072,6 @@
   "GGRN.CA: from TradingView (442 bars)",
   "GOUR.CA: from TradingView (208 bars)",
   "GPIM.CA: from TradingView (520 bars)",
-  "GTWL.CA: from TradingView (520 bars)",
   "KORA.CA: from TradingView (131 bars)",
   "KRDI.CA: from TradingView (520 bars)",
   "NARE.CA: from TradingView (520 bars)",
@@ -13086,7 +13084,7 @@
   "VALU.CA: from TradingView (365 bars)",
   "VLMRA.CA: from TradingView (520 bars)"
  ],
- "kb_date": "2026-12-19T00:16:36Z",
+ "kb_date": "2026-12-19T03:18:29Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "pushed": 0,
  "teach_private": false
