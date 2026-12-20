@@ -19,13 +19,13 @@
    "ic_mean": 0.0721,
    "ic_t": 21.84,
    "ic_pos_days_pct": 71.2,
-   "top_next_pct": 0.631,
+   "top_next_pct": 0.63,
    "market_next_pct": 0.117,
    "top_excess_pct": 0.513,
-   "top_excess_t": 17.63,
+   "top_excess_t": 17.61,
    "top_open_close_pct": 0.363,
    "top_open_close_net_pct": -0.307,
-   "top_open_close_net_t": -8.81,
+   "top_open_close_net_t": -8.82,
    "reliability": [
     {
      "said_pct": 39.0,
@@ -89,7 +89,7 @@
     },
     {
      "said_pct": 47.8,
-     "real_pct": 48.3,
+     "real_pct": 48.4,
      "n": 23391,
      "p_lo": 47.19,
      "p_hi": 48.41,
@@ -207,10 +207,10 @@
    "ic_mean": 0.0285,
    "ic_t": 7.36,
    "ic_pos_days_pct": 56.7,
-   "top_next_pct": 0.567,
+   "top_next_pct": 0.568,
    "market_next_pct": 0.117,
    "top_excess_pct": 0.45,
-   "top_excess_t": 14.74,
+   "top_excess_t": 14.73,
    "top_open_close_pct": 0.314,
    "top_open_close_net_pct": -0.356,
    "top_open_close_net_t": -8.88,
@@ -267,7 +267,7 @@
     },
     {
      "said_pct": 43.7,
-     "real_pct": 43.7,
+     "real_pct": 43.8,
      "n": 23391,
      "p_lo": 43.1,
      "p_hi": 44.07,
@@ -383,5 +383,5 @@
  "n_feats": 27,
  "embargo": 5,
  "method": "logistic regression on daily cross-sectional ranks of 27 price/volume features, plus EGX daily price-limit position, retrained every year with a 5-session embargo; isotonic calibration from the previous unseen year",
- "generated": "2026-12-19T03:18Z"
+ "generated": "2026-12-20T03:24Z"
 }

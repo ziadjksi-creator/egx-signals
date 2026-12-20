@@ -1,6 +1,6 @@
 {
- "version": "2.29.3",
- "generated_at": "2026-12-19T03:18:29Z",
+ "version": "2.30.0",
+ "generated_at": "2026-12-20T03:24:22Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -19,7 +19,7 @@
    "win_rate_pct": 43.1
   },
   "oos": {
-   "n": 155715,
+   "n": 155731,
    "avg_ret_pct": 0.489,
    "win_rate_pct": 48.2
   }
@@ -53,8 +53,8 @@
   "cagr_pct": 45.2,
   "max_drawdown_pct": -18.7,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.754,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.05,
@@ -4444,18 +4444,18 @@
    "egp_per_usd_end": 54.09,
    "system_total_usd_pct": 106.3,
    "system_cagr_usd_pct": 19.5,
-   "index_total_usd_pct": 135.0
+   "index_total_usd_pct": 135.5
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 63,
-  "versions": 63,
+  "runs": 64,
+  "versions": 64,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
-   "date": "2026-12-19",
-   "version": "2.29.3",
+   "date": "2026-12-20",
+   "version": "2.30.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.557,
@@ -4554,7 +4554,7 @@
    "win_rate_pct": 49.4,
    "cagr_pct": -6.4,
    "max_drawdown_pct": -51.8,
-   "avg_value_egp": 425.3,
+   "avg_value_egp": 425.4,
    "profit_factor": 0.98,
    "sharpe": -0.97,
    "expectancy_pct": -0.061,
@@ -4671,7 +4671,7 @@
    "win_rate_pct": 51.0,
    "cagr_pct": 24.1,
    "max_drawdown_pct": -28.1,
-   "avg_value_egp": 1694.9,
+   "avg_value_egp": 1694.8,
    "profit_factor": 1.29,
    "sharpe": 0.28,
    "expectancy_pct": 0.765,
@@ -5254,7 +5254,7 @@
    "win_rate_pct": 52.7,
    "cagr_pct": 44.0,
    "max_drawdown_pct": -23.1,
-   "avg_value_egp": 51919.7,
+   "avg_value_egp": 51919.8,
    "profit_factor": 1.5,
    "sharpe": 0.89,
    "expectancy_pct": 1.235,
@@ -5567,9 +5567,9 @@
   "cagr_pct": 41.2,
   "max_drawdown_pct": -17.1,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
-  "random_avg_ret_pct": 0.918,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
+  "random_avg_ret_pct": 0.914,
   "beats_random_pct": 100.0,
   "trades_per_month": 6.96,
   "breaker_pauses": [
@@ -6251,9 +6251,9 @@
    "avg_ret_pct": 0.908,
    "win_rate_pct": 53.6,
    "account_pct": 38.3,
-   "index_pct": 13.5,
+   "index_pct": 13.7,
    "max_drawdown_pct": -17.0,
-   "beats_random_pct": 90.0,
+   "beats_random_pct": 91.0,
    "partial": true
   }
  ],
@@ -6471,9 +6471,9 @@
     "avg_ret_pct": 1.043,
     "win_rate_pct": 54.8,
     "account_pct": 45.6,
-    "index_pct": 13.5,
+    "index_pct": 13.7,
     "max_drawdown_pct": -16.7,
-    "beats_random_pct": 90.0,
+    "beats_random_pct": 91.0,
     "partial": true
    }
   ],
@@ -6675,9 +6675,9 @@
    "cagr_pct": 49.2,
    "max_drawdown_pct": -18.6,
    "years": 4.07,
-   "index_buy_hold_pct": 419.0,
-   "index_cagr_pct": 49.9,
-   "random_avg_ret_pct": 0.771,
+   "index_buy_hold_pct": 420.2,
+   "index_cagr_pct": 50.0,
+   "random_avg_ret_pct": 0.767,
    "beats_random_pct": 100.0,
    "trades_per_month": 7.05,
    "breaker_pauses": [
@@ -7328,11 +7328,11 @@
      2.0,
      4.0
     ],
-    "volume_breakout": [
+    "turtle_55": [
      2.0,
      4.0
     ],
-    "turtle_55": [
+    "volume_breakout": [
      2.0,
      4.0
     ],
@@ -7468,8 +7468,8 @@
    {
     "key": "system_sweep_mkt",
     "ar": "نفس الصفقات + الكاش الفاضي في كل السوق",
-    "cagr_pct": 68.3,
-    "max_dd_pct": -28.3,
+    "cagr_pct": 68.4,
+    "max_dd_pct": -28.2,
     "months": 49
    },
    {
@@ -7496,15 +7496,15 @@
    {
     "key": "ew",
     "ar": "كل الأسهم السايلة بالتساوي (السعر بس)",
-    "cagr_pct": 48.3,
-    "max_dd_pct": -24.5,
+    "cagr_pct": 48.4,
+    "max_dd_pct": -24.4,
     "months": 49
    },
    {
     "key": "ew_tr",
     "ar": "كل الأسهم بالتساوي + التوزيعات (تقدير 4.09% في السنة، قبل الضريبة)",
     "cagr_pct": 54.2,
-    "max_dd_pct": -23.4,
+    "max_dd_pct": -23.3,
     "months": 49
    },
    {
@@ -7524,14 +7524,14 @@
     "r2": 0.36
    },
    "ew_sweep": {
-    "alpha_pct": 11.9,
+    "alpha_pct": 11.8,
     "beta": 0.69,
     "t": 0.98,
     "months": 49,
     "r2": 0.36
    },
    "ew_sweep_mkt": {
-    "alpha_pct": 6.7,
+    "alpha_pct": 6.6,
     "beta": 1.22,
     "t": 0.54,
     "months": 49,
@@ -7556,15 +7556,15 @@
       "key": "veto_exit",
       "alpha_pct": 6.9,
       "beta": 0.77,
-      "t": 0.57,
+      "t": 0.56,
       "months": 49,
       "r2": 0.4
      },
      {
       "key": "no_crash_day",
-      "alpha_pct": 3.5,
+      "alpha_pct": 3.4,
       "beta": 0.65,
-      "t": 0.3,
+      "t": 0.29,
       "months": 49,
       "r2": 0.34
      },
@@ -7605,7 +7605,7 @@
       "oos": {
        "days": 400,
        "events": 1404,
-       "avg_excess_pct": -0.309,
+       "avg_excess_pct": -0.31,
        "avg_net_pct": -1.148,
        "beat_pct": 44.5,
        "t": -0.44
@@ -7898,7 +7898,7 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52602,
+    "n": 52599,
     "days": 2763,
     "avg_excess_pct": -0.191,
     "avg_ret_pct": 0.734,
@@ -7907,25 +7907,25 @@
    },
    {
     "label": "بيع",
-    "n": 154162,
+    "n": 154167,
     "days": 2954,
     "avg_excess_pct": -0.109,
     "avg_ret_pct": 0.981,
     "beat_pct": 42.3,
-    "t": -4.92
+    "t": -4.93
    },
    {
     "label": "محايد",
-    "n": 56161,
+    "n": 56173,
     "days": 2715,
-    "avg_excess_pct": -0.244,
-    "avg_ret_pct": 1.083,
+    "avg_excess_pct": -0.243,
+    "avg_ret_pct": 1.085,
     "beat_pct": 40.5,
-    "t": -3.33
+    "t": -3.32
    },
    {
     "label": "شراء",
-    "n": 154501,
+    "n": 154471,
     "days": 2896,
     "avg_excess_pct": -0.094,
     "avg_ret_pct": 1.426,
@@ -7934,10 +7934,10 @@
    },
    {
     "label": "شراء قوي",
-    "n": 70434,
+    "n": 70435,
     "days": 2665,
-    "avg_excess_pct": 0.781,
-    "avg_ret_pct": 2.71,
+    "avg_excess_pct": 0.782,
+    "avg_ret_pct": 2.711,
     "beat_pct": 43.0,
     "t": 6.19
    }
@@ -7960,34 +7960,34 @@
     },
     {
      "label": "بيع",
-     "n": 60010,
+     "n": 60005,
      "days": 976,
      "avg_excess_pct": -0.107,
-     "avg_ret_pct": 1.6,
+     "avg_ret_pct": 1.601,
      "beat_pct": 39.2,
-     "t": -3.99
+     "t": -3.98
     },
     {
      "label": "محايد",
-     "n": 25020,
+     "n": 25026,
      "days": 976,
-     "avg_excess_pct": -0.411,
-     "avg_ret_pct": 1.338,
+     "avg_excess_pct": -0.413,
+     "avg_ret_pct": 1.337,
      "beat_pct": 37.4,
-     "t": -6.83
+     "t": -6.86
     },
     {
      "label": "شراء",
-     "n": 72928,
+     "n": 72926,
      "days": 976,
      "avg_excess_pct": -0.105,
      "avg_ret_pct": 1.887,
      "beat_pct": 38.4,
-     "t": -4.06
+     "t": -4.05
     },
     {
      "label": "شراء قوي",
-     "n": 35957,
+     "n": 35958,
      "days": 975,
      "avg_excess_pct": 0.697,
      "avg_ret_pct": 2.952,
@@ -15074,8 +15074,8 @@
   "cagr_pct": 39.6,
   "max_drawdown_pct": -23.3,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.386,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.13,
@@ -15301,31 +15301,31 @@
    ],
    [
     "2026-06",
-    3.42636
+    3.42637
    ],
    [
     "2026-07",
-    3.82017
+    3.82014
    ],
    [
     "2026-08",
-    4.29008
+    4.29006
    ],
    [
     "2026-09",
-    4.15432
+    4.15429
    ],
    [
     "2026-10",
-    3.98142
+    3.9814
    ],
    [
     "2026-11",
-    3.88923
+    3.88921
    ],
    [
     "2026-12",
-    3.88923
+    3.88921
    ]
   ],
   "monthly_exp": [
@@ -15507,7 +15507,7 @@
    ],
    [
     "2026-07",
-    0.6276
+    0.6274
    ],
    [
     "2026-08",
@@ -15622,9 +15622,9 @@
   "cagr_pct": 50.8,
   "max_drawdown_pct": -18.7,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
-  "random_avg_ret_pct": 0.628,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
+  "random_avg_ret_pct": 0.632,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.44,
   "breaker_pauses": [],
@@ -16109,9 +16109,9 @@
   "cagr_pct": 39.4,
   "max_drawdown_pct": -26.4,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
-  "random_avg_ret_pct": 0.726,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
+  "random_avg_ret_pct": 0.722,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.23,
   "breaker_pauses": [
@@ -16633,8 +16633,8 @@
   "cagr_pct": 45.2,
   "max_drawdown_pct": -18.7,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.754,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.05,
@@ -17161,7 +17161,7 @@
    "egp_per_usd_end": 54.09,
    "system_total_usd_pct": 106.3,
    "system_cagr_usd_pct": 19.5,
-   "index_total_usd_pct": 135.0
+   "index_total_usd_pct": 135.5
   },
   "beats_bank": true
  },
@@ -17207,9 +17207,9 @@
   "cagr_pct": 113.7,
   "max_drawdown_pct": -27.9,
   "years": 4.07,
-  "index_buy_hold_pct": 419.0,
-  "index_cagr_pct": 49.9,
-  "random_avg_ret_pct": 0.686,
+  "index_buy_hold_pct": 420.2,
+  "index_cagr_pct": 50.0,
+  "random_avg_ret_pct": 0.685,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.91,
   "breaker_pauses": [],
@@ -17666,7 +17666,7 @@
   "validated": true
  },
  "validated": true,
- "verdict_ar": "النظام تفوّق على اختيار أسهم عشوائية في نفس الأيام، على فترة ما شافهاش قبل كده، والفرق مؤكد إحصائيًا. وبعد عمولات ثاندر الحقيقية على 5,000 جنيه، عائده السنوي في الاختبار 45.2% مقابل 20% في البنك. لكن لازم تعرف إن شراء كل الأسهم بالتساوي والاحتفاظ بيها في نفس الفترة عمل 49.9% في السنة، يعني أعلى من النظام. المقارنة بالتفصيل في تاب الثقة. الأهم: في الاختبار سنة بسنة (أنماط كل سنة اتختارت من السنين اللي قبلها بس، زي ما النظام بيشتغل فعلًا) عائده 11.3% في السنة على 8 سنين، كسبان في 4 منهم، يعني أقل من فايدة البنك النهارده (20%). اعتبره أداة مساعدة مش مصدر دخل مضمون.",
+ "verdict_ar": "النظام تفوّق على اختيار أسهم عشوائية في نفس الأيام، على فترة ما شافهاش قبل كده، والفرق مؤكد إحصائيًا. وبعد عمولات ثاندر الحقيقية على 5,000 جنيه، عائده السنوي في الاختبار 45.2% مقابل 20% في البنك. لكن لازم تعرف إن شراء كل الأسهم بالتساوي والاحتفاظ بيها في نفس الفترة عمل 50% في السنة، يعني أعلى من النظام. المقارنة بالتفصيل في تاب الثقة. الأهم: في الاختبار سنة بسنة (أنماط كل سنة اتختارت من السنين اللي قبلها بس، زي ما النظام بيشتغل فعلًا) عائده 11.3% في السنة على 8 سنين، كسبان في 4 منهم، يعني أقل من فايدة البنك النهارده (20%). اعتبره أداة مساعدة مش مصدر دخل مضمون.",
  "wf_summary": {
   "years": 8,
   "positive": 4,
@@ -17719,7 +17719,7 @@
   "ACTF.CA: from TradingView (583 bars)",
   "CRST.CA: from TradingView (2600 bars)",
   "CRST.CA: adjusted 2019-11-25 x5/1",
-  "GTWL.CA: from cache (Yahoo missed this run)",
+  "GTWL.CA: adjusted 2026-11-29 x1/3",
   "PHGC.CA: from TradingView (649 bars)",
   "ICID.CA: adjusted 2023-12-03 x5/8",
   "NARE.CA: from TradingView (2600 bars)",
@@ -17736,6 +17736,7 @@
   "NHPS.CA: adjusted 2024-05-02 x3/2",
   "LUTS.CA: adjusted 2026-08-23 x3/5",
   "COSG.CA: adjusted 2022-03-21 x1/5, 2025-08-31 x5/1",
+  "RUBX.CA: adjusted 2026-12-10 x5/8",
   "TANM.CA: from TradingView (1330 bars)",
   "ICLE.CA: adjusted 2020-01-27 x1/3, 2026-02-23 x3/8",
   "AIDC.CA: from TradingView (334 bars)",
@@ -17752,8 +17753,7 @@
   "AIFI.CA: adjusted 2025-12-28 x4/7",
   "AIH.CA: from TradingView (2600 bars)",
   "ALEX.CA: from TradingView (509 bars)",
-  "ALEX.CA: adjusted 2022-11-16 x5/3",
-  "AMPI.CA: adjusted 2018-09-03 x2/5, 2024-05-02 x5/8"
+  "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 657
+ "runtime_s": 654
 }
