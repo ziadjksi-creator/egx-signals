@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-20T12:35Z",
+ "generated": "2026-12-20T12:50Z",
  "rows": [
   {
    "key": "shady",
@@ -27,21 +27,21 @@
    "better": "higher",
    "status": "early",
    "verdict_ar": "لسه بدري على أي حكم (محتاج 30 على الأقل)",
-   "pending": 32
+   "pending": 36
   },
   {
    "key": "ideas",
    "who": "أفكار شادي",
    "what": "الأفكار اللي عدّت شاديه على الورق: متوسط الصفقة مقابل صفر",
-   "n": 10,
+   "n": 13,
    "need": 30,
-   "value": -3.56,
+   "value": -3.03,
    "base": 0.0,
    "unit": "%",
    "better": "higher",
    "status": "early",
    "verdict_ar": "لسه بدري على أي حكم (محتاج 30 على الأقل)",
-   "pending": 13
+   "pending": 11
   },
   {
    "key": "desk",
@@ -55,16 +55,16 @@
    "better": "higher",
    "status": "none",
    "verdict_ar": "لسه مفيش حاجة اتحكم عليها",
-   "pending": 5
+   "pending": 6
   },
   {
    "key": "jumpcast",
    "who": "تنبؤ",
    "what": "نسبة الأسهم اللي قفزت 5%+ فعلًا مقابل اللي النموذج وعد بيه",
-   "n": 5,
+   "n": 6,
    "need": 20,
-   "value": 5.0,
-   "base": 11.4,
+   "value": 4.2,
+   "base": 11.3,
    "unit": "%",
    "better": "higher",
    "status": "early",
@@ -98,13 +98,63 @@
    "better": "higher",
    "status": "none",
    "verdict_ar": "لسه مفيش حاجة اتحكم عليها",
-   "pending": 32
+   "pending": 36
   }
  ],
  "head_ar": "1 من 7 عندهم سجل كفاية للمقارنة؛ الباقي لسه بدري.",
  "note_ar": "معلومة بس: اللوحة دي ما بتغيّرش أي قاعدة ولا بتفتح صفقة. أي رقم فوق المقارنة قبل الحد الأدنى ممكن يكون صدفة.",
  "daychange": {
   "cur": {
+   "date": "2026-12-20",
+   "regime": "bear",
+   "breadth": 25.0,
+   "index": 2.04,
+   "gate": true,
+   "watch": [
+    "AMII.CA",
+    "ATLC.CA",
+    "EFIH.CA",
+    "EGAL.CA",
+    "EGREF.CA",
+    "ELSH.CA",
+    "ETRS.CA",
+    "GPIM.CA",
+    "MBSC.CA",
+    "MILS.CA",
+    "ORWE.CA",
+    "PHDC.CA",
+    "TMGH.CA",
+    "TYCN.CA",
+    "VLMRA.CA"
+   ],
+   "buy": 0,
+   "open": 1,
+   "jc": [
+    "GRCA.CA",
+    "ELSH.CA",
+    "AFMC.CA",
+    "ASCM.CA",
+    "GTWL.CA",
+    "AMII.CA",
+    "DTPP.CA",
+    "AFDI.CA"
+   ],
+   "pool": [
+    168,
+    168
+   ],
+   "stale": 0
+  },
+  "lines": [
+   "اتجاه السوق زي ما هو: هابط.",
+   "الأسهم اللي فوق متوسط 50 يوم: 19% ← 25% (اتحسنت).",
+   "باب الدخول لسه مقفول.",
+   "دخلوا القايمة: AMII، ATLC، EFIH، EGAL، EGREF، ELSH و7 كمان • خرجوا منها: ADIB، COMI، CPME، ETEL، FWRY، MFPC و7 كمان.",
+   "تنبؤ سجّل 8 سهم للجلسة الجاية، منهم 3 كانوا في قايمة امبارح."
+  ],
+  "since": "2026-12-17",
+  "note_ar": "ملاحظة بيكتبها الفريق من سجلاته بس. معلومة، مش توصية، وما بتغيّرش أي قاعدة.",
+  "prev": {
    "date": "2026-12-17",
    "regime": "bear",
    "breadth": 19.0,
@@ -144,11 +194,6 @@
     168
    ],
    "stale": 3
-  },
-  "lines": [
-   "أول ملاحظة للفريق: السوق هابط، وباب الدخول مقفول."
-  ],
-  "since": null,
-  "note_ar": "ملاحظة بيكتبها الفريق من سجلاته بس. معلومة، مش توصية، وما بتغيّرش أي قاعدة."
+  }
  }
 }
