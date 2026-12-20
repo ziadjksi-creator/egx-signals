@@ -1,6 +1,6 @@
 {
  "version": "2.30.0",
- "generated_at": "2026-12-20T03:16:20Z",
+ "generated_at": "2026-12-20T03:28:55Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 168,
   "got": 168,
-  "from_tv": 24,
+  "from_tv": 23,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,6 +25,7 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
+   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -143,6 +144,12 @@
    {
     "date": "2025-10-05",
     "ratio": 0.2
+   }
+  ],
+  "GTWL.CA": [
+   {
+    "date": "2026-11-29",
+    "ratio": 0.333333
    }
   ],
   "HDBK.CA": [
@@ -9621,78 +9628,6 @@
   ]
  },
  "levels": {
-  "RUBX.CA": {
-   "support": 8.756,
-   "resistance": 8.931,
-   "pivot": {
-    "p": 7.987,
-    "r1": 8.424,
-    "s1": 7.424
-   },
-   "poc": 11.271,
-   "beta": 2.4,
-   "rs_pct": 8.8
-  },
-  "QNBE.CA": {
-   "support": 55.04,
-   "resistance": 56.97,
-   "pivot": {
-    "p": 56.03,
-    "r1": 57.04,
-    "s1": 54.59
-   },
-   "poc": 53.891,
-   "beta": 0.93,
-   "rs_pct": -2.5
-  },
-  "PHGC.CA": {
-   "support": 0.076,
-   "resistance": 0.08,
-   "pivot": {
-    "p": 0.08,
-    "r1": 0.083,
-    "s1": 0.077
-   },
-   "poc": 0.081,
-   "beta": 0.56,
-   "rs_pct": -1.6
-  },
-  "ORWE.CA": {
-   "support": 22.62,
-   "resistance": 23.24,
-   "pivot": {
-    "p": 23.933,
-    "r1": 24.857,
-    "s1": 22.567
-   },
-   "poc": 26.039,
-   "beta": 0.61,
-   "rs_pct": -9.0
-  },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": null,
-   "pivot": {
-    "p": 11.847,
-    "r1": 12.303,
-    "s1": 11.593
-   },
-   "poc": 11.254,
-   "beta": 0.38,
-   "rs_pct": 16.0
-  },
-  "CPME.CA": {
-   "support": 35.0,
-   "resistance": 36.21,
-   "pivot": {
-    "p": 35.68,
-    "r1": 36.31,
-    "s1": 34.46
-   },
-   "poc": 35.886,
-   "beta": 0.73,
-   "rs_pct": 7.9
-  },
   "PRMH.CA": {
    "support": 1.81,
    "resistance": 2.0,
@@ -9705,41 +9640,17 @@
    "beta": 1.82,
    "rs_pct": -14.6
   },
-  "FWRY.CA": {
-   "support": 17.7,
-   "resistance": 18.5,
+  "COMI.CA": {
+   "support": 124.55,
+   "resistance": 127.4,
    "pivot": {
-    "p": 18.417,
-    "r1": 19.023,
-    "s1": 17.893
+    "p": 125.873,
+    "r1": 127.027,
+    "s1": 124.347
    },
-   "poc": 18.681,
-   "beta": 1.16,
-   "rs_pct": 3.5
-  },
-  "TMGH.CA": {
-   "support": 81.22,
-   "resistance": 86.48,
-   "pivot": {
-    "p": 88.64,
-    "r1": 90.55,
-    "s1": 85.74
-   },
-   "poc": 87.355,
-   "beta": 1.21,
-   "rs_pct": -2.2
-  },
-  "MFPC.CA": {
-   "support": 34.22,
-   "resistance": 37.89,
-   "pivot": {
-    "p": 37.727,
-    "r1": 39.323,
-    "s1": 35.453
-   },
-   "poc": 38.148,
-   "beta": 0.79,
-   "rs_pct": -19.3
+   "poc": 125.088,
+   "beta": 0.74,
+   "rs_pct": 5.1
   },
   "ZMID.CA": {
    "support": 6.01,
@@ -9765,29 +9676,77 @@
    "beta": 1.32,
    "rs_pct": 12.9
   },
-  "COMI.CA": {
-   "support": 124.55,
-   "resistance": 127.4,
+  "TWSA.CA": {
+   "support": 7.05,
+   "resistance": 8.1,
    "pivot": {
-    "p": 125.873,
-    "r1": 127.027,
-    "s1": 124.347
+    "p": 6.147,
+    "r1": 6.273,
+    "s1": 5.923
    },
-   "poc": 125.088,
-   "beta": 0.74,
-   "rs_pct": 5.1
+   "poc": 6.851,
+   "beta": 1.54,
+   "rs_pct": 18.5
   },
-  "SDTI.CA": {
-   "support": 82.8,
-   "resistance": 87.85,
+  "QNBE.CA": {
+   "support": 55.04,
+   "resistance": 56.97,
    "pivot": {
-    "p": 90.207,
-    "r1": 93.763,
-    "s1": 84.413
+    "p": 56.03,
+    "r1": 57.04,
+    "s1": 54.59
    },
-   "poc": 85.828,
+   "poc": 53.891,
+   "beta": 0.93,
+   "rs_pct": -2.5
+  },
+  "RUBX.CA": {
+   "support": 8.756,
+   "resistance": 8.931,
+   "pivot": {
+    "p": 7.987,
+    "r1": 8.424,
+    "s1": 7.424
+   },
+   "poc": 11.271,
+   "beta": 2.4,
+   "rs_pct": 8.8
+  },
+  "FWRY.CA": {
+   "support": 17.7,
+   "resistance": 18.5,
+   "pivot": {
+    "p": 18.417,
+    "r1": 19.023,
+    "s1": 17.893
+   },
+   "poc": 18.681,
+   "beta": 1.16,
+   "rs_pct": 3.5
+  },
+  "PHGC.CA": {
+   "support": 0.076,
+   "resistance": 0.08,
+   "pivot": {
+    "p": 0.08,
+    "r1": 0.083,
+    "s1": 0.077
+   },
+   "poc": 0.081,
    "beta": 0.56,
-   "rs_pct": 17.1
+   "rs_pct": -1.6
+  },
+  "TMGH.CA": {
+   "support": 81.22,
+   "resistance": 86.48,
+   "pivot": {
+    "p": 88.64,
+    "r1": 90.55,
+    "s1": 85.74
+   },
+   "poc": 87.355,
+   "beta": 1.21,
+   "rs_pct": -2.2
   },
   "ADIB.CA": {
    "support": 46.02,
@@ -9801,17 +9760,65 @@
    "beta": 1.06,
    "rs_pct": -2.9
   },
-  "TWSA.CA": {
-   "support": 7.05,
-   "resistance": 8.1,
+  "SDTI.CA": {
+   "support": 82.8,
+   "resistance": 87.85,
    "pivot": {
-    "p": 6.147,
-    "r1": 6.273,
-    "s1": 5.923
+    "p": 90.207,
+    "r1": 93.763,
+    "s1": 84.413
    },
-   "poc": 6.851,
-   "beta": 1.54,
-   "rs_pct": 18.5
+   "poc": 85.828,
+   "beta": 0.56,
+   "rs_pct": 17.1
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
+   "pivot": {
+    "p": 11.847,
+    "r1": 12.303,
+    "s1": 11.593
+   },
+   "poc": 11.254,
+   "beta": 0.38,
+   "rs_pct": 16.0
+  },
+  "CPME.CA": {
+   "support": 35.0,
+   "resistance": 36.21,
+   "pivot": {
+    "p": 35.68,
+    "r1": 36.31,
+    "s1": 34.46
+   },
+   "poc": 35.886,
+   "beta": 0.73,
+   "rs_pct": 7.9
+  },
+  "MFPC.CA": {
+   "support": 34.22,
+   "resistance": 37.89,
+   "pivot": {
+    "p": 37.727,
+    "r1": 39.323,
+    "s1": 35.453
+   },
+   "poc": 38.148,
+   "beta": 0.79,
+   "rs_pct": -19.3
+  },
+  "ORWE.CA": {
+   "support": 22.62,
+   "resistance": 23.24,
+   "pivot": {
+    "p": 23.933,
+    "r1": 24.857,
+    "s1": 22.567
+   },
+   "poc": 26.039,
+   "beta": 0.61,
+   "rs_pct": -9.0
   }
  },
  "market_extra": {
@@ -10257,9 +10264,9 @@
    },
    {
     "symbol": "GTWL.CA",
-    "mom_pct": 191.1,
+    "mom_pct": 203.8,
     "price": 42.3,
-    "sma200": 36.913
+    "sma200": 35.528
    },
    {
     "symbol": "ICFC.CA",
@@ -10482,7 +10489,7 @@
   "stocks": 185,
   "rank_corr": -0.0,
   "top_third_oos_avg": 0.524,
-  "bottom_third_oos_avg": 0.676,
+  "bottom_third_oos_avg": 0.677,
   "useful": false
  },
  "universe_size": 168,
@@ -10577,8 +10584,8 @@
      "count": 6
     },
     {
-     "name": "dragonfly_doji",
-     "ar": "دوجي اليعسوب",
+     "name": "poc_bounce",
+     "ar": "ارتداد من أكتر سعر اتداول عنده (Volume Profile)",
      "count": 6
     }
    ],
@@ -10640,10 +10647,10 @@
       "اختراق قمة 20 يوم",
       "تحول صاعد حقيقي في السعر (CUSUM)"
      ],
-     "expected_edge": 1.399,
+     "expected_edge": 1.401,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 67.2,
      "bear_recent_ar": [],
      "adv": 476960907
@@ -10672,7 +10679,7 @@
      "best_pattern": "القاع المزدوج",
      "hist_win_rate": 52.0,
      "hist_trades": 1171,
-     "score": 50.2,
+     "score": 50.1,
      "bear_recent_ar": [
       "دوجي شاهد القبر"
      ],
@@ -10722,11 +10729,11 @@
       "اختراق بعد أضيق مدى في 7 أيام (NR7)",
       "اختراق بعد شمعة داخلية"
      ],
-     "expected_edge": 0.559,
+     "expected_edge": 0.56,
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.1,
      "hist_trades": 11637,
-     "score": 27.0,
+     "score": 26.9,
      "bear_recent_ar": [],
      "adv": 14291178
     },
@@ -10746,10 +10753,10 @@
      "patterns_ar": [
       "ماروبوزو صاعد"
      ],
-     "expected_edge": 0.466,
+     "expected_edge": 0.468,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 47.0,
      "bear_recent_ar": [],
      "adv": 297515962
@@ -10770,10 +10777,10 @@
      "patterns_ar": [
       "ماروبوزو صاعد"
      ],
-     "expected_edge": 0.466,
+     "expected_edge": 0.468,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 38.8,
      "bear_recent_ar": [],
      "adv": 51206894
@@ -10794,10 +10801,10 @@
      "patterns_ar": [
       "ماروبوزو صاعد"
      ],
-     "expected_edge": 0.466,
+     "expected_edge": 0.468,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 47.1,
      "bear_recent_ar": [],
      "adv": 8842717
@@ -10894,7 +10901,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.1,
      "hist_trades": 11637,
-     "score": 23.3,
+     "score": 23.2,
      "bear_recent_ar": [],
      "adv": 5732754
     },
@@ -10918,7 +10925,7 @@
      "best_pattern": "تقاطع أرون صاعد",
      "hist_win_rate": 47.8,
      "hist_trades": 5757,
-     "score": 41.6,
+     "score": 41.5,
      "bear_recent_ar": [
       "ماروبوزو هابط"
      ],
@@ -10943,8 +10950,8 @@
      "expected_edge": 0.107,
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
-     "hist_trades": 9305,
-     "score": 12.8,
+     "hist_trades": 9306,
+     "score": 12.7,
      "bear_recent_ar": [],
      "adv": 169096265
     },
@@ -10967,8 +10974,8 @@
      "expected_edge": 0.107,
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
-     "hist_trades": 9305,
-     "score": 12.8,
+     "hist_trades": 9306,
+     "score": 12.7,
      "bear_recent_ar": [],
      "adv": 83905073
     },
@@ -10991,7 +10998,7 @@
      "expected_edge": 0.107,
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
-     "hist_trades": 9305,
+     "hist_trades": 9306,
      "score": 28.5,
      "bear_recent_ar": [],
      "adv": 26215078
@@ -11221,10 +11228,10 @@
       "اختراق قمة 20 يوم",
       "تحول صاعد حقيقي في السعر (CUSUM)"
      ],
-     "expected_edge": 1.399,
+     "expected_edge": 1.401,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 67.2,
      "bear_recent_ar": [],
      "adv": 476960907,
@@ -11339,7 +11346,7 @@
      "best_pattern": "القاع المزدوج",
      "hist_win_rate": 52.0,
      "hist_trades": 1171,
-     "score": 50.2,
+     "score": 50.1,
      "bear_recent_ar": [
       "دوجي شاهد القبر"
      ],
@@ -11372,9 +11379,9 @@
       "years": 10.0,
       "clean": true,
       "predict": 45,
-      "avg": -0.471,
-      "n": 92,
-      "raw_win": 44.6,
+      "avg": -0.416,
+      "n": 94,
+      "raw_win": 44.7,
       "market_win": 46.3,
       "real_cost": true
      },
@@ -11467,7 +11474,7 @@
      "peers": {
       "industry": "Finance/Rental/Leasing",
       "pe_med": null,
-      "pe_n": 1,
+      "pe_n": 2,
       "pb_med": 1.24,
       "pb_n": 5
      },
@@ -11552,11 +11559,11 @@
       "اختراق بعد أضيق مدى في 7 أيام (NR7)",
       "اختراق بعد شمعة داخلية"
      ],
-     "expected_edge": 0.559,
+     "expected_edge": 0.56,
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.1,
      "hist_trades": 11637,
-     "score": 27.0,
+     "score": 26.9,
      "bear_recent_ar": [],
      "adv": 14291178,
      "action": "راقب",
@@ -11653,10 +11660,10 @@
      "patterns_ar": [
       "ماروبوزو صاعد"
      ],
-     "expected_edge": 0.466,
+     "expected_edge": 0.468,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 47.0,
      "bear_recent_ar": [],
      "adv": 297515962,
@@ -11760,10 +11767,10 @@
      "patterns_ar": [
       "ماروبوزو صاعد"
      ],
-     "expected_edge": 0.466,
+     "expected_edge": 0.468,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 38.8,
      "bear_recent_ar": [],
      "adv": 51206894,
@@ -11861,10 +11868,10 @@
      "patterns_ar": [
       "ماروبوزو صاعد"
      ],
-     "expected_edge": 0.466,
+     "expected_edge": 0.468,
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
-     "hist_trades": 5462,
+     "hist_trades": 5464,
      "score": 47.1,
      "bear_recent_ar": [],
      "adv": 8842717,
@@ -12294,7 +12301,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.1,
      "hist_trades": 11637,
-     "score": 23.3,
+     "score": 23.2,
      "bear_recent_ar": [],
      "adv": 5732754,
      "action": "راقب",
@@ -12394,7 +12401,7 @@
      "best_pattern": "تقاطع أرون صاعد",
      "hist_win_rate": 47.8,
      "hist_trades": 5757,
-     "score": 41.6,
+     "score": 41.5,
      "bear_recent_ar": [
       "ماروبوزو هابط"
      ],
@@ -12493,8 +12500,8 @@
      "expected_edge": 0.107,
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
-     "hist_trades": 9305,
-     "score": 12.8,
+     "hist_trades": 9306,
+     "score": 12.7,
      "bear_recent_ar": [],
      "adv": 169096265,
      "action": "راقب",
@@ -12596,8 +12603,8 @@
      "expected_edge": 0.107,
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
-     "hist_trades": 9305,
-     "score": 12.8,
+     "hist_trades": 9306,
+     "score": 12.7,
      "bear_recent_ar": [],
      "adv": 83905073,
      "action": "راقب",
@@ -12698,7 +12705,7 @@
      "expected_edge": 0.107,
      "best_pattern": "المطرقة المقلوبة",
      "hist_win_rate": 47.5,
-     "hist_trades": 9305,
+     "hist_trades": 9306,
      "score": 28.5,
      "bear_recent_ar": [],
      "adv": 26215078,
@@ -12715,7 +12722,7 @@
       "industry": "Hotels/Resorts/Cruise lines",
       "pe_med": null,
       "pe_n": 1,
-      "pb_med": 3.02,
+      "pb_med": 2.78,
       "pb_n": 5
      },
      "insight": {
@@ -12826,7 +12833,7 @@
    "symbol": "",
    "at": 0,
    "title": "📝 تقرير الموظف لآخر النهارده",
-   "body": "الخلاصة: السوق هابط في الأسابيع اللي فاتت واتساعه ضعيف جداً بنسبة أسهم فوق متوسط آخر 50 يوم 19.0%، والدخول في صفقات جديدة متوقف تماماً. • افتح التطبيق وشوف التقرير كامل."
+   "body": "الخلاصة: جلسة يوم 2026-12-17 خلصت على اتجاه عام هابط في الأسابيع اللي فاتت مع توقف الدخول في صفقات جديدة بسبب ضعف السوق. • افتح التطبيق وشوف التقرير كامل."
   },
   {
    "id": "shady:2026-12-17",
@@ -12838,10 +12845,10 @@
   }
  ],
  "brief": {
-  "at": "2026-12-20T03:19:13+00:00",
+  "at": "2026-12-20T03:32:01+00:00",
   "date": "2026-12-17",
   "model": "gemini-3.5-flash-lite",
-  "text": "**الخلاصة:** السوق هابط في الأسابيع اللي فاتت واتساعه ضعيف جداً بنسبة أسهم فوق متوسط آخر 50 يوم 19.0%، والدخول في صفقات جديدة متوقف تماماً.\n\n**السوق النهارده:** المؤشر نزل 0.31% في جلسة 2026-12-17، بعدد 66 سهم طالع قصاد 95 سهم نازل.\n\n**قرار النظام:** القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده. ومفيش أسهم في قرار النظام.\n\n**صفقات النظام الورقية:** عندنا صفقة واحدة مقفولة وصفقة واحدة مفتوحة لسهم SNFC بسعر دخول 11.79 وآخرحاجة 12.36 بنسبة مكسب 4.63% بعد العمولة في يوم رقم 7، ونسبة الكسب العامة 0.0% ومتوسط الصفقة -4.97%.\n\n**أخبار تهمك:** الأخبار واقفة من 24 ساعة، والأخبار المتاحة هي: أسعار الفائدة في مصر.. 5 عوامل تحسم قرار المركزي الأول في 2027، أعلى شهادات الادخار في مصر 2026.. أسعار الفائدة بالبنك الأهلي وبنك مصر وبنك القاهرة بعد قرار المركزي، لماذا أبقى البنك المركزي على أسعار الفائدة دون تغيير رغم تسارع التضخم؟، والبنك المركزي يحدد 8 اجتماعات لحسم أسعار الفائدة خلال 2027.. اعرف المواعيد.\n\n**تراقب إيه بكرة:** مراقبة صفقة SNFC المفتوحة، وتحديث القواعد الشغالة والجروبات التجريبية، ومتابعة أقرب إجازة للبورصة يوم 2027-01-07 بمناسبة عيد الميلاد.\n\nفكرك إن ده تحليل آلي مش نصيحة مالية.",
+  "text": "**الخلاصة:** جلسة يوم 2026-12-17 خلصت على اتجاه عام هابط في الأسابيع اللي فاتت مع توقف الدخول في صفقات جديدة بسبب ضعف السوق.\n\n**السوق النهارده:** متوسط السوق نزل 0.31%، وعدد الأسهم اللي طلعت 66 سهم قصاد 95 سهم نزلت، ونسبة الأسهم اللي فوق متوسط آخر 50 يوم بقت 19.0%.\n\n**قرار النظام:** القرار: انتظار. السوق هابط واتساعه ضعيف، فمفيش صفقات جديدة النهارده.\n\n**صفقات النظام الورقية:** فيه صفقة ورقية مقفولة واحدة وصفقة ورقية مفتوحة واحدة وهي سهم SNFC بسعر دخول 11.79 وآخره 12.36 بمكسب أو خسارة بعد العمولة 4.63% في يوم رقم 7، بنسبة كسب 0.0% ومتوسط الصفقة -4.97.\n\n**أخبار تهمك:** الأخبار المتعلقة بالسوق كله هي: تعرف على موعد أول اجتماع لأسعار الفائدة فى العام الجديد 2027، والبنك المركزي يعلن جدول اجتماعات سعر الفائدة في 2027 ..تفاصيل، ومليار جنيه من البورصة إلى مواقع الإنشاء.. كيف أعادت «المطورون العرب القابضة» توزيع حصيلة زيادة رأس المال بين ا. وعن الأسهم: حق اكتتاب القلعة يكسب 24% في أسبوع نزيف البورصة، والسويدي إليكتريك تتصدر أنشط 10 أسهم بالبورصة المصرية.. تعرف عليهم.\n\n**تراقب إيه بكرة:** مش متاحة.\n\nخد بالك إن ده تحليل آلي مش نصيحة مالية.",
   "fresh": true
  },
  "champion": {
@@ -13092,7 +13099,6 @@
   "GGRN.CA: from TradingView (442 bars)",
   "GOUR.CA: from TradingView (208 bars)",
   "GPIM.CA: from TradingView (520 bars)",
-  "GTWL.CA: from TradingView (520 bars)",
   "KORA.CA: from TradingView (131 bars)",
   "KRDI.CA: from TradingView (520 bars)",
   "NARE.CA: from TradingView (520 bars)",
@@ -13105,7 +13111,7 @@
   "VALU.CA: from TradingView (365 bars)",
   "VLMRA.CA: from TradingView (520 bars)"
  ],
- "kb_date": "2026-12-19T03:18:29Z",
+ "kb_date": "2026-12-20T03:24:22Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "pushed": 0,
  "teach_private": false
