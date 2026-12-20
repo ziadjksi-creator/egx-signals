@@ -824,8 +824,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.30.0", "👥 حصيلة المنع للفريق: فوق «لو كنت دخلت» في بيت شادي بقى فيه عدّاد بيقول من الصفقات اللي النظام منعها وخلصت، كام كانت هتكسب وكام كانت هتخسر ومتوسطها بعد العمولة، ومقسّمة على سبب المنع، ومكتوب بوضوح إنه لسه بدري لحد 20 صفقة. معلومة بس ومش بتغيّر قواعد التداول. ✨ برنامج: أسماء القطاعات في خريطة السوق وفلتر القطاع في قايمة الأسهم بقت بالعربي بدل الإنجليزي"], ["2.29.3", "👥 حارس لغة لشادي: Gemini كان ساعات بيدخّل كلمة تايلاندي أو عبري وسط الكلام العربي في الكشكول والمكتبة (زي «قيمة tเท่ากับ 2.4»)؛ دلوقتي الكلمة المعروفة بتتترجم والغريبة بتتشال، والجملة اللي اتبوظت ما بتتكتبش في الكشكول، والعدد بيبان جنب مراجعات Gemma. 🧪 بيئة العمل: اختبار حقيقي في المتصفح إن زرار التحديث بينقل تنبؤ والتوقعات لليلة الجديدة من غير ما الصفحة تتقفل"], ["2.29.2", "سليم بيطبق كل الأفكار اللي ليها تصليح جاهز في نفس الجولة (كان 3 بس في الجولة)، والأفكار الجديدة بتظهر لوحدها تحت «⏭️ جديدة» لحد ما يطبقها أو تدخل طابور الكود"], ["2.29.1", "سليم بقى أدق في ربط الفكرة بالتصليح: فكرة «نوحّد مدد الحركة» مثلًا بقت تدخل طابور الكود بدل ما تتحسب على «تقليل الحركة»"], ["2.29.0", "🧠 الفريق من غير حدود: شادي بيذاكر موضوعين كل ربع ساعة (كان موضوع كل نص ساعة)، شاديه بتفحص كل 25 دقيقة بالليل، يوسف ضعف جولات الاختراع، رشيد بيفتح مشروع كل يوم، وسليم مبقاش بيريّح وبيذاكر 4 أبحاث في اليوم. 🎨 أفكار سليم بتتطبق لوحدها على التطبيق لو ليها تصليح جاهز ومتجرب، من غير ما تستنى موافقتك، وكل تغيير بيترجع بزرار «رجّع آخر تغيير» أو تشيله من موبايلك بس. اللي محتاج كود بيدخل «طابور الكود»"], ["2.28.0", "من فيديو «مهندس بورصة»: ⚡ خانة «تداول أعلى من المعتاد» (الأسهم اللي اتداولت 3 أضعاف متوسطها أو أكتر في آخر جلسة)، و🧮 حاسبة متوسط السعر في صفحة كل سهم بعمولة ثاندر الحقيقية. الاتنين معلومة وحساب، مش جزء من التوقع"], ["2.27.1", "تصليح صغير: سطر «مين اشترى ومين باع» في صفحة السهم بقى من غير نقطة زيادة لما الخبر مالوش مصدر"], ["2.27.0", "👥 خانة جديدة «مين بيشتري ومين بيبيع»: صافي شراء الأجانب والعرب والمصريين والمؤسسات والأفراد في آخر جلسة من أرقام البورصة، وأخبار الكبار في أسهم بعينها (الشركة بتشتري أسهمها، حد كبير اشترى أو باع، صفقة كبيرة). معلومة بس: أخبار الكبار اتجربت على 2021 لـ 2026 وما حسّنتش التوقع"]];
-const UI_VERSION='2.30.0';
+const CHANGES=[["2.30.1", "لو الموبايل مش قادر يوصل للسيرفر (نت بطيء أو اتصال واقف) الطلب بيستسلم بعد 20 ثانية ويجرب تاني كل دقيقة بدل ما يفضل مستني للأبد ويعرض نسخة قديمة من يوم. والرسالة بقت تقول إن المشكلة في اتصال الموبايل مش في السيرفر، وكارت التوقعات بيجرب تاني بدل ما يفضل بيحمّل."], ["2.30.0", "👥 حصيلة المنع للفريق: فوق «لو كنت دخلت» في بيت شادي بقى فيه عدّاد بيقول من الصفقات اللي النظام منعها وخلصت، كام كانت هتكسب وكام كانت هتخسر ومتوسطها بعد العمولة، ومقسّمة على سبب المنع، ومكتوب بوضوح إنه لسه بدري لحد 20 صفقة. معلومة بس ومش بتغيّر قواعد التداول. ✨ برنامج: أسماء القطاعات في خريطة السوق وفلتر القطاع في قايمة الأسهم بقت بالعربي بدل الإنجليزي"], ["2.29.3", "👥 حارس لغة لشادي: Gemini كان ساعات بيدخّل كلمة تايلاندي أو عبري وسط الكلام العربي في الكشكول والمكتبة (زي «قيمة tเท่ากับ 2.4»)؛ دلوقتي الكلمة المعروفة بتتترجم والغريبة بتتشال، والجملة اللي اتبوظت ما بتتكتبش في الكشكول، والعدد بيبان جنب مراجعات Gemma. 🧪 بيئة العمل: اختبار حقيقي في المتصفح إن زرار التحديث بينقل تنبؤ والتوقعات لليلة الجديدة من غير ما الصفحة تتقفل"], ["2.29.2", "سليم بيطبق كل الأفكار اللي ليها تصليح جاهز في نفس الجولة (كان 3 بس في الجولة)، والأفكار الجديدة بتظهر لوحدها تحت «⏭️ جديدة» لحد ما يطبقها أو تدخل طابور الكود"], ["2.29.1", "سليم بقى أدق في ربط الفكرة بالتصليح: فكرة «نوحّد مدد الحركة» مثلًا بقت تدخل طابور الكود بدل ما تتحسب على «تقليل الحركة»"], ["2.29.0", "🧠 الفريق من غير حدود: شادي بيذاكر موضوعين كل ربع ساعة (كان موضوع كل نص ساعة)، شاديه بتفحص كل 25 دقيقة بالليل، يوسف ضعف جولات الاختراع، رشيد بيفتح مشروع كل يوم، وسليم مبقاش بيريّح وبيذاكر 4 أبحاث في اليوم. 🎨 أفكار سليم بتتطبق لوحدها على التطبيق لو ليها تصليح جاهز ومتجرب، من غير ما تستنى موافقتك، وكل تغيير بيترجع بزرار «رجّع آخر تغيير» أو تشيله من موبايلك بس. اللي محتاج كود بيدخل «طابور الكود»"]];
+const UI_VERSION='2.30.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -858,8 +858,15 @@ function appVer(){try{return APP&&APP.version?APP.version():''}catch(e){return''
 let NETFAIL=false;
 // two parts of the page asking for the same file at the same moment share one download
 function getJSON(u){const m=getJSON.m||(getJSON.m={});return m[u]||(m[u]=getJSON1(u).finally(()=>{delete m[u]}))}
-async function getJSON1(u){let r;try{r=await fetch(u,{cache:'no-cache'})}catch(e){NETFAIL=true;return null}
-  NETFAIL=false;if(!r.ok)return null;const t=await r.text(),v=pj(t);
+/* 2.30.1: a request that never answers (a weak or stuck mobile connection) used to wait forever, and because two asks
+   for the same file share one download, every later refresh (the 60 s timer and the ↻ button) waited on that same
+   dead request: the phone kept showing old data for a day with no way out. Now each request gives up after 20 s,
+   the page says the phone couldn't reach the server (not that the server is late) and the next refresh asks again. */
+let SIGFAIL=false;
+async function getJSON1(u){let r,t;const ac=typeof AbortController!=='undefined'?new AbortController():null,tm=ac?setTimeout(()=>ac.abort(),u==='signals.json'?20000:45000):0;
+  try{r=await fetch(u,ac?{cache:'no-cache',signal:ac.signal}:{cache:'no-cache'});if(r.ok)t=await r.text()}
+  catch(e){clearTimeout(tm);if(ac&&ac.signal.aborted){if(u==='signals.json')SIGFAIL=true;return null}NETFAIL=true;return null}
+  clearTimeout(tm);NETFAIL=false;if(!r.ok){if(u==='signals.json')SIGFAIL=true;return null}if(u==='signals.json')SIGFAIL=false;const v=pj(t);
   if(v&&SNAPS.has(u)&&RAW[u]!==t){RAW[u]=t;snapPut(u,t)}
   return v}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),1800)}
@@ -1171,7 +1178,7 @@ function dBars(rows){if(!rows.length)return '';const mx=Math.max(...rows.map(r=>
    const ar=/[\u0600-\u06FF]/.test(r[0]);return `<text x="${W}" y="${y+14}" fill="currentColor" font-size="11" text-anchor="${ar?'start':'end'}" direction="${ar?'rtl':'ltr'}">${esc(cut(r[0]))}</text><rect x="${W-NM-w}" y="${y+5}" width="${w}" height="11" rx="4" fill="${c}"/><text x="2" y="${y+14}" fill="${c}" font-size="11" font-weight="700">${esc(r[2])}</text>`}).join('')}</svg>`}
 async function renderDash(){
   const el=$('dash');if(!el||!DATA)return;
-  if(!FC&&!renderDash._f){renderDash._f=1;loadFC().then(()=>renderDash())}
+  if(!FC&&(!renderDash._f||Date.now()-renderDash._f>60000)){renderDash._f=Date.now();loadFC().then(()=>renderDash())}   // 2.30.1: a failed load is tried again a minute later
   const ex=((DATA.agents||{}).executive)||{},M=DATA.market||{},dec=ex.decisions||[],buys=dec.filter(p=>verdictOf(p,'dec').cls==='v-buy');
   const F=fills(),open=F.filter(x=>!(x.sell>0)),done=F.filter(x=>x.sell>0);
   const unreal=open.reduce((a,x)=>a+netAt(x.q,x.buy,livePrice(x.sym+'.CA',x.buy)),0),real=done.reduce((a,x)=>a+fillEGP(x),0);
@@ -1183,7 +1190,7 @@ async function renderDash(){
     <div class="sm">${S.t} • <span class="ltr nw" aria-label="صاعد ${M.advancers??'—'} وهابط ${M.decliners??'—'}">▲${M.advancers??'—'}&nbsp;&nbsp;▼${M.decliners??'—'}</span>${ex.gate_closed?' • النظام قافل الدخول':buys.length?` • ${L(buys.length)} فرصة مؤهلة`:''}</div></div>`;
   const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}
      <div class="fcl">${top.map(x=>fcRow(x,'5',M5)).join('')}</div>${fcTruth('5',1)}</div>`
-    :`<div class="glass dfc"><h4>🔮 التوقع بالأرقام</h4><p class="m">${FC?(FC.study_only?`النموذج جاهز (السعر وقع جوه مداه في ${L(Math.round((r5||{}).cover80_pct))} من 100 مرة على سنين ما اتدربش عليها)، وأول أرقام للأسهم بتطلع بعد إقفال الجلسة الجاية.`:'مفيش أرقام الليلة: بيانات الجلسة ناقصة، فمش هنعرض ترتيب على عينة صغيرة.'):NETFAIL?'📴 التوقعات محتاجة نت عشان تتحمّل أول مرة. افتحها تاني لما النت يرجع.':'<span class="sk" style="display:block;height:18px;margin:6px 0"></span>'.repeat(5)}</p><button class="btn" data-go="fc" style="width:100%">افتح التوقعات</button></div>`;
+    :`<div class="glass dfc"><h4>🔮 التوقع بالأرقام</h4><p class="m">${FC?(FC.study_only?`النموذج جاهز (السعر وقع جوه مداه في ${L(Math.round((r5||{}).cover80_pct))} من 100 مرة على سنين ما اتدربش عليها)، وأول أرقام للأسهم بتطلع بعد إقفال الجلسة الجاية.`:'مفيش أرقام الليلة: بيانات الجلسة ناقصة، فمش هنعرض ترتيب على عينة صغيرة.'):NETFAIL?'📴 التوقعات محتاجة نت عشان تتحمّل أول مرة. افتحها تاني لما النت يرجع.':SIGFAIL?'📶 التوقعات ما اتحملتش لأن الاتصال بطيء. بجرب تاني لوحدي كل دقيقة.':'<span class="sk" style="display:block;height:18px;margin:6px 0"></span>'.repeat(5)}</p><button class="btn" data-go="fc" style="width:100%">افتح التوقعات</button></div>`;
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
   const mine=`<button class="glass drow" data-go="mine"><span class="mi">💼</span><span class="mt"><b>${F.length?`صفقاتي: <span class="ltr ${unreal+real>=0?'up':'dn'}">${sg(unreal+real)} ج</span>`:'صفقاتي'}</b><small>${F.length?`${open.length?L(open.length)+' مفتوحة':'مفيش مفتوح'} • مقفول ${L(sg(real))} ج`:'سجّل صفقاتك عشان التطبيق يتابعها'}</small></span><span class="ch">‹</span></button>`;
   const lv=(FC&&FC.live)||{},hl=healthLine();
@@ -3602,13 +3609,14 @@ function renderHead(){
   const offline=(typeof navigator!=='undefined'&&navigator.onLine===false)||NETFAIL;
   let N='';
   if(offline)N+=`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت (${ago}). الأسعار والإشارات ممكن تكون اتغيرت، فمتاخدش قرار غير لما النت يرجع.</div>`;
+  else if(SIGFAIL&&age>20)N+=`<div class="glass note bad">📶 <b>الموبايل مش قادر يجيب البيانات الجديدة دلوقتي</b> (النت بطيء أو الاتصال واقف). اللي قدامك آخر نسخة اتحملت (${ago}). بجرب تاني لوحدي كل دقيقة، أو دوس ↻. لو فضل كده اقفل التطبيق وافتحه تاني.</div>`;
   else if(stale)N+=`<div class="glass note bad">⚠️ آخر تحديث ${ago} والمفروض يتحدث كل 15 دقيقة. ممكن مصدر البيانات أو GitHub متأخر: متعتمدش على الإشارات لحد ما يرجع.</div>`;
   if(BT&&BT.generated_at){const rd=(Date.now()-new Date(BT.generated_at))/864e5;if(rd>3)N+=`<div class="glass note warn">🧮 آخر حسبة أساسية (الأنماط والاختبار) من ${Math.floor(rd)} أيام. الإشارات شغالة على نتايج قديمة لحد ما الحسبة ترجع.</div>`}
   if(DATA.account&&DATA.account.paused_until)N+=`<div class="glass note warn">⏸️ ${DATA.account.pause_reason?esc(DATA.account.pause_reason):`الدخول متوقف لحد ${esc(DATA.account.paused_until)} بعد خسارة 10% من أعلى رصيد.`}</div>`;
   if(!DATA.validated)N+=`<div class="glass note warn">🧪 <b>وضع تجريبي:</b> النظام لسه ما أثبتش تفوقه. ابدأ بمبلغ صغير.</div>`;
   $('notes').innerHTML=appUpdateNote()+healthNote()+N;
   if(offline)$('pills').insertAdjacentHTML('afterbegin','<span class="pill bad">📴 من غير نت</span>');
-  const dn=$('dnote');if(dn)dn.innerHTML=offline?`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت على الجهاز ده (${ago}). متاخدش قرار غير لما النت يرجع.</div>`:stale?`<div class="glass note bad">⚠️ آخر تحديث ${ago} والمفروض يتحدث كل 15 دقيقة. متعتمدش على الإشارات لحد ما يرجع.</div>`:'';
+  const dn=$('dnote');if(dn)dn.innerHTML=offline?`<div class="glass note bad">📴 <b>مفيش نت.</b> دي آخر بيانات اتحملت على الجهاز ده (${ago}). متاخدش قرار غير لما النت يرجع.</div>`:SIGFAIL&&age>20?`<div class="glass note bad">📶 الموبايل مش قادر يجيب البيانات الجديدة دلوقتي، ودي آخر نسخة اتحملت (${ago}). بجرب تاني لوحدي كل دقيقة، أو دوس ↻.</div>`:stale?`<div class="glass note bad">⚠️ آخر تحديث ${ago} والمفروض يتحدث كل 15 دقيقة. متعتمدش على الإشارات لحد ما يرجع.</div>`:'';
   try{renderKpis()}catch(e){}
   $('ver').innerHTML=`<div id="sysbox">${sysBox()}</div><details id="chg" style="margin-bottom:6px"><summary style="cursor:pointer">🆕 الجديد في التحديثات</summary></details>واجهة v${UI_VERSION} • محرك v${esc(DATA.version)}${APP?` • تطبيق v${esc(appVer())}`:''}<br>أداة بحث شخصية • تحليل آلي وليس نصيحة مالية • الأسعار: التاريخ من ياهو واللحظي من TradingView متأخر 15 دقيقة`;{const c=$('chg');if(c)c.ontoggle=()=>{if(c.open&&!c.dataset.f){c.dataset.f=1;const R=a=>a.map(([v,t])=>`<div><b class="ltr">v${v}</b> ${esc(t)}</div>`).join('');c.insertAdjacentHTML('beforeend',R(CHANGES)+'<div id="chgOld" class="m">بيحمّل التحديثات الأقدم…</div>');fetch('changes.json',{cache:'no-cache'}).then(r=>r.json()).then(a=>{const o=$('chgOld');if(o)o.outerHTML=R(a)}).catch(()=>{const o=$('chgOld');if(o)o.textContent='التحديثات الأقدم ما اتحملتش، جرب تاني بعدين.'})}}}idle(loadReg);
 }
@@ -3665,8 +3673,8 @@ async function load(manual){
   rf.classList.remove('spin');
   if(!d){window.__ok=true;
     if(!DATA)await bootCache(true);
-    if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';else{NETFAIL=true;renderHead()}
-    if(manual)toast('مفيش اتصال');return}
+    if(!DATA)$('decisions').innerHTML='<div class="glass empty">مفيش بيانات لسه</div>';else{if(!SIGFAIL)NETFAIL=true;renderHead();run1(renderDash)}
+    if(manual)toast(SIGFAIL?'الاتصال بطيء، بجرب تاني بعد دقيقة':'مفيش اتصال');return}
   // a page left open for days (the Android app keeps it in memory) would run old code on new data: when the data
   // was made by a newer version than this page, load the new page (at most once every 10 minutes)
   if(d.version&&verGt(d.version,UI_VERSION)){let last=0;try{last=+(sessionStorage.getItem('ver_reload')||0)}catch(e){}
