@@ -866,8 +866,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.36.2", "كارت كل واحد في الفريق كان شكل أهدافه مكسور: كل هدف متقسم 3 مربعات رمادي وفي النص شريط فاضي، لأن سطر الهدف كان واخد نفس اسم مربعات صفحة تنبؤ القفزات. دلوقتي كل هدف سطر واحد: اسمه ورقمه قصاد المطلوب، وتحته شريط بيتملى"], ["2.36.1", "شاشة الفريق أخف: التطبيق كان بيبني أداة تنسيق الوقت من الأول في كل مرة بيكتب ساعة، وكان بيعيد قياس الصفحة بعد كل اسم بيزحزحه في المكتب. دلوقتي بيبنيها مرة واحدة وبيقيس مرة واحدة"], ["2.36.0", "تنبؤ «يطير 5%» بقى يتدرب من جديد كل سنة على كل اللي قبلها بدل نموذج واقف عند نوفمبر 2022: على 2023 لـ 2026 الترتيب أحسن في الـ4 سنين (AUC من 0.683 لـ 0.691) وأعلى 8 كل ليلة قفزوا أكتر (من 13.8% لـ 14.6% من الاختيارات). ولوحة النهارده بتقول «السوق يوم الاثنين نزل» لما الجلسة مش النهارده"], ["2.35.2", "سطر النتيجة الحقيقية للتوقعات بقى يقول «تحت السوق» لما أعلى 10 يجوا أقل منه بدل «−1.25% فوق السوق»، وبيقول إن أسبوع واحد لسه بدري نحكم بيه"], ["2.35.1", "🔤 الإعدادات الجديدة للإشعارات كانت زودت حجم خط 13، فرجع السلّم 12 حجم، وبقى فيه اختبار بيمنع أي تحديث جاي يكسر السلّم أو ينزل الخط تحت 11."], ["2.35.0", "🎯 أهداف الفريق بقت أعلى عشان اللي حققها كلها يلاقي هدف يجري وراه: شادي لازم نص اللي بيذاكره على الأقل يطلّع فكرة تتجرب (كان 30%) و10 أفكار لشاديه في الأسبوعين (كان 1)، ورشيد 75% من أسئلته تتجاوب (كان 60%)، ويوسف يغطي 90% من خريطة الأفكار (كان 60%) و3 اختراعات عايشة (كان 2). ومربع رسايل شادي مبقاش بيظهر فاضي."]];
-const UI_VERSION='2.36.2';
+const CHANGES=[["2.36.3", "سطور الفريق («الجاي: هيذاكر…» وغيرها) كانت بتتقطع في نص الكلمة، دلوقتي بتقف عند آخر كلمة كاملة وبعدها «…». وتغيير الشاشة لو اتقطع (لفّيت الموبايل مثلًا) ما بقاش بيتسجل كخطأ"], ["2.36.2", "كارت كل واحد في الفريق كان شكل أهدافه مكسور: كل هدف متقسم 3 مربعات رمادي وفي النص شريط فاضي، لأن سطر الهدف كان واخد نفس اسم مربعات صفحة تنبؤ القفزات. دلوقتي كل هدف سطر واحد: اسمه ورقمه قصاد المطلوب، وتحته شريط بيتملى"], ["2.36.1", "شاشة الفريق أخف: التطبيق كان بيبني أداة تنسيق الوقت من الأول في كل مرة بيكتب ساعة، وكان بيعيد قياس الصفحة بعد كل اسم بيزحزحه في المكتب. دلوقتي بيبنيها مرة واحدة وبيقيس مرة واحدة"], ["2.36.0", "تنبؤ «يطير 5%» بقى يتدرب من جديد كل سنة على كل اللي قبلها بدل نموذج واقف عند نوفمبر 2022: على 2023 لـ 2026 الترتيب أحسن في الـ4 سنين (AUC من 0.683 لـ 0.691) وأعلى 8 كل ليلة قفزوا أكتر (من 13.8% لـ 14.6% من الاختيارات). ولوحة النهارده بتقول «السوق يوم الاثنين نزل» لما الجلسة مش النهارده"], ["2.35.2", "سطر النتيجة الحقيقية للتوقعات بقى يقول «تحت السوق» لما أعلى 10 يجوا أقل منه بدل «−1.25% فوق السوق»، وبيقول إن أسبوع واحد لسه بدري نحكم بيه"], ["2.35.1", "🔤 الإعدادات الجديدة للإشعارات كانت زودت حجم خط 13، فرجع السلّم 12 حجم، وبقى فيه اختبار بيمنع أي تحديث جاي يكسر السلّم أو ينزل الخط تحت 11."]];
+const UI_VERSION='2.36.3';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -4116,7 +4116,9 @@ function go(v,o){if(!VT[v])return;o=o||{};const t=VT[v],prev=CURV,root=document.
   if(prev===v){window.scrollTo({top:0,behavior:'smooth'});return}
   if(document.startViewTransition&&!o.vt&&!o.slid&&!o.pop&&prev&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     const a=VORD.indexOf(prev),z=VORD.indexOf(v),ty=z>a?'fwd':'back',run=()=>go(v,Object.assign({},o,{vt:1}));
-    try{document.startViewTransition({update:run,types:[ty]})}catch(e){try{document.startViewTransition(run)}catch(e2){run()}}return}
+    /* 2.36.3: a transition cut short (the phone turned, the keyboard opened) rejects its promises; that is not an error */
+    const quiet=t=>{try{t.ready.catch(()=>{});t.finished.catch(()=>{})}catch(e){}};
+    try{quiet(document.startViewTransition({update:run,types:[ty]}))}catch(e){try{quiet(document.startViewTransition(run))}catch(e2){run()}}return}
   if(!o.slid&&!o.vt&&!root.dataset.slideLock){const a=VORD.indexOf(prev),z=VORD.indexOf(v);if(a>=0&&z>=0)root.dataset.slide=z>a?'next':'prev'}
   SCR[prev]=window.scrollY;CURV=v;if(SEGL[t])LASTSUB[t]=v;
   if(v==='mine')try{renderTrk()}catch(e){}   // 2.32.0: the pinned forecasts live on this phone, so they are drawn on every visit

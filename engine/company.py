@@ -68,6 +68,15 @@ CHARTER = {
 }
 
 
+
+def _clip(x, n):
+    """2.36.3: a long line ends at a whole word with "…", not in the middle of one ("وإيه اللي بيحصل ل")."""
+    x = " ".join(str(x).split())
+    if len(x) <= n:
+        return x
+    cut = x[:n].rsplit(" ", 1)[0]
+    return (cut if len(cut) >= n * 0.6 else x[:n]).rstrip("،,؛:-–— ") + "…"
+
 def C(st):
     c = st.setdefault("company", {})
     c.setdefault("weeks", [])
@@ -196,13 +205,13 @@ def status_of(ks):
 # ---------- what they did, what comes next ----------
 def did(st, who, today, k=2):
     room = [m for m in _team().T(st).get("room", []) if m.get("from") == who]
-    out = [{"t": m.get("t"), "text": str(m.get("text"))[:160]} for m in room if str(m.get("t", ""))[:10] == today][-k:]
+    out = [{"t": m.get("t"), "text": _clip(m.get("text"), 160)} for m in room if str(m.get("t", ""))[:10] == today][-k:]
     if who == "شادي":
         log = [x for x in (st.get("today") or {}).get("log", []) if x.get("kind") in ("study", "experiment", "tour", "promote")]
-        out = (out + [{"t": x.get("t"), "text": str(x.get("text"))[:160]} for x in log[-k:]])[-k:]
+        out = (out + [{"t": x.get("t"), "text": _clip(x.get("text"), 160)} for x in log[-k:]])[-k:]
     if not out and room:
         m = room[-1]
-        out = [{"t": m.get("t"), "text": str(m.get("text"))[:160], "old": True}]
+        out = [{"t": m.get("t"), "text": _clip(m.get("text"), 160), "old": True}]
     return out
 
 
@@ -212,18 +221,18 @@ def nxt(st, who, today):
     plan = t.get("plan") or {}
     mine = [x for x in st.get("tasks", []) if x.get("to") == who and x.get("status") in ("queued", "doing")]
     if mine:
-        return f"مهمة منك: {str(mine[0].get('text'))[:110]}"
+        return f"مهمة منك: {_clip(mine[0].get('text'), 110)}"
     P = st.get("pipeline", [])
     if who == "شادي":
         q = next((x for x in st.get("curiosity", []) if on_topic(x.get("q")) or x.get("from") not in SCREEN_FROM), None)
-        return f"هيذاكر: {str(q['q'])[:110]}" if q else "هيكمّل منهجه"
+        return f"هيذاكر: {_clip(q['q'], 110)}" if q else "هيكمّل منهجه"
     if who == "شاديه":
         k = (plan.get("queue") or [None])[0]
         p = next((p for p in P if p.get("key") == k), None)
-        return f"هتفحص: {str(p['title'])[:110]}" if p else "هتكمّل تطوير أفكارها بالليل"
+        return f"هتفحص: {_clip(p['title'], 110)}" if p else "هتكمّل تطوير أفكارها بالليل"
     if who == "نادر":
         p = next((p for p in P if p.get("status") in ("ثابتة", "متابعة") and not p.get("devil")), None)
-        return f"هيدوّر على ثغرة في: {str(p['title'])[:100]}" if p else "مستني فكرة جديدة تعدّي"
+        return f"هيدوّر على ثغرة في: {_clip(p['title'], 100)}" if p else "مستني فكرة جديدة تعدّي"
     if who == "رشيد":
         w = C(st)["weeks"]
         last = w[-1]["date"] if w else None
@@ -232,7 +241,7 @@ def nxt(st, who, today):
         from . import designer
         a = designer.D(st).get("audit") or {}
         bad = next((c for c in a.get("checks", []) if not c.get("ok")), None)
-        return f"هيشتغل على: {str(bad['ar'])[:110]}" if bad else "هيكمّل يفحص كل جولة"
+        return f"هيشتغل على: {_clip(bad['ar'], 110)}" if bad else "هيكمّل يفحص كل جولة"
     if who == "يوسف":
         from . import inventor
         inv = inventor.state(st)

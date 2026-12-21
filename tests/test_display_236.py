@@ -20,3 +20,13 @@ def test_under_the_market_wording():
     js = "const L=x=>x;" + fn + "console.log(JSON.stringify([vsMkt(-1.25),vsMkt(0.5),vsMkt(null)]))"
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert out[0] == "1.25% تحت السوق" and out[1] == "0.50% فوق السوق" and out[2] == "—"
+
+
+def test_team_lines_end_at_a_whole_word():
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from engine.company import _clip
+    s = "فكرة «اختبار اتساع السوق mkt_breadth في السوق الصاعد والهابط» بتشتغل في أنهي نوع سوق بالظبط، وإيه اللي بيحصل لما السوق يقلب"
+    c = _clip(s, 110)
+    assert c.endswith("…") and len(c) <= 111 and s.startswith(c[:-1]) and s[len(c) - 1] == " "
+    assert _clip("قصير", 110) == "قصير"
