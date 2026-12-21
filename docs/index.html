@@ -457,10 +457,10 @@ label.sw input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;accent-color:
 .trk{padding:10px 0;border-top:1px solid var(--line)}.trk:first-of-type{border-top:0}
 .trh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trh small{flex:1 1 140px}
 .trn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;margin:6px 0}
-.tkb{position:relative;height:14px;margin:6px 0 4px;border-radius:7px;background:var(--s2)}
+.tkb{position:relative;direction:ltr;height:14px;margin:6px 0 20px;border-radius:7px;background:var(--s2)}.tkb .tl,.tkb .th{position:absolute;top:17px;font-size:11px;color:var(--m);transform:translateX(-50%);white-space:nowrap}
 .tkb i,.tkb b{position:absolute;top:0;bottom:0}.tkb .rg{background:rgba(227,176,75,.35);border-radius:7px}.tkb .z{width:1px;background:var(--line2)}
-.tkb .av{width:6px;height:6px;top:4px;margin-inline-start:-3px;border-radius:50%;background:var(--m)}
-.tkb b{width:12px;height:12px;top:1px;margin-inline-start:-6px;border-radius:50%;border:2px solid var(--bg,#0b0c0e)}.tkb b.up{background:#22c55e}.tkb b.dn{background:#f43f5e}
+.tkb .av{width:6px;height:6px;top:4px;margin-left:-3px;border-radius:50%;background:var(--m)}
+.tkb b{width:12px;height:12px;top:1px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg,#0b0c0e)}.tkb b.up{background:#22c55e}.tkb b.dn{background:#f43f5e}
 .trs1{font-size:13.5px;margin-bottom:6px}
 .hs{display:none}.hs.on{display:block}
 #house>.glass,#house>.ogrid,#hpanel .hs>.glass{content-visibility:auto;contain-intrinsic-size:auto 420px}
@@ -1204,7 +1204,7 @@ async function renderDash(){
   const ic=M.index_change_pct;
   const hero=`<div class="dhero"><div class="t">${ic!=null?`السوق النهارده ${ic>=0?'طلع':'نزل'} ${L(sgp(ic,2))} • <span class="${reg[1]}">${((ic>=0&&M.regime==='bear')||(ic<0&&M.regime==='bull'))?'بس ':''}${reg[0].replace('الاتجاه','الاتجاه العام')}</span>`:'السوق'}</div>
     <div class="sm">${S.t} • <span class="ltr nw" aria-label="صاعد ${M.advancers??'—'} وهابط ${M.decliners??'—'}">▲${M.advancers??'—'}&nbsp;&nbsp;▼${M.decliners??'—'}</span>${ex.gate_closed?' • النظام قافل الدخول':buys.length?` • ${L(buys.length)} فرصة مؤهلة`:''}</div></div>`;
-  const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}
+  const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}${top.length?`<button class="lnk" data-trk5="1" style="font-size:12.5px;margin:0 0 6px">${top.every(x=>fcTrkOn(x.s,FC.tonight.date))?'📌 بتتابع الخمسة دول في صفقاتي':'📌 تابع الخمسة دول وشوف هيطلعوا صح ولا لأ'}</button>`:''}
      <div class="fcl">${top.map(x=>fcRow(x,'5',M5)).join('')}</div>${fcTruth('5',1)}</div>`
     :`<div class="glass dfc"><h4>🔮 التوقع بالأرقام</h4><p class="m">${FC?(FC.study_only?`النموذج جاهز (السعر وقع جوه مداه في ${L(Math.round((r5||{}).cover80_pct))} من 100 مرة على سنين ما اتدربش عليها)، وأول أرقام للأسهم بتطلع بعد إقفال الجلسة الجاية.`:'مفيش أرقام الليلة: بيانات الجلسة ناقصة، فمش هنعرض ترتيب على عينة صغيرة.'):NETFAIL?'📴 التوقعات محتاجة نت عشان تتحمّل أول مرة. افتحها تاني لما النت يرجع.':SIGFAIL?'📶 التوقعات ما اتحملتش لأن الاتصال بطيء. بجرب تاني لوحدي كل دقيقة.':'<span class="sk" style="display:block;height:18px;margin:6px 0"></span>'.repeat(5)}</p><button class="btn" data-go="fc" style="width:100%">افتح التوقعات</button></div>`;
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
@@ -1506,11 +1506,20 @@ function officeScene(){const S=OSTATE=officeState();let wi=0;const SP={};
     placeMem(m.k,SP[m.k],lift[m.k]||0);g.classList.toggle('out',s.spot==='out');g.classList.toggle('sit',s.spot==='sofa');
     if(b){b.className='obg '+s.tone+(s.spot==='out'?' out':'');b.innerHTML=`<b>${esc(m.n)}</b> ${esc(s.st)}`;b.title=s.line||'';fitBadge(b)}});
   const on=MEM.filter(m=>['on','warn','done'].includes(S[m.k].tone)&&S[m.k].spot!=='out').length,c=$('o-cnt');if(c)c.innerHTML=`👥 ${L(MEM.length)} في الفريق • ${L(on)} شغال`;
-  clearInterval(OWALK);let step=0;OWALK=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(OWALK);return}step++;
-    let w=0;MEM.forEach(m=>{if(OSTATE[m.k].spot==='walk'){placeMem(m.k,OSPOT.walk[(step+w*3)%OSPOT.walk.length]);w++}})},3800);
+  clearInterval(OWALK);let step=0;OWALK=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(OWALK);return}
+    if(document.hidden||document.documentElement.classList.contains('sheet-open')||document.querySelector('#house .ofc.apause'))return;step++;
+    let w=0;MEM.forEach(m=>{if(OSTATE[m.k].spot==='walk'){placeMem(m.k,OSPOT.walk[(step+w*3)%OSPOT.walk.length]);w++}});if(w)unclashSoon()},3800);
   const tb=$('o-team');if(tb)tb.innerHTML=officeCards();
   /* the office is drawn while its page may still be hidden (zero size): fit the badges again once it shows or resizes */
-  const of=document.querySelector('#house .ofc');if(of&&window.ResizeObserver&&!of._ro){of._ro=new ResizeObserver(()=>of.querySelectorAll('.obg').forEach(x=>fitBadge(x)));of._ro.observe(of)}}
+  const of=document.querySelector('#house .ofc');if(of&&window.ResizeObserver&&!of._ro){of._ro=new ResizeObserver(()=>{of.querySelectorAll('.obg').forEach(x=>fitBadge(x));unclashSoon()});of._ro.observe(of)}
+  unclashSoon()}
+/* 2.31.0: two people standing close had their name tags on top of each other (رشيد under سليم). After the tags are
+   placed, a tag that overlaps one above it moves down just enough to show both. */
+function unclashSoon(){requestAnimationFrame(()=>requestAnimationFrame(unclash))}
+function unclash(){const P=document.querySelector('#house .obadges');if(!P)return;const bs=[...P.querySelectorAll('.obg:not(:empty):not(.out)')];
+  bs.forEach(b=>b.style.marginTop='');const R=bs.map(b=>[b,b.getBoundingClientRect()]).filter(x=>x[1].width).sort((a,b)=>a[1].top-b[1].top);
+  for(let i=1;i<R.length;i++)for(let j=0;j<i;j++){const a=R[j][1],c=R[i][1];
+    if(c.left<a.right-2&&c.right>a.left+2&&c.top<a.bottom-1&&c.bottom>a.top+1){R[i][0].style.marginTop=((parseFloat(R[i][0].style.marginTop)||0)+a.bottom-c.top+3)+'px';R[i][1]=R[i][0].getBoundingClientRect()}}}
 function officeHead(){const c=cairoParts(new Date()),R=((EMP||{}).team||{}).room||[],LG=(EMP&&EMP.today&&EMP.today.date===c.date&&EMP.today.log)||[],G=((EMP||{}).team||{}).goal;
   const msgs=R.filter(m=>String(m.t).slice(0,10)===c.date).length;
   return `<div class="ohead"><span class="opill">🏢 مكتب فريق البورصة</span><span class="opill" id="o-cnt">👥 ${L(MEM.length)} في الفريق</span>
@@ -3917,14 +3926,14 @@ function fcTrkUpdate(){const a=fcTrk();if(!a.length||!STK||!STK.stocks)return a;
     if(!t.r5&&k>=5){const d5=tdAdd(t.d,5),c5=t.cl[d5];const m=c5!=null?(c5/t.px-1)*100:(k===5&&z.ch5!=null?z.ch5:(z.c/t.px-1)*100);t.r5={m:+m.toFixed(2),late:c5==null&&k!==5,on:c5!=null||k===5?d5:z.d};ch=true}});
   if(ch)fcTrkSave(a);return a}
 function trkWhere(v,m){return m<v.lo?'dn':m>v.hi?'up':'in'}
-function trkBar(v,m){const lo=Math.min(v.lo,m,0),hi=Math.max(v.hi,m,0),W=hi-lo||1,P=x=>((x-lo)/W*100).toFixed(1);
-  return `<div class="tkb" aria-hidden="true"><i class="rg" style="inset-inline-start:${P(v.lo)}%;width:${(P(v.hi)-P(v.lo)).toFixed(1)}%"></i><i class="z" style="inset-inline-start:${P(0)}%"></i><i class="av" style="inset-inline-start:${P(v.avg)}%"></i><b class="${m>=0?'up':'dn'}" style="inset-inline-start:${P(m)}%"></b></div>`}
+function trkBar(v,m){let lo=Math.min(v.lo,m,0),hi=Math.max(v.hi,m,0);const pd=(hi-lo)*0.18;lo-=pd;hi+=pd;const W=hi-lo||1,P=x=>((x-lo)/W*100).toFixed(1);
+  return `<div class="tkb" aria-hidden="true"><span class="tl" style="left:${P(v.lo)}%">${sgp(v.lo,1)}</span><span class="th" style="left:${P(v.hi)}%">${sgp(v.hi,1)}</span><i class="rg" style="left:${P(v.lo)}%;width:${(P(v.hi)-P(v.lo)).toFixed(1)}%"></i><i class="z" style="left:${P(0)}%"></i><i class="av" style="left:${P(v.avg)}%"></i><b class="${m>=0?'up':'dn'}" style="left:${P(m)}%"></b></div>`}
 function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(!a.length){el.innerHTML='';return}
   const done=a.filter(t=>t.r5),open=a.filter(t=>!t.r5).sort((x,y)=>y.d.localeCompare(x.d)),inN=done.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length;
   const today=cairoParts(new Date()).date,last=(STK&&STK.bar_date)||today;
   const row=t=>{const z=(STK&&STK.stocks||{})[t.s]||{},lp=livePrice(t.s,z.c||t.px),m=t.r5?t.r5.m:(lp/t.px-1)*100,k=Math.min(5,tdSince(t.d,last)),w=trkWhere(t.h5,m);
     const tag=t.r5?(w==='in'?'<span class="pill ok">✅ وقع جوه المدى</span>':w==='up'?'<span class="pill warn">⬆️ طلع فوق المدى</span>':'<span class="pill bad">⬇️ نزل تحت المدى</span>')
-      :`<span class="pill mute">جلسة ${L(k)} من 5</span>`;
+      :k?`<span class="pill mute">جلسة ${L(k)} من 5</span>`:'<span class="pill mute">الحكم بيبدأ بعد الجلسة الجاية</span>';
     return `<div class="trk"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
       <div class="trn"><span>التوقع: بين <b class="ltr">${sgp(t.h5.lo,1)}</b> و<b class="ltr">${sgp(t.h5.hi,1)}</b>، المتوسط <b class="ltr">${sgp(t.h5.avg,1)}</b></span><span>${t.r5?'بعد 5 جلسات':'لحد دلوقتي'}: <b class="ltr ${m>=0?'up':'dn'}">${sgp(m,2)}</b></span></div>
       ${trkBar(t.h5,m)}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
@@ -3934,7 +3943,9 @@ function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(
     ${done.length?`<div class="trs1">خلص منهم <b class="ltr">${L(done.length)}</b>: <b class="ltr">${L(inN)}</b> وقعوا جوه مدى الـ 8 من 10 ${done.length>=5?`(${L(Math.round(inN/done.length*100))}%، والمفروض حوالي 80%)`:'(لسه عدد صغير على حكم)'}</div>`:''}
     ${open.map(row).join('')}${done.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,10).map(row).join('')}
     <div class="m" style="font-size:12px;margin-top:6px">المدى هو اللي السعر بيقع جواه 8 مرات من 10. الخط الأصفر المدى، والنقطة الرمادي المتوسط المتوقع، والنقطة الملونة السهم فين دلوقتي. المتابعة على موبايلك بس.</div></div>`}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-trk]');if(b){buzz();const on=fcTrkToggle(b.dataset.trk);if(on!=null)b.textContent=on?'📌 بتتابع التوقع ده في صفقاتي':'📌 تابع التوقع ده وشوف هيطلع صح ولا لأ';try{renderTrk()}catch(x){}return}
+document.addEventListener('click',e=>{const t5=e.target.closest&&e.target.closest('[data-trk5]');if(t5){buzz();const d=FC&&FC.tonight&&FC.tonight.date,T=fcList().filter(x=>x.h5&&x.lock!=='up').slice(0,5);
+    let n=0;T.forEach(x=>{if(!fcTrkOn(x.s,d)){fcTrkToggle(x.s);n++}});toast(n?`📌 ${L(n)} توقع اتضافوا لصفقاتي`:'الخمسة متتابعين من قبل');t5.textContent='📌 بتتابع الخمسة دول في صفقاتي';return}
+  const b=e.target.closest&&e.target.closest('[data-trk]');if(b){buzz();const on=fcTrkToggle(b.dataset.trk);if(on!=null)b.textContent=on?'📌 بتتابع التوقع ده في صفقاتي':'📌 تابع التوقع ده وشوف هيطلع صح ولا لأ';try{renderTrk()}catch(x){}return}
   const x=e.target.closest&&e.target.closest('[data-trkx]');if(x){buzz();const [sy,d]=x.dataset.trkx.split('|');fcTrkSave(fcTrk().filter(t=>!(t.s===sy&&t.d===d)));renderTrk();return}
   const o=e.target.closest&&e.target.closest('#fctrk [data-s]');if(o){buzz();openStock(o.dataset.s)}});
 function fcStockBlock(s){const x=fcOf(s);if(!FC){loadFC();return ''}if(!x)return `<h3>🔮 التوقع بالأرقام</h3><div class="m">السهم ده مش في التوقعات (سعره أقل من جنيه أو سيولته ضعيفة أو ناقصه سعر الجلسة)، فحركته مش متوقعة بأي نسبة نقدر نثق فيها.</div>`;
