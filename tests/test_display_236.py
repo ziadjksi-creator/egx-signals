@@ -78,3 +78,17 @@ def test_stop_target_heat_map():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from engine import salim_ideas as si
     assert "gh:heatmap" not in {x["sig"] for x in si.github_ideas(HTML)}
+
+
+def test_ranking_tenths_as_bars():
+    a = HTML.index("function quintileBars(")
+    b = HTML.index("function fcRec(")
+    sg = re.search(r"const sgp=.*?\n", HTML).group(0)
+    ar = [{"said_pct": -0.7 + 0.25 * i, "real_pct": -0.5 + 0.22 * i} for i in range(10)]
+    js = sg + HTML[a:b] + f"console.log(JSON.stringify(quintileBars({json.dumps(ar)},'5')))"
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out.count("<rect") == 10 and out.count("<line") == 11 and "الأقوى +1.48%" in out and "الأضعف −0.50%" in out
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from engine import salim_ideas as si
+    assert "gh:quantile_bars" not in {x["sig"] for x in si.github_ideas(HTML)}
