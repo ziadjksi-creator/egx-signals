@@ -10,7 +10,7 @@
 <style>html,body{background:#0a0b0d;color:#f3f4f6}
 /* ---- 0.88: أفكارك ---- */
 .idc{padding:12px}.idc .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.idc .hd b{font-size:20px}
-.idc .k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.idc .k3 div{padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.idc .k3 b{display:block;font-size:16px}.idc .k3 span{font-size:11.5px;color:#93a39d}
+.idc .k3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.idc .k3 div{padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.idc .k3 b{display:block;font-size:16px}.idc .k3 span{font-size:12px;color:#93a39d}
 .idc svg{width:100%;height:auto;display:block;direction:ltr}
 .obar{display:flex;height:30px;border-radius:10px;overflow:hidden;margin:8px 0 4px;font-size:12px;font-weight:700}.obar div{display:grid;place-items:center;color:#06130d}
 .alt{display:flex;justify-content:space-between;align-items:center;padding:9px 2px;border-bottom:1px solid rgba(255,255,255,.06);cursor:pointer;font-size:14px}
@@ -35,8 +35,8 @@
 .jc .bar{height:9px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;margin:8px 0 4px;overflow:hidden}
 .jc .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#e3b04b,#f59e0b)}
 .jc .bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#9fb3c8}
-.jc .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jc .ch span{font-size:11.5px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07)}
-.jk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.jk div{padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.jk b{display:block;font-size:16px}.jk span{font-size:11.5px;color:#93a39d}
+.jc .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jc .ch span{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07)}
+.jk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.jk div{padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.jk b{display:block;font-size:16px}.jk span{font-size:12px;color:#93a39d}
 
 /* 1.6.0: search, pull to refresh, view transitions, skeletons */
 .qs{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:12px 14px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);color:var(--tx);outline:none}
@@ -45,7 +45,7 @@
 .qr{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:none;border:0;color:var(--tx);font:inherit;padding:10px 6px;border-radius:12px;cursor:pointer;min-height:44px}
 .qr:hover,.qr:focus-visible,.qr.sel{background:var(--s2)}
 .qr .qi{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--s2);flex:none;font-size:15px}
-.qr .qt{flex:1;min-width:0}.qr .qt small{display:block;color:var(--m);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qr .qt{flex:1;min-width:0}.qr .qt small{display:block;color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ptr{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-60px);z-index:60;width:38px;height:38px;border-radius:50%;background:var(--s2);display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.3);transition:transform .2s var(--ease),opacity .2s;opacity:0;pointer-events:none}
 .ptr svg{transition:transform .1s linear}.ptr.go svg{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -62,11 +62,11 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 
 .pfh{text-align:center;padding:8px 0 14px;margin:0 0 10px;border-bottom:1px solid var(--line)}
 .pfa{width:72px;height:72px;margin:0 auto 8px;border-radius:50%;display:grid;place-items:center;font-size:34px;background:var(--s2);box-shadow:0 0 0 3px var(--mc),0 8px 24px color-mix(in srgb,var(--mc) 35%,transparent)}
-.pfn{font-size:20px;font-weight:700}.pft{font-size:12.5px;margin-top:2px}
-.pfs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pfs>div{background:var(--s2);border-radius:14px;padding:8px 4px}.pfs b{display:block;font-size:15px}.pfs span{font-size:11.5px;color:var(--m)}
+.pfn{font-size:20px;font-weight:700}.pft{font-size:13px;margin-top:2px}
+.pfs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.pfs>div{background:var(--s2);border-radius:14px;padding:8px 4px}.pfs b{display:block;font-size:15px}.pfs span{font-size:12px;color:var(--m)}
 .pfr{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}
 .pfb{flex:none;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;color:var(--tx);font:inherit;cursor:pointer;min-width:56px}
-.pfb span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:21px;background:var(--s2);box-shadow:0 0 0 2px var(--mc)}.pfb small{font-size:11.5px;color:var(--m)}
+.pfb span{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--s2);box-shadow:0 0 0 2px var(--mc)}.pfb small{font-size:12px;color:var(--m)}
 
 /* ---------- 2.0 التوقعات ---------- */
 .up{color:var(--g)}.dn{color:var(--r)}
@@ -75,7 +75,7 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 .fcr{display:grid;grid-template-columns:22px 1fr auto;grid-template-areas:"rk nm ev" "bar bar bar" "pr pr pr";gap:4px 8px;align-items:center;width:100%;text-align:right;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font:inherit;cursor:pointer;min-height:44px}
 .fcr:active{transform:scale(.99)}
 .fcr .rk{grid-area:rk;color:var(--m);font-size:12px;text-align:center}
-.fcr .nm{grid-area:nm;display:flex;flex-direction:column;line-height:1.3;min-width:0}.fcr .nm small{color:var(--m);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcr .nm{grid-area:nm;display:flex;flex-direction:column;line-height:1.3;min-width:0}.fcr .nm small{color:var(--m);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fcr .ev{grid-area:ev;font-weight:700;font-size:16px}
 .fcr .fbar{grid-area:bar}
 .fcr .pr{grid-area:pr;min-width:0;display:flex;flex-wrap:wrap;justify-content:space-between;color:var(--m);font-size:12px;gap:2px 8px}.fcr .pr>*{white-space:nowrap}
@@ -84,7 +84,7 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 .fbar .b8{background:rgba(124,196,255,.22);border-radius:6px}.fbar .b5{background:rgba(124,196,255,.5);border-radius:6px}
 .fbar .z{width:1.5px;background:rgba(255,255,255,.7);top:-2px;height:16px}
 .fbar .mk{width:4px;margin-left:-2px;border-radius:2px;top:-2px;height:16px}.fbar .mk.up{background:var(--g)}.fbar .mk.dn{background:var(--r)}
-.ftr{font-size:11.5px;color:var(--m);margin-top:8px;line-height:1.5}
+.ftr{font-size:12px;color:var(--m);margin-top:8px;line-height:1.5}
 /* 2.6.0: سليم's ideas, applied: numbers that don't jump when they change, balanced headings, the phone's "more contrast" */
 .ltr,.ev,.px,.pr{font-variant-numeric:tabular-nums}
 .kpis b,.big3 b,.kpi6 b,.g3 b,.pfs b{font-variant-numeric:tabular-nums}
@@ -92,11 +92,11 @@ html:active-view-transition-type(back)::view-transition-new(root){animation-name
 table td,table th,.row b{font-variant-numeric:tabular-nums}
 .fct b,.fsg b,.jk b{font-variant-numeric:tabular-nums}
 h1,h2,h3,h4{text-wrap:balance}
-.rkc{display:inline-block;font-size:11.5px;padding:1px 6px;white-space:nowrap;border-radius:8px;margin-inline-end:4px;border:1px solid var(--line)}
+.rkc{display:inline-block;font-size:12px;padding:1px 6px;white-space:nowrap;border-radius:8px;margin-inline-end:4px;border:1px solid var(--line)}
 .rkc b{font-weight:700;color:inherit}.rkc.lo{color:#86efac;border-color:rgba(134,239,172,.35)}.rkc.md{color:#fcd34d;border-color:rgba(252,211,77,.35)}.rkc.hi{color:#fda4af;border-color:rgba(253,164,175,.4)}
-.fstl{font-size:12px;margin:4px 2px 8px;color:#fcd34d;line-height:1.6}.fdd{display:block;font-weight:400;font-size:11.5px;margin-top:2px}
-.nwc{display:inline-block;font-size:11.5px;font-weight:400;padding:1px 6px;border-radius:8px;margin-inline-start:2px;color:#93c5fd;border:1px solid rgba(147,197,253,.4);vertical-align:middle}
-.nmv{padding:12px;margin:10px 0}.avgf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.avgf label{display:flex;flex-direction:column;gap:4px;font-size:12.5px}.avgf .inp{width:100%;box-sizing:border-box}.nmr{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:start;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;cursor:pointer}
+.fstl{font-size:12px;margin:4px 2px 8px;color:#fcd34d;line-height:1.6}.fdd{display:block;font-weight:400;font-size:12px;margin-top:2px}
+.nwc{display:inline-block;font-size:12px;font-weight:400;padding:1px 6px;border-radius:8px;margin-inline-start:2px;color:#93c5fd;border:1px solid rgba(147,197,253,.4);vertical-align:middle}
+.nmv{padding:12px;margin:10px 0}.avgf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.avgf label{display:flex;flex-direction:column;gap:4px;font-size:13px}.avgf .inp{width:100%;box-sizing:border-box}.nmr{display:flex;gap:10px;align-items:center;justify-content:space-between;width:100%;text-align:start;padding:8px 2px;border:0;border-top:1px solid var(--line);background:none;color:var(--tx);font:inherit;cursor:pointer}
 .nmr .nm{flex:1;min-width:0}.nmr small{display:block;font-size:12px;opacity:.75;line-height:1.5;margin-top:2px}.nmr>span.ltr{font-weight:700;white-space:nowrap}
 .ssum{padding:10px 12px;margin-top:10px}.ssum b{font-size:14px}.ssum .m{margin-top:4px;line-height:1.6}
 .spl{display:flex;flex-direction:column;gap:4px;margin-top:6px}.spk{display:flex;gap:8px;align-items:center;text-align:start;padding:9px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:inherit;cursor:pointer}
@@ -105,25 +105,25 @@ h1,h2,h3,h4{text-wrap:balance}
 .dayc{padding:14px;margin:10px 0}.dayc h4{margin:0 0 6px}.dayst{padding:10px 12px;border-radius:12px;margin:8px 0;font-size:14px;line-height:1.6}
 .dayfee{margin:8px 2px;line-height:1.7}.daykeep{margin:6px 2px;line-height:1.7}.daylive{margin:8px 2px;line-height:1.7}.daylive .dayy{margin-top:6px}.dayst.on{background:rgba(46,160,110,.12);border:1px solid rgba(46,160,110,.35)}.dayst.off{background:rgba(214,90,90,.1);border:1px solid rgba(214,90,90,.35)}
 .dayr{list-style:none;padding:0;margin:6px 0}.dayr li{margin:4px 0;font-size:14px;line-height:1.6}
-.dayy{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.dayy th,.dayy td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line)}.dayy th{color:var(--m);font-weight:500}.dayy tr.rc td{font-weight:600}
+.dayy{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.dayy th,.dayy td{padding:5px 4px;text-align:center;border-bottom:1px solid var(--line)}.dayy th{color:var(--m);font-weight:500}.dayy tr.rc td{font-weight:600}
 .fhd .segm button{padding:8px 11px}
 .fct{padding:14px;margin:10px 0}.fct .g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.fct .g3 b{display:block;font-size:19px}.fct .g3 small{color:var(--m);font-size:11.5px}.fct p{font-size:12.5px;margin:10px 0 0}
+.fct .g3 b{display:block;font-size:20px}.fct .g3 small{color:var(--m);font-size:12px}.fct p{font-size:13px;margin:10px 0 0}
 .fhd{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:4px 0 8px}
 .fhd select,.fq{background:var(--s2);color:var(--tx);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;min-height:44px}
 .fq{width:100%;margin:8px 0}
 .segm{display:inline-flex;background:var(--s2);border-radius:12px;padding:3px;border:1px solid var(--line)}
 .segm button{background:none;border:0;color:var(--m);font:inherit;font-size:14px;padding:8px 14px;border-radius:9px;min-height:38px;cursor:pointer}.segm button.on{background:var(--s3);color:var(--tx);font-weight:600}
 .fdt{font-size:12px;margin:0 2px 4px}
-.fhow{padding:12px 14px;font-size:12.5px;color:var(--m2);margin:0 0 10px}
+.fhow{padding:12px 14px;font-size:13px;color:var(--m2);margin:0 0 10px}
 .fmiss{padding:12px 14px;margin:14px 0;font-size:13px}.fmiss summary{cursor:pointer;font-weight:600;min-height:28px}.fmiss ul{padding-inline-start:18px;margin:6px 0}.fmiss li{margin:6px 0}
 .fsb{padding:10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--s2);margin:8px 0}
 .fsh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.fsh .ev{font-weight:700;font-size:17px}
-.fhow{padding:10px 14px;margin:8px 0}.fhow summary{cursor:pointer;font-size:13.5px}.fhow ul{margin:8px 0 0;padding-inline-start:18px;font-size:12.5px;line-height:1.8}.fhow p{font-size:12px;margin:6px 0 0}
-.fsg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12.5px;color:var(--m);margin-top:6px}.fsg b{color:var(--tx)}
+.fhow{padding:10px 14px;margin:8px 0}.fhow summary{cursor:pointer;font-size:14px}.fhow ul{margin:8px 0 0;padding-inline-start:18px;font-size:13px;line-height:1.8}.fhow p{font-size:12px;margin:6px 0 0}
+.fsg{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:13px;color:var(--m);margin-top:6px}.fsg b{color:var(--tx)}
 .dfc{padding:14px;margin-bottom:10px}.dfc h4,.rcv h4{margin:0 0 10px;font-size:15px}
 .dfh{display:flex;justify-content:space-between;align-items:center}.dfh h4{margin:0}
-.lnk{background:none;border:0;color:var(--a2);font:inherit;font-size:13.5px;cursor:pointer;min-height:44px;padding:0 4px}
+.lnk{background:none;border:0;color:var(--a2);font:inherit;font-size:14px;cursor:pointer;min-height:44px;padding:0 4px}
 .drow,.mrow{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;margin:0 0 8px;color:var(--tx);font:inherit;text-align:right;cursor:pointer;min-height:56px;border:1px solid var(--line);border-radius:16px;background:var(--s1)}
 .drow .mi,.mrow .mi{font-size:20px;width:28px;text-align:center}.drow .mt,.mrow .mt{flex:1;display:flex;flex-direction:column;line-height:1.35}
 .drow small,.mrow small{color:var(--m);font-size:12px}.drow .ch,.mrow .ch{color:var(--m);font-size:20px}
@@ -131,7 +131,7 @@ h1,h2,h3,h4{text-wrap:balance}
 .rci{margin-bottom:10px}.rcb{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:baseline;width:100%;margin-top:6px;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);color:var(--tx);font:inherit;text-align:right;cursor:pointer;min-height:44px}
 .rcb small{width:100%;color:var(--m);font-size:12px}.rcw{font-size:12px;margin:4px 0 0}
 .dhl{font-size:12px;margin:12px 2px}
-.fmon{font-size:12.5px;margin:2px 2px 6px}
+.fmon{font-size:13px;margin:2px 2px 6px}
 .ainfo{padding-top:4px;padding-bottom:4px}.ainfo summary{cursor:pointer;min-height:44px;display:flex;align-items:center}.ainfo p{margin:8px 0 0}
 /* 2.0.3 look pass: bigger hit areas without changing how things look, a soft edge where the status pills scroll */
 .nw{white-space:nowrap}
@@ -143,18 +143,18 @@ main details>summary{padding-block:8px}
 .pills{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 22px);mask-image:linear-gradient(to right,transparent 0,#000 22px);padding-inline-end:18px}
 /* ---- 2.12.0: card readability + icon tiles ---- */
 .fcr{grid-template-columns:30px 1fr auto;gap:6px 10px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,var(--s2),var(--s1))}
-.fcr .rk{margin:0;padding:0;border:0;background:rgba(255,255,255,.06);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--m2)}
-.fcr .nm .tkl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.fcr .nm b{font-size:15.5px;letter-spacing:.3px;color:var(--tx)}.fcr .nm small{font-size:12px;color:var(--m2)}
-.fcr .ev{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fcr .ev b{font-size:19px;font-weight:800}.fcr .ev small{font-size:11px;color:var(--m);font-weight:500}
+.fcr .rk{margin:0;padding:0;border:0;background:rgba(255,255,255,.06);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--m2)}
+.fcr .nm .tkl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.fcr .nm b{font-size:16px;letter-spacing:.3px;color:var(--tx)}.fcr .nm small{font-size:12px;color:var(--m2)}
+.fcr .ev{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fcr .ev b{font-size:20px;font-weight:800}.fcr .ev small{font-size:11px;color:var(--m);font-weight:500}
 .fcr .fbar{margin-top:6px}
 .fcr .fax{grid-area:fax;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-top:-2px}.fcr .fax .fmid{color:var(--m);font-weight:400;font-size:11px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 6px}
 .fcr{grid-template-areas:"rk nm ev" "bar bar bar" "fax fax fax" "pr pr pr"}
 .fcr .pr{justify-content:flex-start;gap:6px;margin-top:4px;color:var(--m2)}
-.chp{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--m2);white-space:nowrap}.chp b{color:var(--tx);font-weight:700}
+.chp{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--m2);white-space:nowrap}.chp b{color:var(--tx);font-weight:700}
 .ico{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .rkc{padding:3px 8px;border-radius:999px;font-size:12px;margin:0;background:rgba(255,255,255,.03)}
 .ndr{grid-template-columns:24px 1fr 72px;padding:12px 2px}.ndr>div>b{font-size:15px}.ndr .p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ndr .p b{font-size:17px}.ndr .p small{font-size:11px;color:var(--m);font-weight:400}
-.ndsub{display:flex;flex-direction:column;gap:1px;margin-top:5px;font-size:12px;color:var(--m2)}.ndsub>span{display:block;line-height:1.6}.ndsub .ico{vertical-align:-2px;margin-inline-end:3px;display:inline-block}.ndsub b{color:var(--tx)}.ndsub i{white-space:nowrap;font-style:normal;color:var(--m);font-size:11.5px}
+.ndsub{display:flex;flex-direction:column;gap:1px;margin-top:5px;font-size:12px;color:var(--m2)}.ndsub>span{display:block;line-height:1.6}.ndsub .ico{vertical-align:-2px;margin-inline-end:3px;display:inline-block}.ndsub b{color:var(--tx)}.ndsub i{white-space:nowrap;font-style:normal;color:var(--m);font-size:12px}
 h2 .hic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,rgba(227,176,75,.16),rgba(20,137,127,.14));border:1px solid var(--line2);font-size:16px;line-height:1;flex:none;margin-inline-end:2px}
 h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical-align:middle;margin-inline-end:4px}
 @media(max-width:370px){.fcr{padding:11px 11px}.fcr .ev b{font-size:17px}.fcr .fax .fmid{display:none}}
@@ -163,10 +163,10 @@ h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical
 .tgt{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
 .tgh{font-weight:700;font-size:14px;margin-bottom:8px}
 .tgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.tgg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
-.tgg small{font-size:11px;color:var(--m)}.tgg b{font-size:15px}.tgg small b{font-size:11.5px}
+.tgg small{font-size:11px;color:var(--m)}.tgg b{font-size:15px}.tgg small b{font-size:12px}
 .tgs{width:100%;height:54px;margin-top:8px;display:block}
 .tgm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;direction:ltr;justify-content:flex-start}.tgm .chp{direction:rtl}.tgm i{font-style:normal}
-.tgw{font-size:11.5px;margin-top:6px;line-height:1.6}.tgw summary{cursor:pointer;min-height:28px;display:flex;align-items:center}.tgb{width:100%;margin-top:8px}
+.tgw{font-size:12px;margin-top:6px;line-height:1.6}.tgw summary{cursor:pointer;min-height:28px;display:flex;align-items:center}.tgb{width:100%;margin-top:8px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.json">
@@ -215,7 +215,7 @@ html.scrolled h1 .bn{display:none}
 
 /* status strip: version + live pills, one scrolling line */
 .stat{display:flex;align-items:center;gap:8px;padding:2px 16px 6px;max-width:760px;margin:0 auto}
-#vchip{flex:none;font-size:11.5px;font-weight:600;color:var(--au);background:var(--at);border-radius:99px;padding:3px 10px;line-height:1.5}
+#vchip{flex:none;font-size:12px;font-weight:600;color:var(--au);background:var(--at);border-radius:99px;padding:3px 10px;line-height:1.5}
 .pills{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px 0;margin:0}
 .pills::-webkit-scrollbar{display:none}
 .chips.snav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px 0 2px;padding-bottom:2px;-webkit-mask-image:linear-gradient(to left,#000 82%,transparent);mask-image:linear-gradient(to left,#000 82%,transparent)}.chips.snav .chip{flex:none;cursor:pointer;min-height:40px;border:0;font:inherit;font-size:13px}
@@ -335,14 +335,14 @@ td.ltr,th.ltr{display:table-cell}/* 2.20.0: a table cell keeps its cell layout (
 .tag{font-size:12px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--s2);white-space:nowrap}
 .tag.go{background:var(--gt);color:#8fe7b6}.tag.wt{background:var(--at);color:var(--au2)}.tag.no{background:var(--rt);color:#ffa49d}
 .lvl{display:flex;justify-content:space-between;font-size:13px;padding-top:12px;border-top:1px solid var(--line)}
-.lvl div{text-align:center;flex:1}.lvl small{display:block;color:var(--m);font-size:11.5px}
+.lvl div{text-align:center;flex:1}.lvl small{display:block;color:var(--m);font-size:12px}
 .lvl b{direction:ltr;display:inline-block}
 .track{position:relative;height:6px;border-radius:6px;margin:12px 2px 2px;background:linear-gradient(90deg,var(--r),var(--s3) 40%,var(--s3) 60%,var(--g))}
 .track i{position:absolute;top:-4px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18);transform:translateX(50%);transition:right 1s}
 .status{margin-top:10px;font-size:13px;color:var(--m)}
 .status b{color:var(--tx)}
 .spark{width:100%;height:40px;margin:4px 0 6px}
-.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--s3);font-size:11.5px;margin-inline-start:4px;cursor:pointer;vertical-align:middle}
+.q{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--s3);font-size:12px;margin-inline-start:4px;cursor:pointer;vertical-align:middle}
 /* 2.33.1: the little ؟ is 20px; on a touch screen their tap area reaches 44px without moving anything */
 @media (pointer:coarse){.q{position:relative}.q::after{content:"";position:absolute;inset:-12px;border-radius:50%}}
 /* risk box */
@@ -351,7 +351,7 @@ td.ltr,th.ltr{display:table-cell}/* 2.20.0: a table cell keeps its cell layout (
 .rk-bar{direction:ltr;height:6px;border-radius:4px;background:linear-gradient(90deg,var(--g),var(--au) 50%,var(--r));opacity:.3;position:relative;margin:8px 0 6px}
 .rk-bar i{position:absolute;inset-block:0;inset-inline-start:0;display:block;border-radius:4px;background:linear-gradient(90deg,var(--g),var(--au) 50%,var(--r));opacity:1}
 .rk-a{font-size:13px;line-height:1.7}.rk-a small{color:var(--m)}
-.rk-p{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:12px}.rk-p div{display:flex;gap:6px;align-items:baseline}.rk-p span{flex:1;color:var(--m2)}.rk-p small{color:var(--m);font-size:11.5px}
+.rk-p{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;margin-top:8px;font-size:12px}.rk-p div{display:flex;gap:6px;align-items:baseline}.rk-p span{flex:1;color:var(--m2)}.rk-p small{color:var(--m);font-size:12px}
 /* trade ladder: the plan on one price scale (low price left) */
 .lad{direction:ltr;margin:6px 2px 2px;padding:24px 0 44px;position:relative}
 .lad-t{position:relative;height:8px;border-radius:4px;background:var(--s3)}
@@ -364,7 +364,7 @@ td.ltr,th.ltr{display:table-cell}/* 2.20.0: a table cell keeps its cell layout (
 .lad-now{position:absolute;top:0;transform:translateX(-50%);font-size:12px;color:var(--tx);white-space:nowrap}
 .lad-now b{font-weight:700}
 .lad-l{position:absolute;top:40px;inset-inline:0;height:32px}
-.lad-l span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:11.5px;color:var(--m);line-height:1.25}
+.lad-l span{position:absolute;transform:translateX(-50%);text-align:center;white-space:nowrap;font-size:12px;color:var(--m);line-height:1.25}
 .lad-l span.first{transform:none}.lad-l span.last{transform:translateX(-100%)}
 .lad-l b{display:block;font-size:13px;color:var(--tx);font-weight:600}
 .lad-l .dn b{color:#ff9c95}.lad-l .up b{color:#86e3b0}.lad-l .au b{color:var(--au)}
@@ -394,7 +394,7 @@ td.ltr,th.ltr{display:table-cell}/* 2.20.0: a table cell keeps its cell layout (
 .chip.g{background:var(--gt);color:#8fe7b6}.chip.r{background:var(--rt);color:#ffa49d}
 .chip.ntc{cursor:pointer;font-size:13px;padding:12px 14px;line-height:1.4;border:1px solid var(--line2)}
 .chip.ntc.on{background:var(--gt);border-color:rgba(53,208,127,.5);color:#8fe7b6}
-.rb{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.rb{font-size:12px;font-weight:600;padding:2px 9px;border-radius:99px;white-space:nowrap}
 .rb.sb{background:rgba(53,208,127,.22);color:#9fe8c0}.rb.b{background:var(--gt);color:#9fe8c0}
 .rb.n{background:var(--s2);color:var(--m)}.rb.s{background:var(--rt);color:#ffa49d}.rb.ss{background:rgba(255,107,97,.22);color:#ffa49d}
 .xi{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
@@ -405,7 +405,7 @@ td.ltr,th.ltr{display:table-cell}/* 2.20.0: a table cell keeps its cell layout (
 .nrow{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:var(--tx);text-decoration:none;font-size:14px;line-height:1.65}
 .nrow:last-of-type{border-bottom:0}.nsym{color:var(--au);cursor:pointer}
 .heat{display:flex;flex-wrap:wrap;gap:4px}
-.heat span{display:grid;place-items:center;min-width:56px;padding:6px 4px;border-radius:10px;font-size:11.5px;line-height:1.3;cursor:pointer;direction:ltr}
+.heat span{display:grid;place-items:center;min-width:56px;padding:6px 4px;border-radius:10px;font-size:12px;line-height:1.3;cursor:pointer;direction:ltr}
 .heat b{font-size:12px}
 .fav{background:none;border:0;font-size:20px;cursor:pointer;padding:0 4px;min-width:44px;min-height:44px}
 .axis{display:flex;justify-content:space-between;font-size:13px;padding:4px 0}
@@ -424,7 +424,7 @@ th{color:var(--m);font-weight:500;font-size:12px}
 tbody tr:last-child td{border-bottom:0}
 .mvg{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}.mvg th{font-weight:500;color:var(--m);font-size:12px;padding:4px}.mvg td{padding:6px 3px;border-top:1px solid var(--line);border-bottom:0}.mvg td:first-child{text-align:start}
 .bsk{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.bsk th{font-weight:500;color:var(--m);font-size:12px;padding:4px 2px}.bsk td{padding:9px 2px}.bsk td:first-child{text-align:start}
-.bsk .st{font-size:11.5px;display:block;color:var(--m)}
+.bsk .st{font-size:12px;display:block;color:var(--m)}
 
 /* ---------- buttons and fields ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;line-height:1.5;border-radius:14px;border:0;font:inherit;font-size:15px;font-weight:600;cursor:pointer;text-decoration:none;color:#17120a;background:var(--au);transition:transform .15s var(--ease),filter .2s,background .2s}
@@ -472,7 +472,7 @@ label.sw input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;accent-color:
 .tkb i,.tkb b{position:absolute;top:0;bottom:0}.tkb .rg{background:rgba(227,176,75,.35);border-radius:7px}.tkb .z{width:1px;background:var(--line2)}
 .tkb .av{width:6px;height:6px;top:4px;margin-left:-3px;border-radius:50%;background:var(--m)}
 .tkb b{width:12px;height:12px;top:1px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg,#0b0c0e)}.tkb b.up{background:#22c55e}.tkb b.dn{background:#f43f5e}
-.trs1{font-size:13.5px;margin-bottom:6px}
+.trs1{font-size:14px;margin-bottom:6px}
 .hs{display:none}.hs.on{display:block}
 #house>.glass,#house>.ogrid,#hpanel .hs>.glass{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .dots{display:flex;justify-content:center;gap:5px;margin:0 0 10px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--s3);transition:width .2s}.dots i.on{background:var(--au);width:18px;border-radius:4px}
@@ -483,7 +483,7 @@ label.sw input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;accent-color:
 
 /* ---------- tab bar (5 tabs, One UI style pill behind the active icon) ---------- */
 nav{position:fixed;bottom:0;inset-inline:0;z-index:9;display:flex;justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom));background:rgba(14,15,18,.97);border-top:1px solid var(--line)}
-nav button{position:relative;flex:1;min-width:0;min-height:var(--nav);background:none;border:0;color:var(--m);font:inherit;font-size:11.5px;font-weight:500;display:grid;justify-items:center;align-content:center;gap:3px;padding:4px 2px;cursor:pointer;transition:color .2s}
+nav button{position:relative;flex:1;min-width:0;min-height:var(--nav);background:none;border:0;color:var(--m);font:inherit;font-size:12px;font-weight:500;display:grid;justify-items:center;align-content:center;gap:3px;padding:4px 2px;cursor:pointer;transition:color .2s}
 nav button b{display:none}
 nav button i{display:grid;place-items:center;width:56px;height:30px;border-radius:99px;transition:background .25s var(--ease)}
 nav button svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s var(--spring)}
@@ -568,27 +568,27 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .oscr{animation:blink2 3.2s ease-in-out infinite}
 @keyframes blink2{50%{opacity:.55}}
 .obadges{position:absolute;inset:0;pointer-events:none}
-.obg{position:absolute;transform:translate(50%,-100%);font-size:11.5px;line-height:1.35;padding:3px 8px;border-radius:9px;background:rgba(10,11,13,.9);border:1px solid var(--line2);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;transition:left 1.3s cubic-bezier(.4,.1,.3,1),top 1.3s cubic-bezier(.4,.1,.3,1),opacity .6s}
+.obg{position:absolute;transform:translate(50%,-100%);font-size:12px;line-height:1.35;padding:3px 8px;border-radius:9px;background:rgba(10,11,13,.9);border:1px solid var(--line2);white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;transition:left 1.3s cubic-bezier(.4,.1,.3,1),top 1.3s cubic-bezier(.4,.1,.3,1),opacity .6s}
 .obg:empty{display:none}.obg b{font-weight:700;margin-inline-start:3px}
 .obg.on{border-color:rgba(53,208,127,.6)}.obg.warn{border-color:rgba(227,176,75,.7)}.obg.done{border-color:rgba(124,196,255,.5)}.obg.rest{border-color:rgba(180,139,224,.55)}.obg.idle,.obg.off{opacity:.8}.obg.out{opacity:0}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
 .jc{padding:14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);border-top:3px solid var(--mc)}
-.jch{display:flex;gap:10px;align-items:center}.jm{font-size:12.5px;line-height:1.7;margin:8px 0 4px}
-.jk{margin-top:6px}.jk1{display:flex;justify-content:space-between;gap:8px;font-size:12.5px}.jkb{font-size:11.5px;line-height:1.6}
-.xpb.sm.bad i{background:var(--r)}.jl{margin-top:8px;font-size:12.5px;line-height:1.7}.jl .m{font-size:12px}
-.jd{margin-top:8px;font-size:12px;line-height:1.7}.jv{font-size:12.5px;margin-top:6px}
-.okpi{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:11.5px;color:var(--m);margin-top:2px}
+.jch{display:flex;gap:10px;align-items:center}.jm{font-size:13px;line-height:1.7;margin:8px 0 4px}
+.jk{margin-top:6px}.jk1{display:flex;justify-content:space-between;gap:8px;font-size:13px}.jkb{font-size:12px;line-height:1.6}
+.xpb.sm.bad i{background:var(--r)}.jl{margin-top:8px;font-size:13px;line-height:1.7}.jl .m{font-size:12px}
+.jd{margin-top:8px;font-size:12px;line-height:1.7}.jv{font-size:13px;margin-top:6px}
+.okpi{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;color:var(--m);margin-top:2px}
 .ochip.bad{background:rgba(242,118,107,.16);color:#f6a79f}
 .org{margin-top:10px;display:flex;flex-direction:column;align-items:center;gap:8px}.orow{display:flex;gap:8px;justify-content:center}
 .odepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;width:100%}.odept{display:flex;flex-direction:column;gap:6px;align-items:stretch;padding:8px;border-radius:12px;border:1px dashed var(--line)}
-.jchip{position:relative;display:flex;flex-direction:column;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);border-bottom:2px solid var(--mc,var(--au));background:var(--s2);color:var(--tx);font:inherit;font-size:12.5px;cursor:pointer}
-.jchip small{font-size:11.5px;color:var(--m)}.jchip.own{cursor:default;border-bottom-color:var(--au)}
+.jchip{position:relative;display:flex;flex-direction:column;align-items:center;min-height:44px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);border-bottom:2px solid var(--mc,var(--au));background:var(--s2);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.jchip small{font-size:12px;color:var(--m)}.jchip.own{cursor:default;border-bottom-color:var(--au)}
 .jdot{position:absolute;top:6px;inset-inline-start:6px;width:7px;height:7px;border-radius:50%;background:var(--m)}.jdot.on{background:var(--g)}.jdot.warn{background:var(--y)}.jdot.bad{background:var(--r)}
 .ocard{display:flex;gap:12px;padding:14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);cursor:pointer;transition:transform .15s var(--ease)}
 .ocard:active{transform:scale(.98)}
 .oav{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;font-weight:700}
-.ochip{font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--s3);white-space:nowrap}
+.ochip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--s3);white-space:nowrap}
 .ochip.on{background:var(--gt);color:#8fe7b6}.ochip.warn{background:var(--yt);color:#ffcd7d}.ochip.done{background:var(--bt);color:#a9d6ff}.ochip.rest{background:rgba(180,139,224,.16);color:#d3b8f0}
 .ochip.bad{background:var(--rt);color:#ffa39b}
 .oline{font-size:12px;line-height:1.6;margin-top:4px}
@@ -608,7 +608,7 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .m-sleep .sh-legs,.m-sleep .sh-think{display:none}
 .xpb{height:8px;border-radius:6px;background:var(--s3);overflow:hidden;margin:8px 0 6px}.xpb i{display:block;height:100%;background:var(--au);border-radius:6px;transition:width .8s var(--ease)}
 .xpb.sm{height:5px;margin:4px 0}.xpb.sm i{background:var(--a2)}
-.trs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}.trs span{font-size:13px}.trs small{font-size:11.5px;color:var(--m);display:block;line-height:1.4}
+.trs{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}.trs span{font-size:13px}.trs small{font-size:12px;color:var(--m);display:block;line-height:1.4}
 #hlog .hr{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:8px 6px;border-bottom:1px solid var(--line);font-size:13px;border-radius:10px;transition:background .3s}
 #hlog .hr.on{background:var(--at)}#hlog .hr b{color:var(--au);font-size:12px}
 #hlive .hr{grid-template-columns:auto 1fr}
@@ -721,7 +721,7 @@ body.fs-s{zoom:.92}body.fs-l{zoom:1.1}
 .dz-hide{display:none!important}
 html.nonotes .dzw:not(.bad):not(.warn){display:none!important}
 .dzbar{display:flex;justify-content:center;margin:6px 0 14px}
-.dzbar button{border:1px dashed var(--line2);background:transparent;color:var(--m);border-radius:99px;padding:8px 14px;font:inherit;font-size:12.5px;cursor:pointer;min-height:40px}
+.dzbar button{border:1px dashed var(--line2);background:transparent;color:var(--m);border-radius:99px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
 .segc::before{content:"";position:absolute;top:3px;bottom:3px;inset-inline-start:calc(3px + var(--i,0) * (100% - 6px) / var(--n,1));width:calc((100% - 6px) / var(--n,1));border-radius:11px;background:var(--s3);box-shadow:0 1px 2px rgba(0,0,0,.4);transition:inset-inline-start .32s var(--spring,cubic-bezier(.3,1.3,.5,1))}
 .segc button.on{background:transparent;box-shadow:none}
 nav{background:rgba(14,15,18,.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
@@ -730,21 +730,21 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .view.on.dragging{transition:none;will-change:transform}
 .view.on.snap{transition:transform .25s var(--ease),opacity .25s}
 .ndh{padding:16px;margin-bottom:12px;border-radius:var(--r-hero,22px);border:1px solid rgba(227,176,75,.22);background:linear-gradient(150deg,rgba(227,176,75,.12),rgba(227,176,75,.02) 60%),var(--s1)}
-.ndh .t{font-size:16px;font-weight:600;line-height:1.6}.ndh .sm{font-size:12.5px;color:var(--m2);margin-top:6px;line-height:1.7}
+.ndh .t{font-size:16px;font-weight:600;line-height:1.6}.ndh .sm{font-size:13px;color:var(--m2);margin-top:6px;line-height:1.7}
 .ndk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 2px}
-.ndk>div{background:var(--s2);border-radius:14px;padding:10px 8px;text-align:center}.ndk b{display:block;font-size:18px}.ndk>div>span{font-size:11.5px;color:var(--m);line-height:1.4;display:block;margin-top:2px}
+.ndk>div{background:var(--s2);border-radius:14px;padding:10px 8px;text-align:center}.ndk b{display:block;font-size:17px}.ndk>div>span{font-size:12px;color:var(--m);line-height:1.4;display:block;margin-top:2px}
 .ndr{display:grid;grid-template-columns:28px 1fr 64px;align-items:center;gap:8px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:14px;min-height:48px}
 .ndr:last-child{border-bottom:0}.ndr .n{color:var(--m);font-size:12px;text-align:center}.ndr .p{text-align:end;font-weight:600}
 .ndbar{position:relative;height:6px;border-radius:99px;background:var(--s3);margin-top:6px;overflow:visible}
 .ndbar i{position:absolute;top:0;bottom:0;border-radius:99px}
 .ndbar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:#9fb3c8;border-radius:2px}
 .ndbar u{position:absolute;top:-3px;bottom:-3px;border-radius:99px;background:var(--tx);opacity:.13;text-decoration:none}
-.ndlk{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:1px;background:rgba(227,176,75,.16);color:#e3b04b}
+.ndlk{display:inline-block;font-size:12px;padding:1px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:1px;background:rgba(227,176,75,.16);color:#e3b04b}
 .ndlk.dn{background:rgba(240,98,98,.14);color:var(--r)}
 .ndtabs{display:flex;gap:6px;margin:4px 0 10px;overflow-x:auto;scrollbar-width:none}
 .ndtabs button{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--m2);border-radius:99px;padding:8px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
 .ndtabs button.on{background:var(--au);border-color:var(--au);color:#17120a;font-weight:600}
-.ndyr{width:100%;border-collapse:collapse;font-size:12.5px}.ndyr th{color:var(--m);font-weight:500}
+.ndyr{width:100%;border-collapse:collapse;font-size:13px}.ndyr th{color:var(--m);font-weight:500}
 @media (prefers-reduced-motion:reduce){.segc::before{transition:none}.dz-out{animation:none}}
 </style>
 </head>
@@ -851,8 +851,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.33.2", "⚡ صفحة السهم بتفتح أسرع: سطر الأقسام اللي فوقها كان بيقيس الصفحة قبل ما تترسم، وده كان نص وقت الفتح (34 من حوالي 80 جزء من الألف من الثانية على موبايل أبطأ 6 مرات). وجربنا موديل تالت بيبص على 10 جلسات ويدخل في ترتيب الخمسة، ووقّع أعلى 10 في 7 من 8 سنين، فما دخلش."], ["2.33.1", "📌 جنب أي سهم بتتابع توقعه في صفحة التوقعات، وعلامات ؟ الصغيرة بقت أسهل في اللمس على الموبايل من غير ما شكلها يتغير. والسيرفر درّب موديل 2.33 على التاريخ كله: دقة ترتيب الخمس جلسات 0.129 وأعلى 10 فوق السوق 1.22% كل 5 جلسات على سنين ما اتدربش عليها، وأول قايمة بيه بعد إقفال الجلسة الجاية. وجربنا كمان: ترتيب الخمس جلسات جوه توقع بكرة، ودمج الموديل الخطي مع الأشجار، والاتنين ما فرقوش فما دخلوش."], ["2.33.0", "🔮 توقع الخمس جلسات بقى أدق: الترتيب بقى بيسمع كمان لموديل بكرة (نص وزنه). اتجرب على 8 سنين الموديل ما اتدربش عليها: دقة الترتيب من 0.118 لـ 0.125 وأحسن في الـ 8 سنين كلهم، وأعلى 10 عملوا فوق السهم العادي 1.13% كل 5 جلسات بدل 0.90%، وأحسن في الـ 8 سنين كلهم. المدى والفرص بيتحسبوا على الترتيب الجديد بنفس الطريقة. أول قايمة بيه بعد ما السيرفر يدرّب الموديل من جديد. وجربنا أرقام القطاع (حركة القطاع والسهم قصاد قطاعه) وما فرقتش، فما دخلتش."], ["2.32.0", "👆 الضغط على الكروت والخلايا مبقاش بيهنّج: كل لمسة كانت بتخلي الصفحة تقيس نفسها كلها قبل ما ترد، ورسمة المكتب كانت بتتحرك على طول حتى وهي مش قدامك، ورسالة الفريق كانت بتغيّر طول الصفحة كل 6 ثواني. على موبايل أبطأ 6 مرات، أتقل لمسة في صفحة الفريق نزلت من 449 لـ 93 جزء من الألف من الثانية. 📌 تتبع التوقعات: دوس «تابع التوقع» في صفحة أي سهم (أو «تابع الخمسة» في النهارده) والتطبيق بيحكم عليه جلسة بجلسة في صفقاتي: وقع جوه المدى ولا فوقه ولا تحته، وبيحسبلك نسبتك. 🚀 الفريق: شادي بيشتغل الـ 12 ساعة من غير راحة وشاديه بتفحص أفكاره جنبه كل ساعة، وسليم 20 فكرة في اليوم بدل 10، ويوسف 12 جلسة بالليل بدل 8، وفحوصات وتجارب أكتر في كل جولة، وفكرة سليم المكررة 30 مرة اتلمّت في واحدة واتنفذت (أصغر خط بقى 11)."], ["2.31.0", "🎯 تراكر الهدف في صفقاتي: تحت كل صفقة مفتوحة بقى فيه هدفك، وهدف النظام النهارده (لو كنت هتشتري النهارده كان هيحط الهدف فين)، وزاد ولا قل عن هدفك ومن يوم ما دخلت، مع رسم صغير بيتسجل كل يوم بعد الإقفال وآخر حركات الهدف. لو الفرق 1% أو أكتر فيه زرار «خلّي هدفي …» يحدّث هدفك بإيدك، ومفيش حاجة بتتغير لوحدها. قواعد النظام زي ما هي."], ["2.30.3", "⏱️ كارت الاختبار الحي بقى يقولك هياخد قد إيه بمعدل صفقات الاختبار: أول قراءة ليها معنى بعد 30 صفقة (حوالي 4 شهور) والحكم النهائي بعد 100 صفقة (حوالي 14 شهر) من التداول المفتوح، عشان السجل الفاضي ما يتقريش كأنه حكم. معلومة بس ومش بتغيّر أي قاعدة."]];
-const UI_VERSION='2.33.2';
+const CHANGES=[["2.33.3", "🔤 الخطوط بقت على سلّم ثابت من 12 حجم بدل 19 (فكرة سليم اللي كانت في طابور الكود): الأحجام اللي بين حجمين اتقربت للأكبر، فالنص الصغير بقى أوضح شوية. معايير سليم بقت 8 من 9 (كانت 7)، والفاضل حجم الصفحة."], ["2.33.2", "⚡ صفحة السهم بتفتح أسرع: سطر الأقسام اللي فوقها كان بيقيس الصفحة قبل ما تترسم، وده كان نص وقت الفتح (34 من حوالي 80 جزء من الألف من الثانية على موبايل أبطأ 6 مرات). وجربنا موديل تالت بيبص على 10 جلسات ويدخل في ترتيب الخمسة، ووقّع أعلى 10 في 7 من 8 سنين، فما دخلش."], ["2.33.1", "📌 جنب أي سهم بتتابع توقعه في صفحة التوقعات، وعلامات ؟ الصغيرة بقت أسهل في اللمس على الموبايل من غير ما شكلها يتغير. والسيرفر درّب موديل 2.33 على التاريخ كله: دقة ترتيب الخمس جلسات 0.129 وأعلى 10 فوق السوق 1.22% كل 5 جلسات على سنين ما اتدربش عليها، وأول قايمة بيه بعد إقفال الجلسة الجاية. وجربنا كمان: ترتيب الخمس جلسات جوه توقع بكرة، ودمج الموديل الخطي مع الأشجار، والاتنين ما فرقوش فما دخلوش."], ["2.33.0", "🔮 توقع الخمس جلسات بقى أدق: الترتيب بقى بيسمع كمان لموديل بكرة (نص وزنه). اتجرب على 8 سنين الموديل ما اتدربش عليها: دقة الترتيب من 0.118 لـ 0.125 وأحسن في الـ 8 سنين كلهم، وأعلى 10 عملوا فوق السهم العادي 1.13% كل 5 جلسات بدل 0.90%، وأحسن في الـ 8 سنين كلهم. المدى والفرص بيتحسبوا على الترتيب الجديد بنفس الطريقة. أول قايمة بيه بعد ما السيرفر يدرّب الموديل من جديد. وجربنا أرقام القطاع (حركة القطاع والسهم قصاد قطاعه) وما فرقتش، فما دخلتش."], ["2.32.0", "👆 الضغط على الكروت والخلايا مبقاش بيهنّج: كل لمسة كانت بتخلي الصفحة تقيس نفسها كلها قبل ما ترد، ورسمة المكتب كانت بتتحرك على طول حتى وهي مش قدامك، ورسالة الفريق كانت بتغيّر طول الصفحة كل 6 ثواني. على موبايل أبطأ 6 مرات، أتقل لمسة في صفحة الفريق نزلت من 449 لـ 93 جزء من الألف من الثانية. 📌 تتبع التوقعات: دوس «تابع التوقع» في صفحة أي سهم (أو «تابع الخمسة» في النهارده) والتطبيق بيحكم عليه جلسة بجلسة في صفقاتي: وقع جوه المدى ولا فوقه ولا تحته، وبيحسبلك نسبتك. 🚀 الفريق: شادي بيشتغل الـ 12 ساعة من غير راحة وشاديه بتفحص أفكاره جنبه كل ساعة، وسليم 20 فكرة في اليوم بدل 10، ويوسف 12 جلسة بالليل بدل 8، وفحوصات وتجارب أكتر في كل جولة، وفكرة سليم المكررة 30 مرة اتلمّت في واحدة واتنفذت (أصغر خط بقى 11)."], ["2.31.0", "🎯 تراكر الهدف في صفقاتي: تحت كل صفقة مفتوحة بقى فيه هدفك، وهدف النظام النهارده (لو كنت هتشتري النهارده كان هيحط الهدف فين)، وزاد ولا قل عن هدفك ومن يوم ما دخلت، مع رسم صغير بيتسجل كل يوم بعد الإقفال وآخر حركات الهدف. لو الفرق 1% أو أكتر فيه زرار «خلّي هدفي …» يحدّث هدفك بإيدك، ومفيش حاجة بتتغير لوحدها. قواعد النظام زي ما هي."]];
+const UI_VERSION='2.33.3';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -985,7 +985,7 @@ function qq(term){return `<span class="q" data-q="${esc(term)}">؟</span>`}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-q]');if(!t)return;e.stopPropagation();const el=$('toast');el.textContent=GL[t.dataset.q]||'';el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),6000)},true);
 function spark(sym){const a=(DATA.spark||{})[sym];if(!a||a.length<5)return'';const mn=Math.min(...a),mx=Math.max(...a),W=300,H=38,sp=(mx-mn)||1;
   const pts=a.map((v,i)=>`${(i/(a.length-1)*W).toFixed(1)},${(H-2-(v-mn)/sp*(H-4)).toFixed(1)}`).join(' '),up=a[a.length-1]>=a[0],col=up?'#22c55e':'#f43f5e';
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="direction:ltr"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><div class="m" style="margin-top:-4px;font-size:11.5px">آخر 3 شهور: ${up?'طالع':'نازل'} ${L(((a[a.length-1]/a[0]-1)*100).toFixed(1)+'%')}</div>`}
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="direction:ltr"><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><div class="m" style="margin-top:-4px;font-size:12px">آخر 3 شهور: ${up?'طالع':'نازل'} ${L(((a[a.length-1]/a[0]-1)*100).toFixed(1)+'%')}</div>`}
 function verdictOf(p,kind){const C=p.committee||{};
   if(C.verdict==='ابعد'){const why=(C.votes||[]).filter(v=>v.vote==='no').map(v=>v.why)[0]||'';return{cls:'v-no',t:'❌ ابعد عنه دلوقتي',w:why}}
   if(kind==='dec'&&p.go&&C.verdict!=='راقب'){return{cls:'v-buy',t:'✅ مؤهلة للدخول (تحليل آلي)'+(DATA.validated?'':' (تجريبي)'),w:'اللجنة موافقة والسعر في منطقة الدخول. ده تحليل مش أمر شراء، والقرار ليك'}}
@@ -1075,13 +1075,13 @@ function outcome(p,big){
   const lbl=rows.map((r,i)=>`<div style="height:${H}px;margin-bottom:${pad}px;display:flex;align-items:center;font-size:12px;color:var(--mu,#8b95a8)">${r[0]}</div>`).join('');
   const hgt=rows.length*(H+pad)-pad;
   return `<div class="out" style="margin:-2px 0 10px;padding:9px 10px;border-radius:14px;background:rgba(255,255,255,.04)">
-   <div style="font-size:13px;margin-bottom:7px">💰 حط <b style="color:var(--tx)">${num(R.v)} ج</b> (${R.q} سهم) من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}<span class="m" style="font-size:11.5px"> • الأرقام بالجنيه</span></div>
+   <div style="font-size:13px;margin-bottom:7px">💰 حط <b style="color:var(--tx)">${num(R.v)} ج</b> (${R.q} سهم) من ${num(cap())} ج${R.ok?'':' • العمولة كبيرة على المبلغ ده'}<span class="m" style="font-size:12px"> • الأرقام بالجنيه</span></div>
    <div style="display:flex;gap:8px;align-items:flex-start"><div style="flex:0 0 auto">${lbl}</div>
     <svg viewBox="0 0 ${W} ${hgt}" style="flex:1;min-width:0;height:${hgt}px" role="img" aria-label="لو ضرب الوقف ${Math.round(lose)} جنيه، لو وصل الهدف ${Math.round(win)} جنيه">
      <line x1="${mid}" y1="0" x2="${mid}" y2="${hgt}" stroke="rgba(255,255,255,.25)" stroke-dasharray="2 3"/>${bars}</svg></div>
    ${p.conf!=null?`<div class="m" style="margin-top:6px;font-size:12px">الثقة ${confBand(p.conf)} (حوالي ${L(p.conf+'%')} احتمال مكسب بعد العمولة) • النموذج بيفرق بين الفرص بشكل محدود، فالرقم تقريبي ومش مضمون${big?'. أسوأ من الوقف ممكن يحصل لو السهم فتح نازل تحته.':''}</div>`:''}
    ${(()=>{const lim=+(p.entry_max||p.entry),t=`شراء ${tk(p.symbol)} • الكمية ${R.q} سهم • أمر بسعر حد ${f(lim)} • صالح لجلسة واحدة • بعد التنفيذ: وقف ${f(+p.stop)} وهدف ${f(+p.target)}`;
-     return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.18);font-size:12px;line-height:1.8">📝 <b>أمر ثاندر الجاهز:</b> ${esc(t)}<div class="btns" style="margin-top:4px"><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-copy="${esc(t)}" onclick="event.stopPropagation();copy(this.dataset.copy)">انسخ الأمر</button></div><div class="m" style="font-size:11.5px">لو السهم فتح أعلى من ${f(lim)} ما تدخلش (قاعدة الفجوة). حط الأمر بالليل أو قبل الافتتاح.</div></div>`})()}</div>`}
+     return `<div style="margin-top:8px;padding:8px 10px;border-radius:12px;border:1px dashed rgba(255,255,255,.18);font-size:12px;line-height:1.8">📝 <b>أمر ثاندر الجاهز:</b> ${esc(t)}<div class="btns" style="margin-top:4px"><button class="btn ghost" style="padding:5px 10px;font-size:12px" data-copy="${esc(t)}" onclick="event.stopPropagation();copy(this.dataset.copy)">انسخ الأمر</button></div><div class="m" style="font-size:12px">لو السهم فتح أعلى من ${f(lim)} ما تدخلش (قاعدة الفجوة). حط الأمر بالليل أو قبل الافتتاح.</div></div>`})()}</div>`}
 /* ---------- how risky is entering THIS card right now: every part is shown, nothing hidden ---------- */
 function riskOf(p){
   const ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},mk=(DATA&&DATA.market)||{},W=(p.warn||[]).join(' '),C=p.committee||{};
@@ -1121,7 +1121,7 @@ function card(p,i,kind){
    ${insightStrip(p)}
    <div class="verdict ${V.cls}"><div>${V.t}<small>${esc(V.w)}</small></div></div>
    <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div>
-    <div><div class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</div><div class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':'سعر الإقفال'}</div><div class="m" style="font-size:11.5px;text-align:left">متأخر 15 د</div></div></div>
+    <div><div class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</div><div class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':'سعر الإقفال'}</div><div class="m" style="font-size:12px;text-align:left">متأخر 15 د</div></div></div>
    ${spark(p.symbol)}
    <div class="mid">${ring(p.conf)}
     <div class="facts"><div><span>احتمال تقفل مكسب ${qq('احتمال تقفل مكسب')}</span></div>
@@ -1181,16 +1181,16 @@ function renderDesk(){const el=$('desk');if(!el)return;const D=DESK;if(!D||!(D.d
 let SBD=null;
 async function loadBoard(){const d=await getJSON('scoreboard.json');if(d){SBD=d;renderBoard()}}
 function dayChangeCard(D){if(!D||!(D.lines||[]).length)return '';
-  return `<h2>📰 إيه اللي اتغير <small>${D.since?`من جلسة ${esc(D.since)} لـ ${esc((D.cur||{}).date||'')}`:esc((D.cur||{}).date||'')}</small></h2><div class="glass note"><ul style="margin:0;padding-inline-start:18px;font-size:13px;line-height:1.9">${D.lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="m" style="font-size:11.5px;margin-top:6px">${esc(D.note_ar||'')} <b>جديدة ولسه تحت التجربة.</b></div></div>`}
+  return `<h2>📰 إيه اللي اتغير <small>${D.since?`من جلسة ${esc(D.since)} لـ ${esc((D.cur||{}).date||'')}`:esc((D.cur||{}).date||'')}</small></h2><div class="glass note"><ul style="margin:0;padding-inline-start:18px;font-size:13px;line-height:1.9">${D.lines.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><div class="m" style="font-size:12px;margin-top:6px">${esc(D.note_ar||'')} <b>جديدة ولسه تحت التجربة.</b></div></div>`}
 function renderBoard(){const el=$('sboard'),B=SBD;if(!el)return;if(!B||!(B.rows||[]).length){el.innerHTML='';return}
   const fmt=(v,u)=>v==null?'—':L((u==='%'&&v>0?'+':'')+v+(u||''));
   const ic={none:'⚪',early:'⏳',ahead:'🟢',behind:'🔴'};
-  el.innerHTML=dayChangeCard(B.daychange)+`<h2>🏅 سجل الفريق</h2><div class="glass note"><div class="m" style="font-size:12.5px;line-height:1.8;margin-bottom:4px">${esc(B.head_ar||'')}</div>
+  el.innerHTML=dayChangeCard(B.daychange)+`<h2>🏅 سجل الفريق</h2><div class="glass note"><div class="m" style="font-size:13px;line-height:1.8;margin-bottom:4px">${esc(B.head_ar||'')}</div>
    ${B.rows.map(r=>{const pr=Math.min(100,Math.round((r.n||0)/(r.need||30)*100));
     return `<div class="row" style="display:block;padding:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${ic[r.status]||''} ${esc(r.who)}</b><span class="m" style="font-size:12px;white-space:nowrap">${L(r.n||0)} من ${L(r.need||30)}${r.pending?` • ${L(r.pending)} مستني`:''}</span></div>
      <div class="m" style="font-size:12px;line-height:1.7">${esc(r.what)}</div>
      <div style="height:5px;border-radius:4px;background:rgba(255,255,255,.08);margin:5px 0" role="img" aria-label="العينة ${pr}% من الحد الأدنى"><i style="display:block;height:100%;width:${pr}%;border-radius:4px;background:${r.status==='behind'?'#f43f5e':r.status==='ahead'?'#22c55e':'#e3b04b'}"></i></div>
-     <div style="font-size:12.5px">${r.n?`الرقم ${fmt(r.value,r.unit)} • المقارنة ${fmt(r.base,r.unit)} • `:''}${esc(r.verdict_ar)}</div>${r.now_ar?`<div class="m" style="font-size:12px;line-height:1.7">${esc(r.now_ar)}</div>`:''}</div>`}).join('')}
+     <div style="font-size:13px">${r.n?`الرقم ${fmt(r.value,r.unit)} • المقارنة ${fmt(r.base,r.unit)} • `:''}${esc(r.verdict_ar)}</div>${r.now_ar?`<div class="m" style="font-size:12px;line-height:1.7">${esc(r.now_ar)}</div>`:''}</div>`}).join('')}
    <div class="m" style="font-size:12px;margin-top:6px">${esc(B.note_ar||'')}</div></div>`}
 /* ---------- الرئيسية: one glance at every tab, each card opens its tab ---------- */
 function goTab(v,after){if(VT[v]){go(v);if(after)setTimeout(after,60)}}
@@ -1215,7 +1215,7 @@ async function renderDash(){
   const ic=M.index_change_pct;
   const hero=`<div class="dhero"><div class="t">${ic!=null?`السوق النهارده ${ic>=0?'طلع':'نزل'} ${L(sgp(ic,2))} • <span class="${reg[1]}">${((ic>=0&&M.regime==='bear')||(ic<0&&M.regime==='bull'))?'بس ':''}${reg[0].replace('الاتجاه','الاتجاه العام')}</span>`:'السوق'}</div>
     <div class="sm">${S.t} • <span class="ltr nw" aria-label="صاعد ${M.advancers??'—'} وهابط ${M.decliners??'—'}">▲${M.advancers??'—'}&nbsp;&nbsp;▼${M.decliners??'—'}</span>${ex.gate_closed?' • النظام قافل الدخول':buys.length?` • ${L(buys.length)} فرصة مؤهلة`:''}</div></div>`;
-  const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}${top.length?`<button class="lnk" data-trk5="1" style="font-size:12.5px;margin:0 0 6px">${top.every(x=>fcTrkOn(x.s,FC.tonight.date))?'📌 بتتابع الخمسة دول في صفقاتي':'📌 تابع الخمسة دول وشوف هيطلعوا صح ولا لأ'}</button>`:''}
+  const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}${top.length?`<button class="lnk" data-trk5="1" style="font-size:13px;margin:0 0 6px">${top.every(x=>fcTrkOn(x.s,FC.tonight.date))?'📌 بتتابع الخمسة دول في صفقاتي':'📌 تابع الخمسة دول وشوف هيطلعوا صح ولا لأ'}</button>`:''}
      <div class="fcl">${top.map(x=>fcRow(x,'5',M5)).join('')}</div>${fcTruth('5',1)}</div>`
     :`<div class="glass dfc"><h4>🔮 التوقع بالأرقام</h4><p class="m">${FC?(FC.study_only?`النموذج جاهز (السعر وقع جوه مداه في ${L(Math.round((r5||{}).cover80_pct))} من 100 مرة على سنين ما اتدربش عليها)، وأول أرقام للأسهم بتطلع بعد إقفال الجلسة الجاية.`:'مفيش أرقام الليلة: بيانات الجلسة ناقصة، فمش هنعرض ترتيب على عينة صغيرة.'):NETFAIL?'📴 التوقعات محتاجة نت عشان تتحمّل أول مرة. افتحها تاني لما النت يرجع.':SIGFAIL?'📶 التوقعات ما اتحملتش لأن الاتصال بطيء. بجرب تاني لوحدي كل دقيقة.':'<span class="sk" style="display:block;height:18px;margin:6px 0"></span>'.repeat(5)}</p><button class="btn" data-go="fc" style="width:100%">افتح التوقعات</button></div>`;
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
@@ -1241,8 +1241,8 @@ function poolNote(J,t){const pc_=J&&J.pool_check,p=t&&t.pool;let h='';
   // 2.21.0: a later night run with a partial pool does not undo a list already booked for the SAME session on the
   // whole market: then the warning was only noise ("data missing" above a complete list), so it is not shown
   const fullSame=t&&pc_&&pc_.date===t.date&&p&&p.of&&p.n>=0.6*p.of;
-  if(pc_&&pc_.ok===false&&(!t||pc_.date>=t.date)&&!fullSame)h+=`<div class="glass note" style="font-size:12.5px">⏳ <b>بيانات الليلة لسه ناقصة:</b> ${L(pc_.n)} سهم بس من ${L(pc_.of)} عندهم سعر إقفال ${esc(pc_.date)}. ترتيب الأسهم جوه عينة صغيرة كده مش عادل، فمش هنسجّل ولا نعرض قايمة جديدة منها${t?(p&&p.of&&p.n>=0.6*p.of?'، والقايمة اللي تحت هي آخر قايمة اتحسبت على السوق كله':'. <b>القايمة اللي تحت اتحسبت قبل الفحص ده، فغالبًا من نفس العينة الناقصة؛ خد بالقايمة اللي اتسجلت للحساب</b>'):''}.</div>`;
-  if(p&&p.of)h+=`<div class="m" style="font-size:11.5px;margin:0 2px 8px">🔢 القايمة دي اتحسبت على ${L(p.n)} سهم من ${L(p.of)} عندهم سعر الإقفال${p.n<p.of?' (الباقي ناقصه سعر الجلسة أو مش سايل كفاية)':''}.</div>`;
+  if(pc_&&pc_.ok===false&&(!t||pc_.date>=t.date)&&!fullSame)h+=`<div class="glass note" style="font-size:13px">⏳ <b>بيانات الليلة لسه ناقصة:</b> ${L(pc_.n)} سهم بس من ${L(pc_.of)} عندهم سعر إقفال ${esc(pc_.date)}. ترتيب الأسهم جوه عينة صغيرة كده مش عادل، فمش هنسجّل ولا نعرض قايمة جديدة منها${t?(p&&p.of&&p.n>=0.6*p.of?'، والقايمة اللي تحت هي آخر قايمة اتحسبت على السوق كله':'. <b>القايمة اللي تحت اتحسبت قبل الفحص ده، فغالبًا من نفس العينة الناقصة؛ خد بالقايمة اللي اتسجلت للحساب</b>'):''}.</div>`;
+  if(p&&p.of)h+=`<div class="m" style="font-size:12px;margin:0 2px 8px">🔢 القايمة دي اتحسبت على ${L(p.n)} سهم من ${L(p.of)} عندهم سعر الإقفال${p.n<p.of?' (الباقي ناقصه سعر الجلسة أو مش سايل كفاية)':''}.</div>`;
   return h}
 /* 2.21.0 team capability: تنبؤ grades its own record against its own promises (engine/jumpcast.luck) */
 function castLuck(v){if(!v||v.p_low_pct==null||!v.luck_n)return '';const lo=v.p_low_pct,hi=v.p_high_pct;
@@ -1262,8 +1262,8 @@ function castDiff(J){const D=((J&&J.days)||[]).filter(d=>d&&!d.void&&d.date&&(d.
   for(let i=1;i<D.length;i++){const d=D[i];if(!d.done)continue;const before=new Set(sy(D[i-1]));for(const x of d.picks||[]){if(!x||!x.s||x.hit==null)continue;const k=before.has(x.s)?'rep':'neu';st[k].n++;if(x.hit)st[k].h++}}
   return {prev:prevD.date,neu:cur.filter(s=>!pv.includes(s)),kept:cur.filter(s=>pv.includes(s)),out:pv.filter(s=>!cur.includes(s)),st}}
 function castDiffHTML(J){const c=castDiff(J);if(!c)return'';const nm=a=>a.length?a.map(s=>esc(tk(s))).join('، '):'—',S=c.st,n=S.rep.n+S.neu.n;
-  const tally=n?`<div class="m" style="font-size:11.5px;margin-top:4px">📊 من أول يوم: الأسهم اللي فضلت في القايمة يومين ورا بعض قفزت ${L(S.rep.h)} من ${L(S.rep.n)}، والجديدة ${L(S.neu.h)} من ${L(S.neu.n)}. ${n<60?'لسه بدري جدًا (محتاج 60 سهم على الأقل)، فدي ملاحظة مش قاعدة.':'دي ملاحظة لسه ما اتثبتتش، ومش بتغيّر أي قاعدة.'}</div>`:'';
-  return `<div class="glass note cdf" style="font-size:12.5px"><b>🔁 إيه اللي اتغير عن قايمة ${esc(dayAr(c.prev))}؟</b><div class="cdf-r"><span class="up">جديد (${L(c.neu.length)})</span> ${nm(c.neu)}</div><div class="cdf-r"><span>فضل (${L(c.kept.length)})</span> ${nm(c.kept)}</div><div class="cdf-r"><span class="dn">خرج (${L(c.out.length)})</span> ${nm(c.out)}</div>${tally}</div>`}
+  const tally=n?`<div class="m" style="font-size:12px;margin-top:4px">📊 من أول يوم: الأسهم اللي فضلت في القايمة يومين ورا بعض قفزت ${L(S.rep.h)} من ${L(S.rep.n)}، والجديدة ${L(S.neu.h)} من ${L(S.neu.n)}. ${n<60?'لسه بدري جدًا (محتاج 60 سهم على الأقل)، فدي ملاحظة مش قاعدة.':'دي ملاحظة لسه ما اتثبتتش، ومش بتغيّر أي قاعدة.'}</div>`:'';
+  return `<div class="glass note cdf" style="font-size:13px"><b>🔁 إيه اللي اتغير عن قايمة ${esc(dayAr(c.prev))}؟</b><div class="cdf-r"><span class="up">جديد (${L(c.neu.length)})</span> ${nm(c.neu)}</div><div class="cdf-r"><span>فضل (${L(c.kept.length)})</span> ${nm(c.kept)}</div><div class="cdf-r"><span class="dn">خرج (${L(c.out.length)})</span> ${nm(c.out)}</div>${tally}</div>`}
 async function renderCast(){
   const el=$('cast');if(!el)return;
   if(!JC){const d=await getJSON('jumpcast.json');if(d)JC=d}
@@ -1273,15 +1273,15 @@ async function renderCast(){
     <div class="jk"><div><b>${pc(S.base_rate_pct)}</b><span>أي سهم بيقفز 5%+ في يوم عادي</span></div><div><b class="up">${pc(T.hit_pct)}</b><span>أعلى ${L(S.per_day||8)} أسهم عند النموذج</span></div><div><b>${L((T.lift||'—')+'x')}</b><span>أحسن من العشوائي</span></div></div>
     <div class="why">اتدرب على البيانات لحد ${esc(S.trained_until||'')} واتجرب على ${L(S.oos_days||0)} يوم بعدها ما شافهاش (AUC ${L(S.auc)}). ${T.gap_share_pct!=null?`<b>بس انتبه:</b> حوالي ${L(T.gap_share_pct+'%')} من القفزة بتحصل في <b>سعر الفتح</b>، يعني قبل ما تلحق تشتري.`:''} لو اشتريت الأسهم دي على الفتح وبعت على الإقفال كان متوسطك ${pc(T.avg_open_close_pct)}، وبعد العمولة ${pc(T.net_open_close_pct)} في اليوم${T.t_net!=null?` (t ${L(T.t_net)})`:''}. ${(T.net_open_close_pct||0)>0&&(T.t_net||0)>=2?'ده مكسب واضح بعد العمولة.':'يعني التنبؤ صح أكتر من الصدفة، لكن الكسب منه بعد العمولة مش مضمون.'}</div></div>`
     :`<div class="glass note m">النموذج لسه بيتدرب في البحث الليلي، وأول تنبؤ هيطلع بعد أول إقفال بعدها.</div>`;
-  const list=poolNote(J,t)+(t&&t.picks&&t.picks.length?`<div class="m" style="font-size:12.5px;margin:4px 2px 8px">⏱️ التنبؤ للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>. القفزة بتتقاس من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>`+(t.booked&&t.booked.length?`<div class="glass note" style="font-size:12.5px">📌 <b>القايمة اللي هتتحاسب للجلسة دي اتسجلت بعد الإقفال على طول، وهي مختلفة عن اللي تحت:</b> ${t.booked.map(s=>esc(tk(s))).join('، ')}. السجل بيتكتب مرة واحدة في اليوم وما بيتعدلش، عشان الحكم يبقى أمين. القايمة اللي تحت دي من آخر تحديث (نموذج أحدث أو بيانات اتغيرت) وهي للعلم بس.</div>`:'')+castDiffHTML(J)+t.picks.map((x,i)=>{const c=x.chance_pct||0,b=x.base_pct||0,w=x.why||{};
+  const list=poolNote(J,t)+(t&&t.picks&&t.picks.length?`<div class="m" style="font-size:13px;margin:4px 2px 8px">⏱️ التنبؤ للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>. القفزة بتتقاس من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>`+(t.booked&&t.booked.length?`<div class="glass note" style="font-size:13px">📌 <b>القايمة اللي هتتحاسب للجلسة دي اتسجلت بعد الإقفال على طول، وهي مختلفة عن اللي تحت:</b> ${t.booked.map(s=>esc(tk(s))).join('، ')}. السجل بيتكتب مرة واحدة في اليوم وما بيتعدلش، عشان الحكم يبقى أمين. القايمة اللي تحت دي من آخر تحديث (نموذج أحدث أو بيانات اتغيرت) وهي للعلم بس.</div>`:'')+castDiffHTML(J)+t.picks.map((x,i)=>{const c=x.chance_pct||0,b=x.base_pct||0,w=x.why||{};
       return `<div class="glass jc"><div class="row2"><span class="nm">${L(i+1)}. ${tk(x.s)}</span><span class="pc">${pc(x.chance_pct)}</span></div>
        <div class="bar" role="img" aria-label="فرصة القفزة ${c}% مقابل ${b}% لأي سهم"><i style="width:${Math.min(100,c*2)}%"></i><b style="left:${Math.min(100,b*2)}%"></b></div>
-       <div class="m" style="font-size:11.5px">فرصة إنه يقفل بكره +5% أو أكتر، والخط الرمادي فرصة أي سهم <span class="nw">(${pc(b)})</span></div>${oddMove(x)?`<div class="m jodd" style="font-size:11.5px;color:var(--y,#e0b64a)">⚠️ ${esc(oddMove(x))}</div>`:''}${x.booked_pct!=null?`<div class="m" style="font-size:11.5px">📌 النسبة اللي اتسجلت للحكم بعد الإقفال: <b>${pc(x.booked_pct)}</b> (اللي فوق من تحديث أحدث للنموذج)</div>`:''}
+       <div class="m" style="font-size:12px">فرصة إنه يقفل بكره +5% أو أكتر، والخط الرمادي فرصة أي سهم <span class="nw">(${pc(b)})</span></div>${oddMove(x)?`<div class="m jodd" style="font-size:12px;color:var(--y,#e0b64a)">⚠️ ${esc(oddMove(x))}</div>`:''}${x.booked_pct!=null?`<div class="m" style="font-size:12px">📌 النسبة اللي اتسجلت للحكم بعد الإقفال: <b>${pc(x.booked_pct)}</b> (اللي فوق من تحديث أحدث للنموذج)</div>`:''}
        <div class="ch"><span>متوسط بكره ${pc(x.avg_next_pct)}</span><span>من الفتح للإقفال ${pc(x.avg_open_close_pct)}</span>${w.r1!=null?`<span>النهارده ${L((w.r1>0?'+':'')+w.r1+'%')}</span>`:''}${w.vol_x!=null?`<span>حجم ${L(w.vol_x+'x')} المتوسط</span>`:''}${w.rsi!=null?`<span>RSI ${L(w.rsi)}</span>`:''}${w.d_hi20!=null?`<span>من قمة 20 يوم ${L(w.d_hi20+'%')}</span>`:''}</div></div>`}).join('')
     :`<div class="glass empty m">${S.auc?'مفيش قايمة الليلة لسه. القايمة بتطلع بعد إقفال كل جلسة.':''}</div>`);
   const rec=live.picks?`<div class="glass note"><b>📒 السجل الحقيقي من أول يوم</b><div class="jk"><div><b>${L(live.days)}</b><span>يوم اتحكم عليه</span></div><div><b class="${(live.hit_pct||0)>=(live.expected_pct||0)?'up':'dn'}">${pc(live.hit_pct)}</b><span>قفزوا فعلًا (${L(live.hits)} من ${L(live.picks)})</span></div><div><b>${pc(live.expected_pct)}</b><span>اللي النموذج كان متوقعه</span></div></div>${live.days<20?'<div class="m" style="font-size:12px">لسه بدري: محتاج 20 يوم على الأقل قبل ما نحكم.</div>':''}${castLuck(live)}</div>`:'';
   const EX=(DATA&&DATA.agents&&DATA.agents.executive)||{},gc=EX.gate_closed,gr=((EX.decisions||[]).find(d=>d.gated&&d.reason)||{}).reason;
-  el.innerHTML=(gc&&t&&(t.picks||[]).length?`<div class="glass note" style="font-size:12.5px">🚦 <b>فرص النهارده مقفولة</b>${gr?`: ${esc(gr)}`:''}، فالنظام مش بيدخل صفقات جديدة. القايمة دي معلومة إحصائية بس ومش بتفتح الباب ده.</div>`:'')+list+study+rec+`<div class="m" style="font-size:11.5px;margin:8px 2px">ده تنبؤ إحصائي من السعر والحجم بس، مش توصية شراء. الأسهم اللي بتقفز ممكن تفتح عالي جدًا أو تقع تاني يوم.</div>`;
+  el.innerHTML=(gc&&t&&(t.picks||[]).length?`<div class="glass note" style="font-size:13px">🚦 <b>فرص النهارده مقفولة</b>${gr?`: ${esc(gr)}`:''}، فالنظام مش بيدخل صفقات جديدة. القايمة دي معلومة إحصائية بس ومش بتفتح الباب ده.</div>`:'')+list+study+rec+`<div class="m" style="font-size:12px;margin:8px 2px">ده تنبؤ إحصائي من السعر والحجم بس، مش توصية شراء. الأسهم اللي بتقفز ممكن تفتح عالي جدًا أو تقع تاني يوم.</div>`;
 }
 /* ---------- 1.5 توقع بكرة: every liquid stock's calibrated chance to beat the market next session, with the
    error rate the model really had on 8 years it never trained on (engine/nextday.py) ---------- */
@@ -1303,13 +1303,13 @@ async function renderNext(){
   if(t&&(t.preds||[]).length){
     const P=t.preds,N=S.top_n||10,rows=NDT==='top'?P.slice(0,N):NDT==='bottom'?P.slice(-N).reverse():P;
     const lo=30,hi=70,x=v=>Math.max(0,Math.min(100,(v-lo)/(hi-lo)*100));
-    list+=`<div class="m" style="font-size:12.5px;margin:4px 2px 8px">⏱️ التوقع للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>، من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>
+    list+=`<div class="m" style="font-size:13px;margin:4px 2px 8px">⏱️ التوقع للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>، من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>
      <div class="ndtabs" data-noswipe><button data-k="top" class="${NDT==='top'?'on':''}">الأقرب يغلب السوق</button><button data-k="bottom" class="${NDT==='bottom'?'on':''}">الأضعف (ابعد عنهم)</button><button data-k="all" class="${NDT==='all'?'on':''}">كل الأسهم (${L(P.length)})</button></div>
      <div class="glass" style="padding:4px 14px">${rows.map(r=>{const c=r.beat,good=c>=base;return `<div class="ndr" data-sym="${esc(r.s)}"><span class="n">${L(r.rank)}</span>
        <div><b>${esc(tk(r.s))}</b>${r.lock==='up'?`<span class="ndlk">🔒 قافل على الحد +${L(r.lim||'')}%</span>`:r.lock==='dn'?`<span class="ndlk dn">قافل على الحد −${L(r.lim||'')}%</span>`:''}<div class="ndbar" role="img" aria-label="فرصة يغلب السوق ${c}% والسهم العادي ${base}%${r.lo!=null?`، ومداها بين ${r.lo}% و${r.hi}% حسب السنة`:''}">${r.lo!=null?`<u style="inset-inline-start:${x(r.lo)}%;width:${x(r.hi)-x(r.lo)}%"></u>`:''}<i style="${good?`inset-inline-start:${x(base)}%;width:${x(c)-x(base)}%;background:var(--g)`:`inset-inline-start:${x(c)}%;width:${x(base)-x(c)}%;background:var(--r)`}"></i><b style="inset-inline-start:${x(base)}%"></b></div>
        <div class="ndsub"><span>${ICO.up}يطلع بكرة <b>${pc(r.up)}</b> <i>(أي سهم ${pc(U?U.base_pct:null)})</i></span>${r.lo!=null?`<span>المدى <b>${pc(r.lo)} لـ ${pc(r.hi)}</b></span>`:''}</div></div><span class="p ${good?'up':'dn'}"><b>${pc(c)}</b><small>يغلب السوق</small></span></div>`}).join('')}</div>
-     ${rows.length>1&&rows.every(r=>r.beat===rows[0].beat)?`<div class="m" style="font-size:11.5px;margin:6px 2px 0">كلهم نفس الفرصة لأن النموذج مابيفرّقش بينهم بدقة أكتر من كده (الترتيب جواهم من النموذج نفسه).</div>`:''}
-     <div class="m" style="font-size:11.5px;margin:6px 2px 12px">الرقم الكبير = فرصة إن السهم يقفل بكرة أحسن من نص أسهم السوق. الخط الرمادي = فرصة أي سهم (${pc(base)}). الأخضر يمين الخط يعني أحسن من العشوائي.${P.some(r=>r.lo!=null)?` الضل الفاتح = مدى الغلط: الأسهم اللي خدت رقم قريب من ده في السنين اللي فاتت غلبت السوق ما بين أسوأ سنة وأحسن سنة.`:''}${P.some(r=>r.lock==='up')?` 🔒 يعني السهم قفل على حده الأعلى النهارده، فغالبًا مفيش بايع بالسعر ده، وصعب تشتريه بيه.`:''}</div>`;
+     ${rows.length>1&&rows.every(r=>r.beat===rows[0].beat)?`<div class="m" style="font-size:12px;margin:6px 2px 0">كلهم نفس الفرصة لأن النموذج مابيفرّقش بينهم بدقة أكتر من كده (الترتيب جواهم من النموذج نفسه).</div>`:''}
+     <div class="m" style="font-size:12px;margin:6px 2px 12px">الرقم الكبير = فرصة إن السهم يقفل بكرة أحسن من نص أسهم السوق. الخط الرمادي = فرصة أي سهم (${pc(base)}). الأخضر يمين الخط يعني أحسن من العشوائي.${P.some(r=>r.lo!=null)?` الضل الفاتح = مدى الغلط: الأسهم اللي خدت رقم قريب من ده في السنين اللي فاتت غلبت السوق ما بين أسوأ سنة وأحسن سنة.`:''}${P.some(r=>r.lock==='up')?` 🔒 يعني السهم قفل على حده الأعلى النهارده، فغالبًا مفيش بايع بالسعر ده، وصعب تشتريه بيه.`:''}</div>`;
   }else list+=`<div class="glass empty m">مفيش توقع الليلة لسه. التوقع بيتسجل بعد إقفال كل جلسة، وبيتحاسب تاني يوم.</div>`;
   const R=B.reliability||[],w=300,h=170,pad=26,sx=v=>pad+(v-30)/40*(w-pad-8),sy=v=>h-pad-(v-30)/40*(h-pad-8);
   const rel=R.length?`<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="المعايرة: النسبة اللي قالها النموذج قصاد اللي حصل فعلا" style="max-width:420px;display:block;margin:6px auto">
@@ -1325,16 +1325,16 @@ async function renderNext(){
    <table class="ndyr"><thead><tr><th>السنة</th><th>أعلى ${L(S.top_n||10)} غلبوا</th><th>أي سهم</th><th>قوة الترتيب</th></tr></thead><tbody>${Y.map(([y,v])=>`<tr><td>${L(y)}</td><td class="${v.top_hit_pct>=v.base_pct?'up':'dn'}">${pc(v.top_hit_pct)}</td><td>${pc(v.base_pct)}</td><td>${L(v.ic)}</td></tr>`).join('')}</tbody></table>
    <div class="why" style="margin-top:8px"><b>تقدر تكسب منه لوحده؟</b> لو اشتريت أعلى ${L(S.top_n||10)} من الفتح وبعتهم آخر اليوم، المتوسط كان ${pc(B.top_open_close_pct)} قبل العمولة و<b class="dn">${pc(B.top_open_close_net_pct)}</b> بعد عمولة ثاندر (${pc(S.fee_rt_pct)} رايح جاي). يعني <b>مينفعش مضاربة يومية بيه لوحده</b>. استخدمه ترجيح بين أسهم انت شايفها أصلا، وابعد عن آخر القايمة.</div>
    ${U?`<div class="why" style="margin-top:8px"><b>"هيطلع ولا لأ؟"</b> أصعب: أي سهم بيطلع في ${pc(U.base_pct)} من الأيام، والنموذج صح ${pc(U.acc_pct)} في الكلام ده لأنه بيقول "مش هيطلع" أغلب الوقت. قوة ترتيبه ضعيفة (${L(U.ic_mean)} من 1)، فالرقم ده بيقولك اتجاه اليوم أكتر من السهم.</div>`:''}
-   <div class="m" style="font-size:11.5px;margin-top:8px">الطريقة: بنرتّب الأسهم كل يوم على ${S.n_feats?L(S.n_feats)+' ':''}مؤشر من السعر والحجم${S.method&&/price-limit/.test(S.method)?' وموقع السهم من حد السعر اليومي (±5% أو ±10% أو ±20%)':''}، وانحدار لوجستي بيتدرب من جديد كل سنة مع عزل ${L(S.embargo||5)} جلسات بين التدريب والاختبار، والنسب متعايرة على السنة اللي قبلها اللي ما اتدربش عليها. آخر تدريب: ${L(esc(S.trained_until||''))}.</div></div>`;
+   <div class="m" style="font-size:12px;margin-top:8px">الطريقة: بنرتّب الأسهم كل يوم على ${S.n_feats?L(S.n_feats)+' ':''}مؤشر من السعر والحجم${S.method&&/price-limit/.test(S.method)?' وموقع السهم من حد السعر اليومي (±5% أو ±10% أو ±20%)':''}، وانحدار لوجستي بيتدرب من جديد كل سنة مع عزل ${L(S.embargo||5)} جلسات بين التدريب والاختبار، والنسب متعايرة على السنة اللي قبلها اللي ما اتدربش عليها. آخر تدريب: ${L(esc(S.trained_until||''))}.</div></div>`;
   const recd=live.days?`<h2>السجل الحقيقي من أول يوم</h2><div class="glass note"><div class="ndk"><div><b>${L(live.days)}</b><span>يوم اتحكم عليه</span></div><div><b class="${(live.top_hit_pct||0)>=base?'up':'dn'}">${pc(live.top_hit_pct)}</b><span>أعلى ${L(S.top_n||10)} غلبوا السوق (${L(live.top_hits)} من ${L(live.top_picks)})</span></div><div><b>${pc(live.said_pct)}</b><span>النموذج كان قايل</span></div></div>
     <div class="why">ده بيتسجل كل ليلة قبل الجلسة وبيتحاسب بعدها، فمحدش يقدر يعدّله. ${live.days<30?`لسه بدري: ${L(live.days)} يوم قليلين أوي على حكم، أقل حاجة ${L(30)} يوم.`:''}</div></div>`
-    :`<h2>السجل الحقيقي</h2><div class="glass note m" style="font-size:12.5px">أول توقع بيتسجل الليلة ويتحاسب بعد الجلسة الجاية. هنا هتشوف الغلط الحقيقي يوم بيوم جنب الاختبار.</div>`;
+    :`<h2>السجل الحقيقي</h2><div class="glass note m" style="font-size:13px">أول توقع بيتسجل الليلة ويتحاسب بعد الجلسة الجاية. هنا هتشوف الغلط الحقيقي يوم بيوم جنب الاختبار.</div>`;
   if(NDF===null){NDF=0;getJSON('nextday_filter_test.json').then(d=>{if(d){NDF=d;renderNext()}})}
   const FV=(NDF&&NDF.variants)||[],fb=FV.find(x=>x.key==='base');
   const filt=FV.length&&fb?`<h2>جربناه فلتر على دخول النظام</h2><div class="glass note"><div class="why" style="margin-bottom:8px">اتجرب سنة بسنة من ${L(NDF.first_year)} على صفقات النظام نفسها بعد العمولة (رأس مال ${L(Number(NDF.capital).toLocaleString('en-US'))} ج، ${NDF.slots==2?'صفقتين':L(NDF.slots)+' صفقات'} في نفس الوقت). ولا طريقة غلبت النظام زي ما هو، فالنظام <b>ما اتغيرش</b>.</div>
     <table class="ndyr"><thead><tr><th>الطريقة</th><th>في السنة</th><th>سنين كسبانة</th><th>أسوأ هبوط</th></tr></thead><tbody>${FV.map(v=>`<tr${v.key===NDF.adopted?' style="font-weight:600"':''}><td>${esc(v.ar)}</td><td class="${v.cagr_pct>=fb.cagr_pct?'':'dn'}">${pc(v.cagr_pct)}</td><td>${L(v.positive)}/${L(v.years)}</td><td>${pc(v.worst_dd_pct)}</td></tr>`).join('')}</tbody></table>
-    <div class="m" style="font-size:11.5px;margin-top:6px">اختبار يوم ${L(esc(NDF.tested))} على أسعار لحد ${L(esc(NDF.prices_to))}، والسنين الكاملة بس في الحساب.</div></div>`:'';
-  el.innerHTML=hero+list+recd+study+filt+`<div class="m" style="font-size:11.5px;margin:8px 2px">ده معلومة إحصائية، مش ترشيح شراء، وما بيفتحش صفقات. قواعد النظام ومحرك الفلوس زي ما هم.</div>`;
+    <div class="m" style="font-size:12px;margin-top:6px">اختبار يوم ${L(esc(NDF.tested))} على أسعار لحد ${L(esc(NDF.prices_to))}، والسنين الكاملة بس في الحساب.</div></div>`:'';
+  el.innerHTML=hero+list+recd+study+filt+`<div class="m" style="font-size:12px;margin:8px 2px">ده معلومة إحصائية، مش ترشيح شراء، وما بيفتحش صفقات. قواعد النظام ومحرك الفلوس زي ما هم.</div>`;
   el.querySelectorAll('.ndtabs button').forEach(b=>b.onclick=()=>{buzz();NDT=b.dataset.k;renderNext()});
   el.querySelectorAll('.ndr[data-sym]').forEach(r=>r.onclick=()=>{try{if(typeof openStock==='function')openStock(r.dataset.sym)}catch(e){}});
 }
@@ -1589,12 +1589,12 @@ function salimIdeas(){/* 2.29.0: his ideas apply themselves when the page has a 
     :A?`<div class="m" style="font-size:12px;margin-top:4px">✓ قلتله «بلاش»، وهيشيلها في جولته الجاية</div>`:`<button class="lnk" style="margin-top:2px" data-dsend="[سليم @${esc(p.id)}] مش موافق">✗ بلاش الفكرة دي</button>`};
   return `<div class="glass note">
    ${TD?`<div class="m" style="font-size:12px;margin-bottom:6px">💡 أفكار النهارده: <b class="ltr">${NT}</b> • اتطبقت لوحدها <b class="ltr">${DONE.length}</b> • اتعملت في الكود <b class="ltr">${BUILT}</b></div>`:''}
-   ${DONE.length?`<b style="font-size:13.5px">✅ طبّقها بنفسه على التطبيق</b>${DONE.slice(0,5).map(p=>`<div class="row" style="display:block"><div>${ic(p)} ${esc(p.title)}</div>
+   ${DONE.length?`<b style="font-size:14px">✅ طبّقها بنفسه على التطبيق</b>${DONE.slice(0,5).map(p=>`<div class="row" style="display:block"><div>${ic(p)} ${esc(p.title)}</div>
      <small class="m" style="display:block">${p.fix&&FX[p.fix]?'اللي اتغير: '+esc(FX[p.fix])+' • ':''}${esc(p.closed||'')}</small></div>`).join('')}
      <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px"><button class="btn ghost" data-dsend="[سليم] رجّع">↩️ رجّع آخر تغيير</button><button class="btn ghost" data-sfoff="1">${off?'🎨 رجّع تغييراته على موبايلي':'🎨 شيل تغييراته من موبايلي بس'}</button></div>`:''}
-   ${NEW.length?`<b style="font-size:13.5px;display:block;margin-top:8px">⏭️ جديدة (${L(NEW.length)})</b><div class="m" style="font-size:12px">هيطبقها بنفسه في جولته الجاية لو ليها تصليح جاهز، والباقي يدخل طابور الكود.</div>
+   ${NEW.length?`<b style="font-size:14px;display:block;margin-top:8px">⏭️ جديدة (${L(NEW.length)})</b><div class="m" style="font-size:12px">هيطبقها بنفسه في جولته الجاية لو ليها تصليح جاهز، والباقي يدخل طابور الكود.</div>
      ${NEW.slice(0,4).map(p=>`<div class="row" style="display:block"><div>${ic(p)} ${esc(p.title)}</div><small class="m" style="display:block">${esc(p.evidence||'')}${p.src?' • المصدر: '+esc(p.src):''}</small>${veto(p)}</div>`).join('')}`:''}
-   ${Q.length?`<b style="font-size:13.5px;display:block;margin-top:8px">🛠️ في طابور الكود (${L(Q.length)})</b><div class="m" style="font-size:12px">دي محتاجة تعديل في كود الصفحة نفسه، فبتتعمل في أقرب تحديث للكود من غير ما تستنى رأيك.</div>
+   ${Q.length?`<b style="font-size:14px;display:block;margin-top:8px">🛠️ في طابور الكود (${L(Q.length)})</b><div class="m" style="font-size:12px">دي محتاجة تعديل في كود الصفحة نفسه، فبتتعمل في أقرب تحديث للكود من غير ما تستنى رأيك.</div>
      ${Q.slice(0,6).map(p=>`<div class="row" style="display:block"><div>${ic(p)} ${esc(p.title)}</div><small class="m" style="display:block">${esc(p.evidence||'')}${p.src?' • المصدر: '+esc(p.src):''}</small>${veto(p)}</div>`).join('')}`
      :NEW.length?'':'<div class="m" style="font-size:13px;line-height:1.7">مفيش أفكار في الطابور دلوقتي. سليم بيكمّل فحص التطبيق وأبحاثه، وأول ما يطلع بفكرة يطبقها بنفسه لو ليها تصليح جاهز.</div>'}
    <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">سليم بيطبق بنفسه الأفكار اللي ليها تصليح جاهز ومتجرب في الصفحة، وكل تغيير بيترجع بزرار. مش محتاج موافقتك، ولو فكرة مش عاجباك دوس «بلاش».</div></div>`}
@@ -1746,7 +1746,7 @@ function designBox(){const D=(EMP||{}).design;if(!D||!D.audit)return '';const A=
      ${p.status==='معروض عليك'?`<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-dsend="[سليم @${esc(p.id)}] موافق">👍 موافق</button><button class="btn ghost" data-dsend="[سليم @${esc(p.id)}] مش موافق">مش موافق</button><button class="btn ghost" data-dsend="[سليم @${esc(p.id)}] كمّل شغلك وشوف أفكار تانية">▶️ كمّل وشوف أفكار تانية</button></div>`:''}</div>`).join('')}</div>`:''}
    ${LB.length?`<div style="margin-top:10px"><b style="font-size:13px">📚 أبحاث التصميم اللي ذاكرها</b>${LB.map(x=>`<details class="row" style="display:block"><summary>${esc(x.topic)} <small class="m">(${esc(x.date||'')} • ${L((x.sources||[]).length)} مصدر)</small></summary>
      <div class="m" style="font-size:12px;line-height:1.7;margin-top:4px">${esc(x.summary||'')}</div>${(x.points||[]).map(q=>`<div class="m" style="font-size:12px;line-height:1.7">• ${esc(q)}</div>`).join('')}
-     ${x.apply?`<div style="font-size:13px;margin-top:4px">🎯 عندنا: ${esc(x.apply)}</div>`:''}<div class="m" style="font-size:11.5px;margin-top:2px">المصادر: ${(x.sources||[]).map(z=>esc(z.title||'')).join(' • ')}</div></details>`).join('')}</div>`:''}
+     ${x.apply?`<div style="font-size:13px;margin-top:4px">🎯 عندنا: ${esc(x.apply)}</div>`:''}<div class="m" style="font-size:12px;margin-top:2px">المصادر: ${(x.sources||[]).map(z=>esc(z.title||'')).join(' • ')}</div></details>`).join('')}</div>`:''}
    <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">الفحص محسوب من كود الصفحة نفسه (مش من نموذج لغوي). سليم مبيلمسش قواعد التداول ولا الفلوس، وتغييراته متسجلة وتترجع بزرار، واللي محتاج كود بيدخل طابور الكود من غير ما يستنى رأيك.</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dsend]');if(!b)return;buzz();sendTask(b.dataset.dsend,'سليم')});
 /* his small settings (docs/design.json), clamped here again to the same limits */
@@ -1984,7 +1984,7 @@ function taskList(){
   const items=shown.map(x=>{const [k,lab,note]=info.get(x),[who,txt]=taskWho(x.text),wm=who==='مشروع'?{ic:'🧩',c:'#e3b04b'}:MEM.find(m=>m.n===who)||MEM[0],tag=`<span class="owho" style="color:${wm.c}">→ ${wm.ic} ${esc(who)}</span> `;
     const body=x.r&&x.r.status==='done'?`<details><summary><span class="tk-b ${k}">${lab}</span>${tag}${esc(txt)}</summary><div class="res">${esc(x.r.result||'')}<div class="m" style="font-size:12px">خلصت ${esc(x.r.finished||'')}${x.r.sources?' • من '+L(x.r.sources)+' مصدر (التفاصيل في مكتبته)':''}</div></div></details>`
       :`<span class="tk-b ${k}">${lab}</span>${tag}${esc(txt)}${note?`<div class="m" style="font-size:12px;margin-top:2px">${esc(note)}</div>`:''}`;
-    return `<div class="tk">${body}<div class="m" style="font-size:11.5px;margin-top:2px">اتبعت ${esc(x.date||'')}</div></div>`}).join('');
+    return `<div class="tk">${body}<div class="m" style="font-size:12px;margin-top:2px">اتبعت ${esc(x.date||'')}</div></div>`}).join('');
   return `<div class="tks"><span>✅ ${L(cnt.done)} تم</span><span>🔍 ${L(cnt.doing)} شغال</span><span>⏳ ${L(cnt.wait)} مستني</span>${cnt.retry?`<span>🔁 ${L(cnt.retry)} هيعيد</span>`:''}</div>${items}`;
 }
 function liveTestBox(){
@@ -2176,7 +2176,7 @@ function openChat(){buzz();if(!EMP){getJSON('employee.json').then(e=>{if(e){EMP=
    <div id="chl" class="chl">${((EMP&&EMP.messages)||[]).slice(-2).map(m=>`<div class="cm a"><small class="m">📨 ${esc(m.date)}</small><br>${chatMd(m.text)}</div>`).join('')}${H.length?H.map(m=>`<div class="cm ${m.r}">${chatMd(m.t)}</div>`).join(''):`<div class="m">اسأل عن صفقاتك، أو سهم معين (اكتب الكود زي COMI)، أو ليه النظام قرر كده. الموظف بيشوف نفس أرقام التطبيق.</div>
     <div class="chips" style="margin-top:8px">${['صفقاتي عاملة إيه؟','ليه مفيش صفقات النهارده؟','اشرحلي تقرير النهارده ببساطة'].map(t=>`<span class="chip" data-q="${esc(t)}" style="cursor:pointer">${esc(t)}</span>`).join('')}</div>`}</div>
    <div class="chin"><input type="text" id="chq" placeholder="اكتب سؤالك…" autocomplete="off"><button class="btn" id="chs" aria-label="ابعت">↑</button></div>
-   <div class="m" style="font-size:11.5px;margin-top:6px">تحليل آلي مش نصيحة مالية. <a href="#" id="chk" style="color:var(--m)">غيّر المفتاح</a></div>`;
+   <div class="m" style="font-size:12px;margin-top:6px">تحليل آلي مش نصيحة مالية. <a href="#" id="chk" style="color:var(--m)">غيّر المفتاح</a></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   const box=$('chl');box.scrollTop=box.scrollHeight;
   const send=async q=>{q=(q||'').trim();if(!q)return;if(!box.querySelector('.cm'))box.innerHTML='';const h=chatHist();h.push({r:'u',t:q});saveChat(h);
@@ -2230,7 +2230,7 @@ function renderMine(){
     if(e&&last){ret=(last-e)/e*100;const up=last>=e,v=Math.max(0,Math.min(100,Math.round(up?(last-e)/(t-e)*100:(e-last)/(e-s)*100)));
       bar=`<div class="bar"><i style="width:${v}%;background:${up?'var(--g)':'var(--r)'}"></i></div><div class="m" style="margin-top:4px">${up?`قطعت ${v}% من الطريق للهدف`:`قطعت ${v}% من الطريق للوقف`}</div>`}
     return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="sym">${tk(p.symbol)}</div><div class="m">${p.status==='pending'?'منتظرة الافتتاح':`يوم ${p.days||0} من 10`}</div></div>
-     <div style="text-align:left"><div class="px">${f(last)}</div><div class="ch ${ret>0?'up':ret<0?'dn':''}">${ret!=null?pc(ret,2):''}</div>${ret!=null?'<div class="m" style="font-size:11.5px">قبل العمولة</div>':''}</div></div>
+     <div style="text-align:left"><div class="px">${f(last)}</div><div class="ch ${ret>0?'up':ret<0?'dn':''}">${ret!=null?pc(ret,2):''}</div>${ret!=null?'<div class="m" style="font-size:12px">قبل العمولة</div>':''}</div></div>
      <div class="lvl" style="margin-top:10px"><div><small>وقف</small><b class="dn">${f(s||p.stop_ref)}</b></div><div><small>دخلت</small><b>${f(e||p.entry_ref)}</b></div><div><small>هدف</small><b class="up">${f(t||p.target_ref)}</b></div></div>${bar}</div>`}).join('')
     :'<div class="glass empty"><div class="big">💤</div>مفيش صفقات مفتوحة</div>';
   const S=J.summary||{};
@@ -2721,7 +2721,7 @@ function renderTrust(){renderRlog();renderRoad();
    ${(()=>{const M=((BT||{}).model_rank_test||{}).meta;if(!M||!(M.rows||[]).length)return '';const f=M.rows[0]||{},fl=(f.luck||{}).cagr_median;
     return `<details class="glass note"><summary><b>🎯 فلتر "أدخل ولا أسيب"</b></summary>
      <div class="m" style="margin:8px 0;font-size:13px;line-height:1.8">نموذج الثقة اتدرب على السنين القديمة بس، وهنا بيقرر يسيب أو يصغّر الإشارات الضعيفة. نفس الإشارات، على ${num(M.capital)} ج و${L(M.slots)} خانات، وكل نسخة اتشغلت 30 مرة (اختبار الحظ):</div>
-     <table class="mvg"><tr><th></th><th>غالبًا في السنة</th><th>المدى</th><th>أقصى نزول</th></tr>${M.rows.map(r=>{const k=r.luck||{};return `<tr${k.cagr_median>fl&&k.cagr_p10>(f.luck||{}).cagr_p10?' style="background:rgba(34,197,94,.08)"':''}><td style="font-size:12px">${esc(r.label_ar)}</td><td><span class="ltr">${pc(k.cagr_median,0)}</span></td><td><span class="ltr" style="font-size:11.5px">${pc(k.cagr_p10,0)} → ${pc(k.cagr_p90,0)}</span></td><td><span class="ltr">${pc(k.dd_median,0)}</span></td></tr>`}).join('')}</table>
+     <table class="mvg"><tr><th></th><th>غالبًا في السنة</th><th>المدى</th><th>أقصى نزول</th></tr>${M.rows.map(r=>{const k=r.luck||{};return `<tr${k.cagr_median>fl&&k.cagr_p10>(f.luck||{}).cagr_p10?' style="background:rgba(34,197,94,.08)"':''}><td style="font-size:12px">${esc(r.label_ar)}</td><td><span class="ltr">${pc(k.cagr_median,0)}</span></td><td><span class="ltr" style="font-size:12px">${pc(k.cagr_p10,0)} → ${pc(k.cagr_p90,0)}</span></td><td><span class="ltr">${pc(k.dd_median,0)}</span></td></tr>`}).join('')}</table>
      <div class="m" style="font-size:12px">المظلّل أحسن من الحالي في المتوسط وفي أسوأ الحالات. لسه ما اتطبقش على الإشارات الحية: لو فضل كسبان في البحث اليومي كذا يوم ورا بعض، هقترح تطبيقه وانت تشوف الأرقام قبلها.</div></details>`})()}
    ${CT?`<details class="glass note"><summary><b>🧠 نموذج الثقة: بيفرز إزاي؟</b></summary>
     <div class="m" style="margin:8px 0">اتدرب على ${num(CT.train_rows)} فرصة قديمة واتقاس على ${num(CT.test_rows)} فرصة ما شافهاش. متوسط ربح الصفقة حسب درجة الثقة:</div>
@@ -3166,7 +3166,7 @@ function renderBasket(mode){
       const worstDay=Math.min(...eq),dd=(worstDay-B)/B*100;
       body=`<div class="glass note"><div class="big3"><div><b>${num(B)}</b><span>رأس مالك يوم ${esc(D[0]||d)}${D[0]&&D[0]!==d?' (أول جلسة بعد '+esc(d)+')':''}</span></div><div><b class="${tot>=0?'up':'dn'}">${num(nowCap)}</b><span>بقى النهارده (${L((tot>=0?'+':'')+pct(tot))})</span></div><div><b class="${tot>=0?'up':'dn'}">${L(sg(tot))}</b><span>صافي بعد العمولة</span></div></div>
        <svg class="eqc" viewBox="0 0 ${Wd} ${Hh}" preserveAspectRatio="none" role="img" aria-label="رأس المال يوم بيوم"><line x1="0" x2="${Wd}" y1="${sy(B).toFixed(1)}" y2="${sy(B).toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 4"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scalable-stroke"/></svg>
-       <div class="m" style="display:flex;justify-content:space-between;font-size:11.5px"><span class="ltr">${esc(D[0]||'')}</span><span>أسوأ نقطة: ${L((dd>=0?'+':'')+dd.toFixed(1)+'%')}</span><span class="ltr">${esc(D[D.length-1]||'')}</span></div>
+       <div class="m" style="display:flex;justify-content:space-between;font-size:12px"><span class="ltr">${esc(D[0]||'')}</span><span>أسوأ نقطة: ${L((dd>=0?'+':'')+dd.toFixed(1)+'%')}</span><span class="ltr">${esc(D[D.length-1]||'')}</span></div>
        <div class="why">${L(win)} من ${L(res.length)} أسهم كسبت. أحسن سهم ${tk(order[0].sym)} (${L(sg(order[0].net))}) وأسوأ سهم ${tk(order[order.length-1].sym)} (${L(sg(order[order.length-1].net))}).</div>
        <table class="bsk"><tr><th>السهم</th><th>دخل بـ</th><th>خرج/دلوقتي</th><th>الربح/الخسارة</th></tr>${order.map(r=>`<tr><td><b>${tk(r.sym)}</b><span class="st ${lab[r.why][1]}">${lab[r.why][0]} • ${L(r.days)} جلسة</span></td><td>${L(f(r.en))}<span class="st">${L(r.q)} سهم</span></td><td>${L(f(r.exitPx))}</td><td class="${r.net>=0?'up':'dn'}">${L(sg(r.net))}<span class="st">${L((r.net>=0?'+':'')+(r.net/r.paid*100).toFixed(1)+'%')}</span></td></tr>`).join('')}</table>
        <div class="note warn" style="margin:10px 0 0;font-size:12px;line-height:1.8">⚠️ دي الأسهم اللي النظام مختارها <b>النهارده</b>، مش معناه إنه كان هيختارها يوم ${esc(d)} (ده اسمه تحيّز النظرة المتأخرة). الشراء على سعر الإقفال، والوقف والهدف بنفس المسافة بالنسبة لسعر الدخول، و${intraday?'بيتفحصوا على أعلى وأدنى سعر في كل يوم: لو السهم فتح تحت الوقف بيتحسب على سعر الفتح (أسوأ من الوقف)، ولو لمس الاتنين في نفس اليوم بنفترض الوقف (الأحوط)':'بيتفحصوا على أسعار الإقفال بس لحد ما أرقام داخل اليوم توصل في التحديث الجاي'}، وأقصى مدة 10 جلسات. الغرض فهم حجم الربح والخسارة، مش إثبات إن النظام بيكسب.</div></div>`}
@@ -3286,7 +3286,7 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   const fv=Object.entries(STK.stocks).filter(([s])=>favs.includes(s));
   const row=([s,S])=>{const q=Q(s),px=q&&q.price?q.price:S.c,ch=q&&q.change_pct!=null?q.change_pct:S.ch1,fs=fundScore(S);
     return `<div class="srow" data-stk="${s}"><div><span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
-     <div class="sq"><div class="ltr"><b>${f(px)}</b> <span class="${ch>0?'up':ch<0?'dn':''}" style="font-size:12px">${ch!=null?(ch>0?'+':'')+ch.toFixed(2)+'%':''}</span></div>${fs!=null?`<div class="m" style="font-size:11.5px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
+     <div class="sq"><div class="ltr"><b>${f(px)}</b> <span class="${ch>0?'up':ch<0?'dn':''}" style="font-size:12px">${ch!=null?(ch>0?'+':'')+ch.toFixed(2)+'%':''}</span></div>${fs!=null?`<div class="m" style="font-size:12px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
     <div><select class="sel" id="stSec" style="width:100%" aria-label="القطاع"><option value="">كل القطاعات</option>${secs.map(x=>`<option value="${esc(x)}" ${x===sec?'selected':''}>${esc(SEC_AR[x]||x)}</option>`).join('')}</select></div>
@@ -3425,16 +3425,16 @@ function wbBox(){if(!WB)return '';const F=WB.flows||[],f=F[F.length-1];
   let flows='';
   if(f){const last10=F.slice(-10),fb=last10.filter(x=>(x.total_foreign||0)>0).length;
     const inst=['egy','arab','foreign'].reduce((a,n)=>a+(f['institutions_'+n]||0),0),ind=['egy','arab','foreign'].reduce((a,n)=>a+(f['individuals_'+n]||0),0);
-    flows=`<div class="m" style="font-size:12.5px;margin:2px 0 4px">جلسة ${esc(wbDay(f.d))} • تداول الأسهم ${wbMoney(f.turnover_m||0)} ج</div>
+    flows=`<div class="m" style="font-size:13px;margin:2px 0 4px">جلسة ${esc(wbDay(f.d))} • تداول الأسهم ${wbMoney(f.turnover_m||0)} ج</div>
      ${wbNet(f.total_foreign,'🌍 الأجانب')}${wbNet(f.total_arab,'🕌 العرب')}${wbNet(f.total_egy,'🇪🇬 المصريين')}
      ${wbNet(inst,'🏢 المؤسسات (صناديق وشركات)')}${wbNet(ind,'👤 الأفراد')}
-     <div class="m" style="font-size:12.5px;margin-top:6px">الأجانب اشتروا أكتر ما باعوا في ${L(fb)} من آخر ${L(last10.length)} جلسات
+     <div class="m" style="font-size:13px;margin-top:6px">الأجانب اشتروا أكتر ما باعوا في ${L(fb)} من آخر ${L(last10.length)} جلسات
       <span class="ltr" aria-hidden="true" style="letter-spacing:2px">${last10.map(x=>(x.total_foreign||0)>0?'🟩':'🟥').join('')}</span></div>`}
   const rows=ev.slice(0,store.get('wb_all','')==='1'?30:5).map(e=>{const k=WB_KIND[e.kind];
     return `<button class="nmr" data-stk="${esc(e.s)}"><span class="nm"><b>${esc(tk(e.s))}</b> <span class="nwc">${k[0]} ${esc(k[1])}</span><small>${esc(String(e.t).slice(0,100))}</small></span>
      <span class="m" style="font-size:12px;white-space:nowrap">${esc(new Date(e.at).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}))}</span></button>`}).join('');
   return `<div class="glass nmv"><div class="dfh"><h4>👥 مين بيشتري ومين بيبيع</h4></div>${flows}
-   ${rows?`<div style="margin-top:8px;font-weight:700;font-size:13.5px">من الأخبار: شراء وبيع الكبار في أسهم بعينها (آخر 7 أيام)</div>${rows}`:''}
+   ${rows?`<div style="margin-top:8px;font-weight:700;font-size:14px">من الأخبار: شراء وبيع الكبار في أسهم بعينها (آخر 7 أيام)</div>${rows}`:''}
    ${ev.length>5?`<button class="lnk" data-wball="1">${store.get('wb_all','')==='1'?'أقل':'الكل ('+L(ev.length)+')'}</button>`:''}
    <div class="why">${WB_NOTE}</div></div>`}
 function wbStock(s){const it=wbOf(s,0);if(!it.length)return '';
@@ -3454,12 +3454,12 @@ function volBox(){if(!STK||!STK.stocks)return '';const last=STK.bar_date;
 function avgCalc(s,S){/* how many shares at today's price bring an average down (or up) to a target, after Thndr's real fees */
   const px=S&&S.c?S.c:'';
   return `<h3>🧮 حاسبة متوسط السعر</h3><div class="glass note avgc" data-s="${esc(s)}">
-   <div class="m" style="font-size:12.5px;margin-bottom:6px">لو معاك السهم ده بسعر تاني، تعرف هنا محتاج تشتري كام سهم بسعر النهارده عشان متوسطك يوصل للرقم اللي عايزه، والتكلفة بعمولة ثاندر.</div>
+   <div class="m" style="font-size:13px;margin-bottom:6px">لو معاك السهم ده بسعر تاني، تعرف هنا محتاج تشتري كام سهم بسعر النهارده عشان متوسطك يوصل للرقم اللي عايزه، والتكلفة بعمولة ثاندر.</div>
    <div class="avgf"><label>متوسطك دلوقتي<input class="inp" type="number" inputmode="decimal" step="any" data-a="old" aria-label="متوسطك دلوقتي"></label>
     <label>كميتك (سهم)<input class="inp" type="number" inputmode="numeric" step="1" data-a="q" aria-label="كميتك (سهم)"></label>
     <label>سعر الشراء الجديد<input class="inp" type="number" inputmode="decimal" step="any" data-a="now" aria-label="سعر الشراء الجديد" value="${px}"></label>
     <label>المتوسط اللي عايزه<input class="inp" type="number" inputmode="decimal" step="any" data-a="tgt" aria-label="المتوسط اللي عايزه"></label></div>
-   <div class="avgo m" style="margin-top:8px;font-size:13.5px;line-height:1.8">اكتب الأرقام وهيظهر الحساب هنا.</div>
+   <div class="avgo m" style="margin-top:8px;font-size:14px;line-height:1.8">اكتب الأرقام وهيظهر الحساب هنا.</div>
    <div class="m" style="font-size:12px;margin-top:4px">ده حساب بس، مش نصيحة إنك تزوّد. الشراء في سهم نازل بيكبّر فلوسك فيه.</div></div>`}
 function avgCalcRun(box){const g=k=>parseFloat((box.querySelector(`[data-a="${k}"]`)||{}).value),o=box.querySelector('.avgo');
   const old=g('old'),q=g('q'),now=g('now'),tgt=g('tgt');
@@ -3697,7 +3697,7 @@ function wiTally(W){const d=(W||[]).filter(w=>(w.status==='win'||w.status==='los
   return {n:d.length,win,avg:Math.round(avg*100)/100,run,rows,html}}
 function xTally(xs){const seen=new Set(),a=(xs||[]).filter(x=>{const k=(x.rule||x.title)+'|'+x.n+'|'+x.horizon;if(!xStrict(x)||x.diff_pct==null||seen.has(k))return false;seen.add(k);return true});if(!a.length)return '';
   const raw=a.filter(x=>x.t>=3).length,ok=a.filter(x=>xStrict(x).ok).length;
-  return `<div class="m" style="font-size:12.5px;margin-bottom:6px">🔎 <b>الحكم الصارم:</b> من آخر ${L(a.length)} تجربة مختلفة، ${L(raw)} اتقال عليها «ثابت إحصائيًا»، وبعد ما نحسب إن أيام الـ${L(5)} و${L(10)} جلسات متداخلة ${ok?`<b>${L(ok)} بس</b> فضلوا ثابتين`:'<b>ولا واحدة</b> فضلت ثابتة'}. كل تجربة محاولة زيادة، فالنتيجة دي للعلم ومش بتغير أي قاعدة.</div>`}
+  return `<div class="m" style="font-size:13px;margin-bottom:6px">🔎 <b>الحكم الصارم:</b> من آخر ${L(a.length)} تجربة مختلفة، ${L(raw)} اتقال عليها «ثابت إحصائيًا»، وبعد ما نحسب إن أيام الـ${L(5)} و${L(10)} جلسات متداخلة ${ok?`<b>${L(ok)} بس</b> فضلوا ثابتين`:'<b>ولا واحدة</b> فضلت ثابتة'}. كل تجربة محاولة زيادة، فالنتيجة دي للعلم ومش بتغير أي قاعدة.</div>`}
 function renderHead(){
   // the session pill follows the clock and the EGX calendar (data that stopped updating must not say "closed")
   const open=(()=>{try{return sessionInfo().on}catch(e){return DATA.session==='open'}})(),age=(Date.now()-new Date(DATA.generated_at))/6e4;
