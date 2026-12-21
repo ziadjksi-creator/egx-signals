@@ -64,3 +64,17 @@ def test_factor_leaderboard_is_on_the_page_so_salims_idea_closes():
     from engine import salim_ideas as si
     assert "gh:leaderboard" not in {x["sig"] for x in si.github_ideas(HTML)}
     assert "function lbTable(" in HTML and "lbTable(F.slice(0,10),ok,fx)" in HTML
+
+
+def test_stop_target_heat_map():
+    a = HTML.index("function heatGrid(")
+    b = HTML.index("function lbTable(")
+    H = {"current": 10, "grid": [{"max_hold": 10, "stop_atr": s, "target_atr": t, "cagr_pct": v, "max_drawdown_pct": -20}
+                                 for (s, t, v) in [(1.0, 2.0, 21.0), (1.0, 3.0, 0.2), (2.0, 2.0, -8.4), (2.0, 3.0, 55.3)]]}
+    js = "const L=x=>String(x);" + HTML[a:b] + f"console.log(JSON.stringify(heatGrid({json.dumps(H)})))"
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert "خريطة حرارية" in out and "3 من 4" in out and "+0.2%" in out and "−8%" in out and "(الحالي)" in out
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from engine import salim_ideas as si
+    assert "gh:heatmap" not in {x["sig"] for x in si.github_ideas(HTML)}
