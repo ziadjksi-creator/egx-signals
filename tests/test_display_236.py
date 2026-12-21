@@ -56,3 +56,11 @@ def test_rank_move_chip_follows_last_night():
     console.log(JSON.stringify(r));"""
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert "↑ 25" in out[0] and "↓6" in out[1] and out[2] == "" and "جديد" in out[3] and out[4] == "" and out[5] == ""
+
+
+def test_factor_leaderboard_is_on_the_page_so_salims_idea_closes():
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from engine import salim_ideas as si
+    assert "gh:leaderboard" not in {x["sig"] for x in si.github_ideas(HTML)}
+    assert "function lbTable(" in HTML and "lbTable(F.slice(0,10),ok,fx)" in HTML
