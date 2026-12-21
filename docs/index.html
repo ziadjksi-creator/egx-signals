@@ -864,8 +864,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.36.0", "تنبؤ «يطير 5%» بقى يتدرب من جديد كل سنة على كل اللي قبلها بدل نموذج واقف عند نوفمبر 2022: على 2023 لـ 2026 الترتيب أحسن في الـ4 سنين (AUC من 0.683 لـ 0.691) وأعلى 8 كل ليلة قفزوا أكتر (من 13.8% لـ 14.6% من الاختيارات). ولوحة النهارده بتقول «السوق يوم الاثنين نزل» لما الجلسة مش النهارده"], ["2.35.2", "سطر النتيجة الحقيقية للتوقعات بقى يقول «تحت السوق» لما أعلى 10 يجوا أقل منه بدل «−1.25% فوق السوق»، وبيقول إن أسبوع واحد لسه بدري نحكم بيه"], ["2.35.1", "🔤 الإعدادات الجديدة للإشعارات كانت زودت حجم خط 13، فرجع السلّم 12 حجم، وبقى فيه اختبار بيمنع أي تحديث جاي يكسر السلّم أو ينزل الخط تحت 11."], ["2.35.0", "🎯 أهداف الفريق بقت أعلى عشان اللي حققها كلها يلاقي هدف يجري وراه: شادي لازم نص اللي بيذاكره على الأقل يطلّع فكرة تتجرب (كان 30%) و10 أفكار لشاديه في الأسبوعين (كان 1)، ورشيد 75% من أسئلته تتجاوب (كان 60%)، ويوسف يغطي 90% من خريطة الأفكار (كان 60%) و3 اختراعات عايشة (كان 2). ومربع رسايل شادي مبقاش بيظهر فاضي."], ["2.34.4", "📲 إشعار «فيه نسخة جديدة من التطبيق» بيوصلك دايمًا حتى لو قافل «رسايل وملخصات» أو الإشعارات كلها (تطبيق أندرويد 2.1.1)."], ["2.34.3", "⚡ القوايم الطويلة (كل الأسهم، التوقعات، قايمة بكرة) بقت بترتّب بس الصفوف اللي قريبة من الشاشة، فالفتح والتقليب أخف."]];
-const UI_VERSION='2.36.0';
+const CHANGES=[["2.36.1", "شاشة الفريق أخف: التطبيق كان بيبني أداة تنسيق الوقت من الأول في كل مرة بيكتب ساعة، وكان بيعيد قياس الصفحة بعد كل اسم بيزحزحه في المكتب. دلوقتي بيبنيها مرة واحدة وبيقيس مرة واحدة"], ["2.36.0", "تنبؤ «يطير 5%» بقى يتدرب من جديد كل سنة على كل اللي قبلها بدل نموذج واقف عند نوفمبر 2022: على 2023 لـ 2026 الترتيب أحسن في الـ4 سنين (AUC من 0.683 لـ 0.691) وأعلى 8 كل ليلة قفزوا أكتر (من 13.8% لـ 14.6% من الاختيارات). ولوحة النهارده بتقول «السوق يوم الاثنين نزل» لما الجلسة مش النهارده"], ["2.35.2", "سطر النتيجة الحقيقية للتوقعات بقى يقول «تحت السوق» لما أعلى 10 يجوا أقل منه بدل «−1.25% فوق السوق»، وبيقول إن أسبوع واحد لسه بدري نحكم بيه"], ["2.35.1", "🔤 الإعدادات الجديدة للإشعارات كانت زودت حجم خط 13، فرجع السلّم 12 حجم، وبقى فيه اختبار بيمنع أي تحديث جاي يكسر السلّم أو ينزل الخط تحت 11."], ["2.35.0", "🎯 أهداف الفريق بقت أعلى عشان اللي حققها كلها يلاقي هدف يجري وراه: شادي لازم نص اللي بيذاكره على الأقل يطلّع فكرة تتجرب (كان 30%) و10 أفكار لشاديه في الأسبوعين (كان 1)، ورشيد 75% من أسئلته تتجاوب (كان 60%)، ويوسف يغطي 90% من خريطة الأفكار (كان 60%) و3 اختراعات عايشة (كان 2). ومربع رسايل شادي مبقاش بيظهر فاضي."], ["2.34.4", "📲 إشعار «فيه نسخة جديدة من التطبيق» بيوصلك دايمًا حتى لو قافل «رسايل وملخصات» أو الإشعارات كلها (تطبيق أندرويد 2.1.1)."]];
+const UI_VERSION='2.36.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1544,9 +1544,11 @@ function officeScene(){const S=OSTATE=officeState();let wi=0;const SP={};
    placed, a tag that overlaps one above it moves down just enough to show both. */
 function unclashSoon(){requestAnimationFrame(()=>requestAnimationFrame(unclash))}
 function unclash(){const P=document.querySelector('#house .obadges');if(!P)return;const bs=[...P.querySelectorAll('.obg:not(:empty):not(.out)')];
-  bs.forEach(b=>b.style.marginTop='');const R=bs.map(b=>[b,b.getBoundingClientRect()]).filter(x=>x[1].width).sort((a,b)=>a[1].top-b[1].top);
-  for(let i=1;i<R.length;i++)for(let j=0;j<i;j++){const a=R[j][1],c=R[i][1];
-    if(c.left<a.right-2&&c.right>a.left+2&&c.top<a.bottom-1&&c.bottom>a.top+1){R[i][0].style.marginTop=((parseFloat(R[i][0].style.marginTop)||0)+a.bottom-c.top+3)+'px';R[i][1]=R[i][0].getBoundingClientRect()}}}
+  /* 2.36.1: one layout read for all tags, the shifts worked out in numbers, then written once (it read the layout again after every shift) */
+  bs.forEach(b=>b.style.marginTop='');const R=bs.map(b=>{const r=b.getBoundingClientRect();return{b,l:r.left,r:r.right,t:r.top,bt:r.bottom,w:r.width,s:0}}).filter(x=>x.w).sort((a,b)=>a.t-b.t);
+  for(let i=1;i<R.length;i++)for(let j=0;j<i;j++){const a=R[j],c=R[i];
+    if(c.l<a.r-2&&c.r>a.l+2&&c.t<a.bt-1&&c.bt>a.t+1){const d=a.bt-c.t+3;c.s+=d;c.t+=d;c.bt+=d}}
+  R.forEach(x=>{if(x.s)x.b.style.marginTop=x.s+'px'})}
 function officeHead(){const c=cairoParts(new Date()),R=((EMP||{}).team||{}).room||[],LG=(EMP&&EMP.today&&EMP.today.date===c.date&&EMP.today.log)||[],G=((EMP||{}).team||{}).goal;
   const msgs=R.filter(m=>String(m.t).slice(0,10)===c.date).length;
   return `<div class="ohead"><span class="opill">🏢 مكتب فريق البورصة</span><span class="opill" id="o-cnt">👥 ${L(MEM.length)} في الفريق</span>
@@ -2291,7 +2293,9 @@ function applyCorp(){const C=(DATA&&DATA.corp_actions)||{};if(!Object.keys(C).le
       x.adj=(x.adj||[]).concat(a.date);x.adjnote=(x.adjnote||[]).concat(`${a.date}: ${a.ratio<1?'أسهم منحة/تجزئة':'تجميع أسهم'} • الكمية بقت ${x.q} والأسعار ×${(+a.ratio).toFixed(3)}`);ch.push(x.sym)}}
   if(ch.length){saveFills(A);toast(`عدّلت صفقة ${[...new Set(ch)].join('، ')} بسبب أسهم منحة أو تجزئة`)}}
 function fillNet(x){if(!(x.sell>0))return null;return fillEGP(x)/(x.buy*x.q)*100}
-function cairoParts(d){const o={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d).forEach(p=>o[p.type]=p.value);
+/* 2.36.1: one date formatter per format, kept. Building a new one on every call cost the team screen ~100 ms on a slow phone */
+const _DTF={};function dtf(loc,opt){const k=loc+JSON.stringify(opt);return _DTF[k]||(_DTF[k]=new Intl.DateTimeFormat(loc,opt))}
+function cairoParts(d){const o={};dtf('en-US',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false,weekday:'short'}).formatToParts(d).forEach(p=>o[p.type]=p.value);
   return{date:`${o.year}-${o.month}-${o.day}`,hm:(+o.hour%24)*60+(+o.minute),wd:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(o.weekday)}}
 const CALH=()=>(DATA&&DATA.calendar&&DATA.calendar.holidays)||{};
 const isTD=ds=>{const w=new Date(ds+'T12:00:00Z').getUTCDay();return w!==5&&w!==6&&!CALH()[ds]};
@@ -2310,7 +2314,7 @@ function tdBetween(a,b){let n=0,d=new Date(a+'T12:00:00Z');const e=new Date(b+'T
 /* epoch ms of a Cairo wall-clock time (handles Egypt's summer time) */
 function cairoMs(ds,h,m){const guess=Date.UTC(+ds.slice(0,4),+ds.slice(5,7)-1,+ds.slice(8,10),h,m);const p=cairoParts(new Date(guess));
   const diff=(p.date===ds?p.hm:(p.date>ds?p.hm+1440:p.hm-1440))-(h*60+m);return guess-diff*60000}
-const localT=ms=>new Date(ms).toLocaleTimeString('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}).replace(/\s/g,'\u00a0');
+const localT=ms=>dtf('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}).format(new Date(ms)).replace(/\s/g,'\u00a0');
 function sessionInfo(){const now=new Date(),c=cairoParts(now),td=isTD(c.date);
   const [ch,cm]=closeHM(c.date),open=cairoMs(c.date,10,0),close=cairoMs(c.date,ch,cm);
   if(td&&c.hm>=600&&c.hm<ch*60+cm)return{on:true,t:`🟢 الجلسة شغالة • بتقفل الساعة ${closeTxt(c.date)} بتوقيت مصر (${localT(close)} عندك)`};
