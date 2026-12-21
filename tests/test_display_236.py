@@ -87,7 +87,7 @@ def test_ranking_tenths_as_bars():
     ar = [{"said_pct": -0.7 + 0.25 * i, "real_pct": -0.5 + 0.22 * i} for i in range(10)]
     js = sg + HTML[a:b] + f"console.log(JSON.stringify(quintileBars({json.dumps(ar)},'5')))"
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
-    assert out.count("<rect") == 10 and out.count("<line") == 11 and "الأقوى +1.48%" in out and "الأضعف −0.50%" in out
+    assert out.count("<rect") == 10 and out.count("<line") == 11 and ">الأقوى<" in out and ">+1.48%<" in out and ">−0.50%<" in out
     import sys
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from engine import salim_ideas as si
