@@ -238,7 +238,8 @@ def _conclude(st, p, today, now_iso):
             cur.append({"q": nxt, "why": f"رشيد: طلع من مشروع {p['id']}", "from": OWNER})
 
 
-SELF_EVERY_DAYS = 1   # 1.1.3: Rashid opens a project himself at most every two days, and only when none is running
+SELF_EVERY_DAYS = 1   # 1.1.3: Rashid opens a project himself at most once a day
+SELF_RUNNING = 2      # 2.34.0 (the owner: more ambition, no limits): he may run two of his own at once (was one)
 
 
 def _asked(st, q):
@@ -278,9 +279,9 @@ def self_question(st, dfs=None):
 
 
 def self_open(st, today, now_iso, act=None, dfs=None):
-    """Rashid opens one himself when no project is running and the owner has none waiting."""
+    """Rashid opens one himself when fewer than SELF_RUNNING projects are running and the owner has none waiting."""
     pr = P(st)
-    if any(p.get("stage") != "اتقفل" for p in pr["list"]):
+    if sum(1 for p in pr["list"] if p.get("stage") != "اتقفل") >= SELF_RUNNING:
         return None
     if any(x.get("to") == TAG and x.get("status") == "queued" for x in st.get("tasks", [])):
         return None

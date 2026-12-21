@@ -1232,7 +1232,10 @@ async function renderDash(){
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
   const mine=`<button class="glass drow" data-go="mine"><span class="mi">💼</span><span class="mt"><b>${F.length?`صفقاتي: <span class="ltr ${unreal+real>=0?'up':'dn'}">${sg(unreal+real)} ج</span>`:'صفقاتي'}</b><small>${F.length?`${open.length?L(open.length)+' مفتوحة':'مفيش مفتوح'} • مقفول ${L(sg(real))} ج`:'سجّل صفقاتك عشان التطبيق يتابعها'}</small></span><span class="ch">‹</span></button>`;
   const lv=(FC&&FC.live)||{},hl=healthLine();
-  el.innerHTML=`${hero}${fcard}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
+  // 2.34.0: your own record on the forecasts you pinned, one line under the list (from صفقاتي)
+  let trk='';try{const A=fcTrkUpdate(),dn=A.filter(t=>t.r5),inN=dn.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length,op=A.length-dn.length;
+    if(A.length)trk=`<button class="glass drow" data-go="mine"><span class="mi">📌</span><span class="mt"><b>توقعات بتتابعها: ${dn.length?`${L(inN)} من ${L(dn.length)} وقعوا جوه المدى`:`${L(op)} لسه بيتحكم عليهم`}</b><small>${dn.length&&op?`و${L(op)} لسه بيتحكم عليهم • `:''}المفروض حوالي 8 من 10 تقع جوه المدى</small></span><span class="ch">‹</span></button>`}catch(e){}
+  el.innerHTML=`${hero}${fcard}${trk}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
   el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
   el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
   el.querySelectorAll('[data-wball]').forEach(b=>b.onclick=()=>{store.set('wb_all',store.get('wb_all','')==='1'?'':'1');renderDash()});
