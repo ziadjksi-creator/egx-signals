@@ -588,7 +588,9 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
 .jc{padding:14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);border-top:3px solid var(--mc)}
 .jch{display:flex;gap:10px;align-items:center}.jm{font-size:13px;line-height:1.7;margin:8px 0 4px}
-.jk{margin-top:6px}.jk1{display:flex;justify-content:space-between;gap:8px;font-size:13px}.jkb{font-size:12px;line-height:1.6}
+/* 2.36.2: the KPI row was class "jk", the same name as the jump page's 3-box grid, so on a team card each goal was squeezed
+   into three grey boxes with an empty bar in the middle. Its own name now. */
+.jkr{margin:8px 0 0}.jk1{display:flex;justify-content:space-between;gap:8px;font-size:13px}.jkb{font-size:12px;line-height:1.6}
 .xpb.sm.bad i{background:var(--r)}.jl{margin-top:8px;font-size:13px;line-height:1.7}.jl .m{font-size:12px}
 .jd{margin-top:8px;font-size:12px;line-height:1.7}.jv{font-size:13px;margin-top:6px}
 .okpi{display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:12px;color:var(--m);margin-top:2px}
@@ -864,8 +866,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.36.1", "شاشة الفريق أخف: التطبيق كان بيبني أداة تنسيق الوقت من الأول في كل مرة بيكتب ساعة، وكان بيعيد قياس الصفحة بعد كل اسم بيزحزحه في المكتب. دلوقتي بيبنيها مرة واحدة وبيقيس مرة واحدة"], ["2.36.0", "تنبؤ «يطير 5%» بقى يتدرب من جديد كل سنة على كل اللي قبلها بدل نموذج واقف عند نوفمبر 2022: على 2023 لـ 2026 الترتيب أحسن في الـ4 سنين (AUC من 0.683 لـ 0.691) وأعلى 8 كل ليلة قفزوا أكتر (من 13.8% لـ 14.6% من الاختيارات). ولوحة النهارده بتقول «السوق يوم الاثنين نزل» لما الجلسة مش النهارده"], ["2.35.2", "سطر النتيجة الحقيقية للتوقعات بقى يقول «تحت السوق» لما أعلى 10 يجوا أقل منه بدل «−1.25% فوق السوق»، وبيقول إن أسبوع واحد لسه بدري نحكم بيه"], ["2.35.1", "🔤 الإعدادات الجديدة للإشعارات كانت زودت حجم خط 13، فرجع السلّم 12 حجم، وبقى فيه اختبار بيمنع أي تحديث جاي يكسر السلّم أو ينزل الخط تحت 11."], ["2.35.0", "🎯 أهداف الفريق بقت أعلى عشان اللي حققها كلها يلاقي هدف يجري وراه: شادي لازم نص اللي بيذاكره على الأقل يطلّع فكرة تتجرب (كان 30%) و10 أفكار لشاديه في الأسبوعين (كان 1)، ورشيد 75% من أسئلته تتجاوب (كان 60%)، ويوسف يغطي 90% من خريطة الأفكار (كان 60%) و3 اختراعات عايشة (كان 2). ومربع رسايل شادي مبقاش بيظهر فاضي."], ["2.34.4", "📲 إشعار «فيه نسخة جديدة من التطبيق» بيوصلك دايمًا حتى لو قافل «رسايل وملخصات» أو الإشعارات كلها (تطبيق أندرويد 2.1.1)."]];
-const UI_VERSION='2.36.1';
+const CHANGES=[["2.36.2", "كارت كل واحد في الفريق كان شكل أهدافه مكسور: كل هدف متقسم 3 مربعات رمادي وفي النص شريط فاضي، لأن سطر الهدف كان واخد نفس اسم مربعات صفحة تنبؤ القفزات. دلوقتي كل هدف سطر واحد: اسمه ورقمه قصاد المطلوب، وتحته شريط بيتملى"], ["2.36.1", "شاشة الفريق أخف: التطبيق كان بيبني أداة تنسيق الوقت من الأول في كل مرة بيكتب ساعة، وكان بيعيد قياس الصفحة بعد كل اسم بيزحزحه في المكتب. دلوقتي بيبنيها مرة واحدة وبيقيس مرة واحدة"], ["2.36.0", "تنبؤ «يطير 5%» بقى يتدرب من جديد كل سنة على كل اللي قبلها بدل نموذج واقف عند نوفمبر 2022: على 2023 لـ 2026 الترتيب أحسن في الـ4 سنين (AUC من 0.683 لـ 0.691) وأعلى 8 كل ليلة قفزوا أكتر (من 13.8% لـ 14.6% من الاختيارات). ولوحة النهارده بتقول «السوق يوم الاثنين نزل» لما الجلسة مش النهارده"], ["2.35.2", "سطر النتيجة الحقيقية للتوقعات بقى يقول «تحت السوق» لما أعلى 10 يجوا أقل منه بدل «−1.25% فوق السوق»، وبيقول إن أسبوع واحد لسه بدري نحكم بيه"], ["2.35.1", "🔤 الإعدادات الجديدة للإشعارات كانت زودت حجم خط 13، فرجع السلّم 12 حجم، وبقى فيه اختبار بيمنع أي تحديث جاي يكسر السلّم أو ينزل الخط تحت 11."], ["2.35.0", "🎯 أهداف الفريق بقت أعلى عشان اللي حققها كلها يلاقي هدف يجري وراه: شادي لازم نص اللي بيذاكره على الأقل يطلّع فكرة تتجرب (كان 30%) و10 أفكار لشاديه في الأسبوعين (كان 1)، ورشيد 75% من أسئلته تتجاوب (كان 60%)، ويوسف يغطي 90% من خريطة الأفكار (كان 60%) و3 اختراعات عايشة (كان 2). ومربع رسايل شادي مبقاش بيظهر فاضي."]];
+const UI_VERSION='2.36.2';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1567,7 +1569,7 @@ const MEMN=n=>MEM.find(m=>m.n===n)||{c:'#7d8d88',ic:'👤',k:''};
 const JTONE={positive:'on',attention:'warn',negative:'bad',neutral:''};
 const kfmt=(v,u)=>v==null?'لسه':L(v)+esc(u||'');
 function kpiRow(x){const w=x.v==null?0:x.up?Math.min(100,x.target?x.v/x.target*100:100):(x.v<=x.target?100:Math.max(6,100*(x.target+1)/(x.v+1)));
-  return `<div class="jk"><div class="jk1"><span>${x.ok==null?'⏳':x.ok?'✅':'⚠️'} ${esc(x.ar)}</span><span class="ltr">${kfmt(x.v,x.unit)} <span class="m">/ ${x.up?'≥':'≤'} ${kfmt(x.target,x.unit)}</span></span></div><div class="xpb sm${x.ok===false?' bad':''}"><i style="width:${Math.max(2,w)}%"></i></div>${x.basis?`<div class="m jkb">${esc(x.basis)}</div>`:''}</div>`}
+  return `<div class="jkr"><div class="jk1"><span>${x.ok==null?'⏳':x.ok?'✅':'⚠️'} ${esc(x.ar)}</span><span class="ltr">${kfmt(x.v,x.unit)} <span class="m">/ ${x.up?'≥':'≤'} ${kfmt(x.target,x.unit)}</span></span></div><div class="xpb sm${x.ok===false?' bad':''}"><i style="width:${Math.max(2,w)}%"></i></div>${x.basis?`<div class="m jkb">${esc(x.basis)}</div>`:''}</div>`}
 function jobCard(n,full){const C=CO(),p=C&&C.people&&C.people[n];if(!p)return '';const m=MEMN(n),PP=(((EMP||{}).team||{}).people||{})[n]||{},S=p.status||{};
   return `<div class="jc" style="--mc:${m.c}"><div class="jch"><div class="oav" style="background:${m.c}">${esc(n[0])}</div><div style="flex:1;min-width:0"><b>${m.ic} ${esc(n)}${p.star?' <span aria-label="زميل الأسبوع">🏆</span>':''}</b><div class="m" style="font-size:12px">${esc(p.title)} • ${esc(p.dept)} • بيرجع لـ ${esc(p.reports_to)}</div></div><span class="ochip ${JTONE[S.tone]||''}">${esc(S.ar||'')}${S.of?' '+L(S.met)+'/'+L(S.of):''}</span></div>
    <div class="jm">🎯 ${esc(p.mission)}</div>${(p.kpis||[]).map(kpiRow).join('')}

@@ -1,0 +1,22 @@
+"""2.35.2-2.36.2 display fixes: the team goal rows keep their own class, the live record says "under the market"."""
+import json
+import os
+import re
+import subprocess
+
+HTML = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "index.html"), encoding="utf-8").read()
+
+
+def test_goal_row_class_is_its_own():
+    row = re.search(r"function kpiRow\(x\)\{.*?\n.*?\n", HTML).group(0)
+    assert 'class="jkr"' in row and 'class="jk"' not in row
+    # the jump page's 3-box grid keeps ".jk"; nothing else may share it
+    uses = re.findall(r'class="jk"', HTML)
+    assert len(uses) == 2
+
+
+def test_under_the_market_wording():
+    fn = re.search(r"const vsMkt=.*?\n", HTML).group(0)
+    js = "const L=x=>x;" + fn + "console.log(JSON.stringify([vsMkt(-1.25),vsMkt(0.5),vsMkt(null)]))"
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out[0] == "1.25% تحت السوق" and out[1] == "0.50% فوق السوق" and out[2] == "—"
