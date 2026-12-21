@@ -30,3 +30,15 @@ def test_team_lines_end_at_a_whole_word():
     c = _clip(s, 110)
     assert c.endswith("…") and len(c) <= 111 and s.startswith(c[:-1]) and s[len(c) - 1] == " "
     assert _clip("قصير", 110) == "قصير"
+
+
+def test_research_ideas_the_page_already_does_are_closed():
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from engine import salim_ideas as si
+    d = {"ideas": [{"id": "i:1", "kind": "بحث", "status": "في طابور الكود", "title": 'إضافة dir="rtl" في وسم الـ html الأساسي'},
+                   {"id": "i:2", "kind": "بحث", "status": "في طابور الكود", "title": "تثبيت الـ 4 تبويبات في شريط التنقل السفلي"},
+                   {"id": "i:3", "kind": "بحث", "status": "في طابور الكود", "title": "تحويل الهوامش لخصائص منطقية (Logical Properties)"}]}
+    done = si.mark_solved(d, {}, HTML, "2026-12-22")
+    assert [x["id"] for x in done] == ["i:1", "i:2"] and d["ideas"][2]["status"] == "في طابور الكود"
+    assert not si.page_does('إضافة dir="rtl" في وسم الـ html', "<html lang='ar'>")

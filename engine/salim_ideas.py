@@ -212,13 +212,42 @@ def fresh(d, idea, today):
     return True
 
 
+def _nav_tabs(html):
+    m = re.search(r"<nav[^>]*>(.*?)</nav>", html, re.S)
+    return len(re.findall(r"<button", m.group(1))) if m else 0
+
+
+# 2.36.3: a research idea (from his web study) has no measurement behind it, so until now it waited in the code queue
+# for ever, even when the page already did it (he asked for dir="rtl" on a page that has it since 0.1). Each rule:
+# words in the idea's title -> what the page's own code must show for the idea to count as done.
+PAGE_DOES = [
+    (r'dir\s*=\s*"?rtl', lambda h: bool(re.search(r'<html[^>]*\bdir="rtl"', h))),
+    (r"prefers-reduced-motion|تقليل الحركة", lambda h: "prefers-reduced-motion" in h),
+    (r"aria-live", lambda h: "aria-live" in h),
+    (r"tabular-nums|عرض ثابت", lambda h: "tabular-nums" in h),
+    (r"inputmode", lambda h: "inputmode=" in h),
+    (r"content-visibility", lambda h: "content-visibility" in h),
+    (r"text-wrap", lambda h: re.search(r"text-wrap:\s*(balance|pretty)", h) is not None),
+    (r"(any-)?pointer:\s*coarse", lambda h: re.search(r"pointer:\s*coarse", h) is not None),
+    (r"تبويب.*(4|٤|أربع)|(4|٤|أربع).*تبويب", lambda h: 2 <= _nav_tabs(h) <= 5),
+]
+
+
+def page_does(title, html):
+    """True when the page's code already does what a research idea asks (see PAGE_DOES)."""
+    t = str(title or "")
+    return any(re.search(k, t, re.I) and ok(html) for k, ok in PAGE_DOES)
+
+
 def mark_solved(d, st, html, today):
     """1.2.0: an open idea whose measurement no longer fires (or whose GitHub feature or data key the page now has)
     is closed as done, so the list shows what was applied and only what is still waiting."""
     live = {x["sig"] for x in measure(html) + data_gaps(st, html) + github_ideas(html)}
     done = []
     for x in d.get("ideas", []):
-        if x.get("status") in ("معروض عليك", "في طابور الكود") and x.get("sig") and x["sig"] not in live and x.get("kind") != "بحث":
+        if x.get("status") not in ("معروض عليك", "في طابور الكود"):
+            continue
+        if (x.get("sig") and x["sig"] not in live and x.get("kind") != "بحث") or (x.get("kind") == "بحث" and page_does(x.get("title"), html)):
             x.update(status="اتنفذت", closed=today)
             done.append(x)
     return done
