@@ -42,3 +42,17 @@ def test_research_ideas_the_page_already_does_are_closed():
     done = si.mark_solved(d, {}, HTML, "2026-12-22")
     assert [x["id"] for x in done] == ["i:1", "i:2"] and d["ideas"][2]["status"] == "في طابور الكود"
     assert not si.page_does('إضافة dir="rtl" في وسم الـ html', "<html lang='ar'>")
+
+
+def test_rank_move_chip_follows_last_night_only_with_the_same_model():
+    a = HTML.index("function fcPrevRank(")
+    b = HTML.index("function fcRow(")
+    js = "const L=x=>String(x);" + HTML[a:b] + """
+    let FC={tonight:{date:'2026-12-21'},days:[{date:'2026-12-20',m:'A',p:{'X.CA':[1,0,0,0,0,25],'Y.CA':[1,0,0,0,0,3],'Z.CA':[1,0,0,0,0,9]}},
+                                          {date:'2026-12-21',m:'A',p:{}}]};
+    const r=[fcMove({s:'X.CA',rank:4}),fcMove({s:'Y.CA',rank:9}),fcMove({s:'Z.CA',rank:8}),fcMove({s:'N.CA',rank:2}),fcMove({s:'N.CA',rank:40})];
+    FC={tonight:{date:'2026-12-21'},days:[{date:'2026-12-20',m:'A',p:{'X.CA':[1,0,0,0,0,25]}},{date:'2026-12-21',m:'B',p:{}}]};
+    r.push(fcMove({s:'X.CA',rank:4}));
+    console.log(JSON.stringify(r));"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert "↑ 25" in out[0] and "↓6" in out[1] and out[2] == "" and "جديد" in out[3] and out[4] == "" and out[5] == ""
