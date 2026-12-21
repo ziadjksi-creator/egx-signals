@@ -438,8 +438,16 @@ def propose(st, a, today, now_iso, act=None):
     d = D(st)
     tok = clamp(tokens_of(st))
     made = []
+    # 2.30.4: a proposal that went to the code queue was not counted as open, so the same failing check was proposed
+    # again every round (30 copies of the small-text idea). The queue keeps one per check; extra copies are merged.
+    seen = set()
+    for p in d["proposals"]:
+        if p["status"] == "في طابور الكود":
+            if p["check"] in seen:
+                p["status"], p["closed"] = "اتدمجت", today
+            seen.add(p["check"])
     for c in a["checks"]:
-        open_ = [p for p in d["proposals"] if p["check"] == c["key"] and p["status"] in ("معروض عليك", "اتوافق عليه")]
+        open_ = [p for p in d["proposals"] if p["check"] == c["key"] and p["status"] in ("معروض عليك", "اتوافق عليه", "في طابور الكود")]
         if c["ok"]:
             for p in open_:
                 p["status"], p["closed"] = "اتحلت", today

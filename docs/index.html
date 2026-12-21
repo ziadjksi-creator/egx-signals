@@ -145,7 +145,7 @@ main details>summary{padding-block:8px}
 .fcr{grid-template-columns:30px 1fr auto;gap:6px 10px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,var(--s2),var(--s1))}
 .fcr .rk{margin:0;padding:0;border:0;background:rgba(255,255,255,.06);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--m2)}
 .fcr .nm .tkl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.fcr .nm b{font-size:15.5px;letter-spacing:.3px;color:var(--tx)}.fcr .nm small{font-size:12px;color:var(--m2)}
-.fcr .ev{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fcr .ev b{font-size:19px;font-weight:800}.fcr .ev small{font-size:10.5px;color:var(--m);font-weight:500}
+.fcr .ev{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fcr .ev b{font-size:19px;font-weight:800}.fcr .ev small{font-size:11px;color:var(--m);font-weight:500}
 .fcr .fbar{margin-top:6px}
 .fcr .fax{grid-area:fax;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-top:-2px}.fcr .fax .fmid{color:var(--m);font-weight:400;font-size:11px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 6px}
 .fcr{grid-template-areas:"rk nm ev" "bar bar bar" "fax fax fax" "pr pr pr"}
@@ -153,7 +153,7 @@ main details>summary{padding-block:8px}
 .chp{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--m2);white-space:nowrap}.chp b{color:var(--tx);font-weight:700}
 .ico{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .rkc{padding:3px 8px;border-radius:999px;font-size:12px;margin:0;background:rgba(255,255,255,.03)}
-.ndr{grid-template-columns:24px 1fr 72px;padding:12px 2px}.ndr>div>b{font-size:15px}.ndr .p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ndr .p b{font-size:17px}.ndr .p small{font-size:10.5px;color:var(--m);font-weight:400}
+.ndr{grid-template-columns:24px 1fr 72px;padding:12px 2px}.ndr>div>b{font-size:15px}.ndr .p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ndr .p b{font-size:17px}.ndr .p small{font-size:11px;color:var(--m);font-weight:400}
 .ndsub{display:flex;flex-direction:column;gap:1px;margin-top:5px;font-size:12px;color:var(--m2)}.ndsub>span{display:block;line-height:1.6}.ndsub .ico{vertical-align:-2px;margin-inline-end:3px;display:inline-block}.ndsub b{color:var(--tx)}.ndsub i{white-space:nowrap;font-style:normal;color:var(--m);font-size:11.5px}
 h2 .hic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,rgba(227,176,75,.16),rgba(20,137,127,.14));border:1px solid var(--line2);font-size:16px;line-height:1;flex:none;margin-inline-end:2px}
 h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical-align:middle;margin-inline-end:4px}
@@ -538,6 +538,7 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .ofc{position:relative}
 .osvg .pp{transition:transform 1.3s cubic-bezier(.4,.1,.3,1),opacity .6s}
 .osvg .pp.out{opacity:0}
+.apause,.apause *,html.sheet-open .ofc,html.sheet-open .ofc *,html.bg .ofc *{animation-play-state:paused!important}
 .osvg .pp.walking .lg1{animation:step .35s ease-in-out infinite alternate}
 .osvg .pp.walking .lg2{animation:step .35s ease-in-out .17s infinite alternate}
 .osvg .pp.talk>g{animation:bob 1.2s ease-in-out infinite}
@@ -703,6 +704,7 @@ html.nonotes .dzw:not(.bad):not(.warn){display:none!important}
 .segc button.on{background:transparent;box-shadow:none}
 nav{background:rgba(14,15,18,.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);background:rgba(10,11,13,.8)}
+@media (pointer:coarse){nav,header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav{background:rgba(14,15,18,.97)!important}header{background:rgba(10,11,13,.97)!important}}
 .view.on.dragging{transition:none;will-change:transform}
 .view.on.snap{transition:transform .25s var(--ease),opacity .25s}
 .ndh{padding:16px;margin-bottom:12px;border-radius:var(--r-hero,22px);border:1px solid rgba(227,176,75,.22);background:linear-gradient(150deg,rgba(227,176,75,.12),rgba(227,176,75,.02) 60%),var(--s1)}
@@ -1545,7 +1547,7 @@ function companyBox(){const C=CO();if(!C)return '';const R=C.review,S=C.screen||
    <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">دوس على أي حد يفتح كارته. كل رقم محسوب من شغلهم نفسه، واللي جنبه "لسه" لسه مفيش بيانات كفاية تحكم عليه.</div></div>`}
 function salimIdeas(){/* 2.29.0: his ideas apply themselves when the page has a ready fix; the rest join the code queue. Nothing waits for the owner */
   const D=(EMP||{}).design;if(!D)return '';const ALL=(D.proposals||[]).concat(D.ideas||[]),by=(a,b)=>String(b.closed||b.t||b.date||'').localeCompare(String(a.closed||a.t||a.date||''));
-  const DONE=ALL.filter(p=>p.status==='اتطبقت').sort(by),NEW=ALL.filter(p=>p.status==='معروض عليك').sort(by),Q=ALL.filter(p=>p.status==='في طابور الكود'||p.status==='اتوافق عليه').sort(by),BUILT=ALL.filter(p=>p.status==='اتنفذت'||p.status==='اتحلت').length;
+  const DONE=ALL.filter(p=>p.status==='اتطبقت').sort(by),NEW=ALL.filter(p=>p.status==='معروض عليك').sort(by),Q=(()=>{const seen=new Set();return ALL.filter(p=>p.status==='في طابور الكود'||p.status==='اتوافق عليه').sort(by).filter(p=>{const k=String(p.title||'').replace(/\d+/g,'#').trim();if(seen.has(k))return false;seen.add(k);return true})})(),BUILT=ALL.filter(p=>p.status==='اتنفذت'||p.status==='اتحلت').length;
   const DY=D.day||{},TD=DY.date||'',NT=ALL.filter(p=>p.date&&p.date===TD).length,FX=((DESIGN||{}).fix_titles)||{},off=store.get('sf_off','')==='1';
   const IC={'قياس':'📏','بيانات':'📊','بحث':'🔎'},ic=p=>p.kind?(IC[p.kind]||'💡'):p.check==='idea'?'💡':'📐';
   const TG=jlist('taught'),PQ=jlist('pending_sends'),pre=id=>`[سليم @${id}]`;
@@ -1858,6 +1860,11 @@ function teamFC(){if(!FC){loadFC().then(()=>{const e=$('tfc');if(e&&FC)e.innerHT
   const t1=top[0],v=t1.h5;
   out.push(`${who('sh')}: أول واحد في الترتيب ${tk(t1.s)}${arName(t1.s)?' ('+esc(arName(t1.s))+')':''}: متوسط اللي عملته الأسهم في مكانه ${L(sgp(v.avg,2))} في 5 جلسات، بس 8 مرات من 10 بين ${L(sgp(v.lo,1))} و${L(sgp(v.hi,1))}، فالرقم ترجيح مش وعد.`);
   return out.map(x=>`<p style="margin:6px 0">${x}</p>`).join('')}
+/* 2.30.4: the office drawing has ~15 endless moving parts (legs, blinking eyes, screens). Moving parts inside an SVG
+   are drawn by the page's main thread on Android, so while they ran every tap waited for them. They now stop when
+   the drawing is off screen, when a card covers it, and when the app is in the background. */
+let ANIO=null;function watchAnim(){const el=document.querySelector('#house .ofc');if(!el||!('IntersectionObserver' in window))return;
+  if(ANIO)ANIO.disconnect();ANIO=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle('apause',!x.isIntersecting)),{rootMargin:'-40px 0px'});ANIO.observe(el)}
 async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;{const sb=$('sysbox');if(sb)sb.innerHTML=sysBox()}
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
@@ -1870,7 +1877,7 @@ async function renderHouse(){
    ${EMP?`<h2>👥 الفريق</h2><div class="ogrid" id="o-team"></div>
    <h2>⚡ اللي بيحصل دلوقتي</h2><div class="glass note" id="o-feed">${officeFeed()}</div>
    <h2>📮 مهمة جديدة</h2><div class="glass note" id="o-task">${officeTask()}</div>`:''}`;
-  flushPending();
+  flushPending();watchAnim();
   if(!EMP){$('hpanel').innerHTML='<div class="glass note">شادي لسه ما بدأش شغله. أول يوم ليه بيبدأ بعد إقفال الجلسة الجاية.</div>';const n=shadyNow();setShady(n[0],n[1],n[2]);return}
   const lv=EMP.level||{},pct=lv.to?Math.round((lv.xp-lv.from)/(lv.to-lv.from)*100):100,R=(EMR&&EMR.reviews)||{};
   const n=shadyNow();setShady(n[0],n[1],n[2]);$('h-when').textContent='من '+(EMP.born||'');startChat();
@@ -2148,6 +2155,8 @@ function openChat(){buzz();if(!EMP){getJSON('employee.json').then(e=>{if(e){EMP=
   box.querySelectorAll('[data-q]').forEach(c=>c.onclick=()=>{box.innerHTML='';send(c.dataset.q)});
   $('chx').onclick=()=>{saveChat([]);openChat()};$('chk').onclick=e=>{e.preventDefault();store.set('gkey','');openChat()}}
 function closeSheet(){$('sbg').classList.remove('on');$('sheet').classList.remove('on')}
+{const sh=$('sheet');if(sh&&'MutationObserver' in window)new MutationObserver(()=>document.documentElement.classList.toggle('sheet-open',sh.classList.contains('on'))).observe(sh,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('bg',document.hidden))}
 $('sbg').onclick=closeSheet;$('sx').onclick=closeSheet;
 (function(){let y0=null;const s=$('sheet');s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
   s.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>80){closeSheet();y0=null}},{passive:true})})();
@@ -2849,7 +2858,7 @@ function renderSettings(){
 
 /* ================= v0.34: every stock, the plan calculator, sorting, editing, simple mode, learning ================= */
 let STK=null,PLQ=0;
-const SK=s=>STK&&STK.stocks?STK.stocks[s.endsWith('.CA')?s:s+'.CA']:null;
+const SK=s=>{if(!s||!STK||!STK.stocks)return null;s=String(s);return STK.stocks[s.endsWith('.CA')?s:s+'.CA']||null};
 const RLAB=v=>v==null?null:v>0.5?['شراء قوي','sb']:v>0.1?['شراء','b']:v<-0.5?['بيع قوي','ss']:v<-0.1?['بيع','s']:['محايد','n'];
 const rbadge=v=>{const r=RLAB(v);return r?`<span class="rb ${r[1]}">${r[0]}</span>`:''};
 /* the realistic number: the median of the luck test (30 runs, each missing a random 10% of signals), not the
@@ -2912,7 +2921,7 @@ function stockSum(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.age
     :z.length?'الإشارات مختلفة على السهم ده، فاعتبر أي إشارة فيهم ترجيح ضعيف لوحدها.':'مفيش إشارة واضحة في أي اتجاه.';
   const rk=x?fcRisk(x,'5'):null;
   return `<div class="glass ssum"><b>الخلاصة</b><div class="m">${parts.join(' • ')}${rk?` • ${rk[0]} (بيتحرك عادة ±${rk[2].toFixed(1)}% في 5 جلسات)`:''}</div><div class="m">${verdict}</div></div>`}
-function openStock(sym){
+function openStock(sym){if(!sym)return;sym=String(sym);
   const s=sym.endsWith('.CA')?sym:sym+'.CA',S=SK(s),q=Q(s),pr=((UNI&&UNI.profiles)||{})[s]||{},card=allCards().find(c=>c.symbol===s);
   if(!S){if(card)return openSheet(card);toast('مفيش بيانات كفاية عن السهم ده');return}
   const px=q&&q.price?q.price:S.c,chg=q&&q.change_pct!=null?q.change_pct:S.ch1,F=S.fund||{},favs=favList();
@@ -3779,7 +3788,7 @@ function dayPanel(){const D=(FC&&FC.day)||{},R0=D.rec,M=D.mkt,all=fcList().filte
    <p class="m">ترجيح مش ضمان، وقواعد النظام وصفقاتك زي ما هي.</p></div>`}
 function fcRec(h){return ((FC&&FC.study)||{})[h]||null}
 function fcList(){return (FC&&FC.tonight&&FC.tonight.preds)||[]}
-function fcOf(s){s=s.endsWith('.CA')?s:s+'.CA';return fcList().find(x=>x.s===s)||null}
+function fcOf(s){if(!s)return null;s=String(s);s=s.endsWith('.CA')?s:s+'.CA';return fcList().find(x=>x.s===s)||null}
 /* 2.8.0: chances as natural frequencies ("6 من 10") instead of %, the format people read best (Gigerenzer & Hoffrage, Science 2000) */
 const ICO={up:'<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11l4-4 2.5 2.5L13 6"/><path d="M10 6h3v3"/></svg>',big:'<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 9l4-4 4 4M4 13l4-4 4 4"/></svg>'};
 const nf=p=>{if(p==null||isNaN(p))return '—';const k=Math.round(p/10);return p<5?'أقل من 1 من 10':p>95?'أكتر من 9 من 10':L(k)+' من 10'};
@@ -3942,17 +3951,24 @@ $('ltvc').onclick=()=>{buzz();const h=$('vch');if(h)h.click()};
 /* swipe between tabs like a modern app (RTL: swipe left = the next tab), with a slide transition */
 (function(){const order=VORD;let x0=null,y0=null,ok=false;
   const skip=t=>t.closest('input,textarea,select,.sheet,.lad,table,.sortbar,.chips,.hsvg,[data-noswipe]')||(()=>{for(let e=t;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&e.scrollWidth>e.clientWidth)return true}return false})();
-  document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=!skip(e.target)&&!$('sheet').classList.contains('on');x0=t.clientX;y0=t.clientY},{passive:true});
+  /* 2.30.4: the check for a sideways-scrolling box read the computed style and the width of every box from the
+     finger up to the page, on every touch: on a long page right after a redraw that forced a full layout before
+     the tap could even start (the freeze when tapping a card). Now it runs once, only when a finger really
+     moves sideways. */
+  let tgt=null,chk=false;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];tgt=e.target;chk=false;ok=!$('sheet').classList.contains('on');x0=t.clientX;y0=t.clientY},{passive:true});
   let drag=false;const cur=()=>document.querySelector('.view.on');
   document.addEventListener('touchmove',e=>{if(!ok||x0==null)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(!drag){if(Math.abs(dx)<12||Math.abs(dy)>Math.abs(dx)*0.6)return;drag=true}
+    if(!drag){if(Math.abs(dx)<12||Math.abs(dy)>Math.abs(dx)*0.6)return;if(!chk){chk=true;if(tgt&&skip(tgt)){ok=false;return}}drag=true}
     const v=cur();if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const i=VORD.indexOf(CURV),j=dx<0?i+1:i-1,edge=j<0||j>=VORD.length;
     v.classList.add('dragging');v.style.transform=`translateX(${dx*(edge?.15:.45)}px)`;v.style.opacity=String(1-Math.min(.35,Math.abs(dx)/900))},{passive:true});
   const reset=()=>{drag=false;const v=cur();if(!v||!v.style.transform)return;v.classList.remove('dragging');v.classList.add('snap');v.style.transform='';v.style.opacity='';setTimeout(()=>v.classList.remove('snap'),260)};
   document.addEventListener('touchcancel',reset,{passive:true});
   document.addEventListener('touchend',e=>{if(!ok||x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(!drag){return}   // a tap: nothing was moved, nothing to undo (no style reads on the way to the click)
     const vv=cur();if(vv){vv.classList.remove('dragging');vv.style.transform='';vv.style.opacity=''}drag=false;
     if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6){reset();return}
+    if(!chk&&tgt&&skip(tgt)){reset();return}
     const i=order.indexOf(CURV);const j=dx<0?i+1:i-1;
     if(j<0||j>=order.length){reset();return}document.documentElement.dataset.slide=dx<0?'next':'prev';buzz();go(order[j],{slid:1})},{passive:true});})();
 $('rf').onclick=()=>{buzz();load(true)};
