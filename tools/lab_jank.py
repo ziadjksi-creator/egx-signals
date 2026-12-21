@@ -19,7 +19,7 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 h = functools.partial(SimpleHTTPRequestHandler, directory=os.path.join(ROOT, "docs"))
 srv = ThreadingHTTPServer(("127.0.0.1", 8765), h)
 threading.Thread(target=srv.serve_forever, daemon=True).start()
-RATE = float(os.environ.get("CPU", "4"))
+RATE = float(os.environ.get("CPU", "6"))
 INIT = """try{localStorage.setItem('tour_done','1');localStorage.setItem('intro_done','1');localStorage.setItem('onb','1');localStorage.setItem('onb2','1')}catch(e){}
 window.__lt=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>__lt.push([Math.round(e.startTime),Math.round(e.duration)]))).observe({type:'longtask',buffered:true})}catch(e){}
 window.__ev=[];try{new PerformanceObserver(l=>l.getEntries().forEach(e=>{if(e.duration>=40)__ev.push([e.name,Math.round(e.duration),Math.round(e.processingEnd-e.processingStart)])})).observe({type:'event',durationThreshold:16,buffered:true})}catch(e){}"""
@@ -59,7 +59,8 @@ with sync_playwright() as p:
                     if not desc:
                         continue
                     t1 = pg.evaluate("performance.now()")
-                    pg.locator(f"[data-jk='{i}']").first.click(timeout=3000, force=True)
+                    loc = pg.locator(f"[data-jk='{i}']").first
+                    (loc.tap if os.environ.get("TOUCH", "1") == "1" else loc.click)(timeout=3000, force=True)
                     pg.wait_for_timeout(700)
                     busy = pg.evaluate("t=>__lt.filter(x=>x[0]>=t).reduce((a,x)=>a+x[1],0)", t1)
                     worst = pg.evaluate("t=>Math.max(0,...__lt.filter(x=>x[0]>=t).map(x=>x[1]))", t1)
