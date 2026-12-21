@@ -39,6 +39,15 @@ def main(force=False):
     reviews = ap._load(os.path.join(ap.DOCS, "employee_reviews.json")) or {}
     if sh["state"] == "work":
         st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force, forward=fwd, reviews=reviews, ideas=ideas)
+        # 2.32.0: no breaks for him any more, so Shadia checks his ideas beside him once an hour (on five years)
+        if not force and employee_life.shadia_due(ap.DOCS, now):
+            try:
+                d5, _, _, _ = data.fetch_universe("yahoo", "5y", syms, with_index=False, cache_dir=ap.CACHE)
+                st2 = employee_life.night_round(ap.DOCS, d5, now=now, forward=fwd, sig=sig, ideas=ideas)
+                st = st2 or st
+                print("shadia: daytime round", "done" if st2 else "skipped")
+            except Exception as e:  # noqa: BLE001 - his round already counts
+                print(f"shadia daytime: {type(e).__name__}: {e}")
     else:   # he is resting or asleep: Shadia works, and he continues from her note
         st = employee_life.night_round(ap.DOCS, dfs, now=now, force=force, forward=fwd, sig=sig, ideas=ideas)
     if st is None:

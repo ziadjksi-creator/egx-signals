@@ -145,7 +145,7 @@ main details>summary{padding-block:8px}
 .fcr{grid-template-columns:30px 1fr auto;gap:6px 10px;padding:12px 14px;border-radius:16px;background:linear-gradient(180deg,var(--s2),var(--s1))}
 .fcr .rk{margin:0;padding:0;border:0;background:rgba(255,255,255,.06);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:700;color:var(--m2)}
 .fcr .nm .tkl{display:flex;align-items:center;gap:4px;flex-wrap:wrap}.fcr .nm b{font-size:15.5px;letter-spacing:.3px;color:var(--tx)}.fcr .nm small{font-size:12px;color:var(--m2)}
-.fcr .ev{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fcr .ev b{font-size:19px;font-weight:800}.fcr .ev small{font-size:10.5px;color:var(--m);font-weight:500}
+.fcr .ev{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}.fcr .ev b{font-size:19px;font-weight:800}.fcr .ev small{font-size:11px;color:var(--m);font-weight:500}
 .fcr .fbar{margin-top:6px}
 .fcr .fax{grid-area:fax;display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600;margin-top:-2px}.fcr .fax .fmid{color:var(--m);font-weight:400;font-size:11px;direction:rtl;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;padding:0 6px}
 .fcr{grid-template-areas:"rk nm ev" "bar bar bar" "fax fax fax" "pr pr pr"}
@@ -153,7 +153,7 @@ main details>summary{padding-block:8px}
 .chp{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 7px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--m2);white-space:nowrap}.chp b{color:var(--tx);font-weight:700}
 .ico{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
 .rkc{padding:3px 8px;border-radius:999px;font-size:12px;margin:0;background:rgba(255,255,255,.03)}
-.ndr{grid-template-columns:24px 1fr 72px;padding:12px 2px}.ndr>div>b{font-size:15px}.ndr .p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ndr .p b{font-size:17px}.ndr .p small{font-size:10.5px;color:var(--m);font-weight:400}
+.ndr{grid-template-columns:24px 1fr 72px;padding:12px 2px}.ndr>div>b{font-size:15px}.ndr .p{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15}.ndr .p b{font-size:17px}.ndr .p small{font-size:11px;color:var(--m);font-weight:400}
 .ndsub{display:flex;flex-direction:column;gap:1px;margin-top:5px;font-size:12px;color:var(--m2)}.ndsub>span{display:block;line-height:1.6}.ndsub .ico{vertical-align:-2px;margin-inline-end:3px;display:inline-block}.ndsub b{color:var(--tx)}.ndsub i{white-space:nowrap;font-style:normal;color:var(--m);font-size:11.5px}
 h2 .hic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,rgba(227,176,75,.16),rgba(20,137,127,.14));border:1px solid var(--line2);font-size:16px;line-height:1;flex:none;margin-inline-end:2px}
 h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical-align:middle;margin-inline-end:4px}
@@ -463,7 +463,16 @@ label.sw input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;accent-color:
 .htabs::-webkit-scrollbar{display:none}
 .htab{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--m2);border-radius:99px;padding:12px 15px;line-height:1.4;font:inherit;font-size:13px;cursor:pointer}
 .htab.on{background:var(--au);color:#17120a;border-color:var(--au);font-weight:600}
+.trk{padding:10px 0;border-top:1px solid var(--line)}.trk:first-of-type{border-top:0}
+.trh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trh small{flex:1 1 140px}
+.trn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;margin:6px 0}
+.tkb{position:relative;direction:ltr;height:14px;margin:6px 0 20px;border-radius:7px;background:var(--s2)}.tkb .tl,.tkb .th{position:absolute;top:17px;font-size:11px;color:var(--m);transform:translateX(-50%);white-space:nowrap}
+.tkb i,.tkb b{position:absolute;top:0;bottom:0}.tkb .rg{background:rgba(227,176,75,.35);border-radius:7px}.tkb .z{width:1px;background:var(--line2)}
+.tkb .av{width:6px;height:6px;top:4px;margin-left:-3px;border-radius:50%;background:var(--m)}
+.tkb b{width:12px;height:12px;top:1px;margin-left:-6px;border-radius:50%;border:2px solid var(--bg,#0b0c0e)}.tkb b.up{background:#22c55e}.tkb b.dn{background:#f43f5e}
+.trs1{font-size:13.5px;margin-bottom:6px}
 .hs{display:none}.hs.on{display:block}
+#house>.glass,#house>.ogrid,#hpanel .hs>.glass{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .dots{display:flex;justify-content:center;gap:5px;margin:0 0 10px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--s3);transition:width .2s}.dots i.on{background:var(--au);width:18px;border-radius:4px}
 .slides{display:flex!important;flex-direction:row;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .slides::-webkit-scrollbar{display:none}
@@ -539,6 +548,8 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .hbub{min-height:44px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--m2);transition:opacity .3s}
 .hbub.on{color:var(--tx)}
 .hchat{display:flex;gap:8px;align-items:flex-start;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;cursor:pointer;transition:opacity .4s}
+.hchat{height:calc(3 * 1.6em + 28px);overflow:hidden;contain:strict;box-sizing:border-box}.hchat>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hbub{contain:layout paint}
 .hchat .who{flex:none;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bt);white-space:nowrap}
 .hchat .who.a{background:rgba(180,139,224,.2)}
 .hmood{position:absolute;top:10px;inset-inline-start:10px;z-index:2;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(10,11,13,.82);border:1px solid var(--line2)}
@@ -547,6 +558,7 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .ofc{position:relative}
 .osvg .pp{transition:transform 1.3s cubic-bezier(.4,.1,.3,1),opacity .6s}
 .osvg .pp.out{opacity:0}
+.apause,.apause *,html.sheet-open .ofc,html.sheet-open .ofc *,html.bg .ofc *{animation-play-state:paused!important}
 .osvg .pp.walking .lg1{animation:step .35s ease-in-out infinite alternate}
 .osvg .pp.walking .lg2{animation:step .35s ease-in-out .17s infinite alternate}
 .osvg .pp.talk>g{animation:bob 1.2s ease-in-out infinite}
@@ -712,6 +724,7 @@ html.nonotes .dzw:not(.bad):not(.warn){display:none!important}
 .segc button.on{background:transparent;box-shadow:none}
 nav{background:rgba(14,15,18,.78);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%)}
 header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18px) saturate(160%);background:rgba(10,11,13,.8)}
+@media (pointer:coarse){nav,header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}nav{background:rgba(14,15,18,.97)!important}header{background:rgba(10,11,13,.97)!important}}
 .view.on.dragging{transition:none;will-change:transform}
 .view.on.snap{transition:transform .25s var(--ease),opacity .25s}
 .ndh{padding:16px;margin-bottom:12px;border-radius:var(--r-hero,22px);border:1px solid rgba(227,176,75,.22);background:linear-gradient(150deg,rgba(227,176,75,.12),rgba(227,176,75,.02) 60%),var(--s1)}
@@ -787,6 +800,7 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
   <section class="view" id="v-mine">
     <div id="alerts"></div>
     <div id="recov"></div>
+    <div id="fctrk"></div>
     <h2 class="dup">صفقاتي <small>بتتحفظ على جهازك</small></h2>
     <div id="real"></div>
     <h2>صفقات النظام التجريبية <small>للمقارنة</small></h2>
@@ -835,8 +849,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.31.0", "🎯 تراكر الهدف في صفقاتي: تحت كل صفقة مفتوحة بقى فيه هدفك، وهدف النظام النهارده (لو كنت هتشتري النهارده كان هيحط الهدف فين)، وزاد ولا قل عن هدفك ومن يوم ما دخلت، مع رسم صغير بيتسجل كل يوم بعد الإقفال وآخر حركات الهدف. لو الفرق 1% أو أكتر فيه زرار «خلّي هدفي …» يحدّث هدفك بإيدك، ومفيش حاجة بتتغير لوحدها. قواعد النظام زي ما هي."], ["2.30.3", "⏱️ كارت الاختبار الحي بقى يقولك هياخد قد إيه بمعدل صفقات الاختبار: أول قراءة ليها معنى بعد 30 صفقة (حوالي 4 شهور) والحكم النهائي بعد 100 صفقة (حوالي 14 شهر) من التداول المفتوح، عشان السجل الفاضي ما يتقريش كأنه حكم. معلومة بس ومش بتغيّر أي قاعدة."], ["2.30.2", "👥 تنبؤ بقى يقولك إيه اللي اتغير عن قايمة الجلسة اللي فاتت: الأسهم الجديدة واللي فضلت واللي خرجت، ومعاها عدّاد أمين من أول يوم: الأسهم اللي بتفضل في القايمة يومين ورا بعض بتقفز أكتر ولا الجديدة؟ (لسه بدري، ومعلومة بس ومش بتغيّر أي قاعدة). 🎨 شكل: «(أي سهم X%)» في توقع بكرة ما بقاش بيتكسر على سطرين، وأرقام «جاهز للفلوس الحقيقية؟» بقت على سطر واحد بدل ما تتزنق في عمود ضيق على الشاشات الصغيرة."], ["2.30.1", "لو الموبايل مش قادر يوصل للسيرفر (نت بطيء أو اتصال واقف) الطلب بيستسلم بعد 20 ثانية ويجرب تاني كل دقيقة بدل ما يفضل مستني للأبد ويعرض نسخة قديمة من يوم. والرسالة بقت تقول إن المشكلة في اتصال الموبايل مش في السيرفر، وكارت التوقعات بيجرب تاني بدل ما يفضل بيحمّل."], ["2.30.0", "👥 حصيلة المنع للفريق: فوق «لو كنت دخلت» في بيت شادي بقى فيه عدّاد بيقول من الصفقات اللي النظام منعها وخلصت، كام كانت هتكسب وكام كانت هتخسر ومتوسطها بعد العمولة، ومقسّمة على سبب المنع، ومكتوب بوضوح إنه لسه بدري لحد 20 صفقة. معلومة بس ومش بتغيّر قواعد التداول. ✨ برنامج: أسماء القطاعات في خريطة السوق وفلتر القطاع في قايمة الأسهم بقت بالعربي بدل الإنجليزي"], ["2.29.3", "👥 حارس لغة لشادي: Gemini كان ساعات بيدخّل كلمة تايلاندي أو عبري وسط الكلام العربي في الكشكول والمكتبة (زي «قيمة tเท่ากับ 2.4»)؛ دلوقتي الكلمة المعروفة بتتترجم والغريبة بتتشال، والجملة اللي اتبوظت ما بتتكتبش في الكشكول، والعدد بيبان جنب مراجعات Gemma. 🧪 بيئة العمل: اختبار حقيقي في المتصفح إن زرار التحديث بينقل تنبؤ والتوقعات لليلة الجديدة من غير ما الصفحة تتقفل"], ["2.29.2", "سليم بيطبق كل الأفكار اللي ليها تصليح جاهز في نفس الجولة (كان 3 بس في الجولة)، والأفكار الجديدة بتظهر لوحدها تحت «⏭️ جديدة» لحد ما يطبقها أو تدخل طابور الكود"], ["2.29.1", "سليم بقى أدق في ربط الفكرة بالتصليح: فكرة «نوحّد مدد الحركة» مثلًا بقت تدخل طابور الكود بدل ما تتحسب على «تقليل الحركة»"], ["2.29.0", "🧠 الفريق من غير حدود: شادي بيذاكر موضوعين كل ربع ساعة (كان موضوع كل نص ساعة)، شاديه بتفحص كل 25 دقيقة بالليل، يوسف ضعف جولات الاختراع، رشيد بيفتح مشروع كل يوم، وسليم مبقاش بيريّح وبيذاكر 4 أبحاث في اليوم. 🎨 أفكار سليم بتتطبق لوحدها على التطبيق لو ليها تصليح جاهز ومتجرب، من غير ما تستنى موافقتك، وكل تغيير بيترجع بزرار «رجّع آخر تغيير» أو تشيله من موبايلك بس. اللي محتاج كود بيدخل «طابور الكود»"]];
-const UI_VERSION='2.31.0';
+const CHANGES=[["2.32.0", "👆 الضغط على الكروت والخلايا مبقاش بيهنّج: كل لمسة كانت بتخلي الصفحة تقيس نفسها كلها قبل ما ترد، ورسمة المكتب كانت بتتحرك على طول حتى وهي مش قدامك، ورسالة الفريق كانت بتغيّر طول الصفحة كل 6 ثواني. على موبايل أبطأ 6 مرات، أتقل لمسة في صفحة الفريق نزلت من 449 لـ 93 جزء من الألف من الثانية. 📌 تتبع التوقعات: دوس «تابع التوقع» في صفحة أي سهم (أو «تابع الخمسة» في النهارده) والتطبيق بيحكم عليه جلسة بجلسة في صفقاتي: وقع جوه المدى ولا فوقه ولا تحته، وبيحسبلك نسبتك. 🚀 الفريق: شادي بيشتغل الـ 12 ساعة من غير راحة وشاديه بتفحص أفكاره جنبه كل ساعة، وسليم 20 فكرة في اليوم بدل 10، ويوسف 12 جلسة بالليل بدل 8، وفحوصات وتجارب أكتر في كل جولة، وفكرة سليم المكررة 30 مرة اتلمّت في واحدة واتنفذت (أصغر خط بقى 11)."], ["2.31.0", "🎯 تراكر الهدف في صفقاتي: تحت كل صفقة مفتوحة بقى فيه هدفك، وهدف النظام النهارده (لو كنت هتشتري النهارده كان هيحط الهدف فين)، وزاد ولا قل عن هدفك ومن يوم ما دخلت، مع رسم صغير بيتسجل كل يوم بعد الإقفال وآخر حركات الهدف. لو الفرق 1% أو أكتر فيه زرار «خلّي هدفي …» يحدّث هدفك بإيدك، ومفيش حاجة بتتغير لوحدها. قواعد النظام زي ما هي."], ["2.30.3", "⏱️ كارت الاختبار الحي بقى يقولك هياخد قد إيه بمعدل صفقات الاختبار: أول قراءة ليها معنى بعد 30 صفقة (حوالي 4 شهور) والحكم النهائي بعد 100 صفقة (حوالي 14 شهر) من التداول المفتوح، عشان السجل الفاضي ما يتقريش كأنه حكم. معلومة بس ومش بتغيّر أي قاعدة."], ["2.30.2", "👥 تنبؤ بقى يقولك إيه اللي اتغير عن قايمة الجلسة اللي فاتت: الأسهم الجديدة واللي فضلت واللي خرجت، ومعاها عدّاد أمين من أول يوم: الأسهم اللي بتفضل في القايمة يومين ورا بعض بتقفز أكتر ولا الجديدة؟ (لسه بدري، ومعلومة بس ومش بتغيّر أي قاعدة). 🎨 شكل: «(أي سهم X%)» في توقع بكرة ما بقاش بيتكسر على سطرين، وأرقام «جاهز للفلوس الحقيقية؟» بقت على سطر واحد بدل ما تتزنق في عمود ضيق على الشاشات الصغيرة."], ["2.30.1", "لو الموبايل مش قادر يوصل للسيرفر (نت بطيء أو اتصال واقف) الطلب بيستسلم بعد 20 ثانية ويجرب تاني كل دقيقة بدل ما يفضل مستني للأبد ويعرض نسخة قديمة من يوم. والرسالة بقت تقول إن المشكلة في اتصال الموبايل مش في السيرفر، وكارت التوقعات بيجرب تاني بدل ما يفضل بيحمّل."], ["2.30.0", "👥 حصيلة المنع للفريق: فوق «لو كنت دخلت» في بيت شادي بقى فيه عدّاد بيقول من الصفقات اللي النظام منعها وخلصت، كام كانت هتكسب وكام كانت هتخسر ومتوسطها بعد العمولة، ومقسّمة على سبب المنع، ومكتوب بوضوح إنه لسه بدري لحد 20 صفقة. معلومة بس ومش بتغيّر قواعد التداول. ✨ برنامج: أسماء القطاعات في خريطة السوق وفلتر القطاع في قايمة الأسهم بقت بالعربي بدل الإنجليزي"]];
+const UI_VERSION='2.32.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1199,7 +1213,7 @@ async function renderDash(){
   const ic=M.index_change_pct;
   const hero=`<div class="dhero"><div class="t">${ic!=null?`السوق النهارده ${ic>=0?'طلع':'نزل'} ${L(sgp(ic,2))} • <span class="${reg[1]}">${((ic>=0&&M.regime==='bear')||(ic<0&&M.regime==='bull'))?'بس ':''}${reg[0].replace('الاتجاه','الاتجاه العام')}</span>`:'السوق'}</div>
     <div class="sm">${S.t} • <span class="ltr nw" aria-label="صاعد ${M.advancers??'—'} وهابط ${M.decliners??'—'}">▲${M.advancers??'—'}&nbsp;&nbsp;▼${M.decliners??'—'}</span>${ex.gate_closed?' • النظام قافل الدخول':buys.length?` • ${L(buys.length)} فرصة مؤهلة`:''}</div></div>`;
-  const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}
+  const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}${top.length?`<button class="lnk" data-trk5="1" style="font-size:12.5px;margin:0 0 6px">${top.every(x=>fcTrkOn(x.s,FC.tonight.date))?'📌 بتتابع الخمسة دول في صفقاتي':'📌 تابع الخمسة دول وشوف هيطلعوا صح ولا لأ'}</button>`:''}
      <div class="fcl">${top.map(x=>fcRow(x,'5',M5)).join('')}</div>${fcTruth('5',1)}</div>`
     :`<div class="glass dfc"><h4>🔮 التوقع بالأرقام</h4><p class="m">${FC?(FC.study_only?`النموذج جاهز (السعر وقع جوه مداه في ${L(Math.round((r5||{}).cover80_pct))} من 100 مرة على سنين ما اتدربش عليها)، وأول أرقام للأسهم بتطلع بعد إقفال الجلسة الجاية.`:'مفيش أرقام الليلة: بيانات الجلسة ناقصة، فمش هنعرض ترتيب على عينة صغيرة.'):NETFAIL?'📴 التوقعات محتاجة نت عشان تتحمّل أول مرة. افتحها تاني لما النت يرجع.':SIGFAIL?'📶 التوقعات ما اتحملتش لأن الاتصال بطيء. بجرب تاني لوحدي كل دقيقة.':'<span class="sk" style="display:block;height:18px;margin:6px 0"></span>'.repeat(5)}</p><button class="btn" data-go="fc" style="width:100%">افتح التوقعات</button></div>`;
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
@@ -1388,7 +1402,8 @@ function startChat(){const el=$('hchat'),R=teamTalk();clearInterval(HCHAT);if(!e
   const show=()=>{const m=R[i%R.length],w=MEM.find(x=>x.n===m.from)||MEM[0];el.style.opacity=0;
     setTimeout(()=>{el.innerHTML=`<span class="who" style="color:${w.c}">${w.ic} ${esc(w.n)}${m.to?' ← '+esc(m.to):''}</span><span>${esc(String(m.text).slice(0,170))}${String(m.text).length>170?'…':''}</span>`;el.style.opacity=1;
       document.querySelectorAll('.osvg .pp').forEach(g=>g.classList.toggle('talk',g.dataset.k===w.k))},250);i++};
-  show();HCHAT=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HCHAT);return}show()},6500)}
+  show();HCHAT=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HCHAT);return}
+    if(document.hidden||document.documentElement.classList.contains('sheet-open')||(document.querySelector('#house .ofc.apause')))return;show()},6500)}
 /* ---------- 0.85: the office. Four colleagues on an isometric floor, each placed by what the files say they are doing ---------- */
 const OW=400,OH=250,ISO=(u,v,z=0)=>[200+180*u-180*v,62+90*u+90*v-z],IP=(u,v,z=0)=>ISO(u,v,z).map(n=>n.toFixed(1)).join(',');
 const MEM=[{k:'sh',n:'شادي',role:'المهندس: بيدوّر على أفكار ويبنيها',ic:'👔',c:'#34c98b'},{k:'sd',n:'شاديه',role:'المدققة: بتفحص على التاريخ كله',ic:'🌙',c:'#b48be0'},
@@ -1500,11 +1515,20 @@ function officeScene(){const S=OSTATE=officeState();let wi=0;const SP={};
     placeMem(m.k,SP[m.k],lift[m.k]||0);g.classList.toggle('out',s.spot==='out');g.classList.toggle('sit',s.spot==='sofa');
     if(b){b.className='obg '+s.tone+(s.spot==='out'?' out':'');b.innerHTML=`<b>${esc(m.n)}</b> ${esc(s.st)}`;b.title=s.line||'';fitBadge(b)}});
   const on=MEM.filter(m=>['on','warn','done'].includes(S[m.k].tone)&&S[m.k].spot!=='out').length,c=$('o-cnt');if(c)c.innerHTML=`👥 ${L(MEM.length)} في الفريق • ${L(on)} شغال`;
-  clearInterval(OWALK);let step=0;OWALK=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(OWALK);return}step++;
-    let w=0;MEM.forEach(m=>{if(OSTATE[m.k].spot==='walk'){placeMem(m.k,OSPOT.walk[(step+w*3)%OSPOT.walk.length]);w++}})},3800);
+  clearInterval(OWALK);let step=0;OWALK=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(OWALK);return}
+    if(document.hidden||document.documentElement.classList.contains('sheet-open')||document.querySelector('#house .ofc.apause'))return;step++;
+    let w=0;MEM.forEach(m=>{if(OSTATE[m.k].spot==='walk'){placeMem(m.k,OSPOT.walk[(step+w*3)%OSPOT.walk.length]);w++}});if(w)unclashSoon()},3800);
   const tb=$('o-team');if(tb)tb.innerHTML=officeCards();
   /* the office is drawn while its page may still be hidden (zero size): fit the badges again once it shows or resizes */
-  const of=document.querySelector('#house .ofc');if(of&&window.ResizeObserver&&!of._ro){of._ro=new ResizeObserver(()=>of.querySelectorAll('.obg').forEach(x=>fitBadge(x)));of._ro.observe(of)}}
+  const of=document.querySelector('#house .ofc');if(of&&window.ResizeObserver&&!of._ro){of._ro=new ResizeObserver(()=>{of.querySelectorAll('.obg').forEach(x=>fitBadge(x));unclashSoon()});of._ro.observe(of)}
+  unclashSoon()}
+/* 2.32.0: two people standing close had their name tags on top of each other (رشيد under سليم). After the tags are
+   placed, a tag that overlaps one above it moves down just enough to show both. */
+function unclashSoon(){requestAnimationFrame(()=>requestAnimationFrame(unclash))}
+function unclash(){const P=document.querySelector('#house .obadges');if(!P)return;const bs=[...P.querySelectorAll('.obg:not(:empty):not(.out)')];
+  bs.forEach(b=>b.style.marginTop='');const R=bs.map(b=>[b,b.getBoundingClientRect()]).filter(x=>x[1].width).sort((a,b)=>a[1].top-b[1].top);
+  for(let i=1;i<R.length;i++)for(let j=0;j<i;j++){const a=R[j][1],c=R[i][1];
+    if(c.left<a.right-2&&c.right>a.left+2&&c.top<a.bottom-1&&c.bottom>a.top+1){R[i][0].style.marginTop=((parseFloat(R[i][0].style.marginTop)||0)+a.bottom-c.top+3)+'px';R[i][1]=R[i][0].getBoundingClientRect()}}}
 function officeHead(){const c=cairoParts(new Date()),R=((EMP||{}).team||{}).room||[],LG=(EMP&&EMP.today&&EMP.today.date===c.date&&EMP.today.log)||[],G=((EMP||{}).team||{}).goal;
   const msgs=R.filter(m=>String(m.t).slice(0,10)===c.date).length;
   return `<div class="ohead"><span class="opill">🏢 مكتب فريق البورصة</span><span class="opill" id="o-cnt">👥 ${L(MEM.length)} في الفريق</span>
@@ -1554,7 +1578,7 @@ function companyBox(){const C=CO();if(!C)return '';const R=C.review,S=C.screen||
    <div class="m" style="font-size:12px;margin-top:6px;line-height:1.7">دوس على أي حد يفتح كارته. كل رقم محسوب من شغلهم نفسه، واللي جنبه "لسه" لسه مفيش بيانات كفاية تحكم عليه.</div></div>`}
 function salimIdeas(){/* 2.29.0: his ideas apply themselves when the page has a ready fix; the rest join the code queue. Nothing waits for the owner */
   const D=(EMP||{}).design;if(!D)return '';const ALL=(D.proposals||[]).concat(D.ideas||[]),by=(a,b)=>String(b.closed||b.t||b.date||'').localeCompare(String(a.closed||a.t||a.date||''));
-  const DONE=ALL.filter(p=>p.status==='اتطبقت').sort(by),NEW=ALL.filter(p=>p.status==='معروض عليك').sort(by),Q=ALL.filter(p=>p.status==='في طابور الكود'||p.status==='اتوافق عليه').sort(by),BUILT=ALL.filter(p=>p.status==='اتنفذت'||p.status==='اتحلت').length;
+  const DONE=ALL.filter(p=>p.status==='اتطبقت').sort(by),NEW=ALL.filter(p=>p.status==='معروض عليك').sort(by),Q=(()=>{const seen=new Set();return ALL.filter(p=>p.status==='في طابور الكود'||p.status==='اتوافق عليه').sort(by).filter(p=>{const k=String(p.title||'').replace(/\d+/g,'#').trim();if(seen.has(k))return false;seen.add(k);return true})})(),BUILT=ALL.filter(p=>p.status==='اتنفذت'||p.status==='اتحلت').length;
   const DY=D.day||{},TD=DY.date||'',NT=ALL.filter(p=>p.date&&p.date===TD).length,FX=((DESIGN||{}).fix_titles)||{},off=store.get('sf_off','')==='1';
   const IC={'قياس':'📏','بيانات':'📊','بحث':'🔎'},ic=p=>p.kind?(IC[p.kind]||'💡'):p.check==='idea'?'💡':'📐';
   const TG=jlist('taught'),PQ=jlist('pending_sends'),pre=id=>`[سليم @${id}]`;
@@ -1635,8 +1659,8 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
   const r=e.target.closest&&e.target.closest('[data-retry]');if(!r)return;buzz();const m=r.dataset.retry,q=jlist('pending_sends').find(x=>x.text===m);sendTask(m,(q&&q.name)||taskWho(m)[0])});
 function taskWho(text){const r=/^\[(شادي|شاديه|نادر|رشيد|سليم|يوسف|مشروع)(?:\s*@[^\]]*)?\]\s*/.exec(text||'');return r?[r[1],String(text).slice(r[0].length)]:['شادي',text]}
 
-/* Shady's working hours (same rule as engine/shifts.py): 10:00-22:00 every day, 2 hours of work then a 30-minute break */
-function shiftNow(hm){const S=600,E=1320,W=120,C=150,f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/* Shady's working hours (same rule as engine/shifts.py): 10:00-22:00 every day, one long block since 2.32.0 */
+function shiftNow(hm){const S=600,E=1320,W=720,C=720,f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   if(hm<S||hm>=E)return{s:'off',block:0,from:f(E),until:f(S)};const k=Math.floor((hm-S)/C),b=S+k*C,pos=hm-b;
   return pos<W?{s:'work',block:k+1,from:f(b),until:f(Math.min(b+W,E))}:{s:'rest',block:k+1,from:f(b+W),until:f(Math.min(b+C,E))}}
 function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date,SH=shiftNow(hm);
@@ -1825,7 +1849,7 @@ function noStray(t){return String(t==null?'':t).replace(/เท่ากับ/g
 function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
   return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${c.script?`، وحارس اللغة نضّف ${L(c.script)} جملة دخلت فيها كلمة من لغة تانية`:''}${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>
   <details style="margin-top:8px"><summary class="m" style="font-size:13px;cursor:pointer">⏰ مواعيده (بتوقيت مصر)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
-   • <b>كل يوم من 10 الصبح لـ 10 بالليل</b> بيشتغل ويذاكر: ساعتين شغل ونص ساعة راحة. الورديات: 10:00-12:00 • 12:30-14:30 • 3:00-5:00 • 5:30-7:30 • 8:00-10:00 (الراحة 12:00 و2:30 و5:00 و7:30). بالليل بينام.<br>
+   • <b>كل يوم من 10 الصبح لـ 10 بالليل</b> بيشتغل ويذاكر من غير راحة (من 2.32.0 بقى يشتغل الـ 12 ساعة على بعض). بالليل بينام وشاديه بتكمّل.<br>
    • جولة مذاكرة كل ربع ساعة تقريبًا في الوردية: موضوعين جداد (شموع ما يعرفهاش، أساليب معقدة، أبحاث)، وبيجرّب اللي يتعلمه على تاريخ الأسهم لو يتجرّب.<br>
    • أيام التداول: من 9:45 الصبح لـ 3:30 العصر بيتابع الجلسة معاك كل ربع ساعة.<br>
    • 3:00 العصر: يومه الأساسي: يقرا الأخبار، يلف على كل الأسهم، يراجع الصفقات اللي اتقفلت، يجرب أفكاره، يكتب يومياته ويبعتلك رسالة لو عنده حاجة.<br>
@@ -1867,6 +1891,11 @@ function teamFC(){if(!FC){loadFC().then(()=>{const e=$('tfc');if(e&&FC)e.innerHT
   const t1=top[0],v=t1.h5;
   out.push(`${who('sh')}: أول واحد في الترتيب ${tk(t1.s)}${arName(t1.s)?' ('+esc(arName(t1.s))+')':''}: متوسط اللي عملته الأسهم في مكانه ${L(sgp(v.avg,2))} في 5 جلسات، بس 8 مرات من 10 بين ${L(sgp(v.lo,1))} و${L(sgp(v.hi,1))}، فالرقم ترجيح مش وعد.`);
   return out.map(x=>`<p style="margin:6px 0">${x}</p>`).join('')}
+/* 2.32.0: the office drawing has ~15 endless moving parts (legs, blinking eyes, screens). Moving parts inside an SVG
+   are drawn by the page's main thread on Android, so while they ran every tap waited for them. They now stop when
+   the drawing is off screen, when a card covers it, and when the app is in the background. */
+let ANIO=null;function watchAnim(){const el=document.querySelector('#house .ofc');if(!el||!('IntersectionObserver' in window))return;
+  if(ANIO)ANIO.disconnect();ANIO=new IntersectionObserver(es=>es.forEach(x=>x.target.classList.toggle('apause',!x.isIntersecting)),{rootMargin:'-40px 0px'});ANIO.observe(el)}
 async function renderHouse(){
   const [e,r,slv]=await Promise.all([getJSON('employee.json'),getJSON('employee_reviews.json'),getJSON('shady_live.json')]);if(e)EMP=e;if(r)EMR=r;if(slv)SLIVE=slv;{const sb=$('sysbox');if(sb)sb.innerHTML=sysBox()}
   clearInterval(HLIVE);HLIVE=setInterval(async()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HLIVE);return}const x=await getJSON('shady_live.json');if(x){SLIVE=x;if(!HPLAY){const n=shadyNow();setShady(n[0],n[1],n[2])}}},60000);
@@ -1879,7 +1908,7 @@ async function renderHouse(){
    ${EMP?`<h2>👥 الفريق</h2><div class="ogrid" id="o-team"></div>
    <h2>⚡ اللي بيحصل دلوقتي</h2><div class="glass note" id="o-feed">${officeFeed()}</div>
    <h2>📮 مهمة جديدة</h2><div class="glass note" id="o-task">${officeTask()}</div>`:''}`;
-  flushPending();
+  flushPending();watchAnim();
   if(!EMP){$('hpanel').innerHTML='<div class="glass note">شادي لسه ما بدأش شغله. أول يوم ليه بيبدأ بعد إقفال الجلسة الجاية.</div>';const n=shadyNow();setShady(n[0],n[1],n[2]);return}
   const lv=EMP.level||{},pct=lv.to?Math.round((lv.xp-lv.from)/(lv.to-lv.from)*100):100,R=(EMR&&EMR.reviews)||{};
   const n=shadyNow();setShady(n[0],n[1],n[2]);$('h-when').textContent='من '+(EMP.born||'');startChat();
@@ -2157,6 +2186,8 @@ function openChat(){buzz();if(!EMP){getJSON('employee.json').then(e=>{if(e){EMP=
   box.querySelectorAll('[data-q]').forEach(c=>c.onclick=()=>{box.innerHTML='';send(c.dataset.q)});
   $('chx').onclick=()=>{saveChat([]);openChat()};$('chk').onclick=e=>{e.preventDefault();store.set('gkey','');openChat()}}
 function closeSheet(){$('sbg').classList.remove('on');$('sheet').classList.remove('on')}
+{const sh=$('sheet');if(sh&&'MutationObserver' in window)new MutationObserver(()=>document.documentElement.classList.toggle('sheet-open',sh.classList.contains('on'))).observe(sh,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('bg',document.hidden))}
 $('sbg').onclick=closeSheet;$('sx').onclick=closeSheet;
 (function(){let y0=null;const s=$('sheet');s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
   s.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>80){closeSheet();y0=null}},{passive:true})})();
@@ -2177,6 +2208,7 @@ function execBox(){
    ${over?`<div class="row" style="border:0;padding:3px 0"><span>مرات اشتريت فوق حد الدخول</span><b class="dn">${L(over)}</b></div>`:''}
    <div class="m" style="margin-top:4px">الاختبار بيفترض إن الفرق ${L(model+'%')} بس. ${e>0.3?'تنفيذك أغلى من الافتراض، وده بياكل من الربح: استخدم أمر محدد (Limit) عند حد الدخول أو أقل.':'تنفيذك قريب من الافتراض.'}</div></div>`}
 function renderMine(){
+  try{renderTrk()}catch(e){console.error(e)}
   const A=DATA.alerts||[],now=Date.now();
   const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
   const mineSyms=new Set(fills().filter(x=>!x.sell).map(x=>String(x.sym||'').replace('.CA','')));
@@ -2898,7 +2930,7 @@ function renderSettings(){
 
 /* ================= v0.34: every stock, the plan calculator, sorting, editing, simple mode, learning ================= */
 let STK=null,PLQ=0;
-const SK=s=>STK&&STK.stocks?STK.stocks[s.endsWith('.CA')?s:s+'.CA']:null;
+const SK=s=>{if(!s||!STK||!STK.stocks)return null;s=String(s);return STK.stocks[s.endsWith('.CA')?s:s+'.CA']||null};
 const RLAB=v=>v==null?null:v>0.5?['شراء قوي','sb']:v>0.1?['شراء','b']:v<-0.5?['بيع قوي','ss']:v<-0.1?['بيع','s']:['محايد','n'];
 const rbadge=v=>{const r=RLAB(v);return r?`<span class="rb ${r[1]}">${r[0]}</span>`:''};
 /* the realistic number: the median of the luck test (30 runs, each missing a random 10% of signals), not the
@@ -2961,7 +2993,7 @@ function stockSum(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.age
     :z.length?'الإشارات مختلفة على السهم ده، فاعتبر أي إشارة فيهم ترجيح ضعيف لوحدها.':'مفيش إشارة واضحة في أي اتجاه.';
   const rk=x?fcRisk(x,'5'):null;
   return `<div class="glass ssum"><b>الخلاصة</b><div class="m">${parts.join(' • ')}${rk?` • ${rk[0]} (بيتحرك عادة ±${rk[2].toFixed(1)}% في 5 جلسات)`:''}</div><div class="m">${verdict}</div></div>`}
-function openStock(sym){
+function openStock(sym){if(!sym)return;sym=String(sym);
   const s=sym.endsWith('.CA')?sym:sym+'.CA',S=SK(s),q=Q(s),pr=((UNI&&UNI.profiles)||{})[s]||{},card=allCards().find(c=>c.symbol===s);
   if(!S){if(card)return openSheet(card);toast('مفيش بيانات كفاية عن السهم ده');return}
   const px=q&&q.price?q.price:S.c,chg=q&&q.change_pct!=null?q.change_pct:S.ch1,F=S.fund||{},favs=favList();
@@ -3828,7 +3860,7 @@ function dayPanel(){const D=(FC&&FC.day)||{},R0=D.rec,M=D.mkt,all=fcList().filte
    <p class="m">ترجيح مش ضمان، وقواعد النظام وصفقاتك زي ما هي.</p></div>`}
 function fcRec(h){return ((FC&&FC.study)||{})[h]||null}
 function fcList(){return (FC&&FC.tonight&&FC.tonight.preds)||[]}
-function fcOf(s){s=s.endsWith('.CA')?s:s+'.CA';return fcList().find(x=>x.s===s)||null}
+function fcOf(s){if(!s)return null;s=String(s);s=s.endsWith('.CA')?s:s+'.CA';return fcList().find(x=>x.s===s)||null}
 /* 2.8.0: chances as natural frequencies ("6 من 10") instead of %, the format people read best (Gigerenzer & Hoffrage, Science 2000) */
 const ICO={up:'<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 11l4-4 2.5 2.5L13 6"/><path d="M10 6h3v3"/></svg>',big:'<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 9l4-4 4 4M4 13l4-4 4 4"/></svg>'};
 const nf=p=>{if(p==null||isNaN(p))return '—';const k=Math.round(p/10);return p<5?'أقل من 1 من 10':p>95?'أكتر من 9 من 10':L(k)+' من 10'};
@@ -3922,12 +3954,56 @@ function fcHow(dm){return `<details class="glass fhow"><summary>📖 إزاي ت
   <li><b>هادية / عنيفة ±%</b> = السهم بيتحرك عادة لحد النسبة دي طالع أو نازل.${dm?' وفي اليومي المبالغ بالجنيه بعد عمولة ثاندر.':''}</li></ul>
   <p class="m">كل الأرقام دي اتقاست على سنين النموذج ما اتدربش عليها، وبعد ما جربنا كذا طريقة. وده بيخلي النتيجة الحقيقية غالبًا أقل شوية من التاريخ.</p></details>`}
 /* the forecast inside a stock's sheet */
+/* 2.32.0 التتبع: pin tonight's forecast for a stock and the app checks it session by session against the closing prices
+   the server publishes (stocks.json: the close and its date, and the 1- and 5-session change). After 5 sessions it
+   says whether the price ended inside the 8-in-10 range, above or below, and keeps your own score. Kept on this
+   phone only, like your trades. */
+function fcTrk(){try{const a=JSON.parse(store.get('fc_track','[]'));return Array.isArray(a)?a:[]}catch(e){return[]}}
+function fcTrkSave(a){store.set('fc_track',JSON.stringify(a.slice(-60)))}
+function fcTrkOn(s,d){return fcTrk().some(t=>t.s===s&&t.d===d)}
+function tdAdd(d,n){let x=new Date(d+'T12:00:00Z'),k=0;while(k<n){x.setUTCDate(x.getUTCDate()+1);if(isTD(x.toISOString().slice(0,10)))k++}return x.toISOString().slice(0,10)}
+function tdSince(a,b){let x=new Date(a+'T12:00:00Z'),k=0,e=new Date(b+'T12:00:00Z');while(x<e&&k<400){x.setUTCDate(x.getUTCDate()+1);if(isTD(x.toISOString().slice(0,10)))k++}return k}
+function fcTrkToggle(s){const x=fcOf(s);if(!x||!x.h5||!FC||!FC.tonight)return;const d=FC.tonight.date;let a=fcTrk();
+  if(a.some(t=>t.s===x.s&&t.d===d)){a=a.filter(t=>!(t.s===x.s&&t.d===d));fcTrkSave(a);toast('شلته من المتابعة');return false}
+  const k=v=>({lo:v.lo,hi:v.hi,avg:v.avg,up:v.up,lo50:v.lo50,hi50:v.hi50});
+  a.push({s:x.s,d,px:x.px,rank:x.rank,n:fcList().length,h1:x.h1?k(x.h1):null,h5:k(x.h5),cl:{}});fcTrkSave(a);toast('📌 هتلاقيه في صفقاتي');return true}
+// record every close the app sees after the forecast's day, and settle the 1- and 5-session checks
+function fcTrkUpdate(){const a=fcTrk();if(!a.length||!STK||!STK.stocks)return a;let ch=false;
+  a.forEach(t=>{const z=STK.stocks[t.s];if(!z||!z.d||!z.c||z.d<=t.d)return;t.cl=t.cl||{};if(t.cl[z.d]==null){t.cl[z.d]=z.c;ch=true}
+    const k=tdSince(t.d,z.d);
+    if(!t.r1&&k>=1){const d1=tdAdd(t.d,1),c1=t.cl[d1];const m=c1!=null?(c1/t.px-1)*100:(k===1&&z.ch1!=null?z.ch1:null);if(m!=null){t.r1={m:+m.toFixed(2),late:c1==null&&k!==1};ch=true}}
+    if(!t.r5&&k>=5){const d5=tdAdd(t.d,5),c5=t.cl[d5];const m=c5!=null?(c5/t.px-1)*100:(k===5&&z.ch5!=null?z.ch5:(z.c/t.px-1)*100);t.r5={m:+m.toFixed(2),late:c5==null&&k!==5,on:c5!=null||k===5?d5:z.d};ch=true}});
+  if(ch)fcTrkSave(a);return a}
+function trkWhere(v,m){return m<v.lo?'dn':m>v.hi?'up':'in'}
+function trkBar(v,m){let lo=Math.min(v.lo,m,0),hi=Math.max(v.hi,m,0);const pd=(hi-lo)*0.18;lo-=pd;hi+=pd;const W=hi-lo||1,P=x=>((x-lo)/W*100).toFixed(1);
+  return `<div class="tkb" aria-hidden="true"><span class="tl" style="left:${P(v.lo)}%">${sgp(v.lo,1)}</span><span class="th" style="left:${P(v.hi)}%">${sgp(v.hi,1)}</span><i class="rg" style="left:${P(v.lo)}%;width:${(P(v.hi)-P(v.lo)).toFixed(1)}%"></i><i class="z" style="left:${P(0)}%"></i><i class="av" style="left:${P(v.avg)}%"></i><b class="${m>=0?'up':'dn'}" style="left:${P(m)}%"></b></div>`}
+function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(!a.length){el.innerHTML='';return}
+  const done=a.filter(t=>t.r5),open=a.filter(t=>!t.r5).sort((x,y)=>y.d.localeCompare(x.d)),inN=done.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length;
+  const today=cairoParts(new Date()).date,last=(STK&&STK.bar_date)||today;
+  const row=t=>{const z=(STK&&STK.stocks||{})[t.s]||{},lp=livePrice(t.s,z.c||t.px),m=t.r5?t.r5.m:(lp/t.px-1)*100,k=Math.min(5,tdSince(t.d,last)),w=trkWhere(t.h5,m);
+    const tag=t.r5?(w==='in'?'<span class="pill ok">✅ وقع جوه المدى</span>':w==='up'?'<span class="pill warn">⬆️ طلع فوق المدى</span>':'<span class="pill bad">⬇️ نزل تحت المدى</span>')
+      :k?`<span class="pill mute">جلسة ${L(k)} من 5</span>`:'<span class="pill mute">الحكم بيبدأ بعد الجلسة الجاية</span>';
+    return `<div class="trk"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
+      <div class="trn"><span>التوقع: بين <b class="ltr">${sgp(t.h5.lo,1)}</b> و<b class="ltr">${sgp(t.h5.hi,1)}</b>، المتوسط <b class="ltr">${sgp(t.h5.avg,1)}</b></span><span>${t.r5?'بعد 5 جلسات':'لحد دلوقتي'}: <b class="ltr ${m>=0?'up':'dn'}">${sgp(m,2)}</b></span></div>
+      ${trkBar(t.h5,m)}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
+      ${t.r5&&t.r5.late?'<div class="m" style="font-size:12px">التطبيق ما اتفتحش يوم الجلسة الخامسة، فالنتيجة محسوبة بأول سعر إقفال شافه بعدها.</div>':''}
+      <button class="lnk" data-trkx="${esc(t.s)}|${esc(t.d)}" style="font-size:12px">✕ شيل</button></div>`};
+  el.innerHTML=`<h2>📌 توقعات بتتابعها <small>صح ولا غلط، جلسة بجلسة</small></h2><div class="glass note">
+    ${done.length?`<div class="trs1">خلص منهم <b class="ltr">${L(done.length)}</b>: <b class="ltr">${L(inN)}</b> وقعوا جوه مدى الـ 8 من 10 ${done.length>=5?`(${L(Math.round(inN/done.length*100))}%، والمفروض حوالي 80%)`:'(لسه عدد صغير على حكم)'}</div>`:''}
+    ${open.map(row).join('')}${done.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,10).map(row).join('')}
+    <div class="m" style="font-size:12px;margin-top:6px">المدى هو اللي السعر بيقع جواه 8 مرات من 10. الخط الأصفر المدى، والنقطة الرمادي المتوسط المتوقع، والنقطة الملونة السهم فين دلوقتي. المتابعة على موبايلك بس.</div></div>`}
+document.addEventListener('click',e=>{const t5=e.target.closest&&e.target.closest('[data-trk5]');if(t5){buzz();const d=FC&&FC.tonight&&FC.tonight.date,T=fcList().filter(x=>x.h5&&x.lock!=='up').slice(0,5);
+    let n=0;T.forEach(x=>{if(!fcTrkOn(x.s,d)){fcTrkToggle(x.s);n++}});toast(n?`📌 ${L(n)} توقع اتضافوا لصفقاتي`:'الخمسة متتابعين من قبل');t5.textContent='📌 بتتابع الخمسة دول في صفقاتي';return}
+  const b=e.target.closest&&e.target.closest('[data-trk]');if(b){buzz();const on=fcTrkToggle(b.dataset.trk);if(on!=null)b.textContent=on?'📌 بتتابع التوقع ده في صفقاتي':'📌 تابع التوقع ده وشوف هيطلع صح ولا لأ';try{renderTrk()}catch(x){}return}
+  const x=e.target.closest&&e.target.closest('[data-trkx]');if(x){buzz();const [sy,d]=x.dataset.trkx.split('|');fcTrkSave(fcTrk().filter(t=>!(t.s===sy&&t.d===d)));renderTrk();return}
+  const o=e.target.closest&&e.target.closest('#fctrk [data-s]');if(o){buzz();openStock(o.dataset.s)}});
 function fcStockBlock(s){const x=fcOf(s);if(!FC){loadFC();return ''}if(!x)return `<h3>🔮 التوقع بالأرقام</h3><div class="m">السهم ده مش في التوقعات (سعره أقل من جنيه أو سيولته ضعيفة أو ناقصه سعر الجلسة)، فحركته مش متوقعة بأي نسبة نقدر نثق فيها.</div>`;
   const blk=h=>{const v=x['h'+h];if(!v)return '';return `<div class="fsb"><div class="fsh"><b>${fcDays(h)}</b><span class="ev ${v.avg>=0?'up':'dn'} ltr">${sgp(v.avg,2)}</span></div>${fcBar(v)}
      <div class="fsg"><span>8 من 10: <b class="ltr">${f(v.px_lo)} – ${f(v.px_hi)}</b></span><span>يطلع: <b>${nf(v.up)}</b></span><span>+5% أو أكتر: <b>${nf(v.big)}</b></span><span>−5% أو أكتر: <b>${nf(v.drop)}</b></span></div></div>`};
   const v5=x.h5,c=cap(),fee=rtPct(c)+2*((((BT&&BT.money)||{}).slippage_pct)||0.1),eg=p=>L((p>=0?'+':'−')+num(Math.abs(c*p/100)))+' ج';
   const money=v5?`<div class="m fmon">💰 على فلوسك (${L(num(c))} ج) في 5 جلسات: المتوسط ${eg(v5.avg-fee)} بعد عمولة ثاندر الحقيقية على المبلغ ده وفرق التنفيذ (${L(sgp(-fee,2))} رايح جاي)، و8 مرات من 10 بين ${eg(v5.lo-fee)} و${eg(v5.hi-fee)}.</div>`:'';
-  return `<h3>🔮 التوقع بالأرقام <small class="m">ترتيبه ${L(x.rank)} من ${L(fcList().length)}</small></h3>${blk('5')}${money}${blk('1')}${fcTruth('5',1)}`}
+  const on=fcTrkOn(x.s,FC.tonight.date);
+  return `<h3>🔮 التوقع بالأرقام <small class="m">ترتيبه ${L(x.rank)} من ${L(fcList().length)}</small></h3>${blk('5')}${money}${blk('1')}<button class="btn ghost" data-trk="${esc(x.s)}" style="width:100%;margin:8px 0 2px">${on?'📌 بتتابع التوقع ده في صفقاتي':'📌 تابع التوقع ده وشوف هيطلع صح ولا لأ'}</button>${fcTruth('5',1)}`}
 /* «تعويض»: when one of your open trades is down, the best-ranked other stock as information. Same size, never doubled */
 function recovIdeas(){const T=fcList();if(!T.length)return [];const P=(UNI&&UNI.profiles)||{};
   const wk=Date.now()-7*864e5,used=new Set();   // open trades that are down, and ones you closed at a loss in the last 7 days
@@ -3971,6 +4047,7 @@ function go(v,o){if(!VT[v])return;o=o||{};const t=VT[v],prev=CURV,root=document.
     try{document.startViewTransition({update:run,types:[ty]})}catch(e){try{document.startViewTransition(run)}catch(e2){run()}}return}
   if(!o.slid&&!o.vt&&!root.dataset.slideLock){const a=VORD.indexOf(prev),z=VORD.indexOf(v);if(a>=0&&z>=0)root.dataset.slide=z>a?'next':'prev'}
   SCR[prev]=window.scrollY;CURV=v;if(SEGL[t])LASTSUB[t]=v;
+  if(v==='mine')try{renderTrk()}catch(e){}   // 2.32.0: the pinned forecasts live on this phone, so they are drawn on every visit
   flushView(v);
   document.querySelectorAll('nav button').forEach(x=>{const on=x.dataset.v===t;x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
@@ -3991,17 +4068,24 @@ $('ltvc').onclick=()=>{buzz();const h=$('vch');if(h)h.click()};
 /* swipe between tabs like a modern app (RTL: swipe left = the next tab), with a slide transition */
 (function(){const order=VORD;let x0=null,y0=null,ok=false;
   const skip=t=>t.closest('input,textarea,select,.sheet,.lad,table,.sortbar,.chips,.hsvg,[data-noswipe]')||(()=>{for(let e=t;e&&e!==document.body;e=e.parentElement){const cs=getComputedStyle(e);if((cs.overflowX==='auto'||cs.overflowX==='scroll')&&e.scrollWidth>e.clientWidth)return true}return false})();
-  document.addEventListener('touchstart',e=>{const t=e.touches[0];ok=!skip(e.target)&&!$('sheet').classList.contains('on');x0=t.clientX;y0=t.clientY},{passive:true});
+  /* 2.32.0: the check for a sideways-scrolling box read the computed style and the width of every box from the
+     finger up to the page, on every touch: on a long page right after a redraw that forced a full layout before
+     the tap could even start (the freeze when tapping a card). Now it runs once, only when a finger really
+     moves sideways. */
+  let tgt=null,chk=false;
+  document.addEventListener('touchstart',e=>{const t=e.touches[0];tgt=e.target;chk=false;ok=!$('sheet').classList.contains('on');x0=t.clientX;y0=t.clientY},{passive:true});
   let drag=false;const cur=()=>document.querySelector('.view.on');
   document.addEventListener('touchmove',e=>{if(!ok||x0==null)return;const t=e.touches[0],dx=t.clientX-x0,dy=t.clientY-y0;
-    if(!drag){if(Math.abs(dx)<12||Math.abs(dy)>Math.abs(dx)*0.6)return;drag=true}
+    if(!drag){if(Math.abs(dx)<12||Math.abs(dy)>Math.abs(dx)*0.6)return;if(!chk){chk=true;if(tgt&&skip(tgt)){ok=false;return}}drag=true}
     const v=cur();if(!v||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const i=VORD.indexOf(CURV),j=dx<0?i+1:i-1,edge=j<0||j>=VORD.length;
     v.classList.add('dragging');v.style.transform=`translateX(${dx*(edge?.15:.45)}px)`;v.style.opacity=String(1-Math.min(.35,Math.abs(dx)/900))},{passive:true});
   const reset=()=>{drag=false;const v=cur();if(!v||!v.style.transform)return;v.classList.remove('dragging');v.classList.add('snap');v.style.transform='';v.style.opacity='';setTimeout(()=>v.classList.remove('snap'),260)};
   document.addEventListener('touchcancel',reset,{passive:true});
   document.addEventListener('touchend',e=>{if(!ok||x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;
+    if(!drag){return}   // a tap: nothing was moved, nothing to undo (no style reads on the way to the click)
     const vv=cur();if(vv){vv.classList.remove('dragging');vv.style.transform='';vv.style.opacity=''}drag=false;
     if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6){reset();return}
+    if(!chk&&tgt&&skip(tgt)){reset();return}
     const i=order.indexOf(CURV);const j=dx<0?i+1:i-1;
     if(j<0||j>=order.length){reset();return}document.documentElement.dataset.slide=dx<0?'next':'prev';buzz();go(order[j],{slid:1})},{passive:true});})();
 $('rf').onclick=()=>{buzz();load(true)};

@@ -29,13 +29,17 @@ with sync_playwright() as p:
     pg.add_init_script("try{localStorage.setItem('tour_done','1');localStorage.setItem('intro_done','1');localStorage.setItem('onb','1');localStorage.setItem('onb2','1')}catch(e){}")
     pg.goto("http://127.0.0.1:8765/index.html", wait_until="networkidle")
     pg.wait_for_timeout(2500)
-    views = VIEWS or (pg.evaluate("typeof VORD!=='undefined'?VORD:['dash']") + ['sheet', 'recov'])
+    views = VIEWS or (pg.evaluate("typeof VORD!=='undefined'?VORD:['dash']") + ['sheet', 'recov', 'trk'])
     for v in views:
         try:
             if v == "recov":   # my trades with one open loser and one closed at a loss: the recovery card
                 pg.evaluate("""()=>{try{closeSheet()}catch(e){}const L=fcList(),a=L[L.length-1],b=L[L.length-2],t=new Date().toISOString().slice(0,10);
                   store.set('fills',JSON.stringify([{id:'t1',sym:a.s.replace('.CA',''),buy:+(a.px*1.12).toFixed(2),q:100,date:t},
                     {id:'t2',sym:b.s.replace('.CA',''),buy:+(b.px*1.08).toFixed(2),q:100,date:t,sell:b.px,sold:t}]));go('mine')}""")
+            elif v == "trk":   # 2.32.0: three pinned forecasts, one of them already 5 sessions old
+                pg.evaluate("""()=>{try{closeSheet()}catch(e){}const L=fcList(),k=v=>({lo:v.lo,hi:v.hi,avg:v.avg,up:v.up});
+                  const a=L.slice(0,3).map((x,i)=>({s:x.s,d:i?FC.tonight.date:'2026-12-10',px:i?x.px:+(x.px*0.97).toFixed(3),rank:x.rank,n:L.length,h1:k(x.h1),h5:k(x.h5),cl:{}}));
+                  store.set('fc_track',JSON.stringify(a));go('dash',{vt:1});go('mine',{vt:1});const e=document.getElementById('fctrk');if(e)e.scrollIntoView()}""")
             elif v == "sheet":   # a stock's sheet, opened on the first forecast stock (or any stock)
                 pg.evaluate("()=>{const x=(typeof fcList==='function'&&fcList()[0])||null;openStock(x?x.s:Object.keys(STK.stocks)[0])}")
             else:

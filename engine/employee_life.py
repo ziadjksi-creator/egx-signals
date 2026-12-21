@@ -517,6 +517,18 @@ def _today_view(st, dfs, act, today):
 
 
 NIGHT_GAP_MIN = 25     # 2.29.0: was 45
+DAY_GAP_MIN = 60       # 2.32.0: Shady works 10:00-22:00 without breaks, so Shadia checks his ideas once an hour beside him
+
+
+def shadia_due(out_dir, now=None):
+    """2.32.0: is Shadia's hourly daytime round due (Shady works 10:00-22:00 without breaks now)?"""
+    now = now or dt.datetime.now(dt.timezone.utc)
+    try:
+        with open(os.path.join(out_dir, "employee.json"), encoding="utf-8") as f:
+            last = (json.load(f).get("shadia") or {}).get("last_round")
+        return not last or (now - dt.datetime.fromisoformat(last)) >= dt.timedelta(minutes=DAY_GAP_MIN)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ideas=None):
@@ -524,8 +536,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
     shapes, then leaves him the handoff note. Returns the state, or None when it is not her time or too soon."""
     now = now or dt.datetime.now(dt.timezone.utc)
     sh = shifts.state(now)
-    if sh["state"] == "work" and not force:
-        return None
+    day = sh["state"] == "work" and not force   # 2.32.0: she also works while he does, once an hour (his breaks are gone)
     path = os.path.join(out_dir, "employee.json")
     try:
         with open(path, encoding="utf-8") as f:
@@ -537,7 +548,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         last = dt.datetime.fromisoformat(meta["last_round"]) if meta.get("last_round") else None
     except (ValueError, TypeError):
         last = None
-    if last and not force and (now - last) < dt.timedelta(minutes=NIGHT_GAP_MIN):
+    if last and not force and (now - last) < dt.timedelta(minutes=DAY_GAP_MIN if day else NIGHT_GAP_MIN):
         return None
     today = now.date().isoformat()
     same_day = (st.get("today") or {}).get("date") == today

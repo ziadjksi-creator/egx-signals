@@ -18,7 +18,7 @@ a check that already has an open proposal. Ideas are proposals for the owner: Sa
 import datetime as dt
 import re
 
-DAILY_TARGET = 10
+DAILY_TARGET = 20   # 2.32.0: was 10
 REST_HOURS = 0          # 2.29.0 (the owner: "يطورو اكتر ومع نفسهم بدون قيود"): no rest after the day's target
 REPEAT_DAYS = 14
 PER_ROUND = 6           # measured ideas a round, so a day's ideas come with his work and not all at 10 am
