@@ -13,7 +13,7 @@ fr, notes = frames(fresh=False)
 fee = round(2 * costs.real_side_pct() + 2 * costs.SLIPPAGE_PCT, 3)
 X0 = nextday.features(fr)
 keep = {}
-forecast.study(fr, fee_rt_pct=fee, X=X0, kinds=("gbm",), keep=keep)
+forecast.study(fr, fee_rt_pct=fee, X=X0, kinds=("gbm",), keep=keep, cfg={**forecast.CFG, "blend1": 0})
 X = forecast.add_targets(X0, fr)
 s1, s5 = keep[(1, "gbm")]["score"], keep[(5, "gbm")]["score"]
 D = pd.DataFrame({"s5": s5}).join(pd.DataFrame({"s1": s1}), how="inner").join(X[["n5"]], how="inner").dropna()
