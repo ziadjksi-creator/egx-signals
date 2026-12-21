@@ -158,6 +158,15 @@ main details>summary{padding-block:8px}
 h2 .hic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,rgba(227,176,75,.16),rgba(20,137,127,.14));border:1px solid var(--line2);font-size:16px;line-height:1;flex:none;margin-inline-end:2px}
 h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical-align:middle;margin-inline-end:4px}
 @media(max-width:370px){.fcr{padding:11px 11px}.fcr .ev b{font-size:17px}.fcr .fax .fmid{display:none}}
+
+/* 2.31.0: target tracker */
+.tgt{margin:10px 0 4px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--line)}
+.tgh{font-weight:700;font-size:14px;margin-bottom:8px}
+.tgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}.tgg>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tgg small{font-size:11px;color:var(--m)}.tgg b{font-size:15px}.tgg small b{font-size:11.5px}
+.tgs{width:100%;height:54px;margin-top:8px;display:block}
+.tgm{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;direction:ltr;justify-content:flex-start}.tgm .chp{direction:rtl}.tgm i{font-style:normal}
+.tgw{font-size:11.5px;margin-top:6px;line-height:1.6}.tgw summary{cursor:pointer;min-height:28px;display:flex;align-items:center}.tgb{width:100%;margin-top:8px}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.json">
@@ -826,8 +835,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.30.3", "⏱️ كارت الاختبار الحي بقى يقولك هياخد قد إيه بمعدل صفقات الاختبار: أول قراءة ليها معنى بعد 30 صفقة (حوالي 4 شهور) والحكم النهائي بعد 100 صفقة (حوالي 14 شهر) من التداول المفتوح، عشان السجل الفاضي ما يتقريش كأنه حكم. معلومة بس ومش بتغيّر أي قاعدة."], ["2.30.2", "👥 تنبؤ بقى يقولك إيه اللي اتغير عن قايمة الجلسة اللي فاتت: الأسهم الجديدة واللي فضلت واللي خرجت، ومعاها عدّاد أمين من أول يوم: الأسهم اللي بتفضل في القايمة يومين ورا بعض بتقفز أكتر ولا الجديدة؟ (لسه بدري، ومعلومة بس ومش بتغيّر أي قاعدة). 🎨 شكل: «(أي سهم X%)» في توقع بكرة ما بقاش بيتكسر على سطرين، وأرقام «جاهز للفلوس الحقيقية؟» بقت على سطر واحد بدل ما تتزنق في عمود ضيق على الشاشات الصغيرة."], ["2.30.1", "لو الموبايل مش قادر يوصل للسيرفر (نت بطيء أو اتصال واقف) الطلب بيستسلم بعد 20 ثانية ويجرب تاني كل دقيقة بدل ما يفضل مستني للأبد ويعرض نسخة قديمة من يوم. والرسالة بقت تقول إن المشكلة في اتصال الموبايل مش في السيرفر، وكارت التوقعات بيجرب تاني بدل ما يفضل بيحمّل."], ["2.30.0", "👥 حصيلة المنع للفريق: فوق «لو كنت دخلت» في بيت شادي بقى فيه عدّاد بيقول من الصفقات اللي النظام منعها وخلصت، كام كانت هتكسب وكام كانت هتخسر ومتوسطها بعد العمولة، ومقسّمة على سبب المنع، ومكتوب بوضوح إنه لسه بدري لحد 20 صفقة. معلومة بس ومش بتغيّر قواعد التداول. ✨ برنامج: أسماء القطاعات في خريطة السوق وفلتر القطاع في قايمة الأسهم بقت بالعربي بدل الإنجليزي"], ["2.29.3", "👥 حارس لغة لشادي: Gemini كان ساعات بيدخّل كلمة تايلاندي أو عبري وسط الكلام العربي في الكشكول والمكتبة (زي «قيمة tเท่ากับ 2.4»)؛ دلوقتي الكلمة المعروفة بتتترجم والغريبة بتتشال، والجملة اللي اتبوظت ما بتتكتبش في الكشكول، والعدد بيبان جنب مراجعات Gemma. 🧪 بيئة العمل: اختبار حقيقي في المتصفح إن زرار التحديث بينقل تنبؤ والتوقعات لليلة الجديدة من غير ما الصفحة تتقفل"], ["2.29.2", "سليم بيطبق كل الأفكار اللي ليها تصليح جاهز في نفس الجولة (كان 3 بس في الجولة)، والأفكار الجديدة بتظهر لوحدها تحت «⏭️ جديدة» لحد ما يطبقها أو تدخل طابور الكود"], ["2.29.1", "سليم بقى أدق في ربط الفكرة بالتصليح: فكرة «نوحّد مدد الحركة» مثلًا بقت تدخل طابور الكود بدل ما تتحسب على «تقليل الحركة»"], ["2.29.0", "🧠 الفريق من غير حدود: شادي بيذاكر موضوعين كل ربع ساعة (كان موضوع كل نص ساعة)، شاديه بتفحص كل 25 دقيقة بالليل، يوسف ضعف جولات الاختراع، رشيد بيفتح مشروع كل يوم، وسليم مبقاش بيريّح وبيذاكر 4 أبحاث في اليوم. 🎨 أفكار سليم بتتطبق لوحدها على التطبيق لو ليها تصليح جاهز ومتجرب، من غير ما تستنى موافقتك، وكل تغيير بيترجع بزرار «رجّع آخر تغيير» أو تشيله من موبايلك بس. اللي محتاج كود بيدخل «طابور الكود»"]];
-const UI_VERSION='2.30.3';
+const CHANGES=[["2.31.0", "🎯 تراكر الهدف في صفقاتي: تحت كل صفقة مفتوحة بقى فيه هدفك، وهدف النظام النهارده (لو كنت هتشتري النهارده كان هيحط الهدف فين)، وزاد ولا قل عن هدفك ومن يوم ما دخلت، مع رسم صغير بيتسجل كل يوم بعد الإقفال وآخر حركات الهدف. لو الفرق 1% أو أكتر فيه زرار «خلّي هدفي …» يحدّث هدفك بإيدك، ومفيش حاجة بتتغير لوحدها. قواعد النظام زي ما هي."], ["2.30.3", "⏱️ كارت الاختبار الحي بقى يقولك هياخد قد إيه بمعدل صفقات الاختبار: أول قراءة ليها معنى بعد 30 صفقة (حوالي 4 شهور) والحكم النهائي بعد 100 صفقة (حوالي 14 شهر) من التداول المفتوح، عشان السجل الفاضي ما يتقريش كأنه حكم. معلومة بس ومش بتغيّر أي قاعدة."], ["2.30.2", "👥 تنبؤ بقى يقولك إيه اللي اتغير عن قايمة الجلسة اللي فاتت: الأسهم الجديدة واللي فضلت واللي خرجت، ومعاها عدّاد أمين من أول يوم: الأسهم اللي بتفضل في القايمة يومين ورا بعض بتقفز أكتر ولا الجديدة؟ (لسه بدري، ومعلومة بس ومش بتغيّر أي قاعدة). 🎨 شكل: «(أي سهم X%)» في توقع بكرة ما بقاش بيتكسر على سطرين، وأرقام «جاهز للفلوس الحقيقية؟» بقت على سطر واحد بدل ما تتزنق في عمود ضيق على الشاشات الصغيرة."], ["2.30.1", "لو الموبايل مش قادر يوصل للسيرفر (نت بطيء أو اتصال واقف) الطلب بيستسلم بعد 20 ثانية ويجرب تاني كل دقيقة بدل ما يفضل مستني للأبد ويعرض نسخة قديمة من يوم. والرسالة بقت تقول إن المشكلة في اتصال الموبايل مش في السيرفر، وكارت التوقعات بيجرب تاني بدل ما يفضل بيحمّل."], ["2.30.0", "👥 حصيلة المنع للفريق: فوق «لو كنت دخلت» في بيت شادي بقى فيه عدّاد بيقول من الصفقات اللي النظام منعها وخلصت، كام كانت هتكسب وكام كانت هتخسر ومتوسطها بعد العمولة، ومقسّمة على سبب المنع، ومكتوب بوضوح إنه لسه بدري لحد 20 صفقة. معلومة بس ومش بتغيّر قواعد التداول. ✨ برنامج: أسماء القطاعات في خريطة السوق وفلتر القطاع في قايمة الأسهم بقت بالعربي بدل الإنجليزي"], ["2.29.3", "👥 حارس لغة لشادي: Gemini كان ساعات بيدخّل كلمة تايلاندي أو عبري وسط الكلام العربي في الكشكول والمكتبة (زي «قيمة tเท่ากับ 2.4»)؛ دلوقتي الكلمة المعروفة بتتترجم والغريبة بتتشال، والجملة اللي اتبوظت ما بتتكتبش في الكشكول، والعدد بيبان جنب مراجعات Gemma. 🧪 بيئة العمل: اختبار حقيقي في المتصفح إن زرار التحديث بينقل تنبؤ والتوقعات لليلة الجديدة من غير ما الصفحة تتقفل"], ["2.29.2", "سليم بيطبق كل الأفكار اللي ليها تصليح جاهز في نفس الجولة (كان 3 بس في الجولة)، والأفكار الجديدة بتظهر لوحدها تحت «⏭️ جديدة» لحد ما يطبقها أو تدخل طابور الكود"], ["2.29.1", "سليم بقى أدق في ربط الفكرة بالتصليح: فكرة «نوحّد مدد الحركة» مثلًا بقت تدخل طابور الكود بدل ما تتحسب على «تقليل الحركة»"], ["2.29.0", "🧠 الفريق من غير حدود: شادي بيذاكر موضوعين كل ربع ساعة (كان موضوع كل نص ساعة)، شاديه بتفحص كل 25 دقيقة بالليل، يوسف ضعف جولات الاختراع، رشيد بيفتح مشروع كل يوم، وسليم مبقاش بيريّح وبيذاكر 4 أبحاث في اليوم. 🎨 أفكار سليم بتتطبق لوحدها على التطبيق لو ليها تصليح جاهز ومتجرب، من غير ما تستنى موافقتك، وكل تغيير بيترجع بزرار «رجّع آخر تغيير» أو تشيله من موبايلك بس. اللي محتاج كود بيدخل «طابور الكود»"]];
+const UI_VERSION='2.31.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -2360,8 +2369,45 @@ function openRiskBox(open){
   return `<details class="glass note" open><summary><b>🛡️ مخاطر محفظتك دلوقتي</b></summary>${exposureHTML(X,B)}</details>`}
 function tradesCSV(){const h=['sym','qty','buy','sell','stop','target','date','sold','net_egp'],r=fills().map(x=>[x.sym,x.q,x.buy,x.sell||'',x.stop||'',x.target||'',x.date||x.start||'',x.sold||'',x.sell>0?Math.round(fillEGP(x)*100)/100:'']);
   return [h,...r].map(a=>a.join(',')).join('\n')}
+/* 2.31.0: 🎯 target tracker for your open trades. Each new close, the program writes down the target it would set if
+   you bought that day (today's price + the stock's usual move, at most +10%: stocks.json "target"), so you can see
+   whether the room above went up or down since you bought, next to your own target. Nothing changes unless you
+   tap the button. The history lives with the trade on this phone (x.tgh = [[date,target],...], x.tg0 = first target). */
+function tgtNow(sym){const s=STK&&STK.stocks&&STK.stocks[String(sym).replace('.CA','')+'.CA'];
+  return s&&s.target>0?{t:+s.target,d:s.d||STK.bar_date||''}:null}
+function tgtLog(A){let ch=false;
+  for(const x of A){if(x.sell>0)continue;
+    if(!(x.tg0>0)&&x.target>0){x.tg0=+x.target;ch=true}
+    const n=tgtNow(x.sym);if(!n||!n.d)continue;const from=x.start||x.date||'';if(from&&n.d<from)continue;
+    const h=x.tgh||(x.tgh=[]),last=h[h.length-1],v=+n.t.toFixed(3);
+    if(!last||last[0]<n.d){h.push([n.d,v]);if(h.length>30)h.splice(0,h.length-30);ch=true}
+    else if(last[0]===n.d&&last[1]!==v){last[1]=v;ch=true}}
+  return ch}
+function tgtSpark(h,my,px){if(h.length<2)return '';const W=300,H=54,P=6,vals=h.map(r=>r[1]).concat(my>0?[my]:[],px>0?[px]:[]);
+  const lo=Math.min(...vals),hi=Math.max(...vals),sp=hi-lo||1,X=i=>P+i*(W-2*P)/(h.length-1),Y=v=>H-P-(v-lo)/sp*(H-2*P);
+  const d=h.map((r,i)=>`${i?'L':'M'}${X(i).toFixed(1)} ${Y(r[1]).toFixed(1)}`).join(' ');
+  return `<svg class="tgs" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">
+   ${my>0?`<line x1="${P}" x2="${W-P}" y1="${Y(my).toFixed(1)}" y2="${Y(my).toFixed(1)}" stroke="rgba(227,176,75,.75)" stroke-dasharray="5 4" stroke-width="1.5"/>`:''}
+   ${px>0?`<line x1="${P}" x2="${W-P}" y1="${Y(px).toFixed(1)}" y2="${Y(px).toFixed(1)}" stroke="rgba(255,255,255,.28)" stroke-dasharray="2 4" stroke-width="1.2"/>`:''}
+   <path d="${d}" fill="none" stroke="var(--g)" stroke-width="2.2" stroke-linejoin="round"/>
+   ${h.map((r,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(r[1]).toFixed(1)}" r="2.6" fill="var(--g)"/>`).join('')}</svg>`}
+function tgtBox(x,px){const h=x.tgh||[],n=tgtNow(x.sym),my=+x.target||0,t0=+x.tg0||my;
+  const sys=n?n.t:(h.length?h[h.length-1][1]:null);if(!(sys>0))return '';
+  const first=h.length?h[0][1]:null,dv=my>0?(sys/my-1)*100:null,dt=first&&h.length>1?(sys/first-1)*100:null;
+  const tag=v=>v==null?'':v>0.3?`<b class="up">▲ زاد ${L(sgp(v,1))}</b>`:v<-0.3?`<b class="dn">▼ قل ${L(sgp(v,1))}</b>`:'<b>● ثابت</b>';
+  const left=px>0&&my>0?(my/px-1)*100:null;
+  const moves=h.slice(-6).map((r,i,a)=>{const pv=i?a[i-1][1]:(h.length>a.length?h[h.length-a.length-1][1]:null),c=pv?(r[1]/pv-1)*100:null;
+    return `<span class="chp">${L(r[0].slice(8,10)+'/'+r[0].slice(5,7))} <b>${f(r[1])}</b>${c==null?'':c>0.3?' <i class="up">▲</i>':c<-0.3?' <i class="dn">▼</i>':''}</span>`}).join('');
+  return `<div class="tgt"><div class="tgh">🎯 تراكر الهدف</div>
+   <div class="tgg"><div><small>هدفك</small><b class="ltr">${f(my||null)}</b><small>${t0>0&&my>0&&Math.abs(t0-my)>1e-6?`كان ${L(f(t0))}`:left!=null?(left>0?`فاضل ${L(sgp(left,1))}`:'وصلته'):''}</small></div>
+    <div><small>هدف النظام النهارده</small><b class="ltr">${f(sys)}</b><small>${dv!=null?tag(dv)+' عن هدفك':''}</small></div>
+    <div><small>من يوم ما دخلت</small><b>${dt!=null?tag(dt):'—'}</b><small>${dt==null?'بيبدأ من بكرة':`في ${L(h.length)} جلسة`}</small></div></div>
+   ${tgtSpark(h.slice(-10),my,px)}${moves?`<div class="tgm">${moves}</div>`:''}
+   <details class="tgw"><summary class="m">إزاي تقرا التراكر</summary><div class="m">هدف النظام هو المكان اللي كان هيحطه لو اشتريت النهارده: سعر الإقفال + حركة السهم المعتادة، وأقصاه +10%، وبيتسجل كل يوم بعد الإقفال. لو زاد عن هدفك يبقى السهم لسه عنده مساحة فوق هدفك، ولو قل يبقى هدفك بقى أبعد من المعتاد. ${my>0?'الخط الأصفر المتقطع = هدفك، والرمادي = السعر، والأخضر = هدف النظام يوم بيوم (الأقدم على الشمال).':''}</div></details>
+   ${dv!=null&&Math.abs(dv)>=1&&!(px>0&&sys<=px)?`<button class="btn ghost tgb" data-tgset="${x.id}" data-tgv="${sys}">📌 خلّي هدفي ${L(f(sys))}</button>`:''}</div>`}
 function renderReal(){
-  const A=fills(),open=A.filter(x=>!(x.sell>0)),done=A.filter(x=>x.sell>0),nets=done.map(fillNet);
+  const A=fills();try{if(tgtLog(A))store.set('fills',JSON.stringify(A))}catch(e){}
+  const open=A.filter(x=>!(x.sell>0)),done=A.filter(x=>x.sell>0),nets=done.map(fillNet);
   const avg=nets.length?nets.reduce((a,b)=>a+b,0)/nets.length:null,wins=nets.filter(v=>v>0).length;
   const bt=BT&&useRec()?BT.at_recommended_capital.system.avg_ret_pct:(BT&&BT.system&&BT.system.avg_ret_pct);
   const S=sessionInfo(),today=cairoParts(new Date()).date,R=realised();
@@ -2377,6 +2423,7 @@ function renderReal(){
       <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
      ${progBar(x,px,day)}
+     ${tgtBox(x,px)}
      ${dv>0?`<div class="m" style="margin-top:4px">💵 قبضت توزيعات حوالي ${L(num(dv))} ج (بعد الضريبة) ومحسوبة في المكسب</div>`:''}
      ${(x.adjnote||[]).map(n=>`<div class="m" style="margin-top:4px">🔁 اتعدّلت: ${esc(n)}. لو مش مطابق لثاندر عدّلها بإيدك.</div>`).join('')}
      ${x.stop&&x.target?ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1}):''}
@@ -2396,6 +2443,8 @@ function renderReal(){
   $('addf').onclick=()=>fillForm();
   if($('expc'))$('expc').onclick=()=>{buzz();copy(tradesCSV())};
   document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>fillForm(b.dataset.sell));
+  document.querySelectorAll('[data-tgset]').forEach(b=>b.onclick=()=>{buzz();const A2=fills(),x=A2.find(y=>String(y.id)===b.dataset.tgset),v=+b.dataset.tgv;
+    if(!x||!(v>0))return;if(!(x.tg0>0))x.tg0=+x.target||v;x.target=+v.toFixed(3);saveFills(A2);renderReal();toast(`هدف ${x.sym} بقى ${f(v)}. غيّره في ثاندر كمان لو حاطط أمر بيع`)});
   document.querySelectorAll('[data-cancel]').forEach(b=>b.onclick=()=>{buzz();cancelAsk(b.dataset.cancel)});
   document.querySelectorAll('[data-delc]').forEach(b=>b.onclick=()=>{buzz();cancelAsk(b.dataset.delc)});
   document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{buzz();editTrade(b.dataset.edit)});
