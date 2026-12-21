@@ -115,6 +115,7 @@ def _auc(y, p):
 # jumped more often in all 4 years (13.8% -> 14.6% of picks). So the record below is walk-forward from the split, one
 # refit a year, and the model used tonight is fitted on everything up to the last judged session.
 WALK = True
+BANDS = [0, .5, .7, .8, .85, .9, .93, .95, .97, .98, .99, .995, 1]
 EMBARGO_DAYS = 10
 
 
@@ -151,13 +152,19 @@ def study(frames, split, fee_pct=1.2, walk=None):
         te = te.assign(p=m.predict_proba(te[FEATS])[:, 1])
     te = te.assign(hit=(te["nxt"] >= JUMP))
     base = float(te["hit"].mean())
-    # calibration: the real hit rate in each score band, used to turn tomorrow's score into an honest chance
-    qs = np.unique(np.quantile(te["p"], [0, .5, .8, .9, .95, .98, .99, 1]))
+    # calibration: the real hit rate in each score band, used to turn tomorrow's score into an honest chance.
+    # 2.37.0: 12 bands instead of 7, made non-decreasing by pooling neighbours that go down (pool-adjacent-violators).
+    # Fitted on the walk-forward record to 2024 and judged on 2025-2026 (tools/lab_jump_bands.py, 21 Dec): the Brier
+    # score 0.04335 -> 0.04332 and the night's top 8 show about 4 different chances instead of 3 (most showed 8.4%).
+    qs = np.unique(np.quantile(te["p"], BANDS))
     te = te.assign(band=np.clip(np.searchsorted(qs, te["p"], side="right") - 1, 0, len(qs) - 2))
+    gb = te.groupby("band")
+    from .forecast import _pav
+    hit = dict(zip(gb.size().index, _pav(gb["hit"].mean().tolist(), gb.size().tolist())))
     cal = []
-    for b, g in te.groupby("band"):
+    for b, g in gb:
         cal.append({"lo": round(float(qs[b]), 5), "hi": round(float(qs[b + 1]), 5), "n": int(len(g)),
-                    "hit_pct": round(float(g["hit"].mean() * 100), 1),
+                    "hit_pct": round(float(hit[b] * 100), 1), "raw_hit_pct": round(float(g["hit"].mean() * 100), 1),
                     "avg_next_pct": round(float(g["nxt"].mean() * 100), 2),
                     "avg_open_close_pct": round(float(g["oc_nxt"].mean() * 100), 2)})
     top = te.groupby(level="date", group_keys=False).apply(lambda g: g.nlargest(TOP, "p"))

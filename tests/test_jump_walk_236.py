@@ -59,3 +59,10 @@ def test_page_file_carries_how_the_model_was_judged():
     src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "run.py"), encoding="utf-8").read()
     line = next(x for x in src.splitlines() if 'jst["study"]' in x)
     assert '"refit"' in line and '"judged_from"' in line
+
+
+def test_chance_table_is_finer_and_never_goes_down():
+    m, rep = J.study(_frames(n=24), pd.Timestamp("2022-06-01"))
+    hits = [c["hit_pct"] for c in rep["calibration"]]
+    assert len(hits) >= 8 and all(b >= a for a, b in zip(hits, hits[1:]))
+    assert all("raw_hit_pct" in c for c in rep["calibration"])
