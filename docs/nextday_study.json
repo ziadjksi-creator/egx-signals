@@ -17,7 +17,7 @@
    "logloss": 0.6887,
    "ece_pct": 0.93,
    "ic_mean": 0.0719,
-   "ic_t": 21.74,
+   "ic_t": 21.73,
    "ic_pos_days_pct": 71.2,
    "top_next_pct": 0.631,
    "market_next_pct": 0.118,
@@ -94,27 +94,27 @@
      "p_lo": 47.19,
      "p_hi": 48.35,
      "lo_pct": 44.2,
-     "hi_pct": 51.7,
+     "hi_pct": 51.8,
      "years": 8
     },
     {
      "said_pct": 49.1,
-     "real_pct": 48.7,
+     "real_pct": 48.8,
      "n": 23408,
      "p_lo": 48.35,
-     "p_hi": 49.89,
-     "lo_pct": 47.5,
-     "hi_pct": 52.9,
+     "p_hi": 49.77,
+     "lo_pct": 47.6,
+     "hi_pct": 53.9,
      "years": 7
     },
     {
      "said_pct": 50.4,
      "real_pct": 49.4,
      "n": 23408,
-     "p_lo": 49.89,
+     "p_lo": 49.77,
      "p_hi": 50.97,
-     "lo_pct": 45.5,
-     "hi_pct": 56.1,
+     "lo_pct": 45.8,
+     "hi_pct": 56.6,
      "years": 7
     },
     {
@@ -123,7 +123,7 @@
      "n": 23408,
      "p_lo": 50.97,
      "p_hi": 76.92,
-     "lo_pct": 45.6,
+     "lo_pct": 45.5,
      "hi_pct": 70.3,
      "years": 7
     }
@@ -175,7 +175,7 @@
      "days": 242,
      "top_hit_pct": 53.0,
      "base_pct": 48.9,
-     "acc_pct": 52.3,
+     "acc_pct": 52.1,
      "ic": 0.06
     },
     "2026": {
@@ -383,5 +383,5 @@
  "n_feats": 27,
  "embargo": 5,
  "method": "logistic regression on daily cross-sectional ranks of 27 price/volume features, plus EGX daily price-limit position, retrained every year with a 5-session embargo; isotonic calibration from the previous unseen year",
- "generated": "2026-12-21T23:15Z"
+ "generated": "2026-12-21T23:28Z"
 }
