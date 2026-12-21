@@ -10,7 +10,7 @@ permissions:
   contents: write
 concurrency:
   group: research
-  cancel-in-progress: true
+  cancel-in-progress: false   # 2.36.0: many pushes an hour cancelled every run for an hour; now the run finishes and the newest waiting one follows
 jobs:
   run:
     runs-on: ubuntu-latest

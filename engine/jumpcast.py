@@ -108,16 +108,48 @@ def _auc(y, p):
     return float((r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
 
 
-def study(frames, split, fee_pct=1.2):
-    """Train before `split`, judge after it. Returns (model, report)."""
+# 2.36.0: retrained every year. Until 2.35 the model was fitted once, on the years before the research split (Nov 2022),
+# and live it hit 2 of its first 56 picks where its own table expected about 6. Judged year by year on 2023-2026, each
+# year only by a model that never saw it (tools/lab_jump_wf.py, 21 Dec): a model refitted every January on all the
+# years before it ranks better than the 2022 one in all 4 years (AUC 0.683 -> 0.691) and its top 8 a night really
+# jumped more often in all 4 years (13.8% -> 14.6% of picks). So the record below is walk-forward from the split, one
+# refit a year, and the model used tonight is fitted on everything up to the last judged session.
+WALK = True
+EMBARGO_DAYS = 10
+
+
+def _periods(dates, split):
+    """[start, end) test periods: the split to the end of its year, then each calendar year."""
+    last = dates.max() + pd.Timedelta(days=1)
+    b = [pd.Timestamp(split)] + [pd.Timestamp(f"{y}-01-01") for y in range(pd.Timestamp(split).year + 1, last.year + 1)]
+    b = [x for x in b if x < last] + [last]
+    return list(zip(b[:-1], b[1:]))
+
+
+def study(frames, split, fee_pct=1.2, walk=None):
+    """Judge after `split`, each period by a model trained only on what came before it (walk-forward, one refit a
+    year), or by one model trained before the split (walk=False, as until 2.35). Returns (tonight's model, report)."""
+    walk = WALK if walk is None else walk
     X = features(frames)
     X = X[X["nxt"].notna()]
     dates = X.index.get_level_values("date")
-    tr, te = X[dates < split], X[dates >= split]
-    m = _model()
-    m.fit(tr[FEATS], (tr["nxt"] >= JUMP).astype(int))
-    p = m.predict_proba(te[FEATS])[:, 1]
-    te = te.assign(p=p, hit=(te["nxt"] >= JUMP))
+    y = (X["nxt"] >= JUMP).astype(int)
+    if walk:
+        parts = []
+        for a, b in _periods(dates, split):
+            tm, sm = dates < a - pd.Timedelta(days=EMBARGO_DAYS), (dates >= a) & (dates < b)
+            if not sm.any() or y[tm].nunique() < 2:
+                continue
+            mk = _model().fit(X.loc[tm, FEATS], y[tm])
+            parts.append(X[sm].assign(p=mk.predict_proba(X.loc[sm, FEATS])[:, 1]))
+        te = pd.concat(parts)
+        m = _model().fit(X[FEATS], y)
+    else:
+        tr, te = X[dates < split], X[dates >= split]
+        m = _model()
+        m.fit(tr[FEATS], (tr["nxt"] >= JUMP).astype(int))
+        te = te.assign(p=m.predict_proba(te[FEATS])[:, 1])
+    te = te.assign(hit=(te["nxt"] >= JUMP))
     base = float(te["hit"].mean())
     # calibration: the real hit rate in each score band, used to turn tomorrow's score into an honest chance
     qs = np.unique(np.quantile(te["p"], [0, .5, .8, .9, .95, .98, .99, 1]))
@@ -134,7 +166,8 @@ def study(frames, split, fee_pct=1.2):
     oc_net = per_day - fee_pct / 100
     n_eff = max(len(per_day), 1)
     rep = {
-        "trained_until": str(pd.Timestamp(split).date()), "oos_days": int(te.index.get_level_values("date").nunique()),
+        "trained_until": str((dates.max() if walk else pd.Timestamp(split)).date()), "judged_from": str(pd.Timestamp(split).date()),
+        "refit": "yearly" if walk else "once", "oos_days": int(te.index.get_level_values("date").nunique()),
         "oos_rows": int(len(te)), "base_rate_pct": round(base * 100, 2), "auc": round(_auc(te["hit"], te["p"]) or 0, 3),
         "top": {"n": int(len(top)), "hit_pct": round(float(top["hit"].mean() * 100), 1),
                 "lift": round(float(top["hit"].mean() / base), 2) if base else None,
