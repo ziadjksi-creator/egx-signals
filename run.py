@@ -803,7 +803,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             jst["pool_check"] = {"date": bar_date, "n": pool_[0], "of": pool_[1], "ok": full_}
             if picks_:
                 jst["tonight"] = jumpcast.tonight(jst, bar_date, picks_, pool=pool_)
-            jst["study"] = {k: jrep_.get(k) for k in ("trained_until", "oos_days", "base_rate_pct", "auc", "top", "jump_pct", "per_day", "fee_pct")}
+            jst["study"] = {k: jrep_.get(k) for k in ("trained_until", "judged_from", "refit", "oos_days", "base_rate_pct", "auc", "top", "jump_pct", "per_day", "fee_pct")}
             with open(jpath, "w", encoding="utf-8") as f:
                 json.dump(jst, f, ensure_ascii=False, indent=1)
         except Exception as e:  # noqa: BLE001

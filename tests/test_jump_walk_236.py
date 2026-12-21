@@ -53,3 +53,9 @@ def test_walk_never_trains_on_what_it_judges(monkeypatch):
         assert last < a
     assert seen[-1] >= pd.Timestamp("2023-09-01")
     assert rep["oos_days"] > 300 and len(rep["calibration"]) >= 3
+
+
+def test_page_file_carries_how_the_model_was_judged():
+    src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "run.py"), encoding="utf-8").read()
+    line = next(x for x in src.splitlines() if 'jst["study"]' in x)
+    assert '"refit"' in line and '"judged_from"' in line
