@@ -808,24 +808,6 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 json.dump(jst, f, ensure_ascii=False, indent=1)
         except Exception as e:  # noqa: BLE001
             errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
-        try:   # توقع بكرة: every liquid stock's calibrated chance to beat the market tomorrow (engine/nextday.py),
-            # booked once per evening and judged next session: the live error rate shown beside the backtest one
-            from engine import jumpcast, nextday
-            nmodel = _load_json(os.path.join(ROOT, "data", "nextday_model.json") if out_dir == DOCS else os.path.join(out_dir, "nextday_model.json"))
-            nrep = _load_json(os.path.join(out_dir, "nextday_study.json")) or {}
-            npath = os.path.join(out_dir, "nextday.json")
-            nst = _load_json(npath) or {}
-            full_n = jumpcast.pool_ok(len(fresh), len(dfs))   # same night data-gap guard as تنبؤ
-            preds_ = nextday.today(nmodel, fresh, nrep, bar_date) if nmodel and full_n else []
-            nst = nextday.log(nst, bar_date, preds_, dfs)
-            nst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_n}
-            if preds_:
-                nst["tonight"] = {"date": bar_date, "preds": preds_, "pool": {"n": len(fresh), "of": len(dfs)}}
-            nst["study"] = nrep
-            with open(npath, "w", encoding="utf-8") as f:
-                json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
-        except Exception as e:  # noqa: BLE001
-            errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.0 التوقع بالأرقام: each stock's expected move, ranges and chances (1 and 5 sessions), booked and judged
             from engine import forecast
             fmodel = _load_json(os.path.join(ROOT, "data", "forecast_model.json") if out_dir == DOCS else os.path.join(out_dir, "forecast_model.json"))
@@ -855,6 +837,26 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
+        try:   # توقع بكرة: every liquid stock's calibrated chance to beat the market tomorrow (engine/nextday.py),
+            # booked once per evening and judged next session: the live error rate shown beside the backtest one
+            from engine import jumpcast, nextday  # noqa: F811
+            nmodel = _load_json(os.path.join(ROOT, "data", "nextday_model.json") if out_dir == DOCS else os.path.join(out_dir, "nextday_model.json"))
+            nrep = _load_json(os.path.join(out_dir, "nextday_study.json")) or {}
+            npath = os.path.join(out_dir, "nextday.json")
+            nst = _load_json(npath) or {}
+            full_n = jumpcast.pool_ok(len(fresh), len(dfs))   # same night data-gap guard as تنبؤ
+            # 2.38.0: the next-day trees' scores tonight (from the forecast just above) rank "beat the market"
+            tree_ = {x["s"]: (x.get("h1") or {}).get("score") for x in (locals().get("fp_") or [])}
+            preds_ = nextday.today(nmodel, fresh, nrep, bar_date, tree=tree_) if nmodel and full_n else []
+            nst = nextday.log(nst, bar_date, preds_, dfs)
+            nst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_n}
+            if preds_:
+                nst["tonight"] = {"date": bar_date, "preds": preds_, "pool": {"n": len(fresh), "of": len(dfs)}}
+            nst["study"] = nrep
+            with open(npath, "w", encoding="utf-8") as f:
+                json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
             pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
             mk = scout["market"]

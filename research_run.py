@@ -1055,8 +1055,21 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
     try:   # 2.0 التوقع بالأرقام: expected move, ranges and chances (1 and 5 sessions), judged year by year out of sample
         from engine import forecast
+        fkeep = {}
         fm, frep = forecast.study(frn, fee_rt_pct=round(2 * costs.real_side_pct() + 2 * costs.SLIPPAGE_PCT, 3),
-                                  X=Xn if "Xn" in locals() else None)
+                                  X=Xn if "Xn" in locals() else None, keep=fkeep)
+        try:   # 2.38.0: توقع بكرة ranks "beat the market" by the next-day trees (engine/nextday.add_tree)
+            from engine import nextday as _nd
+            k1 = ((fm.get("horizons") or {}).get("1") or {}).get("kind") or "gbm"
+            if "nm" in locals() and (1, k1) in fkeep and "Xn" in locals():
+                nm, nrep = _nd.add_tree(nm, nrep, Xn, fkeep[(1, k1)]["score"], round(2 * costs.real_side_pct() + 2 * costs.SLIPPAGE_PCT, 3))
+                with open(mpath, "w", encoding="utf-8") as f:
+                    json.dump(nm, f)
+                with open(os.path.join(out_dir, "nextday_study.json"), "w", encoding="utf-8") as f:
+                    json.dump(nrep, f, ensure_ascii=False, indent=1)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"nextday trees: {type(e).__name__}: {str(e)[:80]}")
+        fkeep = None
         frep["generated"] = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")
         fpath = (os.path.join(ROOT, "data", "forecast_model.json") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs")
                  else os.path.join(out_dir, "forecast_model.json"))

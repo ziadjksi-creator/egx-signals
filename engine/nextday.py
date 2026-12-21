@@ -315,7 +315,56 @@ def study(frames, fee_rt_pct=0.67, first_year=FIRST_YEAR, X=None):
     return model, rep
 
 
-def today(model, frames, rep, day=None, X=None):
+# 2.38.0: "will it beat the market tomorrow" is ranked by the next-day forecast's trees, not the logistic model.
+# Judged on the same rows, each year by models that never saw it (tools/lab_next_blend.py, 21 Dec): the ranking (IC)
+# 0.079 -> 0.138 and the top 10's real hit rate 52.9% -> 57.9%, their margin over the market 0.51% -> 0.82% a day,
+# better in all 8 years 2019-2026. The trees' night-by-night place (0..1) is turned into a chance with the same yearly
+# isotonic map as before (fitted on the year before the one it is judged on), so the chance stays honest.
+def tree_beat(X, s1, fee_rt_pct=0.67, first_year=FIRST_YEAR):
+    """(model part, report) for P(beat) from the trees' out-of-sample next-day scores s1 (index date, symbol)."""
+    X = X[X["nxt"].notna()]
+    D = X.join(s1.rename("s1_tree"), how="inner")
+    D = D[D["s1_tree"].notna()]
+    if D.empty:
+        return None, None
+    D = D.assign(raw=D.groupby(level="date")["s1_tree"].rank(pct=True))
+    dates = D.index.get_level_values("date")
+    xd = X.index.get_level_values("date")
+    parts, prev = [], None
+    for yr in sorted(set(dates.year)):
+        te = D[dates.year == yr]
+        y = _labels(te, "beat").to_numpy()
+        if prev is not None and yr >= first_year:
+            trn = X[xd < pd.Timestamp(f"{yr}-01-01")]
+            parts.append(te.assign(p=calibrate(te["raw"].to_numpy(), prev), y=y, base_prior=float(_labels(trn, "beat").mean())))
+        prev = fit_isotonic(te["raw"].to_numpy(), y)
+    if not parts:
+        return None, None
+    oos = pd.concat(parts)
+    m = _metrics(oos, "beat", fee_rt_pct)
+    m["first_year"] = int(oos.index.get_level_values("date").year.min())
+    return {"cal": prev}, m
+
+
+def add_tree(model, rep, X, s1, fee_rt_pct=0.67):
+    """Put the trees' P(beat) into the stored model and report (the logistic record kept as beat_logit)."""
+    tb, tm = tree_beat(X, s1, fee_rt_pct)
+    if not tb:
+        return model, rep
+    model = dict(model, beat_tree=tb)
+    rep = dict(rep)
+    t = dict(rep.get("targets") or {})
+    if "beat" in t:
+        t["beat_logit"] = t["beat"]
+    t["beat"] = tm
+    rep["targets"] = t
+    rep["beat_source"] = "trees"
+    rep["method"] = ("chance to beat the market: the next-day forecast's gradient-boosted trees (their night-by-night rank), "
+                     "turned into a chance by an isotonic map fitted on the year before; chance to close up: " + str(rep.get("method", "")))
+    return model, rep
+
+
+def today(model, frames, rep, day=None, X=None, tree=None):
     """Tonight's prediction for every liquid stock: calibrated P(beat the market) and P(close up) tomorrow."""
     X = features(frames) if X is None else X
     if X.empty or not model or "beat" not in model:
@@ -331,6 +380,12 @@ def today(model, frames, rep, day=None, X=None):
     if any(c not in T.columns for c in fu):
         return []
     pb = calibrate(predict_raw(np.array(model["beat"]["w"]), T[fb].to_numpy()), model["beat"]["cal"])
+    if tree and model.get("beat_tree"):   # 2.38.0: the trees' rank tonight, where the forecast has a score
+        sc = pd.Series({k: v for k, v in tree.items() if v is not None}, dtype=float)
+        sc = sc[sc.index.isin(T.index)]
+        if len(sc) >= 10:
+            pt = pd.Series(calibrate(sc.rank(pct=True).to_numpy(), model["beat_tree"]["cal"]), index=sc.index)
+            pb = np.array([pt.get(s, b) for s, b in zip(T.index, pb)], float)
     pu = calibrate(predict_raw(np.array(model["up"]["w"]), T[fu].to_numpy()), model["up"]["cal"]) if "up" in model else [None] * len(T)
     rel = [q for q in (((rep or {}).get("targets", {}).get("beat", {}) or {}).get("reliability") or []) if "p_lo" in q]
     for (s, row), b, u in zip(T.iterrows(), pb, pu):
