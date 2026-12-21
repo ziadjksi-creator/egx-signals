@@ -1,6 +1,6 @@
 {
- "version": "2.30.2",
- "generated_at": "2026-12-21T16:39:20Z",
+ "version": "2.30.3",
+ "generated_at": "2026-12-21T18:32:41Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9175,42 +9175,6 @@
   ]
  },
  "levels": {
-  "EBSC.CA": {
-   "support": 1.51,
-   "resistance": 1.68,
-   "pivot": {
-    "p": 1.607,
-    "r1": 1.703,
-    "s1": 1.463
-   },
-   "poc": 1.521,
-   "beta": 1.94,
-   "rs_pct": -10.8
-  },
-  "ARAB.CA": {
-   "support": 0.258,
-   "resistance": null,
-   "pivot": {
-    "p": 0.277,
-    "r1": 0.295,
-    "s1": 0.26
-   },
-   "poc": 0.252,
-   "beta": 1.03,
-   "rs_pct": 38.1
-  },
-  "ETRS.CA": {
-   "support": 10.86,
-   "resistance": 11.75,
-   "pivot": {
-    "p": 11.217,
-    "r1": 11.573,
-    "s1": 10.783
-   },
-   "poc": 10.953,
-   "beta": 0.86,
-   "rs_pct": 17.3
-  },
   "KABO.CA": {
    "support": 7.39,
    "resistance": 7.74,
@@ -9235,6 +9199,30 @@
    "beta": 0.64,
    "rs_pct": 9.2
   },
+  "ARAB.CA": {
+   "support": 0.258,
+   "resistance": null,
+   "pivot": {
+    "p": 0.277,
+    "r1": 0.295,
+    "s1": 0.26
+   },
+   "poc": 0.252,
+   "beta": 1.03,
+   "rs_pct": 38.1
+  },
+  "ASCM.CA": {
+   "support": 44.25,
+   "resistance": 50.4,
+   "pivot": {
+    "p": 48.243,
+    "r1": 51.787,
+    "s1": 41.617
+   },
+   "poc": 56.293,
+   "beta": 1.96,
+   "rs_pct": -10.0
+  },
   "KZPC.CA": {
    "support": 8.51,
    "resistance": 9.24,
@@ -9247,17 +9235,17 @@
    "beta": 1.42,
    "rs_pct": -27.9
   },
-  "NIPH.CA": {
-   "support": 209.0,
-   "resistance": 242.0,
+  "CCAP.CA": {
+   "support": 5.55,
+   "resistance": 5.9,
    "pivot": {
-    "p": 221.703,
-    "r1": 233.407,
-    "s1": 200.907
+    "p": 5.567,
+    "r1": 5.883,
+    "s1": 5.233
    },
-   "poc": 282.984,
-   "beta": 1.61,
-   "rs_pct": -24.7
+   "poc": 6.067,
+   "beta": 0.85,
+   "rs_pct": -12.2
   },
   "OIH.CA": {
    "support": 1.46,
@@ -9271,17 +9259,29 @@
    "beta": 1.33,
    "rs_pct": -23.1
   },
-  "ASCM.CA": {
-   "support": 44.25,
-   "resistance": 50.4,
+  "NIPH.CA": {
+   "support": 209.0,
+   "resistance": 242.0,
    "pivot": {
-    "p": 48.243,
-    "r1": 51.787,
-    "s1": 41.617
+    "p": 221.703,
+    "r1": 233.407,
+    "s1": 200.907
    },
-   "poc": 56.293,
-   "beta": 1.96,
-   "rs_pct": -10.0
+   "poc": 282.984,
+   "beta": 1.61,
+   "rs_pct": -24.7
+  },
+  "MPRC.CA": {
+   "support": 27.0,
+   "resistance": 33.324,
+   "pivot": {
+    "p": 29.857,
+    "r1": 31.713,
+    "s1": 27.213
+   },
+   "poc": 39.265,
+   "beta": 1.77,
+   "rs_pct": -17.2
   },
   "COSG.CA": {
    "support": 1.34,
@@ -9307,17 +9307,17 @@
    "beta": 1.55,
    "rs_pct": -12.0
   },
-  "CCAP.CA": {
-   "support": 5.55,
-   "resistance": 5.9,
+  "ETRS.CA": {
+   "support": 10.86,
+   "resistance": 11.75,
    "pivot": {
-    "p": 5.567,
-    "r1": 5.883,
-    "s1": 5.233
+    "p": 11.217,
+    "r1": 11.573,
+    "s1": 10.783
    },
-   "poc": 6.067,
-   "beta": 0.85,
-   "rs_pct": -12.2
+   "poc": 10.953,
+   "beta": 0.86,
+   "rs_pct": 17.3
   },
   "SNFC.CA": {
    "support": 11.72,
@@ -9331,17 +9331,17 @@
    "beta": 0.39,
    "rs_pct": 13.8
   },
-  "MPRC.CA": {
-   "support": 27.0,
-   "resistance": 33.324,
+  "EBSC.CA": {
+   "support": 1.51,
+   "resistance": 1.68,
    "pivot": {
-    "p": 29.857,
-    "r1": 31.713,
-    "s1": 27.213
+    "p": 1.607,
+    "r1": 1.703,
+    "s1": 1.463
    },
-   "poc": 39.265,
-   "beta": 1.77,
-   "rs_pct": -17.2
+   "poc": 1.521,
+   "beta": 1.94,
+   "rs_pct": -10.8
   },
   "MPCI.CA": {
    "support": 294.2,
@@ -9812,17 +9812,17 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3645.3,
-    "d1": -0.89,
-    "d20": 3.7,
+    "last": 3635.2,
+    "d1": -1.16,
+    "d20": 3.4,
     "date": "2026-12-21"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 87.83,
-    "d1": -2.43,
-    "d20": -5.1,
+    "last": 88.12,
+    "d1": -2.11,
+    "d20": -4.8,
     "date": "2026-12-21"
    }
   ]
