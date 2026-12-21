@@ -1,6 +1,6 @@
 {
- "version": "2.30.3",
- "generated_at": "2026-12-21T18:43:27Z",
+ "version": "2.31.0",
+ "generated_at": "2026-12-21T20:25:16Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4742,13 +4742,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 67,
-  "versions": 67,
+  "runs": 68,
+  "versions": 68,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-21",
-   "version": "2.30.3",
+   "version": "2.31.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.014,
@@ -8228,16 +8228,16 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52762,
+    "n": 52766,
     "days": 2772,
     "avg_excess_pct": -0.194,
     "avg_ret_pct": 0.727,
     "beat_pct": 43.6,
-    "t": -8.09
+    "t": -8.11
    },
    {
     "label": "بيع",
-    "n": 154137,
+    "n": 154129,
     "days": 2975,
     "avg_excess_pct": -0.11,
     "avg_ret_pct": 0.971,
@@ -8246,16 +8246,16 @@
    },
    {
     "label": "محايد",
-    "n": 56195,
+    "n": 56173,
     "days": 2747,
-    "avg_excess_pct": -0.255,
+    "avg_excess_pct": -0.254,
     "avg_ret_pct": 1.065,
     "beat_pct": 40.5,
     "t": -3.27
    },
    {
     "label": "شراء",
-    "n": 154371,
+    "n": 154397,
     "days": 2893,
     "avg_excess_pct": -0.084,
     "avg_ret_pct": 1.429,
@@ -17968,14 +17968,14 @@
     "gross": 10.0
    },
    {
-    "date": "2026-07-19",
-    "symbol": "MILS.CA",
+    "date": "2025-06-22",
+    "symbol": "DSCW.CA",
     "ret": 9.8,
     "gross": 10.0
    },
    {
-    "date": "2025-06-22",
-    "symbol": "DSCW.CA",
+    "date": "2026-07-19",
+    "symbol": "MILS.CA",
     "ret": 9.8,
     "gross": 10.0
    }
@@ -18073,5 +18073,5 @@
   "ALEX.CA: from TradingView (509 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 946
+ "runtime_s": 789
 }
