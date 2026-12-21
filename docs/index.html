@@ -455,6 +455,7 @@ label.sw input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;accent-color:
 .htab{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--m2);border-radius:99px;padding:12px 15px;line-height:1.4;font:inherit;font-size:13px;cursor:pointer}
 .htab.on{background:var(--au);color:#17120a;border-color:var(--au);font-weight:600}
 .hs{display:none}.hs.on{display:block}
+#house>.glass,#house>.ogrid,#hpanel .hs>.glass{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .dots{display:flex;justify-content:center;gap:5px;margin:0 0 10px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--s3);transition:width .2s}.dots i.on{background:var(--au);width:18px;border-radius:4px}
 .slides{display:flex!important;flex-direction:row;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .slides::-webkit-scrollbar{display:none}
@@ -530,6 +531,8 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .hbub{min-height:44px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--m2);transition:opacity .3s}
 .hbub.on{color:var(--tx)}
 .hchat{display:flex;gap:8px;align-items:flex-start;padding:10px 16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;cursor:pointer;transition:opacity .4s}
+.hchat{height:calc(3 * 1.6em + 20px);overflow:hidden;contain:strict;box-sizing:border-box}.hchat>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.hbub{contain:layout paint}
 .hchat .who{flex:none;font-size:12px;padding:2px 9px;border-radius:99px;background:var(--bt);white-space:nowrap}
 .hchat .who.a{background:rgba(180,139,224,.2)}
 .hmood{position:absolute;top:10px;inset-inline-start:10px;z-index:2;font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(10,11,13,.82);border:1px solid var(--line2)}
@@ -1381,7 +1384,8 @@ function startChat(){const el=$('hchat'),R=teamTalk();clearInterval(HCHAT);if(!e
   const show=()=>{const m=R[i%R.length],w=MEM.find(x=>x.n===m.from)||MEM[0];el.style.opacity=0;
     setTimeout(()=>{el.innerHTML=`<span class="who" style="color:${w.c}">${w.ic} ${esc(w.n)}${m.to?' ← '+esc(m.to):''}</span><span>${esc(String(m.text).slice(0,170))}${String(m.text).length>170?'…':''}</span>`;el.style.opacity=1;
       document.querySelectorAll('.osvg .pp').forEach(g=>g.classList.toggle('talk',g.dataset.k===w.k))},250);i++};
-  show();HCHAT=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HCHAT);return}show()},6500)}
+  show();HCHAT=setInterval(()=>{const v=document.getElementById('v-home');if(!v||!v.classList.contains('on')){clearInterval(HCHAT);return}
+    if(document.hidden||document.documentElement.classList.contains('sheet-open')||(document.querySelector('#house .ofc.apause')))return;show()},6500)}
 /* ---------- 0.85: the office. Four colleagues on an isometric floor, each placed by what the files say they are doing ---------- */
 const OW=400,OH=250,ISO=(u,v,z=0)=>[200+180*u-180*v,62+90*u+90*v-z],IP=(u,v,z=0)=>ISO(u,v,z).map(n=>n.toFixed(1)).join(',');
 const MEM=[{k:'sh',n:'شادي',role:'المهندس: بيدوّر على أفكار ويبنيها',ic:'👔',c:'#34c98b'},{k:'sd',n:'شاديه',role:'المدققة: بتفحص على التاريخ كله',ic:'🌙',c:'#b48be0'},
