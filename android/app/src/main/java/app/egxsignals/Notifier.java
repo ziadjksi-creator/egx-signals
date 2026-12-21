@@ -67,7 +67,81 @@ final class Notifier {
     }
 
     static boolean alarmOn(Context c) {
-        return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("loud", false);
+        return "alarm".equals(mode(c));
+    }
+
+    // ---- 2.34.0 / APK 2.1.0: how notifications reach you, chosen in the page's settings ----
+    static final String VIBE_CHANNEL = "vibe_only_v1", QUIET_CHANNEL = "quiet_v1";
+    static final String[] MODES = {"alarm", "sound", "vibe", "off"};
+
+    /** alarm | sound | vibe | off. Old installs only had the "loud" switch: on = alarm, off = sound. */
+    static String mode(Context c) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String m = sp.getString("nmode", null);
+        if (m == null) return sp.getBoolean("loud", false) ? "alarm" : "sound";
+        return java.util.Arrays.asList(MODES).contains(m) ? m : "sound";
+    }
+
+    /** Which family an alert belongs to, from its id: your trades, your price levels, the system's calls, messages. */
+    static String kind(String id) {
+        if (id == null) return "msg";
+        if (id.startsWith("mine:")) return "mine";
+        if (id.startsWith("px:")) return "px";
+        if (id.startsWith("exit:") || id.startsWith("strong:") || id.startsWith("decision:") || id.startsWith("pause:")) return "sys";
+        if (id.startsWith("test:") || id.startsWith("selftest:") || id.startsWith("stale:")) return "always";
+        return "msg";
+    }
+
+    static JSONObject prefs(Context c) {
+        try {
+            return new JSONObject(c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString("nprefs", "{}"));
+        } catch (Exception e) {
+            return new JSONObject();
+        }
+    }
+
+    /** Minutes after midnight, Cairo time (the market's clock, same as the page). */
+    static int cairoMinutes(long ms) {
+        java.util.Calendar k = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Africa/Cairo"));
+        k.setTimeInMillis(ms);
+        return k.get(java.util.Calendar.HOUR_OF_DAY) * 60 + k.get(java.util.Calendar.MINUTE);
+    }
+
+    /** Quiet hours [from,to) in Cairo minutes; a window may cross midnight (22:00 to 07:00). from == to: none. */
+    static boolean inQuiet(int from, int to, int now) {
+        if (from == to || from < 0 || to < 0) return false;
+        return from < to ? (now >= from && now < to) : (now >= from || now < to);
+    }
+
+    /** What to do with one alert: "skip", "quiet" (shows with no sound), or the mode's own channel. Pure, for tests. */
+    static String route(String mode, JSONObject p, String kind, int nowCairo) {
+        if ("always".equals(kind)) return "off".equals(mode) ? "sound" : mode;   // a test or a "data stopped" warning always shows
+        if ("off".equals(mode)) return "skip";
+        if (!p.optBoolean("k_" + kind, true)) return "skip";
+        boolean quiet = inQuiet(p.optInt("q_from", -1), p.optInt("q_to", -1), nowCairo);
+        if (quiet && !("mine".equals(kind) && p.optBoolean("q_mine", true))) return "quiet";
+        return mode;
+    }
+
+    static void ensureVibeChannel(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(VIBE_CHANNEL, "اهتزاز بس", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("إشعار من غير صوت، بيهتز بس");
+        ch.setSound(null, null);
+        ch.enableVibration(true);
+        ch.setVibrationPattern(new long[]{0, 400, 250, 400});
+        nm.createNotificationChannel(ch);
+    }
+
+    static void ensureQuietChannel(Context c) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        NotificationChannel ch = new NotificationChannel(QUIET_CHANNEL, "وقت الهدوء", NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("إشعارات وقت الهدوء: بتظهر في الشريط من غير صوت ولا اهتزاز");
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        nm.createNotificationChannel(ch);
     }
 
     /** Ring once per id: keeps sounding (insistent) until the user opens or swipes it. */
@@ -97,11 +171,20 @@ final class Notifier {
         } catch (Exception ignored) {
         }
         sp.edit().putString("rung_ids", rung.toString()).apply();
-        boolean loud = alarmOn(c);
-        if (loud) ensureAlarmChannel(c); else ensureChannel(c);
+        String how = route(mode(c), prefs(c), kind(id), cairoMinutes(now));
+        if ("skip".equals(how)) {
+            Log.i(TAG, "alarm " + id + " skipped by settings");
+            return;
+        }
+        boolean loud = "alarm".equals(how);
+        String chId = loud ? ALARM_CHANNEL : "vibe".equals(how) ? VIBE_CHANNEL : "quiet".equals(how) ? QUIET_CHANNEL : CHANNEL;
+        if (loud) ensureAlarmChannel(c);
+        else if ("vibe".equals(how)) ensureVibeChannel(c);
+        else if ("quiet".equals(how)) ensureQuietChannel(c);
+        else ensureChannel(c);
         PendingIntent pi = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        Notification n = new Notification.Builder(c, loud ? ALARM_CHANNEL : CHANNEL)
+        Notification n = new Notification.Builder(c, chId)
                 .setSmallIcon(R.drawable.ic_stat)
                 .setContentTitle(title)
                 .setContentText(body)
@@ -113,7 +196,7 @@ final class Notifier {
         if (loud) n.flags |= Notification.FLAG_INSISTENT;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm != null) nm.notify(key.hashCode(), n);
-        Log.i(TAG, "alarm " + id + " loud=" + loud);
+        Log.i(TAG, "alarm " + id + " how=" + how);
     }
 
     /** Ring due alerts now; (re)schedule future ones with AlarmManager (idempotent, survives app restarts).

@@ -295,7 +295,34 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setAlarm(boolean on) {
             if (!onSite) return;
-            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putBoolean("loud", on).apply();
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putBoolean("loud", on)
+                    .putString("nmode", on ? "alarm" : "sound").apply();
+        }
+
+        /** 2.1.0: how notifications reach you. mode = alarm|sound|vibe|off; prefs = {"k_mine","k_px","k_sys","k_msg":bool,
+         *  "q_from","q_to": Cairo minutes (equal = no quiet hours), "q_mine": your trades still ring in quiet hours}. */
+        @JavascriptInterface
+        public void setNotify(String mode, String prefsJson) {
+            if (!onSite) return;
+            if (!java.util.Arrays.asList(Notifier.MODES).contains(mode)) return;
+            String p;
+            try {
+                p = new org.json.JSONObject(prefsJson == null ? "{}" : prefsJson).toString();
+            } catch (Exception e) {
+                p = "{}";
+            }
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("nmode", mode)
+                    .putBoolean("loud", "alarm".equals(mode)).putString("nprefs", p).apply();
+        }
+
+        @JavascriptInterface
+        public String notifyMode() {
+            return Notifier.mode(ctx);
+        }
+
+        @JavascriptInterface
+        public String notifyPrefs() {
+            return Notifier.prefs(ctx).toString();
         }
 
         @JavascriptInterface
@@ -330,7 +357,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void testAlarm() {
             if (!onSite) return;
-            Notifier.ringOnce(ctx, "test:" + System.currentTimeMillis(), "تجربة المنبه", "ده صوت المنبه اللي هيرن مع كل صفقة.");
+            String m = Notifier.mode(ctx);
+            Notifier.ringOnce(ctx, "test:" + System.currentTimeMillis(), "تجربة الإشعار",
+                    "alarm".equals(m) ? "ده صوت المنبه اللي هيرن مع كل صفقة." : "vibe".equals(m) ? "كده هيهتز بس من غير صوت." : "off".equals(m) ? "الإشعارات مقفولة، دي تجربة بس." : "كده هيجيلك إشعار بنغمة عادية.");
         }
 
         /** The trades the user started from the page, so the background check can alarm on them. */
