@@ -60,3 +60,12 @@ def test_blend_ranks_by_night():
     # each night ranks on its own; a missing next-day score sits in the middle
     assert list(np.round(b, 3)) == [1.167, 1.0, 0.833, 0.583, 0.917, 1.5]
     assert forecast.CFG.get("blend1") == forecast.BLEND1 == 0.5
+
+
+def test_type_scale_stays_within_salims_limit():
+    """2.35.1: the page keeps one type scale (Salim's check, at most MAX_SIZES sizes, none under 11px)."""
+    from engine import designer as d
+    a = d.audit(HTML, None, [])
+    c = {x["key"]: x for x in a["checks"]}
+    assert c["type_scale"]["ok"], c["type_scale"]["ar"]
+    assert c["small_text"]["ok"], c["small_text"]["ar"]
