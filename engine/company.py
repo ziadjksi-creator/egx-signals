@@ -114,11 +114,11 @@ def kpis(st, who, today):
         on = sum(1 for x in studies if on_topic(x.get("topic")) or x.get("from") == "عربي علّمني")
         mine = [p for p in P if tm.by_shady(p) and (_days(p.get("date"), today) or 0) <= 14]
         from . import shadia
-        return [_kpi("مذاكرة طلّعت فكرة اتجرّبت", _pct(conv, len(topics)) if len(topics) >= 5 else None, 30, "%",
+        return [_kpi("مذاكرة طلّعت فكرة اتجرّبت", _pct(conv, len(topics)) if len(topics) >= 5 else None, 50, "%",   # 2.35.0 (the owner: more ambition): was 30
                      basis=f"{conv} من آخر {len(topics)} موضوع ذاكره", n=len(topics)),
                 _kpi("مذاكرته في صميم الشغل", _pct(on, len(studies)) if len(studies) >= 5 else None, 90, "%",
                      basis=f"{on} من آخر {len(studies)} موضوع ليه علاقة بأسعار وأحجام البورصة", n=len(studies)),
-                _kpi("أفكار بعتها لشاديه آخر أسبوعين", len(mine) if lib else None, 1, "",
+                _kpi("أفكار بعتها لشاديه آخر أسبوعين", len(mine) if lib else None, 10, "",   # 2.35.0: was 1
                      basis=f"عدّى منهم فحصها {sum(1 for p in mine if shadia.cleared(p))}", n=len(mine))]
     if who == "شاديه":
         waiting = [p for p in P if p.get("status") == "جديدة"]
@@ -151,7 +151,7 @@ def kpis(st, who, today):
         return [_kpi("خطته متجددة (من كام يوم)", age, 1, " يوم", up=False, basis=f"آخر خطة {plan.get('date') or 'لسه'}"),
                 # 1.1.0: answered, not "in the queue" (a question waiting in the queue counted as done and the card read
                 # 100% while none of them had an answer)
-                _kpi("أسئلته لشادي اتجاوبت", _pct(done, len(asked)) if asked else None, 60, "%",
+                _kpi("أسئلته لشادي اتجاوبت", _pct(done, len(asked)) if asked else None, 75, "%",   # 2.35.0: was 60
                      basis=f"{done} اتجاوبت و{followed - done} لسه في الطابور من {len(asked)}", n=len(asked)),
                 _kpi("الهدف اتقدم عن الأسبوع اللي فات", None if g_prev is None or g_now is None else g_now - g_prev, 1, " نقطة",
                      basis=f"الهدف دلوقتي {g_now}%" + (f" والأسبوع اللي فات {g_prev}%" if g_prev is not None else ""))]
@@ -174,9 +174,9 @@ def kpis(st, who, today):
         led = inv.get("ledger") or []
         recent = [x for x in led if (_days(x.get("date"), today) or 99) <= 14]
         alive = sum(1 for x in recent if str(x.get("fate") or "") in ("في البحث", "عايشة في البحث") or str(x.get("fate") or "").startswith("عند شاديه"))
-        return [_kpi("خريطة الأفكار اتغطّت", cov.get("pct") if cov else None, 60, "%",
+        return [_kpi("خريطة الأفكار اتغطّت", cov.get("pct") if cov else None, 90, "%",   # 2.35.0: was 60
                      basis=f"{cov.get('tried', 0)} من {cov.get('pairs', 0)} زوج مؤشرات اتجرّب", n=cov.get("pairs")),
-                _kpi("اختراعات آخر أسبوعين لسه عايشة في البحث", alive if recent else None, 2, "",
+                _kpi("اختراعات آخر أسبوعين لسه عايشة في البحث", alive if recent else None, 3, "",   # 2.35.0: was 2
                      basis=f"من {len(recent)} اختراع", n=len(recent)),
                 _kpi("اختراعات عدّت كل الفحوصات", inv.get("wins", 0) if inv.get("tried", 0) >= 50 else None, 1, "",
                      basis=f"من {inv.get('tried', 0)} اختراع من الأول (الحكم بعد 50)")]
