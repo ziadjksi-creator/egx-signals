@@ -92,3 +92,8 @@ def test_ranking_tenths_as_bars():
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from engine import salim_ideas as si
     assert "gh:quantile_bars" not in {x["sig"] for x in si.github_ideas(HTML)}
+
+
+def test_yearly_and_drawdown_numbers_keep_their_order_in_arabic():
+    # an LTR box around Arabic words flipped "+48% سنويًا • نزول −22%" into "−22% سنويًا • نزول +48%" on screen
+    assert not re.search(r'<b class="ltr[^"]*">\$\{pc\([^)]*\)\}( سنويًا)? • نزول', HTML)
