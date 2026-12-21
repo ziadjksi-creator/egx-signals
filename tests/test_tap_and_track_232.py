@@ -24,7 +24,7 @@ def test_tracking_settles_after_five_sessions(tmp_path):
     if not shutil.which("node"):
         return
     js = "const isTD=ds=>{const w=new Date(ds+'T12:00:00Z').getUTCDay();return w!==5&&w!==6};const ST={};" \
-         "const store={get:(k,d)=>k in ST?ST[k]:d,set:(k,v)=>{ST[k]=v}};let STK=null;\n"
+         "const store={get:(k,d)=>k in ST?ST[k]:d,set:(k,v)=>{ST[k]=v}};let STK=null,TRKC=null;\n"
     js += "\n".join(_fn(n) for n in ("fcTrk", "fcTrkSave", "tdAdd", "tdSince", "fcTrkUpdate", "trkWhere"))
     js += """
 fcTrkSave([{s:'A.CA',d:'2026-12-21',px:10,h5:{lo:-4,hi:7,avg:2},h1:{lo:-2,hi:2,avg:0.3},cl:{}}]);
