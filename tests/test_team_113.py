@@ -25,7 +25,7 @@ def test_rashid_opens_a_project_from_an_effect_the_lab_found():
     assert p and p["by"] == "رشيد" and p["seed"]["when"] == FOUND["when"] and "dist_high" in p["feats"]
     assert "George" in p["q"] and "6958" in p["why"]
     assert any(x.get("project") == p["id"] and x["from"] == "رشيد" for x in st["curiosity"])   # behind the owner's lessons
-    assert projects.self_open(st, TODAY, NOW) is None          # once a day (2.34.0: up to two of his own may run)
+    assert projects.self_open(st, TODAY, NOW) is None          # once a day (2.34.1: up to two of his own may run)
     p["stage"] = "اتقفل"
     assert projects.self_open(st, "2026-12-13", NOW) is None   # at most every two days
     assert projects.self_open(st, "2026-12-14", NOW) is None   # and never the same question twice

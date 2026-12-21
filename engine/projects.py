@@ -239,7 +239,7 @@ def _conclude(st, p, today, now_iso):
 
 
 SELF_EVERY_DAYS = 1   # 1.1.3: Rashid opens a project himself at most once a day
-SELF_RUNNING = 2      # 2.34.0 (the owner: more ambition, no limits): he may run two of his own at once (was one)
+SELF_RUNNING = 2      # 2.34.1 (the owner: more ambition, no limits): he may run two of his own at once (was one)
 
 
 def _asked(st, q):
