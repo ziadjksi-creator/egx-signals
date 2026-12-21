@@ -49,3 +49,14 @@ def test_queue_keeps_one_proposal_per_check():
     d.propose(st, a, "2026-12-21", "2026-12-21T20:00:00+00:00")
     q = [p for p in D["proposals"] if p["status"] == "في طابور الكود"]
     assert len(q) == 1 and len(D["proposals"]) == 5
+
+
+def test_blend_ranks_by_night():
+    import numpy as np
+    import pandas as pd
+    from engine import forecast
+    d = pd.Index(["a", "a", "a", "b", "b", "b"])
+    b = forecast.blend_scores([3, 2, 1, 1, 2, 3], [1, 2, 3, np.nan, np.nan, 9], d, 0.5)
+    # each night ranks on its own; a missing next-day score sits in the middle
+    assert list(np.round(b, 3)) == [1.167, 1.0, 0.833, 0.583, 0.917, 1.5]
+    assert forecast.CFG.get("blend1") == forecast.BLEND1 == 0.5
