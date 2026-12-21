@@ -42,7 +42,7 @@ public class H {
   String[] r={ route("alarm",p,kind("mine:stop:1"),600), route("vibe",p,kind("exit:x"),600), route("off",p,kind("mine:stop:1"),600),
    route("off",p,kind("test:1"),600), route("sound",q,kind("brief:2026"),600), route("sound",q,kind("px:COMI:1:u"),600),
    route("alarm",q,kind("exit:x"),23*60), route("alarm",q,kind("mine:tgt:1"),23*60), route("alarm",q2,kind("mine:tgt:1"),3*60),
-   route("alarm",q,kind("exit:x"),7*60), kind("shady:2026"), kind("strong:d:COMI"), String.valueOf(inQuiet(600,600,600)),
+   route("alarm",q,kind("exit:x"),7*60), kind("shady:2026"), kind("strong:d:COMI"), kind("app:24"), String.valueOf(inQuiet(600,600,600)),
    String.valueOf(inQuiet(60,120,90)), String.valueOf(inQuiet(60,120,120)) };
   System.out.println(String.join(",", r)); } }""")
     files = [str(tmp_path / "H.java"), str(stub / "JSONObject.java")]
@@ -57,8 +57,8 @@ public class H {
     assert r[6] == "quiet" and r[7] == "alarm"       # 23:00 in 22:00-07:00: silent, but your trades still ring
     assert r[8] == "quiet"                           # unless you said your trades also stay quiet
     assert r[9] == "alarm"                           # 07:00 is outside the window
-    assert r[10] == "msg" and r[11] == "sys"
-    assert r[12:] == ["false", "true", "false"]
+    assert r[10] == "msg" and r[11] == "sys" and r[12] == "always"   # a new app version is told even with messages off
+    assert r[13:] == ["false", "true", "false"]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")

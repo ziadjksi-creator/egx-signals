@@ -88,7 +88,7 @@ final class Notifier {
         if (id.startsWith("mine:")) return "mine";
         if (id.startsWith("px:")) return "px";
         if (id.startsWith("exit:") || id.startsWith("strong:") || id.startsWith("decision:") || id.startsWith("pause:")) return "sys";
-        if (id.startsWith("test:") || id.startsWith("selftest:") || id.startsWith("stale:")) return "always";
+        if (id.startsWith("test:") || id.startsWith("selftest:") || id.startsWith("stale:") || id.startsWith("app:")) return "always";  // a new app version is always told
         return "msg";
     }
 
