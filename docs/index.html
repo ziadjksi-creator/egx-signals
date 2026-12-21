@@ -454,6 +454,14 @@ label.sw input[type=checkbox]{width:24px;height:24px;flex:0 0 24px;accent-color:
 .htabs::-webkit-scrollbar{display:none}
 .htab{flex:0 0 auto;border:1px solid var(--line2);background:transparent;color:var(--m2);border-radius:99px;padding:12px 15px;line-height:1.4;font:inherit;font-size:13px;cursor:pointer}
 .htab.on{background:var(--au);color:#17120a;border-color:var(--au);font-weight:600}
+.trk{padding:10px 0;border-top:1px solid var(--line)}.trk:first-of-type{border-top:0}
+.trh{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.trh small{flex:1 1 140px}
+.trn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-size:13px;margin:6px 0}
+.tkb{position:relative;height:14px;margin:6px 0 4px;border-radius:7px;background:var(--s2)}
+.tkb i,.tkb b{position:absolute;top:0;bottom:0}.tkb .rg{background:rgba(227,176,75,.35);border-radius:7px}.tkb .z{width:1px;background:var(--line2)}
+.tkb .av{width:6px;height:6px;top:4px;margin-inline-start:-3px;border-radius:50%;background:var(--m)}
+.tkb b{width:12px;height:12px;top:1px;margin-inline-start:-6px;border-radius:50%;border:2px solid var(--bg,#0b0c0e)}.tkb b.up{background:#22c55e}.tkb b.dn{background:#f43f5e}
+.trs1{font-size:13.5px;margin-bottom:6px}
 .hs{display:none}.hs.on{display:block}
 #house>.glass,#house>.ogrid,#hpanel .hs>.glass{content-visibility:auto;contain-intrinsic-size:auto 420px}
 .dots{display:flex;justify-content:center;gap:5px;margin:0 0 10px}.dots i{width:6px;height:6px;border-radius:50%;background:var(--s3);transition:width .2s}.dots i.on{background:var(--au);width:18px;border-radius:4px}
@@ -783,6 +791,7 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
   <section class="view" id="v-mine">
     <div id="alerts"></div>
     <div id="recov"></div>
+    <div id="fctrk"></div>
     <h2 class="dup">صفقاتي <small>بتتحفظ على جهازك</small></h2>
     <div id="real"></div>
     <h2>صفقات النظام التجريبية <small>للمقارنة</small></h2>
@@ -2181,6 +2190,7 @@ function execBox(){
    ${over?`<div class="row" style="border:0;padding:3px 0"><span>مرات اشتريت فوق حد الدخول</span><b class="dn">${L(over)}</b></div>`:''}
    <div class="m" style="margin-top:4px">الاختبار بيفترض إن الفرق ${L(model+'%')} بس. ${e>0.3?'تنفيذك أغلى من الافتراض، وده بياكل من الربح: استخدم أمر محدد (Limit) عند حد الدخول أو أقل.':'تنفيذك قريب من الافتراض.'}</div></div>`}
 function renderMine(){
+  try{renderTrk()}catch(e){console.error(e)}
   const A=DATA.alerts||[],now=Date.now();
   const cur=A.filter(a=>!a.at||a.at<=now),next=A.filter(a=>a.at&&a.at>now);
   const mineSyms=new Set(fills().filter(x=>!x.sell).map(x=>String(x.sym||'').replace('.CA','')));
@@ -3886,12 +3896,54 @@ function fcHow(dm){return `<details class="glass fhow"><summary>📖 إزاي ت
   <li><b>هادية / عنيفة ±%</b> = السهم بيتحرك عادة لحد النسبة دي طالع أو نازل.${dm?' وفي اليومي المبالغ بالجنيه بعد عمولة ثاندر.':''}</li></ul>
   <p class="m">كل الأرقام دي اتقاست على سنين النموذج ما اتدربش عليها، وبعد ما جربنا كذا طريقة. وده بيخلي النتيجة الحقيقية غالبًا أقل شوية من التاريخ.</p></details>`}
 /* the forecast inside a stock's sheet */
+/* 2.31.0 التتبع: pin tonight's forecast for a stock and the app checks it session by session against the closing prices
+   the server publishes (stocks.json: the close and its date, and the 1- and 5-session change). After 5 sessions it
+   says whether the price ended inside the 8-in-10 range, above or below, and keeps your own score. Kept on this
+   phone only, like your trades. */
+function fcTrk(){try{const a=JSON.parse(store.get('fc_track','[]'));return Array.isArray(a)?a:[]}catch(e){return[]}}
+function fcTrkSave(a){store.set('fc_track',JSON.stringify(a.slice(-60)))}
+function fcTrkOn(s,d){return fcTrk().some(t=>t.s===s&&t.d===d)}
+function tdAdd(d,n){let x=new Date(d+'T12:00:00Z'),k=0;while(k<n){x.setUTCDate(x.getUTCDate()+1);if(isTD(x.toISOString().slice(0,10)))k++}return x.toISOString().slice(0,10)}
+function tdSince(a,b){let x=new Date(a+'T12:00:00Z'),k=0,e=new Date(b+'T12:00:00Z');while(x<e&&k<400){x.setUTCDate(x.getUTCDate()+1);if(isTD(x.toISOString().slice(0,10)))k++}return k}
+function fcTrkToggle(s){const x=fcOf(s);if(!x||!x.h5||!FC||!FC.tonight)return;const d=FC.tonight.date;let a=fcTrk();
+  if(a.some(t=>t.s===x.s&&t.d===d)){a=a.filter(t=>!(t.s===x.s&&t.d===d));fcTrkSave(a);toast('شلته من المتابعة');return false}
+  const k=v=>({lo:v.lo,hi:v.hi,avg:v.avg,up:v.up,lo50:v.lo50,hi50:v.hi50});
+  a.push({s:x.s,d,px:x.px,rank:x.rank,n:fcList().length,h1:x.h1?k(x.h1):null,h5:k(x.h5),cl:{}});fcTrkSave(a);toast('📌 هتلاقيه في صفقاتي');return true}
+// record every close the app sees after the forecast's day, and settle the 1- and 5-session checks
+function fcTrkUpdate(){const a=fcTrk();if(!a.length||!STK||!STK.stocks)return a;let ch=false;
+  a.forEach(t=>{const z=STK.stocks[t.s];if(!z||!z.d||!z.c||z.d<=t.d)return;t.cl=t.cl||{};if(t.cl[z.d]==null){t.cl[z.d]=z.c;ch=true}
+    const k=tdSince(t.d,z.d);
+    if(!t.r1&&k>=1){const d1=tdAdd(t.d,1),c1=t.cl[d1];const m=c1!=null?(c1/t.px-1)*100:(k===1&&z.ch1!=null?z.ch1:null);if(m!=null){t.r1={m:+m.toFixed(2),late:c1==null&&k!==1};ch=true}}
+    if(!t.r5&&k>=5){const d5=tdAdd(t.d,5),c5=t.cl[d5];const m=c5!=null?(c5/t.px-1)*100:(k===5&&z.ch5!=null?z.ch5:(z.c/t.px-1)*100);t.r5={m:+m.toFixed(2),late:c5==null&&k!==5,on:c5!=null||k===5?d5:z.d};ch=true}});
+  if(ch)fcTrkSave(a);return a}
+function trkWhere(v,m){return m<v.lo?'dn':m>v.hi?'up':'in'}
+function trkBar(v,m){const lo=Math.min(v.lo,m,0),hi=Math.max(v.hi,m,0),W=hi-lo||1,P=x=>((x-lo)/W*100).toFixed(1);
+  return `<div class="tkb" aria-hidden="true"><i class="rg" style="inset-inline-start:${P(v.lo)}%;width:${(P(v.hi)-P(v.lo)).toFixed(1)}%"></i><i class="z" style="inset-inline-start:${P(0)}%"></i><i class="av" style="inset-inline-start:${P(v.avg)}%"></i><b class="${m>=0?'up':'dn'}" style="inset-inline-start:${P(m)}%"></b></div>`}
+function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(!a.length){el.innerHTML='';return}
+  const done=a.filter(t=>t.r5),open=a.filter(t=>!t.r5).sort((x,y)=>y.d.localeCompare(x.d)),inN=done.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length;
+  const today=cairoParts(new Date()).date,last=(STK&&STK.bar_date)||today;
+  const row=t=>{const z=(STK&&STK.stocks||{})[t.s]||{},lp=livePrice(t.s,z.c||t.px),m=t.r5?t.r5.m:(lp/t.px-1)*100,k=Math.min(5,tdSince(t.d,last)),w=trkWhere(t.h5,m);
+    const tag=t.r5?(w==='in'?'<span class="pill ok">✅ وقع جوه المدى</span>':w==='up'?'<span class="pill warn">⬆️ طلع فوق المدى</span>':'<span class="pill bad">⬇️ نزل تحت المدى</span>')
+      :`<span class="pill mute">جلسة ${L(k)} من 5</span>`;
+    return `<div class="trk"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
+      <div class="trn"><span>التوقع: بين <b class="ltr">${sgp(t.h5.lo,1)}</b> و<b class="ltr">${sgp(t.h5.hi,1)}</b>، المتوسط <b class="ltr">${sgp(t.h5.avg,1)}</b></span><span>${t.r5?'بعد 5 جلسات':'لحد دلوقتي'}: <b class="ltr ${m>=0?'up':'dn'}">${sgp(m,2)}</b></span></div>
+      ${trkBar(t.h5,m)}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
+      ${t.r5&&t.r5.late?'<div class="m" style="font-size:12px">التطبيق ما اتفتحش يوم الجلسة الخامسة، فالنتيجة محسوبة بأول سعر إقفال شافه بعدها.</div>':''}
+      <button class="lnk" data-trkx="${esc(t.s)}|${esc(t.d)}" style="font-size:12px">✕ شيل</button></div>`};
+  el.innerHTML=`<h2>📌 توقعات بتتابعها <small>صح ولا غلط، جلسة بجلسة</small></h2><div class="glass note">
+    ${done.length?`<div class="trs1">خلص منهم <b class="ltr">${L(done.length)}</b>: <b class="ltr">${L(inN)}</b> وقعوا جوه مدى الـ 8 من 10 ${done.length>=5?`(${L(Math.round(inN/done.length*100))}%، والمفروض حوالي 80%)`:'(لسه عدد صغير على حكم)'}</div>`:''}
+    ${open.map(row).join('')}${done.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,10).map(row).join('')}
+    <div class="m" style="font-size:12px;margin-top:6px">المدى هو اللي السعر بيقع جواه 8 مرات من 10. الخط الأصفر المدى، والنقطة الرمادي المتوسط المتوقع، والنقطة الملونة السهم فين دلوقتي. المتابعة على موبايلك بس.</div></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-trk]');if(b){buzz();const on=fcTrkToggle(b.dataset.trk);if(on!=null)b.textContent=on?'📌 بتتابع التوقع ده في صفقاتي':'📌 تابع التوقع ده وشوف هيطلع صح ولا لأ';try{renderTrk()}catch(x){}return}
+  const x=e.target.closest&&e.target.closest('[data-trkx]');if(x){buzz();const [sy,d]=x.dataset.trkx.split('|');fcTrkSave(fcTrk().filter(t=>!(t.s===sy&&t.d===d)));renderTrk();return}
+  const o=e.target.closest&&e.target.closest('#fctrk [data-s]');if(o){buzz();openStock(o.dataset.s)}});
 function fcStockBlock(s){const x=fcOf(s);if(!FC){loadFC();return ''}if(!x)return `<h3>🔮 التوقع بالأرقام</h3><div class="m">السهم ده مش في التوقعات (سعره أقل من جنيه أو سيولته ضعيفة أو ناقصه سعر الجلسة)، فحركته مش متوقعة بأي نسبة نقدر نثق فيها.</div>`;
   const blk=h=>{const v=x['h'+h];if(!v)return '';return `<div class="fsb"><div class="fsh"><b>${fcDays(h)}</b><span class="ev ${v.avg>=0?'up':'dn'} ltr">${sgp(v.avg,2)}</span></div>${fcBar(v)}
      <div class="fsg"><span>8 من 10: <b class="ltr">${f(v.px_lo)} – ${f(v.px_hi)}</b></span><span>يطلع: <b>${nf(v.up)}</b></span><span>+5% أو أكتر: <b>${nf(v.big)}</b></span><span>−5% أو أكتر: <b>${nf(v.drop)}</b></span></div></div>`};
   const v5=x.h5,c=cap(),fee=rtPct(c)+2*((((BT&&BT.money)||{}).slippage_pct)||0.1),eg=p=>L((p>=0?'+':'−')+num(Math.abs(c*p/100)))+' ج';
   const money=v5?`<div class="m fmon">💰 على فلوسك (${L(num(c))} ج) في 5 جلسات: المتوسط ${eg(v5.avg-fee)} بعد عمولة ثاندر الحقيقية على المبلغ ده وفرق التنفيذ (${L(sgp(-fee,2))} رايح جاي)، و8 مرات من 10 بين ${eg(v5.lo-fee)} و${eg(v5.hi-fee)}.</div>`:'';
-  return `<h3>🔮 التوقع بالأرقام <small class="m">ترتيبه ${L(x.rank)} من ${L(fcList().length)}</small></h3>${blk('5')}${money}${blk('1')}${fcTruth('5',1)}`}
+  const on=fcTrkOn(x.s,FC.tonight.date);
+  return `<h3>🔮 التوقع بالأرقام <small class="m">ترتيبه ${L(x.rank)} من ${L(fcList().length)}</small></h3>${blk('5')}${money}${blk('1')}<button class="btn ghost" data-trk="${esc(x.s)}" style="width:100%;margin:8px 0 2px">${on?'📌 بتتابع التوقع ده في صفقاتي':'📌 تابع التوقع ده وشوف هيطلع صح ولا لأ'}</button>${fcTruth('5',1)}`}
 /* «تعويض»: when one of your open trades is down, the best-ranked other stock as information. Same size, never doubled */
 function recovIdeas(){const T=fcList();if(!T.length)return [];const P=(UNI&&UNI.profiles)||{};
   const wk=Date.now()-7*864e5,used=new Set();   // open trades that are down, and ones you closed at a loss in the last 7 days
