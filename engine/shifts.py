@@ -1,11 +1,12 @@
-"""Shady's working hours (Cairo time): he works 10:00-22:00 every day in blocks of 2 hours, with a 30-minute
-break after each block, and sleeps the rest of the night. The page shows the same schedule (shiftNow in index.html)."""
+"""Shady's working hours (Cairo time): he works 10:00-22:00 every day. 2.31.0 (the owner, 21 Dec: "زود طموحه وجموحه
+انلميتيد"): no more 30-minute breaks, one long block, about a quarter more study rounds a day. He still sleeps at night,
+when Shadia takes the night shift. The page shows the same schedule (shiftNow in index.html)."""
 import datetime as dt
 from zoneinfo import ZoneInfo
 
 CAIRO = ZoneInfo("Africa/Cairo")
 START_MIN, END_MIN = 10 * 60, 22 * 60     # 10:00 - 22:00
-WORK_MIN, REST_MIN = 120, 30
+WORK_MIN, REST_MIN = 720, 0
 CYCLE = WORK_MIN + REST_MIN
 
 

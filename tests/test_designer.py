@@ -158,7 +158,7 @@ def test_study_budget_sources_and_no_key(monkeypatch):
     assert d.study(st, "k", TODAY, NOW)["from"] == "طلب من صاحب البرنامج" and len(calls) == si.STUDIES_WHILE_SHORT + 1   # the owner's topic adds one
     assert st["tasks"][0]["status"] == "done"
     st2 = _st()                                   # once the day's ideas are done: RESEARCH_PER_DAY studies (2.29.0: 4, was 1)
-    st2["design"] = {"ideas": [{"id": f"i:{k}", "date": "2026-12-12", "title": f"x{k}", "status": "معروض عليك"} for k in range(10)]}
+    st2["design"] = {"ideas": [{"id": f"i:{k}", "date": "2026-12-12", "title": f"x{k}", "status": "معروض عليك"} for k in range(si.DAILY_TARGET)]}
     calls.clear()
     while d.study(st2, "k", "2026-12-12", NOW):
         pass

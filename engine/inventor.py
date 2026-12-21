@@ -31,7 +31,7 @@ from . import shady_mind as sm
 
 NAME, ROLE = "يوسف", "المخترع"
 PER_NIGHT, SEED_MAX, LEDGER_MAX = 12, 2, 240
-SESSIONS_PER_NIGHT = 8   # 1.1.0: up to 4 night rounds of PER_NIGHT each (1.0.2: one a night, so 12 ideas a day at most)
+SESSIONS_PER_NIGHT = 12   # 2.31.0: was 8   # 1.1.0: up to 4 night rounds of PER_NIGHT each (1.0.2: one a night, so 12 ideas a day at most)
 EDGE = (0.2, 0.8)                     # the bottom and top fifth of a feature's range (training rows)
 CONTEXT = ("mkt_breadth", "mkt_ret5", "rel5", "rank_ret20")
 NEW_TOOLS = ("mkt_breadth", "mkt_ret5", "rel5", "rank_ret20", "rank_vol", "vol20", "streak")

@@ -45,7 +45,7 @@ SPREAD_KEEP = 0.4          # without its 3 best stocks an idea must keep at leas
 RETIRE_N, PROPOSE_N = 8, 20  # closed paper trades before an idea can be retired / proposed for the rules
 PROPOSE_MIN_AVG, PROPOSE_T = 0.40, 1.65   # the same bar as the pre-registered live test (engine/livetest.py)
 CHANGE_COOLDOWN_DAYS = 7
-EXPLORE_EVERY = 5            # he still sends one in five of the ideas his record says will die, to keep learning
+EXPLORE_EVERY = 3            # 2.31.0: one in three (was five): more bold tries. He still sends one in three of the ideas his record says will die, to keep learning
 
 # what the team may change by itself: key -> (default, low, high, step, what it is)
 SETTINGS = {
@@ -681,7 +681,7 @@ def refresh(st, sig=None):
 
 
 # ---------- understanding: when and why an idea works (engine/understand.py) ----------
-UNDERSTAND_PER_ROUND = 2
+UNDERSTAND_PER_ROUND = 4   # 2.31.0: was 2
 UNDERSTOOD = ("ثابتة", "متابعة", "مختلفين عليها")
 
 

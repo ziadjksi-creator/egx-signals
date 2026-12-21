@@ -20,7 +20,7 @@ import numpy as np
 from . import shadia
 
 FIT_SHARE = 0.60
-PER_ROUND = 2
+PER_ROUND = 4   # 2.31.0: was 2
 RETEST_DAYS = 30
 
 # key, title, source, kind of source, how we approximate it, conditions [(feature, op, quantile)], horizon, side

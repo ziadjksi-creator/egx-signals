@@ -1641,8 +1641,8 @@ document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest
   const r=e.target.closest&&e.target.closest('[data-retry]');if(!r)return;buzz();const m=r.dataset.retry,q=jlist('pending_sends').find(x=>x.text===m);sendTask(m,(q&&q.name)||taskWho(m)[0])});
 function taskWho(text){const r=/^\[(شادي|شاديه|نادر|رشيد|سليم|يوسف|مشروع)(?:\s*@[^\]]*)?\]\s*/.exec(text||'');return r?[r[1],String(text).slice(r[0].length)]:['شادي',text]}
 
-/* Shady's working hours (same rule as engine/shifts.py): 10:00-22:00 every day, 2 hours of work then a 30-minute break */
-function shiftNow(hm){const S=600,E=1320,W=120,C=150,f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+/* Shady's working hours (same rule as engine/shifts.py): 10:00-22:00 every day, one long block since 2.31.0 */
+function shiftNow(hm){const S=600,E=1320,W=720,C=720,f=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
   if(hm<S||hm>=E)return{s:'off',block:0,from:f(E),until:f(S)};const k=Math.floor((hm-S)/C),b=S+k*C,pos=hm-b;
   return pos<W?{s:'work',block:k+1,from:f(b),until:f(Math.min(b+W,E))}:{s:'rest',block:k+1,from:f(b+W),until:f(Math.min(b+C,E))}}
 function shadyNow(){const c=cairoParts(new Date()),hm=c.hm,td=isTD(c.date),[ch,cm]=closeHM(c.date),T=EMP&&EMP.today&&EMP.today.date===c.date,SH=shiftNow(hm);
@@ -1831,7 +1831,7 @@ function noStray(t){return String(t==null?'':t).replace(/เท่ากับ/g
 function brainsLine(){const b=EMP.brains||{},c=EMP.brain_checks||{};
   return `<div class="m" style="font-size:12px;margin-top:8px;line-height:1.8">🧠 عقلين من جوجل: <b>Gemini</b> بيذاكر ويفكر (${L(b.gemini||0)} رد)، و<b>Gemma</b> بيراجع وراه (${L(c.gemma||0)} مراجعة، صحّح ${L(c.fixed||0)})${c.script?`، وحارس اللغة نضّف ${L(c.script)} جملة دخلت فيها كلمة من لغة تانية`:''}${b.gemma_fallback?`، وغطّى ${L(b.gemma_fallback)} مرة لما Gemini كان مشغول`:''}. الاتنين ملهمش كلمة في الصفقات: اللي بيقرر الاختبار على التاريخ.</div>
   <details style="margin-top:8px"><summary class="m" style="font-size:13px;cursor:pointer">⏰ مواعيده (بتوقيت مصر)</summary><div class="m" style="font-size:12px;line-height:1.9;margin-top:4px">
-   • <b>كل يوم من 10 الصبح لـ 10 بالليل</b> بيشتغل ويذاكر: ساعتين شغل ونص ساعة راحة. الورديات: 10:00-12:00 • 12:30-14:30 • 3:00-5:00 • 5:30-7:30 • 8:00-10:00 (الراحة 12:00 و2:30 و5:00 و7:30). بالليل بينام.<br>
+   • <b>كل يوم من 10 الصبح لـ 10 بالليل</b> بيشتغل ويذاكر من غير راحة (من 2.31.0 بقى يشتغل الـ 12 ساعة على بعض). بالليل بينام وشاديه بتكمّل.<br>
    • جولة مذاكرة كل ربع ساعة تقريبًا في الوردية: موضوعين جداد (شموع ما يعرفهاش، أساليب معقدة، أبحاث)، وبيجرّب اللي يتعلمه على تاريخ الأسهم لو يتجرّب.<br>
    • أيام التداول: من 9:45 الصبح لـ 3:30 العصر بيتابع الجلسة معاك كل ربع ساعة.<br>
    • 3:00 العصر: يومه الأساسي: يقرا الأخبار، يلف على كل الأسهم، يراجع الصفقات اللي اتقفلت، يجرب أفكاره، يكتب يومياته ويبعتلك رسالة لو عنده حاجة.<br>

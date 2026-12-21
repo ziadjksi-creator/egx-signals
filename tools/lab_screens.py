@@ -39,7 +39,7 @@ with sync_playwright() as p:
             elif v == "trk":   # 2.31.0: three pinned forecasts, one of them already 5 sessions old
                 pg.evaluate("""()=>{try{closeSheet()}catch(e){}const L=fcList(),k=v=>({lo:v.lo,hi:v.hi,avg:v.avg,up:v.up});
                   const a=L.slice(0,3).map((x,i)=>({s:x.s,d:i?FC.tonight.date:'2026-12-10',px:i?x.px:+(x.px*0.97).toFixed(3),rank:x.rank,n:L.length,h1:k(x.h1),h5:k(x.h5),cl:{}}));
-                  store.set('fc_track',JSON.stringify(a));go('dash');go('mine');const e=document.getElementById('fctrk');if(e)e.scrollIntoView()}""")
+                  store.set('fc_track',JSON.stringify(a));go('dash',{vt:1});go('mine',{vt:1});const e=document.getElementById('fctrk');if(e)e.scrollIntoView()}""")
             elif v == "sheet":   # a stock's sheet, opened on the first forecast stock (or any stock)
                 pg.evaluate("()=>{const x=(typeof fcList==='function'&&fcList()[0])||null;openStock(x?x.s:Object.keys(STK.stocks)[0])}")
             else:

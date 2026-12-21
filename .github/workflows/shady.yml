@@ -1,7 +1,7 @@
 name: shady
 # One study round of Shady's working day. The heartbeat starts it every beat inside his work blocks
-# (10:00-22:00 Cairo, 2 hours of work then a 30-minute break); the script itself skips a break, the night and
-# a round that would come less than ~25 minutes after the last one.
+# (10:00-22:00 Cairo, one long block since 2.31.0); the script itself skips the night and a round that would come
+# too soon after the last one.
 on:
   workflow_dispatch: {}
 permissions:
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40   # 2.31.0: more work a round (was 25)
     steps:
       - uses: actions/checkout@v4
       - name: Take the latest employee file (this run may have queued behind another one)

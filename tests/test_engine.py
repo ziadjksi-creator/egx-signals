@@ -1519,12 +1519,12 @@ def test_shifts_two_hours_work_half_hour_break():
     z = ZoneInfo("Africa/Cairo")
     at = lambda h, m: shifts.state(dt.datetime(2026, 12, 11, h, m, tzinfo=z))   # noqa: E731
     assert at(9, 59)["state"] == "off" and at(10, 0)["state"] == "work"
-    assert at(11, 59)["state"] == "work" and at(12, 0)["state"] == "rest" and at(12, 29)["state"] == "rest"
-    assert at(12, 30)["state"] == "work" and at(12, 30)["block"] == 2
+    # 2.31.0: one long block 10:00-22:00, no breaks
+    assert at(11, 59)["state"] == "work" and at(12, 0)["state"] == "work" and at(12, 29)["state"] == "work"
+    assert at(12, 30)["block"] == 1 and at(17, 0)["state"] == "work"
     assert at(21, 59)["state"] == "work" and at(22, 0)["state"] == "off"
-    # every work block is exactly 120 minutes, every break exactly 30
     from engine.shifts import WORK_MIN, REST_MIN
-    assert (WORK_MIN, REST_MIN) == (120, 30)
+    assert (WORK_MIN, REST_MIN) == (720, 0)
     assert shifts.state(dt.datetime(2026, 12, 11, 3, 0, tzinfo=z))["state"] == "off"
 
 
@@ -1557,8 +1557,8 @@ def test_study_round_only_in_work_and_not_twice(tmp_path):
     from zoneinfo import ZoneInfo
     from engine import employee_life
     z = ZoneInfo("Africa/Cairo")
-    brk = dt.datetime(2026, 12, 11, 12, 10, tzinfo=z)
-    assert employee_life.work_round(str(tmp_path), None, {}, now=brk, key="") is None      # break
+    early = dt.datetime(2026, 12, 11, 9, 50, tzinfo=z)
+    assert employee_life.work_round(str(tmp_path), None, {}, now=early, key="") is None    # before his day
     night = dt.datetime(2026, 12, 11, 23, 0, tzinfo=z)
     assert employee_life.work_round(str(tmp_path), None, {}, now=night, key="") is None    # asleep
     t1 = dt.datetime(2026, 12, 11, 10, 5, tzinfo=z)
