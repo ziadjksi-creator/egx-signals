@@ -1,6 +1,6 @@
 {
- "version": "2.40.6",
- "generated_at": "2026-12-22T00:43:02Z",
+ "version": "2.40.7",
+ "generated_at": "2026-12-22T00:47:21Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 168,
   "got": 168,
-  "from_tv": 23,
+  "from_tv": 24,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,7 +25,6 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
-   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -41,7 +40,7 @@
   "stale_days": 1,
   "stale_sessions": 0,
   "source_check": {
-   "compared": 23,
+   "compared": 24,
    "mismatch": [],
    "tol_pct": 2.0,
    "blocked": 0
@@ -137,12 +136,6 @@
    {
     "date": "2025-10-05",
     "ratio": 0.2
-   }
-  ],
-  "GTWL.CA": [
-   {
-    "date": "2026-11-29",
-    "ratio": 0.333333
    }
   ],
   "HDBK.CA": [
@@ -9182,29 +9175,17 @@
   ]
  },
  "levels": {
-  "MPCI.CA": {
-   "support": 294.2,
-   "resistance": 326.0,
+  "ETRS.CA": {
+   "support": 10.86,
+   "resistance": 11.75,
    "pivot": {
-    "p": 293.58,
-    "r1": 307.15,
-    "s1": 268.16
+    "p": 11.217,
+    "r1": 11.573,
+    "s1": 10.783
    },
-   "poc": 318.24,
-   "beta": 1.75,
-   "rs_pct": -13.7
-  },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": null,
-   "pivot": {
-    "p": 12.173,
-    "r1": 12.627,
-    "s1": 11.907
-   },
-   "poc": 11.221,
-   "beta": 0.39,
-   "rs_pct": 13.8
+   "poc": 10.953,
+   "beta": 0.86,
+   "rs_pct": 17.3
   },
   "CCAP.CA": {
    "support": 5.55,
@@ -9218,29 +9199,17 @@
    "beta": 0.85,
    "rs_pct": -12.2
   },
-  "EBSC.CA": {
-   "support": 1.51,
-   "resistance": 1.68,
+  "NIPH.CA": {
+   "support": 209.0,
+   "resistance": 242.0,
    "pivot": {
-    "p": 1.607,
-    "r1": 1.703,
-    "s1": 1.463
+    "p": 221.703,
+    "r1": 233.407,
+    "s1": 200.907
    },
-   "poc": 1.521,
-   "beta": 1.94,
-   "rs_pct": -10.8
-  },
-  "OIH.CA": {
-   "support": 1.46,
-   "resistance": 1.5,
-   "pivot": {
-    "p": 1.48,
-    "r1": 1.54,
-    "s1": 1.38
-   },
-   "poc": 1.792,
-   "beta": 1.33,
-   "rs_pct": -23.1
+   "poc": 282.984,
+   "beta": 1.61,
+   "rs_pct": -24.7
   },
   "ASCM.CA": {
    "support": 44.25,
@@ -9254,77 +9223,17 @@
    "beta": 1.96,
    "rs_pct": -10.0
   },
-  "ETRS.CA": {
-   "support": 10.86,
-   "resistance": 11.75,
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
    "pivot": {
-    "p": 11.217,
-    "r1": 11.573,
-    "s1": 10.783
+    "p": 12.173,
+    "r1": 12.627,
+    "s1": 11.907
    },
-   "poc": 10.953,
-   "beta": 0.86,
-   "rs_pct": 17.3
-  },
-  "MPRC.CA": {
-   "support": 27.0,
-   "resistance": 33.324,
-   "pivot": {
-    "p": 29.857,
-    "r1": 31.713,
-    "s1": 27.213
-   },
-   "poc": 39.265,
-   "beta": 1.77,
-   "rs_pct": -17.2
-  },
-  "MASR.CA": {
-   "support": 6.0,
-   "resistance": 6.8,
-   "pivot": {
-    "p": 6.0,
-    "r1": 6.15,
-    "s1": 5.71
-   },
-   "poc": 7.01,
-   "beta": 1.55,
-   "rs_pct": -12.0
-  },
-  "KABO.CA": {
-   "support": 7.39,
-   "resistance": 7.74,
-   "pivot": {
-    "p": 7.037,
-    "r1": 7.263,
-    "s1": 6.673
-   },
-   "poc": 7.419,
-   "beta": 1.36,
-   "rs_pct": -10.0
-  },
-  "NIPH.CA": {
-   "support": 209.0,
-   "resistance": 242.0,
-   "pivot": {
-    "p": 221.703,
-    "r1": 233.407,
-    "s1": 200.907
-   },
-   "poc": 282.984,
-   "beta": 1.61,
-   "rs_pct": -24.7
-  },
-  "COSG.CA": {
-   "support": 1.34,
-   "resistance": 1.36,
-   "pivot": {
-    "p": 1.28,
-    "r1": 1.32,
-    "s1": 1.22
-   },
-   "poc": 1.418,
-   "beta": 1.93,
-   "rs_pct": -12.4
+   "poc": 11.221,
+   "beta": 0.39,
+   "rs_pct": 13.8
   },
   "ARAB.CA": {
    "support": 0.258,
@@ -9338,6 +9247,54 @@
    "beta": 1.03,
    "rs_pct": 38.1
   },
+  "KABO.CA": {
+   "support": 7.39,
+   "resistance": 7.74,
+   "pivot": {
+    "p": 7.037,
+    "r1": 7.263,
+    "s1": 6.673
+   },
+   "poc": 7.419,
+   "beta": 1.36,
+   "rs_pct": -10.0
+  },
+  "MASR.CA": {
+   "support": 6.0,
+   "resistance": 6.8,
+   "pivot": {
+    "p": 6.0,
+    "r1": 6.15,
+    "s1": 5.71
+   },
+   "poc": 7.01,
+   "beta": 1.55,
+   "rs_pct": -12.0
+  },
+  "MPCI.CA": {
+   "support": 294.2,
+   "resistance": 326.0,
+   "pivot": {
+    "p": 293.58,
+    "r1": 307.15,
+    "s1": 268.16
+   },
+   "poc": 318.24,
+   "beta": 1.75,
+   "rs_pct": -13.7
+  },
+  "MPRC.CA": {
+   "support": 27.0,
+   "resistance": 33.324,
+   "pivot": {
+    "p": 29.857,
+    "r1": 31.713,
+    "s1": 27.213
+   },
+   "poc": 39.265,
+   "beta": 1.77,
+   "rs_pct": -17.2
+  },
   "KZPC.CA": {
    "support": 8.51,
    "resistance": 9.24,
@@ -9350,6 +9307,18 @@
    "beta": 1.42,
    "rs_pct": -27.9
   },
+  "OIH.CA": {
+   "support": 1.46,
+   "resistance": 1.5,
+   "pivot": {
+    "p": 1.48,
+    "r1": 1.54,
+    "s1": 1.38
+   },
+   "poc": 1.792,
+   "beta": 1.33,
+   "rs_pct": -23.1
+  },
   "LCSW.CA": {
    "support": 32.12,
    "resistance": 33.9,
@@ -9361,6 +9330,30 @@
    "poc": 33.832,
    "beta": 0.64,
    "rs_pct": 9.2
+  },
+  "EBSC.CA": {
+   "support": 1.51,
+   "resistance": 1.68,
+   "pivot": {
+    "p": 1.607,
+    "r1": 1.703,
+    "s1": 1.463
+   },
+   "poc": 1.521,
+   "beta": 1.94,
+   "rs_pct": -10.8
+  },
+  "COSG.CA": {
+   "support": 1.34,
+   "resistance": 1.36,
+   "pivot": {
+    "p": 1.28,
+    "r1": 1.32,
+    "s1": 1.22
+   },
+   "poc": 1.418,
+   "beta": 1.93,
+   "rs_pct": -12.4
   }
  },
  "market_extra": {
@@ -9700,11 +9693,6 @@
     "symbol": "COMI.CA",
     "p20": -0.0,
     "obv20": -16.3
-   },
-   {
-    "symbol": "GTWL.CA",
-    "p20": -3.5,
-    "obv20": -15.1
    }
   ],
   "unusual_volume": [
@@ -9824,8 +9812,8 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3635.9,
-    "d1": -1.14,
+    "last": 3633.7,
+    "d1": -1.2,
     "d20": 3.4,
     "date": "2026-12-21"
    },
@@ -9876,9 +9864,9 @@
    },
    {
     "symbol": "GTWL.CA",
-    "mom_pct": 174.7,
+    "mom_pct": 168.1,
     "price": 41.56,
-    "sma200": 35.811
+    "sma200": 37.195
    },
    {
     "symbol": "ICFC.CA",
@@ -10228,9 +10216,9 @@
      "count": 3
     },
     {
-     "name": "rising_wedge",
-     "ar": "الوتد الصاعد",
-     "count": 3
+     "name": "dark_cloud_cover",
+     "ar": "الغطاء السحابي الداكن",
+     "count": 2
     }
    ]
   },
@@ -10304,7 +10292,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 30.3,
+     "score": 30.4,
      "bear_recent_ar": [],
      "adv": 71333492
     },
@@ -10360,7 +10348,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 45.6,
+     "score": 45.7,
      "bear_recent_ar": [
       "الوتد الصاعد"
      ],
@@ -10417,7 +10405,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12940,
-     "score": 52.1,
+     "score": 52.2,
      "bear_recent_ar": [],
      "adv": 26630982
     },
@@ -10521,7 +10509,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 11.6,
+     "score": 11.7,
      "bear_recent_ar": [],
      "adv": 27304903
     },
@@ -10547,7 +10535,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 23.4,
+     "score": 23.5,
      "bear_recent_ar": [],
      "adv": 26195290
     },
@@ -10623,7 +10611,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 19.4,
+     "score": 19.5,
      "bear_recent_ar": [],
      "adv": 21312772
     },
@@ -10917,10 +10905,10 @@
       "pb_n": 27
      },
      "insight": {
-      "know": 90,
+      "know": 89,
       "parts": {
        "history": 25,
-       "liquidity": 24,
+       "liquidity": 23,
        "clean": 15,
        "fundamentals": 6,
        "signals": 20
@@ -11008,7 +10996,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 30.3,
+     "score": 30.4,
      "bear_recent_ar": [],
      "adv": 71333492,
      "action": "راقب",
@@ -11224,7 +11212,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 45.6,
+     "score": 45.7,
      "bear_recent_ar": [
       "الوتد الصاعد"
      ],
@@ -11451,7 +11439,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12940,
-     "score": 52.1,
+     "score": 52.2,
      "bear_recent_ar": [],
      "adv": 26630982,
      "action": "راقب",
@@ -11872,7 +11860,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 11.6,
+     "score": 11.7,
      "bear_recent_ar": [],
      "adv": 27304903,
      "action": "راقب",
@@ -11977,7 +11965,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 23.4,
+     "score": 23.5,
      "bear_recent_ar": [],
      "adv": 26195290,
      "action": "راقب",
@@ -12290,7 +12278,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 19.4,
+     "score": 19.5,
      "bear_recent_ar": [],
      "adv": 21312772,
      "action": "راقب",
@@ -12797,6 +12785,7 @@
   "GGRN.CA: from TradingView (444 bars)",
   "GOUR.CA: from TradingView (210 bars)",
   "GPIM.CA: from TradingView (520 bars)",
+  "GTWL.CA: from TradingView (520 bars)",
   "KORA.CA: from TradingView (133 bars)",
   "KRDI.CA: from TradingView (520 bars)",
   "NARE.CA: from TradingView (520 bars)",
@@ -12808,7 +12797,7 @@
   "TYCN.CA: from TradingView (520 bars)",
   "VALU.CA: from TradingView (367 bars)",
   "VLMRA.CA: from TradingView (520 bars)",
-  "today's bar from TradingView for 145 stocks (Yahoo not out yet)"
+  "today's bar from TradingView for 144 stocks (Yahoo not out yet)"
  ],
  "kb_date": "2026-12-22T00:28:55Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
