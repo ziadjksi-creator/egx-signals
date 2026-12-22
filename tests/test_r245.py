@@ -139,3 +139,14 @@ def test_saved_screen_tells_only_about_new_stocks():
     out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert len(out["msgs"]) == 1 and "B" in out["msgs"][0] and "A" not in out["msgs"][0].split(":")[1]
     assert out["w"]["fresh"] == ["B.CA"] and sorted(out["w"]["seen"]) == ["A.CA", "B.CA"]
+
+
+def test_home_card_shows_month_top3_only_when_present():
+    if not shutil.which("node"):
+        pytest.skip("node missing")
+    a = HTML.index("function dashMonth(T){")
+    src = HTML[a:HTML.index("\ndocument.addEventListener", a)]
+    js = ("const esc=s=>s,tk=s=>s.replace('.CA',''),sgp=(v,d)=>v.toFixed(d);" + src +
+          ";console.log(dashMonth([{s:'A.CA',h20:{score:1,avg:3}},{s:'B.CA',h20:{score:2,avg:-1}},{s:'C.CA'}]));console.log('|'+dashMonth([{s:'C.CA'}])+'|')")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+    assert out.index("B</b>") < out.index("A</b>") and "C</b>" not in out and out.strip().endswith("||")
