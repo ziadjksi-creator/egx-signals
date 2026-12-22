@@ -150,3 +150,27 @@ def test_home_card_shows_month_top3_only_when_present():
           ";console.log(dashMonth([{s:'A.CA',h20:{score:1,avg:3}},{s:'B.CA',h20:{score:2,avg:-1}},{s:'C.CA'}]));console.log('|'+dashMonth([{s:'C.CA'}])+'|')")
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     assert out.index("B</b>") < out.index("A</b>") and "C</b>" not in out and out.strip().endswith("||")
+
+
+def test_month_forecast_is_booked_and_judged_after_20_sessions():
+    import numpy as np
+    import pandas as pd
+    from engine import forecast as fc
+    idx = pd.bdate_range("2026-10-01", periods=40)
+    frames, preds = {}, []
+    for k in range(25):
+        c = 10 * np.cumprod(np.full(40, 1 + 0.0005 * k))
+        frames[f"S{k}.CA"] = pd.DataFrame({"open": c, "close": c}, index=idx)
+        preds.append({"s": f"S{k}.CA", "px": float(c[5]), "rank": k + 1,
+                      "h1": {"lo": -2, "hi": 2, "score": 0.1, "up": 50}, "h5": {"lo": -5, "hi": 5, "up": 50},
+                      "h20": {"lo": -30, "hi": 30, "score": float(k), "up": 60}, "lim": 10})
+    day = str(idx[5].date())
+    st = fc.log({}, day, preds)
+    assert len(st["days"][0]["p"]["S0.CA"]) == 14
+    st = fc.judge(st, frames)
+    d = st["days"][0]
+    assert d.get("h20_done") and d["h20_n"] == 25 and d["h20_in"] == 25
+    assert d["top20_pct"] > d["all20_pct"]          # the top-scored names rose most in this made-up market
+    assert st["live"]["h20_n"] == 25 and st["live"]["up20_said"] == 60.0
+    st2 = fc.judge(fc.log({}, str(idx[25].date()), preds), frames)   # only 14 sessions later: not judged yet
+    assert not st2["days"][0].get("h20_done") and st2["live"]["h20_n"] == 0

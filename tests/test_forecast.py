@@ -207,7 +207,7 @@ def test_real_record_follows_tomorrows_list_the_chances_and_the_daily_list():
     old = {"days": [{"date": st["days"][0]["date"], "m": "x", "p": {s: v[:6] for s, v in st["days"][0]["p"].items()}}]}
     part = {s: f.loc[:idx[880]] for s, f in fr.items()}
     old = fc.log(old, st["days"][0]["date"], fc.today(m, part, rep, st["days"][0]["date"]), "x")
-    assert all(len(v) == 10 for v in old["days"][0]["p"].values())
+    assert all(len(v) == 14 for v in old["days"][0]["p"].values())   # 2.49: + the month forecast
     # judged only once the sessions it needs have closed: the last night waits for the open after next
     cut = {s: f.loc[:idx[885]] for s, f in fr.items()}
     st = fc.judge(st, cut)

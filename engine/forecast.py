@@ -908,6 +908,9 @@ def log(st, day, preds, stamp=None, on=None, on_b=None):
         row = {"date": day, "p": {x["s"]: [x.get("px"), (x.get("h1") or {}).get("lo"), (x.get("h1") or {}).get("hi"),
                                            (x.get("h5") or {}).get("lo"), (x.get("h5") or {}).get("hi"), x["rank"],
                                            (x.get("h1") or {}).get("score"), (x.get("h1") or {}).get("up"), (x.get("h5") or {}).get("up"), x.get("lim")]
+                                  # 2.49: the month forecast too (range, score, chance to rise), judged 20 sessions later
+                                  + ([(x.get("h20") or {}).get("lo"), (x.get("h20") or {}).get("hi"), (x.get("h20") or {}).get("score"),
+                                      (x.get("h20") or {}).get("up")] if x.get("h20") else [])
                                   for x in preds if x.get("px")}}
         if stamp:
             row["m"] = stamp
@@ -952,7 +955,8 @@ def _day_book(d, names, held, oo, sfx):
 
 def judge(st, frames):
     """Fill in each booked evening's real outcome (1 session and 5 sessions later)."""
-    agg = {"h1_n": 0, "h1_in": 0, "h5_n": 0, "h5_in": 0, "h1_up": 0, "h1_upn": 0, "h5_up": 0, "h5_upn": 0, "top_days": 0, "top_ex_sum": 0.0}
+    agg = {"h1_n": 0, "h1_in": 0, "h5_n": 0, "h5_in": 0, "h1_up": 0, "h1_upn": 0, "h5_up": 0, "h5_upn": 0, "top_days": 0, "top_ex_sum": 0.0,
+           "h20_n": 0, "h20_in": 0, "h20_up": 0, "h20_upn": 0, "top20_days": 0, "top20_ex_sum": 0.0}
     pos = {}
 
     def _pos(s, f):
@@ -963,9 +967,11 @@ def judge(st, frames):
         return pos[s]
 
     for d in st.get("days", []):
-        for h, lo_i, hi_i, key in ((1, 1, 2, "h1"), (5, 3, 4, "h5")):
+        for h, lo_i, hi_i, key in ((1, 1, 2, "h1"), (5, 3, 4, "h5"), (20, 10, 11, "h20")):
             if d.get(key + "_done"):
                 continue
+            if h == 20 and not any(len(v) >= 14 for v in (d.get("p") or {}).values()):
+                continue   # booked before the month forecast existed
             n = inside = above = 0
             rets = {}
             for s, v in d["p"].items():
@@ -978,7 +984,7 @@ def judge(st, frames):
                     continue
                 r = float((close[i + h] / close[i] - 1) * 100)
                 rets[s] = r
-                if v[lo_i] is not None and v[hi_i] is not None:
+                if len(v) > hi_i and v[lo_i] is not None and v[hi_i] is not None:
                     n += 1
                     inside += v[lo_i] <= r <= v[hi_i]
                     above += r > v[hi_i]
@@ -989,7 +995,14 @@ def judge(st, frames):
                     top = sorted(rets, key=lambda s: d["p"][s][5])[:TOP]
                     d["top5_pct"] = round(float(np.mean([rets[s] for s in top])), 2)
                     d["all5_pct"] = round(float(np.mean(list(rets.values()))), 2)
-                ch = [(d["p"][s][7 if h == 1 else 8], rets[s] > 0) for s in rets if len(d["p"][s]) >= 9 and d["p"][s][7 if h == 1 else 8] is not None]
+                if h == 20:
+                    sc = {s: d["p"][s][12] for s in rets if len(d["p"][s]) >= 14 and d["p"][s][12] is not None}
+                    if len(sc) >= 20:
+                        top = sorted(sc, key=lambda s: -sc[s])[:TOP]
+                        d["top20_pct"] = round(float(np.mean([rets[s] for s in top])), 2)
+                        d["all20_pct"] = round(float(np.mean([rets[s] for s in sc])), 2)
+                ui = {1: 7, 5: 8, 20: 13}[h]
+                ch = [(d["p"][s][ui], rets[s] > 0) for s in rets if len(d["p"][s]) > ui and d["p"][s][ui] is not None]
                 if ch:   # 2.10: the chance to rise, said vs what happened
                     d[key + "_up_said"] = round(float(np.mean([c[0] for c in ch])), 1)
                     d[key + "_up_real"] = round(float(np.mean([c[1] for c in ch]) * 100), 1)
@@ -1039,7 +1052,7 @@ def judge(st, frames):
         d["x1_done"] = True
         prev = set(names)
     for d in st.get("days", []):
-        for key in ("h1", "h5"):
+        for key in ("h1", "h5", "h20"):
             if d.get(key + "_done"):
                 agg[key + "_n"] += d.get(key + "_n", 0)
                 agg[key + "_in"] += d.get(key + "_in", 0)
@@ -1049,11 +1062,14 @@ def judge(st, frames):
         if d.get("top5_pct") is not None:
             agg["top_days"] += 1
             agg["top_ex_sum"] += d["top5_pct"] - d["all5_pct"]
-    up = {"h1": [0.0, 0.0, 0], "h5": [0.0, 0.0, 0]}
+        if d.get("top20_pct") is not None:
+            agg["top20_days"] += 1
+            agg["top20_ex_sum"] += d["top20_pct"] - d["all20_pct"]
+    up = {"h1": [0.0, 0.0, 0], "h5": [0.0, 0.0, 0], "h20": [0.0, 0.0, 0]}
     t1 = []
     drow, brow = [], []
     for d in st.get("days", []):
-        for key in ("h1", "h5"):
+        for key in ("h1", "h5", "h20"):
             if d.get(key + "_up_n"):
                 n = d[key + "_up_n"]
                 up[key][0] += d[key + "_up_said"] * n
@@ -1066,7 +1082,8 @@ def judge(st, frames):
             if "ob" in d:
                 brow.append([d["date"], d.get("day_pctb", 0.0), d.get("day_turnb", 0.0), int(bool(d.get("dnb"))), d.get("day_outb", 0), d.get("dnb") or []])
     for d in st.get("days", [])[:-6]:
-        if d.get("h1_done") and d.get("h5_done") and (d.get("x1_done") or len(next(iter((d.get("p") or {"": [0]}).values()), [])) < 9):
+        v0 = next(iter((d.get("p") or {"": [0]}).values()), [])
+        if d.get("h1_done") and d.get("h5_done") and (d.get("h20_done") or len(v0) < 14) and (d.get("x1_done") or len(v0) < 9):
             d.pop("p", None)
     st["live"] = {"h1_cover80_pct": round(agg["h1_in"] / agg["h1_n"] * 100, 1) if agg["h1_n"] else None, "h1_n": agg["h1_n"],
                   "h5_cover80_pct": round(agg["h5_in"] / agg["h5_n"] * 100, 1) if agg["h5_n"] else None, "h5_n": agg["h5_n"],
@@ -1078,6 +1095,12 @@ def judge(st, frames):
                   "up1_real": round(up["h1"][1] / up["h1"][2], 1) if up["h1"][2] else None, "up1_n": up["h1"][2],
                   "up5_said": round(up["h5"][0] / up["h5"][2], 1) if up["h5"][2] else None,
                   "up5_real": round(up["h5"][1] / up["h5"][2], 1) if up["h5"][2] else None, "up5_n": up["h5"][2],
+                  # 2.49: the month forecast's own record (it needs 20 sessions before the first night is judged)
+                  "h20_cover80_pct": round(agg["h20_in"] / agg["h20_n"] * 100, 1) if agg["h20_n"] else None, "h20_n": agg["h20_n"],
+                  "top20_days": agg["top20_days"],
+                  "top20_excess_pct": round(agg["top20_ex_sum"] / agg["top20_days"], 2) if agg["top20_days"] else None,
+                  "up20_said": round(up["h20"][0] / up["h20"][2], 1) if up["h20"][2] else None,
+                  "up20_real": round(up["h20"][1] / up["h20"][2], 1) if up["h20"][2] else None, "up20_n": up["h20"][2],
                   # the daily list night by night: [night, gross % before fees, share of names bought new, in the market, went to cash, names]
                   "day_rows": drow[-60:],
                   # 2.14: the same list with the breadth rule on trial, from the first night it was booked
