@@ -66,3 +66,15 @@ def test_diversification_box_counts_independent_stocks():
     assert "كأنهم حوالي 1 سهم بس" in same and "S0 وS1" in same
     assert one.strip() == ""
     assert "divBox(open.map(x=>x.sym),'محفظتك')" in HTML
+
+
+def test_behaviour_box_reads_a_year_of_closes():
+    if not shutil.which("node"):
+        pytest.skip("node missing")
+    src = HTML[HTML.index("let MKI=null;"):HTML.index("function drawPx(s){")]
+    c = [10, 11, 9, 9.9, 10.5] * 20
+    hist = {"A.CA": {"d0": "2026-01-01", "o": list(range(100)), "c": c}}
+    js = f"let HIST={json.dumps(hist)};{src}\nconsole.log(JSON.stringify(pxStats('A.CA')))"
+    t = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert round(t["dd"], 1) == -18.2 and round(t["best"], 1) == 10.0 and round(t["worst"], 1) == -18.2
+    assert "${pxStatBox(s)}" in HTML and "مش توقع" in HTML

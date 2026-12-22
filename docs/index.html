@@ -826,6 +826,8 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .pxsr .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pxsr .m{grid-column:1/-1;font-size:12px}.pxsn{font-size:12px}
 .mjump{display:flex;gap:8px;margin:4px 0 12px}.mjump button{font:inherit;font-size:13px;flex:1;padding:10px 8px;border-radius:14px;border:1px solid var(--line);background:var(--s1);color:var(--tx);cursor:pointer;min-height:44px}
 #mstk{scroll-margin-top:70px}
+.pxk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pxk>div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.pxk span{font-size:12px;color:var(--m)}.pxk b{font-size:15px}.pxk b span{font-size:15px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -981,8 +983,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."], ["2.45.0", "جديد: 🔎 فلترة الأسهم بالشروط في «السوق» (13 شرط بتتجمع، زي أعلى 20 توقع، يطلع 6 من 10، أقوى من السوق، قريب من أعلى سعر سنة، سيولة عالية)، وترتيب بالتوقع. وفي صفحة كل سهم: خط السوق جنب سعر السهم بنفس المدة، وكام نقطة السهم أحسن أو أضعف منه، و🔗 أسهم بتتحرك زيه."], ["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."]];
-const UI_VERSION='2.45.1';
+const CHANGES=[["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."], ["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."], ["2.45.0", "جديد: 🔎 فلترة الأسهم بالشروط في «السوق» (13 شرط بتتجمع، زي أعلى 20 توقع، يطلع 6 من 10، أقوى من السوق، قريب من أعلى سعر سنة، سيولة عالية)، وترتيب بالتوقع. وفي صفحة كل سهم: خط السوق جنب سعر السهم بنفس المدة، وكام نقطة السهم أحسن أو أضعف منه، و🔗 أسهم بتتحرك زيه."], ["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."]];
+const UI_VERSION='2.45.2';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -2748,7 +2750,7 @@ function renderReal(){
     <div class="glass kpi"><b class="${R>0?'up':R<0?'dn':''}">${(R>0?'+':'')+num(R)}</b><span>ربح/خسارة محقق (ج)</span></div>
     <div class="glass kpi"><b>${done.length?Math.round(wins/done.length*100)+'%':'—'}</b><span>نسبة الكسب (${done.length})</span></div></div>
    ${equityChart()?`<div class="glass note">${equityChart()}<div class="m">رأس مالك بعد كل صفقة قفلتها (بعد العمولات)</div></div>`:''}
-   ${perfBox()}${openRiskBox(open)}${open.length>=2?divBox(open.map(x=>x.sym),'محفظتك'):divBox(favList(),'الأسهم اللي بتتابعها')}${drift}${tracker||'<div class="glass empty m">مفيش صفقات شغالة. افتح أي سهم ودوس "اشتريته من ثاندر"، أو سجّلها يدوي من تحت.</div>'}
+   ${perfBox()}${openRiskBox(open)}${open.length>=2?divBox(open.map(x=>x.sym),'محفظتك'):divBox(favList().concat(fcTrk().map(t=>t.s)),'الأسهم اللي بتتابعها')}${drift}${tracker||'<div class="glass empty m">مفيش صفقات شغالة. افتح أي سهم ودوس "اشتريته من ثاندر"، أو سجّلها يدوي من تحت.</div>'}
    ${done.length?`<details class="glass note"><summary>الصفقات اللي قفلتها (${done.length})</summary>${done.slice().reverse().map(x=>{const v=fillNet(x);return`<div class="row"><span>${esc(x.sym)} • ${x.q} سهم • ${esc(x.sold||'')}</span><span><b class="${v>0?'up':'dn'} ltr">${(v>0?'+':'')+num(fillEGP(x))} EGP (${(v>0?'+':'')+v.toFixed(2)}%)</b> <button class="ib" data-edit="${x.id}" style="display:inline-grid;width:28px;height:28px;font-size:12px" aria-label="تعديل">✏️</button> <button class="ib" data-delc="${x.id}" style="display:inline-grid;width:28px;height:28px;font-size:12px" aria-label="مسح">🗑️</button></span></div>`}).join('')}</details>`:''}
    <button class="btn ghost" id="addf" style="width:100%;margin-top:6px">＋ سجّل صفقة يدوي</button>
    ${A.length?'<button class="btn ghost" id="expc" style="width:100%;margin-top:6px">📤 انسخ صفقاتي (CSV للإكسل)</button>':''}`;
@@ -3398,6 +3400,20 @@ function pxSim(s){if(SIMC[s])return SIMC[s];if(!HIST||!HIST[s]||!HIST[s].c)retur
     p.forEach(([x1,y1])=>{sab+=(x1-ma)*(y1-mb);saa+=(x1-ma)**2;sbb+=(y1-mb)**2;if(x1&&y1){mv++;if(Math.sign(x1)===Math.sign(y1))same++}});
     const c=saa&&sbb?sab/Math.sqrt(saa*sbb):0;if(mv>=40)out.push({s:o,c,same:same/mv,n})});
   out.sort((x,y)=>y.c-x.c);return SIMC[s]=out.slice(0,3).filter(x=>x.c>=.3)}
+/* 2.45.1: how the stock behaved over its last year of closes (hist.json): deepest fall from a peak, share of up days,
+   best and worst day, and how much it swings next to the market line above. Description of the past, not a forecast. */
+function pxStats(s){const x=HIST&&HIST[s];if(!x||!x.c||x.c.length<60)return null;const c=x.c,r=[];for(let i=1;i<c.length;i++){const v=c[i]/c[i-1]-1;if(isFinite(v)&&Math.abs(v)<.25)r.push(v)}
+  let pk=c[0],dd=0;for(const v of c){if(v>pk)pk=v;const d=v/pk-1;if(d<dd)dd=d}
+  const up=r.filter(v=>v>0).length,mv=r.filter(v=>v!==0).length,sd=a=>{const m=a.reduce((z,v)=>z+v,0)/a.length;return Math.sqrt(a.reduce((z,v)=>z+(v-m)**2,0)/a.length)};
+  const M=mktIdx(),mr=[];if(M){const t0=Date.parse(x.d0+'T12:00:00Z'),ts=x.o.map(o=>t0+o*864e5);let pv=null;ts.forEach(t=>{const m=M.get(t);if(m!=null&&pv!=null)mr.push(m/pv-1);if(m!=null)pv=m})}
+  return {dd:dd*100,up:mv?up/mv:null,best:Math.max(...r)*100,worst:Math.min(...r)*100,vr:mr.length>40?sd(r)/sd(mr):null,n:c.length}}
+function pxStatBox(s){const t=pxStats(s);if(!t)return'';
+  return `<div class="pxsim"><div class="pxst">📏 سلوك السهم في آخر سنة</div><div class="pxk">
+   <div><span>أكبر نزول من قمة</span><b class="ltr dn">${sgp(t.dd,1)}</b></div>
+   <div><span>أيام طالعة</span><b>${t.up!=null?`${L(Math.round(t.up*10))} من 10`:'—'}</b></div>
+   <div><span>أحسن يوم • أسوأ يوم</span><b class="ltr"><span class="up">${sgp(t.best,1)}</span> • <span class="dn">${sgp(t.worst,1)}</span></b></div>
+   <div><span>تذبذبه قدام السوق</span><b>${t.vr!=null?`${L(t.vr.toFixed(1))} ضعف`:'—'}</b></div></div>
+   <div class="m pxsn">${t.vr!=null&&t.vr>=2?'بيتحرك أعنف من السوق كتير: المكسب والخسارة فيه أسرع. ':''}ده وصف لسنة فاتت، مش توقع.</div></div>`}
 function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=pxSeries(s);
   if(!A){box.innerHTML=HIST?'':'<div class="pxsk skel"></div>';return}
   const n=A.length,ok=k=>n>=Math.round(k*0.9)||(PXTF.find(t=>t[0]>=n-1)||[])[0]===k;let tf=+store.get('pxtf','63');
@@ -3421,7 +3437,7 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
    <div class="pxs"><span>التغير في ${lab}</span><b class="ltr ${up?'up':'dn'}">${sgp(ch,2)}</b><span>أعلى ${L(f(mx))} • أقل ${L(f(mn))}</span></div>
    ${MK&&MK.size?(()=>{const mlast=[...mv||[]].reverse().find(x=>x!=null),mc=mlast!=null?(mlast/v[0]-1)*100:null;
      return `<div class="pxm"><button class="pxmb${cmp?' on':''}" data-pxmk aria-pressed="${!!cmp}"><i></i>قارن بالسوق</button>${cmp&&mc!=null?`<span>السوق في نفس المدة ${L(sgp(mc,1))}، والسهم ${ch-mc>=0?'أحسن منه':'أضعف منه'} بـ ${L(Math.abs(ch-mc).toFixed(1))} نقطة</span>`:''}</div>`})():''}
-   ${(()=>{const sm=pxSim(s);return sm&&sm.length?`<div class="pxsim"><div class="pxst">🔗 أسهم بتتحرك زيه <span class="m">آخر 6 شهور</span></div>${sm.map(x=>`<button class="pxsr" data-pxsim="${x.s}"><span class="sym">${tk(x.s)}</span><span class="nm">${esc(arName(x.s)||name(x.s)||'')}</span><span class="m">في ${L(Math.round(x.same*10))} من 10 أيام بيطلعوا أو ينزلوا سوا</span></button>`).join('')}<div class="m pxsn">لو عندك سهمين منهم، ده مش تنويع: غالبًا هيكسبوا ويخسروا مع بعض.</div></div>`:''})()}`;
+   ${(()=>{const sm=pxSim(s);return sm&&sm.length?`<div class="pxsim"><div class="pxst">🔗 أسهم بتتحرك زيه <span class="m">آخر 6 شهور</span></div>${sm.map(x=>`<button class="pxsr" data-pxsim="${x.s}"><span class="sym">${tk(x.s)}</span><span class="nm">${esc(arName(x.s)||name(x.s)||'')}</span><span class="m">في ${L(Math.round(x.same*10))} من 10 أيام بيطلعوا أو ينزلوا سوا</span></button>`).join('')}<div class="m pxsn">لو عندك سهمين منهم، ده مش تنويع: غالبًا هيكسبوا ويخسروا مع بعض.</div></div>`:''})()}${pxStatBox(s)}`;
   const mkb=box.querySelector('[data-pxmk]');if(mkb)mkb.onclick=()=>{buzz();store.set('pxmk',store.get('pxmk','1')==='1'?'0':'1');drawPx(s)};
   box.querySelectorAll('[data-pxsim]').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.pxsim)});
   box.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{if(b.disabled)return;buzz();store.set('pxtf',b.dataset.tf);drawPx(s)});
