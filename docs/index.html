@@ -770,8 +770,8 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mfm{border-color:rgba(227,176,75,.6);box-shadow:0 0 0 1px rgba(227,176,75,.15) inset,0 10px 28px -16px rgba(227,176,75,.5)}
 .mfh{display:flex;justify-content:space-between;align-items:center;font-size:12px}.mftag{font-weight:700;color:var(--au)}.mfb .mftag{color:var(--tx)}
 .mfn{display:flex;align-items:center;gap:10px;margin:8px 0}.mfav{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:12px;font-weight:700;background:linear-gradient(140deg,#e3b04b,#9a6b1c);color:#17120a;direction:ltr}
-.mfb .mfav{background:var(--line2);color:var(--tx)}.mfn b{font-size:16px}.mfp{text-align:left;display:grid}.mfp b{font-size:20px}.mfp small{font-size:12px}
-.mfk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.mfk span{display:grid;font-size:12px;color:var(--m);text-align:center;padding:6px 2px;border-radius:11px;background:rgba(255,255,255,.03)}.mfk b{font-size:16px;color:var(--tx)}
+.mfb .mfav{background:var(--line2);color:var(--tx)}.mfn b{font-size:16px;display:block}.mftk{display:block;font-size:12px;direction:ltr;text-align:right}.mfp{text-align:left;display:grid}.mfp b{font-size:20px}.mfp small{font-size:12px}
+.mfk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.mfk>span{display:grid;font-size:12px;color:var(--m);text-align:center;padding:6px 2px;border-radius:11px;background:rgba(255,255,255,.03)}.mfk>span>b{font-size:16px;color:var(--tx)}
 .mfr{margin:10px 0 4px}.mfrt{position:relative;height:12px;border-radius:9px;background:var(--line)}.mfrt i{position:absolute;top:0;bottom:0}
 .mfr80{background:rgba(227,176,75,.22);border-radius:9px}.mfr50{background:rgba(227,176,75,.55);border-radius:9px}.mfr0{width:2px;background:var(--tx);opacity:.6;top:-3px!important;bottom:-3px!important}.mfrm{width:10px;height:10px;margin:1px -5px;border-radius:50%;background:var(--au);box-shadow:0 0 0 2px #17120a}
 .mfrl{display:flex;justify-content:space-between;gap:6px;font-size:12px;margin-top:5px;color:var(--m)}.mfrl small{display:block}.mfmid{text-align:center;flex:1}
@@ -780,6 +780,14 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mftr{border-top:1px solid var(--line);padding-top:10px}.mfth{display:grid;gap:2px;margin-bottom:6px}.mftrr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
 .mfst{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--line);white-space:nowrap}.mfst.ok{background:rgba(52,199,123,.16);color:#4fd18b}.mfst.no{background:rgba(255,99,99,.14);color:#ff8a8a}
 @media(min-width:720px){.mfg{grid-template-columns:1.4fr 1fr}}
+.fcr{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}.fcr::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
+.fcr.fpos::before{background:linear-gradient(180deg,#4fd18b,#2bb59f)}.fcr.fneg::before{background:linear-gradient(180deg,#ff8a8a,#c94b4b)}
+.fcr.fr1 .rk{background:linear-gradient(140deg,#f4cf7a,#b9822a);color:#17120a}.fcr.fr2 .rk{background:linear-gradient(140deg,#e6e9ee,#9aa3ae);color:#111}.fcr.fr3 .rk{background:linear-gradient(140deg,#e2a77a,#9c5a2e);color:#1a0d05}
+.fcr.fr1{border-color:rgba(227,176,75,.45)}@media(hover:hover){.fcr:hover{border-color:var(--line2);box-shadow:0 8px 22px -14px rgba(0,0,0,.8)}}
+.trk{position:relative;padding-inline-start:12px!important}.trk::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
+.trk.tin::before{background:#4fd18b}.trk.tup::before{background:#e3b04b}.trk.tdn::before{background:#ff8a8a}.trk.top::before{background:linear-gradient(180deg,var(--au),transparent)}
+.tdots{display:flex;gap:4px;margin:6px 0 2px}.tdots i{width:18px;height:5px;border-radius:9px;background:var(--line)}.tdots i.on{background:var(--au)}
+.trkk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.trkk>span{display:grid;text-align:center;font-size:12px;color:var(--m);padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.03)}.trkk>span>b{font-size:17px;color:var(--tx)}
 .ndyr{width:100%;border-collapse:collapse;font-size:13px}.ndyr th{color:var(--m);font-weight:500}
 @media (prefers-reduced-motion:reduce){.segc::before{transition:none}.dz-out{animation:none}}
 </style>
@@ -887,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"], ["2.37.0", "جدول فرص تنبؤ القفزات بقى أدق: 12 شريحة بدل 7، ومترتب بحيث الفرصة عمرها ما تقل لما الدرجة تعلى. اتظبط على السجل لحد 2024 واتجرب على 2025 و2026: الغلط اتحسن شوية (0.04335 لـ 0.04332)، وأعلى 8 كل ليلة بقوا بيظهروا بحوالي 4 أرقام مختلفة بدل 3 (كانوا أغلبهم 8.4%)"], ["2.36.13", "مكانين كمان كانت الجملة العربي فيهم بتتقلب على الشاشة: «(درجة X على تاريخ التدريب)» عند أقوى فكرة للفريق، و«متوسط • كسب» في نموذج الثقة"], ["2.36.12", "في «الثقة والأداء» سطور «أقصى مدة للصفقة» و«إدارة الخروج» و«أفكار اتجربت» كانت بتتعرض مقلوبة على الشاشة: «+48% سنويًا • نزول −22%» كانت بتبان «−22% سنويًا • نزول +48%» لأن السطر كله كان متعلم إنه إنجليزي. دلوقتي الأرقام بس هي اللي شمال ليمين، فالترتيب صح"]];
-const UI_VERSION='2.40.0';
+const CHANGES=[["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"], ["2.37.0", "جدول فرص تنبؤ القفزات بقى أدق: 12 شريحة بدل 7، ومترتب بحيث الفرصة عمرها ما تقل لما الدرجة تعلى. اتظبط على السجل لحد 2024 واتجرب على 2025 و2026: الغلط اتحسن شوية (0.04335 لـ 0.04332)، وأعلى 8 كل ليلة بقوا بيظهروا بحوالي 4 أرقام مختلفة بدل 3 (كانوا أغلبهم 8.4%)"], ["2.36.13", "مكانين كمان كانت الجملة العربي فيهم بتتقلب على الشاشة: «(درجة X على تاريخ التدريب)» عند أقوى فكرة للفريق، و«متوسط • كسب» في نموذج الثقة"]];
+const UI_VERSION='2.40.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1249,7 +1257,7 @@ function mfRange(h,px){if(!h||h.lo==null||h.hi==null)return '';const lo=Math.min
 function mfCard(x,main){if(!x)return '';const nm=arName(x.s)||name(x.s),now=livePrice(x.s,x.px),ch=x.px?(now/x.px-1)*100:0,K=(STK&&STK.stocks&&STK.stocks[x.s])||{},h=x.h5||{};
   return `<div class="mfc ${main?'mfm':'mfb'}" data-mfs="${esc(x.s)}" role="button" tabindex="0" aria-label="${main?'السهم الأساسي':'السهم الاحتياطي'} ${esc(nm)}">
    <div class="mfh"><span class="mftag">${main?'⭐ الأساسي':'🛟 الاحتياطي'}</span><span class="m mfrk">رقم ${L(x.rank)} من ${L(x.of)}</span></div>
-   <div class="mfn"><div class="mfav">${esc(tk(x.s).slice(0,4))}</div><div style="flex:1;min-width:0"><b>${esc(nm)}</b><div class="m ltr" style="font-size:12px;text-align:right">${esc(tk(x.s))}</div></div>
+   <div class="mfn"><div class="mfav">${esc(tk(x.s).slice(0,4))}</div><div style="flex:1;min-width:0"><b>${esc(nm)}</b><small class="m mftk">${esc(tk(x.s))}</small></div>
     <div class="mfp"><b class="ltr">${f(now)}</b><small class="ltr ${ch>0?'up':ch<0?'dn':''}">${Math.abs(ch)>=0.005?sgp(ch,2):'من سعر الاختيار'}</small></div></div>
    <div class="mfk"><span><b class="ltr">${L(Math.round(h.up))}%</b>يطلع في 5 جلسات</span>${x.beat!=null?`<span><b class="ltr">${L(Math.round(x.beat))}%</b>يسبق السوق بكرة</span>`:''}<span><b class="ltr ${h.drop>20?'dn':''}">${L(Math.round(h.drop))}%</b>نزول كبير</span></div>
    ${main?mfRange(h,x.px):''}
@@ -4058,7 +4066,7 @@ function fcMove(x){const P=fcPrevRank();if(!P||!x.rank)return '';const o=P.p[x.s
   if(x.rank<=10&&r0>10)return `<span class="mvc up ltr" title="كان رقم ${r0} الليلة اللي فاتت">↑ ${L(r0)}</span>`;
   const d=r0-x.rank;return Math.abs(d)>=3&&x.rank<=30?`<span class="mvc ${d>0?'up':'dn'} ltr" title="كان رقم ${r0} الليلة اللي فاتت">${d>0?'↑':'↓'}${L(Math.abs(d))}</span>`:''}
 function fcRow(x,h,M){const v=x['h'+h];if(!v)return '';const nm=arName(x.s)||name(x.s),sc=n=>n>0?'up':n<0?'dn':'';
-  return `<button class="fcr" data-s="${esc(x.s)}"><span class="rk ltr">${x.rank}</span><span class="nm"><span class="tkl"><b>${esc(tk(x.s))}</b>${x.lock==='up'?' 🔒':''} ${newsChip(x.s)}${h==='5'&&typeof fcMove==='function'?fcMove(x):''}${typeof FC!=='undefined'&&FC&&FC.tonight&&typeof fcTrkOn==='function'&&fcTrkOn(x.s,FC.tonight.date)?' <span title="بتتابع التوقع ده" aria-label="بتتابعه">📌</span>':''}</span><small>${esc(nm?nm.slice(0,26):'')}</small></span>
+  return `<button class="fcr ${v.avg>=0?'fpos':'fneg'}${x.rank<=3?' fr'+x.rank:''}" data-s="${esc(x.s)}"><span class="rk ltr">${x.rank}</span><span class="nm"><span class="tkl"><b>${esc(tk(x.s))}</b>${x.lock==='up'?' 🔒':''} ${newsChip(x.s)}${h==='5'&&typeof fcMove==='function'?fcMove(x):''}${typeof FC!=='undefined'&&FC&&FC.tonight&&typeof fcTrkOn==='function'&&fcTrkOn(x.s,FC.tonight.date)?' <span title="بتتابع التوقع ده" aria-label="بتتابعه">📌</span>':''}</span><small>${esc(nm?nm.slice(0,26):'')}</small></span>
    <span class="ev ${v.avg>=0?'up':'dn'}"><b class="ltr">${sgp(v.avg,2)}</b><small>${h==='1'?'متوسط بكرة':'متوسط 5 جلسات'}</small></span>${fcBar(v,M)}
    <span class="fax ltr" title="8 مرات من 10 بين ${sgp(v.lo)} و${sgp(v.hi)}"><span class="${sc(v.lo)}">${sgp(v.lo)}</span><span class="fmid">8 من 10 بين الرقمين</span><span class="${sc(v.hi)}">${sgp(v.hi)}</span></span>
    <span class="pr">${fcRiskChip(x,h)}<span class="chp" title="يطلع في ${Math.round(v.up)}% من الحالات الشبهه">${ICO.up}يطلع <b>${nf(v.up)}</b></span>${h==='5'?`<span class="chp" title="+5% أو أكتر في ${Math.round(v.big)}% من الحالات الشبهه">${ICO.big}${L('+5%')} في <b>${nf(v.big)}</b></span>`:''}</span></button>`}
@@ -4159,13 +4167,14 @@ function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(
   const row=t=>{const z=(STK&&STK.stocks||{})[t.s]||{},lp=livePrice(t.s,z.c||t.px),m=t.r5?t.r5.m:(lp/t.px-1)*100,k=Math.min(5,tdSince(t.d,last)),w=trkWhere(t.h5,m);
     const tag=t.r5?(w==='in'?'<span class="pill ok">✅ وقع جوه المدى</span>':w==='up'?'<span class="pill warn">⬆️ طلع فوق المدى</span>':'<span class="pill bad">⬇️ نزل تحت المدى</span>')
       :k?`<span class="pill mute">جلسة ${L(k)} من 5</span>`:'<span class="pill mute">الحكم بيبدأ بعد الجلسة الجاية</span>';
-    return `<div class="trk"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
+    const st=t.r5?(w==='in'?'tin':w==='up'?'tup':'tdn'):'top',dots=`<span class="tdots" aria-label="جلسة ${k} من 5">${[1,2,3,4,5].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span>`;
+    return `<div class="trk ${st}"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
       <div class="trn"><span>التوقع: بين <b class="ltr">${sgp(t.h5.lo,1)}</b> و<b class="ltr">${sgp(t.h5.hi,1)}</b>، المتوسط <b class="ltr">${sgp(t.h5.avg,1)}</b></span><span>${t.r5?'بعد 5 جلسات':'لحد دلوقتي'}: <b class="ltr ${m>=0?'up':'dn'}">${sgp(m,2)}</b></span></div>
-      ${trkBar(t.h5,m)}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
+      ${trkBar(t.h5,m)}${t.r5?'':dots}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
       ${t.r5&&t.r5.late?'<div class="m" style="font-size:12px">التطبيق ما اتفتحش يوم الجلسة الخامسة، فالنتيجة محسوبة بأول سعر إقفال شافه بعدها.</div>':''}
       <button class="lnk" data-trkx="${esc(t.s)}|${esc(t.d)}" style="font-size:12px">✕ شيل</button></div>`};
   el.innerHTML=`<h2>📌 توقعات بتتابعها <small>صح ولا غلط، جلسة بجلسة</small></h2><div class="glass note" data-dz="1">
-    ${done.length?`<div class="trs1">خلص منهم <b class="ltr">${L(done.length)}</b>: <b class="ltr">${L(inN)}</b> وقعوا جوه مدى الـ 8 من 10 ${done.length>=5?`(${L(Math.round(inN/done.length*100))}%، والمفروض حوالي 80%)`:'(لسه عدد صغير على حكم)'}</div>`:''}
+    <div class="trkk"><span><b class="ltr">${L(open.length)}</b>شغالين</span><span><b class="ltr">${L(done.length)}</b>اتحكم عليهم</span><span><b class="ltr ${done.length&&inN/done.length>=.7?'up':''}">${done.length?L(Math.round(inN/done.length*100))+'%':'—'}</b>جوه المدى</span></div>${done.length?`<div class="trs1">خلص منهم <b class="ltr">${L(done.length)}</b>: <b class="ltr">${L(inN)}</b> وقعوا جوه مدى الـ 8 من 10 ${done.length>=5?`(${L(Math.round(inN/done.length*100))}%، والمفروض حوالي 80%)`:'(لسه عدد صغير على حكم)'}</div>`:''}
     ${open.map(row).join('')}${done.slice().sort((x,y)=>y.d.localeCompare(x.d)).slice(0,10).map(row).join('')}
     <div class="m" style="font-size:12px;margin-top:6px">المدى هو اللي السعر بيقع جواه 8 مرات من 10. الخط الأصفر المدى، والنقطة الرمادي المتوسط المتوقع، والنقطة الملونة السهم فين دلوقتي. المتابعة على موبايلك بس.</div></div>`}
 document.addEventListener('click',e=>{const t5=e.target.closest&&e.target.closest('[data-trk5]');if(t5){buzz();const d=FC&&FC.tonight&&FC.tonight.date,T=fcList().filter(x=>x.h5&&x.lock!=='up').slice(0,5);
