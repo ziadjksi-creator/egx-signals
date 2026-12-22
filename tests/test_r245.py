@@ -88,3 +88,18 @@ def test_screener_history_file_matches_the_conditions():
         h5 = d["conds"][k]["h5"]
         assert set(h5) >= {"margin_pct", "pos_years", "n_years"} and h5["n_years"] >= 8
     assert "scrHist(on)" in HTML and "مش ضمان" in HTML
+
+
+def test_month_horizon_in_engine_and_page():
+    from engine import forecast as fc
+    assert fc.HORIZONS == (1, 5, 20) and fc._ret_col(20) == "n20" and fc._ret_col(5) == "n5" and fc._ret_col(1) == "nxt"
+    assert fc.CFG["by_h"][20] == fc.CFG["by_h"][5]
+    import numpy as np
+    import pandas as pd
+    from engine import nextday
+    idx = pd.bdate_range("2024-01-01", periods=80)
+    fr = {f"S{k}.CA": pd.DataFrame({"open": np.linspace(10, 12 + k, 80), "high": np.linspace(10.1, 12.2 + k, 80), "low": np.linspace(9.9, 11.8 + k, 80),
+                                    "close": np.linspace(10, 12 + k, 80), "volume": np.full(80, 1e6)}, index=idx) for k in range(12)}
+    X = fc.add_targets(nextday.features(fr), fr)
+    assert {"n20", "z20", "k20"} <= set(X.columns) and X["n20"].notna().any()
+    assert 'data-h="20"' in HTML and "${blk('20')}" in HTML and "h==='20'?'الشهر الجاي (20 جلسة)'" in HTML

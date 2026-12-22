@@ -26,7 +26,11 @@ import pandas as pd
 from . import costs, nextday
 from .confidence import _export_trees, _tree_predict
 
-HORIZONS = (1, 5)
+# 2.46.0: a third horizon, the next 20 sessions (about a month). Judged walk-forward 2019-2026 on years never trained on
+# (tools/lab_fc_h20.py, 22 Dec): ranking strength (IC) 0.121 (t 8.1), the top 10 beat the average stock in all 8 years by
+# 1.3% to 2.7% per 20 sessions; on non-overlapping months +1.4%, 7 of 8 years. The simple yardstick (last month's move)
+# had no skill (IC -0.04). Same learner and setup as the 5-session model. Shown beside the others; no rule uses it.
+HORIZONS = (1, 5, 20)
 EMBARGO = nextday.EMBARGO
 FIRST_YEAR = nextday.FIRST_YEAR
 ZCLIP = 5.0
@@ -75,7 +79,7 @@ BLEND1 = 0.5
 CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "blend1": BLEND1,
        "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
                "l2_regularization": 2.0, "max_features": 0.6},
-       "by_h": {5: {"bag": 3, "gbm": CFG_250_GBM}}}
+       "by_h": {5: {"bag": 3, "gbm": CFG_250_GBM}, 20: {"bag": 3, "gbm": CFG_250_GBM}}}
 CFG_250 = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "gbm": CFG_250_GBM}
 _CFG = CFG
 
@@ -179,6 +183,7 @@ def add_targets(X, frames):
     r1 = C / C.shift(1) - 1
     sig = r1.rolling(20, min_periods=10).std().clip(lower=SIG_FLOOR)
     n5 = C.shift(-5) / C - 1
+    n20 = C.shift(-20) / C - 1
     X = X.copy()
     fl = flow_features(frames, X.index)
     for k in FLOW:
@@ -188,15 +193,16 @@ def add_targets(X, frames):
         X[k] = ex[k].to_numpy()
     X["sig"] = sig.stack(future_stack=True).reindex(X.index)
     X["n5"] = n5.stack(future_stack=True).reindex(X.index)
+    X["n20"] = n20.stack(future_stack=True).reindex(X.index)
     X["sig"] = X["sig"].fillna(X["sig"].median() if X["sig"].notna().any() else 0.02)
-    for h, col in ((1, "nxt"), (5, "n5")):
+    for h, col in ((1, "nxt"), (5, "n5"), (20, "n20")):
         X[f"z{h}"] = (X[col] / (X["sig"] * math.sqrt(h))).clip(-ZCLIP, ZCLIP)
         X[f"k{h}"] = X[col].groupby(level="date").rank(pct=True) - 0.5   # 2.1: the day's ranking, the model's target
     return X
 
 
 def _ret_col(h):
-    return "nxt" if h == 1 else "n5"
+    return {1: "nxt", 20: "n20"}.get(h, "n5")
 
 
 # ---------- learners
@@ -697,7 +703,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         px = (prices or {}).get(s) or (float(close[s].dropna().iloc[-1]) if s in close and close[s].notna().any() else None)
         if px:
             x["px"] = round(px, 3)
-            for hk in ("h1", "h5"):
+            for hk in ("h1", "h5", "h20"):
                 if hk in x:
                     x[hk]["px_lo"] = round(px * (1 + x[hk]["lo"] / 100), 3)
                     x[hk]["px_mid"] = round(px * (1 + x[hk]["mid"] / 100), 3)
