@@ -832,6 +832,7 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .scrhr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.scrhr .m{grid-column:1/-1;font-size:12px}
 .cmpi{width:16px;border-top:2px dotted #7aa7ff!important}.pxcq{margin-top:8px}.pxcr{margin-top:6px}
 .cmpt{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.cmpt th,.cmpt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}.cmpt th:first-child{text-align:start;color:var(--m);font-weight:400}.cmpt thead th{color:var(--tx);font-weight:700}
+.scrw{width:100%;margin-top:8px;font-size:13px;min-height:40px}.scrw.on{border-color:var(--au);color:var(--au)}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -987,8 +988,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.47.0", "جديد في صفحة كل سهم: ⚖️ «قارن بسهم تاني». اكتب اسم أي سهم، وخطه يترسم على نفس الرسم من نفس نقطة البداية، وتحته جدول جنب بعض: التغير في المدة، ترتيب التوقع، متوسط 5 جلسات وفرصة الطلوع، توقع الشهر، أكبر نزول في سنة، وتذبذبه قدام السوق."], ["2.46.1", "تصليح: لو شرط «أعلى 20 توقع» كان متعلّم من قبل، الفلترة كانت بتقول «0 سهم» لحد ما تلمسها؛ دلوقتي بتقول إنها بتحمّل وبعدين بتعرض الأسهم. ونفس الحاجة لـ«متنوعة؟» والقطاعات."], ["2.46.0", "جديد: 🗓️ توقع للشهر الجاي (20 جلسة) جنب توقع الخمس جلسات وبكرة. في «التوقعات» زرار «شهر»، وفي صفحة كل سهم بقى فيه توقع الشهر بالمدى وفرصة إنه يطلع. اتجرب على 2019-2026 من غير ما يتدرب عليها: أعلى 10 كسبوا متوسط السوق في الـ8 سنين كلها، بـ1.3% لـ2.7% في الشهر قبل العمولة. أول قايمة بتطلع بعد ما الحساب الجاي يخلص."], ["2.45.3", "جديد في 🔎 فلترة بالشروط: «📜 الشروط دي عملت إيه قبل كده؟». لكل شرط، الأسهم اللي حققته من 2015 لـ 2026 عملت كام زيادة أو ناقص عن متوسط السوق في 5 و20 جلسة، وفي كام سنة كسبت. مثلًا القريبة من أعلى سعر سنة كسبت في 10 من 10 سنين، والقريبة من أقل سعر خسرت في 8 من 10."], ["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."], ["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."]];
-const UI_VERSION='2.47.0';
+const CHANGES=[["2.48.0", "جديد في 🔎 فلترة بالشروط: زرار «🔔 نبهني لو سهم جديد حقق الشروط دي». كل ما أسعار جديدة توصل، أي سهم دخل شروطك لأول مرة بيطلعلك عليه تنبيه وعلامة 🆕 في القايمة. وشرط جديد «🗓️ في أعلى 20 توقع شهر» بيظهر أول ما توقع الشهر يشتغل."], ["2.47.0", "جديد في صفحة كل سهم: ⚖️ «قارن بسهم تاني». اكتب اسم أي سهم، وخطه يترسم على نفس الرسم من نفس نقطة البداية، وتحته جدول جنب بعض: التغير في المدة، ترتيب التوقع، متوسط 5 جلسات وفرصة الطلوع، توقع الشهر، أكبر نزول في سنة، وتذبذبه قدام السوق."], ["2.46.1", "تصليح: لو شرط «أعلى 20 توقع» كان متعلّم من قبل، الفلترة كانت بتقول «0 سهم» لحد ما تلمسها؛ دلوقتي بتقول إنها بتحمّل وبعدين بتعرض الأسهم. ونفس الحاجة لـ«متنوعة؟» والقطاعات."], ["2.46.0", "جديد: 🗓️ توقع للشهر الجاي (20 جلسة) جنب توقع الخمس جلسات وبكرة. في «التوقعات» زرار «شهر»، وفي صفحة كل سهم بقى فيه توقع الشهر بالمدى وفرصة إنه يطلع. اتجرب على 2019-2026 من غير ما يتدرب عليها: أعلى 10 كسبوا متوسط السوق في الـ8 سنين كلها، بـ1.3% لـ2.7% في الشهر قبل العمولة. أول قايمة بتطلع بعد ما الحساب الجاي يخلص."], ["2.45.3", "جديد في 🔎 فلترة بالشروط: «📜 الشروط دي عملت إيه قبل كده؟». لكل شرط، الأسهم اللي حققته من 2015 لـ 2026 عملت كام زيادة أو ناقص عن متوسط السوق في 5 و20 جلسة، وفي كام سنة كسبت. مثلًا القريبة من أعلى سعر سنة كسبت في 10 من 10 سنين، والقريبة من أقل سعر خسرت في 8 من 10."], ["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."]];
+const UI_VERSION='2.48.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3734,7 +3735,8 @@ function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
 /* ---------- every stock: list, search, sector filter, sort ---------- */
 const SSORT={tr:'التقييم الفني',fc:'ترتيب التوقع',ch1:'تغير النهارده',ch20:'تغير شهر',hi:'الأقرب لأعلى سعر سنة',fund:'الأساسيات',adv:'السيولة'};
 /* 2.45.0: فلترة الأسهم بالشروط. كل شرط معلومة موجودة أصلًا في البرنامج، والشروط بتتجمع (لازم كلها تتحقق) */
-const SCRF=[['fc','🔮 في أعلى 20 توقع',(s,S,F)=>!!F&&F.rank<=20,1],['up','↑ يطلع 6 من 10 أو أكتر',(s,S,F)=>!!(F&&F.h5&&F.h5.up>=55),1],
+function fcR20(s){if(!FC||!FC.tonight)return 999;const T=FC.tonight;if(T._r20==null){T._r20={};fcList().filter(x=>x.h20).sort((a,b)=>b.h20.score-a.h20.score).forEach((x,i)=>{T._r20[x.s]=i+1})}return T._r20[s]||999}
+const SCRF=[['fc','🔮 في أعلى 20 توقع',(s,S,F)=>!!F&&F.rank<=20,1],['m20','🗓️ في أعلى 20 توقع شهر',(s,S,F)=>!!F&&!!F.h20&&fcR20(F.s)<=20,1],['up','↑ يطلع 6 من 10 أو أكتر',(s,S,F)=>!!(F&&F.h5&&F.h5.up>=55),1],
  ['rs','💪 أقوى من السوق في 3 شهور',(s,S)=>(S.rs60??-99)>0],['buy','✅ التقييم الفني شراء',(s,S)=>(S.tr??-9)>=0.1],
  ['hi','🏔️ قريب من أعلى سعر في سنة',(s,S)=>!!(S.hi52&&S.c>=0.95*S.hi52)],['lo','🕳️ قريب من أقل سعر في سنة',(s,S)=>!!(S.lo52&&S.c<=1.08*S.lo52)],
  ['os','📉 RSI تحت 30 (بيع زيادة)',(s,S)=>S.rsi!=null&&S.rsi<30],['ob','📈 RSI فوق 70 (شراء زيادة)',(s,S)=>S.rsi!=null&&S.rsi>70],
@@ -3751,8 +3753,17 @@ function scrHist(on){if(!on.length)return'';if(!SCRH){if(!scrHist._l){scrHist._l
     return `<div class="scrhr"><span>${t}</span><b class="ltr ${a.margin_pct>0?'up':a.margin_pct<0?'dn':''}">${sgp(a.margin_pct,2)}</b><span class="m">في 5 جلسات • كسب السوق في ${L(a.pos_years)} من ${L(a.n_years)} سنين${b?` • في 20 جلسة ${L(sgp(b.margin_pct,1))}`:''}</span></div>`}).join('');
   if(!rows)return '';return `<details class="scrhist"><summary>📜 الشروط دي عملت إيه قبل كده؟</summary>${rows}
    <div class="m scrn">من ${L(SCRH.from)} لـ ${L((SCRH.to||'').slice(0,4))}: الأسهم اللي حققت كل شرط لوحده، مقارنة بمتوسط كل الأسهم في نفس اليوم، قبل العمولة. شرط زي «التوقع» و«الخبر» و«الأساسيات» مالهوش تاريخ هنا. اللي فات مش ضمان للجاي.</div></details>`}
+/* 2.48.0: «نبهني»: the screen you saved is checked every time new prices arrive; stocks that newly meet it get a 🆕 and
+   one toast. Kept on this phone only (store st_watch: conditions, the stocks seen, the bar date). */
+function scrWatch(){try{return JSON.parse(store.get('st_watch','null'))}catch(e){return null}}
+function scrWatchSame(on){const w=scrWatch();return !!w&&w.f.slice().sort().join()===on.slice().sort().join()}
+function scrWatchCheck(){const w=scrWatch();if(!w||!w.f||!w.f.length||!STK||!STK.stocks)return;if(w.f.some(k=>(SCRF.find(x=>x[0]===k)||[])[3])&&!FC)return;
+  if(w.bar===STK.bar_date)return;const m=Object.entries(STK.stocks).filter(([s,S])=>scrPass(s,S,w.f)).map(([s])=>s),seen=new Set(w.seen||[]),fresh=m.filter(s=>!seen.has(s));
+  if(w.bar&&fresh.length)toast(`🔔 ${fresh.length} سهم جديد حقق شروطك: ${fresh.slice(0,4).map(tk).join('، ')}`);
+  store.set('st_watch',JSON.stringify({f:w.f,seen:m,bar:STK.bar_date,fresh:w.bar?fresh:[]}))}
 function scrBox(on,n,tot){const wait=!FC&&on.some(k=>(SCRF.find(x=>x[0]===k)||[])[3]);return `<div class="glass scrb"><div class="scrh"><b>🔎 فلترة بالشروط</b><span class="m">${wait?'بيحمّل التوقعات…':on.length?`${L(n)} من ${L(tot)} سهم مطابق`:'اختار شرط أو أكتر'}</span>${on.length?'<button class="btn ghost" id="scrClr">امسح</button>':''}</div>
-  <div class="scrc">${SCRF.map(([k,t])=>`<button class="scr${on.includes(k)?' on':''}" data-scr="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join('')}</div>
+  <div class="scrc">${SCRF.filter(([k])=>k!=='m20'||on.includes(k)||(FC&&fcList().some(x=>x.h20))).map(([k,t])=>`<button class="scr${on.includes(k)?' on':''}" data-scr="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join('')}</div>
+  ${on.length?`<button class="btn ghost scrw${scrWatchSame(on)?' on':''}" data-scrw>${scrWatchSame(on)?'🔔 بنبهك بأي سهم جديد يحقق الشروط دي • دوس للإلغاء':'🔔 نبهني لو سهم جديد حقق الشروط دي'}</button>`:''}
   ${on.length?'<div class="m scrn">الشروط بتتجمع: السهم لازم يحقق كلهم. دي فلترة للمعلومة، مش ترشيح للشراء.</div>':''}${scrHist(on)}</div>`}
 function fundScore(S){const F=S.fund||{};let a=0,n=0;AX.forEach(([k])=>{if(F[k]&&F[k][1]){a+=F[k][0]/F[k][1];n++}});return n?a/n:null}
 function renderStocks(){const el=$('stocks');if(!el)return;
@@ -3760,6 +3771,7 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   const P=(UNI&&UNI.profiles)||{},secs=[...new Set(Object.keys(STK.stocks).map(s=>(P[s]||{}).sector).filter(Boolean))].sort();
   const qs=(store.get('st_q','')||'').toUpperCase(),sec=store.get('st_sec',''),k=store.get('st_sort','tr'),showAll=store.get('st_all','')==='1',favs=favList();
   const hit=qs?new Set(findSym(qs,400).map(x=>x.s)):null;
+  scrWatchCheck();const W=scrWatch(),fresh=new Set(W&&W.fresh||[]);
   const on=scrOn();if((on.some(x=>SCRF.find(y=>y[0]===x)[3])||k==='fc')&&!FC&&!renderStocks._fc){renderStocks._fc=1;loadFC().then(()=>{renderStocks()}).catch(()=>{renderStocks._fc=0})}
   let rows=Object.entries(STK.stocks).filter(([s,S])=>(!sec||(P[s]||{}).sector===sec)&&(!qs||hit.has(s)||s.includes(qs)||(name(s)||'').toUpperCase().includes(qs))&&scrPass(s,S,on));
   const val=([s,S])=>k==='fc'?(()=>{const F=fcOf(s);return F?1000-F.rank:-1})():k==='tr'?S.tr??-9:k==='ch1'?((Q(s)||{}).change_pct??S.ch1??-99):k==='ch20'?S.ch20??-99:k==='hi'?(S.hi52?S.c/S.hi52:0):k==='fund'?fundScore(S)??-1:S.adv||0;
@@ -3767,7 +3779,7 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   const fv=Object.entries(STK.stocks).filter(([s])=>favs.includes(s));
   const row=([s,S])=>{const q=Q(s),px=q&&q.price?q.price:S.c,ch=q&&q.change_pct!=null?q.change_pct:S.ch1,fs=fundScore(S);
     const F=(on.length||k==='fc')?fcOf(s):null;
-    return `<div class="srow" data-stk="${s}"><div>${followBtn(s)}<span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}${F?`<span class="chp n">🔮 ${L('#'+F.rank)}</span>`:''}<div class="nm">${esc(arName(s)||name(s))}</div></div>
+    return `<div class="srow" data-stk="${s}"><div>${followBtn(s)}<span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}${F?`<span class="chp n">🔮 ${L('#'+F.rank)}</span>`:''}${fresh.has(s)?'<span class="chp g">🆕 جديد في شروطك</span>':''}<div class="nm">${esc(arName(s)||name(s))}</div></div>
      <div class="sq">${mvPill(s,ch,{px})||`<b class="ltr">${f(px)}</b>`}${fs!=null?`<div class="m" style="font-size:12px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    ${scrBox(on,rows.length,Object.keys(STK.stocks).length)}
@@ -3782,6 +3794,8 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   if($('stAll'))$('stAll').onclick=()=>{store.set('st_all','1');renderStocks()};
   el.querySelectorAll('[data-scr]').forEach(b=>b.onclick=e=>{e.stopPropagation();buzz();const k2=b.dataset.scr,o=scrOn(),i=o.indexOf(k2);if(i<0)o.push(k2);else o.splice(i,1);store.set('st_f',o.join(','));renderStocks()});
   if($('scrClr'))$('scrClr').onclick=()=>{store.set('st_f','');renderStocks()};
+  const sw=el.querySelector('[data-scrw]');if(sw)sw.onclick=()=>{buzz();if(scrWatchSame(on)){store.set('st_watch','null');toast('لغيت التنبيه')}
+    else{const m=Object.entries(STK.stocks).filter(([s,S])=>scrPass(s,S,on)).map(([s])=>s);store.set('st_watch',JSON.stringify({f:on.slice(),seen:m,bar:STK.bar_date,fresh:[]}));toast(`🔔 هنبهك لما سهم جديد يحقق الشروط دي (دلوقتي ${m.length})`)}renderStocks()};
   el.querySelectorAll('[data-stk]').forEach(r=>r.onclick=()=>{buzz();openStock(r.dataset.stk)})}
 
 /* ---------- learn: sources and short lessons ---------- */

@@ -125,3 +125,17 @@ def test_compare_two_stocks_on_the_chart():
           f"{src}\nconsole.log(cmpTable('A.CA','B.CA',5,-4,'شهر'))")
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     assert "<th>A</th><th>B</th>" in out and "#3" in out and "متوسط الشهر" not in out
+
+
+def test_saved_screen_tells_only_about_new_stocks():
+    if not shutil.which("node"):
+        pytest.skip("node missing")
+    src = HTML[HTML.index("function fcR20(s){"):HTML.index("function scrBox(on,n,tot){")]
+    js = ("const mem={},store={get:(k,d)=>k in mem?mem[k]:d,set:(k,v)=>{mem[k]=v}},msgs=[];function toast(t){msgs.push(t)}"
+          "const tk=s=>s.replace('.CA',''),FC=null,fcOf=()=>null,newsOf=()=>[],fundScore=()=>null,fcList=()=>[];let STK;\n" + src +
+          "\nmem.st_watch=JSON.stringify({f:['os'],seen:['A.CA'],bar:'2026-12-21'});"
+          "STK={bar_date:'2026-12-22',stocks:{'A.CA':{rsi:20},'B.CA':{rsi:25},'C.CA':{rsi:60}}};scrWatchCheck();scrWatchCheck();"
+          "console.log(JSON.stringify({msgs,w:JSON.parse(mem.st_watch)}))")
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert len(out["msgs"]) == 1 and "B" in out["msgs"][0] and "A" not in out["msgs"][0].split(":")[1]
+    assert out["w"]["fresh"] == ["B.CA"] and sorted(out["w"]["seen"]) == ["A.CA", "B.CA"]
