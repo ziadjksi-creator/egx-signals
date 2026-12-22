@@ -58,3 +58,17 @@ def test_backfill_from_forecast_log():
     assert st["days"][-1]["date"] == "2026-12-21" and st["backfilled"]
     st = myfield.update(st, "2026-12-21", _fp(), [], {}, fdays=fdays)
     assert len(st["days"]) == 2
+
+
+def test_alert_once_after_close():
+    import run
+    mf = myfield.update({}, "2026-12-21", _fp(), [{"s": "S0.CA", "beat": 63.1}], {})
+    a = run.myfield_alert(mf, "2026-12-21", "closed")
+    assert len(a) == 1 and a[0]["id"] == "myfield:2026-12-21" and "مش مضمون" in a[0]["body"] and "S0" in a[0]["body"]
+    assert run.myfield_alert(mf, "2026-12-21", "open") == [] and run.myfield_alert(mf, "2026-12-22", "closed") == []
+
+
+def test_alert_never_at_night():
+    import run
+    mf = myfield.update({}, "2026-12-21", _fp(), [], {})
+    assert run.myfield_alert(mf, "2026-12-21", "closed", hour=2) == [] and run.myfield_alert(mf, "2026-12-21", "closed", hour=16)

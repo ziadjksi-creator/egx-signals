@@ -389,6 +389,21 @@ def brief_alert(brief, bar_date):
              "title": "📝 تقرير الموظف لآخر النهارده", "body": first[:160] + " • افتح التطبيق وشوف التقرير كامل."}]
 
 
+def myfield_alert(mf, bar_date, session, hour=18):
+    """One ring a night with فيلدي's main stock and backup, never during the session and never called sure.
+    Only between 3 PM and 11 PM Cairo time, so a late run never wakes anyone."""
+    t = (mf or {}).get("today") or {}
+    if session == "open" or not (15 <= hour < 23) or not bar_date or t.get("date") != bar_date or not t.get("main") or not t.get("backup"):
+        return []
+    m, b, sm = t["main"], t["backup"], ((mf.get("study") or {}).get("main") or {})
+    tk_ = lambda s: str(s).replace(".CA", "")
+    up = (m.get("h5") or {}).get("up")
+    body = (f"الأساسي {tk_(m['s'])} بسعر {m['px']:g}" + (f"، يطلع في 5 جلسات {up:.0f}%" if up is not None else "") +
+            (f" ويسبق السوق بكرة {m['beat']:.0f}%" if m.get("beat") is not None else "") +
+            f". الاحتياطي {tk_(b['s'])}. مش مضمون: في الاختبار نزل أكتر من 5% في {sm.get('bad5', 12):.0f} من 100 أسبوع، فحط وقف خسارة.")
+    return [{"id": f"myfield:{bar_date}", "type": "decision", "symbol": m["s"], "at": 0, "title": "⭐ فيلدي الليلة", "body": body[:300]}]
+
+
 def _corp_actions(adjusted):
     """'ADIB.CA 2025-05-26 x1/2' -> {'ADIB.CA': [{'date': '2025-05-26', 'ratio': 0.5}]}: the price after the
     action is `ratio` times the price before it (so shares held become shares / ratio)."""
@@ -983,6 +998,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         refresh_brief(out_dir, out, bt, out["errors"])
     out["brief"] = _brief(out_dir, out, bt)
     out["alerts"] += brief_alert(out.get("brief"), bar_date)
+    try:   # 2.40.7: tonight's فيلدي pick rings once, after the close
+        out["alerts"] += myfield_alert(_load(os.path.join(out_dir, "myfield.json")), bar_date, session,
+                                      now.astimezone(ZoneInfo("Africa/Cairo")).hour)
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"myfield alert: {type(e).__name__}: {str(e)[:60]}")
     try:   # Shady's latest message rings once on the phone
         emp = _load(os.path.join(out_dir, "employee.json")) or {}
         msgs = emp.get("messages") or []
