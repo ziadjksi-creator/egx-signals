@@ -192,3 +192,10 @@ def test_explain_gives_three_pushes_per_stock_without_market_measures():
     top = max(range(40), key=lambda i: abs(A[i, 0]))
     assert w[top][0][0] == "roc20" and np.sign(w[top][0][1]) == np.sign(A[top, 0])
     assert "${fcWhy(x)}" in HTML and all(f"{k}:[" in HTML for k in ("roc20", "rmom60", "d_hi250"))
+
+
+def test_why_labels_follow_how_the_measures_are_built():
+    a = HTML.index("const WHY_AR=")
+    seg = HTML[a:HTML.index("};", a)]
+    assert "ma20:['تحت متوسط 20 يوم" in seg and "ma5:['تحت متوسط 5 أيام" in seg   # ma = average / close
+    assert "['r1sq','roc5sq'].includes(k)?(v>=0.0625" in HTML
