@@ -828,6 +828,8 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 #mstk{scroll-margin-top:70px}
 .pxk{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pxk>div{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .pxk span{font-size:12px;color:var(--m)}.pxk b{font-size:15px}.pxk b span{font-size:15px}
+.scrhist{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.scrhist summary{cursor:pointer;font-size:13px;font-weight:700;min-height:32px;display:flex;align-items:center}
+.scrhr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.scrhr .m{grid-column:1/-1;font-size:12px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -983,8 +985,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."], ["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."], ["2.45.0", "جديد: 🔎 فلترة الأسهم بالشروط في «السوق» (13 شرط بتتجمع، زي أعلى 20 توقع، يطلع 6 من 10، أقوى من السوق، قريب من أعلى سعر سنة، سيولة عالية)، وترتيب بالتوقع. وفي صفحة كل سهم: خط السوق جنب سعر السهم بنفس المدة، وكام نقطة السهم أحسن أو أضعف منه، و🔗 أسهم بتتحرك زيه."], ["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."]];
-const UI_VERSION='2.45.2';
+const CHANGES=[["2.45.3", "جديد في 🔎 فلترة بالشروط: «📜 الشروط دي عملت إيه قبل كده؟». لكل شرط، الأسهم اللي حققته من 2015 لـ 2026 عملت كام زيادة أو ناقص عن متوسط السوق في 5 و20 جلسة، وفي كام سنة كسبت. مثلًا القريبة من أعلى سعر سنة كسبت في 10 من 10 سنين، والقريبة من أقل سعر خسرت في 8 من 10."], ["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."], ["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."], ["2.45.0", "جديد: 🔎 فلترة الأسهم بالشروط في «السوق» (13 شرط بتتجمع، زي أعلى 20 توقع، يطلع 6 من 10، أقوى من السوق، قريب من أعلى سعر سنة، سيولة عالية)، وترتيب بالتوقع. وفي صفحة كل سهم: خط السوق جنب سعر السهم بنفس المدة، وكام نقطة السهم أحسن أو أضعف منه، و🔗 أسهم بتتحرك زيه."], ["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."]];
+const UI_VERSION='2.45.3';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3716,9 +3718,17 @@ const SCRF=[['fc','🔮 في أعلى 20 توقع',(s,S,F)=>!!F&&F.rank<=20,1],[
  ['fund','🏛️ أساسيات قوية',(s,S)=>(fundScore(S)??0)>=0.6]];
 function scrOn(){return (store.get('st_f','')||'').split(',').filter(k=>SCRF.some(x=>x[0]===k))}
 function scrPass(s,S,on){if(!on.length)return true;const F=fcOf(s);return on.every(k=>{const c=SCRF.find(x=>x[0]===k);return c?c[2](s,S,F):true})}
+/* 2.45.3: what each condition did next, historically (docs/screen_study.json from tools/lab_screen_hist.py: every session
+   2015-2026, the stocks that met it against the average stock over the next 5 and 20 sessions, before costs). */
+let SCRH=null;
+function scrHist(on){if(!on.length)return'';if(!SCRH){if(!scrHist._l){scrHist._l=1;getJSON('screen_study.json').then(j=>{SCRH=j||{};if(CURV==='mkt')renderStocks()}).catch(()=>{SCRH={}})}return''}
+  const C=SCRH.conds||{},rows=on.filter(k=>C[k]&&C[k].h5).map(k=>{const a=C[k].h5,b=C[k].h20,t=SCRF.find(x=>x[0]===k)[1];
+    return `<div class="scrhr"><span>${t}</span><b class="ltr ${a.margin_pct>0?'up':a.margin_pct<0?'dn':''}">${sgp(a.margin_pct,2)}</b><span class="m">في 5 جلسات • كسب السوق في ${L(a.pos_years)} من ${L(a.n_years)} سنين${b?` • في 20 جلسة ${L(sgp(b.margin_pct,1))}`:''}</span></div>`}).join('');
+  if(!rows)return '';return `<details class="scrhist"><summary>📜 الشروط دي عملت إيه قبل كده؟</summary>${rows}
+   <div class="m scrn">من ${L(SCRH.from)} لـ ${L((SCRH.to||'').slice(0,4))}: الأسهم اللي حققت كل شرط لوحده، مقارنة بمتوسط كل الأسهم في نفس اليوم، قبل العمولة. شرط زي «التوقع» و«الخبر» و«الأساسيات» مالهوش تاريخ هنا. اللي فات مش ضمان للجاي.</div></details>`}
 function scrBox(on,n,tot){return `<div class="glass scrb"><div class="scrh"><b>🔎 فلترة بالشروط</b><span class="m">${on.length?`${L(n)} من ${L(tot)} سهم مطابق`:'اختار شرط أو أكتر'}</span>${on.length?'<button class="btn ghost" id="scrClr">امسح</button>':''}</div>
   <div class="scrc">${SCRF.map(([k,t])=>`<button class="scr${on.includes(k)?' on':''}" data-scr="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join('')}</div>
-  ${on.length?'<div class="m scrn">الشروط بتتجمع: السهم لازم يحقق كلهم. دي فلترة للمعلومة، مش ترشيح للشراء.</div>':''}</div>`}
+  ${on.length?'<div class="m scrn">الشروط بتتجمع: السهم لازم يحقق كلهم. دي فلترة للمعلومة، مش ترشيح للشراء.</div>':''}${scrHist(on)}</div>`}
 function fundScore(S){const F=S.fund||{};let a=0,n=0;AX.forEach(([k])=>{if(F[k]&&F[k][1]){a+=F[k][0]/F[k][1];n++}});return n?a/n:null}
 function renderStocks(){const el=$('stocks');if(!el)return;
   if(!STK||!STK.stocks){el.innerHTML='<div class="glass empty m">بيانات الأسهم بتتحمل…</div>';return}

@@ -78,3 +78,13 @@ def test_behaviour_box_reads_a_year_of_closes():
     t = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
     assert round(t["dd"], 1) == -18.2 and round(t["best"], 1) == 10.0 and round(t["worst"], 1) == -18.2
     assert "${pxStatBox(s)}" in HTML and "مش توقع" in HTML
+
+
+def test_screener_history_file_matches_the_conditions():
+    d = json.loads((Path(__file__).resolve().parent.parent / "docs" / "screen_study.json").read_text(encoding="utf-8"))
+    keys = set(d["conds"])
+    for k in keys:
+        assert f"['{k}'," in HTML, k          # every condition with a history is a chip on the page
+        h5 = d["conds"][k]["h5"]
+        assert set(h5) >= {"margin_pct", "pos_years", "n_years"} and h5["n_years"] >= 8
+    assert "scrHist(on)" in HTML and "مش ضمان" in HTML
