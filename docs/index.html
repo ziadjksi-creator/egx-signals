@@ -823,8 +823,8 @@ body{background:radial-gradient(130% 42% at 100% 0%,#0b2c2d 0%,var(--bg) 60%) no
 .mkr{display:grid;grid-template-columns:1fr 140px;gap:10px;align-items:center;padding:16px;margin-bottom:12px;border-radius:var(--r-hero);border:1px solid var(--line);background:var(--s1)}
 .mkl{display:grid;gap:10px;min-width:0}.mkl>div{font-size:12px;color:var(--m)}.mkl b{display:block;font-size:17px;color:var(--tx);font-weight:700}
 .chp{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:2px}.chp.g{background:var(--gt);color:var(--g)}.chp.r{background:var(--rt);color:var(--r)}.chp.n{background:rgba(255,255,255,.07);color:var(--m)}
-.ring{position:relative;width:140px;height:140px}.ring svg{width:140px;height:140px;transform:rotate(-90deg)}
-.ring .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.3}.ring .ctr small{font-size:11px;color:var(--m)}.ring .ctr b{font-size:22px;font-weight:700}.ring .ctr em{font-style:normal;font-size:11px;color:var(--m)}
+.mring{position:relative;width:140px;height:140px}.mring svg{width:140px;height:140px;transform:rotate(-90deg)}
+.mring .ctr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1.35;gap:1px}.mring .ctr>*{display:block;position:static;inset:auto}.mring .ctr small{font-size:11px;color:var(--m)}.mring .ctr b{font-size:20px;font-weight:700}.mring .ctr b.up{color:var(--g)}.mring .ctr b.dn{color:var(--r)}.mring .ctr em{font-style:normal;font-size:11px;color:var(--m)}
 .rseg{fill:none;stroke-width:13;stroke-linecap:round;animation:rdraw 1.1s var(--ease) both}@keyframes rdraw{from{stroke-dasharray:0 999}}
 .mkn{grid-column:1/-1;font-size:12px;color:var(--m2);border-top:1px solid var(--line);padding-top:10px;line-height:1.7}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
@@ -963,8 +963,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."], ["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."]];
-const UI_VERSION='2.44.1';
+const CHANGES=[["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."], ["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."]];
+const UI_VERSION='2.44.2';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1424,7 +1424,7 @@ function mktRing(M,S,ex,buys){const up=M.advancers,dn=M.decliners,ic=M.index_cha
   return `<div class="mkr" role="group" aria-label="${day}: ${ic!=null?sgp(ic,2):''}، طالعين ${up} ونازلين ${dn}">
    <div class="mkl"><div>طالعين<b>${L(up)} سهم<span class="chp g">${L(pc(up))}%</span></b></div><div>نازلين<b>${L(dn)} سهم<span class="chp r">${L(pc(dn))}%</span></b></div>
     <div>الاتجاه العام<b>${reg}${b50!=null?`<span class="chp n">${L(Math.round(b50))}% فوق متوسط 50</span>`:''}</b></div></div>
-   <div class="ring"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="56" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="13"/>${seg(up,'var(--g)')}${seg(dn,'var(--r)')}${seg(fl,'#557371')}</svg>
+   <div class="mring"><svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="56" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="13"/>${seg(up,'var(--g)')}${seg(dn,'var(--r)')}${seg(fl,'#557371')}</svg>
     <div class="ctr"><small>${day}</small><b class="ltr ${ic>0?'up':ic<0?'dn':''}">${ic!=null?sgp(ic,2):'—'}</b><em>${L(T)} سهم</em></div></div>
    <div class="mkn">${S.t}${ex.gate_closed?' • النظام قافل الدخول':buys.length?` • ${L(buys.length)} فرصة مؤهلة`:''}</div></div>`}
 /* 2.44.0: one tabbed list of stocks on the home page (most up, most down, with news, the ones you follow). Prices and
@@ -1438,7 +1438,8 @@ function stkRows(k){const Qs=(DATA&&DATA.quotes)||{},has=s=>Qs[s]&&Qs[s].change_
     a.sort((x,y)=>Math.abs((Qs[y]||{}).change_pct||0)-Math.abs((Qs[x]||{}).change_pct||0))}
   else{const seen=new Set();for(const t of fcTrk()){const s=/\./.test(t.s)?t.s:t.s+'.CA';if(!seen.has(s)){seen.add(s);a.push(s)}}}
   return a}
-function stkList(k){const all=stkRows(k),n=store.get('stb_all','')==='1'?20:5,a=all.slice(0,n);
+function stkList(k){if(!NAMES&&!stkList._n){stkList._n=1;loadNames().then(()=>{const b=document.querySelector('.stb .stbl');if(b)b.innerHTML=stkList(store.get('stb','up'))}).catch(()=>{})}
+  const all=stkRows(k),n=store.get('stb_all','')==='1'?20:5,a=all.slice(0,n);
   if(!a.length)return `<div class="ste">${k==='mine'?'لسه مش بتتابع أي سهم. من التوقعات دوس 📌 تابعه.':k==='news'?'مفيش سهم عليه خبر في آخر 24 ساعة.':'مفيش أسعار للجلسة دي لسه.'}</div>`;
   return a.map((s,i)=>`<button class="str stl" style="animation-delay:${i*35}ms" data-stk="${esc(s)}">${stkLogo(s)}<span class="nm"><b>${esc(arName(s)||tk(s))}</b><small class="ltr">${esc(tk(s))}</small></span>${mvPill(s,null)||'<span class="m">—</span>'}</button>`).join('')
    +(all.length>5?`<button class="lnk" data-stball="1">${n>5?'أقل':'أكتر ('+L(Math.min(20,all.length))+')'}</button>`:'')}
