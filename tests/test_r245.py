@@ -109,3 +109,19 @@ def test_late_data_redraws_without_waiting_for_the_view():
     for bad in ("if(CURV==='mkt')renderStocks()", "if(CURV==='mine')renderReal()", "if(CURV==='mkt'&&typeof renderMarket"):
         assert bad not in HTML, bad
     assert "بيحمّل التوقعات…" in HTML
+
+
+def test_compare_two_stocks_on_the_chart():
+    body = _fn("function drawPx(s){", "\n/* 2.5.0")
+    for k in ("data-pxcmp", "data-pxpick", "data-pxcx", "cmpTable(s,o,ch,oc,lab)", "PXCMP[s]"):
+        assert k in body, k
+    if not shutil.which("node"):
+        pytest.skip("node missing")
+    src = HTML[HTML.index("let MKI=null;"):HTML.index("function drawPx(s){")]
+    c = [10 + i * 0.1 for i in range(100)]
+    hist = {"A.CA": {"d0": "2026-01-01", "o": list(range(100)), "c": c}, "B.CA": {"d0": "2026-01-01", "o": list(range(100)), "c": c[::-1]}}
+    js = (f"let HIST={json.dumps(hist)};const L=v=>v,tk=s=>s.replace('.CA',''),nf=v=>v,sgp=(v,d)=>v.toFixed(d);"
+          "const FCX={'A.CA':{rank:3,h5:{avg:1.2,up:60}}};function fcOf(s){return FCX[s]||null}\n"
+          f"{src}\nconsole.log(cmpTable('A.CA','B.CA',5,-4,'شهر'))")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+    assert "<th>A</th><th>B</th>" in out and "#3" in out and "متوسط الشهر" not in out

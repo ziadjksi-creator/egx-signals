@@ -830,6 +830,8 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .pxk span{font-size:12px;color:var(--m)}.pxk b{font-size:15px}.pxk b span{font-size:15px}
 .scrhist{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}.scrhist summary{cursor:pointer;font-size:13px;font-weight:700;min-height:32px;display:flex;align-items:center}
 .scrhr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.scrhr .m{grid-column:1/-1;font-size:12px}
+.cmpi{width:16px;border-top:2px dotted #7aa7ff!important}.pxcq{margin-top:8px}.pxcr{margin-top:6px}
+.cmpt{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}.cmpt th,.cmpt td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:center}.cmpt th:first-child{text-align:start;color:var(--m);font-weight:400}.cmpt thead th{color:var(--tx);font-weight:700}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -985,8 +987,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.46.1", "تصليح: لو شرط «أعلى 20 توقع» كان متعلّم من قبل، الفلترة كانت بتقول «0 سهم» لحد ما تلمسها؛ دلوقتي بتقول إنها بتحمّل وبعدين بتعرض الأسهم. ونفس الحاجة لـ«متنوعة؟» والقطاعات."], ["2.46.0", "جديد: 🗓️ توقع للشهر الجاي (20 جلسة) جنب توقع الخمس جلسات وبكرة. في «التوقعات» زرار «شهر»، وفي صفحة كل سهم بقى فيه توقع الشهر بالمدى وفرصة إنه يطلع. اتجرب على 2019-2026 من غير ما يتدرب عليها: أعلى 10 كسبوا متوسط السوق في الـ8 سنين كلها، بـ1.3% لـ2.7% في الشهر قبل العمولة. أول قايمة بتطلع بعد ما الحساب الجاي يخلص."], ["2.45.3", "جديد في 🔎 فلترة بالشروط: «📜 الشروط دي عملت إيه قبل كده؟». لكل شرط، الأسهم اللي حققته من 2015 لـ 2026 عملت كام زيادة أو ناقص عن متوسط السوق في 5 و20 جلسة، وفي كام سنة كسبت. مثلًا القريبة من أعلى سعر سنة كسبت في 10 من 10 سنين، والقريبة من أقل سعر خسرت في 8 من 10."], ["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."], ["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."], ["2.45.0", "جديد: 🔎 فلترة الأسهم بالشروط في «السوق» (13 شرط بتتجمع، زي أعلى 20 توقع، يطلع 6 من 10، أقوى من السوق، قريب من أعلى سعر سنة، سيولة عالية)، وترتيب بالتوقع. وفي صفحة كل سهم: خط السوق جنب سعر السهم بنفس المدة، وكام نقطة السهم أحسن أو أضعف منه، و🔗 أسهم بتتحرك زيه."]];
-const UI_VERSION='2.46.1';
+const CHANGES=[["2.47.0", "جديد في صفحة كل سهم: ⚖️ «قارن بسهم تاني». اكتب اسم أي سهم، وخطه يترسم على نفس الرسم من نفس نقطة البداية، وتحته جدول جنب بعض: التغير في المدة، ترتيب التوقع، متوسط 5 جلسات وفرصة الطلوع، توقع الشهر، أكبر نزول في سنة، وتذبذبه قدام السوق."], ["2.46.1", "تصليح: لو شرط «أعلى 20 توقع» كان متعلّم من قبل، الفلترة كانت بتقول «0 سهم» لحد ما تلمسها؛ دلوقتي بتقول إنها بتحمّل وبعدين بتعرض الأسهم. ونفس الحاجة لـ«متنوعة؟» والقطاعات."], ["2.46.0", "جديد: 🗓️ توقع للشهر الجاي (20 جلسة) جنب توقع الخمس جلسات وبكرة. في «التوقعات» زرار «شهر»، وفي صفحة كل سهم بقى فيه توقع الشهر بالمدى وفرصة إنه يطلع. اتجرب على 2019-2026 من غير ما يتدرب عليها: أعلى 10 كسبوا متوسط السوق في الـ8 سنين كلها، بـ1.3% لـ2.7% في الشهر قبل العمولة. أول قايمة بتطلع بعد ما الحساب الجاي يخلص."], ["2.45.3", "جديد في 🔎 فلترة بالشروط: «📜 الشروط دي عملت إيه قبل كده؟». لكل شرط، الأسهم اللي حققته من 2015 لـ 2026 عملت كام زيادة أو ناقص عن متوسط السوق في 5 و20 جلسة، وفي كام سنة كسبت. مثلًا القريبة من أعلى سعر سنة كسبت في 10 من 10 سنين، والقريبة من أقل سعر خسرت في 8 من 10."], ["2.45.2", "جديد في صفحة كل سهم: 📏 سلوكه في آخر سنة (أكبر نزول من قمة، كام يوم من 10 طالع، أحسن وأسوأ يوم، وقد إيه بيتذبذب قدام السوق). و«متنوعة؟» بقت بتحسب كل الأسهم اللي بتتابعها. ودراسة جديدة: التوقع مش بيصيب في أسهم بعينها أكتر من غيرها بشكل ثابت، فما دخلتش في الترتيب."], ["2.45.1", "جديد: 🧩 «محفظتك متنوعة؟» في صفقاتي: كام سهم مستقل فعلًا عندك حسب حركتهم في آخر 6 شهور، وأكتر اتنين شبه بعض (ولو مفيش صفقات، على الأسهم اللي بتتابعها). القطاعات في «السوق» بتقول كام سهم منها في أعلى 20 توقع، وزرارين فوق الصفحة يودّوك للفلترة أو حالة السوق."]];
+const UI_VERSION='2.47.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3416,13 +3418,29 @@ function pxStatBox(s){const t=pxStats(s);if(!t)return'';
    <div><span>أحسن يوم • أسوأ يوم</span><b class="ltr"><span class="up">${sgp(t.best,1)}</span> • <span class="dn">${sgp(t.worst,1)}</span></b></div>
    <div><span>تذبذبه قدام السوق</span><b>${t.vr!=null?`${L(t.vr.toFixed(1))} ضعف`:'—'}</b></div></div>
    <div class="m pxsn">${t.vr!=null&&t.vr>=2?'بيتحرك أعنف من السوق كتير: المكسب والخسارة فيه أسرع. ':''}ده وصف لسنة فاتت، مش توقع.</div></div>`}
+/* 2.47.0: compare with another stock: its line on the same chart (from the same start price) and a side-by-side table
+   (change over the shown period, the 5-session and month forecasts, one-year behaviour). Display only. */
+const PXCMP={};
+function cmpRow(lab,a,b){return `<tr><th>${lab}</th><td>${a}</td><td>${b}</td></tr>`}
+function cmpTable(s,o,chS,chO,lab){const fa=fcOf(s),fb=fcOf(o),ta=pxStats(s),tb=pxStats(o),pc_=v=>v==null?'—':`<span class="ltr ${v>0?'up':v<0?'dn':''}">${sgp(v,1)}</span>`;
+  const fv=(F,h,k)=>F&&F['h'+h]?F['h'+h][k]:null;
+  return `<table class="cmpt"><thead><tr><th></th><th>${tk(s)}</th><th>${tk(o)}</th></tr></thead><tbody>
+   ${cmpRow('التغير في '+lab,pc_(chS),pc_(chO))}
+   ${cmpRow('ترتيب التوقع',fa?L('#'+fa.rank):'—',fb?L('#'+fb.rank):'—')}
+   ${cmpRow('متوسط 5 جلسات',pc_(fv(fa,5,'avg')),pc_(fv(fb,5,'avg')))}
+   ${cmpRow('يطلع في 5 جلسات',fv(fa,5,'up')!=null?nf(fv(fa,5,'up')):'—',fv(fb,5,'up')!=null?nf(fv(fb,5,'up')):'—')}
+   ${fv(fa,20,'avg')!=null||fv(fb,20,'avg')!=null?cmpRow('متوسط الشهر',pc_(fv(fa,20,'avg')),pc_(fv(fb,20,'avg'))):''}
+   ${cmpRow('أكبر نزول في سنة',pc_(ta&&ta.dd),pc_(tb&&tb.dd))}
+   ${cmpRow('تذبذبه قدام السوق',ta&&ta.vr!=null?L(ta.vr.toFixed(1))+' ضعف':'—',tb&&tb.vr!=null?L(tb.vr.toFixed(1))+' ضعف':'—')}
+  </tbody></table>`}
 function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=pxSeries(s);
   if(!A){box.innerHTML=HIST?'':'<div class="pxsk skel"></div>';return}
   const n=A.length,ok=k=>n>=Math.round(k*0.9)||(PXTF.find(t=>t[0]>=n-1)||[])[0]===k;let tf=+store.get('pxtf','63');
   if(!PXTF.some(t=>t[0]===tf))tf=63;if(!ok(tf)){const c=PXTF.filter(t=>ok(t[0])&&t[0]<=tf);tf=c.length?c[c.length-1][0]:PXTF.filter(t=>ok(t[0]))[0][0]}
   const B=A.slice(-(tf+1)),W=400,H=176,pt=12,pb=10,pl=4,pr=44,v=B.map(x=>x[1]);
+  const O=PXCMP[s]&&HIST&&HIST[PXCMP[s]]?pxSeries(PXCMP[s]):null,om=O?new Map(O):null,o0=om?om.get(B[0][0]):null,ov=o0?B.map(x=>{const q=om.get(x[0]);return q?q/o0*v[0]:null}):null;
   const MK=mktIdx(),cmp=store.get('pxmk','1')==='1'&&MK&&MK.size,m0=cmp?MK.get(B[0][0]):null,mv=m0?B.map(x=>{const m=MK.get(x[0]);return m?m/m0*v[0]:null}):null;
-  const vv=mv?v.concat(mv.filter(x=>x!=null)):v,mn=Math.min(...v),mx=Math.max(...v),mn2=Math.min(...vv),mx2=Math.max(...vv),pad=(mx2-mn2)*.08||mx2*.01||1,lo=mn2-pad,hi=mx2+pad;
+  const vv=(mv?v.concat(mv.filter(x=>x!=null)):v).concat(ov?ov.filter(x=>x!=null):[]),mn=Math.min(...v),mx=Math.max(...v),mn2=Math.min(...vv),mx2=Math.max(...vv),pad=(mx2-mn2)*.08||mx2*.01||1,lo=mn2-pad,hi=mx2+pad;
   const X=i=>pl+i/(B.length-1)*(W-pl-pr),Y=c=>pt+(hi-c)/(hi-lo)*(H-pt-pb),up=v[v.length-1]>=v[0],col=up?'var(--g)':'var(--r)',ch=(v[v.length-1]/v[0]-1)*100;
   const line=B.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(''),area=line+`L${X(B.length-1).toFixed(1)},${H}L${X(0).toFixed(1)},${H}Z`;
   const ly=Y(v[v.length-1]),lab=PXTF.find(t=>t[0]===tf)[1];
@@ -3431,7 +3449,7 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
    <div class="pxw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="سعر الإقفال في ${lab}: من ${f(v[0])} لـ ${f(v[v.length-1])} (${sgp(ch,1)})">
     <defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity=".32"/><stop offset="1" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity="0"/></linearGradient></defs>
     ${pxNice(lo,hi).map(g=>`<line x1="${pl}" x2="${W-pr+4}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/><text x="${W-2}" y="${(Y(g)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--m)">${f(g)}</text>`).join('')}
-    <path class="pxa" d="${area}" fill="url(#pxg)"/>${mv?`<path d="${mv.map((y,i)=>y==null?'':((i&&mv[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`:''}<path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+    <path class="pxa" d="${area}" fill="url(#pxg)"/>${mv?`<path d="${mv.map((y,i)=>y==null?'':((i&&mv[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`:''}${ov?`<path d="${ov.map((y,i)=>y==null?'':((i&&ov[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="#7aa7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>`:''}<path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="${X(B.length-1).toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>
     <g class="pxh" style="display:none"><line class="pxhl" y1="${pt}" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><circle class="pxhc" r="4.5" fill="${col}" stroke="var(--bg)" stroke-width="2"/></g></svg>
     <div class="pxtt" hidden></div></div>
@@ -3439,7 +3457,14 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
    <div class="pxs"><span>التغير في ${lab}</span><b class="ltr ${up?'up':'dn'}">${sgp(ch,2)}</b><span>أعلى ${L(f(mx))} • أقل ${L(f(mn))}</span></div>
    ${MK&&MK.size?(()=>{const mlast=[...mv||[]].reverse().find(x=>x!=null),mc=mlast!=null?(mlast/v[0]-1)*100:null;
      return `<div class="pxm"><button class="pxmb${cmp?' on':''}" data-pxmk aria-pressed="${!!cmp}"><i></i>قارن بالسوق</button>${cmp&&mc!=null?`<span>السوق في نفس المدة ${L(sgp(mc,1))}، والسهم ${ch-mc>=0?'أحسن منه':'أضعف منه'} بـ ${L(Math.abs(ch-mc).toFixed(1))} نقطة</span>`:''}</div>`})():''}
+   ${(()=>{const o=PXCMP[s];if(!o)return `<div class="pxm"><button class="pxmb" data-pxcmp><i class="cmpi"></i>⚖️ قارن بسهم تاني</button></div><div class="pxcq" hidden><input class="inp" placeholder="اكتب رمز أو اسم السهم" aria-label="السهم اللي هتقارن بيه"><div class="pxcr"></div></div>`;
+     const olast=ov?[...ov].reverse().find(x=>x!=null):null,oc=olast!=null?(olast/v[0]-1)*100:null;
+     return `<div class="pxm"><button class="pxmb on" data-pxcx><i class="cmpi"></i>${tk(o)} ✕</button><span>${tk(o)} في نفس المدة ${oc!=null?L(sgp(oc,1)):'—'}</span></div>${cmpTable(s,o,ch,oc,lab)}`})()}
    ${(()=>{const sm=pxSim(s);return sm&&sm.length?`<div class="pxsim"><div class="pxst">🔗 أسهم بتتحرك زيه <span class="m">آخر 6 شهور</span></div>${sm.map(x=>`<button class="pxsr" data-pxsim="${x.s}"><span class="sym">${tk(x.s)}</span><span class="nm">${esc(arName(x.s)||name(x.s)||'')}</span><span class="m">في ${L(Math.round(x.same*10))} من 10 أيام بيطلعوا أو ينزلوا سوا</span></button>`).join('')}<div class="m pxsn">لو عندك سهمين منهم، ده مش تنويع: غالبًا هيكسبوا ويخسروا مع بعض.</div></div>`:''})()}${pxStatBox(s)}`;
+  const cb=box.querySelector('[data-pxcmp]');if(cb)cb.onclick=()=>{buzz();const q=box.querySelector('.pxcq');q.hidden=false;const i=q.querySelector('input');i.focus();
+    i.oninput=()=>{const r=findSym(i.value,6).filter(x=>x.s!==s&&HIST&&HIST[x.s]);q.querySelector('.pxcr').innerHTML=r.map(x=>`<button class="pxsr" data-pxpick="${x.s}"><span class="sym">${tk(x.s)}</span><span class="nm">${esc(arName(x.s)||name(x.s)||'')}</span></button>`).join('')||(i.value.trim()?'<div class="m">مفيش سهم بالاسم ده</div>':'');
+      q.querySelectorAll('[data-pxpick]').forEach(b=>b.onclick=()=>{buzz();PXCMP[s]=b.dataset.pxpick;drawPx(s)})}};
+  const cx=box.querySelector('[data-pxcx]');if(cx)cx.onclick=()=>{buzz();delete PXCMP[s];drawPx(s)};
   const mkb=box.querySelector('[data-pxmk]');if(mkb)mkb.onclick=()=>{buzz();store.set('pxmk',store.get('pxmk','1')==='1'?'0':'1');drawPx(s)};
   box.querySelectorAll('[data-pxsim]').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.pxsim)});
   box.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{if(b.disabled)return;buzz();store.set('pxtf',b.dataset.tf);drawPx(s)});
