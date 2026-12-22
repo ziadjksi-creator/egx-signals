@@ -996,8 +996,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"], ["2.51.5", "الاختراق وهو في أعلى 20 توقع بقى ظاهر جنب الترتيب بأرقامه، و«ترتيب أهدى» اترفض"], ["2.51.4", "بطاقة الإشارة بقت فيها الإشارات الفنية اللي ظهرت على السهم النهارده، الطالعة والنازلة جنب بعض، وعلامة ✔ على اللي اتأكدت في الاختبار"], ["2.51.3", "زرار «الكل» في صف الاختراقات بيوديك للفلتر على طول، والبطاقة بتقول إن سعر الجلسة متأخر حوالي 15 دقيقة"], ["2.51.2", "الماسح في الصفحة الرئيسية: الأسهم اللي عملت اختراق النهارده مرتبة بترتيب التوقع ومعاها تاريخ الشرط، وبطاقة الإشارة فيها سيناريوهات بالسعر وتحذير لو مصدرين السعر مختلفين"], ["2.51.1", "البطاقة بتعرض الأرقام صح، وتاريخ شروط الماسح الجديدة اتضاف: الاختراق كسب السوق 11 من 11 سنة، والرجوع لمتوسط 20 خسر 10 من 11"]];
-const UI_VERSION='2.51.6';
+const CHANGES=[["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"], ["2.51.5", "الاختراق وهو في أعلى 20 توقع بقى ظاهر جنب الترتيب بأرقامه، و«ترتيب أهدى» اترفض"], ["2.51.4", "بطاقة الإشارة بقت فيها الإشارات الفنية اللي ظهرت على السهم النهارده، الطالعة والنازلة جنب بعض، وعلامة ✔ على اللي اتأكدت في الاختبار"], ["2.51.3", "زرار «الكل» في صف الاختراقات بيوديك للفلتر على طول، والبطاقة بتقول إن سعر الجلسة متأخر حوالي 15 دقيقة"], ["2.51.2", "الماسح في الصفحة الرئيسية: الأسهم اللي عملت اختراق النهارده مرتبة بترتيب التوقع ومعاها تاريخ الشرط، وبطاقة الإشارة فيها سيناريوهات بالسعر وتحذير لو مصدرين السعر مختلفين"]];
+const UI_VERSION='2.51.7';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3361,6 +3361,7 @@ function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agen
   if(bk)why.push(`اختراق أعلى إقفال في 20 جلسة وهو في أعلى 20 توقع: الحالة دي عملت قبل كده ${sgp(FCBRK.m,2)} فوق السهم العادي في 5 جلسات، أحسن من أعلى 10 في ${FCBRK.better} من ${FCBRK.of} سنين`);
   const rk=x?fcRisk(x,'5'):null,risks=[];
   if(bk)risks.push(`الاختراق بيقع 5% أو أكتر ${L(Math.round(FCBRK.drop))} مرة من 100، مقابل ${L(Math.round(FCBRK.drop10))} لأعلى 10`);
+  if(bk&&fcBear())risks.push(`السوق هابط دلوقتي: في السوق الهابط الاختراق ده عمل قبل كده ${L(sgp(FCBRK.dn,2))} بس، أقل من أعلى 10 (${L(sgp(FCBRK.dn10,2))})`);
   if(v5)risks.push(`8 مرات من 10 بين ${L(sgp(v5.lo))} و${L(sgp(v5.hi))}${v5.drop>=15?`، و−5% أو أكتر في ${nf(v5.drop)}`:''}`);
   if(rk&&rk[1]==='hi')risks.push(`${rk[0]}: بيتحرك عادة ±${L(rk[2].toFixed(1))}% في 5 جلسات`);
   if(S.beta!=null&&S.beta>=1.5)risks.push(`بيتا ${L(S.beta)}: لو السوق نزل 1% بيميل ينزل ${L((+S.beta).toFixed(1))}%`);
@@ -3813,10 +3814,14 @@ function dashScan(T){if(!HIST){if(!dashScan._l){dashScan._l=1;loadHist().then(()
    fell 5% or more against 10.1. Putting breakouts first inside the top 20 tied the top 10 (4 better, 4 worse), so the
    ranking is NOT changed: the breakout is shown as information beside the rank. The lab counts a close equal to the
    20-session high; the page also asks for a close above yesterday's, which only drops flat days at the high. */
-const FCBRK={m:2.06,top10:1.27,better:6,of:8,drop:12.6,drop10:10.1,y0:2019,y1:2026};
-function fcBrkNote(){return `الاختراق وهو في أعلى 20 توقع عمل قبل كده ${L(sgp(FCBRK.m,2))} فوق السهم العادي في 5 جلسات، مقابل ${L(sgp(FCBRK.top10,2))} لأعلى 10، وكان أحسن منهم في ${L(FCBRK.better)} من ${L(FCBRK.of)} سنين (${L(FCBRK.y0)}–${L(FCBRK.y1)}، قبل العمولة). بس بيقع 5% أو أكتر ${L(Math.round(FCBRK.drop))} مرة من 100 مقابل ${L(Math.round(FCBRK.drop10))}. ده معلومة جنب الترتيب، مش بيغيّره.`}
+const FCBRK={m:2.06,top10:1.27,better:6,of:8,drop:12.6,drop10:10.1,y0:2019,y1:2026,up:2.33,up10:1.24,dn:1.03,dn10:1.33,dnLoss:3};
+/* 2.51.7: the same study split by market trend (equal-weight market above or below its 50-session average): above, top-20
+   breakouts +2.33% vs +1.24% for the top 10 (244 nights); below, +1.03% vs +1.33% (64 nights, negative in 3 of 8 years).
+   So the edge is an up-market one, and the app says so plainly when its own market reading is bear. */
+function fcBear(){return !!(typeof DATA!=='undefined'&&DATA&&DATA.regime==='bear')}
+function fcBrkNote(){return `الاختراق وهو في أعلى 20 توقع عمل قبل كده ${L(sgp(FCBRK.m,2))} فوق السهم العادي في 5 جلسات، مقابل ${L(sgp(FCBRK.top10,2))} لأعلى 10، وكان أحسن منهم في ${L(FCBRK.better)} من ${L(FCBRK.of)} سنين (${L(FCBRK.y0)}–${L(FCBRK.y1)}، قبل العمولة). بس بيقع 5% أو أكتر ${L(Math.round(FCBRK.drop))} مرة من 100 مقابل ${L(Math.round(FCBRK.drop10))}. ده معلومة جنب الترتيب، مش بيغيّره. ${fcBear()?'⚠️ السوق هابط دلوقتي، و':''}الميزة دي كانت لما السوق فوق متوسط 50 يوم (${L(sgp(FCBRK.up,2))} مقابل ${L(sgp(FCBRK.up10,2))}). لما كان تحته، الاختراق عمل ${L(sgp(FCBRK.dn,2))} بس، أقل من أعلى 10 (${L(sgp(FCBRK.dn10,2))})، وخسر في ${L(FCBRK.dnLoss)} من ${L(FCBRK.of)} سنين.`}
 function fcBrkChip(x,h){if(h!=='5'||!x||x.rank>20||!HIST||typeof scrPat!=='function'||!scrPat(x.s,'brk'))return '';
-  return `<span class="chp chbrk" title="اختراق أعلى إقفال في 20 جلسة وهو في أعلى 20 توقع: قبل كده ${sgp(FCBRK.m,2)} فوق السهم العادي في 5 جلسات، أحسن من أعلى 10 في ${FCBRK.better} من ${FCBRK.of} سنين، ومخاطرة وقعة أعلى شوية">🚀 اختراق</span>`}
+  return `<span class="chp chbrk" title="اختراق أعلى إقفال في 20 جلسة وهو في أعلى 20 توقع: قبل كده ${sgp(FCBRK.m,2)} فوق السهم العادي في 5 جلسات، أحسن من أعلى 10 في ${FCBRK.better} من ${FCBRK.of} سنين، ومخاطرة وقعة أعلى شوية${fcBear()?'. والسوق هابط دلوقتي، والميزة دي كانت في السوق الطالع بس':''}">🚀 اختراق${fcBear()?' ⚠️':''}</span>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scan]');if(!b)return;buzz();store.set('st_f',b.dataset.scan);go('mkt');try{renderStocks()}catch(x){}setTimeout(()=>{const e=document.querySelector('.scrb');if(e)e.scrollIntoView({block:'start',behavior:'smooth'})},80)});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstk],[data-mfc]');if(!b)return;buzz();if(b.dataset.mstk){openStock(b.dataset.mstk);return}store.set('fc_h','20');go('fc');try{renderFC()}catch(x){}});
 function fcR20(s){if(!FC||!FC.tonight)return 999;const T=FC.tonight;if(T._r20==null){T._r20={};fcList().filter(x=>x.h20).sort((a,b)=>b.h20.score-a.h20.score).forEach((x,i)=>{T._r20[x.s]=i+1})}return T._r20[s]||999}

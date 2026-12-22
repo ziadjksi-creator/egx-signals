@@ -282,3 +282,11 @@ def test_r2516_signal_card_mentions_top20_breakout():
     body = s[i:i + 4000]
     assert "const bk=!!(x&&x.rank<=20&&HIST&&scrPat(s,'brk'))" in body
     assert "if(bk)why.push(" in body and "if(bk)risks.push(" in body
+
+
+def test_r2517_breakout_edge_said_to_be_an_up_market_one():
+    s = HTML
+    assert "up:2.33,up10:1.24,dn:1.03,dn10:1.33,dnLoss:3" in s
+    assert "function fcBear(){return !!(typeof DATA!=='undefined'&&DATA&&DATA.regime==='bear')}" in s
+    assert "if(bk&&fcBear())risks.push(" in s
+    assert "الميزة دي كانت لما السوق فوق متوسط 50 يوم" in s
