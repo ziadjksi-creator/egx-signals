@@ -37,6 +37,12 @@ cond = {
     "calm": (ATR / C) < 0.03,
     "liq": val.rolling(20, min_periods=10).mean() >= 5e6,
     "vol": val / val.shift(1).rolling(20, min_periods=10).mean() >= 2,
+    # 2.51: the opportunity scanner's three price patterns, built from closes exactly as the page builds them
+    "brk": (C >= C.rolling(20, min_periods=20).max()) & (C > C.shift(1)),
+    "pull": (C > C.rolling(50, min_periods=50).mean()) & (C.rolling(20, min_periods=20).mean() > C.rolling(50, min_periods=50).mean())
+            & ((C / C.rolling(20, min_periods=20).mean() - 1).abs() <= 0.02),
+    "turn": (C.rolling(20, min_periods=20).mean() > C.rolling(50, min_periods=50).mean())
+            & (C.rolling(20, min_periods=20).mean().shift(5) <= C.rolling(50, min_periods=50).mean().shift(5)),
 }
 ok = C.notna() & val.rolling(20, min_periods=10).mean().gt(0)
 out = {"notes": notes, "from": str(C.index[0].date()), "to": str(C.index[-1].date()), "conds": {}}
@@ -62,3 +68,4 @@ for h in (5, 20):
                       "years": yrs, "pos_years": sum(1 for v in yrs.values() if v > 0), "n_years": len(yrs)}
         print(k, h, json.dumps(r[f"h{h}"]), flush=True)
 save("screen_hist.json", out)
+
