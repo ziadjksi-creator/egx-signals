@@ -1,17 +1,17 @@
 {
  "version": "2.40.9",
- "generated_at": "2026-12-22T05:26:05Z",
+ "generated_at": "2026-12-22T07:53:02Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
  "regime": "bear",
- "session": "closed",
- "final": true,
+ "session": "open",
+ "final": false,
  "bar_date": "2026-12-21",
  "health": {
   "asked": 168,
   "got": 168,
-  "from_tv": 23,
+  "from_tv": 24,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,7 +25,6 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
-   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -41,7 +40,7 @@
   "stale_days": 1,
   "stale_sessions": 0,
   "source_check": {
-   "compared": 23,
+   "compared": 24,
    "mismatch": [],
    "tol_pct": 2.0,
    "blocked": 0
@@ -137,12 +136,6 @@
    {
     "date": "2025-10-05",
     "ratio": 0.2
-   }
-  ],
-  "GTWL.CA": [
-   {
-    "date": "2026-11-29",
-    "ratio": 0.333333
    }
   ],
   "HDBK.CA": [
@@ -9182,40 +9175,76 @@
   ]
  },
  "levels": {
-  "CCAP.CA": {
-   "support": 5.55,
-   "resistance": 5.9,
+  "LCSW.CA": {
+   "support": 32.12,
+   "resistance": 33.9,
    "pivot": {
-    "p": 5.567,
-    "r1": 5.883,
-    "s1": 5.233
+    "p": 32.36,
+    "r1": 35.0,
+    "s1": 27.35
    },
-   "poc": 6.067,
-   "beta": 0.85,
-   "rs_pct": -12.2
+   "poc": 33.832,
+   "beta": 0.64,
+   "rs_pct": 9.2
   },
-  "SNFC.CA": {
-   "support": 11.72,
+  "MPCI.CA": {
+   "support": 294.2,
+   "resistance": 326.0,
+   "pivot": {
+    "p": 293.58,
+    "r1": 307.15,
+    "s1": 268.16
+   },
+   "poc": 318.24,
+   "beta": 1.75,
+   "rs_pct": -13.7
+  },
+  "ARAB.CA": {
+   "support": 0.258,
    "resistance": null,
    "pivot": {
-    "p": 12.173,
-    "r1": 12.627,
-    "s1": 11.907
+    "p": 0.277,
+    "r1": 0.295,
+    "s1": 0.26
    },
-   "poc": 11.221,
-   "beta": 0.39,
-   "rs_pct": 13.8
+   "poc": 0.252,
+   "beta": 1.03,
+   "rs_pct": 38.1
   },
-  "KABO.CA": {
-   "support": 7.39,
-   "resistance": 7.74,
+  "COSG.CA": {
+   "support": 1.34,
+   "resistance": 1.36,
    "pivot": {
-    "p": 7.037,
-    "r1": 7.263,
-    "s1": 6.673
+    "p": 1.28,
+    "r1": 1.32,
+    "s1": 1.22
    },
-   "poc": 7.419,
-   "beta": 1.36,
+   "poc": 1.418,
+   "beta": 1.93,
+   "rs_pct": -12.4
+  },
+  "MASR.CA": {
+   "support": 6.0,
+   "resistance": 6.8,
+   "pivot": {
+    "p": 6.0,
+    "r1": 6.15,
+    "s1": 5.71
+   },
+   "poc": 7.01,
+   "beta": 1.55,
+   "rs_pct": -12.0
+  },
+  "ASCM.CA": {
+   "support": 44.25,
+   "resistance": 50.4,
+   "pivot": {
+    "p": 48.243,
+    "r1": 51.787,
+    "s1": 41.617
+   },
+   "poc": 56.293,
+   "beta": 1.96,
    "rs_pct": -10.0
   },
   "ETRS.CA": {
@@ -9230,78 +9259,6 @@
    "beta": 0.86,
    "rs_pct": 17.3
   },
-  "LCSW.CA": {
-   "support": 32.12,
-   "resistance": 33.9,
-   "pivot": {
-    "p": 32.36,
-    "r1": 35.0,
-    "s1": 27.35
-   },
-   "poc": 33.832,
-   "beta": 0.64,
-   "rs_pct": 9.2
-  },
-  "COSG.CA": {
-   "support": 1.34,
-   "resistance": 1.36,
-   "pivot": {
-    "p": 1.28,
-    "r1": 1.32,
-    "s1": 1.22
-   },
-   "poc": 1.418,
-   "beta": 1.93,
-   "rs_pct": -12.4
-  },
-  "ASCM.CA": {
-   "support": 44.25,
-   "resistance": 50.4,
-   "pivot": {
-    "p": 48.243,
-    "r1": 51.787,
-    "s1": 41.617
-   },
-   "poc": 56.293,
-   "beta": 1.96,
-   "rs_pct": -10.0
-  },
-  "EBSC.CA": {
-   "support": 1.51,
-   "resistance": 1.68,
-   "pivot": {
-    "p": 1.607,
-    "r1": 1.703,
-    "s1": 1.463
-   },
-   "poc": 1.521,
-   "beta": 1.94,
-   "rs_pct": -10.8
-  },
-  "ARAB.CA": {
-   "support": 0.258,
-   "resistance": null,
-   "pivot": {
-    "p": 0.277,
-    "r1": 0.295,
-    "s1": 0.26
-   },
-   "poc": 0.252,
-   "beta": 1.03,
-   "rs_pct": 38.1
-  },
-  "NIPH.CA": {
-   "support": 209.0,
-   "resistance": 242.0,
-   "pivot": {
-    "p": 221.703,
-    "r1": 233.407,
-    "s1": 200.907
-   },
-   "poc": 282.984,
-   "beta": 1.61,
-   "rs_pct": -24.7
-  },
   "MPRC.CA": {
    "support": 27.0,
    "resistance": 33.324,
@@ -9313,18 +9270,6 @@
    "poc": 39.265,
    "beta": 1.77,
    "rs_pct": -17.2
-  },
-  "MASR.CA": {
-   "support": 6.0,
-   "resistance": 6.8,
-   "pivot": {
-    "p": 6.0,
-    "r1": 6.15,
-    "s1": 5.71
-   },
-   "poc": 7.01,
-   "beta": 1.55,
-   "rs_pct": -12.0
   },
   "KZPC.CA": {
    "support": 8.51,
@@ -9338,17 +9283,53 @@
    "beta": 1.42,
    "rs_pct": -27.9
   },
-  "MPCI.CA": {
-   "support": 294.2,
-   "resistance": 326.0,
+  "NIPH.CA": {
+   "support": 209.0,
+   "resistance": 242.0,
    "pivot": {
-    "p": 293.58,
-    "r1": 307.15,
-    "s1": 268.16
+    "p": 221.703,
+    "r1": 233.407,
+    "s1": 200.907
    },
-   "poc": 318.24,
-   "beta": 1.75,
-   "rs_pct": -13.7
+   "poc": 282.984,
+   "beta": 1.61,
+   "rs_pct": -24.7
+  },
+  "CCAP.CA": {
+   "support": 5.55,
+   "resistance": 5.9,
+   "pivot": {
+    "p": 5.567,
+    "r1": 5.883,
+    "s1": 5.233
+   },
+   "poc": 6.067,
+   "beta": 0.85,
+   "rs_pct": -12.2
+  },
+  "EBSC.CA": {
+   "support": 1.51,
+   "resistance": 1.68,
+   "pivot": {
+    "p": 1.607,
+    "r1": 1.703,
+    "s1": 1.463
+   },
+   "poc": 1.521,
+   "beta": 1.94,
+   "rs_pct": -10.8
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": null,
+   "pivot": {
+    "p": 12.173,
+    "r1": 12.627,
+    "s1": 11.907
+   },
+   "poc": 11.221,
+   "beta": 0.39,
+   "rs_pct": 13.8
   },
   "OIH.CA": {
    "support": 1.46,
@@ -9361,6 +9342,18 @@
    "poc": 1.792,
    "beta": 1.33,
    "rs_pct": -23.1
+  },
+  "KABO.CA": {
+   "support": 7.39,
+   "resistance": 7.74,
+   "pivot": {
+    "p": 7.037,
+    "r1": 7.263,
+    "s1": 6.673
+   },
+   "poc": 7.419,
+   "beta": 1.36,
+   "rs_pct": -10.0
   }
  },
  "market_extra": {
@@ -9700,11 +9693,6 @@
     "symbol": "COMI.CA",
     "p20": -0.0,
     "obv20": -16.3
-   },
-   {
-    "symbol": "GTWL.CA",
-    "p20": -3.5,
-    "obv20": -15.1
    }
   ],
   "unusual_volume": [
@@ -9816,25 +9804,25 @@
    {
     "key": "EGP=X",
     "ar": "الدولار بالجنيه",
-    "last": 53.91,
-    "d1": 2.44,
+    "last": 53.9,
+    "d1": 2.42,
     "d20": -0.6,
     "date": "2026-12-22"
    },
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3622.8,
-    "d1": -0.36,
-    "d20": -0.8,
+    "last": 3611.0,
+    "d1": -0.68,
+    "d20": -1.1,
     "date": "2026-12-22"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 88.33,
-    "d1": -2.52,
-    "d20": -1.2,
+    "last": 88.71,
+    "d1": -2.1,
+    "d20": -0.7,
     "date": "2026-12-22"
    }
   ]
@@ -9876,9 +9864,9 @@
    },
    {
     "symbol": "GTWL.CA",
-    "mom_pct": 174.7,
+    "mom_pct": 168.1,
     "price": 41.56,
-    "sma200": 35.811
+    "sma200": 37.195
    },
    {
     "symbol": "ICFC.CA",
@@ -10228,9 +10216,9 @@
      "count": 3
     },
     {
-     "name": "rising_wedge",
-     "ar": "الوتد الصاعد",
-     "count": 3
+     "name": "dark_cloud_cover",
+     "ar": "الغطاء السحابي الداكن",
+     "count": 2
     }
    ]
   },
@@ -10304,7 +10292,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 30.3,
+     "score": 30.4,
      "bear_recent_ar": [],
      "adv": 71333492
     },
@@ -10360,7 +10348,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 45.6,
+     "score": 45.7,
      "bear_recent_ar": [
       "الوتد الصاعد"
      ],
@@ -10417,7 +10405,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12940,
-     "score": 52.1,
+     "score": 52.2,
      "bear_recent_ar": [],
      "adv": 26630982
     },
@@ -10521,7 +10509,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 11.6,
+     "score": 11.7,
      "bear_recent_ar": [],
      "adv": 27304903
     },
@@ -10547,7 +10535,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 23.4,
+     "score": 23.5,
      "bear_recent_ar": [],
      "adv": 26195290
     },
@@ -10623,7 +10611,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 19.4,
+     "score": 19.5,
      "bear_recent_ar": [],
      "adv": 21312772
     },
@@ -10917,10 +10905,10 @@
       "pb_n": 27
      },
      "insight": {
-      "know": 90,
+      "know": 89,
       "parts": {
        "history": 25,
-       "liquidity": 24,
+       "liquidity": 23,
        "clean": 15,
        "fundamentals": 6,
        "signals": 20
@@ -10936,9 +10924,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أخبار مؤثرة تخص الشركة نفسها الفترة دي.",
+      "summary": "مفيش أي أخبار جوهرية تخص السهم الفترة دي، معظمها بيانات عامة وتداولات.",
       "date": null,
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 49,
      "conf_ref": 50,
@@ -11008,7 +10996,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 30.3,
+     "score": 30.4,
      "bear_recent_ar": [],
      "adv": 71333492,
      "action": "راقب",
@@ -11152,9 +11140,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أي عناوين أخبار متاحة للشركة.",
+      "summary": "مفيش أخبار مسجلة للشركة خلال الأسبوع ده.",
       "date": null,
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11224,7 +11212,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 45.6,
+     "score": 45.7,
      "bear_recent_ar": [
       "الوتد الصاعد"
      ],
@@ -11265,9 +11253,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "الأخبار المتاحة تقتصر على تقارير بحثية ومعلومات عن كبار الملاك.",
+      "summary": "الأخبار المتاحة عبارة عن تحديثات لكبار الملاك والتقارير البحثية العادية.",
       "date": null,
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11379,10 +11367,10 @@
       "real_cost": true
      },
      "news": {
-      "score": 0.8,
-      "summary": "القلعة رفعت حصتها غير المباشرة في المصرية للتكرير بصفقة استحواذ بدفعة أولى 203 مليون دولار.",
-      "date": "2026-12-21",
-      "at": "2026-12-22T03:11:25+00:00"
+      "score": 0.7,
+      "summary": "القلعة رفعت حصتها غير المباشرة في المصرية للتكرير إلى 27.1% بعد إتمام صفقة استحواذ بدفعة أولى 203 مليون دولار.",
+      "date": "2026-12-22",
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 49,
      "conf_ref": 44,
@@ -11451,7 +11439,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12940,
-     "score": 52.1,
+     "score": 52.2,
      "bear_recent_ar": [],
      "adv": 26630982,
      "action": "راقب",
@@ -11490,9 +11478,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "الأخبار المتاحة عبارة عن بيانات ومفكرة شركات ومؤشرات مالية عادية.",
+      "summary": "الأخبار المتاحة مقتصرة على مفكرة الشركات والمؤشرات المالية من غير تفاصيل جديدة.",
       "date": null,
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11803,9 +11791,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "الأخبار المتاحة عبارة عن تحديثات الدعم والمقاومة للسهم فقط.",
+      "summary": "الخبر المتاح متعلق بسعر الدعم والمقاومة الفني للسهم بس من غير أخبار تشغيلية.",
       "date": null,
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11872,7 +11860,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 11.6,
+     "score": 11.7,
      "bear_recent_ar": [],
      "adv": 27304903,
      "action": "راقب",
@@ -11977,7 +11965,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.0,
      "hist_trades": 11625,
-     "score": 23.4,
+     "score": 23.5,
      "bear_recent_ar": [],
      "adv": 26195290,
      "action": "راقب",
@@ -12223,9 +12211,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "الأخبار المتاحة عبارة عن بيانات وقوائم مالية ومفكرة شركات روتينية.",
+      "summary": "مفيش أي أخبار مسجلة للشركة خلال الفترة دي.",
       "date": null,
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
      "conf": 45,
      "conf_ref": 46,
@@ -12290,7 +12278,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.9,
      "hist_trades": 5468,
-     "score": 19.4,
+     "score": 19.5,
      "bear_recent_ar": [],
      "adv": 21312772,
      "action": "راقب",
@@ -12433,12 +12421,12 @@
       "real_cost": true
      },
      "news": {
-      "score": -0.9,
-      "summary": "إيجيترانس جالها عرض استحواذ من أفريكا جلوبال مع نية للشطب الاختياري من البورصة.",
+      "score": 0.8,
+      "summary": "فيه عرض استحواذ من أفريكا جلوبال على إيجيترانس مع تحركات للشطب الاختياري من البورصة بشرط موافقة الإدارة.",
       "date": "2026-12-21",
-      "at": "2026-12-22T03:11:25+00:00"
+      "at": "2026-12-22T07:53:02+00:00"
      },
-     "conf": 38,
+     "conf": 51,
      "conf_ref": 46,
      "conf_real": true,
      "beats_pct": 32,
@@ -12459,9 +12447,9 @@
      ],
      "conf_base": 45,
      "conf_notes": [
-      "-7 الأخبار"
+      "+6 الأخبار"
      ],
-     "conf_rank": 39,
+     "conf_rank": 52,
      "committee": {
       "votes": [
        {
@@ -12797,6 +12785,7 @@
   "GGRN.CA: from TradingView (444 bars)",
   "GOUR.CA: from TradingView (210 bars)",
   "GPIM.CA: from TradingView (520 bars)",
+  "GTWL.CA: from TradingView (520 bars)",
   "KORA.CA: from TradingView (133 bars)",
   "KRDI.CA: from TradingView (520 bars)",
   "NARE.CA: from TradingView (520 bars)",
@@ -12808,7 +12797,7 @@
   "TYCN.CA: from TradingView (520 bars)",
   "VALU.CA: from TradingView (367 bars)",
   "VLMRA.CA: from TradingView (520 bars)",
-  "today's bar from TradingView for 145 stocks (Yahoo not out yet)"
+  "today's bar from TradingView for 144 stocks (Yahoo not out yet)"
  ],
  "kb_date": "2026-12-22T05:18:42Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
