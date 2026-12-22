@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"]];
-const UI_VERSION='2.40.8';
+const CHANGES=[["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"], ["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"]];
+const UI_VERSION='2.40.9';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -2027,9 +2027,9 @@ async function renderHouse(){
   const st={pending:['⏳','مستنية المراجعة'],accepted:['✅','اتقبلت'],testing:['🧪','بتتجرب في الظل'],rejected:['❌','اترفضت'],noted:['📌','ملاحظة اتسجلت']};
   let HT='a';try{HT=store.get('htab','a')||'a'}catch(e){}
   $('hpanel').innerHTML=`
-   <div class="htabs" id="htabs">${[['a','👔 شادي'],['b','🌙 شاديه'],['c','📅 يومه'],['d','📚 مذاكرته'],['e','💡 أفكاره'],['f','🤝 الفريق']].map(([k,t])=>`<button class="htab${HT===k?' on':''}" data-t="${k}">${t}</button>`).join('')}</div><div class="hs" data-k="a">
+   <div class="htabs" id="htabs">${[['a','👔 شادي'],['b','🌙 شاديه'],['c','📅 يومه'],['d','📚 مذاكرته'],['e','💡 أفكاره'],['f','🤝 الفريق']].map(([k,t])=>`<button class="htab${HT===k?' on':''}" data-t="${k}">${t}</button>`).join('')}</div><div class="hs" data-k="a">${teamMind('شادي')}
    ${(EMP.messages||[]).filter(m=>!/[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]/.test(m.text||'')).length?`<div class="glass note msgs">${EMP.messages.filter(m=>!/[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]/.test(m.text||'')).slice(-3).reverse().map(m=>`<div class="cm a" style="max-width:100%"><small class="m">💬 شادي • ${esc(m.date)}</small><br>${esc(m.text)}</div>`).join('')}</div>`:''}
-   </div><div class="hs" data-k="b">${shadiaCard()}${mindBox()}</div><div class="hs" data-k="a">
+   </div><div class="hs" data-k="b">${shadiaCard()}${teamMind('شاديه')}${mindBox()}</div><div class="hs" data-k="a">
    <div class="glass note"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-family:var(--disp);font-size:16px">شادي • ${esc(lv.title||'')}</b><span class="m ltr">${L(lv.xp||0)} XP</span></div>
     <div class="xpb"><i style="width:${pct}%"></i></div><div class="m" style="font-size:12px">${lv.next_title?`فاضل ${L((lv.to||0)-(lv.xp||0))} نقطة ويبقى ${esc(lv.next_title)}`:'وصل لأعلى مستوى'} • النقط بييجي بس من شغل حقيقي</div>
     <div class="trs">${(EMP.traits||[]).map(t=>`<div><span>${esc(t.name)}</span><div class="xpb sm"><i style="width:${t.v}%"></i></div><small>${esc(t.why)}</small></div>`).join('')}</div>${brainsLine()}</div>
