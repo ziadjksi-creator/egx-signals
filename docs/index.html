@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"]];
-const UI_VERSION='2.40.5';
+const CHANGES=[["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"]];
+const UI_VERSION='2.40.6';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1265,7 +1265,7 @@ function mfCard(x,main){if(!x)return '';const nm=arName(x.s)||name(x.s),now=live
    ${K.stop&&main?`<div class="m mfs">لو دخلت: وقف خسارة عند ${L(f(K.stop))} (${L(sgp(-K.risk_pct,1))}) وهدف أول ${L(f(K.target))} (${L(sgp(K.gain_pct,1))})</div>`:''}
    <button class="lnk mft" data-trk="${esc(x.s)}">${FC&&FC.tonight&&fcTrkOn(x.s,FC.tonight.date)?'📌 بتتابعه في صفقاتي':'📌 تابعه في صفقاتي'}</button></div>`}
 function mfStatus(p){if(!p)return '';if(p.r5!=null){const x=p.r5-p.m5;return `<span class="mfst ${x>0?'ok':'no'}">${x>0?'✓ سبق السوق':'✗ ورا السوق'} ${L(sgp(x,1))}</span>`}
-  if(p.r1!=null)return `<span class="mfst">بعد جلسة ${L(sgp(p.r1,1))}، شغال</span>`;return '<span class="mfst">لسه</span>'}
+  if(p.now!=null&&p.r1!=null)return `<span class="mfst ${p.now>0?'ok':p.now<0?'no':''}">لحد دلوقتي ${L(sgp(p.now,1))}</span>`;return '<span class="mfst">لسه</span>'}
 function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON('myfield.json').then(d=>{if(d&&d.today){MF=d;renderDash()}})}return ''}
   const T=MF.today,S=MF.study||{},R=MF.record||{},sm=S.main||{},days=(MF.days||[]).slice().reverse(),all=store.get('mf_all','')==='1',rows=all?days:days.slice(0,5);
   const live=R.main5;
