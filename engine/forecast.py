@@ -654,6 +654,29 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
     return model, rep
 
 
+# 2.50: "why this number" for the 5-session model. Each measure in turn is set to the day's middle value (0 for the
+# ranked measures) for every stock, and the change in the score is that measure's push for that stock (occlusion).
+# The 3 biggest pushes are kept with the stock's own value, so the page can say "fell a lot over the last month,
+# which lifts the forecast". Market-wide measures are left out (the same for every stock). What the model weighs,
+# not a proven cause.
+def explain(m, A, sc, feats, k=3):
+    skip = set(nextday.MKT_FEATS)
+    js = [j for j, c in enumerate(feats) if c not in skip]
+    if not js or len(A) == 0:
+        return None
+    n = len(A)
+    big = np.repeat(A[None, :, :], len(js), axis=0)
+    for t_, j in enumerate(js):
+        big[t_, :, j] = 0.0
+    alt = predict(m, big.reshape(-1, A.shape[1])).reshape(len(js), n)
+    push = sc[None, :] - alt
+    out = []
+    for i in range(n):
+        o = np.argsort(-np.abs(push[:, i]))[:k]
+        out.append([[feats[js[t_]], round(float(push[t_, i]), 4), round(float(A[i, js[t_]]), 3)] for t_ in o if abs(push[t_, i]) > 1e-6])
+    return out
+
+
 def today(model, frames, rep=None, day=None, X=None, prices=None):
     """Tonight's numbers for every liquid stock: per horizon the centre, 80% and 50% ranges (in %, and as prices),
     the chance of a rise, and the record's real coverage next to them."""
@@ -672,11 +695,14 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         return []
     A = T[fc].to_numpy()
     out = {s: {"s": s} for s in T.index}
+    why = None
     for hk, hm in model["horizons"].items():
         h = int(hk)
         if not hm.get("model") or not hm.get("map"):
             continue
         sc = predict(hm["model"], A)
+        if h == 5:
+            why = explain(hm["model"], A, sc, fc)
         h1m = model["horizons"].get("1") or {}
         if h == 5 and hm.get("blend1") and h1m.get("model") and h1m.get("kind", hm.get("kind")) == hm.get("kind"):
             d0 = pd.Index([last] * len(sc))
@@ -716,6 +742,10 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         x["sig"] = round(float(row["sig"]) * 100, 2)
         if "tier" in row and row["tier"] == row["tier"]:
             x["lim"] = int(round(float(row["tier"]) * 100))   # 2.15: the stock's daily price band (5, 10 or 20%)
+    if why is not None:
+        for i, s in enumerate(T.index):
+            if why[i]:
+                out[s]["why"] = why[i]
     res = [x for x in out.values() if "h5" in x or "h1" in x]
     res.sort(key=lambda x: (-(x.get("h5", {}).get("score", -9)), -(x.get("h5", {}).get("avg", -99))))
     for i, x in enumerate(res):

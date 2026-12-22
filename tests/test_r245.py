@@ -174,3 +174,21 @@ def test_month_forecast_is_booked_and_judged_after_20_sessions():
     assert st["live"]["h20_n"] == 25 and st["live"]["up20_said"] == 60.0
     st2 = fc.judge(fc.log({}, str(idx[25].date()), preds), frames)   # only 14 sessions later: not judged yet
     assert not st2["days"][0].get("h20_done") and st2["live"]["h20_n"] == 0
+
+
+def test_explain_gives_three_pushes_per_stock_without_market_measures():
+    import numpy as np
+    from engine import forecast as fc
+    from engine import nextday
+    feats = ["roc20", "r1", "mkt_r1", "liq"]
+    rng = np.random.default_rng(1)
+    A = rng.uniform(-0.5, 0.5, (40, 4))
+    y = A[:, 0] * 2 - A[:, 1] + A[:, 2] * 3
+    m = fc.fit_lin(A, y)
+    sc = fc.predict(m, A)
+    w = fc.explain(m, A, sc, feats)
+    assert len(w) == 40 and all(len(r) <= 3 for r in w)
+    assert all(k in feats and k not in nextday.MKT_FEATS for r in w for k, _, _ in r)
+    top = max(range(40), key=lambda i: abs(A[i, 0]))
+    assert w[top][0][0] == "roc20" and np.sign(w[top][0][1]) == np.sign(A[top, 0])
+    assert "${fcWhy(x)}" in HTML and all(f"{k}:[" in HTML for k in ("roc20", "rmom60", "d_hi250"))
