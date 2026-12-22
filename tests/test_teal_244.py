@@ -56,3 +56,15 @@ def test_myfield_shows_the_forecast_card_and_one_tap_opens_once():
     assert 'class="fcl mffc"' in b and "fcRow(fx,'5'" in b
     assert "e.target.closest('.fcr'))return;" in HTML
     assert '<g class="pxh" style="display:none">' in HTML   # svg ignores the hidden attribute
+
+
+def test_every_stock_has_a_follow_switch_2445():
+    for k in ("function followBtn(", "function isFav(", "function followCount(", "${followBtn(s,'big')}"):
+        assert k in HTML, k
+    rows = HTML[HTML.index("function stkList("):]
+    rows = rows[: rows.index("\nfunction ")]
+    assert "${followBtn(s)}" in rows and '<div class="str stl" role="button"' in rows   # no button inside a button
+    assert 'class="srow" data-stk="${s}"><div>${followBtn(s)}' in HTML
+    mine = HTML[HTML.index("function stkRows("):]
+    assert "favList()" in mine[: mine.index("\nfunction ")]   # followed stocks show in «بتتابعها»
+    assert 'id="favB"' not in HTML

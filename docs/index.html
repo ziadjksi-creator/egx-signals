@@ -851,6 +851,11 @@ body{background:radial-gradient(130% 42% at 100% 0%,#0b2c2d 0%,var(--bg) 60%) no
 .pxs{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;color:var(--m);margin-top:8px}.pxs b{font-size:14px}.pxs b.up{color:var(--g)}.pxs b.dn{color:var(--r)}
 .mffc+.mfk{grid-template-columns:1fr 1fr}.mffc{margin:10px 0 8px}.mffc .fcr{margin:0;background:var(--s2)}
 #v-mkt .srow{content-visibility:auto;contain-intrinsic-size:auto 61px}
+.flw{display:block;width:100%;min-height:44px;margin:10px 0 2px;border-radius:14px;border:1px solid var(--au);background:transparent;color:var(--au);font:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:background .2s,color .2s}
+.flw.on{background:var(--au);color:var(--atx)}
+.stf{flex:none;width:40px;height:40px;min-width:40px;border:0;border-radius:50%;background:transparent;color:var(--m);font-size:20px;line-height:1;cursor:pointer;display:inline-grid;place-items:center;transition:transform .2s var(--spring),color .2s}
+.stf.on{color:#ffc94d}.stf:active{transform:scale(.85)}
+.srow .stf{width:36px;height:36px;min-width:36px;font-size:17px;vertical-align:middle;margin-inline-end:2px}
 @media(max-width:1023px){
  nav{inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:26px;border:1px solid var(--line2);background:rgba(10,36,37,.96);box-shadow:0 14px 34px -14px rgba(0,0,0,.8)}
  nav button{min-height:58px;gap:2px;font-size:11px}
@@ -965,8 +970,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."]];
-const UI_VERSION='2.44.4';
+const CHANGES=[["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."]];
+const UI_VERSION='2.44.5';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1404,7 +1409,7 @@ async function renderDash(){
   // 2.34.1: your own record on the forecasts you pinned, one line under the list (from صفقاتي)
   let trk='';try{const A=fcTrkUpdate(),dn=A.filter(t=>t.r5),inN=dn.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length,op=A.length-dn.length;
     if(A.length)trk=`<button class="glass drow" data-go="mine"><span class="mi">📌</span><span class="mt"><b>توقعات بتتابعها: ${dn.length?`${L(inN)} من ${L(dn.length)} وقعوا جوه المدى`:`${L(op)} لسه بيتحكم عليهم`}</b><small>${dn.length&&op?`و${L(op)} لسه بيتحكم عليهم • `:''}المفروض حوالي 8 من 10 تقع جوه المدى</small></span><span class="ch">‹</span></button>`}catch(e){}
-  const qa=`<div class="qa"><button data-go="fc">🔮 التوقعات<i>‹</i></button><button data-go="mine">📌 بتتابعها ${L(fcTrk().length)}<i>‹</i></button></div>`;
+  const qa=`<div class="qa"><button data-go="fc">🔮 التوقعات<i>‹</i></button><button data-stbgo="mine">📌 بتتابعها <span data-qfol>${L(followCount())}</span><i>‹</i></button></div>`;
   el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${qa}${myField()}${stkTabs()}${fcard}${trk}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
   el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
   el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
@@ -1440,12 +1445,12 @@ function stkRows(k){const Qs=(DATA&&DATA.quotes)||{},has=s=>Qs[s]&&Qs[s].change_
   else if(k==='dn')a=Object.keys(Qs).filter(s=>has(s)&&Qs[s].change_pct<0).sort((x,y)=>Qs[x].change_pct-Qs[y].change_pct);
   else if(k==='news'){const seen=new Set();try{for(const h of newsAll()){if(Date.now()-new Date(h.at).getTime()>864e5)continue;const s=/\./.test(h.s)?h.s:h.s+'.CA';if(!seen.has(s)){seen.add(s);a.push(s)}}}catch(e){}
     a.sort((x,y)=>Math.abs((Qs[y]||{}).change_pct||0)-Math.abs((Qs[x]||{}).change_pct||0))}
-  else{const seen=new Set();for(const t of fcTrk()){const s=/\./.test(t.s)?t.s:t.s+'.CA';if(!seen.has(s)){seen.add(s);a.push(s)}}}
+  else{const seen=new Set();for(const f_ of favList()){if(!seen.has(f_)){seen.add(f_);a.push(f_)}}for(const t of fcTrk()){const s=/\./.test(t.s)?t.s:t.s+'.CA';if(!seen.has(s)){seen.add(s);a.push(s)}}}
   return a}
 function stkList(k){if(!NAMES&&!stkList._n){stkList._n=1;loadNames().then(()=>{const b=document.querySelector('.stb .stbl');if(b)b.innerHTML=stkList(store.get('stb','up'))}).catch(()=>{})}
   const all=stkRows(k),n=store.get('stb_all','')==='1'?20:5,a=all.slice(0,n);
-  if(!a.length)return `<div class="ste">${k==='mine'?'لسه مش بتتابع أي سهم. من التوقعات دوس 📌 تابعه.':k==='news'?'مفيش سهم عليه خبر في آخر 24 ساعة.':'مفيش أسعار للجلسة دي لسه.'}</div>`;
-  return a.map((s,i)=>`<button class="str stl" style="animation-delay:${i*35}ms" data-stk="${esc(s)}">${stkLogo(s)}<span class="nm"><b>${esc(arName(s)||tk(s))}</b><small class="ltr">${esc(tk(s))}</small></span>${mvPill(s,null)||'<span class="m">—</span>'}</button>`).join('')
+  if(!a.length)return `<div class="ste">${k==='mine'?'لسه مش بتتابع أي سهم. دوس ☆ جنب أي سهم، أو «تابع السهم ده» في صفحته.':k==='news'?'مفيش سهم عليه خبر في آخر 24 ساعة.':'مفيش أسعار للجلسة دي لسه.'}</div>`;
+  return a.map((s,i)=>`<div class="str stl" role="button" tabindex="0" style="animation-delay:${i*35}ms" data-stk="${esc(s)}">${stkLogo(s)}<span class="nm"><b>${esc(arName(s)||tk(s))}</b><small class="ltr">${esc(tk(s))}</small></span>${mvPill(s,null)||'<span class="m">—</span>'}${followBtn(s)}</div>`).join('')
    +(all.length>5?`<button class="lnk" data-stball="1">${n>5?'أقل':'أكتر ('+L(Math.min(20,all.length))+')'}</button>`:'')}
 function stkTabs(){if(!DATA||!DATA.quotes)return '';const T=[['up','الأكتر طلوع'],['dn','الأكتر نزول'],['news','عليها خبر'],['mine','بتتابعها']];let k=store.get('stb','up');if(!T.some(t=>t[0]===k))k='up';
   return `<div class="stb"><div class="stbh"><h4>الأسهم</h4><button class="lnk" data-go="mkt">الكل (${L(Object.keys(DATA.quotes).length)}) ‹</button></div>
@@ -1455,7 +1460,9 @@ function bindStkTabs(el){const box=el.querySelector('.stb');if(!box)return;
   box.onclick=e=>{const t=e.target.closest('[data-stb]'),r=e.target.closest('.str'),m=e.target.closest('[data-stball]');
     if(t){buzz();const k=t.dataset.stb;store.set('stb',k);box.querySelectorAll('[data-stb]').forEach(b=>{const on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});box.querySelector('.stbl').innerHTML=stkList(k);return}
     if(m){buzz();store.set('stb_all',store.get('stb_all','')==='1'?'':'1');box.querySelector('.stbl').innerHTML=stkList(store.get('stb','up'));return}
-    if(r){buzz();openStock(r.dataset.stk)}}}
+    if(r){buzz();openStock(r.dataset.stk)}};
+  box.onkeydown=e=>{const r=e.target.closest&&e.target.closest('.str');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openStock(r.dataset.stk)}};
+  const q=el.querySelector('[data-stbgo]');if(q)q.onclick=()=>{buzz();store.set('stb','mine');box.querySelectorAll('[data-stb]').forEach(b=>{const on=b.dataset.stb==='mine';b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});box.querySelector('.stbl').innerHTML=stkList('mine');box.scrollIntoView({behavior:'smooth',block:'start'})}}
 /* one line on whether the machine is healthy, and who took over if a run failed */
 function healthLine(){const g=(DATA&&DATA.generated_at)||'',on=sessionInfo().on;let m=null,age='';
   try{m=(Date.now()-new Date(g).getTime())/60000;age=m<90?`اتحدّث من ${arN(m,'m',L)}`:m<60*30?`اتحدّث من ${arN(m/60,'h',L)}`:`آخر تحديث من ${arN(m/1440,'d',L)}`}catch(e){}
@@ -3300,8 +3307,9 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   const px=q&&q.price?q.price:S.c,chg=q&&q.change_pct!=null?q.change_pct:S.ch1,F=S.fund||{},favs=favList();
   const p={symbol:s,entry:px,entry_max:px,stop:S.stop,target:S.target};
   const fullAxes=AX.filter(([k])=>F[k]&&F[k][1]);
-  $('sheet-c').innerHTML=`<div class="h" style="padding-left:40px"><div><div class="sym">${tk(s)} <button class="fav" id="favB">${favs.includes(s)?'★':'☆'}</button></div><div class="m">${arName(s)?esc(arName(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')+(name(s)?`<div class="ltr" style="font-size:12px;opacity:.7">${esc(name(s))}</div>`:''):esc(name(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')}</div></div>
+  $('sheet-c').innerHTML=`<div class="h" style="padding-left:40px"><div><div class="sym">${tk(s)}</div><div class="m">${arName(s)?esc(arName(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')+(name(s)?`<div class="ltr" style="font-size:12px;opacity:.7">${esc(name(s))}</div>`:''):esc(name(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')}</div></div>
      <div style="text-align:left"><div class="px">${f(px)}</div>${mvPill(s,chg,{lbl:'النهارده'})}</div></div>
+   ${followBtn(s,'big')}
    <div class="pxc" id="pxc" data-s="${esc(s)}"><div class="pxsk skel"></div></div>
    ${card?`<button class="btn" id="openCard" style="width:100%;margin-top:10px">🎯 السهم ده عليه إشارة من النظام: افتح الكارت</button>`:`<div class="note" style="margin-top:10px;font-size:13px;color:var(--m)">السهم ده مش عليه إشارة من النظام دلوقتي. الأرقام دي للمعرفة، مش توصية.</div>`}
    ${stockSum(s,S,card)}
@@ -3330,7 +3338,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   $('logBuy').onclick=()=>{buzz();fillForm(null,{sym:tk(s),buy:px})};
   bindAlertBox(s,px);
   if($('openCard'))$('openCard').onclick=()=>openSheet(card);
-  $('favB').onclick=()=>{toggleFav(s);$('favB').textContent=favList().includes(s)?'★':'☆';buzz();if($('v-mkt').classList.contains('on'))renderStocks()};sheetNav();
+  sheetNav();
   drawPx(s);if(!HIST)loadHist().then(()=>{const b=$('pxc');if(b&&b.dataset.s===s)drawPx(s)})}
 /* 2.44.1: the price chart at the top of the stock sheet, like the reference picture: an area line with time-frame chips
    (week, month, 3 months, 6 months, year). The closes come from hist.json (a year per stock, loaded the first time a stock
@@ -3381,6 +3389,22 @@ function sheetNav(){const c=$('sheet-c');if(!c)return;const hs=[...c.querySelect
 function favList(){try{return JSON.parse(store.get('favs','[]'))}catch(e){return[]}}
 function toggleFav(s){const a=favList(),i=a.indexOf(s);i>=0?a.splice(i,1):a.push(s);store.set('favs',JSON.stringify(a));syncFavs()}
 function syncFavs(){try{APP&&APP.setFavs&&APP.setFavs(JSON.stringify(favList()))}catch(e){}}
+/* 2.44.5: one follow switch for every stock (زياد: «كل سهم يبقى فيه اختيار إني أحطله متابعة أو لا»). It is the same
+   list the old ☆ kept (favs, which the phone app also uses for its alerts); a stock you follow shows in «بتتابعها» on the
+   home page together with the forecasts you pinned. One delegated listener, so every list gets it without rebinding. */
+function isFav(s){s=String(s||'');s=/\./.test(s)?s:s+'.CA';return favList().includes(s)}
+function followBtn(s,kind){s=/\./.test(s)?s:s+'.CA';const on=isFav(s);
+  return kind==='big'?`<button class="flw${on?' on':''}" data-fav="${esc(s)}" aria-pressed="${on}">${on?'★ بتتابعه • دوس عشان تشيله':'☆ تابع السهم ده'}</button>`
+   :`<button class="stf${on?' on':''}" data-fav="${esc(s)}" aria-pressed="${on}" aria-label="${on?'شيل '+esc(tk(s))+' من المتابعة':'تابع '+esc(tk(s))}">${on?'★':'☆'}</button>`}
+function followCount(){const set=new Set(favList());for(const t of fcTrk())set.add(/\./.test(t.s)?t.s:t.s+'.CA');return set.size}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-fav]');if(!b)return;e.preventDefault();e.stopPropagation();buzz();
+  const s=b.dataset.fav;toggleFav(s);const on=isFav(s);
+  document.querySelectorAll('[data-fav]').forEach(x=>{if(x.dataset.fav!==s)return;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);
+    if(x.classList.contains('flw'))x.textContent=on?'★ بتتابعه • دوس عشان تشيله':'☆ تابع السهم ده';else{x.textContent=on?'★':'☆';x.setAttribute('aria-label',(on?'شيل ':'تابع ')+tk(s)+(on?' من المتابعة':''))}});
+  toast(on?'★ هتلاقيه في «بتتابعها» في الرئيسية':'شلته من المتابعة');
+  const qc=document.querySelector('[data-qfol]');if(qc)qc.textContent=L(followCount());
+  if(store.get('stb','up')==='mine'){const l=document.querySelector('.stb .stbl');if(l)l.innerHTML=stkList('mine')}
+  const vm=$('v-mkt');if(vm&&vm.classList.contains('on')&&typeof renderStocks==='function')setTimeout(renderStocks,0)},true);
 
 /* ---------- the plan calculator ---------- */
 function planFor(sym){store.set('plan_sym',tk(sym));store.set('plan_stop','');store.set('plan_tgt','');store.set('plan_entry','');
@@ -3626,7 +3650,7 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   rows.sort((a,b)=>val(b)-val(a));
   const fv=Object.entries(STK.stocks).filter(([s])=>favs.includes(s));
   const row=([s,S])=>{const q=Q(s),px=q&&q.price?q.price:S.c,ch=q&&q.change_pct!=null?q.change_pct:S.ch1,fs=fundScore(S);
-    return `<div class="srow" data-stk="${s}"><div><span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
+    return `<div class="srow" data-stk="${s}"><div>${followBtn(s)}<span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
      <div class="sq">${mvPill(s,ch,{px})||`<b class="ltr">${f(px)}</b>`}${fs!=null?`<div class="m" style="font-size:12px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
