@@ -108,7 +108,7 @@ def test_month_horizon_in_engine_and_page():
 def test_late_data_redraws_without_waiting_for_the_view():
     for bad in ("if(CURV==='mkt')renderStocks()", "if(CURV==='mine')renderReal()", "if(CURV==='mkt'&&typeof renderMarket"):
         assert bad not in HTML, bad
-    assert "بيحمّل التوقعات…" in HTML
+    assert "بيحمّل البيانات…" in HTML
 
 
 def test_compare_two_stocks_on_the_chart():
@@ -199,3 +199,42 @@ def test_why_labels_follow_how_the_measures_are_built():
     seg = HTML[a:HTML.index("};", a)]
     assert "ma20:['تحت متوسط 20 يوم" in seg and "ma5:['تحت متوسط 5 أيام" in seg   # ma = average / close
     assert "['r1sq','roc5sq'].includes(k)?(v>=0.0625" in HTML
+
+
+def test_signal_card_shows_every_field_and_builds_no_new_rule():
+    a = HTML.index("function sigCard(")
+    seg = HTML[a:HTML.index("function openStock(", a)]
+    for lab in ("'الثقة'", "'الأسباب'", "'المخاطر'", "'يتأكد لو'", "'يتلغي لو'", "'المدة'", "'البيانات'"):
+        assert lab in seg
+    assert "سعر إقفال، مش مباشر" in seg and "مش ضمان" in seg
+    # the kind comes from the same three readings the summary weighs, nothing new
+    assert "fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0" in seg and "sz=card?1:ex.gate_closed?-1:0" in seg
+    assert "${FC?sigCard(s,S,card):" in HTML and "e.outerHTML=sigCard(s,S,card)" in HTML
+    assert "function whyList(x)" in HTML and "const ph=whyPh(k,p,v)" in HTML
+
+
+def test_signal_card_confidence_is_the_nearest_calibration_bin():
+    import json
+    import subprocess
+    a = HTML.index("function sigCal(")
+    fn = HTML[a:HTML.index("\nfunction sigAge(", a)]
+    js = ("const FC={study:{'5':{mkt_ret_pct:0.6,avg_rel:[{said_pct:-0.7,real_pct:-0.5},{said_pct:0.4,real_pct:0.7},{said_pct:1.7,real_pct:1.6}]}}};"
+          + fn + "console.log(JSON.stringify([sigCal(1.5),sigCal(0.1),sigCal(null)]))")
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out[0]["real"] == 1.6 and out[0]["mkt"] == 0.6 and out[1]["real"] == 0.7 and out[2] is None
+
+
+def test_scanner_patterns_match_the_lab_definitions():
+    import json
+    import subprocess
+    a = HTML.index("function scrAvg(")
+    fn = HTML[a:HTML.index("  return false}", a) + len("  return false}")]
+    up = [10 + i * 0.01 for i in range(60)] + [9.9, 10.9]          # a fresh 20-session high
+    turn = [10.0] * 50 + [9.0] * 5 + [12.0] * 7                      # the 20-day average crossed the 50 within 5 sessions
+    js = ("const HIST={a:{c:%s},b:{c:%s},c:{c:[1,2,3]}};" % (json.dumps(up), json.dumps(turn)) + fn
+          + "console.log(JSON.stringify([scrPat('a','brk'),scrPat('b','turn'),scrPat('a','turn'),scrPat('c','brk')]))")
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out == [True, True, False, False]
+    lab = open("tools/lab_screen_hist.py").read()
+    assert '"brk"' in lab and '"pull"' in lab and '"turn"' in lab
+    assert "['brk'," in HTML and "['pull'," in HTML and "['turn'," in HTML

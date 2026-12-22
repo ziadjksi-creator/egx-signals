@@ -836,6 +836,9 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .dmon{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 4px;padding-top:10px;border-top:1px solid var(--line)}.dmt{font-size:13px;font-weight:700;flex-basis:100%}
 .dmb{font:inherit;font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);cursor:pointer;min-height:34px}
 .whyb{padding:12px;margin:8px 0}.why1{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.why1 small{font-size:12px}.whyn{font-size:12px;margin-top:8px}
+.sgc{padding:12px;margin-top:10px}.sgh{display:flex;justify-content:space-between;align-items:center;gap:8px}.sgh b{font-size:15px}
+.sgk{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--s3)}.sg-buy .sgk{background:rgba(34,197,94,.16);color:#4ade80}.sg-off .sgk{background:rgba(244,63,94,.14);color:#fb7185}.sg-watch .sgk{background:rgba(250,204,21,.13);color:#fcd34d}
+.sgs{margin:4px 0 6px}.sgr{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.sgr>span{color:var(--m);font-size:12px}.sgn{font-size:12px;margin-top:6px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -991,8 +994,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.50.2", "تصليح في «ليه النموذج شايفه كده؟»: جملة متوسط 5 و20 يوم كانت معكوسة (الرقم بيتحسب المتوسط على السعر)، وجملة «حركة كبيرة آخر جلسة» بقت تظهر بس لما الحركة فعلًا كبيرة."], ["2.50.1", "توقع الشهر اشتغل: 107 سهم ليهم توقع للـ20 جلسة الجاية. وفي صفحة السهم سطر «💰 لو فضلت شايله شهر» بالجنيه على فلوسك بعد عمولة ثاندر."], ["2.50.0", "جديد في صفحة كل سهم: 🧠 «ليه النموذج شايفه كده؟». أكتر 3 حاجات في أرقام السهم بتحرك توقع الخمس جلسات بتاعه، زي «نازل كتير آخر شهر ⬆️ بيرفع التوقع» أو «بيتحرك أعنف من السوق ⬇️ بيقلل التوقع». اتحسبت بإننا شيلنا كل معلومة لوحدها وشفنا التوقع اتغير قد إيه."], ["2.49.0", "توقع الشهر بقى ليه سجل حقيقي: كل ليلة بيتسجل، وبعد 20 جلسة بيتحكم عليه (السعر وقع جوه المدى ولا لأ، وأعلى 10 كسبوا السوق ولا لأ، وفرصة الطلوع قالت كام وطلع كام). ودراسة: خلط توقع الشهر مع الخمس جلسات بيبوّظ أعلى 10، فكل واحد فيهم بيتعرض لوحده."], ["2.48.1", "جديد في الرئيسية: تحت كارت «أعلى 5 في توقع الخمس جلسات» سطر «🗓️ أعلى 3 في توقع الشهر» (بيظهر أول ما توقع الشهر يشتغل)، وزرار «الكل» بيفتح قايمة الشهر على طول."], ["2.48.0", "جديد في 🔎 فلترة بالشروط: زرار «🔔 نبهني لو سهم جديد حقق الشروط دي». كل ما أسعار جديدة توصل، أي سهم دخل شروطك لأول مرة بيطلعلك عليه تنبيه وعلامة 🆕 في القايمة. وشرط جديد «🗓️ في أعلى 20 توقع شهر» بيظهر أول ما توقع الشهر يشتغل."]];
-const UI_VERSION='2.50.2';
+const CHANGES=[["2.51.0", "بطاقة إشارة لكل سهم (النوع، الثقة من اختبار سنين ما اتدربش عليها، الأسباب، المخاطر، يتأكد ويتلغي إمتى، المدة، وقت ومصدر البيانات) وماسح فرص فيه اختراق ورجوع لمتوسط 20 وقلب اتجاه"], ["2.50.2", "تصليح في «ليه النموذج شايفه كده؟»: جملة متوسط 5 و20 يوم كانت معكوسة (الرقم بيتحسب المتوسط على السعر)، وجملة «حركة كبيرة آخر جلسة» بقت تظهر بس لما الحركة فعلًا كبيرة."], ["2.50.1", "توقع الشهر اشتغل: 107 سهم ليهم توقع للـ20 جلسة الجاية. وفي صفحة السهم سطر «💰 لو فضلت شايله شهر» بالجنيه على فلوسك بعد عمولة ثاندر."], ["2.50.0", "جديد في صفحة كل سهم: 🧠 «ليه النموذج شايفه كده؟». أكتر 3 حاجات في أرقام السهم بتحرك توقع الخمس جلسات بتاعه، زي «نازل كتير آخر شهر ⬆️ بيرفع التوقع» أو «بيتحرك أعنف من السوق ⬇️ بيقلل التوقع». اتحسبت بإننا شيلنا كل معلومة لوحدها وشفنا التوقع اتغير قد إيه."], ["2.49.0", "توقع الشهر بقى ليه سجل حقيقي: كل ليلة بيتسجل، وبعد 20 جلسة بيتحكم عليه (السعر وقع جوه المدى ولا لأ، وأعلى 10 كسبوا السوق ولا لأ، وفرصة الطلوع قالت كام وطلع كام). ودراسة: خلط توقع الشهر مع الخمس جلسات بيبوّظ أعلى 10، فكل واحد فيهم بيتعرض لوحده."], ["2.48.1", "جديد في الرئيسية: تحت كارت «أعلى 5 في توقع الخمس جلسات» سطر «🗓️ أعلى 3 في توقع الشهر» (بيظهر أول ما توقع الشهر يشتغل)، وزرار «الكل» بيفتح قايمة الشهر على طول."]];
+const UI_VERSION='2.51.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3325,6 +3328,44 @@ function stockSum(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.age
     :z.length?'الإشارات مختلفة على السهم ده، فاعتبر أي إشارة فيهم ترجيح ضعيف لوحدها.':'مفيش إشارة واضحة في أي اتجاه.';
   const rk=x?fcRisk(x,'5'):null;
   return `<div class="glass ssum"><b>الخلاصة</b><div class="m">${parts.join(' • ')}${rk?` • ${rk[0]} (بيتحرك عادة ±${rk[2].toFixed(1)}% في 5 جلسات)`:''}</div><div class="m">${verdict}</div></div>`}
+/* 2.51.0: «بطاقة الإشارة» — every reading the stock page already has, laid out the way a signal should be read:
+   what kind it is, how far the numbers back it, why, what can go wrong, what confirms it, what cancels it, for how long,
+   and how old the data is and where it came from. It builds no new rule: the kind comes from the same three readings the
+   summary weighs (the system's card, the forecast rank, the chart rating); the confidence line is the forecast study's own
+   calibration (stocks the model gave a similar 5-session number to, on years it never trained on). */
+function sigCal(avg){const st=FC&&FC.study&&FC.study['5'];const a=st&&st.avg_rel;if(!a||!a.length||avg==null)return null;
+  let b=a[0];a.forEach(r=>{if(Math.abs(r.said_pct-avg)<Math.abs(b.said_pct-avg))b=r});return {real:b.real_pct,mkt:st.mkt_ret_pct,said:b.said_pct}}
+function sigAge(q,S){const at=q&&q.at,d=(q&&q.day)||(S&&S.d);let t='';
+  if(at){try{t=new Date(at).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}catch(e){t=at}}
+  else if(d)t=pxDay(Date.parse(d+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'});
+  const live=DATA&&DATA.session==='open'&&q&&q.day===(DATA.bar_date||q.day);
+  const src=(DATA&&DATA.provider)==='yahoo'?'ياهو فايننس، وTradingView لما ياهو يتأخر':(DATA&&DATA.provider)||'—';
+  return {t,live,src}}
+function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},q=Q(s);
+  const fr=x&&n?x.rank/n:null,fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0,tz=S.tr==null?0:S.tr>0.1?1:S.tr<-0.1?-1:0,sz=card?1:ex.gate_closed?-1:0;
+  const z=[fz,tz,sz].filter(v=>v),agree=z.length>=2&&z.every(v=>v===z[0]);
+  const kind=card?['buy','شراء بقواعد النظام','السهم عليه إشارة من النظام النهارده']:agree&&z[0]<0?['off','مش وقته','التوقع والشارت متفقين إنه أضعف من غيره، ولو معاك راجع وقفك']:['watch','مراقبة',agree?'التوقع والشارت متفقين إنه أحسن من غيره، بس مفيش إشارة دخول من النظام':'مفيش اتفاق كفاية على دخول'];
+  const v5=x&&x.h5,cal=v5?sigCal(v5.avg):null;
+  const conf=v5?`النموذج: ${L(sgp(v5.avg,2))} في 5 جلسات، يطلع ${nf(v5.up)}.${cal?` الأسهم اللي أخدت رقم قريب من ده عملت فعلًا ${L(sgp(cal.real,2))} في المتوسط، والسهم العادي ${L(sgp(cal.mkt,2))}، على سنين ما اتدربش عليها.`:''}`:'السهم مش في التوقعات، فمفيش رقم ثقة نقدر نقوله.';
+  const why=whyList(x).filter(r=>r.p>0).slice(0,2).map(r=>r.ph).concat((S.tips||[]).filter(t=>t[0]==='up').slice(0,2).map(t=>t[1]));
+  const rk=x?fcRisk(x,'5'):null,risks=[];
+  if(v5)risks.push(`8 مرات من 10 بين ${L(sgp(v5.lo))} و${L(sgp(v5.hi))}${v5.drop>=15?`، و−5% أو أكتر في ${nf(v5.drop)}`:''}`);
+  if(rk&&rk[1]==='hi')risks.push(`${rk[0]}: بيتحرك عادة ±${L(rk[2].toFixed(1))}% في 5 جلسات`);
+  if(S.beta!=null&&S.beta>=1.5)risks.push(`بيتا ${L(S.beta)}: لو السوق نزل 1% بيميل ينزل ${L((+S.beta).toFixed(1))}%`);
+  (S.tips||[]).filter(t=>t[0]==='dn'||t[0]==='warn').slice(0,2).forEach(t=>risks.push(t[1]));
+  const nw=newsOf(s,24);if(nw.length)risks.push('عليه خبر في آخر 24 ساعة، اقراه قبل ما تقرر');
+  const ok=S.res?`يقفل فوق المقاومة ${L(f(S.res))} (${L(sgp((S.res/S.c-1)*100,1))} من آخر إقفال)`:'—';
+  const no=S.stop?`يقفل تحت ${L(f(S.stop))} (${L(sgp(-S.risk_pct,1))})، وده وقف النظام: 1.5 مرة متوسط حركته اليومية`:'—';
+  const ag=sigAge(q,S);
+  const row=(t,v)=>`<div class="sgr"><span>${t}</span><div>${v}</div></div>`;
+  return `<div class="glass sgc sg-${kind[0]}"><div class="sgh"><b>🎯 بطاقة الإشارة</b><span class="sgk">${kind[1]}</span></div><div class="m sgs">${kind[2]}.</div>
+   ${row('الثقة',conf)}
+   ${row('الأسباب',why.length?why.map(esc).join('<br>'):'مفيش سبب قوي في أرقامه دلوقتي.')}
+   ${row('المخاطر',risks.length?risks.map(esc).join('<br>'):'—')}
+   ${row('يتأكد لو',esc(ok))}${row('يتلغي لو',esc(no))}
+   ${row('المدة',card?'لحد 10 أيام تداول (قواعد النظام)، والتوقع عن 5 جلسات':'التوقع عن 5 جلسات، والشهر تحت')}
+   ${row('البيانات',`${ag.live?'سعر الجلسة الحالية، مش لحظي بالثانية':'سعر إقفال، مش مباشر'}: ${esc(ag.t||'—')} • المصدر ${esc(ag.src)}${x&&FC.tonight?` • التوقع اتحسب بعد إقفال ${esc(pxDay(Date.parse(FC.tonight.date+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'}))}`:''}`)}
+   <div class="m sgn">ده ترجيح مبني على أرقام اتختبرت، مش ضمان، والتطبيق مش بيشتري ولا يبيع بنفسه.</div></div>`}
 function openStock(sym){if(!sym)return;sym=String(sym);
   const s=sym.endsWith('.CA')?sym:sym+'.CA',S=SK(s),q=Q(s),pr=((UNI&&UNI.profiles)||{})[s]||{},card=allCards().find(c=>c.symbol===s);
   if(!S){if(card)return openSheet(card);toast('مفيش بيانات كفاية عن السهم ده');return}
@@ -3337,6 +3378,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
    <div class="pxc" id="pxc" data-s="${esc(s)}"><div class="pxsk skel"></div></div>
    ${card?`<button class="btn" id="openCard" style="width:100%;margin-top:10px">🎯 السهم ده عليه إشارة من النظام: افتح الكارت</button>`:`<div class="note" style="margin-top:10px;font-size:13px;color:var(--m)">السهم ده مش عليه إشارة من النظام دلوقتي. الأرقام دي للمعرفة، مش توصية.</div>`}
    ${stockSum(s,S,card)}
+   ${FC?sigCard(s,S,card):'<div id="sgcw"></div>'}
    ${fcStockBlock(s)}
    <h3>📊 التحليل الفني</h3>
    <div class="gauge">${gaugeSvg(S.tr)}<div><div style="font-size:17px;font-weight:700">${(RLAB(S.tr)||['—'])[0]}</div>
@@ -3363,6 +3405,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   bindAlertBox(s,px);
   if($('openCard'))$('openCard').onclick=()=>openSheet(card);
   sheetNav();
+  if(!FC)loadFC().then(()=>{const e=$('sgcw'),b=$('pxc');if(e&&FC&&b&&b.dataset.s===s)e.outerHTML=sigCard(s,S,card)}).catch(()=>{});
   drawPx(s);if(!HIST)loadHist().then(()=>{const b=$('pxc');if(b&&b.dataset.s===s)drawPx(s)})}
 /* 2.44.1: the price chart at the top of the stock sheet, like the reference picture: an area line with time-frame chips
    (week, month, 3 months, 6 months, year). The closes come from hist.json (a year per stock, loaded the first time a stock
@@ -3749,7 +3792,18 @@ const SCRF=[['fc','🔮 في أعلى 20 توقع',(s,S,F)=>!!F&&F.rank<=20,1],[
  ['os','📉 RSI تحت 30 (بيع زيادة)',(s,S)=>S.rsi!=null&&S.rsi<30],['ob','📈 RSI فوق 70 (شراء زيادة)',(s,S)=>S.rsi!=null&&S.rsi>70],
  ['calm','😌 حركته هادية',(s,S)=>!!(S.atr&&S.c&&S.atr/S.c<0.03)],['liq','💧 سيولة عالية (5 مليون+ في اليوم)',(s,S)=>(S.adv||0)>=5e6],
  ['vol','⚡ تداول أعلى من المعتاد',(s,S)=>(S.vx||0)>=2],['news','📰 عليه خبر النهارده',s=>newsOf(s,24).length>0],
- ['fund','🏛️ أساسيات قوية',(s,S)=>(fundScore(S)??0)>=0.6]];
+ ['fund','🏛️ أساسيات قوية',(s,S)=>(fundScore(S)??0)>=0.6],
+ ['brk','🚀 اختراق: أعلى إقفال في 20 جلسة',s=>scrPat(s,'brk'),2],['pull','↩️ رجع لمتوسط 20 في ترند صاعد',s=>scrPat(s,'pull'),2],
+ ['turn','🔄 الاتجاه قلب لفوق (متوسط 20 عدّى 50)',s=>scrPat(s,'turn'),2]];
+/* 2.51.0: the opportunity scanner's price patterns, from the year of closes in hist.json (loaded on demand: flag 2).
+   Same definitions as tools/lab_screen_hist.py, so the history shown beside them is for exactly these patterns. */
+function scrAvg(a,n,k){k=k||0;const e=a.length-k;if(e<n)return null;let t=0;for(let i=e-n;i<e;i++)t+=a[i];return t/n}
+function scrPat(s,k){const h=HIST&&HIST[s],a=h&&h.c;if(!a||a.length<56)return false;const c=a[a.length-1];
+  if(k==='brk'){const w=a.slice(-20);return c>=Math.max(...w)&&c>a[a.length-2]}
+  const m20=scrAvg(a,20),m50=scrAvg(a,50);if(m20==null||m50==null)return false;
+  if(k==='pull')return c>m50&&m20>m50&&Math.abs(c/m20-1)<=0.02;
+  if(k==='turn'){const p20=scrAvg(a,20,5),p50=scrAvg(a,50,5);return m20>m50&&p20!=null&&p50!=null&&p20<=p50}
+  return false}
 function scrOn(){return (store.get('st_f','')||'').split(',').filter(k=>SCRF.some(x=>x[0]===k))}
 function scrPass(s,S,on){if(!on.length)return true;const F=fcOf(s);return on.every(k=>{const c=SCRF.find(x=>x[0]===k);return c?c[2](s,S,F):true})}
 /* 2.45.3: what each condition did next, historically (docs/screen_study.json from tools/lab_screen_hist.py: every session
@@ -3764,11 +3818,11 @@ function scrHist(on){if(!on.length)return'';if(!SCRH){if(!scrHist._l){scrHist._l
    one toast. Kept on this phone only (store st_watch: conditions, the stocks seen, the bar date). */
 function scrWatch(){try{return JSON.parse(store.get('st_watch','null'))}catch(e){return null}}
 function scrWatchSame(on){const w=scrWatch();return !!w&&w.f.slice().sort().join()===on.slice().sort().join()}
-function scrWatchCheck(){const w=scrWatch();if(!w||!w.f||!w.f.length||!STK||!STK.stocks)return;if(w.f.some(k=>(SCRF.find(x=>x[0]===k)||[])[3])&&!FC)return;
+function scrWatchCheck(){const w=scrWatch();if(!w||!w.f||!w.f.length||!STK||!STK.stocks)return;if(w.f.some(k=>(SCRF.find(x=>x[0]===k)||[])[3]===1)&&!FC)return;if(w.f.some(k=>(SCRF.find(x=>x[0]===k)||[])[3]===2)&&!HIST)return;
   if(w.bar===STK.bar_date)return;const m=Object.entries(STK.stocks).filter(([s,S])=>scrPass(s,S,w.f)).map(([s])=>s),seen=new Set(w.seen||[]),fresh=m.filter(s=>!seen.has(s));
   if(w.bar&&fresh.length)toast(`🔔 ${fresh.length} سهم جديد حقق شروطك: ${fresh.slice(0,4).map(tk).join('، ')}`);
   store.set('st_watch',JSON.stringify({f:w.f,seen:m,bar:STK.bar_date,fresh:w.bar?fresh:[]}))}
-function scrBox(on,n,tot){const wait=!FC&&on.some(k=>(SCRF.find(x=>x[0]===k)||[])[3]);return `<div class="glass scrb"><div class="scrh"><b>🔎 فلترة بالشروط</b><span class="m">${wait?'بيحمّل التوقعات…':on.length?`${L(n)} من ${L(tot)} سهم مطابق`:'اختار شرط أو أكتر'}</span>${on.length?'<button class="btn ghost" id="scrClr">امسح</button>':''}</div>
+function scrBox(on,n,tot){const nd=k=>(SCRF.find(x=>x[0]===k)||[])[3],wait=(!FC&&on.some(k=>nd(k)===1))||(!HIST&&on.some(k=>nd(k)===2));return `<div class="glass scrb"><div class="scrh"><b>🔎 فلترة بالشروط</b><span class="m">${wait?'بيحمّل البيانات…':on.length?`${L(n)} من ${L(tot)} سهم مطابق`:'اختار شرط أو أكتر'}</span>${on.length?'<button class="btn ghost" id="scrClr">امسح</button>':''}</div>
   <div class="scrc">${SCRF.filter(([k])=>k!=='m20'||on.includes(k)||(FC&&fcList().some(x=>x.h20))).map(([k,t])=>`<button class="scr${on.includes(k)?' on':''}" data-scr="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join('')}</div>
   ${on.length?`<button class="btn ghost scrw${scrWatchSame(on)?' on':''}" data-scrw>${scrWatchSame(on)?'🔔 بنبهك بأي سهم جديد يحقق الشروط دي • دوس للإلغاء':'🔔 نبهني لو سهم جديد حقق الشروط دي'}</button>`:''}
   ${on.length?'<div class="m scrn">الشروط بتتجمع: السهم لازم يحقق كلهم. دي فلترة للمعلومة، مش ترشيح للشراء.</div>':''}${scrHist(on)}</div>`}
@@ -3779,7 +3833,8 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   const qs=(store.get('st_q','')||'').toUpperCase(),sec=store.get('st_sec',''),k=store.get('st_sort','tr'),showAll=store.get('st_all','')==='1',favs=favList();
   const hit=qs?new Set(findSym(qs,400).map(x=>x.s)):null;
   scrWatchCheck();const W=scrWatch(),fresh=new Set(W&&W.fresh||[]);
-  const on=scrOn();if((on.some(x=>SCRF.find(y=>y[0]===x)[3])||k==='fc')&&!FC&&!renderStocks._fc){renderStocks._fc=1;loadFC().then(()=>{renderStocks()}).catch(()=>{renderStocks._fc=0})}
+  const on=scrOn();if(on.some(x=>SCRF.find(y=>y[0]===x)[3]===2)&&!HIST&&!renderStocks._h){renderStocks._h=1;loadHist().then(()=>renderStocks()).catch(()=>{renderStocks._h=0})}
+  if((on.some(x=>SCRF.find(y=>y[0]===x)[3]===1)||k==='fc')&&!FC&&!renderStocks._fc){renderStocks._fc=1;loadFC().then(()=>{renderStocks()}).catch(()=>{renderStocks._fc=0})}
   let rows=Object.entries(STK.stocks).filter(([s,S])=>(!sec||(P[s]||{}).sector===sec)&&(!qs||hit.has(s)||s.includes(qs)||(name(s)||'').toUpperCase().includes(qs))&&scrPass(s,S,on));
   const val=([s,S])=>k==='fc'?(()=>{const F=fcOf(s);return F?1000-F.rank:-1})():k==='tr'?S.tr??-9:k==='ch1'?((Q(s)||{}).change_pct??S.ch1??-99):k==='ch20'?S.ch20??-99:k==='hi'?(S.hi52?S.c/S.hi52:0):k==='fund'?fundScore(S)??-1:S.adv||0;
   rows.sort((a,b)=>val(b)-val(a));
@@ -4558,7 +4613,10 @@ const WHY_AR={kmid:['آخر شمعة قفلت فوق فتحها بقوة','آخ�
  lprice:['سعره عالي','سعره قليل'],corr60:['بيمشي مع السوق','ماشي لوحده بعيد عن السوق'],hl20:['مدى يومه واسع آخر شهر','مدى يومه ضيق آخر شهر'],cord20:['حجم التداول بيكبر مع الطلوع','حجم التداول بيكبر مع النزول'],
  imax20:['بقاله مدة بعيد عن أعلى سعر في الشهر','عامل أعلى سعر في الشهر من قريب'],imin20:['بقاله مدة بعيد عن أقل سعر في الشهر','عامل أقل سعر في الشهر من قريب'],
  rsqr20:['طالع بانتظام آخر شهر','نازل بانتظام آخر شهر'],rsqr60:['طالع بانتظام آخر 3 شهور','نازل بانتظام آخر 3 شهور']};
-function fcWhy(x){const W=(x&&x.why)||[];const rows=W.map(([k,p,v])=>{const t=WHY_AR[k];if(!t)return null;const ph=(['lim_up','lim_dn','lim_fail'].includes(k)?(v>0.5?t[0]:null):['r1sq','roc5sq'].includes(k)?(v>=0.0625?t[0]:t[1]):(v>=0?t[0]:t[1]));   /* ma5/ma20 = average / price, so high = under it; r1sq/roc5sq = squared ranks, high = an extreme move either way */if(!ph)return null;
+/* 2.51.0: the phrase for one why-row, shared by the why box and the signal card */
+function whyPh(k,p,v){const t=WHY_AR[k];if(!t)return null;return (['lim_up','lim_dn','lim_fail'].includes(k)?(v>0.5?t[0]:null):['r1sq','roc5sq'].includes(k)?(v>=0.0625?t[0]:t[1]):(v>=0?t[0]:t[1]))}
+function whyList(x){return ((x&&x.why)||[]).map(([k,p,v])=>{const ph=whyPh(k,p,v);return ph?{ph,p}:null}).filter(Boolean)}
+function fcWhy(x){const W=(x&&x.why)||[];const rows=W.map(([k,p,v])=>{const ph=whyPh(k,p,v);   /* ma5/ma20 = average / price, so high = under it; r1sq/roc5sq = squared ranks, high = an extreme move either way */if(!ph)return null;
     return `<div class="why1"><span class="${p>0?'up':'dn'}">${p>0?'⬆️':'⬇️'}</span><span>${ph}</span><small class="m">${p>0?'بيرفع التوقع':'بيقلل التوقع'}</small></div>`}).filter(Boolean);
   if(!rows.length)return '';return `<div class="glass whyb"><b>🧠 ليه النموذج شايفه كده؟</b>${rows.join('')}<div class="m whyn">أكتر 3 حاجات في أرقام السهم بتحرك توقع الخمس جلسات بتاعه. اتحسبت بإننا شيلنا كل معلومة لوحدها وشفنا التوقع اتغير قد إيه. ده اللي النموذج بيوزنه، مش سبب مضمون.</div></div>`}
 function fcStockBlock(s){const x=fcOf(s);if(!FC){loadFC();return ''}if(!x)return `<h3>🔮 التوقع بالأرقام</h3><div class="m">السهم ده مش في التوقعات (سعره أقل من جنيه أو سيولته ضعيفة أو ناقصه سعر الجلسة)، فحركته مش متوقعة بأي نسبة نقدر نثق فيها.</div>`;
