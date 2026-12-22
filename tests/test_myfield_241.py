@@ -49,7 +49,7 @@ def test_track_caps_points():
 
 def test_page_has_the_session_strip_and_chart():
     html = open("docs/index.html", encoding="utf-8").read()
-    for k in ("function mfDay(", "function mfSpark(", "أول الجلسة", "آخر الجلسة", "mfDay(x.s,"):
+    for k in ("function mfDay(", "function mfPlan(", "data-mfbar", "أول الجلسة", "آخر الجلسة", "mfDay(x.s,", "@keyframes mfgrow"):
         assert k in html
 
 
@@ -57,3 +57,9 @@ def test_run_tracks_myfield_with_the_quotes():
     src = open("run.py", encoding="utf-8").read()
     assert "myfield.track(mst, quotes)" in src
     assert src.index("myfield.track(mst, quotes)") < src.index("mst = myfield.update(")
+
+
+def test_page_has_no_drawn_charts_in_myfield_242():
+    html = open("docs/index.html", encoding="utf-8").read()
+    assert "function mfSpark(" not in html and "function mfRange(" not in html
+    assert "e.target.closest('[data-mfbar]')" in html    # tapping the bar doesn't open the stock
