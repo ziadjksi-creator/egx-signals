@@ -6,6 +6,7 @@ final decisions go to the phone notifications and to the paper-trading journal.
 """
 import json, os, re, sys, datetime as dt, urllib.request
 from zoneinfo import ZoneInfo
+from engine.features import NAMES
 from engine import agency, archive, burst, livetest, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, whobuys, journal as jr
 from engine import safejson
 from engine.agents import Scout, Analyst, Executive
@@ -775,6 +776,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             try:
                 snap = stock_view.snapshot(s_, df_, prof.get(s_), med, idx, today_cairo)
                 if snap:
+                    sc_ = (scout.get("stocks") or {}).get(s_) or {}   # 2.51.4: today's indicator events, for the signal card
+                    snap["ev"] = [[k, NAMES[k][0]] for k in (sc_.get("active") or []) if k in NAMES][:6]
+                    snap["bev"] = [[k, NAMES[k][0]] for k in (sc_.get("bear_recent") or []) if k in NAMES][:4]
                     stocks[s_] = snap
             except Exception as e:  # noqa: BLE001
                 errors.append(f"stock_view {s_}: {type(e).__name__}: {str(e)[:60]}")

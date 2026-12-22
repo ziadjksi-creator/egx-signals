@@ -995,8 +995,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.51.3", "زرار «الكل» في صف الاختراقات بيوديك للفلتر على طول، والبطاقة بتقول إن سعر الجلسة متأخر حوالي 15 دقيقة"], ["2.51.2", "الماسح في الصفحة الرئيسية: الأسهم اللي عملت اختراق النهارده مرتبة بترتيب التوقع ومعاها تاريخ الشرط، وبطاقة الإشارة فيها سيناريوهات بالسعر وتحذير لو مصدرين السعر مختلفين"], ["2.51.1", "البطاقة بتعرض الأرقام صح، وتاريخ شروط الماسح الجديدة اتضاف: الاختراق كسب السوق 11 من 11 سنة، والرجوع لمتوسط 20 خسر 10 من 11"], ["2.51.0", "بطاقة إشارة لكل سهم (النوع، الثقة من اختبار سنين ما اتدربش عليها، الأسباب، المخاطر، يتأكد ويتلغي إمتى، المدة، وقت ومصدر البيانات) وماسح فرص فيه اختراق ورجوع لمتوسط 20 وقلب اتجاه"], ["2.50.2", "تصليح في «ليه النموذج شايفه كده؟»: جملة متوسط 5 و20 يوم كانت معكوسة (الرقم بيتحسب المتوسط على السعر)، وجملة «حركة كبيرة آخر جلسة» بقت تظهر بس لما الحركة فعلًا كبيرة."], ["2.50.1", "توقع الشهر اشتغل: 107 سهم ليهم توقع للـ20 جلسة الجاية. وفي صفحة السهم سطر «💰 لو فضلت شايله شهر» بالجنيه على فلوسك بعد عمولة ثاندر."]];
-const UI_VERSION='2.51.3';
+const CHANGES=[["2.51.4", "بطاقة الإشارة بقت فيها الإشارات الفنية اللي ظهرت على السهم النهارده، الطالعة والنازلة جنب بعض، وعلامة ✔ على اللي اتأكدت في الاختبار"], ["2.51.3", "زرار «الكل» في صف الاختراقات بيوديك للفلتر على طول، والبطاقة بتقول إن سعر الجلسة متأخر حوالي 15 دقيقة"], ["2.51.2", "الماسح في الصفحة الرئيسية: الأسهم اللي عملت اختراق النهارده مرتبة بترتيب التوقع ومعاها تاريخ الشرط، وبطاقة الإشارة فيها سيناريوهات بالسعر وتحذير لو مصدرين السعر مختلفين"], ["2.51.1", "البطاقة بتعرض الأرقام صح، وتاريخ شروط الماسح الجديدة اتضاف: الاختراق كسب السوق 11 من 11 سنة، والرجوع لمتوسط 20 خسر 10 من 11"], ["2.51.0", "بطاقة إشارة لكل سهم (النوع، الثقة من اختبار سنين ما اتدربش عليها، الأسباب، المخاطر، يتأكد ويتلغي إمتى، المدة، وقت ومصدر البيانات) وماسح فرص فيه اختراق ورجوع لمتوسط 20 وقلب اتجاه"], ["2.50.2", "تصليح في «ليه النموذج شايفه كده؟»: جملة متوسط 5 و20 يوم كانت معكوسة (الرقم بيتحسب المتوسط على السعر)، وجملة «حركة كبيرة آخر جلسة» بقت تظهر بس لما الحركة فعلًا كبيرة."]];
+const UI_VERSION='2.51.4';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3343,6 +3343,12 @@ function sigAge(q,S,s){const at=q&&q.at,d=(q&&q.day)||(S&&S.d);let t='';
   const src=(DATA&&DATA.provider)==='yahoo'?'ياهو فايننس، وTradingView لما ياهو يتأخر':(DATA&&DATA.provider)||'—';
   const mm=(((DATA&&DATA.health)||{}).source_check||{}).mismatch||[],bad=mm.find(m=>m.symbol===s);
   return {t,live,src,bad}}
+/* 2.51.4: today's indicator events for this stock (stocks.json ev/bev from the scout): the ones that point up and the
+   ones that pointed down in the last 3 sessions, side by side, so agreeing and clashing signals are both in view.
+   ✔ = an event the system's own back-test kept (DATA.selected); the rest only show up, they did not prove themselves. */
+function sigEv(S){const sel=(DATA&&DATA.selected)||[],up=(S.ev||[]).map(([k,a])=>(sel.includes(k)?'✔ ':'')+esc(a)),dn=(S.bev||[]).map(([,a])=>esc(a));
+  return (up.length?`<span class="up">⬆️ ${up.join('، ')}</span>`:'')+(up.length&&dn.length?'<br>':'')+(dn.length?`<span class="dn">⬇️ ${dn.join('، ')}</span>`:'')
+   +(up.length&&dn.length?'<br><small class="m">فيه إشارات في الاتجاهين، فكل واحدة لوحدها ترجيح ضعيف.</small>':'')+(up.length?'<br><small class="m">✔ = إشارة اتأكدت في الاختبار، الباقي بيظهر بس.</small>':'')}
 function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},q=Q(s);
   const fr=x&&n?x.rank/n:null,fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0,tz=S.tr==null?0:S.tr>0.1?1:S.tr<-0.1?-1:0,sz=card?1:ex.gate_closed?-1:0;
   const z=[fz,tz,sz].filter(v=>v),agree=z.length>=2&&z.every(v=>v===z[0]);
@@ -3364,6 +3370,7 @@ function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agen
   return `<div class="glass sgc sg-${kind[0]}"><div class="sgh"><b>🎯 بطاقة الإشارة</b><span class="sgk">${kind[1]}</span></div><div class="m sgs">${kind[2]}.</div>
    ${row('الثقة',conf)}
    ${row('الأسباب',why.length?why.map(esc).join('<br>'):'مفيش سبب قوي في أرقامه دلوقتي.')}
+   ${(S.ev&&S.ev.length)||(S.bev&&S.bev.length)?row('إشارات فنية',sigEv(S)):''}
    ${row('المخاطر',risks.length?risks.join('<br>'):'—')}   
    ${row('يتأكد لو',ok)}${row('يتلغي لو',no)}
    ${scn?row('السيناريوهات',scn):''}

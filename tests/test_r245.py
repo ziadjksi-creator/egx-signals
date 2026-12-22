@@ -253,3 +253,14 @@ def test_home_scanner_lists_breakouts_by_forecast_rank():
     seg = HTML[a:HTML.index("document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scan]')", a)]
     assert "scrPat(s,'brk')" in seg and "rk.get(x)-rk.get(y)" in seg and "SCRH.conds.brk" in seg and "قبل العمولة" in seg
     assert "${dashMonth(T)}${dashScan(T)}" in HTML and "store.set('st_f',b.dataset.scan)" in HTML
+
+
+def test_signal_card_lists_todays_indicator_events_both_ways():
+    import re
+    run = open("run.py").read()
+    assert 'snap["ev"] = [[k, NAMES[k][0]]' in run and 'snap["bev"] = [[k, NAMES[k][0]]' in run
+    assert re.search(r"^from engine\.features import NAMES$", run, re.M)
+    a = HTML.index("function sigEv(")
+    seg = HTML[a:HTML.index("function sigCard(", a)]
+    assert "sel.includes(k)?'✔ '" in seg and "فيه إشارات في الاتجاهين" in seg
+    assert "row('إشارات فنية',sigEv(S))" in HTML
