@@ -97,3 +97,12 @@ def test_ranking_tenths_as_bars():
 def test_yearly_and_drawdown_numbers_keep_their_order_in_arabic():
     # an LTR box around Arabic words flipped "+48% سنويًا • نزول −22%" into "−22% سنويًا • نزول +48%" on screen
     assert not re.search(r'<b class="ltr[^"]*">\$\{pc\([^)]*\)\}( سنويًا)? • نزول', HTML)
+
+
+def test_tracker_row_class_does_not_reuse_header_class():
+    """2.40.10: an open pinned forecast got class "top", which the header's .top{display:flex} also styles, so the
+    row turned into a flex row on phones (one word per line, the range bar squeezed to nothing)."""
+    s = open("docs/index.html", encoding="utf-8").read()
+    assert ":'topen';" in s.replace("'):'topen'", ":'topen'") or "'topen'" in s
+    assert "):'top'," not in s and ".trk.top::" not in s
+    assert ".trk{position:relative;display:block;" in s and ".trk .tkb{width:100%}" in s

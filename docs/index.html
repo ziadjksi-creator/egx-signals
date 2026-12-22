@@ -784,8 +784,8 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .fcr.fpos::before{background:linear-gradient(180deg,#4fd18b,#2bb59f)}.fcr.fneg::before{background:linear-gradient(180deg,#ff8a8a,#c94b4b)}
 .fcr.fr1 .rk{background:linear-gradient(140deg,#f4cf7a,#b9822a);color:#17120a}.fcr.fr2 .rk{background:linear-gradient(140deg,#e6e9ee,#9aa3ae);color:#111}.fcr.fr3 .rk{background:linear-gradient(140deg,#e2a77a,#9c5a2e);color:#1a0d05}
 .fcr.fr1{border-color:rgba(227,176,75,.45)}@media(hover:hover){.fcr:hover{border-color:var(--line2);box-shadow:0 8px 22px -14px rgba(0,0,0,.8)}}
-.trk{position:relative;padding-inline-start:12px!important}.trk::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
-.trk.tin::before{background:#4fd18b}.trk.tup::before{background:#e3b04b}.trk.tdn::before{background:#ff8a8a}.trk.top::before{background:linear-gradient(180deg,var(--au),transparent)}
+.trk{position:relative;display:block;padding-inline-start:12px!important}.trk .tkb{width:100%}.trk::before{content:"";position:absolute;inset-block:12px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
+.trk.tin::before{background:#4fd18b}.trk.tup::before{background:#e3b04b}.trk.tdn::before{background:#ff8a8a}.trk.topen::before{background:linear-gradient(180deg,var(--au),transparent)}
 .tdots{display:flex;gap:4px;margin:6px 0 2px}.tdots i{width:18px;height:5px;border-radius:9px;background:var(--line)}.tdots i.on{background:var(--au)}
 .trkk{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}.trkk>span{display:grid;text-align:center;font-size:12px;color:var(--m);padding:8px 4px;border-radius:12px;background:rgba(255,255,255,.03)}.trkk>span>b{font-size:17px;color:var(--tx)}
 .ndyr{width:100%;border-collapse:collapse;font-size:13px}.ndyr th{color:var(--m);font-weight:500}
@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"], ["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"]];
-const UI_VERSION='2.40.9';
+const CHANGES=[["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"], ["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"], ["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"]];
+const UI_VERSION='2.40.10';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -4167,7 +4167,7 @@ function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(
   const row=t=>{const z=(STK&&STK.stocks||{})[t.s]||{},lp=livePrice(t.s,z.c||t.px),m=t.r5?t.r5.m:(lp/t.px-1)*100,k=Math.min(5,tdSince(t.d,last)),w=trkWhere(t.h5,m);
     const tag=t.r5?(w==='in'?'<span class="pill ok">✅ وقع جوه المدى</span>':w==='up'?'<span class="pill warn">⬆️ طلع فوق المدى</span>':'<span class="pill bad">⬇️ نزل تحت المدى</span>')
       :k?`<span class="pill mute">جلسة ${L(k)} من 5</span>`:'<span class="pill mute">الحكم بيبدأ بعد الجلسة الجاية</span>';
-    const st=t.r5?(w==='in'?'tin':w==='up'?'tup':'tdn'):'top',dots=`<span class="tdots" aria-label="جلسة ${k} من 5">${[1,2,3,4,5].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span>`;
+    const st=t.r5?(w==='in'?'tin':w==='up'?'tup':'tdn'):'topen',dots=`<span class="tdots" aria-label="جلسة ${k} من 5">${[1,2,3,4,5].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span>`;
     return `<div class="trk ${st}"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
       <div class="trn"><span>التوقع: بين <b class="ltr">${sgp(t.h5.lo,1)}</b> و<b class="ltr">${sgp(t.h5.hi,1)}</b>، المتوسط <b class="ltr">${sgp(t.h5.avg,1)}</b></span><span>${t.r5?'بعد 5 جلسات':'لحد دلوقتي'}: <b class="ltr ${m>=0?'up':'dn'}">${sgp(m,2)}</b></span></div>
       ${trkBar(t.h5,m)}${t.r5?'':dots}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
