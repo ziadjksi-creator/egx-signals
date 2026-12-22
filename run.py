@@ -22,6 +22,18 @@ KEEP = ("symbol", "entry", "entry_max", "target", "target2", "stop", "score", "r
 STRONG = {"beats_pct": 90, "exp_ret_ref": 1.5, "conf_rank": 52}
 
 
+def close_bar_day(cn):
+    """The finished session whose daily bar TradingView can supply while Yahoo's is late: today after 14:50 on a
+    trading weekday, otherwise the last Sunday-to-Thursday before today (2.38.1: from Cairo midnight until Yahoo
+    published the bar, 144 of 168 stocks fell back a day and the night's forecasts stopped refreshing)."""
+    if cn.weekday() in (6, 0, 1, 2, 3) and cn.time() >= dt.time(14, 50):
+        return cn.date()
+    d = cn.date() - dt.timedelta(days=1)
+    while d.weekday() not in (6, 0, 1, 2, 3):
+        d -= dt.timedelta(days=1)
+    return d
+
+
 def _ref(c, k):
     """The reference-cost value of a card field; cards made before 0.83.0 only have the field itself."""
     if k in ("exp_ret_ref", "exp_ret"):
@@ -541,13 +553,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     # then comes right after 2:30 instead of the next morning. Yahoo's bar replaces it on later runs.
     cn = now.astimezone(ZoneInfo("Africa/Cairo"))
     tv_bar = set()   # stocks whose latest bar was built from TradingView (not comparable with TradingView)
-    if provider == "yahoo" and dfs and cn.weekday() in (6, 0, 1, 2, 3) and cn.time() >= dt.time(14, 50):
-        missing = [s_ for s_, d_ in dfs.items() if d_.index[-1].date() < cn.date()]
+    sday = close_bar_day(cn)   # 2.38.1: after Cairo midnight the last session's bar is still Yahoo-less until morning
+    if provider == "yahoo" and dfs and sday:
+        missing = [s_ for s_, d_ in dfs.items() if d_.index[-1].date() < sday]
         if len(missing) > 0.5 * len(dfs):
             try:
-                bars = data.tradingview_live(missing, cn.date())
+                bars = data.tradingview_live(missing, sday)
                 for s_, b_ in bars.items():
-                    dfs[s_] = data.with_live_bar(dfs[s_], cn.date(), b_)
+                    dfs[s_] = data.with_live_bar(dfs[s_], sday, b_)
                     tv_bar.add(s_)
                 if bars:
                     errors.append(f"today's bar from TradingView for {len(bars)} stocks (Yahoo not out yet)")
