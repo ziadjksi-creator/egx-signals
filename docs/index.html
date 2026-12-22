@@ -840,6 +840,15 @@ body{background:radial-gradient(130% 42% at 100% 0%,#0b2c2d 0%,var(--bg) 60%) no
 .str .nm{flex:1;min-width:0}.str .nm>b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.str .nm small{font-size:12px;color:var(--m)}
 .stl{animation:stin .35s var(--ease) both}@keyframes stin{from{opacity:0;transform:translateY(6px)}}
 .ste{padding:16px;text-align:center;font-size:13px;color:var(--m);border-radius:16px;border:1px dashed var(--line2)}
+.pxc{margin:12px 0 4px}.pxsk{height:236px;border-radius:16px}
+.pxtf{display:flex;gap:6px;margin-bottom:8px}.pxtf button{flex:1;min-width:0;min-height:34px;border:0;border-radius:10px;background:var(--s2);color:var(--m);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
+.pxtf button.on{background:var(--au);color:var(--atx);font-weight:700}.pxtf button:disabled{opacity:.35;cursor:default}
+.pxw{position:relative;direction:ltr;touch-action:pan-y}.pxw svg{display:block;width:100%;height:auto;overflow:visible}
+.pxl{stroke-dasharray:1;stroke-dashoffset:1;animation:pxdraw .9s var(--ease) forwards}@keyframes pxdraw{to{stroke-dashoffset:0}}
+.pxa{animation:pxfade .9s var(--ease) both}@keyframes pxfade{from{opacity:0}}
+.pxtt{position:absolute;top:-6px;padding:3px 8px;border-radius:8px;background:var(--s3);border:1px solid var(--line2);font-size:12px;white-space:nowrap;pointer-events:none;direction:rtl}
+.pxx{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:var(--m);margin:4px 46px 0 0}
+.pxs{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;color:var(--m);margin-top:8px}.pxs b{font-size:14px}.pxs b.up{color:var(--g)}.pxs b.dn{color:var(--r)}
 @media(max-width:1023px){
  nav{inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:26px;border:1px solid var(--line2);background:rgba(10,36,37,.96);box-shadow:0 14px 34px -14px rgba(0,0,0,.8)}
  nav button{min-height:58px;gap:2px;font-size:11px}
@@ -954,8 +963,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."], ["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."], ["2.41.0", "فيلدي بقى بيتابع السهمين طول الجلسة: أول الجلسة، دلوقتي أو آخر الجلسة، والتغير، ورسم بسيط لحركة اليوم من 10:00 لـ 2:30. وبعد ما يتغير الاختيار بالليل، حركة جلسة الاختيار اللي فات بتفضل تحت في سطر تفتحه."]];
-const UI_VERSION='2.44.0';
+const CHANGES=[["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."], ["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."]];
+const UI_VERSION='2.44.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3288,6 +3297,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   const fullAxes=AX.filter(([k])=>F[k]&&F[k][1]);
   $('sheet-c').innerHTML=`<div class="h" style="padding-left:40px"><div><div class="sym">${tk(s)} <button class="fav" id="favB">${favs.includes(s)?'★':'☆'}</button></div><div class="m">${arName(s)?esc(arName(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')+(name(s)?`<div class="ltr" style="font-size:12px;opacity:.7">${esc(name(s))}</div>`:''):esc(name(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')}</div></div>
      <div style="text-align:left"><div class="px">${f(px)}</div>${mvPill(s,chg,{lbl:'النهارده'})}</div></div>
+   <div class="pxc" id="pxc" data-s="${esc(s)}"><div class="pxsk skel"></div></div>
    ${card?`<button class="btn" id="openCard" style="width:100%;margin-top:10px">🎯 السهم ده عليه إشارة من النظام: افتح الكارت</button>`:`<div class="note" style="margin-top:10px;font-size:13px;color:var(--m)">السهم ده مش عليه إشارة من النظام دلوقتي. الأرقام دي للمعرفة، مش توصية.</div>`}
    ${stockSum(s,S,card)}
    ${fcStockBlock(s)}
@@ -3315,7 +3325,48 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   $('logBuy').onclick=()=>{buzz();fillForm(null,{sym:tk(s),buy:px})};
   bindAlertBox(s,px);
   if($('openCard'))$('openCard').onclick=()=>openSheet(card);
-  $('favB').onclick=()=>{toggleFav(s);$('favB').textContent=favList().includes(s)?'★':'☆';buzz();if($('v-mkt').classList.contains('on'))renderStocks()};sheetNav()}
+  $('favB').onclick=()=>{toggleFav(s);$('favB').textContent=favList().includes(s)?'★':'☆';buzz();if($('v-mkt').classList.contains('on'))renderStocks()};sheetNav();
+  drawPx(s);if(!HIST)loadHist().then(()=>{const b=$('pxc');if(b&&b.dataset.s===s)drawPx(s)})}
+/* 2.44.1: the price chart at the top of the stock sheet, like the reference picture: an area line with time-frame chips
+   (week, month, 3 months, 6 months, year). The closes come from hist.json (a year per stock, loaded the first time a stock
+   is opened); before it arrives, or for a stock it lacks, the 3 months the signals file already carries are used. A finger
+   on the chart shows the day and the close. Display only: nothing here feeds a forecast or a rule. */
+let HIST=null,HISTP=null;
+function loadHist(){if(HIST)return Promise.resolve(HIST);if(!HISTP)HISTP=getJSON('hist.json').then(j=>{HIST=(j&&j.stocks)||{};return HIST}).catch(()=>{HISTP=null;return {}});return HISTP}
+const PXTF=[[5,'أسبوع'],[21,'شهر'],[63,'3 شهور'],[126,'6 شهور'],[250,'سنة']];
+function pxSeries(s){const h=HIST&&HIST[s];let A=null;
+  if(h&&h.c&&h.o&&h.c.length>4){const t0=Date.parse(h.d0+'T12:00:00Z');A=h.c.map((c,i)=>[t0+h.o[i]*864e5,c])}
+  else{const a=(DATA&&DATA.spark||{})[s],d=(DATA&&DATA.spark_d||{})[s];if(a&&d&&d.length===a.length&&a.length>4)A=a.map((c,i)=>[Date.parse(d[i]+'T12:00:00Z'),c])}
+  const q=Q(s);if(A&&q&&q.price&&q.day){const t=Date.parse(q.day+'T12:00:00Z'),l=A[A.length-1][0];if(t>l+36e5)A=A.concat([[t,q.price]]);else if(Math.abs(t-l)<36e5)A=A.slice(0,-1).concat([[t,q.price]])}
+  return A}
+function pxDay(t,o){try{return new Date(t).toLocaleDateString('ar-EG-u-nu-latn',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'long'}))}catch(e){return ''}}
+function pxNice(lo,hi){const r=hi-lo||Math.abs(hi)*.02||1,raw=r/3,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
+function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=pxSeries(s);
+  if(!A){box.innerHTML=HIST?'':'<div class="pxsk skel"></div>';return}
+  const n=A.length,ok=k=>n>=Math.round(k*0.9)||(PXTF.find(t=>t[0]>=n-1)||[])[0]===k;let tf=+store.get('pxtf','63');
+  if(!PXTF.some(t=>t[0]===tf))tf=63;if(!ok(tf)){const c=PXTF.filter(t=>ok(t[0])&&t[0]<=tf);tf=c.length?c[c.length-1][0]:PXTF.filter(t=>ok(t[0]))[0][0]}
+  const B=A.slice(-(tf+1)),W=400,H=176,pt=12,pb=10,pl=4,pr=44,v=B.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.08||mx*.01||1,lo=mn-pad,hi=mx+pad;
+  const X=i=>pl+i/(B.length-1)*(W-pl-pr),Y=c=>pt+(hi-c)/(hi-lo)*(H-pt-pb),up=v[v.length-1]>=v[0],col=up?'var(--g)':'var(--r)',ch=(v[v.length-1]/v[0]-1)*100;
+  const line=B.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(''),area=line+`L${X(B.length-1).toFixed(1)},${H}L${X(0).toFixed(1)},${H}Z`;
+  const ly=Y(v[v.length-1]),lab=PXTF.find(t=>t[0]===tf)[1];
+  const xl=[0,1/3,2/3,1].map(p=>B[Math.round(p*(B.length-1))][0]).map(t=>pxDay(t,tf>63?{month:'long'}:{day:'numeric',month:'short'}));
+  box.innerHTML=`<div class="pxtf" role="tablist" aria-label="مدة الرسم">${PXTF.map(([k,l])=>`<button role="tab" data-tf="${k}" aria-selected="${k===tf}" class="${k===tf?'on':''}"${ok(k)?'':' disabled'}>${l}</button>`).join('')}</div>
+   <div class="pxw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="سعر الإقفال في ${lab}: من ${f(v[0])} لـ ${f(v[v.length-1])} (${sgp(ch,1)})">
+    <defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity=".32"/><stop offset="1" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity="0"/></linearGradient></defs>
+    ${pxNice(lo,hi).map(g=>`<line x1="${pl}" x2="${W-pr+4}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/><text x="${W-2}" y="${(Y(g)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--m)">${f(g)}</text>`).join('')}
+    <path class="pxa" d="${area}" fill="url(#pxg)"/><path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+    <circle cx="${X(B.length-1).toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>
+    <g class="pxh" hidden><line class="pxhl" y1="${pt}" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><circle class="pxhc" r="4.5" fill="${col}" stroke="var(--bg)" stroke-width="2"/></g></svg>
+    <div class="pxtt" hidden></div></div>
+   <div class="pxx"><span>${xl[0]}</span><span>${xl[1]}</span><span>${xl[2]}</span><span>${xl[3]}</span></div>
+   <div class="pxs"><span>التغير في ${lab}</span><b class="ltr ${up?'up':'dn'}">${sgp(ch,2)}</b><span>أعلى ${L(f(mx))} • أقل ${L(f(mn))}</span></div>`;
+  box.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{if(b.disabled)return;buzz();store.set('pxtf',b.dataset.tf);drawPx(s)});
+  const sv=box.querySelector('svg'),hg=box.querySelector('.pxh'),hl=box.querySelector('.pxhl'),hc=box.querySelector('.pxhc'),tt=box.querySelector('.pxtt');let raf=0;
+  const at=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(B.length-1,Math.round((x-pl)/(W-pl-pr)*(B.length-1))));
+    hg.hidden=false;tt.hidden=false;hl.setAttribute('x1',X(i));hl.setAttribute('x2',X(i));hc.setAttribute('cx',X(i));hc.setAttribute('cy',Y(B[i][1]));
+    tt.innerHTML=`${pxDay(B[i][0],{weekday:'short',day:'numeric',month:'short'})} • <b class="ltr">${f(B[i][1])}</b>`;const px_=X(i)/W*r.width;tt.style.left=Math.max(4,Math.min(r.width-tt.offsetWidth-4,px_-tt.offsetWidth/2))+'px'};
+  sv.onpointerdown=sv.onpointermove=e=>{if(raf)return;raf=requestAnimationFrame(()=>{raf=0;at(e)})};
+  sv.onpointerleave=sv.onpointercancel=()=>{hg.hidden=true;tt.hidden=true}}
 /* 2.5.0: the stock sheet has many sections: a row of short jumps under the header, one per section */
 function sheetNav(){const c=$('sheet-c');if(!c)return;const hs=[...c.querySelectorAll('h3')].filter(h=>!h.closest('details:not([open]),.dz-hide,[hidden]'));   // 2.33.2: no layout read here (offsetParent forced one before the sheet was drawn)if(hs.length<4)return;
   const lab=h=>{const t=(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent).replace(/[^\u0600-\u06FFA-Za-z0-9 ]/g,'').trim();return t.length>16?t.slice(0,15)+'…':t};

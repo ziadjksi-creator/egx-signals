@@ -277,3 +277,25 @@ def rating_backtest(dfs, skip=(), hold=10, since=None):
     useful = bool(sb and ss and (sb["t"] or 0) >= 2 and sb["avg_excess_pct"] > 0 and sb["avg_excess_pct"] > ss["avg_excess_pct"])
     return {"hold": hold, "from": str(a["d"].min().date()), "to": str(a["d"].max().date()), "stocks": int(a["s"].nunique()),
             "rows": rows, "useful": useful}
+
+
+def history(dfs, n=250):
+    """2.44: up to a year of daily closes per stock for the price chart in the stock sheet.
+
+    Compact on purpose (the page loads it only when a stock is opened): the closes, the first date, and each
+    session's distance in calendar days from that date. Display data only; nothing here feeds a forecast.
+    """
+    out = {}
+    for s, df in (dfs or {}).items():
+        try:
+            c = df["close"].dropna().iloc[-n:]
+        except Exception:  # noqa: BLE001
+            continue
+        if len(c) < 5:
+            continue
+        d = pd.to_datetime(c.index)
+        d0 = d[0]
+        out[s] = {"d0": str(d0)[:10],
+                  "o": [int((x - d0).days) for x in d],
+                  "c": [round(float(v), 3 if abs(float(v)) < 10 else 2) for v in c]}
+    return out

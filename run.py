@@ -786,6 +786,12 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                        "stocks": stocks}, f, ensure_ascii=False, separators=(",", ":"), default=_jsonable)
     except Exception as e:  # noqa: BLE001
         errors.append(f"stocks.json: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 2.44: a year of closes per stock for the stock sheet's price chart (its own file, loaded on demand)
+        with open(os.path.join(out_dir, "hist.json"), "w", encoding="utf-8") as f:
+            safejson.dump({"version": version, "bar_date": bar_date, "stocks": stock_view.history(dfs)}, f,
+                          ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"hist.json: {type(e).__name__}: {str(e)[:80]}")
     mom_now = None
     try:  # the monthly strategy's current ranking (it trades once a month; the page shows what it would hold)
         sts = []

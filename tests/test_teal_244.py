@@ -25,3 +25,26 @@ def test_home_has_ring_quick_buttons_and_stock_tabs():
     b = HTML[HTML.index("function bindStkTabs("):]
     b = b[: b.index("\n/*")]
     assert "renderDash" not in b
+
+
+def test_history_export_is_compact_and_ordered():
+    import numpy as np
+    import pandas as pd
+
+    from engine import stock_view as sv
+    idx = pd.bdate_range("2026-01-01", periods=300)
+    df = pd.DataFrame({"close": np.linspace(5, 20, 300)}, index=idx)
+    h = sv.history({"X.CA": df, "Y.CA": df.iloc[:3]})
+    assert list(h) == ["X.CA"]
+    x = h["X.CA"]
+    assert len(x["c"]) == len(x["o"]) == 250 and x["o"][0] == 0 and x["o"] == sorted(x["o"])
+    assert x["d0"] == str(idx[50].date()) and x["c"][-1] == 20.0
+
+
+def test_stock_sheet_has_price_chart_with_time_frames():
+    for k in ("function drawPx(", "function loadHist(", "getJSON('hist.json')", 'id="pxc"', "[250,'سنة']", "drawPx(s);"):
+        assert k in HTML, k
+    b = HTML[HTML.index("function drawPx("):]
+    b = b[: b.index("\n/*")]
+    assert "renderDash" not in b and "openStock" not in b   # a chip redraws only the chart
+    assert "?." not in b   # older Android web views
