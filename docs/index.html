@@ -850,6 +850,7 @@ body{background:radial-gradient(130% 42% at 100% 0%,#0b2c2d 0%,var(--bg) 60%) no
 .pxx{display:flex;justify-content:space-between;direction:ltr;font-size:11px;color:var(--m);margin:4px 46px 0 0}
 .pxs{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:12px;color:var(--m);margin-top:8px}.pxs b{font-size:14px}.pxs b.up{color:var(--g)}.pxs b.dn{color:var(--r)}
 .mffc+.mfk{grid-template-columns:1fr 1fr}.mffc{margin:10px 0 8px}.mffc .fcr{margin:0;background:var(--s2)}
+#v-mkt .srow{content-visibility:auto;contain-intrinsic-size:auto 61px}
 @media(max-width:1023px){
  nav{inset-inline:12px;bottom:calc(10px + env(safe-area-inset-bottom));padding:6px;border-radius:26px;border:1px solid var(--line2);background:rgba(10,36,37,.96);box-shadow:0 14px 34px -14px rgba(0,0,0,.8)}
  nav button{min-height:58px;gap:2px;font-size:11px}
@@ -964,8 +965,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."], ["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."]];
-const UI_VERSION='2.44.3';
+const CHANGES=[["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."], ["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."]];
+const UI_VERSION='2.44.4';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -4425,7 +4426,8 @@ function go(v,o){if(!VT[v])return;o=o||{};const t=VT[v],prev=CURV,root=document.
   if(!o.slid&&!o.vt&&!root.dataset.slideLock){const a=VORD.indexOf(prev),z=VORD.indexOf(v);if(a>=0&&z>=0)root.dataset.slide=z>a?'next':'prev'}
   SCR[prev]=window.scrollY;CURV=v;if(SEGL[t])LASTSUB[t]=v;
   if(v==='mine')try{renderTrk()}catch(e){}   // 2.32.0: the pinned forecasts live on this phone, so they are drawn on every visit
-  flushView(v);
+  // 2.44.4: a view's queued redraw runs right after the tab switch is painted, so the tap answers at once
+  if(VQ[v])requestAnimationFrame(()=>setTimeout(()=>{if(CURV===v)flushView(v)},0));
   document.querySelectorAll('nav button').forEach(x=>{const on=x.dataset.v===t;x.classList.toggle('on',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});
   document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+v));
   const sg=$('segc'),SG=SEGL[t]||(t==='more'&&v!=='more'?[['more','→ المزيد'],[v,VTITLE[v]]]:null);if(SG){sg.hidden=false;sg.innerHTML=SG.map(([k,l])=>`<button role="tab" data-s="${k}" aria-selected="${k===v}" class="${k===v?'on':''}">${l}</button>`).join('');
