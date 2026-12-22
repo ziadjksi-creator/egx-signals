@@ -689,6 +689,17 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             quotes = data.tradingview_quotes(show)
         except Exception as e:  # noqa: BLE001
             errors.append(f"quotes: {type(e).__name__}: {str(e)[:80]}")
+    if quotes:   # 2.41.0: فيلدي through the session: open, now/close and a point per run for the two picks
+        try:
+            from engine import myfield
+            mfp = os.path.join(out_dir, "myfield.json")
+            mst = _load_json(mfp)
+            if mst and mst.get("today"):
+                myfield.track(mst, quotes)
+                with open(mfp, "w", encoding="utf-8") as f:
+                    json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"myfield track: {type(e).__name__}: {str(e)[:80]}")
     # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
     # means one of them is wrong (bad tick, unadjusted split, stale bar): say which stocks, so no card or trade
     # silently rests on a wrong price

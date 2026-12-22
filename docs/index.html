@@ -779,6 +779,10 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mfx{font-size:13px;line-height:1.8;margin:10px 0;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.03)}
 .mftr{border-top:1px solid var(--line);padding-top:10px}.mfth{display:grid;gap:2px;margin-bottom:6px}.mftrr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
 .mflog{display:block;font-size:11px;color:var(--m)}.mfst{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--line);white-space:nowrap}.mfst.ok{background:rgba(52,199,123,.16);color:#4fd18b}.mfst.no{background:rgba(255,99,99,.14);color:#ff8a8a}
+.mfd{margin:8px 0 6px;padding:10px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}.mfdh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px}
+.mfdk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.mfdk>span{display:grid;gap:2px;font-size:12px;color:var(--m);text-align:center;min-width:0}.mfdk>span>b{font-size:16px;color:var(--tx);white-space:nowrap}.mfdk>span>b.up{color:#4fd18b}.mfdk>span>b.dn{color:#ff8a8a}
+.mfsp{display:block;width:100%;height:auto;margin-top:6px;color:var(--tx);direction:ltr}.mfdx{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--m);margin-top:2px}.mfdn{font-size:12px;margin-top:4px}
+.mfprev{margin:10px 0 2px;font-size:13px}.mfprev summary{cursor:pointer;line-height:1.7}.mfprr{margin-top:6px}.mfprr>b{font-size:13px}
 @media(min-width:720px){.mfg{grid-template-columns:1.4fr 1fr}}
 .fcr{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}.fcr::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
 .fcr.fpos::before{background:linear-gradient(180deg,#4fd18b,#2bb59f)}.fcr.fneg::before{background:linear-gradient(180deg,#ff8a8a,#c94b4b)}
@@ -895,8 +899,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"], ["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"], ["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"]];
-const UI_VERSION='2.40.10';
+const CHANGES=[["2.41.0", "فيلدي بقى بيتابع السهمين طول الجلسة: أول الجلسة، دلوقتي أو آخر الجلسة، والتغير، ورسم بسيط لحركة اليوم من 10:00 لـ 2:30. وبعد ما يتغير الاختيار بالليل، حركة جلسة الاختيار اللي فات بتفضل تحت في سطر تفتحه."], ["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"], ["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"], ["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"]];
+const UI_VERSION='2.41.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1260,10 +1264,29 @@ function mfCard(x,main){if(!x)return '';const nm=arName(x.s)||name(x.s),now=live
    <div class="mfn"><div class="mfav">${esc(tk(x.s).slice(0,4))}</div><div style="flex:1;min-width:0"><b>${esc(nm)}</b><small class="m mftk">${esc(tk(x.s))}</small></div>
     <div class="mfp"><b class="ltr">${f(now)}</b><small class="ltr ${ch>0?'up':ch<0?'dn':''}">${Math.abs(ch)>=0.005?sgp(ch,2):'من سعر الاختيار'}</small></div></div>
    <div class="mfk"><span><b class="ltr">${L(Math.round(h.up))}%</b>يطلع في 5 جلسات</span>${x.beat!=null?`<span><b class="ltr">${L(Math.round(x.beat))}%</b>يسبق السوق بكرة</span>`:''}<span><b class="ltr ${h.drop>20?'dn':''}">${L(Math.round(h.drop))}%</b>نزول كبير</span></div>
+   ${mfDay(x.s,MF&&MF.today&&MF.today.date)}
    ${main?mfRange(h,x.px):''}
    ${main?`<ul class="mfw">${(x.why||[]).slice(0,4).map(w=>`<li>${esc(w)}</li>`).join('')}</ul>`:''}
    ${K.stop&&main?`<div class="m mfs">لو دخلت: وقف خسارة عند ${L(f(K.stop))} (${L(sgp(-K.risk_pct,1))}) وهدف أول ${L(f(K.target))} (${L(sgp(K.gain_pct,1))})</div>`:''}
    <button class="lnk mft" data-trk="${esc(x.s)}">${FC&&FC.tonight&&fcTrkOn(x.s,FC.tonight.date)?'📌 بتتابعه في صفقاتي':'📌 تابعه في صفقاتي'}</button></div>`}
+/* 2.41.0: فيلدي through the session: where each pick opened, where it is now (or closed) and a small line of the
+   day from 10:00 to 14:30, from the same 15-minute-delayed prices as the cards. One point per update, so the line
+   fills in as the day goes. */
+const cairoDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+const hm2m=t=>{const a=String(t||'').split(':');return (+a[0])*60+(+a[1]||0)};
+function mfSpark(pts,o,cls){const P=(pts||[]).filter(p=>p&&p[1]>0);if(P.length<2)return '';
+  const t0=600,t1=870,W=300,H=74,ys=P.map(p=>p[1]).concat([o]),lo=Math.min(...ys),hi=Math.max(...ys),pad=(hi-lo)*0.12||o*0.004;
+  const X=t=>((Math.min(t1,Math.max(t0,hm2m(t)))-t0)/(t1-t0)*W).toFixed(1),Y=v=>(H-4-((v-(lo-pad))/((hi+pad)-(lo-pad)))*(H-8)).toFixed(1);
+  const line=P.map((p,i)=>(i?'L':'M')+X(p[0])+' '+Y(p[1])).join(' '),last=P[P.length-1],col=cls==='up'?'#4fd18b':cls==='dn'?'#ff8a8a':'#e3b04b';
+  return `<svg class="mfsp" viewBox="0 0 ${W} ${H}" role="img" aria-label="حركة السهم خلال الجلسة"><line x1="0" x2="${W}" y1="${Y(o)}" y2="${Y(o)}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="4 4"/>
+   <path d="${line} L${X(last[0])} ${H} L${X(P[0][0])} ${H} Z" fill="${col}" fill-opacity=".14"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+   <circle cx="${X(last[0])}" cy="${Y(last[1])}" r="4" fill="${col}" stroke="#17120a" stroke-width="1.5"/></svg>`}
+function mfDay(s,picked){const I=MF&&MF.intraday;let r=I&&I.for===picked?I[s]:null,day=I&&I.date;
+  if(!r){const q=Q(s);if(!q||!q.open||!q.price||!q.day||q.day<=picked)return '';r={o:q.open,c:q.price,h:q.high,l:q.low,at:String(q.at||'').slice(11,16),pts:[]};day=q.day}
+  const ch=r.o?(r.c/r.o-1)*100:0,cls=ch>0.005?'up':ch<-0.005?'dn':'',ended=day<cairoDay()||hm2m(r.at)>=865;
+  return `<div class="mfd"><div class="mfdh"><b>📊 جلسة ${L(esc(fcDate(day)))}</b><small class="m">${ended?'خلصت':'متأخر ربع ساعة'+(r.at?' • '+L(r.at):'')}</small></div>
+   <div class="mfdk"><span>أول الجلسة<b class="ltr">${f(r.o)}</b></span><span>${ended?'آخر الجلسة':'دلوقتي'}<b class="ltr ${cls}">${f(r.c)}</b></span><span>من أول الجلسة<b class="ltr ${cls}">${sgp(ch,2)}</b></span></div>
+   ${mfSpark(r.pts,r.o,cls)}${(r.pts||[]).length>1?`<div class="mfdx ltr"><span>10:00</span>${r.h&&r.l?`<span class="m">أقل ${f(r.l)} • أعلى ${f(r.h)}</span>`:''}<span>2:30</span></div>`:`<div class="m mfdn">الرسم بيتملا مع كل تحديث خلال الجلسة.</div>`}</div>`}
 function mfStatus(p){if(!p)return '';if(p.r5!=null){const x=p.r5-p.m5;return `<span class="mfst ${x>0?'ok':'no'}">${x>0?'✓ سبق السوق':'✗ ورا السوق'} ${L(sgp(x,1))}</span>`}
   if(p.now!=null&&p.r1!=null)return `<span class="mfst ${p.now>0?'ok':p.now<0?'no':''}">لحد دلوقتي ${L(sgp(p.now,1))}</span>`;return '<span class="mfst">لسه</span>'}
 function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON('myfield.json').then(d=>{if(d&&d.today){MF=d;renderDash()}})}return ''}
@@ -1271,6 +1294,8 @@ function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON
   const live=R.main5;
   return `<section class="glass mf" aria-label="فيلدي"><div class="mfhd"><h4>⭐ فيلدي</h4><small class="m">اختيار الليلة من قفلة ${L(esc(fcDate(T.date)))}</small></div>
    <div class="mfg">${mfCard(T.main,1)}${mfCard(T.backup,0)}</div>
+   ${(()=>{const I=MF.intraday;if(!I||!I.for||I.for===T.date)return '';const P=(MF.days||[]).find(d=>d.date===I.for);if(!P)return '';
+     return `<details class="mfprev"><summary>📊 جلسة ${L(esc(fcDate(I.date)))} لاختيار ليلة ${L(esc(fcDate(I.for)))}: ${[P.main,P.backup].map(p=>{const r=I[p.s];return r&&r.o?`${esc(tk(p.s))} <b class="ltr ${r.c>r.o?'up':r.c<r.o?'dn':''}">${sgp((r.c/r.o-1)*100,1)}</b>`:''}).filter(Boolean).join(' • ')}</summary>${[P.main,P.backup].map(p=>`<div class="mfprr"><b>${esc(tk(p.s))}</b>${mfDay(p.s,I.for)}</div>`).join('')}</details>`})()}
    <div class="mfx"><b>ليه نثق فيه، وقد إيه:</b> الطريقة دي اتجربت على ${L(S.days)} يوم في ${L(S.of_years)} سنين مااتدربش عليهم، وكسبت في ${L(S.pos_years)} من ${L(S.of_years)}. السهم الأساسي سبق السوق في ${L(Math.round(sm.beat5))} من 100 أسبوع، بمتوسط ${L(sgp(sm.x5,1))} فوق السوق قبل العمولة.
     <span class="dn">ومش مضمون: في ${L(Math.round(sm.bad5))} من 100 أسبوع نزل أكتر من 5%.</span> عشان كده الاحتياطي موجود، وحط وقف الخسارة.</div>
    <div class="mftr"><div class="mfth"><b>📈 تراكر فيلدي</b>${live?`<small class="m">في الواقع: الأساسي سبق السوق في ${L(Math.round(live.beat_pct*live.n/100))} من ${L(live.n)} أسبوع، بمتوسط ${L(sgp(live.excess_pct,1))}${R.main1?`، وفي اليوم التالي سبقه ${L(Math.round(R.main1.beat_pct*R.main1.n/100))} من ${L(R.main1.n)} مرة`:''}${live.n<10?'. لسه عدد صغير، فبدري نحكم':''}</small>`:'<small class="m">أول حكم بعد 5 جلسات من أول اختيار</small>'}</div>

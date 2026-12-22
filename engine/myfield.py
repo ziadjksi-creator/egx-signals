@@ -178,3 +178,48 @@ def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None):
     st["record"] = record(st)
     st["study"] = STUDY
     return st
+
+
+MAX_PTS = 80   # one point per run: the signals cron runs every ~15 minutes, a session is 4.5 hours
+
+
+def track(st, quotes):
+    """2.41.0: the session's path for the evening's two picks, so the card can show where each one opened, where
+    it is now (or closed) and a small line through the day. Points come from the same 15-minute-delayed
+    TradingView quotes the cards use, one per run, first point at the open (10:00 Cairo). Kept for the session
+    after the picks were chosen; `for` says which picks, so the page shows it on the right card even after
+    tonight's new picks replace them. Changes nothing about the picks or their judging."""
+    t = st.get("today") or {}
+    picked = str(t.get("date") or "")
+    syms = [(t.get(k) or {}).get("s") for k in ("main", "backup")]
+    syms = [s for s in syms if s]
+    if not syms or not picked:
+        return st
+    q0 = (quotes or {}).get(syms[0]) or {}
+    day = str(q0.get("day") or "")
+    if not day or day <= picked:       # no session yet since the picks were made (night, weekend, holiday)
+        return st
+    it = st.get("intraday") or {}
+    if it.get("date") != day or it.get("for") != picked:
+        it = {"date": day, "for": picked}
+    for s in syms:
+        q = (quotes or {}).get(s) or {}
+        p, o = q.get("price"), q.get("open")
+        if str(q.get("day") or "") != day or not p or not o:
+            continue
+        hm = str(q.get("at") or "")[11:16] or None
+        row = it.get(s) or {"pts": [["10:00", round(float(o), 3)]]}
+        row.update(o=round(float(o), 3), c=round(float(p), 3), at=hm,
+                   h=round(float(q.get("high") or max(o, p)), 3), l=round(float(q.get("low") or min(o, p)), 3),
+                   prev=q.get("prev_close"))
+        if hm:
+            pts = row["pts"]
+            if pts and pts[-1][0] >= hm:
+                if pts[-1][0] == hm and len(pts) > 1:
+                    pts[-1] = [hm, row["c"]]
+            else:
+                pts.append([hm, row["c"]])
+            row["pts"] = pts[-MAX_PTS:]
+        it[s] = row
+    st["intraday"] = it
+    return st
