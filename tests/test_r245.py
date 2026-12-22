@@ -274,3 +274,11 @@ def test_r2515_breakout_in_top20_is_info_only():
     # the chip only shows for the 5-session list and the top 20
     i = s.index("function fcBrkChip")
     assert "h!=='5'||!x||x.rank>20" in s[i:i + 200]
+
+
+def test_r2516_signal_card_mentions_top20_breakout():
+    s = HTML
+    i = s.index("function sigCard")
+    body = s[i:i + 4000]
+    assert "const bk=!!(x&&x.rank<=20&&HIST&&scrPat(s,'brk'))" in body
+    assert "if(bk)why.push(" in body and "if(bk)risks.push(" in body
