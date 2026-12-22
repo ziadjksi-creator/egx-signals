@@ -103,3 +103,9 @@ def test_month_horizon_in_engine_and_page():
     X = fc.add_targets(nextday.features(fr), fr)
     assert {"n20", "z20", "k20"} <= set(X.columns) and X["n20"].notna().any()
     assert 'data-h="20"' in HTML and "${blk('20')}" in HTML and "h==='20'?'الشهر الجاي (20 جلسة)'" in HTML
+
+
+def test_late_data_redraws_without_waiting_for_the_view():
+    for bad in ("if(CURV==='mkt')renderStocks()", "if(CURV==='mine')renderReal()", "if(CURV==='mkt'&&typeof renderMarket"):
+        assert bad not in HTML, bad
+    assert "بيحمّل التوقعات…" in HTML
