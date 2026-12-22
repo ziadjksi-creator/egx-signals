@@ -798,6 +798,12 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mfti.no{background:rgba(255,99,99,.09)}.mfti.no em{color:#ff8a8a}.mfti.ok{background:rgba(52,199,123,.09)}.mfti.ok em{color:#4fd18b}.mfti.mid{background:rgba(227,176,75,.1)}
 .mfpl{margin:10px 0 4px}.mfplh{font-size:12px;color:var(--m)}
 .mfw{list-style:none;padding-inline-start:0}.mfw li{position:relative;padding-inline-start:20px}.mfw li::before{content:'✓';position:absolute;inset-inline-start:2px;color:var(--au);font-weight:700}
+.mvp{position:relative;display:inline-grid;place-items:center;align-content:center;min-width:80px;height:36px;padding:0 8px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06);direction:ltr;flex:none;line-height:1.1;vertical-align:middle;text-align:center}
+.mvp i{position:absolute;inset:0;transform-origin:left center;transform:scaleX(var(--s));background:linear-gradient(90deg,rgba(53,208,127,.1),rgba(53,208,127,.5))}.mvp.n i{transform-origin:right center;background:linear-gradient(270deg,rgba(255,107,97,.1),rgba(255,107,97,.5))}.mvp:not(.p):not(.n) i{display:none}
+.mvp i.go{animation:mvgrow .8s cubic-bezier(.2,.8,.2,1)}@keyframes mvgrow{from{transform:scaleX(var(--f))}}@media(prefers-reduced-motion:reduce){.mvp i.go{animation:none}}
+.mvp b{position:relative;font-size:14px;font-weight:700;color:var(--tx)}.mvp.p b{color:#4fd18b}.mvp.n b{color:#ff8a8a}.mvp small{position:relative;display:block;font-size:11px;color:var(--m);font-weight:400}
+.mvp.sm{height:26px;min-width:0;border-radius:99px;grid-auto-flow:column;gap:5px;padding:0 9px}.mvp.sm b{font-size:13px}.mvp.sm small{font-size:11px}
+.sq .mvp{margin-bottom:2px}.trh .mvp{margin-inline:6px}
 @media(min-width:720px){.mfg{grid-template-columns:1.4fr 1fr}}
 .fcr{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}.fcr::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
 .fcr.fpos::before{background:linear-gradient(180deg,#4fd18b,#2bb59f)}.fcr.fneg::before{background:linear-gradient(180deg,#ff8a8a,#c94b4b)}
@@ -914,8 +920,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."], ["2.41.0", "فيلدي بقى بيتابع السهمين طول الجلسة: أول الجلسة، دلوقتي أو آخر الجلسة، والتغير، ورسم بسيط لحركة اليوم من 10:00 لـ 2:30. وبعد ما يتغير الاختيار بالليل، حركة جلسة الاختيار اللي فات بتفضل تحت في سطر تفتحه."], ["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"], ["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"], ["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"]];
-const UI_VERSION='2.42.1';
+const CHANGES=[["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."], ["2.41.0", "فيلدي بقى بيتابع السهمين طول الجلسة: أول الجلسة، دلوقتي أو آخر الجلسة، والتغير، ورسم بسيط لحركة اليوم من 10:00 لـ 2:30. وبعد ما يتغير الاختيار بالليل، حركة جلسة الاختيار اللي فات بتفضل تحت في سطر تفتحه."], ["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"], ["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"]];
+const UI_VERSION='2.43.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -987,6 +993,13 @@ function plan(c,W){
 /* ---------- prices ---------- */
 const Q=s=>(DATA&&DATA.quotes||{})[s]||null;
 function livePrice(s,fallback){const q=Q(s);return q&&q.price?q.price:fallback}
+/* 2.43.0: every stock's move today as a small capsule that fills green (up) or red (down) with the move, full at
+   5% or more, with the % inside and the price (or a label) under it. He picked this one from 3 mockups
+   (docs/mock/bars.html, option 2). It grows from its last size when the price changes, and not on every redraw. */
+const MVP={};
+function mvPill(s,fb,o){o=o||{};if(s&&!/\./.test(s))s+='.CA';const q=Q(s),ch=q&&q.change_pct!=null?q.change_pct:fb;if(ch==null||isNaN(ch))return '';
+  const px='px' in o?o.px:(q&&q.price),w=Math.min(1,Math.abs(ch)/5),pw=MVP[s],go=pw==null||Math.abs(pw-w)>0.005;MVP[s]=w;
+  return `<span class="mvp ${ch>0.004?'p':ch<-0.004?'n':''}${o.sm?' sm':''}" role="img" aria-label="${ch>0.004?'طالع':ch<-0.004?'نازل':'ثابت'} ${sgp(ch,2)} النهارده"><i class="${go?'go':''}" style="--s:${w.toFixed(3)};--f:${(pw||0).toFixed(3)}"></i><b class="ltr">${sgp(ch,2)}</b>${o.lbl?`<small>${o.lbl}</small>`:px?`<small class="ltr">${f(px)}</small>`:''}</span>`}
 function name(s){const p=((UNI&&UNI.profiles)||{})[s]||{};return p.description||''}
 /* 2.3.0: find a stock by what you'd type: its ticker, its Arabic name or part of it, or the English name Thndr
    shows. Arabic is compared without hamza forms, taa marbuta, alef maqsura, diacritics or spaces. */
@@ -1118,7 +1131,7 @@ function watchRow(p,i){
   return `<div class="sc wrow" data-k="watch" data-i="${i}">
    ${insightStrip(p)}
    <div class="wr-h"><div class="wr-id"><span class="sym">${tk(p.symbol)}</span> <span class="nm">${esc(name(p.symbol))}</span></div>
-    <div class="wr-q"><span class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</span><span class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':''}</span></div></div>
+    <div class="wr-q"><span class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</span>${mvPill(p.symbol,chg,{lbl:'النهارده'})}</div></div>
    ${ladder(p)}
    ${(()=>{const R=riskOf(p);return `<div class="wr-rk"><span class="tag ${R.lvl[1]}">خطورة ${R.lvl[0]} ${L(R.score+'%')}</span>${R.k===0?'<small class="dn">متدخلش دلوقتي</small>':R.k<1?`<small>لو دخلت: ${L(Math.round(R.k*100)+'%')} من المبلغ</small>`:''}</div>`})()}
    <div class="wr-f"><span>ثقة <b>${confBand(p.conf)}</b></span><span>لجنة <b>${C.agree!=null?L(C.agree+'/3'):'—'}</b></span><span>مدة <b>${holdTxt(p.hold)}</b></span></div>
@@ -1184,7 +1197,7 @@ function card(p,i,kind){
    ${insightStrip(p)}
    <div class="verdict ${V.cls}"><div>${V.t}<small>${esc(V.w)}</small></div></div>
    <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div>
-    <div><div class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</div><div class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':'سعر الإقفال'}</div><div class="m" style="font-size:12px;text-align:left">متأخر 15 د</div></div></div>
+    <div><div class="px" data-px="${p.symbol}">${px?f(px):f(p.entry)}</div><div>${mvPill(p.symbol,chg,{lbl:'النهارده'})||'<div class="ch">سعر الإقفال</div>'}</div><div class="m" style="font-size:12px;text-align:left">متأخر 15 د</div></div></div>
    ${spark(p.symbol)}
    <div class="mid">${ring(p.conf)}
     <div class="facts"><div><span>احتمال تقفل مكسب ${qq('احتمال تقفل مكسب')}</span></div>
@@ -3201,7 +3214,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   const p={symbol:s,entry:px,entry_max:px,stop:S.stop,target:S.target};
   const fullAxes=AX.filter(([k])=>F[k]&&F[k][1]);
   $('sheet-c').innerHTML=`<div class="h" style="padding-left:40px"><div><div class="sym">${tk(s)} <button class="fav" id="favB">${favs.includes(s)?'★':'☆'}</button></div><div class="m">${arName(s)?esc(arName(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')+(name(s)?`<div class="ltr" style="font-size:12px;opacity:.7">${esc(name(s))}</div>`:''):esc(name(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')}</div></div>
-     <div style="text-align:left"><div class="px">${f(px)}</div><div class="ch ${chg>0?'up':chg<0?'dn':''}">${chg!=null?(chg>0?'▲ ':chg<0?'▼ ':'')+Math.abs(chg).toFixed(2)+'%':''}</div></div></div>
+     <div style="text-align:left"><div class="px">${f(px)}</div>${mvPill(s,chg,{lbl:'النهارده'})}</div></div>
    ${card?`<button class="btn" id="openCard" style="width:100%;margin-top:10px">🎯 السهم ده عليه إشارة من النظام: افتح الكارت</button>`:`<div class="note" style="margin-top:10px;font-size:13px;color:var(--m)">السهم ده مش عليه إشارة من النظام دلوقتي. الأرقام دي للمعرفة، مش توصية.</div>`}
    ${stockSum(s,S,card)}
    ${fcStockBlock(s)}
@@ -3297,7 +3310,7 @@ function renderIdeas(){
     <div class="why">${R.q>0?`بفلوسك (${num(cap())} ج): ${L(R.q)} سهم بحوالي ${L(num(R.v))} ج. `:'رأس مالك مش كفاية لسهم واحد. '}الأرقام بالجنيه بعد عمولة الشراء والبيع. احتمال الكسب والعائد المتوقع من ${L(p.hist_trades||(p.insight||{}).n||'—')} مرة اتكررت فيها الإشارات دي في تاريخ السوق، وده مش ضمان. والمدة دي اللي الصفقات الشبهها خدتها في المتوسط، ولو ضرب الوقف أو وصل الهدف قبلها بتخرج.</div>
     ${(p.warn||[]).length?`<div class="m" style="font-size:12px;margin-top:6px">${p.warn.map(esc).join('<br>')}</div>`:''}
   </div>
-  <h3 style="margin:14px 2px 6px;font-size:14px">بدايل تانية</h3><div class="glass" style="padding:4px 12px">${P.slice(0,8).map(x=>`<div class="alt" data-s="${esc(x.symbol)}"><span><b>${tk(x.symbol)}</b> <small class="m">${L(((x.hold||{}).median||'?')+'')} جلسة</small></span><span>${x.conf!=null?`<small class="m">كسب ${L(x.conf+'%')}</small> `:''}<b class="${(x.exp_ret||0)>0?'up':'dn'}">${x.exp_ret!=null?L((x.exp_ret>0?'+':'')+x.exp_ret+'%'):'—'}</b>${x.symbol===p.symbol?' ✓':''}</span></div>`).join('')}</div>
+  <h3 style="margin:14px 2px 6px;font-size:14px">بدايل تانية</h3><div class="glass" style="padding:4px 12px">${P.slice(0,8).map(x=>`<div class="alt" data-s="${esc(x.symbol)}"><span><b>${tk(x.symbol)}</b> ${mvPill(x.symbol,null,{sm:1,lbl:'النهارده'})} <small class="m">${L(((x.hold||{}).median||'?')+'')} جلسة</small></span><span>${x.conf!=null?`<small class="m">كسب ${L(x.conf+'%')}</small> `:''}<b class="${(x.exp_ret||0)>0?'up':'dn'}">${x.exp_ret!=null?L((x.exp_ret>0?'+':'')+x.exp_ret+'%'):'—'}</b>${x.symbol===p.symbol?' ✓':''}</span></div>`).join('')}</div>
   <div class="m" style="font-size:12px;margin:8px 2px">مرتبين بالعائد المتوقع بعد العمولة. افتكر: الاختبار على 10 سنين ما لقاش إن النظام بيكسب أكتر من السوق كله بشكل مؤكد، فدي أفكار مش وعد.</div>`;
   bindModes();
   $('plan').querySelectorAll('.alt').forEach(el=>el.onclick=()=>{buzz();store.set('idea_sym',el.dataset.s);renderIdeas();window.scrollTo({top:0,behavior:'smooth'})})}
@@ -3485,7 +3498,7 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   const fv=Object.entries(STK.stocks).filter(([s])=>favs.includes(s));
   const row=([s,S])=>{const q=Q(s),px=q&&q.price?q.price:S.c,ch=q&&q.change_pct!=null?q.change_pct:S.ch1,fs=fundScore(S);
     return `<div class="srow" data-stk="${s}"><div><span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
-     <div class="sq"><div class="ltr"><b>${f(px)}</b> <span class="${ch>0?'up':ch<0?'dn':''}" style="font-size:12px">${ch!=null?(ch>0?'+':'')+ch.toFixed(2)+'%':''}</span></div>${fs!=null?`<div class="m" style="font-size:12px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
+     <div class="sq">${mvPill(s,ch,{px})||`<b class="ltr">${f(px)}</b>`}${fs!=null?`<div class="m" style="font-size:12px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
     <div><select class="sel" id="stSec" style="width:100%" aria-label="القطاع"><option value="">كل القطاعات</option>${secs.map(x=>`<option value="${esc(x)}" ${x===sec?'selected':''}>${esc(SEC_AR[x]||x)}</option>`).join('')}</select></div>
@@ -3603,7 +3616,7 @@ function newsMovers(){/* stocks with their own headline in the last 24 hours, th
   const rows=[...by.entries()].sort((a,b)=>Math.abs(chg(b[0])??0)-Math.abs(chg(a[0])??0)).slice(0,store.get('nm_all','')==='1'?30:5);
   return `<div class="glass nmv"><div class="dfh"><h4>📰 أسهم عليها خبر في آخر 24 ساعة<small class="m fdd">${L(by.size)} سهم • الأكبر حركة الأول</small></h4></div>
    ${rows.map(([s,hs])=>{const c=chg(s),e=hs.find(h=>h.ev);return `<button class="nmr" data-stk="${esc(s)}"><span class="nm"><b>${esc(tk(s))}</b> ${e?`<span class="nwc">${esc(e.ev)}</span>`:''}<small>${esc(hs[0].t.slice(0,90))}</small></span>
-     <span class="ltr ${c==null?'':c>=0?'up':'dn'}">${c==null?'—':sgp(c,2)}</span></button>`}).join('')}
+     ${mvPill(s,c)||'<span class="m">—</span>'}</button>`}).join('')}
    ${by.size>5?`<button class="lnk" data-nmall="1">${store.get('nm_all','')==='1'?'أقل':'كل الأسهم ('+L(by.size)+')'}</button>`:''}
    <div class="why">${NEWS_NOTE}</div></div>`}
 const NEWS_NOTE='الخبر هنا معلومة تشوفها قبل ما تقرر، مش جزء من حساب التوقع: جربناه على 14 ألف خبر من 2021 وما حسّنش التوقع في ولا سنة بشكل ثابت.';
@@ -3630,8 +3643,8 @@ function wbBox(){if(!WB)return '';const F=WB.flows||[],f=F[F.length-1];
      <div class="m" style="font-size:13px;margin-top:6px">الأجانب اشتروا أكتر ما باعوا في ${L(fb)} من آخر ${L(last10.length)} جلسات
       <span class="ltr" aria-hidden="true" style="letter-spacing:2px">${last10.map(x=>(x.total_foreign||0)>0?'🟩':'🟥').join('')}</span></div>`}
   const rows=ev.slice(0,store.get('wb_all','')==='1'?30:5).map(e=>{const k=WB_KIND[e.kind];
-    return `<button class="nmr" data-stk="${esc(e.s)}"><span class="nm"><b>${esc(tk(e.s))}</b> <span class="nwc">${k[0]} ${esc(k[1])}</span><small>${esc(String(e.t).slice(0,100))}</small></span>
-     <span class="m" style="font-size:12px;white-space:nowrap">${esc(new Date(e.at).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}))}</span></button>`}).join('');
+    return `<button class="nmr" data-stk="${esc(e.s)}"><span class="nm"><b>${esc(tk(e.s))}</b> <span class="nwc">${k[0]} ${esc(k[1])}</span><small>${esc(new Date(e.at).toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'short'}))} • ${esc(String(e.t).slice(0,100))}</small></span>
+     ${mvPill(e.s)}</button>`}).join('');
   return `<div class="glass nmv"><div class="dfh"><h4>👥 مين بيشتري ومين بيبيع</h4></div>${flows}
    ${rows?`<div style="margin-top:8px;font-weight:700;font-size:14px">من الأخبار: شراء وبيع الكبار في أسهم بعينها (آخر 7 أيام)</div>${rows}`:''}
    ${ev.length>5?`<button class="lnk" data-wball="1">${store.get('wb_all','')==='1'?'أقل':'الكل ('+L(ev.length)+')'}</button>`:''}
@@ -3647,7 +3660,7 @@ function volBox(){if(!STK||!STK.stocks)return '';const last=STK.bar_date;
   if(!rows.length)return '';const n=store.get('vx_all','')==='1'?20:5;
   return `<div class="glass nmv"><div class="dfh"><h4>⚡ تداول أعلى من المعتاد<small class="m fdd">${L(rows.length)} سهم • آخر جلسة</small></h4></div>
    ${rows.slice(0,n).map(([s,x])=>`<button class="nmr" data-stk="${esc(s)}"><span class="nm"><b>${esc(tk(s))}</b> <span class="nwc">${L(x.vx.toFixed(1))} ضعف المعتاد</span><small>${esc(name(s))} • اتداول بـ ${wbMoney(x.tv/1e6)} ج</small></span>
-     <span class="ltr ${x.ch1==null?'':x.ch1>=0?'up':'dn'}">${x.ch1==null?'—':sgp(x.ch1,2)}</span></button>`).join('')}
+     ${mvPill(s,x.ch1)||'<span class="m">—</span>'}</button>`).join('')}
    ${rows.length>5?`<button class="lnk" data-vxall="1">${store.get('vx_all','')==='1'?'أقل':'الكل ('+L(rows.length)+')'}</button>`:''}
    <div class="why">«ضعف المعتاد» = قيمة تداول آخر جلسة قصاد متوسط الـ20 جلسة اللي قبلها. اتجرب كإشارة في التوقع على 2019 لـ 2026 وما زوّدش الدقة بشكل ثابت، فده معلومة تشوف بيها فين الحركة، مش ترشيح.</div></div>`}
 function avgCalc(s,S){/* how many shares at today's price bring an average down (or up) to a target, after Thndr's real fees */
@@ -4118,7 +4131,7 @@ function fcRow(x,h,M){const v=x['h'+h];if(!v)return '';const nm=arName(x.s)||nam
   return `<button class="fcr ${v.avg>=0?'fpos':'fneg'}${x.rank<=3?' fr'+x.rank:''}" data-s="${esc(x.s)}"><span class="rk ltr">${x.rank}</span><span class="nm"><span class="tkl"><b>${esc(tk(x.s))}</b>${x.lock==='up'?' 🔒':''} ${newsChip(x.s)}${h==='5'&&typeof fcMove==='function'?fcMove(x):''}${typeof FC!=='undefined'&&FC&&FC.tonight&&typeof fcTrkOn==='function'&&fcTrkOn(x.s,FC.tonight.date)?' <span title="بتتابع التوقع ده" aria-label="بتتابعه">📌</span>':''}</span><small>${esc(nm?nm.slice(0,26):'')}</small></span>
    <span class="ev ${v.avg>=0?'up':'dn'}"><b class="ltr">${sgp(v.avg,2)}</b><small>${h==='1'?'متوسط بكرة':'متوسط 5 جلسات'}</small></span>${fcBar(v,M)}
    <span class="fax ltr" title="8 مرات من 10 بين ${sgp(v.lo)} و${sgp(v.hi)}"><span class="${sc(v.lo)}">${sgp(v.lo)}</span><span class="fmid">8 من 10 بين الرقمين</span><span class="${sc(v.hi)}">${sgp(v.hi)}</span></span>
-   <span class="pr">${fcRiskChip(x,h)}<span class="chp" title="يطلع في ${Math.round(v.up)}% من الحالات الشبهه">${ICO.up}يطلع <b>${nf(v.up)}</b></span>${h==='5'?`<span class="chp" title="+5% أو أكتر في ${Math.round(v.big)}% من الحالات الشبهه">${ICO.big}${L('+5%')} في <b>${nf(v.big)}</b></span>`:''}</span></button>`}
+   <span class="pr">${typeof mvPill==='function'?mvPill(x.s,null,{sm:1,lbl:'النهارده'}):''}${fcRiskChip(x,h)}<span class="chp" title="يطلع في ${Math.round(v.up)}% من الحالات الشبهه">${ICO.up}يطلع <b>${nf(v.up)}</b></span>${h==='5'?`<span class="chp" title="+5% أو أكتر في ${Math.round(v.big)}% من الحالات الشبهه">${ICO.big}${L('+5%')} في <b>${nf(v.big)}</b></span>`:''}</span></button>`}
 /* 2.10.0: is "يطلع X من 10" honest? the lowest and highest fifth of the chances, said vs what really happened */
 const t10=p=>L((p/10).toFixed(1).replace(/\.0$/,''));
 function fcUpRel(r){const u=r.up_rel||[],a=u[0],b=u[u.length-1];if(!a||!b||u.length<2)return '';
@@ -4217,7 +4230,7 @@ function renderTrk(){const el=$('fctrk');if(!el)return;const a=fcTrkUpdate();if(
     const tag=t.r5?(w==='in'?'<span class="pill ok">✅ وقع جوه المدى</span>':w==='up'?'<span class="pill warn">⬆️ طلع فوق المدى</span>':'<span class="pill bad">⬇️ نزل تحت المدى</span>')
       :k?`<span class="pill mute">جلسة ${L(k)} من 5</span>`:'<span class="pill mute">الحكم بيبدأ بعد الجلسة الجاية</span>';
     const st=t.r5?(w==='in'?'tin':w==='up'?'tup':'tdn'):'topen',dots=`<span class="tdots" aria-label="جلسة ${k} من 5">${[1,2,3,4,5].map(i=>`<i class="${i<=k?'on':''}"></i>`).join('')}</span>`;
-    return `<div class="trk ${st}"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button><small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
+    return `<div class="trk ${st}"><div class="trh"><button class="lnk" data-s="${esc(t.s)}"><b>${tk(t.s)}</b></button>${typeof mvPill==='function'?mvPill(t.s,null,{sm:1,lbl:'النهارده'}):''}<small class="m">${arName(t.s)?esc(arName(t.s))+' • ':''}من قفلة ${L(esc(fcDate(t.d)))} بسعر ${f(t.px)}</small>${tag}</div>
       <div class="trn"><span>التوقع: بين <b class="ltr">${sgp(t.h5.lo,1)}</b> و<b class="ltr">${sgp(t.h5.hi,1)}</b>، المتوسط <b class="ltr">${sgp(t.h5.avg,1)}</b></span><span>${t.r5?'بعد 5 جلسات':'لحد دلوقتي'}: <b class="ltr ${m>=0?'up':'dn'}">${sgp(m,2)}</b></span></div>
       ${trkBar(t.h5,m)}${t.r5?'':dots}${t.r1?`<div class="m" style="font-size:12px">الجلسة الأولى: <span class="ltr">${sgp(t.r1.m,2)}</span> ${trkWhere(t.h1||t.h5,t.r1.m)==='in'?'جوه مداها':'بره مداها'}</div>`:''}
       ${t.r5&&t.r5.late?'<div class="m" style="font-size:12px">التطبيق ما اتفتحش يوم الجلسة الخامسة، فالنتيجة محسوبة بأول سعر إقفال شافه بعدها.</div>':''}

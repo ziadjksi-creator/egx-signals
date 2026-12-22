@@ -63,3 +63,10 @@ def test_page_has_no_drawn_charts_in_myfield_242():
     html = open("docs/index.html", encoding="utf-8").read()
     assert "function mfSpark(" not in html and "function mfRange(" not in html
     assert "e.target.closest('[data-mfbar]')" in html    # tapping the bar doesn't open the stock
+
+
+def test_every_stock_section_has_the_move_capsule_243():
+    html = open("docs/index.html", encoding="utf-8").read()
+    assert "function mvPill(" in html and "@keyframes mvgrow" in html
+    # forecast rows, tracked forecasts, stocks list, news, who-buys, volume, watch/decision cards, stock sheet, alternatives
+    assert html.count("mvPill(") >= 11
