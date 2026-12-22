@@ -46,7 +46,8 @@ def test_stock_sheet_has_price_chart_with_time_frames():
         assert k in HTML, k
     b = HTML[HTML.index("function drawPx("):]
     b = b[: b.index("\n/*")]
-    assert "renderDash" not in b and "openStock" not in b   # a chip redraws only the chart
+    tf = next(ln for ln in b.split("\n") if "[data-tf]" in ln and "onclick" in ln)
+    assert "renderDash" not in b and "openStock" not in tf   # a time chip redraws only the chart (2.45: a similar stock opens its own page)
     assert "?." not in b   # older Android web views
 
 

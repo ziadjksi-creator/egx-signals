@@ -1,0 +1,47 @@
+"""2.45: screening by conditions, the market beside each stock's chart, stocks that move alike."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+HTML = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
+
+
+def _fn(name, end):
+    a = HTML.index(name)
+    return HTML[a:HTML.index(end, a)]
+
+
+def test_screener_conditions_are_joined_and_sorted_by_forecast():
+    for k in ("const SCRF=[", "function scrOn(", "function scrPass(", "function scrBox(", "store.get('st_f'", "fc:'ترتيب التوقع'"):
+        assert k in HTML, k
+    body = _fn("function renderStocks(", "\n/* ---------- learn")
+    assert "scrPass(s,S,on)" in body and "scrBox(on," in body and "loadFC()" in body
+    assert "مش ترشيح للشراء" in HTML      # a filter is information, never a pick
+
+
+def test_market_line_and_alike_stocks_on_synthetic_history():
+    if not shutil.which("node"):
+        pytest.skip("node missing")
+    src = HTML[HTML.index("let MKI=null;"):HTML.index("function drawPx(s){")]
+    hist = {}
+    import math
+    for k in range(25):
+        c, x = [], 10.0
+        for i in range(160):
+            r = 0.01 * math.sin(i * 0.7 + (0 if k < 3 else k)) + 0.002 * ((i * 7 + k * 13) % 5 - 2)
+            x *= 1 + r
+            c.append(round(x, 3))
+        hist[f"S{k}.CA"] = {"d0": "2026-01-01", "o": list(range(160)), "c": c}
+    js = f"let HIST={json.dumps(hist)};\n{src}\nconst M=mktIdx();const a=pxSim('S0.CA');" \
+         "console.log(JSON.stringify({n:M.size,first:[...M.values()][0],sim:a.map(x=>x.s)}))"
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    assert out["n"] == 160 and abs(out["first"] - 100) < 1e-9
+    assert set(out["sim"][:2]) == {"S1.CA", "S2.CA"}     # the two that share S0's rhythm come first
+
+
+def test_chart_offers_the_market_comparison():
+    body = _fn("function drawPx(s){", "\n/* 2.5.0")
+    assert "data-pxmk" in body and "store.get('pxmk','1')" in body and "data-pxsim" in body

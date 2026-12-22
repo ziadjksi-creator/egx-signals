@@ -816,6 +816,14 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .ndyr{width:100%;border-collapse:collapse;font-size:13px}.ndyr th{color:var(--m);font-weight:500}
 @media (prefers-reduced-motion:reduce){.segc::before{transition:none}.dz-out{animation:none}}
 
+.scrb{padding:12px;margin:10px 0}.scrh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.scrh .m{font-size:12px;flex:1}.scrh .btn{padding:4px 12px;min-height:32px;font-size:12px}
+.scrc{display:flex;flex-wrap:wrap;gap:6px}.scr{font:inherit;font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--m2);cursor:pointer;min-height:34px}
+.scr.on{background:var(--au);border-color:var(--au);color:var(--atx);font-weight:700}.scrn{font-size:12px;margin-top:8px}
+.pxm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--m2);margin-top:8px}.pxmb{font:inherit;font-size:12px;display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--m2);cursor:pointer;min-height:32px}
+.pxmb i{width:16px;border-top:2px dashed var(--m)}.pxmb.on{border-color:var(--au);color:var(--tx)}
+.pxsim{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.pxst{font-weight:700;font-size:14px;margin-bottom:6px}.pxst .m{font-weight:400;font-size:12px}
+.pxsr{font:inherit;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;width:100%;text-align:start;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;color:var(--tx);cursor:pointer}
+.pxsr .nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pxsr .m{grid-column:1/-1;font-size:12px}.pxsn{font-size:12px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -970,8 +978,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."]];
-const UI_VERSION='2.44.6';
+const CHANGES=[["2.45.0", "جديد: 🔎 فلترة الأسهم بالشروط في «السوق» (13 شرط بتتجمع، زي أعلى 20 توقع، يطلع 6 من 10، أقوى من السوق، قريب من أعلى سعر سنة، سيولة عالية)، وترتيب بالتوقع. وفي صفحة كل سهم: خط السوق جنب سعر السهم بنفس المدة، وكام نقطة السهم أحسن أو أضعف منه، و🔗 أسهم بتتحرك زيه."], ["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."]];
+const UI_VERSION='2.45.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3354,11 +3362,28 @@ function pxSeries(s){const h=HIST&&HIST[s];let A=null;
   return A}
 function pxDay(t,o){try{return new Date(t).toLocaleDateString('ar-EG-u-nu-latn',Object.assign({timeZone:'UTC'},o||{day:'numeric',month:'long'}))}catch(e){return ''}}
 function pxNice(lo,hi){const r=hi-lo||Math.abs(hi)*.02||1,raw=r/3,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p,st=(m<1.5?1:m<3?2:m<7?5:10)*p,o=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)o.push(+v.toFixed(6));return o}
+/* 2.45.0: the market beside the stock. The market = the average daily move of every stock in hist.json (equal weight),
+   chained into one line; the stock chart can draw it from the same start price. And the stocks that move most like this
+   one (same-direction days and correlation of daily moves over the last 120 sessions). Display only. */
+let MKI=null;
+function mktIdx(){if(MKI)return MKI;if(!HIST)return null;const R=new Map();
+  let st=Infinity;Object.values(HIST).forEach(x=>{if(!x||!x.c||!x.o)return;const t0=Date.parse(x.d0+'T12:00:00Z');st=Math.min(st,t0+x.o[0]*864e5);for(let i=1;i<x.c.length;i++){const r=x.c[i]/x.c[i-1]-1;if(!isFinite(r)||Math.abs(r)>.25)continue;const t=t0+x.o[i]*864e5;let a=R.get(t);if(!a){a=[];R.set(t,a)}a.push(r)}});
+  const T=[...R.keys()].sort((a,b)=>a-b),M=new Map();let v=100;if(isFinite(st))M.set(st,v);T.forEach(t=>{const a=R.get(t);if(a.length<20)return;v*=1+a.reduce((x,y)=>x+y,0)/a.length;M.set(t,v)});MKI=M;return M}
+function dRet(x,n){const t0=Date.parse(x.d0+'T12:00:00Z'),m=new Map(),k=Math.max(1,x.c.length-n);for(let i=k;i<x.c.length;i++){const r=x.c[i]/x.c[i-1]-1;if(isFinite(r)&&Math.abs(r)<.25)m.set(t0+x.o[i]*864e5,r)}return m}
+const SIMC={};
+function pxSim(s){if(SIMC[s])return SIMC[s];if(!HIST||!HIST[s]||!HIST[s].c)return null;const a=dRet(HIST[s],120),out=[];
+  Object.entries(HIST).forEach(([o,x])=>{if(o===s||!x||!x.c||!x.o)return;const b=dRet(x,120);const p=[];a.forEach((r,t)=>{const q=b.get(t);if(q!=null)p.push([r,q])});if(p.length<60)return;
+    const n=p.length,ma=p.reduce((z,v)=>z+v[0],0)/n,mb=p.reduce((z,v)=>z+v[1],0)/n;let sab=0,saa=0,sbb=0,same=0,mv=0;
+    p.forEach(([x1,y1])=>{sab+=(x1-ma)*(y1-mb);saa+=(x1-ma)**2;sbb+=(y1-mb)**2;if(x1&&y1){mv++;if(Math.sign(x1)===Math.sign(y1))same++}});
+    const c=saa&&sbb?sab/Math.sqrt(saa*sbb):0;if(mv>=40)out.push({s:o,c,same:same/mv,n})});
+  out.sort((x,y)=>y.c-x.c);return SIMC[s]=out.slice(0,3).filter(x=>x.c>=.3)}
 function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=pxSeries(s);
   if(!A){box.innerHTML=HIST?'':'<div class="pxsk skel"></div>';return}
   const n=A.length,ok=k=>n>=Math.round(k*0.9)||(PXTF.find(t=>t[0]>=n-1)||[])[0]===k;let tf=+store.get('pxtf','63');
   if(!PXTF.some(t=>t[0]===tf))tf=63;if(!ok(tf)){const c=PXTF.filter(t=>ok(t[0])&&t[0]<=tf);tf=c.length?c[c.length-1][0]:PXTF.filter(t=>ok(t[0]))[0][0]}
-  const B=A.slice(-(tf+1)),W=400,H=176,pt=12,pb=10,pl=4,pr=44,v=B.map(x=>x[1]),mn=Math.min(...v),mx=Math.max(...v),pad=(mx-mn)*.08||mx*.01||1,lo=mn-pad,hi=mx+pad;
+  const B=A.slice(-(tf+1)),W=400,H=176,pt=12,pb=10,pl=4,pr=44,v=B.map(x=>x[1]);
+  const MK=mktIdx(),cmp=store.get('pxmk','1')==='1'&&MK&&MK.size,m0=cmp?MK.get(B[0][0]):null,mv=m0?B.map(x=>{const m=MK.get(x[0]);return m?m/m0*v[0]:null}):null;
+  const vv=mv?v.concat(mv.filter(x=>x!=null)):v,mn=Math.min(...v),mx=Math.max(...v),mn2=Math.min(...vv),mx2=Math.max(...vv),pad=(mx2-mn2)*.08||mx2*.01||1,lo=mn2-pad,hi=mx2+pad;
   const X=i=>pl+i/(B.length-1)*(W-pl-pr),Y=c=>pt+(hi-c)/(hi-lo)*(H-pt-pb),up=v[v.length-1]>=v[0],col=up?'var(--g)':'var(--r)',ch=(v[v.length-1]/v[0]-1)*100;
   const line=B.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(''),area=line+`L${X(B.length-1).toFixed(1)},${H}L${X(0).toFixed(1)},${H}Z`;
   const ly=Y(v[v.length-1]),lab=PXTF.find(t=>t[0]===tf)[1];
@@ -3367,12 +3392,17 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
    <div class="pxw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="سعر الإقفال في ${lab}: من ${f(v[0])} لـ ${f(v[v.length-1])} (${sgp(ch,1)})">
     <defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity=".32"/><stop offset="1" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity="0"/></linearGradient></defs>
     ${pxNice(lo,hi).map(g=>`<line x1="${pl}" x2="${W-pr+4}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/><text x="${W-2}" y="${(Y(g)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--m)">${f(g)}</text>`).join('')}
-    <path class="pxa" d="${area}" fill="url(#pxg)"/><path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+    <path class="pxa" d="${area}" fill="url(#pxg)"/>${mv?`<path d="${mv.map((y,i)=>y==null?'':((i&&mv[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`:''}<path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="${X(B.length-1).toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>
     <g class="pxh" style="display:none"><line class="pxhl" y1="${pt}" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><circle class="pxhc" r="4.5" fill="${col}" stroke="var(--bg)" stroke-width="2"/></g></svg>
     <div class="pxtt" hidden></div></div>
    <div class="pxx"><span>${xl[0]}</span><span>${xl[1]}</span><span>${xl[2]}</span><span>${xl[3]}</span></div>
-   <div class="pxs"><span>التغير في ${lab}</span><b class="ltr ${up?'up':'dn'}">${sgp(ch,2)}</b><span>أعلى ${L(f(mx))} • أقل ${L(f(mn))}</span></div>`;
+   <div class="pxs"><span>التغير في ${lab}</span><b class="ltr ${up?'up':'dn'}">${sgp(ch,2)}</b><span>أعلى ${L(f(mx))} • أقل ${L(f(mn))}</span></div>
+   ${MK&&MK.size?(()=>{const mlast=[...mv||[]].reverse().find(x=>x!=null),mc=mlast!=null?(mlast/v[0]-1)*100:null;
+     return `<div class="pxm"><button class="pxmb${cmp?' on':''}" data-pxmk aria-pressed="${!!cmp}"><i></i>قارن بالسوق</button>${cmp&&mc!=null?`<span>السوق في نفس المدة ${L(sgp(mc,1))}، والسهم ${ch-mc>=0?'أحسن منه':'أضعف منه'} بـ ${L(Math.abs(ch-mc).toFixed(1))} نقطة</span>`:''}</div>`})():''}
+   ${(()=>{const sm=pxSim(s);return sm&&sm.length?`<div class="pxsim"><div class="pxst">🔗 أسهم بتتحرك زيه <span class="m">آخر 6 شهور</span></div>${sm.map(x=>`<button class="pxsr" data-pxsim="${x.s}"><span class="sym">${tk(x.s)}</span><span class="nm">${esc(arName(x.s)||name(x.s)||'')}</span><span class="m">في ${L(Math.round(x.same*10))} من 10 أيام بيطلعوا أو ينزلوا سوا</span></button>`).join('')}<div class="m pxsn">لو عندك سهمين منهم، ده مش تنويع: غالبًا هيكسبوا ويخسروا مع بعض.</div></div>`:''})()}`;
+  const mkb=box.querySelector('[data-pxmk]');if(mkb)mkb.onclick=()=>{buzz();store.set('pxmk',store.get('pxmk','1')==='1'?'0':'1');drawPx(s)};
+  box.querySelectorAll('[data-pxsim]').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.pxsim)});
   box.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{if(b.disabled)return;buzz();store.set('pxtf',b.dataset.tf);drawPx(s)});
   const sv=box.querySelector('svg'),hg=box.querySelector('.pxh'),hl=box.querySelector('.pxhl'),hc=box.querySelector('.pxhc'),tt=box.querySelector('.pxtt');let raf=0;
   const at=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(B.length-1,Math.round((x-pl)/(W-pl-pr)*(B.length-1))));
@@ -3638,21 +3668,37 @@ function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
   $('etDel').onclick=()=>cancelAsk(id)}
 
 /* ---------- every stock: list, search, sector filter, sort ---------- */
-const SSORT={tr:'التقييم الفني',ch1:'تغير النهارده',ch20:'تغير شهر',hi:'الأقرب لأعلى سعر سنة',fund:'الأساسيات',adv:'السيولة'};
+const SSORT={tr:'التقييم الفني',fc:'ترتيب التوقع',ch1:'تغير النهارده',ch20:'تغير شهر',hi:'الأقرب لأعلى سعر سنة',fund:'الأساسيات',adv:'السيولة'};
+/* 2.45.0: فلترة الأسهم بالشروط. كل شرط معلومة موجودة أصلًا في البرنامج، والشروط بتتجمع (لازم كلها تتحقق) */
+const SCRF=[['fc','🔮 في أعلى 20 توقع',(s,S,F)=>!!F&&F.rank<=20,1],['up','↑ يطلع 6 من 10 أو أكتر',(s,S,F)=>!!(F&&F.h5&&F.h5.up>=55),1],
+ ['rs','💪 أقوى من السوق في 3 شهور',(s,S)=>(S.rs60??-99)>0],['buy','✅ التقييم الفني شراء',(s,S)=>(S.tr??-9)>=0.1],
+ ['hi','🏔️ قريب من أعلى سعر في سنة',(s,S)=>!!(S.hi52&&S.c>=0.95*S.hi52)],['lo','🕳️ قريب من أقل سعر في سنة',(s,S)=>!!(S.lo52&&S.c<=1.08*S.lo52)],
+ ['os','📉 RSI تحت 30 (بيع زيادة)',(s,S)=>S.rsi!=null&&S.rsi<30],['ob','📈 RSI فوق 70 (شراء زيادة)',(s,S)=>S.rsi!=null&&S.rsi>70],
+ ['calm','😌 حركته هادية',(s,S)=>!!(S.atr&&S.c&&S.atr/S.c<0.03)],['liq','💧 سيولة عالية (5 مليون+ في اليوم)',(s,S)=>(S.adv||0)>=5e6],
+ ['vol','⚡ تداول أعلى من المعتاد',(s,S)=>(S.vx||0)>=2],['news','📰 عليه خبر النهارده',s=>newsOf(s,24).length>0],
+ ['fund','🏛️ أساسيات قوية',(s,S)=>(fundScore(S)??0)>=0.6]];
+function scrOn(){return (store.get('st_f','')||'').split(',').filter(k=>SCRF.some(x=>x[0]===k))}
+function scrPass(s,S,on){if(!on.length)return true;const F=fcOf(s);return on.every(k=>{const c=SCRF.find(x=>x[0]===k);return c?c[2](s,S,F):true})}
+function scrBox(on,n,tot){return `<div class="glass scrb"><div class="scrh"><b>🔎 فلترة بالشروط</b><span class="m">${on.length?`${L(n)} من ${L(tot)} سهم مطابق`:'اختار شرط أو أكتر'}</span>${on.length?'<button class="btn ghost" id="scrClr">امسح</button>':''}</div>
+  <div class="scrc">${SCRF.map(([k,t])=>`<button class="scr${on.includes(k)?' on':''}" data-scr="${k}" aria-pressed="${on.includes(k)}">${t}</button>`).join('')}</div>
+  ${on.length?'<div class="m scrn">الشروط بتتجمع: السهم لازم يحقق كلهم. دي فلترة للمعلومة، مش ترشيح للشراء.</div>':''}</div>`}
 function fundScore(S){const F=S.fund||{};let a=0,n=0;AX.forEach(([k])=>{if(F[k]&&F[k][1]){a+=F[k][0]/F[k][1];n++}});return n?a/n:null}
 function renderStocks(){const el=$('stocks');if(!el)return;
   if(!STK||!STK.stocks){el.innerHTML='<div class="glass empty m">بيانات الأسهم بتتحمل…</div>';return}
   const P=(UNI&&UNI.profiles)||{},secs=[...new Set(Object.keys(STK.stocks).map(s=>(P[s]||{}).sector).filter(Boolean))].sort();
   const qs=(store.get('st_q','')||'').toUpperCase(),sec=store.get('st_sec',''),k=store.get('st_sort','tr'),showAll=store.get('st_all','')==='1',favs=favList();
   const hit=qs?new Set(findSym(qs,400).map(x=>x.s)):null;
-  let rows=Object.entries(STK.stocks).filter(([s])=>(!sec||(P[s]||{}).sector===sec)&&(!qs||hit.has(s)||s.includes(qs)||(name(s)||'').toUpperCase().includes(qs)));
-  const val=([s,S])=>k==='tr'?S.tr??-9:k==='ch1'?((Q(s)||{}).change_pct??S.ch1??-99):k==='ch20'?S.ch20??-99:k==='hi'?(S.hi52?S.c/S.hi52:0):k==='fund'?fundScore(S)??-1:S.adv||0;
+  const on=scrOn();if((on.some(x=>SCRF.find(y=>y[0]===x)[3])||k==='fc')&&!FC&&!renderStocks._fc){renderStocks._fc=1;loadFC().then(()=>{if(CURV==='mkt')renderStocks()}).catch(()=>{})}
+  let rows=Object.entries(STK.stocks).filter(([s,S])=>(!sec||(P[s]||{}).sector===sec)&&(!qs||hit.has(s)||s.includes(qs)||(name(s)||'').toUpperCase().includes(qs))&&scrPass(s,S,on));
+  const val=([s,S])=>k==='fc'?(()=>{const F=fcOf(s);return F?1000-F.rank:-1})():k==='tr'?S.tr??-9:k==='ch1'?((Q(s)||{}).change_pct??S.ch1??-99):k==='ch20'?S.ch20??-99:k==='hi'?(S.hi52?S.c/S.hi52:0):k==='fund'?fundScore(S)??-1:S.adv||0;
   rows.sort((a,b)=>val(b)-val(a));
   const fv=Object.entries(STK.stocks).filter(([s])=>favs.includes(s));
   const row=([s,S])=>{const q=Q(s),px=q&&q.price?q.price:S.c,ch=q&&q.change_pct!=null?q.change_pct:S.ch1,fs=fundScore(S);
-    return `<div class="srow" data-stk="${s}"><div>${followBtn(s)}<span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}<div class="nm">${esc(arName(s)||name(s))}</div></div>
+    const F=(on.length||k==='fc')?fcOf(s):null;
+    return `<div class="srow" data-stk="${s}"><div>${followBtn(s)}<span class="sym">${tk(s)}</span> ${rbadge(S.tr)} ${newsChip(s)}${F?`<span class="chp n">🔮 ${L('#'+F.rank)}</span>`:''}<div class="nm">${esc(arName(s)||name(s))}</div></div>
      <div class="sq">${mvPill(s,ch,{px})||`<b class="ltr">${f(px)}</b>`}${fs!=null?`<div class="m" style="font-size:12px">أساسيات ${L(Math.round(fs*100)+'%')}</div>`:''}</div></div>`};
   el.innerHTML=`${fv.length?`<h3 style="margin:4px 0 6px">⭐ متابعتي</h3><div class="glass wlist">${fv.map(row).join('')}</div>`:''}
+   ${scrBox(on,rows.length,Object.keys(STK.stocks).length)}
    <div class="pf" style="margin:10px 0"><div class="full"><input class="inp" id="stQ" placeholder="ابحث برمز أو اسم السهم" value="${esc(store.get('st_q',''))}"></div>
     <div><select class="sel" id="stSec" style="width:100%" aria-label="القطاع"><option value="">كل القطاعات</option>${secs.map(x=>`<option value="${esc(x)}" ${x===sec?'selected':''}>${esc(SEC_AR[x]||x)}</option>`).join('')}</select></div>
     <div><select class="sel" id="stSort" style="width:100%" aria-label="ترتيب الأسهم">${Object.entries(SSORT).map(([v,t])=>`<option value="${v}" ${v===k?'selected':''}>رتّب: ${t}</option>`).join('')}</select></div></div>
@@ -3662,6 +3708,8 @@ function renderStocks(){const el=$('stocks');if(!el)return;
   $('stQ').oninput=e=>{store.set('st_q',e.target.value);clearTimeout(renderStocks._t);renderStocks._t=setTimeout(()=>{renderStocks();const i=$('stQ');i.focus();i.setSelectionRange(i.value.length,i.value.length)},350)};
   $('stSec').onchange=e=>{store.set('st_sec',e.target.value);renderStocks()};$('stSort').onchange=e=>{store.set('st_sort',e.target.value);renderStocks()};
   if($('stAll'))$('stAll').onclick=()=>{store.set('st_all','1');renderStocks()};
+  el.querySelectorAll('[data-scr]').forEach(b=>b.onclick=e=>{e.stopPropagation();buzz();const k2=b.dataset.scr,o=scrOn(),i=o.indexOf(k2);if(i<0)o.push(k2);else o.splice(i,1);store.set('st_f',o.join(','));renderStocks()});
+  if($('scrClr'))$('scrClr').onclick=()=>{store.set('st_f','');renderStocks()};
   el.querySelectorAll('[data-stk]').forEach(r=>r.onclick=()=>{buzz();openStock(r.dataset.stk)})}
 
 /* ---------- learn: sources and short lessons ---------- */
