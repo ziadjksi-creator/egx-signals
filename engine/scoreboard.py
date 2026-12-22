@@ -12,6 +12,32 @@ NEED = 30            # judged items before any verdict (the same bar the live te
 NEED_DAYS = 20       # تنبؤ is judged per day, 8 stocks a day
 
 
+WARN_PCT = 5.0       # 2.40.8: an «early warning» shows only when the record so far would happen by luck less than this often
+
+
+def _tail(k, n, p, low=True):
+    """Exact binomial chance (in %) of k or fewer (low) / k or more (high) wins out of n when each wins with chance p."""
+    from math import comb
+    if not n or p is None or not 0 < p < 1:
+        return None
+    ks = range(0, k + 1) if low else range(k, n + 1)
+    return round(min(sum(comb(n, i) * p ** i * (1 - p) ** (n - i) for i in ks), 1.0) * 100, 2)
+
+
+def _warn(row, luck_pct, text):
+    """2.40.8 team capability: an early-warning voice. A record still too small for a verdict can already be so far
+    from its comparison that luck explains it rarely. It says so plainly, with the sample size and the caveat that
+    trades on the same days move together (so the real chance is bigger than the number). Information only: it
+    never changes a rule, a book or a trade, and it is unproven like any new idea."""
+    if luck_pct is None or row["status"] not in ("early",) or luck_pct >= WARN_PCT:
+        return row
+    row["luck_pct"] = luck_pct
+    row["warn_ar"] = (f"⚠️ إنذار مبكر: {text}؛ فرصة إن ده يحصل بالصدفة حوالي {luck_pct:g}% بس. "
+                      "لسه بدري على حكم، واللي في نفس الأيام بيتحركوا سوا فالفرصة الحقيقية أكبر من الرقم ده. "
+                      "معلومة للمتابعة، مش بتغيّر أي قاعدة.")
+    return row
+
+
 def _row(key, who, what, n, need, value, base, unit, better="higher", pending=None):
     if not n:
         status, verdict = "none", "لسه مفيش حاجة اتحكم عليها"
@@ -44,11 +70,20 @@ def build(sig, emp, jc, desk, now=None):
     rows.append(_row("committee", "اللجنة", "كروت النظام على الورق: متوسط الصفقة قبل العمولة مقابل أي سهم",
                      s.get("closed"), NEED, s.get("avg_gross_pct"), (s.get("bench") or {}).get("avg_gross_pct"), "%",
                      pending=s.get("open")))
+    bw = ((s.get("bench") or {}).get("win_pct"))
+    n_c, wr_c = s.get("closed") or 0, s.get("win_rate_pct")
+    if n_c and isinstance(wr_c, (int, float)) and isinstance(bw, (int, float)):
+        k = round(wr_c * n_c / 100)
+        _warn(rows[-1], _tail(k, n_c, bw / 100), f"{k} بس كسبوا من {n_c} كارت (بعد العمولة)، وأي سهم في نفس الأيام بيكسب {bw:g}% من المرات قبل العمولة")
 
     # Shady's ideas that cleared Shadia, followed on paper
     i = J.get("ideas") or {}
     rows.append(_row("ideas", "أفكار شادي", "الأفكار اللي عدّت شاديه على الورق: متوسط الصفقة مقابل صفر",
                      i.get("closed"), NEED, i.get("avg_ret_pct"), 0.0, "%", pending=i.get("open")))
+    n_i, wr_i = i.get("closed") or 0, i.get("win_rate_pct")
+    if n_i and isinstance(wr_i, (int, float)) and isinstance(bw, (int, float)):
+        k = round(wr_i * n_i / 100)
+        _warn(rows[-1], _tail(k, n_i, bw / 100), f"{k} بس كسبوا من {n_i} فكرة، وأي سهم بيكسب {bw:g}% من المرات قبل العمولة")
 
     # the analyst desk: its picks against the average of its own pool, after the holding period
     p = ((desk.get("summary") or {}).get("picks")) or {}
@@ -61,6 +96,9 @@ def build(sig, emp, jc, desk, now=None):
     rows.append(_row("jumpcast", "تنبؤ", "نسبة الأسهم اللي قفزت 5%+ فعلًا مقابل اللي النموذج وعد بيه",
                      lv.get("days"), NEED_DAYS, lv.get("hit_pct"), lv.get("expected_pct"), "%",
                      pending=sum(1 for d in jc.get("days") or [] if not d.get("done") and not d.get("void"))))
+    if isinstance(lv.get("p_low_pct"), (int, float)) and lv.get("luck_n"):
+        _warn(rows[-1], float(lv["p_low_pct"]), f"{lv.get('hits', 0)} بس قفزوا من {lv['luck_n']} سهم، والنموذج كان متوقع حوالي "
+              f"{lv.get('exp_hits')} بفرصه هو نفسه")
 
     # 2.0.3: the «don't enter» voice (market gate / committee «راقب» and «رفض»): the setups it kept us out of,
     # followed on paper by Shady with the journal's own rules (employee.json whatif). If they lose on average the
@@ -76,6 +114,10 @@ def build(sig, emp, jc, desk, now=None):
         g["now_ar"] = (f"دلوقتي {len(live)} صفقة ممنوعة مفتوحة على الورق متوسطها \u2066{sum(live) / len(live):+.2f}%\u2069 "
                        "(مش محسوبة لسه، بتتحسب لما تقفل)")
     rows.append(g)
+    if shut and isinstance(bw, (int, float)):
+        k = sum(1 for w in shut if w["ret"] > 0)
+        _warn(g, _tail(k, len(shut), bw / 100, low=False),
+              f"{k} من {len(shut)} فرصة اتمنعت كانت هتكسب، أكتر من المعتاد ({bw:g}%)، يعني المنع ممكن بيضيّع فرص")
 
     # the whole system's live test (the account's rules, on paper)
     lt = J.get("live_test") or {}
@@ -83,13 +125,14 @@ def build(sig, emp, jc, desk, now=None):
                      lt.get("n"), lt.get("early_n") or NEED, lt.get("avg_net_pct"), (lt.get("backtest") or {}).get("avg_net_pct"), "%",
                      pending=lt.get("gated_open")))
 
+    warned = [r for r in rows if r.get("warn_ar")]
     judged = [r for r in rows if r["status"] in ("ahead", "behind")]
     if not judged:
         head = "لسه بدري على الحكم على أي حد في الفريق: كل السجلات لسه أصغر من الحد الأدنى."
     else:
         head = f"{len(judged)} من {len(rows)} عندهم سجل كفاية للمقارنة؛ الباقي لسه بدري."
     return {"generated": (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%dT%H:%MZ"), "rows": rows,
-            "head_ar": head,
+            "head_ar": head + (f" فيه {len(warned)} إنذار مبكر (مش حكم) تحت." if warned else ""),
             "note_ar": "معلومة بس: اللوحة دي ما بتغيّرش أي قاعدة ولا بتفتح صفقة. أي رقم فوق المقارنة قبل الحد الأدنى ممكن يكون صدفة."}
 
 

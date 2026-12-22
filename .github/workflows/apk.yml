@@ -61,7 +61,7 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 45   # 2.40.8: room for both emulator tries (14 min each) plus setup and the commit step
     strategy:
       fail-fast: false
       matrix:
@@ -86,6 +86,7 @@ jobs:
       - name: Run on Android emulator
         id: emu
         continue-on-error: true
+        timeout-minutes: 14   # a hung emulator ends here as a failure, so the retry below still gets its turn
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -95,6 +96,7 @@ jobs:
           script: bash android/smoke.sh under-test.apk
       - name: Retry once (SDK downloads sometimes drop)
         if: steps.emu.outcome == 'failure'
+        timeout-minutes: 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

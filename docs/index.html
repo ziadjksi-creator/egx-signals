@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"]];
-const UI_VERSION='2.40.7';
+const CHANGES=[["2.40.8", "سجل الفريق بيدّي إنذار مبكر لو الأرقام بعيدة أوي عن المقارنة، واختبار الموبايل مبقاش بيعلق"], ["2.40.7", "إشعار فيلدي مرة كل ليلة"], ["2.40.6", "تراكر فيلدي بيوري كل سهم عامل كام لحد دلوقتي"], ["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"]];
+const UI_VERSION='2.40.8';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1234,7 +1234,7 @@ function renderBoard(){const el=$('sboard'),B=SBD;if(!el)return;if(!B||!(B.rows|
     return `<div class="row" style="display:block;padding:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${ic[r.status]||''} ${esc(r.who)}</b><span class="m" style="font-size:12px;white-space:nowrap">${L(r.n||0)} من ${L(r.need||30)}${r.pending?` • ${L(r.pending)} مستني`:''}</span></div>
      <div class="m" style="font-size:12px;line-height:1.7">${esc(r.what)}</div>
      <div style="height:5px;border-radius:4px;background:rgba(255,255,255,.08);margin:5px 0" role="img" aria-label="العينة ${pr}% من الحد الأدنى"><i style="display:block;height:100%;width:${pr}%;border-radius:4px;background:${r.status==='behind'?'#f43f5e':r.status==='ahead'?'#22c55e':'#e3b04b'}"></i></div>
-     <div style="font-size:13px">${r.n?`الرقم ${fmt(r.value,r.unit)} • المقارنة ${fmt(r.base,r.unit)} • `:''}${esc(r.verdict_ar)}</div>${r.now_ar?`<div class="m" style="font-size:12px;line-height:1.7">${esc(r.now_ar)}</div>`:''}</div>`}).join('')}
+     <div style="font-size:13px">${r.n?`الرقم ${fmt(r.value,r.unit)} • المقارنة ${fmt(r.base,r.unit)} • `:''}${esc(r.verdict_ar)}</div>${r.now_ar?`<div class="m" style="font-size:12px;line-height:1.7">${esc(r.now_ar)}</div>`:''}${r.warn_ar?`<div class="sbwarn" style="font-size:12px;line-height:1.7;margin-top:4px;padding:6px 8px;border-radius:8px;background:rgba(227,176,75,.12);color:#f3c969">${esc(r.warn_ar)}</div>`:''}</div>`}).join('')}
    <div class="m" style="font-size:12px;margin-top:6px">${esc(B.note_ar||'')}</div></div>`}
 /* ---------- الرئيسية: one glance at every tab, each card opens its tab ---------- */
 function goTab(v,after){if(VT[v]){go(v);if(after)setTimeout(after,60)}}
