@@ -80,6 +80,21 @@ def test_smoke_script_finishes_even_when_adb_hangs(tmp_path):
     t0 = time.time()
     p = subprocess.run(["bash", os.path.join(ROOT, "android", "smoke.sh"), "x.apk"], cwd=tmp_path, env=env,
                        capture_output=True, text=True, timeout=60)
-    assert p.returncode == 0 and time.time() - t0 < 30
+    assert p.returncode == 3 and time.time() - t0 < 30   # nothing answered: fail so the retry runs
     summary = (tmp_path / "smoke" / "summary.txt").read_text()
     assert "install=ok" in summary and "run_at=" in summary and "screen=empty" in summary
+
+
+def test_smoke_script_passes_when_the_app_answers(tmp_path):
+    fake = tmp_path / "bin"
+    fake.mkdir()
+    (fake / "adb").write_text('#!/bin/bash\ncase "$*" in\n *install*) echo Success;;\n *pidof*) echo 1234;;\n'
+                              ' *"logcat -d"*) echo "12-22 I EGX : selftest rung=1 ok";;\n *) :;;\nesac\n')
+    (fake / "sleep").write_text("#!/bin/bash\nexit 0\n")
+    for f in fake.iterdir():
+        f.chmod(0o755)
+    env = dict(os.environ, PATH=f"{fake}:{os.environ['PATH']}", ADB_T="2")
+    p = subprocess.run(["bash", os.path.join(ROOT, "android", "smoke.sh"), "x.apk"], cwd=tmp_path, env=env,
+                       capture_output=True, text=True, timeout=60)
+    assert p.returncode == 0, p.stdout
+    assert "running_pid=1234" in (tmp_path / "smoke" / "summary.txt").read_text()

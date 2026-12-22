@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs inside the emulator job: install, launch, force the background job, collect evidence in smoke/.
-# Never fails the step; the verdict is written to smoke/summary.txt.
+# The verdict is written to smoke/summary.txt. It fails the step (exit 3) only when the app never answered at all
+# (on 2026-12-22 the API 34 emulator vanished mid-run: "device not found"), so the workflow's retry gets its turn.
 APK="${1:-app-release.apk}"
 OUT=smoke
 PKG=app.egxsignals
@@ -51,4 +52,8 @@ PID=$(A shell pidof "$PKG" | tr -d '\r')
   [ -s "$OUT/screen.png" ] && echo "screen=ok" || echo "screen=empty"
 } > "$OUT/summary.txt"
 cat "$OUT/summary.txt"
+if [ -z "$PID" ] && ! grep -q "selftest" "$OUT/logcat.txt"; then
+  echo "the app never answered (device lost?): failing so the retry runs"
+  exit 3
+fi
 exit 0
