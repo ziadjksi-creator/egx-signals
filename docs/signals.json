@@ -1,6 +1,6 @@
 {
- "version": "2.51.2",
- "generated_at": "2026-12-22T22:27:29Z",
+ "version": "2.51.3",
+ "generated_at": "2026-12-22T22:31:38Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9203,18 +9203,6 @@
   ]
  },
  "levels": {
-  "ZEOT.CA": {
-   "support": 13.03,
-   "resistance": 13.64,
-   "pivot": {
-    "p": 12.767,
-    "r1": 13.833,
-    "s1": 11.793
-   },
-   "poc": 12.899,
-   "beta": 2.09,
-   "rs_pct": 16.9
-  },
   "UEGC.CA": {
    "support": 1.38,
    "resistance": 1.46,
@@ -9239,29 +9227,29 @@
    "beta": 0.92,
    "rs_pct": -11.8
   },
-  "COMI.CA": {
-   "support": 126.81,
-   "resistance": 129.0,
+  "AMII.CA": {
+   "support": 8.08,
+   "resistance": 8.62,
    "pivot": {
-    "p": 125.013,
-    "r1": 127.927,
-    "s1": 123.557
+    "p": 8.7,
+    "r1": 9.32,
+    "s1": 7.6
    },
-   "poc": 126.125,
-   "beta": 0.74,
-   "rs_pct": 4.0
+   "poc": 8.328,
+   "beta": 2.8,
+   "rs_pct": -28.7
   },
-  "COSG.CA": {
-   "support": 1.47,
-   "resistance": 1.66,
+  "TANM.CA": {
+   "support": 6.06,
+   "resistance": 6.37,
    "pivot": {
-    "p": 1.28,
-    "r1": 1.32,
-    "s1": 1.22
+    "p": 5.743,
+    "r1": 6.027,
+    "s1": 5.317
    },
-   "poc": 1.412,
-   "beta": 1.97,
-   "rs_pct": 1.4
+   "poc": 5.865,
+   "beta": 2.3,
+   "rs_pct": -9.5
   },
   "ARAB.CA": {
    "support": 0.258,
@@ -9275,29 +9263,29 @@
    "beta": 1.0,
    "rs_pct": 44.8
   },
-  "AMII.CA": {
-   "support": 8.08,
-   "resistance": 8.62,
+  "COSG.CA": {
+   "support": 1.47,
+   "resistance": 1.66,
    "pivot": {
-    "p": 8.7,
-    "r1": 9.32,
-    "s1": 7.6
+    "p": 1.28,
+    "r1": 1.32,
+    "s1": 1.22
    },
-   "poc": 8.328,
-   "beta": 2.8,
-   "rs_pct": -28.7
+   "poc": 1.412,
+   "beta": 1.97,
+   "rs_pct": 1.4
   },
-  "GGRN.CA": {
-   "support": 0.872,
-   "resistance": 1.05,
+  "COMI.CA": {
+   "support": 126.81,
+   "resistance": 129.0,
    "pivot": {
-    "p": 0.902,
-    "r1": 0.933,
-    "s1": 0.845
+    "p": 125.013,
+    "r1": 127.927,
+    "s1": 123.557
    },
-   "poc": 0.98,
-   "beta": 1.53,
-   "rs_pct": -25.8
+   "poc": 126.125,
+   "beta": 0.74,
+   "rs_pct": 4.0
   },
   "QNBE.CA": {
    "support": 55.04,
@@ -9311,17 +9299,53 @@
    "beta": 0.89,
    "rs_pct": 0.6
   },
-  "TANM.CA": {
-   "support": 6.06,
-   "resistance": 6.37,
+  "GGRN.CA": {
+   "support": 0.872,
+   "resistance": 1.05,
    "pivot": {
-    "p": 5.743,
-    "r1": 6.027,
-    "s1": 5.317
+    "p": 0.902,
+    "r1": 0.933,
+    "s1": 0.845
    },
-   "poc": 5.865,
-   "beta": 2.3,
-   "rs_pct": -9.5
+   "poc": 0.98,
+   "beta": 1.53,
+   "rs_pct": -25.8
+  },
+  "TYCN.CA": {
+   "support": 11.9,
+   "resistance": 12.5,
+   "pivot": {
+    "p": 11.207,
+    "r1": 11.723,
+    "s1": 10.453
+   },
+   "poc": 15.228,
+   "beta": 2.25,
+   "rs_pct": -7.9
+  },
+  "BQDC.CA": {
+   "support": 5.12,
+   "resistance": 5.42,
+   "pivot": {
+    "p": 5.11,
+    "r1": 5.21,
+    "s1": 5.01
+   },
+   "poc": 5.349,
+   "beta": 1.1,
+   "rs_pct": -6.6
+  },
+  "SUGR.CA": {
+   "support": 56.05,
+   "resistance": 57.9,
+   "pivot": {
+    "p": 52.367,
+    "r1": 54.233,
+    "s1": 49.383
+   },
+   "poc": 54.278,
+   "beta": 1.0,
+   "rs_pct": 7.1
   },
   "UNIP.CA": {
    "support": 0.296,
@@ -9347,41 +9371,17 @@
    "beta": 1.25,
    "rs_pct": 15.1
   },
-  "SUGR.CA": {
-   "support": 56.05,
-   "resistance": 57.9,
+  "ZEOT.CA": {
+   "support": 13.03,
+   "resistance": 13.64,
    "pivot": {
-    "p": 52.367,
-    "r1": 54.233,
-    "s1": 49.383
+    "p": 12.767,
+    "r1": 13.833,
+    "s1": 11.793
    },
-   "poc": 54.278,
-   "beta": 1.0,
-   "rs_pct": 7.1
-  },
-  "BQDC.CA": {
-   "support": 5.12,
-   "resistance": 5.42,
-   "pivot": {
-    "p": 5.11,
-    "r1": 5.21,
-    "s1": 5.01
-   },
-   "poc": 5.349,
-   "beta": 1.1,
-   "rs_pct": -6.6
-  },
-  "TYCN.CA": {
-   "support": 11.9,
-   "resistance": 12.5,
-   "pivot": {
-    "p": 11.207,
-    "r1": 11.723,
-    "s1": 10.453
-   },
-   "poc": 15.228,
-   "beta": 2.25,
-   "rs_pct": -7.9
+   "poc": 12.899,
+   "beta": 2.09,
+   "rs_pct": 16.9
   }
  },
  "market_extra": {
