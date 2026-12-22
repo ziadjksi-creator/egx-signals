@@ -43,7 +43,7 @@ def test_card_rank_badge_not_hit_by_old_rk_box():
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_card_axis_low_left_high_right():
     src = ("const L=v=>`<span class=\"ltr\">${v}</span>`;const esc=s=>String(s);const tk=s=>s.replace('.CA','');"
-           "const arName=()=> 'اسم';const name=()=>'';const newsChip=()=>'';const fcRiskChip=()=>'';"
+           "const arName=()=> 'اسم';const name=()=>'';const newsChip=()=>'';const fcRiskChip=()=>'';const fcBrkChip=()=>'';"
            "const fcBar=()=>'<div class=\"fbar\"></div>';const sgp=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%';\n"
            + _grab("const ICO=", "const sgp=") + _grab("function fcRow(", "/* 2.10.0: is"))
     js = src + "console.log(fcRow({s:'AAA.CA',rank:1,h5:{avg:1.2,lo:-6,hi:8,lo50:-2,hi50:3,up:61,big:28}},'5'));"

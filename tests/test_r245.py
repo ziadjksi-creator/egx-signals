@@ -264,3 +264,13 @@ def test_signal_card_lists_todays_indicator_events_both_ways():
     seg = HTML[a:HTML.index("function sigCard(", a)]
     assert "sel.includes(k)?'✔ '" in seg and "فيه إشارات في الاتجاهين" in seg
     assert "row('إشارات فنية',sigEv(S))" in HTML
+
+
+def test_r2515_breakout_in_top20_is_info_only():
+    s = HTML
+    assert "const FCBRK={m:2.06,top10:1.27,better:6,of:8,drop:12.6,drop10:10.1" in s
+    assert "${fcBrkChip(x,h)}${fcRiskChip(x,h)}" in s
+    assert "مش بيغيّره" in s  # the note says it does not change the ranking
+    # the chip only shows for the 5-session list and the top 20
+    i = s.index("function fcBrkChip")
+    assert "h!=='5'||!x||x.rank>20" in s[i:i + 200]
