@@ -238,3 +238,18 @@ def test_scanner_patterns_match_the_lab_definitions():
     lab = open("tools/lab_screen_hist.py").read()
     assert '"brk"' in lab and '"pull"' in lab and '"turn"' in lab
     assert "['brk'," in HTML and "['pull'," in HTML and "['turn'," in HTML
+
+
+def test_signal_card_scenarios_and_source_warning():
+    a = HTML.index("function sigAge(")
+    seg = HTML[a:HTML.index("function openStock(", a)]
+    assert "source_check||{}).mismatch" in seg and "bad=mm.find(m=>m.symbol===s)" in seg
+    assert "row('السيناريوهات',scn)" in seg and "v5.px_lo" in seg and "v5.px_hi" in seg
+    assert "risks.map(esc)" not in seg and "esc(ok)" not in seg   # numbers carry markup, so only the tip text is escaped
+
+
+def test_home_scanner_lists_breakouts_by_forecast_rank():
+    a = HTML.index("function dashScan(")
+    seg = HTML[a:HTML.index("document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scan]')", a)]
+    assert "scrPat(s,'brk')" in seg and "rk.get(x)-rk.get(y)" in seg and "SCRH.conds.brk" in seg and "قبل العمولة" in seg
+    assert "${dashMonth(T)}${dashScan(T)}" in HTML and "store.set('st_f',b.dataset.scan)" in HTML

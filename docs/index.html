@@ -839,6 +839,7 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .sgc{padding:12px;margin-top:10px}.sgh{display:flex;justify-content:space-between;align-items:center;gap:8px}.sgh b{font-size:15px}
 .sgk{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--s3)}.sg-buy .sgk{background:rgba(34,197,94,.16);color:#4ade80}.sg-off .sgk{background:rgba(244,63,94,.14);color:#fb7185}.sg-watch .sgk{background:rgba(250,204,21,.13);color:#fcd34d}
 .sgs{margin:4px 0 6px}.sgr{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.sgr>span{color:var(--m);font-size:12px}.sgn{font-size:12px;margin-top:6px}
+.dsn{font-size:12px;flex-basis:100%;margin-top:2px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -994,8 +995,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.51.1", "البطاقة بتعرض الأرقام صح، وتاريخ شروط الماسح الجديدة اتضاف: الاختراق كسب السوق 11 من 11 سنة، والرجوع لمتوسط 20 خسر 10 من 11"], ["2.51.0", "بطاقة إشارة لكل سهم (النوع، الثقة من اختبار سنين ما اتدربش عليها، الأسباب، المخاطر، يتأكد ويتلغي إمتى، المدة، وقت ومصدر البيانات) وماسح فرص فيه اختراق ورجوع لمتوسط 20 وقلب اتجاه"], ["2.50.2", "تصليح في «ليه النموذج شايفه كده؟»: جملة متوسط 5 و20 يوم كانت معكوسة (الرقم بيتحسب المتوسط على السعر)، وجملة «حركة كبيرة آخر جلسة» بقت تظهر بس لما الحركة فعلًا كبيرة."], ["2.50.1", "توقع الشهر اشتغل: 107 سهم ليهم توقع للـ20 جلسة الجاية. وفي صفحة السهم سطر «💰 لو فضلت شايله شهر» بالجنيه على فلوسك بعد عمولة ثاندر."], ["2.50.0", "جديد في صفحة كل سهم: 🧠 «ليه النموذج شايفه كده؟». أكتر 3 حاجات في أرقام السهم بتحرك توقع الخمس جلسات بتاعه، زي «نازل كتير آخر شهر ⬆️ بيرفع التوقع» أو «بيتحرك أعنف من السوق ⬇️ بيقلل التوقع». اتحسبت بإننا شيلنا كل معلومة لوحدها وشفنا التوقع اتغير قد إيه."], ["2.49.0", "توقع الشهر بقى ليه سجل حقيقي: كل ليلة بيتسجل، وبعد 20 جلسة بيتحكم عليه (السعر وقع جوه المدى ولا لأ، وأعلى 10 كسبوا السوق ولا لأ، وفرصة الطلوع قالت كام وطلع كام). ودراسة: خلط توقع الشهر مع الخمس جلسات بيبوّظ أعلى 10، فكل واحد فيهم بيتعرض لوحده."]];
-const UI_VERSION='2.51.1';
+const CHANGES=[["2.51.2", "الماسح في الصفحة الرئيسية: الأسهم اللي عملت اختراق النهارده مرتبة بترتيب التوقع ومعاها تاريخ الشرط، وبطاقة الإشارة فيها سيناريوهات بالسعر وتحذير لو مصدرين السعر مختلفين"], ["2.51.1", "البطاقة بتعرض الأرقام صح، وتاريخ شروط الماسح الجديدة اتضاف: الاختراق كسب السوق 11 من 11 سنة، والرجوع لمتوسط 20 خسر 10 من 11"], ["2.51.0", "بطاقة إشارة لكل سهم (النوع، الثقة من اختبار سنين ما اتدربش عليها، الأسباب، المخاطر، يتأكد ويتلغي إمتى، المدة، وقت ومصدر البيانات) وماسح فرص فيه اختراق ورجوع لمتوسط 20 وقلب اتجاه"], ["2.50.2", "تصليح في «ليه النموذج شايفه كده؟»: جملة متوسط 5 و20 يوم كانت معكوسة (الرقم بيتحسب المتوسط على السعر)، وجملة «حركة كبيرة آخر جلسة» بقت تظهر بس لما الحركة فعلًا كبيرة."], ["2.50.1", "توقع الشهر اشتغل: 107 سهم ليهم توقع للـ20 جلسة الجاية. وفي صفحة السهم سطر «💰 لو فضلت شايله شهر» بالجنيه على فلوسك بعد عمولة ثاندر."], ["2.50.0", "جديد في صفحة كل سهم: 🧠 «ليه النموذج شايفه كده؟». أكتر 3 حاجات في أرقام السهم بتحرك توقع الخمس جلسات بتاعه، زي «نازل كتير آخر شهر ⬆️ بيرفع التوقع» أو «بيتحرك أعنف من السوق ⬇️ بيقلل التوقع». اتحسبت بإننا شيلنا كل معلومة لوحدها وشفنا التوقع اتغير قد إيه."]];
+const UI_VERSION='2.51.2';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1425,7 +1426,7 @@ async function renderDash(){
   const hero=`<div class="dhero"><div class="t">${ic!=null?`${(()=>{const b=DATA.bar_date,td=cairoParts(new Date()).date;return !b||b===td?'السوق النهارده':`السوق يوم ${esc(new Date(b+'T12:00:00Z').toLocaleDateString('ar-EG',{weekday:'long',timeZone:'UTC'}))}`})()} ${ic>=0?'طلع':'نزل'} ${L(sgp(ic,2))} • <span class="${reg[1]}">${((ic>=0&&M.regime==='bear')||(ic<0&&M.regime==='bull'))?'بس ':''}${reg[0].replace('الاتجاه','الاتجاه العام')}</span>`:'السوق'}</div>
     <div class="sm">${S.t} • <span class="ltr nw" aria-label="صاعد ${M.advancers??'—'} وهابط ${M.decliners??'—'}">▲${M.advancers??'—'}&nbsp;&nbsp;▼${M.decliners??'—'}</span>${ex.gate_closed?' • النظام قافل الدخول':buys.length?` • ${L(buys.length)} فرصة مؤهلة`:''}</div></div>`;
   const fcard=top.length?`<div class="glass dfc"><div class="dfh"><h4>🔮 أعلى 5 في توقع الخمس جلسات<small class="m fdd">من قفلة ${L(esc(fcDate(t.date)))}</small></h4><button class="lnk" data-go="fc">الكل ‹</button></div>${fcStale()}${top.length?`<button class="lnk" data-trk5="1" style="font-size:13px;margin:0 0 6px">${top.every(x=>fcTrkOn(x.s,FC.tonight.date))?'📌 بتتابع الخمسة دول في صفقاتي':'📌 تابع الخمسة دول وشوف هيطلعوا صح ولا لأ'}</button>`:''}
-     <div class="fcl">${top.map(x=>fcRow(x,'5',M5)).join('')}</div>${dashMonth(T)}${fcTruth('5',1)}</div>`
+     <div class="fcl">${top.map(x=>fcRow(x,'5',M5)).join('')}</div>${dashMonth(T)}${dashScan(T)}${fcTruth('5',1)}</div>`
     :`<div class="glass dfc"><h4>🔮 التوقع بالأرقام</h4><p class="m">${FC?(FC.study_only?`النموذج جاهز (السعر وقع جوه مداه في ${L(Math.round((r5||{}).cover80_pct))} من 100 مرة على سنين ما اتدربش عليها)، وأول أرقام للأسهم بتطلع بعد إقفال الجلسة الجاية.`:'مفيش أرقام الليلة: بيانات الجلسة ناقصة، فمش هنعرض ترتيب على عينة صغيرة.'):NETFAIL?'📴 التوقعات محتاجة نت عشان تتحمّل أول مرة. افتحها تاني لما النت يرجع.':SIGFAIL?'📶 التوقعات ما اتحملتش لأن الاتصال بطيء. بجرب تاني لوحدي كل دقيقة.':'<span class="sk" style="display:block;height:18px;margin:6px 0"></span>'.repeat(5)}</p><button class="btn" data-go="fc" style="width:100%">افتح التوقعات</button></div>`;
   const sys=`<button class="glass drow" data-go="ops"><span class="mi">${ex.gate_closed?'🌧️':buys.length?'✅':'👀'}</span><span class="mt"><b>قرار النظام: ${ex.gate_closed?'مفيش دخول النهارده':buys.length?L(buys.length)+' فرصة مؤهلة':'مراقبة بس'}</b><small>${ex.gate_closed?esc(ex.gate_reason_ar||reg[0]+' واتساعه ضعيف'):`${L(dec.length)} سهم عليه إشارة`}</small></span><span class="ch">‹</span></button>`;
   const mine=`<button class="glass drow" data-go="mine"><span class="mi">💼</span><span class="mt"><b>${F.length?`صفقاتي: <span class="ltr ${unreal+real>=0?'up':'dn'}">${sg(unreal+real)} ج</span>`:'صفقاتي'}</b><small>${F.length?`${open.length?L(open.length)+' مفتوحة':'مفيش مفتوح'} • مقفول ${L(sg(real))} ج`:'سجّل صفقاتك عشان التطبيق يتابعها'}</small></span><span class="ch">‹</span></button>`;
@@ -3335,12 +3336,13 @@ function stockSum(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.age
    calibration (stocks the model gave a similar 5-session number to, on years it never trained on). */
 function sigCal(avg){const st=FC&&FC.study&&FC.study['5'];const a=st&&st.avg_rel;if(!a||!a.length||avg==null)return null;
   let b=a[0];a.forEach(r=>{if(Math.abs(r.said_pct-avg)<Math.abs(b.said_pct-avg))b=r});return {real:b.real_pct,mkt:st.mkt_ret_pct,said:b.said_pct}}
-function sigAge(q,S){const at=q&&q.at,d=(q&&q.day)||(S&&S.d);let t='';
+function sigAge(q,S,s){const at=q&&q.at,d=(q&&q.day)||(S&&S.d);let t='';
   if(at){try{t=new Date(at).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',weekday:'long',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'})}catch(e){t=at}}
   else if(d)t=pxDay(Date.parse(d+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'});
   const live=DATA&&DATA.session==='open'&&q&&q.day===(DATA.bar_date||q.day);
   const src=(DATA&&DATA.provider)==='yahoo'?'ياهو فايننس، وTradingView لما ياهو يتأخر':(DATA&&DATA.provider)||'—';
-  return {t,live,src}}
+  const mm=(((DATA&&DATA.health)||{}).source_check||{}).mismatch||[],bad=mm.find(m=>m.symbol===s);
+  return {t,live,src,bad}}
 function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},q=Q(s);
   const fr=x&&n?x.rank/n:null,fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0,tz=S.tr==null?0:S.tr>0.1?1:S.tr<-0.1?-1:0,sz=card?1:ex.gate_closed?-1:0;
   const z=[fz,tz,sz].filter(v=>v),agree=z.length>=2&&z.every(v=>v===z[0]);
@@ -3356,15 +3358,17 @@ function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agen
   const nw=newsOf(s,24);if(nw.length)risks.push('عليه خبر في آخر 24 ساعة، اقراه قبل ما تقرر');
   const ok=S.res?`يقفل فوق المقاومة ${L(f(S.res))} (${L(sgp((S.res/S.c-1)*100,1))} من آخر إقفال)`:'—';
   const no=S.stop?`يقفل تحت ${L(f(S.stop))} (${L(sgp(-S.risk_pct,1))})، وده وقف النظام: 1.5 مرة متوسط حركته اليومية`:'—';
-  const ag=sigAge(q,S);
+  const ag=sigAge(q,S,s);
+  const scn=v5&&v5.px_lo!=null?`لو مشي وحش (1 من 10): ${L(f(v5.px_lo))} • الأقرب: ${L(f(v5.px_mid))} • لو مشي حلو (1 من 10): ${L(f(v5.px_hi))}، في 5 جلسات`:'';
   const row=(t,v)=>`<div class="sgr"><span>${t}</span><div>${v}</div></div>`;
   return `<div class="glass sgc sg-${kind[0]}"><div class="sgh"><b>🎯 بطاقة الإشارة</b><span class="sgk">${kind[1]}</span></div><div class="m sgs">${kind[2]}.</div>
    ${row('الثقة',conf)}
    ${row('الأسباب',why.length?why.map(esc).join('<br>'):'مفيش سبب قوي في أرقامه دلوقتي.')}
    ${row('المخاطر',risks.length?risks.join('<br>'):'—')}   
    ${row('يتأكد لو',ok)}${row('يتلغي لو',no)}
+   ${scn?row('السيناريوهات',scn):''}
    ${row('المدة',card?'لحد 10 أيام تداول (قواعد النظام)، والتوقع عن 5 جلسات':'التوقع عن 5 جلسات، والشهر تحت')}
-   ${row('البيانات',`${ag.live?'سعر الجلسة الحالية، مش لحظي بالثانية':'سعر إقفال، مش مباشر'}: ${esc(ag.t||'—')} • المصدر ${esc(ag.src)}${x&&FC.tonight?` • التوقع اتحسب بعد إقفال ${esc(pxDay(Date.parse(FC.tonight.date+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'}))}`:''}`)}
+   ${row('البيانات',`${ag.live?'سعر الجلسة الحالية، مش لحظي بالثانية':'سعر إقفال، مش مباشر'}: ${esc(ag.t||'—')} • المصدر ${esc(ag.src)}${ag.bad?` • ⚠️ ياهو وTradingView مختلفين على سعره بأكتر من ${L((((DATA.health||{}).source_check||{}).tol_pct)||2)}%، فخد السعر بحذر`:''}${x&&FC.tonight?` • التوقع اتحسب بعد إقفال ${esc(pxDay(Date.parse(FC.tonight.date+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'}))}`:''}`)}
    <div class="m sgn">ده ترجيح مبني على أرقام اتختبرت، مش ضمان، والتطبيق مش بيشتري ولا يبيع بنفسه.</div></div>`}
 function openStock(sym){if(!sym)return;sym=String(sym);
   const s=sym.endsWith('.CA')?sym:sym+'.CA',S=SK(s),q=Q(s),pr=((UNI&&UNI.profiles)||{})[s]||{},card=allCards().find(c=>c.symbol===s);
@@ -3784,6 +3788,14 @@ const SSORT={tr:'التقييم الفني',fc:'ترتيب التوقع',ch1:'ت
 /* 2.48.1: the month forecast's top 3 as one line under the 5-session card (taps open the stock; "الكل" opens the month list) */
 function dashMonth(T){const m=T.filter(x=>x.h20&&x.lock!=='up').sort((a,b)=>b.h20.score-a.h20.score).slice(0,3);if(!m.length)return'';
   return `<div class="dmon"><span class="dmt">🗓️ أعلى 3 في توقع الشهر</span>${m.map(x=>`<button class="dmb" data-mstk="${esc(x.s)}"><b>${esc(tk(x.s))}</b> <span class="ltr ${x.h20.avg>=0?'up':'dn'}">${sgp(x.h20.avg,1)}</span></button>`).join('')}<button class="lnk" data-mfc="20">الكل ‹</button></div>`}
+/* 2.51.2: the scanner on the home page: today's 20-session breakouts, the forecast's best-ranked first, with what the
+   pattern did historically (docs/screen_study.json). Loads the year of closes and the study the first time. */
+function dashScan(T){if(!HIST){if(!dashScan._l){dashScan._l=1;loadHist().then(()=>{try{renderDash()}catch(e){}}).catch(()=>{})}return''}
+  if(!SCRH&&!scrHist._l){scrHist._l=1;getJSON('screen_study.json').then(j=>{SCRH=j||{};try{renderDash()}catch(e){}}).catch(()=>{SCRH={}})}
+  const rk=new Map(T.map(x=>[x.s,x.rank])),b=Object.keys(HIST).filter(s=>scrPat(s,'brk')&&rk.has(s)).sort((x,y)=>rk.get(x)-rk.get(y));if(!b.length)return'';
+  const st=SCRH&&SCRH.conds&&SCRH.conds.brk&&SCRH.conds.brk.h5;
+  return `<div class="dmon"><span class="dmt">🚀 اختراق أعلى إقفال في 20 جلسة (${L(b.length)})</span>${b.slice(0,3).map(s=>`<button class="dmb" data-mstk="${esc(s)}"><b>${esc(tk(s))}</b> <small class="m">#${L(rk.get(s))}</small></button>`).join('')}<button class="lnk" data-scan="brk">الكل ‹</button>${st?`<div class="m dsn">قبل كده: ${L(sgp(st.margin_pct,2))} فوق السهم العادي في 5 جلسات، في ${L(st.pos_years)} من ${L(st.n_years)} سنين، قبل العمولة. مرتبين بترتيب التوقع.</div>`:''}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-scan]');if(!b)return;buzz();store.set('st_f',b.dataset.scan);go('mkt');try{renderStocks()}catch(x){}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mstk],[data-mfc]');if(!b)return;buzz();if(b.dataset.mstk){openStock(b.dataset.mstk);return}store.set('fc_h','20');go('fc');try{renderFC()}catch(x){}});
 function fcR20(s){if(!FC||!FC.tonight)return 999;const T=FC.tonight;if(T._r20==null){T._r20={};fcList().filter(x=>x.h20).sort((a,b)=>b.h20.score-a.h20.score).forEach((x,i)=>{T._r20[x.s]=i+1})}return T._r20[s]||999}
 const SCRF=[['fc','🔮 في أعلى 20 توقع',(s,S,F)=>!!F&&F.rank<=20,1],['m20','🗓️ في أعلى 20 توقع شهر',(s,S,F)=>!!F&&!!F.h20&&fcR20(F.s)<=20,1],['up','↑ يطلع 6 من 10 أو أكتر',(s,S,F)=>!!(F&&F.h5&&F.h5.up>=55),1],
