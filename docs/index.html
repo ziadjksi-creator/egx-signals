@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"], ["2.37.0", "جدول فرص تنبؤ القفزات بقى أدق: 12 شريحة بدل 7، ومترتب بحيث الفرصة عمرها ما تقل لما الدرجة تعلى. اتظبط على السجل لحد 2024 واتجرب على 2025 و2026: الغلط اتحسن شوية (0.04335 لـ 0.04332)، وأعلى 8 كل ليلة بقوا بيظهروا بحوالي 4 أرقام مختلفة بدل 3 (كانوا أغلبهم 8.4%)"]];
-const UI_VERSION='2.40.2';
+const CHANGES=[["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"]];
+const UI_VERSION='2.40.3';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1634,14 +1634,14 @@ function kpiRow(x){const w=x.v==null?0:x.up?Math.min(100,x.target?x.v/x.target*1
    corrected himself. Computed from the record (engine/minds.py), never written by a model. */
 function teamMind(n){const M=((((EMP||{}).team||{}).minds)||{})[n];if(!M)return '';const T=M.thinking,R=M.record||{},la=M.last,F=M.focus,D=M.doubt,B=M.book,A=M.acted;
   const bar=p=>`<span class="mdb"><i style="width:${Math.max(3,Math.min(100,p))}%"></i></span>`;
-  return `<div class="mind"><b class="mdt">🧠 بيفكر في إيه دلوقتي</b>
-   ${T?`<div class="mdq">${esc(T.claim)}؟</div><div class="mdp"><span class="ltr">${L(T.p)}%</span>${bar(T.p)}<small class="m">± ${L(T.sd)} نقطة، من آخر ${L(T.seen)} نتيجة</small></div><div class="m mds">${T.left?`هيحكم على نفسه بعد ${L(T.left)} نتيجة كمان`:'هيحكم على نفسه في الجولة الجاية'}</div>`:'<div class="m">لسه بيجمع نتايج قبل ما يقول رقم</div>'}
-   ${R.n?`<div class="mdr"><span>صدق ظنه <b class="ltr">${L(R.right)}/${L(R.n)}</b></span>${R.brier!=null?`<span>دقة التقدير <b class="ltr">${L(Math.round((1-R.brier)*100))}%</b></span>`:''}${M.bias?`<span>تصحيحه لنفسه <b class="ltr">${M.bias>0?'+':''}${L(M.bias)}</b> نقطة</span>`:''}</div>`:''}
-   ${la?`<div class="m mds">آخر مرة قال ${L(la.said)}% وطلع ${L(la.got)}%: ${esc(la.note)}</div>`:''}
-   ${F?`<div class="mdl"><b>قرر يذاكر:</b> ${esc(F.ar)} <small class="m">(متوقع ${L(F.mean)}% تعدّي)</small><div class="m mds">${esc(F.why)}</div></div>`:''}
-   ${D?`<div class="mdl"><b>شاكك في:</b> ${esc(D.ar)} <small class="m">(${L(D.mean)}% ± ${L(D.sd)})</small></div>`:''}
+  return `<div class="mind"><b class="mdt">🧠 العقل دلوقتي</b>
+   ${T?`<div class="mdq">${esc(T.claim)}؟</div><div class="mdp"><span class="ltr">${L(T.p)}%</span>${bar(T.p)}<small class="m">± ${L(T.sd)} نقطة، من آخر ${L(T.seen)} نتيجة</small></div><div class="m mds">${T.left?`التوقع ده هيتحاسب بعد ${L(T.left)} نتيجة كمان`:'التوقع ده هيتحاسب في الجولة الجاية'}</div>`:'<div class="m">لسه بيتجمع نتايج قبل أول رقم</div>'}
+   ${R.n?`<div class="mdr"><span>توقعات صدقت <b class="ltr">${L(R.right)}/${L(R.n)}</b></span>${R.brier!=null?`<span>دقة التقدير <b class="ltr">${L(Math.round((1-R.brier)*100))}%</b></span>`:''}${M.bias?`<span>تصحيح ذاتي <b class="ltr">${M.bias>0?'+':''}${L(M.bias)}</b> نقطة</span>`:''}</div>`:''}
+   ${la?`<div class="m mds">آخر توقع كان ${L(la.said)}% وطلع ${L(la.got)}%: ${esc(la.note)}</div>`:''}
+   ${F?`<div class="mdl"><b>قرار المذاكرة:</b> ${esc(F.ar)} <small class="m">(متوقع ${L(F.mean)}% تعدّي)</small><div class="m mds">${esc(F.why)}</div></div>`:''}
+   ${D?`<div class="mdl"><b>أكتر حاجة مش متأكد منها:</b> ${esc(D.ar)} <small class="m">(${L(D.mean)}% ± ${L(D.sd)})</small></div>`:''}
    ${B?`<div class="mdl"><b>دفتر الأفكار الورقي:</b> ${L(B.n)} صفقة، كسب ${L(B.win)}%، متوسط <span class="ltr">${L(B.avg)}%</span></div>`:''}
-   ${A?`<div class="mdl"><b>عمل:</b> ${esc(A.what)} <small class="m">(${esc(A.why)})</small></div>`:''}</div>`}
+   ${A?`<div class="mdl"><b>اللي اتعمل:</b> ${esc(A.what)} <small class="m">(${esc(A.why)})</small></div>`:''}</div>`}
 function jobCard(n,full){const C=CO(),p=C&&C.people&&C.people[n];if(!p)return '';const m=MEMN(n),PP=(((EMP||{}).team||{}).people||{})[n]||{},S=p.status||{};
   return `<div class="jc" style="--mc:${m.c}"><div class="jch"><div class="oav" style="background:${m.c}">${esc(n[0])}</div><div style="flex:1;min-width:0"><b>${m.ic} ${esc(n)}${p.star?' <span aria-label="زميل الأسبوع">🏆</span>':''}</b><div class="m" style="font-size:12px">${esc(p.title)} • ${esc(p.dept)} • بيرجع لـ ${esc(p.reports_to)}</div></div><span class="ochip ${JTONE[S.tone]||''}">${esc(S.ar||'')}${S.of?' '+L(S.met)+'/'+L(S.of):''}</span></div>
    <div class="jm">🎯 ${esc(p.mission)}</div>${(p.kpis||[]).map(kpiRow).join('')}
