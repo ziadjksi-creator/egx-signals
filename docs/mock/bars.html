@@ -1,0 +1,55 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>نماذج شريط الأسهم</title>
+<style>
+:root{--bg:#0a0b0d;--s1:#14161a;--s2:#1c1f24;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.13);--tx:#f3f4f6;--m:#9aa0aa;--g:#35d07f;--r:#ff6b61;--au:#e3b04b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:14px}
+.ltr{direction:ltr;unicode-bidi:isolate}.m{color:var(--m)}.up{color:#4fd18b}.dn{color:#ff8a8a}
+h2{font-size:18px;margin:6px 0 2px}.opt{border:1px solid rgba(227,176,75,.45);border-radius:20px;padding:12px;margin:0 0 22px;background:var(--s1)}
+.oh{display:flex;align-items:center;gap:8px;margin-bottom:4px}.on{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--au);color:#17120a;font-weight:800}
+.od{font-size:13px;color:var(--m);margin:0 0 10px}.sec{font-size:12px;color:var(--m);margin:12px 2px 6px}
+.av{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--s2);direction:ltr;flex:none}
+.nm b{display:block;font-size:15px}.nm small{font-size:12px;color:var(--m)}
+.px{text-align:left;display:grid;justify-items:end}.px b{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.chip{font-size:11.5px;padding:3px 8px;border-radius:99px;background:rgba(255,255,255,.06);color:var(--m);white-space:nowrap}.chip b{color:var(--tx);font-weight:600}
+.chip.g{background:rgba(53,208,127,.12);color:#4fd18b}.chip.r{background:rgba(255,107,97,.12);color:#ff8a8a}.chip.a{background:rgba(227,176,75,.13);color:var(--au)}
+/* 1: bar under each row */
+.r1{padding:10px 4px 12px;border-bottom:1px solid var(--line)}.r1 .top{display:flex;align-items:center;gap:10px}.r1 .nm{flex:1;min-width:0}
+.b1{direction:ltr;position:relative;height:12px;border-radius:99px;margin:14px 0 4px;background:linear-gradient(90deg,rgba(255,107,97,.2),rgba(255,255,255,.05) 50%,rgba(53,208,127,.2))}
+.b1 .z{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--tx);opacity:.5}
+.b1 .f{position:absolute;top:0;bottom:0}.b1 .f.p{left:50%;border-radius:0 99px 99px 0;background:linear-gradient(90deg,rgba(53,208,127,.45),var(--g))}.b1 .f.n{right:50%;border-radius:99px 0 0 99px;background:linear-gradient(270deg,rgba(255,107,97,.45),var(--r))}
+.b1 .k{position:absolute;top:50%;transform:translate(-50%,-50%);font-size:11px;padding:1px 7px;border-radius:99px;background:#17120a;border:2px solid var(--au);white-space:nowrap}
+.b1 .k.p{border-color:var(--g);color:#4fd18b}.b1 .k.n{border-color:var(--r);color:#ff8a8a}
+/* 2: pill that fills */
+.r2{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line)}.r2 .nm{flex:1;min-width:0}
+.pill{position:relative;width:92px;height:34px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.05);direction:ltr;flex:none;display:grid;place-items:center;font-weight:700;font-size:14px}
+.pill i{position:absolute;top:0;bottom:0;left:0}.pill.p i{background:linear-gradient(90deg,rgba(53,208,127,.15),rgba(53,208,127,.55))}.pill.n i{left:auto;right:0;background:linear-gradient(270deg,rgba(255,107,97,.15),rgba(255,107,97,.55))}
+.pill span{position:relative}.pill small{position:relative;display:block;font-size:10px;font-weight:400;color:var(--m);margin-top:-3px}
+/* 3: the whole row is the bar */
+.r3{position:relative;overflow:hidden;border-radius:16px;margin:0 0 8px;padding:11px 12px;background:var(--s2);border:1px solid var(--line2)}
+.r3 .fill{position:absolute;top:0;bottom:0;left:0;pointer-events:none}.r3.p .fill{background:linear-gradient(90deg,rgba(53,208,127,0),rgba(53,208,127,.28))}.r3.n .fill{left:auto;right:0;background:linear-gradient(270deg,rgba(255,107,97,0),rgba(255,107,97,.28))}
+.r3.p{border-color:rgba(53,208,127,.35)}.r3.n{border-color:rgba(255,107,97,.35)}
+.r3 .top{position:relative;display:flex;align-items:center;gap:10px}.r3 .nm{flex:1;min-width:0}.r3 .chips{position:relative}
+.r3 .big{font-size:18px;font-weight:800}
+@keyframes grow{from{width:0}}.f,.pill i,.r3 .fill{animation:grow 1s cubic-bezier(.2,.8,.2,1)}
+.how{font-size:12.5px;color:var(--m);line-height:1.8;margin:4px 0 18px}
+</style></head><body>
+<h2>نماذج شريط الأسهم</h2>
+<div class="how">صفحة تجربة بس، مش جوه التطبيق. نفس 5 أسهم بأسعار إقفال النهارده في كل نموذج. الشريط بيقيس حركة السهم النهارده: أخضر لو طالع وأحمر لو نازل، وكل ما الحركة أكبر الشريط أطول.</div>
+<div id="app"></div>
+<script>
+const S=[{t:'CSAG',n:'القناة للتوكيلات الملاحية',p:34.70,o:33.68,ch:3.03,lo:33.68,hi:34.85,fc:2.0,up:6},
+{t:'ELKA',n:'القاهرة للاسكان',p:1.360,o:1.33,ch:2.26,lo:1.33,hi:1.39,fc:2.0,up:6},
+{t:'BONY',n:'بنيان للتنمية والتجارة',p:3.69,o:3.68,ch:0.27,lo:3.67,hi:3.72,fc:2.2,up:6},
+{t:'CIRA',n:'القاهرة للاستثمار والتنمية',p:36.11,o:36.95,ch:-2.27,lo:36.00,hi:36.95,fc:1.7,up:6},
+{t:'COSG',n:'القاهرة للزيوت والصابون',p:1.55,o:1.35,ch:14.81,lo:1.35,hi:1.62,fc:null,up:null}];
+const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%',f=v=>v>=10?v.toFixed(2):v.toFixed(3).replace(/0$/,''),W=v=>Math.min(50,Math.abs(v)/5*50);
+const chips=x=>`<div class="chips"><span class="chip">فتح <b class="ltr">${f(x.o)}</b></span><span class="chip">أقل <b class="ltr">${f(x.lo)}</b> • أعلى <b class="ltr">${f(x.hi)}</b></span>${x.fc!=null?`<span class="chip a">🔮 متوسط 5 جلسات <b class="ltr">${sg(x.fc,1)}</b></span><span class="chip">يطلع ${x.up} من 10</span>`:'<span class="chip a">📰 عليه خبر</span>'}</div>`;
+const o1=x=>{const p=x.ch>=0,w=W(x.ch);return `<div class="r1"><div class="top"><div class="av">${x.t}</div><div class="nm"><b>${x.n}</b><small class="ltr">${x.t}</small></div><div class="px"><b class="ltr">${f(x.p)}</b></div></div>
+ <div class="b1"><i class="z"></i><i class="f ${p?'p':'n'}" style="width:${w}%"></i><span class="k ${p?'p':'n'}" style="left:${50+(p?w:-w)}%">${sg(x.ch)}</span></div>${chips(x)}</div>`};
+const o2=x=>{const p=x.ch>=0;return `<div class="r2"><div class="av">${x.t}</div><div class="nm"><b>${x.n}</b>${chips(x)}</div><div class="pill ${p?'p':'n'}"><i style="width:${W(x.ch)*2}%"></i><span class="ltr ${p?'up':'dn'}">${sg(x.ch)}<small>${f(x.p)}</small></span></div></div>`};
+const o3=x=>{const p=x.ch>=0;return `<div class="r3 ${p?'p':'n'}"><i class="fill" style="width:${W(x.ch)*2}%"></i><div class="top"><div class="av">${x.t}</div><div class="nm"><b>${x.n}</b><small class="ltr">${x.t} • ${f(x.p)}</small></div><div class="big ltr ${p?'up':'dn'}">${sg(x.ch)}</div></div>${chips(x)}</div>`};
+const O=[[1,'شريط تحت كل سهم','زي فيلدي: خط في النص هو سعر الفتح، والشريط بيروح يمين أخضر أو شمال أحمر، والنسبة عليه.',o1],
+[2,'كبسولة على الجنب','صغير ومريح للقوايم الطويلة: مربع جنب السهم بيتملا أخضر أو أحمر على قد الحركة، وجواه النسبة والسعر.',o2],
+[3,'الكارت كله بيتلون','كل سهم كارت لوحده، والكارت نفسه بيتملا أخضر أو أحمر من الجنب على قد الحركة، والنسبة كبيرة.',o3]];
+document.getElementById('app').innerHTML=O.map(([n,t,d,fn])=>`<section class="opt" id="o${n}"><div class="oh"><span class="on">${n}</span><h2>${t}</h2></div><p class="od">${d}</p><div class="sec">مثال: أعلى توقعات الليلة وأسهم عليها خبر</div>${S.map(fn).join('')}</section>`).join('');
+</script></body></html>
