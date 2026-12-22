@@ -1,6 +1,6 @@
 {
  "version": "2.41.0",
- "generated_at": "2026-12-22T13:45:57Z",
+ "generated_at": "2026-12-22T14:01:16Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9196,6 +9196,30 @@
   ]
  },
  "levels": {
+  "UNIP.CA": {
+   "support": 0.296,
+   "resistance": 0.312,
+   "pivot": {
+    "p": 0.3,
+    "r1": 0.316,
+    "s1": 0.283
+   },
+   "poc": 0.302,
+   "beta": 1.92,
+   "rs_pct": -2.9
+  },
+  "EFID.CA": {
+   "support": 20.77,
+   "resistance": 22.03,
+   "pivot": {
+    "p": 21.34,
+    "r1": 21.91,
+    "s1": 21.03
+   },
+   "poc": 21.473,
+   "beta": 1.25,
+   "rs_pct": 15.1
+  },
   "BQDC.CA": {
    "support": 5.12,
    "resistance": 5.42,
@@ -9207,6 +9231,78 @@
    "poc": 5.349,
    "beta": 1.1,
    "rs_pct": -6.6
+  },
+  "QNBE.CA": {
+   "support": 55.04,
+   "resistance": 56.72,
+   "pivot": {
+    "p": 55.7,
+    "r1": 57.39,
+    "s1": 54.68
+   },
+   "poc": 56.494,
+   "beta": 0.89,
+   "rs_pct": 0.6
+  },
+  "COSG.CA": {
+   "support": 1.47,
+   "resistance": 1.66,
+   "pivot": {
+    "p": 1.28,
+    "r1": 1.32,
+    "s1": 1.22
+   },
+   "poc": 1.412,
+   "beta": 1.97,
+   "rs_pct": 1.4
+  },
+  "TYCN.CA": {
+   "support": 11.9,
+   "resistance": 12.5,
+   "pivot": {
+    "p": 11.207,
+    "r1": 11.723,
+    "s1": 10.453
+   },
+   "poc": 15.228,
+   "beta": 2.25,
+   "rs_pct": -7.9
+  },
+  "AMII.CA": {
+   "support": 8.08,
+   "resistance": 8.62,
+   "pivot": {
+    "p": 8.7,
+    "r1": 9.32,
+    "s1": 7.6
+   },
+   "poc": 8.328,
+   "beta": 2.8,
+   "rs_pct": -28.7
+  },
+  "SUGR.CA": {
+   "support": 56.05,
+   "resistance": 57.9,
+   "pivot": {
+    "p": 52.367,
+    "r1": 54.233,
+    "s1": 49.383
+   },
+   "poc": 54.278,
+   "beta": 1.0,
+   "rs_pct": 7.1
+  },
+  "UEGC.CA": {
+   "support": 1.38,
+   "resistance": 1.46,
+   "pivot": {
+    "p": 1.34,
+    "r1": 1.38,
+    "s1": 1.28
+   },
+   "poc": 1.533,
+   "beta": 1.99,
+   "rs_pct": 0.5
   },
   "COMI.CA": {
    "support": 126.81,
@@ -9232,17 +9328,17 @@
    "beta": 1.53,
    "rs_pct": -25.8
   },
-  "TANM.CA": {
-   "support": 6.06,
-   "resistance": 6.37,
+  "ARAB.CA": {
+   "support": 0.258,
+   "resistance": null,
    "pivot": {
-    "p": 5.743,
-    "r1": 6.027,
-    "s1": 5.317
+    "p": 0.277,
+    "r1": 0.295,
+    "s1": 0.26
    },
-   "poc": 5.865,
-   "beta": 2.3,
-   "rs_pct": -9.5
+   "poc": 0.25,
+   "beta": 1.0,
+   "rs_pct": 44.8
   },
   "ZEOT.CA": {
    "support": 13.03,
@@ -9256,65 +9352,17 @@
    "beta": 2.09,
    "rs_pct": 16.9
   },
-  "ARAB.CA": {
-   "support": 0.258,
-   "resistance": null,
+  "TANM.CA": {
+   "support": 6.06,
+   "resistance": 6.37,
    "pivot": {
-    "p": 0.277,
-    "r1": 0.295,
-    "s1": 0.26
+    "p": 5.743,
+    "r1": 6.027,
+    "s1": 5.317
    },
-   "poc": 0.25,
-   "beta": 1.0,
-   "rs_pct": 44.8
-  },
-  "QNBE.CA": {
-   "support": 55.04,
-   "resistance": 56.72,
-   "pivot": {
-    "p": 55.7,
-    "r1": 57.39,
-    "s1": 54.68
-   },
-   "poc": 56.494,
-   "beta": 0.89,
-   "rs_pct": 0.6
-  },
-  "EFID.CA": {
-   "support": 20.77,
-   "resistance": 22.03,
-   "pivot": {
-    "p": 21.34,
-    "r1": 21.91,
-    "s1": 21.03
-   },
-   "poc": 21.473,
-   "beta": 1.25,
-   "rs_pct": 15.1
-  },
-  "COSG.CA": {
-   "support": 1.47,
-   "resistance": 1.66,
-   "pivot": {
-    "p": 1.28,
-    "r1": 1.32,
-    "s1": 1.22
-   },
-   "poc": 1.412,
-   "beta": 1.97,
-   "rs_pct": 1.4
-  },
-  "SUGR.CA": {
-   "support": 56.05,
-   "resistance": 57.9,
-   "pivot": {
-    "p": 52.367,
-    "r1": 54.233,
-    "s1": 49.383
-   },
-   "poc": 54.278,
-   "beta": 1.0,
-   "rs_pct": 7.1
+   "poc": 5.865,
+   "beta": 2.3,
+   "rs_pct": -9.5
   },
   "CLHO.CA": {
    "support": 12.51,
@@ -9327,54 +9375,6 @@
    "poc": 14.013,
    "beta": 0.92,
    "rs_pct": -11.8
-  },
-  "UEGC.CA": {
-   "support": 1.38,
-   "resistance": 1.46,
-   "pivot": {
-    "p": 1.34,
-    "r1": 1.38,
-    "s1": 1.28
-   },
-   "poc": 1.533,
-   "beta": 1.99,
-   "rs_pct": 0.5
-  },
-  "TYCN.CA": {
-   "support": 11.9,
-   "resistance": 12.5,
-   "pivot": {
-    "p": 11.207,
-    "r1": 11.723,
-    "s1": 10.453
-   },
-   "poc": 15.228,
-   "beta": 2.25,
-   "rs_pct": -7.9
-  },
-  "UNIP.CA": {
-   "support": 0.296,
-   "resistance": 0.312,
-   "pivot": {
-    "p": 0.3,
-    "r1": 0.316,
-    "s1": 0.283
-   },
-   "poc": 0.302,
-   "beta": 1.92,
-   "rs_pct": -2.9
-  },
-  "AMII.CA": {
-   "support": 8.08,
-   "resistance": 8.62,
-   "pivot": {
-    "p": 8.7,
-    "r1": 9.32,
-    "s1": 7.6
-   },
-   "poc": 8.328,
-   "beta": 2.8,
-   "rs_pct": -28.7
   }
  },
  "market_extra": {
@@ -9808,17 +9808,17 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3598.1,
-    "d1": -1.04,
+    "last": 3596.4,
+    "d1": -1.09,
     "d20": -1.5,
     "date": "2026-12-22"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 91.43,
-    "d1": 0.9,
-    "d20": 2.3,
+    "last": 91.75,
+    "d1": 1.26,
+    "d20": 2.7,
     "date": "2026-12-22"
    }
   ]
@@ -10937,9 +10937,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "أخبار روتينية عن بيانات الشركة والقوائم المالية.",
-      "date": "2026-12-17",
-      "at": "2026-12-22T10:55:15+00:00"
+      "summary": "العناوين الموجودة بتشير لبيانات ومفكرة الشركة والقوائم المالية من غير تفاصيل جوهرية جديدة.",
+      "date": null,
+      "at": "2026-12-22T14:01:16+00:00"
      },
      "conf": 49,
      "conf_ref": 49,
@@ -11040,7 +11040,7 @@
       "industry": "Agricultural Commodities/Milling",
       "pe_med": null,
       "pe_n": 0,
-      "pb_med": 5.33,
+      "pb_med": 5.36,
       "pb_n": 14
      },
      "insight": {
@@ -11152,9 +11152,9 @@
      },
      "peers": {
       "industry": "Real Estate Development",
-      "pe_med": 11.31,
+      "pe_med": 11.18,
       "pe_n": 10,
-      "pb_med": 2.48,
+      "pb_med": 2.47,
       "pb_n": 27
      },
      "insight": {
@@ -11263,14 +11263,14 @@
      "profile": {
       "sector": "Finance",
       "industry": "Real Estate Development",
-      "price_earnings_ttm": 34.382,
+      "price_earnings_ttm": 33.708,
       "return_on_equity": 5.067
      },
      "peers": {
       "industry": "Real Estate Development",
-      "pe_med": 11.23,
+      "pe_med": 11.13,
       "pe_n": 9,
-      "pb_med": 2.55,
+      "pb_med": 2.52,
       "pb_n": 27
      },
      "insight": {
@@ -11293,9 +11293,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أخبار مهمة تخص الشركة الفترة دي.",
+      "summary": "مفيش أخبار مؤثرة تخص الشركة مباشرة في الفترة دي، كل العناوين عن بيانات عامة أو مواضيع تانية.",
       "date": null,
-      "at": "2026-12-22T10:55:15+00:00"
+      "at": "2026-12-22T14:01:16+00:00"
      },
      "conf": 48,
      "conf_ref": 49,
@@ -11329,7 +11329,7 @@
        {
         "who": "fund",
         "vote": "caution",
-        "why": "مش كويس في: مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%، أرخص من متوسط قطاعه (مكرر 34.382 مقابل 11.23)"
+        "why": "مش كويس في: مكرر الربحية معقول، العائد على حقوق الملكية فوق 10%، أرخص من متوسط قطاعه (مكرر 33.708 مقابل 11.13)"
        },
        {
         "who": "risk",
@@ -11381,7 +11381,7 @@
       "industry": "Agricultural Commodities/Milling",
       "pe_med": null,
       "pe_n": 0,
-      "pb_med": 5.04,
+      "pb_med": 5.01,
       "pb_n": 15
      },
      "insight": {
@@ -11586,13 +11586,13 @@
      "profile": {
       "sector": "Finance",
       "industry": "Regional Banks",
-      "price_earnings_ttm": 6.477,
+      "price_earnings_ttm": 6.482,
       "return_on_equity": 29.234,
       "earnings_release_next_date": "2027-02-24"
      },
      "peers": {
       "industry": "Regional Banks",
-      "pe_med": 4.3,
+      "pe_med": 4.29,
       "pe_n": 10,
       "pb_med": 0.96,
       "pb_n": 11
@@ -11698,9 +11698,9 @@
      },
      "peers": {
       "industry": "Engineering & Construction",
-      "pe_med": 8.13,
+      "pe_med": 8.11,
       "pe_n": 3,
-      "pb_med": 3.41,
+      "pb_med": 3.44,
       "pb_n": 8
      },
      "insight": {
@@ -11804,7 +11804,7 @@
       "industry": "Investment Banks/Brokers",
       "pe_med": null,
       "pe_n": 2,
-      "pb_med": 3.03,
+      "pb_med": 3.02,
       "pb_n": 10
      },
      "insight": {
@@ -12010,7 +12010,7 @@
      "profile": {
       "sector": "Health Services",
       "industry": "Hospital/Nursing Management",
-      "price_earnings_ttm": 37.841,
+      "price_earnings_ttm": 38.945,
       "return_on_equity": 12.48,
       "earnings_release_next_date": "2027-03-15"
      },
@@ -12120,7 +12120,7 @@
       "industry": "Miscellaneous Commercial Services",
       "pe_med": null,
       "pe_n": 1,
-      "pb_med": 1.94,
+      "pb_med": 1.95,
       "pb_n": 4
      },
      "insight": {
@@ -12327,9 +12327,9 @@
      },
      "peers": {
       "industry": "Building Products",
-      "pe_med": 28.68,
+      "pe_med": 28.77,
       "pe_n": 3,
-      "pb_med": 1.3,
+      "pb_med": 1.31,
       "pb_n": 4
      },
      "insight": {
@@ -12424,7 +12424,7 @@
      "profile": {
       "sector": "Consumer Non-Durables",
       "industry": "Food: Specialty/Candy",
-      "price_earnings_ttm": 12.939,
+      "price_earnings_ttm": 12.951,
       "return_on_equity": 59.228,
       "earnings_release_next_date": "2027-03-16"
      },
@@ -12563,7 +12563,7 @@
    "symbol": "ACTF.CA",
    "at": 0,
    "title": "⭐ فيلدي الليلة",
-   "body": "الأساسي ACTF بسعر 1.94، يطلع في 5 جلسات 58% ويسبق السوق بكرة 63%. الاحتياطي BONY. مش مضمون: في الاختبار نزل أكتر من 5% في 12 من 100 أسبوع، فحط وقف خسارة."
+   "body": "الأساسي ACTF بسعر 1.94، يطلع في 5 جلسات 57% ويسبق السوق بكرة 63%. الاحتياطي BONY. مش مضمون: في الاختبار نزل أكتر من 5% في 12 من 100 أسبوع، فحط وقف خسارة."
   },
   {
    "id": "shady:2026-12-22",
@@ -12845,7 +12845,7 @@
   "VLMRA.CA: from TradingView (519 bars)",
   "today's bar from TradingView for 169 stocks (Yahoo not out yet)"
  ],
- "kb_date": "2026-12-22T11:09:42Z",
+ "kb_date": "2026-12-22T13:54:42Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "desk": {
   "picks": {
