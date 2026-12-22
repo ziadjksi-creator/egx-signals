@@ -3,23 +3,23 @@
  "judged_from": "2022-09-13",
  "refit": "yearly",
  "oos_days": 1037,
- "oos_rows": 136462,
+ "oos_rows": 136463,
  "base_rate_pct": 5.31,
- "auc": 0.694,
+ "auc": 0.693,
  "top": {
   "n": 8272,
-  "hit_pct": 15.2,
-  "lift": 2.86,
-  "avg_next_pct": 0.53,
-  "avg_open_close_pct": 0.33,
-  "net_open_close_pct": -0.87,
-  "t_net": -11.33,
-  "gap_share_pct": 38.0
+  "hit_pct": 15.0,
+  "lift": 2.83,
+  "avg_next_pct": 0.5,
+  "avg_open_close_pct": 0.3,
+  "net_open_close_pct": -0.9,
+  "t_net": -11.68,
+  "gap_share_pct": 40.0
  },
  "calibration": [
   {
-   "lo": 0.0021,
-   "hi": 0.03561,
+   "lo": 0.00184,
+   "hi": 0.03556,
    "n": 68231,
    "hit_pct": 2.7,
    "raw_hit_pct": 2.7,
@@ -27,107 +27,107 @@
    "avg_open_close_pct": 0.05
   },
   {
-   "lo": 0.03561,
-   "hi": 0.05562,
-   "n": 27292,
-   "hit_pct": 5.0,
-   "raw_hit_pct": 5.0,
-   "avg_next_pct": 0.18,
+   "lo": 0.03556,
+   "hi": 0.05547,
+   "n": 27293,
+   "hit_pct": 4.9,
+   "raw_hit_pct": 4.9,
+   "avg_next_pct": 0.19,
    "avg_open_close_pct": 0.13
   },
   {
-   "lo": 0.05562,
-   "hi": 0.07186,
+   "lo": 0.05547,
+   "hi": 0.07182,
    "n": 13646,
-   "hit_pct": 6.6,
-   "raw_hit_pct": 6.6,
-   "avg_next_pct": 0.18,
-   "avg_open_close_pct": 0.09
+   "hit_pct": 6.5,
+   "raw_hit_pct": 6.5,
+   "avg_next_pct": 0.19,
+   "avg_open_close_pct": 0.11
   },
   {
-   "lo": 0.07186,
-   "hi": 0.08465,
+   "lo": 0.07182,
+   "hi": 0.08437,
    "n": 6823,
    "hit_pct": 8.0,
    "raw_hit_pct": 8.0,
-   "avg_next_pct": 0.2,
-   "avg_open_close_pct": 0.14
+   "avg_next_pct": 0.17,
+   "avg_open_close_pct": 0.11
   },
   {
-   "lo": 0.08465,
-   "hi": 0.10619,
+   "lo": 0.08437,
+   "hi": 0.10576,
    "n": 6823,
-   "hit_pct": 9.3,
-   "raw_hit_pct": 9.3,
-   "avg_next_pct": 0.28,
+   "hit_pct": 9.5,
+   "raw_hit_pct": 9.5,
+   "avg_next_pct": 0.3,
    "avg_open_close_pct": 0.2
   },
   {
-   "lo": 0.10619,
-   "hi": 0.12916,
+   "lo": 0.10576,
+   "hi": 0.12907,
    "n": 4094,
-   "hit_pct": 11.1,
-   "raw_hit_pct": 11.1,
-   "avg_next_pct": 0.29,
+   "hit_pct": 10.9,
+   "raw_hit_pct": 10.9,
+   "avg_next_pct": 0.27,
+   "avg_open_close_pct": 0.2
+  },
+  {
+   "lo": 0.12907,
+   "hi": 0.15439,
+   "n": 2729,
+   "hit_pct": 12.4,
+   "raw_hit_pct": 12.4,
+   "avg_next_pct": 0.31,
    "avg_open_close_pct": 0.19
   },
   {
-   "lo": 0.12916,
-   "hi": 0.15493,
-   "n": 2729,
-   "hit_pct": 11.7,
-   "raw_hit_pct": 11.7,
-   "avg_next_pct": 0.2,
+   "lo": 0.15439,
+   "hi": 0.20309,
+   "n": 2730,
+   "hit_pct": 13.2,
+   "raw_hit_pct": 13.2,
+   "avg_next_pct": 0.12,
    "avg_open_close_pct": 0.09
   },
   {
-   "lo": 0.15493,
-   "hi": 0.20346,
-   "n": 2730,
-   "hit_pct": 14.1,
-   "raw_hit_pct": 14.1,
-   "avg_next_pct": 0.3,
-   "avg_open_close_pct": 0.23
-  },
-  {
-   "lo": 0.20346,
-   "hi": 0.2422,
+   "lo": 0.20309,
+   "hi": 0.24232,
    "n": 1364,
-   "hit_pct": 15.2,
-   "raw_hit_pct": 15.2,
-   "avg_next_pct": 0.43,
-   "avg_open_close_pct": 0.27
+   "hit_pct": 15.8,
+   "raw_hit_pct": 15.8,
+   "avg_next_pct": 0.52,
+   "avg_open_close_pct": 0.32
   },
   {
-   "lo": 0.2422,
-   "hi": 0.30143,
+   "lo": 0.24232,
+   "hi": 0.30135,
    "n": 1365,
    "hit_pct": 18.5,
    "raw_hit_pct": 18.5,
-   "avg_next_pct": 0.72,
-   "avg_open_close_pct": 0.47
+   "avg_next_pct": 0.75,
+   "avg_open_close_pct": 0.49
   },
   {
-   "lo": 0.30143,
-   "hi": 0.34969,
+   "lo": 0.30135,
+   "hi": 0.34689,
    "n": 682,
-   "hit_pct": 22.6,
-   "raw_hit_pct": 22.6,
-   "avg_next_pct": 0.97,
-   "avg_open_close_pct": 0.58
+   "hit_pct": 21.6,
+   "raw_hit_pct": 21.6,
+   "avg_next_pct": 0.91,
+   "avg_open_close_pct": 0.57
   },
   {
-   "lo": 0.34969,
-   "hi": 0.71376,
+   "lo": 0.34689,
+   "hi": 0.73356,
    "n": 683,
-   "hit_pct": 29.3,
-   "raw_hit_pct": 29.3,
-   "avg_next_pct": 2.15,
-   "avg_open_close_pct": 1.34
+   "hit_pct": 31.0,
+   "raw_hit_pct": 31.0,
+   "avg_next_pct": 2.36,
+   "avg_open_close_pct": 1.51
   }
  ],
  "jump_pct": 5.0,
  "per_day": 8,
  "fee_pct": 1.2,
- "generated": "2026-12-22T10:54Z"
+ "generated": "2026-12-22T11:09Z"
 }
