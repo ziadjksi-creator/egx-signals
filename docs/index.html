@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"]];
-const UI_VERSION='2.40.4';
+const CHANGES=[["2.40.5", "تراكر فيلدي بيقول العدد الحقيقي وبيحذر لو العينة صغيرة"], ["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"]];
+const UI_VERSION='2.40.5';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1273,7 +1273,7 @@ function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON
    <div class="mfg">${mfCard(T.main,1)}${mfCard(T.backup,0)}</div>
    <div class="mfx"><b>ليه نثق فيه، وقد إيه:</b> الطريقة دي اتجربت على ${L(S.days)} يوم في ${L(S.of_years)} سنين مااتدربش عليهم، وكسبت في ${L(S.pos_years)} من ${L(S.of_years)}. السهم الأساسي سبق السوق في ${L(Math.round(sm.beat5))} من 100 أسبوع، بمتوسط ${L(sgp(sm.x5,1))} فوق السوق قبل العمولة.
     <span class="dn">ومش مضمون: في ${L(Math.round(sm.bad5))} من 100 أسبوع نزل أكتر من 5%.</span> عشان كده الاحتياطي موجود، وحط وقف الخسارة.</div>
-   <div class="mftr"><div class="mfth"><b>📈 تراكر فيلدي</b>${live?`<small class="m">في الواقع: الأساسي سبق السوق ${L(live.beat_pct)}% من ${L(live.n)} أسبوع، بمتوسط ${L(sgp(live.excess_pct,1))}</small>`:'<small class="m">أول حكم بعد 5 جلسات من أول اختيار</small>'}</div>
+   <div class="mftr"><div class="mfth"><b>📈 تراكر فيلدي</b>${live?`<small class="m">في الواقع: الأساسي سبق السوق في ${L(Math.round(live.beat_pct*live.n/100))} من ${L(live.n)} أسبوع، بمتوسط ${L(sgp(live.excess_pct,1))}${R.main1?`، وفي اليوم التالي سبقه ${L(Math.round(R.main1.beat_pct*R.main1.n/100))} من ${L(R.main1.n)} مرة`:''}${live.n<10?'. لسه عدد صغير، فبدري نحكم':''}</small>`:'<small class="m">أول حكم بعد 5 جلسات من أول اختيار</small>'}</div>
     ${rows.map(d=>`<div class="mftrr"><span class="m">${esc(fcDate(d.date))}${d.from_log?'<small class="mflog">من الدفتر</small>':''}</span><span><b>${esc(tk(d.main.s))}</b> ${mfStatus(d.main)}</span><span class="m">${esc(tk(d.backup.s))} ${mfStatus(d.backup)}</span></div>`).join('')}
     ${days.some(d=>d.from_log)?'<div class="m" style="font-size:12px;margin-top:6px">«من الدفتر» = ليالي قبل ما فيلدي يتعمل، واخدين الأول والتاني من ترتيب التوقع اللي اتسجل الليلة دي قبل الجلسة، فهما بالظبط اللي كان فيلدي هيختاره.</div>':''}${days.length>5?`<button class="lnk" data-mfall="1">${all?'أقل':'كل الأيام ('+L(days.length)+')'}</button>`:''}</div></section>`}
 async function renderDash(){
