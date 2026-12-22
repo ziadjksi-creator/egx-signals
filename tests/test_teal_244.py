@@ -48,3 +48,11 @@ def test_stock_sheet_has_price_chart_with_time_frames():
     b = b[: b.index("\n/*")]
     assert "renderDash" not in b and "openStock" not in b   # a chip redraws only the chart
     assert "?." not in b   # older Android web views
+
+
+def test_myfield_shows_the_forecast_card_and_one_tap_opens_once():
+    b = HTML[HTML.index("function mfCard("):]
+    b = b[: b.index("\nfunction ")]
+    assert 'class="fcl mffc"' in b and "fcRow(fx,'5'" in b
+    assert "e.target.closest('.fcr'))return;" in HTML
+    assert '<g class="pxh" style="display:none">' in HTML   # svg ignores the hidden attribute
