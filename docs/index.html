@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"], ["2.37.0", "جدول فرص تنبؤ القفزات بقى أدق: 12 شريحة بدل 7، ومترتب بحيث الفرصة عمرها ما تقل لما الدرجة تعلى. اتظبط على السجل لحد 2024 واتجرب على 2025 و2026: الغلط اتحسن شوية (0.04335 لـ 0.04332)، وأعلى 8 كل ليلة بقوا بيظهروا بحوالي 4 أرقام مختلفة بدل 3 (كانوا أغلبهم 8.4%)"], ["2.36.13", "مكانين كمان كانت الجملة العربي فيهم بتتقلب على الشاشة: «(درجة X على تاريخ التدريب)» عند أقوى فكرة للفريق، و«متوسط • كسب» في نموذج الثقة"]];
-const UI_VERSION='2.40.1';
+const CHANGES=[["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"], ["2.37.0", "جدول فرص تنبؤ القفزات بقى أدق: 12 شريحة بدل 7، ومترتب بحيث الفرصة عمرها ما تقل لما الدرجة تعلى. اتظبط على السجل لحد 2024 واتجرب على 2025 و2026: الغلط اتحسن شوية (0.04335 لـ 0.04332)، وأعلى 8 كل ليلة بقوا بيظهروا بحوالي 4 أرقام مختلفة بدل 3 (كانوا أغلبهم 8.4%)"]];
+const UI_VERSION='2.40.2';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1632,7 +1632,7 @@ function kpiRow(x){const w=x.v==null?0:x.up?Math.min(100,x.target?x.v/x.target*1
   return `<div class="jkr"><div class="jk1"><span>${x.ok==null?'⏳':x.ok?'✅':'⚠️'} ${esc(x.ar)}</span><span class="ltr">${kfmt(x.v,x.unit)} <span class="m">/ ${x.up?'≥':'≤'} ${kfmt(x.target,x.unit)}</span></span></div><div class="xpb sm${x.ok===false?' bad':''}"><i style="width:${Math.max(2,w)}%"></i></div>${x.basis?`<div class="m jkb">${esc(x.basis)}</div>`:''}</div>`}
 /* 2.39.0: each member's own mind: what he expects next as a number, how often his guesses came true, and how he
    corrected himself. Computed from the record (engine/minds.py), never written by a model. */
-function mindBox(n){const M=((((EMP||{}).team||{}).minds)||{})[n];if(!M)return '';const T=M.thinking,R=M.record||{},la=M.last,F=M.focus,D=M.doubt,B=M.book,A=M.acted;
+function teamMind(n){const M=((((EMP||{}).team||{}).minds)||{})[n];if(!M)return '';const T=M.thinking,R=M.record||{},la=M.last,F=M.focus,D=M.doubt,B=M.book,A=M.acted;
   const bar=p=>`<span class="mdb"><i style="width:${Math.max(3,Math.min(100,p))}%"></i></span>`;
   return `<div class="mind"><b class="mdt">🧠 بيفكر في إيه دلوقتي</b>
    ${T?`<div class="mdq">${esc(T.claim)}؟</div><div class="mdp"><span class="ltr">${L(T.p)}%</span>${bar(T.p)}<small class="m">± ${L(T.sd)} نقطة، من آخر ${L(T.seen)} نتيجة</small></div><div class="m mds">${T.left?`هيحكم على نفسه بعد ${L(T.left)} نتيجة كمان`:'هيحكم على نفسه في الجولة الجاية'}</div>`:'<div class="m">لسه بيجمع نتايج قبل ما يقول رقم</div>'}
@@ -1647,7 +1647,7 @@ function jobCard(n,full){const C=CO(),p=C&&C.people&&C.people[n];if(!p)return ''
    <div class="jm">🎯 ${esc(p.mission)}</div>${(p.kpis||[]).map(kpiRow).join('')}
    ${(p.did||[]).length?`<div class="jl"><b>${p.did[0].old?'آخر شغل':'النهارده عمل'}</b>${p.did.map(d=>`<div class="m">• ${esc(d.text)}</div>`).join('')}</div>`:''}
    ${p.next?`<div class="jl"><b>الجاي</b><div class="m">${esc(p.next)}</div></div>`:''}
-   ${full?mindBox(n):''}
+   ${full?teamMind(n):''}
    ${full?`<details class="jd"><summary class="m">شغلته بالتفصيل</summary>${(p.duties||[]).map(x=>`<div class="m">• ${esc(x)}</div>`).join('')}${(PP.stats||[]).map(x=>`<div class="m">• ${esc(x)}</div>`).join('')}</details>${PP.voice?`<div class="jv">💭 "${esc(PP.voice)}"</div>`:''}`:''}</div>`}
 function openJob(k){const m=MEM.find(x=>x.k===k);if(!m||!CO()){if(window.TASKTO)window.TASKTO(k);return}
   const C=CO(),p=(C&&C.people&&C.people[m.n])||{},K=p.kpis||[],met=K.filter(x=>x.ok).length,S=p.status||{},i0=MEM.findIndex(x=>x.k===k);

@@ -46,3 +46,12 @@ def test_minds_use_no_model():
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
     assert mods <= {"datetime", "math", "random", ":shadia", ":team"}, mods
+
+
+def test_page_has_one_function_per_name():
+    import re
+    s = open("docs/index.html", encoding="utf-8").read()
+    names = re.findall(r"\nfunction ([A-Za-z_$][\w$]*)\(", s)
+    dup = {n for n in names if names.count(n) > 1}
+    assert not dup, dup   # 2.40.2: a second mindBox() silently replaced the first one
+    assert "${full?teamMind(n):''}" in s
