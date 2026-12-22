@@ -1,6 +1,6 @@
 {
  "version": "2.43.1",
- "generated_at": "2026-12-22T18:16:24Z",
+ "generated_at": "2026-12-22T18:27:23Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 169,
   "got": 169,
-  "from_tv": 24,
+  "from_tv": 23,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,6 +25,7 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
+   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -136,6 +137,12 @@
    {
     "date": "2025-10-05",
     "ratio": 0.2
+   }
+  ],
+  "GTWL.CA": [
+   {
+    "date": "2026-11-29",
+    "ratio": 0.333333
    }
   ],
   "HDBK.CA": [
@@ -9196,17 +9203,41 @@
   ]
  },
  "levels": {
-  "ARAB.CA": {
-   "support": 0.258,
-   "resistance": null,
+  "CLHO.CA": {
+   "support": 12.51,
+   "resistance": 14.06,
    "pivot": {
-    "p": 0.277,
-    "r1": 0.295,
-    "s1": 0.26
+    "p": 12.35,
+    "r1": 12.93,
+    "s1": 11.62
    },
-   "poc": 0.25,
+   "poc": 14.013,
+   "beta": 0.92,
+   "rs_pct": -11.8
+  },
+  "UNIP.CA": {
+   "support": 0.296,
+   "resistance": 0.312,
+   "pivot": {
+    "p": 0.3,
+    "r1": 0.316,
+    "s1": 0.283
+   },
+   "poc": 0.302,
+   "beta": 1.92,
+   "rs_pct": -2.9
+  },
+  "SUGR.CA": {
+   "support": 56.05,
+   "resistance": 57.9,
+   "pivot": {
+    "p": 52.367,
+    "r1": 54.233,
+    "s1": 49.383
+   },
+   "poc": 54.278,
    "beta": 1.0,
-   "rs_pct": 44.8
+   "rs_pct": 7.1
   },
   "TANM.CA": {
    "support": 6.06,
@@ -9232,18 +9263,6 @@
    "beta": 0.74,
    "rs_pct": 4.0
   },
-  "TYCN.CA": {
-   "support": 11.9,
-   "resistance": 12.5,
-   "pivot": {
-    "p": 11.207,
-    "r1": 11.723,
-    "s1": 10.453
-   },
-   "poc": 15.228,
-   "beta": 2.25,
-   "rs_pct": -7.9
-  },
   "QNBE.CA": {
    "support": 55.04,
    "resistance": 56.72,
@@ -9255,78 +9274,6 @@
    "poc": 56.494,
    "beta": 0.89,
    "rs_pct": 0.6
-  },
-  "AMII.CA": {
-   "support": 8.08,
-   "resistance": 8.62,
-   "pivot": {
-    "p": 8.7,
-    "r1": 9.32,
-    "s1": 7.6
-   },
-   "poc": 8.328,
-   "beta": 2.8,
-   "rs_pct": -28.7
-  },
-  "GGRN.CA": {
-   "support": 0.872,
-   "resistance": 1.05,
-   "pivot": {
-    "p": 0.902,
-    "r1": 0.933,
-    "s1": 0.845
-   },
-   "poc": 0.98,
-   "beta": 1.53,
-   "rs_pct": -25.8
-  },
-  "COSG.CA": {
-   "support": 1.47,
-   "resistance": 1.66,
-   "pivot": {
-    "p": 1.28,
-    "r1": 1.32,
-    "s1": 1.22
-   },
-   "poc": 1.412,
-   "beta": 1.97,
-   "rs_pct": 1.4
-  },
-  "BQDC.CA": {
-   "support": 5.12,
-   "resistance": 5.42,
-   "pivot": {
-    "p": 5.11,
-    "r1": 5.21,
-    "s1": 5.01
-   },
-   "poc": 5.349,
-   "beta": 1.1,
-   "rs_pct": -6.6
-  },
-  "UNIP.CA": {
-   "support": 0.296,
-   "resistance": 0.312,
-   "pivot": {
-    "p": 0.3,
-    "r1": 0.316,
-    "s1": 0.283
-   },
-   "poc": 0.302,
-   "beta": 1.92,
-   "rs_pct": -2.9
-  },
-  "UEGC.CA": {
-   "support": 1.38,
-   "resistance": 1.46,
-   "pivot": {
-    "p": 1.34,
-    "r1": 1.38,
-    "s1": 1.28
-   },
-   "poc": 1.533,
-   "beta": 1.99,
-   "rs_pct": 0.5
   },
   "EFID.CA": {
    "support": 20.77,
@@ -9340,29 +9287,53 @@
    "beta": 1.25,
    "rs_pct": 15.1
   },
-  "CLHO.CA": {
-   "support": 12.51,
-   "resistance": 14.06,
+  "ARAB.CA": {
+   "support": 0.258,
+   "resistance": null,
    "pivot": {
-    "p": 12.35,
-    "r1": 12.93,
-    "s1": 11.62
+    "p": 0.277,
+    "r1": 0.295,
+    "s1": 0.26
    },
-   "poc": 14.013,
-   "beta": 0.92,
-   "rs_pct": -11.8
-  },
-  "SUGR.CA": {
-   "support": 56.05,
-   "resistance": 57.9,
-   "pivot": {
-    "p": 52.367,
-    "r1": 54.233,
-    "s1": 49.383
-   },
-   "poc": 54.278,
+   "poc": 0.25,
    "beta": 1.0,
-   "rs_pct": 7.1
+   "rs_pct": 44.8
+  },
+  "TYCN.CA": {
+   "support": 11.9,
+   "resistance": 12.5,
+   "pivot": {
+    "p": 11.207,
+    "r1": 11.723,
+    "s1": 10.453
+   },
+   "poc": 15.228,
+   "beta": 2.25,
+   "rs_pct": -7.9
+  },
+  "UEGC.CA": {
+   "support": 1.38,
+   "resistance": 1.46,
+   "pivot": {
+    "p": 1.34,
+    "r1": 1.38,
+    "s1": 1.28
+   },
+   "poc": 1.533,
+   "beta": 1.99,
+   "rs_pct": 0.5
+  },
+  "GGRN.CA": {
+   "support": 0.872,
+   "resistance": 1.05,
+   "pivot": {
+    "p": 0.902,
+    "r1": 0.933,
+    "s1": 0.845
+   },
+   "poc": 0.98,
+   "beta": 1.53,
+   "rs_pct": -25.8
   },
   "ZEOT.CA": {
    "support": 13.03,
@@ -9375,6 +9346,42 @@
    "poc": 12.899,
    "beta": 2.09,
    "rs_pct": 16.9
+  },
+  "BQDC.CA": {
+   "support": 5.12,
+   "resistance": 5.42,
+   "pivot": {
+    "p": 5.11,
+    "r1": 5.21,
+    "s1": 5.01
+   },
+   "poc": 5.349,
+   "beta": 1.1,
+   "rs_pct": -6.6
+  },
+  "AMII.CA": {
+   "support": 8.08,
+   "resistance": 8.62,
+   "pivot": {
+    "p": 8.7,
+    "r1": 9.32,
+    "s1": 7.6
+   },
+   "poc": 8.328,
+   "beta": 2.8,
+   "rs_pct": -28.7
+  },
+  "COSG.CA": {
+   "support": 1.47,
+   "resistance": 1.66,
+   "pivot": {
+    "p": 1.28,
+    "r1": 1.32,
+    "s1": 1.22
+   },
+   "poc": 1.412,
+   "beta": 1.97,
+   "rs_pct": 1.4
   }
  },
  "market_extra": {
@@ -9808,16 +9815,16 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3604.3,
-    "d1": -0.87,
+    "last": 3605.7,
+    "d1": -0.83,
     "d20": -1.3,
     "date": "2026-12-22"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 91.13,
-    "d1": 0.57,
+    "last": 91.14,
+    "d1": 0.58,
     "d20": 2.0,
     "date": "2026-12-22"
    }
@@ -9860,9 +9867,9 @@
    },
    {
     "symbol": "GTWL.CA",
-    "mom_pct": 160.5,
+    "mom_pct": 172.2,
     "price": 41.0,
-    "sma200": 37.329
+    "sma200": 35.948
    },
    {
     "symbol": "ICFC.CA",
@@ -10440,7 +10447,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.0,
      "hist_trades": 5853,
-     "score": 78.7,
+     "score": 78.6,
      "bear_recent_ar": [
       "قمة الملقاط"
      ],
@@ -10468,7 +10475,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.0,
      "hist_trades": 5853,
-     "score": 51.5,
+     "score": 51.4,
      "bear_recent_ar": [],
      "adv": 14511086
     },
@@ -10494,7 +10501,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 49.8,
      "hist_trades": 13343,
-     "score": 61.3,
+     "score": 61.2,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -10522,7 +10529,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 49.8,
      "hist_trades": 13343,
-     "score": 47.0,
+     "score": 46.9,
      "bear_recent_ar": [],
      "adv": 4509575
     },
@@ -10548,7 +10555,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.4,
      "hist_trades": 11653,
-     "score": 21.3,
+     "score": 21.2,
      "bear_recent_ar": [],
      "adv": 21131193
     },
@@ -10598,7 +10605,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 51.0,
      "hist_trades": 5534,
-     "score": 57.9,
+     "score": 57.8,
      "bear_recent_ar": [
       "نجمة المساء"
      ],
@@ -10626,7 +10633,7 @@
      "best_pattern": "تقاطع أرون صاعد",
      "hist_win_rate": 48.1,
      "hist_trades": 5764,
-     "score": 18.4,
+     "score": 18.3,
      "bear_recent_ar": [],
      "adv": 33892326
     },
@@ -11579,7 +11586,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.0,
      "hist_trades": 5853,
-     "score": 78.7,
+     "score": 78.6,
      "bear_recent_ar": [
       "قمة الملقاط"
      ],
@@ -11692,7 +11699,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 51.0,
      "hist_trades": 5853,
-     "score": 51.5,
+     "score": 51.4,
      "bear_recent_ar": [],
      "adv": 14511086,
      "action": "راقب",
@@ -11794,7 +11801,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 49.8,
      "hist_trades": 13343,
-     "score": 61.3,
+     "score": 61.2,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -11907,7 +11914,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 49.8,
      "hist_trades": 13343,
-     "score": 47.0,
+     "score": 46.9,
      "bear_recent_ar": [],
      "adv": 4509575,
      "action": "راقب",
@@ -12009,7 +12016,7 @@
      "best_pattern": "اختراق بعد شمعة داخلية",
      "hist_win_rate": 50.4,
      "hist_trades": 11653,
-     "score": 21.3,
+     "score": 21.2,
      "bear_recent_ar": [],
      "adv": 21131193,
      "action": "راقب",
@@ -12214,7 +12221,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 51.0,
      "hist_trades": 5534,
-     "score": 57.9,
+     "score": 57.8,
      "bear_recent_ar": [
       "نجمة المساء"
      ],
@@ -12323,7 +12330,7 @@
      "best_pattern": "تقاطع أرون صاعد",
      "hist_win_rate": 48.1,
      "hist_trades": 5764,
-     "score": 18.4,
+     "score": 18.3,
      "bear_recent_ar": [],
      "adv": 33892326,
      "action": "راقب",
@@ -12575,7 +12582,7 @@
    "symbol": "ACTF.CA",
    "at": 0,
    "title": "⭐ فيلدي الليلة",
-   "body": "الأساسي ACTF بسعر 1.94، يطلع في 5 جلسات 58% ويسبق السوق بكرة 63%. الاحتياطي BONY. مش مضمون: في الاختبار نزل أكتر من 5% في 12 من 100 أسبوع، فحط وقف خسارة."
+   "body": "الأساسي ACTF بسعر 1.94، يطلع في 5 جلسات 57% ويسبق السوق بكرة 63%. الاحتياطي BONY. مش مضمون: في الاختبار نزل أكتر من 5% في 12 من 100 أسبوع، فحط وقف خسارة."
   },
   {
    "id": "shady:2026-12-22",
@@ -12843,7 +12850,6 @@
   "GGRN.CA: from TradingView (444 bars)",
   "GOUR.CA: from TradingView (210 bars)",
   "GPIM.CA: from TradingView (519 bars)",
-  "GTWL.CA: from TradingView (519 bars)",
   "KORA.CA: from TradingView (133 bars)",
   "KRDI.CA: from TradingView (519 bars)",
   "NARE.CA: from TradingView (519 bars)",
@@ -12857,7 +12863,7 @@
   "VLMRA.CA: from TradingView (519 bars)",
   "today's bar from TradingView for 169 stocks (Yahoo not out yet)"
  ],
- "kb_date": "2026-12-22T15:36:57Z",
+ "kb_date": "2026-12-22T18:21:00Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "desk": {
   "picks": {
