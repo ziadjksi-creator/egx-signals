@@ -194,8 +194,43 @@ def enqueue(st, rec, today, by="شادي", extra=None):
          "found_by": by, "date": today, "status": "جديدة", "first": {"n": rec["n"], "t": rec.get("t"), "diff_pct": rec.get("diff_pct")}}
     p.update(extra or {})
     pipe.append(p)
-    st["pipeline"] = pipe[-60:]
+    st["pipeline"] = trim(pipe)
     return p
+
+
+KEEP_STATUSES = ("متابعة", "ثابتة", "مختلفين عليها", "اتسحبت")
+
+
+def trim(pipe, n=60, cap=160):
+    """2.39.0: keep the pipeline short without forgetting what matters. Before, the newest 60 ideas were kept
+    whatever their status, so an idea under forward follow-up fell out before its paper trades closed and the team
+    never learned from them (0 of 12 closed idea trades matched an idea). Followed, stable, disputed and retired
+    ideas, and any with a forward record, stay; the oldest of the rest go first."""
+    keep = [i for i, p in enumerate(pipe) if p.get("status") in KEEP_STATUSES or p.get("live")]
+    rest = [i for i in range(len(pipe)) if i not in set(keep)]
+    room = max(0, n - len(keep))
+    chosen = set(keep[-cap:]) | set(rest[-room:] if room else [])
+    return [p for i, p in enumerate(pipe) if i in chosen]
+
+
+def from_key(key, title=None, horizon=None):
+    """Rebuild an idea's rule from its key ('body_pct>1.589|vol_ratio>1.5|5') so a trade whose idea left the
+    pipeline can still be judged against it."""
+    import re
+    parts = str(key or "").split("|")
+    if len(parts) < 2:
+        return None
+    when = []
+    for x in parts[:-1]:
+        m = re.fullmatch(r"([a-z_0-9]+)([<>])(-?[0-9.]+(?:e-?[0-9]+)?)", x)
+        if not m:
+            return None
+        when.append({"f": m.group(1), "op": m.group(2), "v": float(m.group(3))})
+    try:
+        h = int(parts[-1])
+    except ValueError:
+        return None
+    return {"key": key, "title": str(title or key)[:160], "when": when, "horizon": horizon or h}
 
 
 def scan_candles(dfs, st, k):

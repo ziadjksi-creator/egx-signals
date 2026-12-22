@@ -420,6 +420,16 @@ def learn_live(st, positions, today, now_iso):
     for q in positions or []:
         if q.get("idea_key") and q.get("status") in ("win", "loss") and q.get("ret") is not None:
             by.setdefault(q["idea_key"], []).append(float(q["ret"]))
+    have = {p["key"] for p in st.get("pipeline", [])}
+    names = {q["idea_key"]: q.get("idea") for q in positions or [] if q.get("idea_key")}
+    for k in by:   # 2.39.0: an idea that left the pipeline before its trades closed comes back to be judged
+        if k not in have:
+            back = shadia.from_key(k, names.get(k))
+            if back:
+                back.update({"found_by": "شادي", "date": today, "status": "متابعة", "restored": today})
+                st.setdefault("pipeline", []).append(back)
+                have.add(k)
+                lesson(st, TEAM, f"رجّعنا \"{back['title'][:70]}\" للمتابعة عشان صفقاتها الورقية تتحكم عليها", today, "memory")
     for p in st.get("pipeline", []):
         r = by.get(p["key"])
         if not r:
@@ -673,6 +683,8 @@ def refresh(st, sig=None):
                        **(inventor.members(st) if st.get("inventor") else {}))
     t["status_ar"] = STATUS_AR
     t["brier"] = brier(st)
+    from . import minds
+    t["minds"] = minds.view(st)
     try:   # 0.90.0: the company view (job cards, KPIs, weekly review) never costs the round
         t["company"] = company.view(st)
     except Exception:  # noqa: BLE001
@@ -801,6 +813,11 @@ def night_open(st, level_n, today, now_iso):
 
 def night_close(st, sig, today, now_iso, ideas=None, dfs=None, level_n=0, act=None):
     learn_live(st, ideas, today, now_iso)
+    try:   # 2.39.0: each member grades last week's guess, learns from it and makes the next one (engine/minds.py)
+        from . import minds
+        minds.think(st, today, now_iso, positions=ideas, act=act)
+    except Exception:  # noqa: BLE001 - thinking never costs the round
+        pass
     understand_ideas(st, dfs, level_n, today, now_iso, act)
     council.night(st, dfs, today, now_iso, act)
     newcomers(st, dfs, today, now_iso, act, night=True)

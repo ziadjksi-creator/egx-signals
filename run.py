@@ -870,6 +870,15 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.40.0: فيلدي: tonight's main stock and backup, booked and judged after 1 and 5 sessions
+            from engine import myfield
+            mfp = os.path.join(out_dir, "myfield.json")
+            mst = myfield.update(_load_json(mfp) or {}, bar_date, locals().get("fp_") or [],
+                                 locals().get("preds_") or [], dfs)
+            with open(mfp, "w", encoding="utf-8") as f:
+                json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"myfield: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
             pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
             mk = scout["market"]
