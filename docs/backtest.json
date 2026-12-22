@@ -1,6 +1,6 @@
 {
- "version": "2.42.1",
- "generated_at": "2026-12-22T15:36:57Z",
+ "version": "2.43.0",
+ "generated_at": "2026-12-22T18:21:00Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 243,
@@ -2890,21 +2890,21 @@
   ],
   "usd": {
    "egp_per_usd_start": 19.33,
-   "egp_per_usd_end": 53.7,
-   "system_total_usd_pct": 31.8,
-   "system_cagr_usd_pct": 6.7,
-   "index_total_usd_pct": 103.8
+   "egp_per_usd_end": 53.77,
+   "system_total_usd_pct": 31.6,
+   "system_cagr_usd_pct": 6.6,
+   "index_total_usd_pct": 103.6
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 80,
-  "versions": 80,
+  "runs": 81,
+  "versions": 81,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-22",
-   "version": "2.42.1",
+   "version": "2.43.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.843,
@@ -6315,7 +6315,7 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52749,
+    "n": 52751,
     "days": 2832,
     "avg_excess_pct": -0.185,
     "avg_ret_pct": 0.738,
@@ -6324,39 +6324,39 @@
    },
    {
     "label": "بيع",
-    "n": 154494,
+    "n": 154484,
     "days": 3092,
-    "avg_excess_pct": -0.109,
+    "avg_excess_pct": -0.108,
     "avg_ret_pct": 0.972,
     "beat_pct": 42.4,
-    "t": -5.26
+    "t": -5.25
    },
    {
     "label": "محايد",
-    "n": 56271,
+    "n": 56281,
     "days": 2812,
-    "avg_excess_pct": -0.239,
-    "avg_ret_pct": 1.079,
+    "avg_excess_pct": -0.24,
+    "avg_ret_pct": 1.078,
     "beat_pct": 40.6,
-    "t": -3.38
+    "t": -3.39
    },
    {
     "label": "شراء",
-    "n": 154755,
+    "n": 154769,
     "days": 3069,
-    "avg_excess_pct": -0.093,
+    "avg_excess_pct": -0.092,
     "avg_ret_pct": 1.423,
     "beat_pct": 40.8,
     "t": -0.95
    },
    {
     "label": "شراء قوي",
-    "n": 70373,
+    "n": 70372,
     "days": 2708,
     "avg_excess_pct": 0.771,
     "avg_ret_pct": 2.697,
     "beat_pct": 43.0,
-    "t": 6.16
+    "t": 6.15
    }
   ],
   "useful": true,
@@ -6377,34 +6377,34 @@
     },
     {
      "label": "بيع",
-     "n": 63805,
+     "n": 63806,
      "days": 1027,
      "avg_excess_pct": -0.133,
      "avg_ret_pct": 1.597,
      "beat_pct": 39.1,
-     "t": -4.59
+     "t": -4.58
     },
     {
      "label": "محايد",
-     "n": 26214,
+     "n": 26213,
      "days": 1027,
      "avg_excess_pct": -0.41,
-     "avg_ret_pct": 1.341,
+     "avg_ret_pct": 1.342,
      "beat_pct": 37.5,
-     "t": -7.05
+     "t": -7.04
     },
     {
      "label": "شراء",
-     "n": 75922,
+     "n": 75923,
      "days": 1027,
      "avg_excess_pct": -0.095,
-     "avg_ret_pct": 1.93,
+     "avg_ret_pct": 1.929,
      "beat_pct": 38.6,
-     "t": -3.98
+     "t": -3.99
     },
     {
      "label": "شراء قوي",
-     "n": 37365,
+     "n": 37364,
      "days": 1026,
      "avg_excess_pct": 0.734,
      "avg_ret_pct": 3.035,
@@ -15879,10 +15879,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 19.33,
-   "egp_per_usd_end": 53.7,
-   "system_total_usd_pct": 31.8,
-   "system_cagr_usd_pct": 6.7,
-   "index_total_usd_pct": 103.8
+   "egp_per_usd_end": 53.77,
+   "system_total_usd_pct": 31.6,
+   "system_cagr_usd_pct": 6.6,
+   "index_total_usd_pct": 103.6
   },
   "beats_bank": true
  },
@@ -16456,7 +16456,7 @@
   "ACTF.CA: from TradingView (585 bars)",
   "CRST.CA: from TradingView (2599 bars)",
   "CRST.CA: adjusted 2019-11-25 x5/1",
-  "GTWL.CA: adjusted 2026-11-29 x1/3",
+  "GTWL.CA: from cache (Yahoo missed this run)",
   "PHGC.CA: from TradingView (651 bars)",
   "ICID.CA: adjusted 2023-12-03 x5/8",
   "NARE.CA: from TradingView (2599 bars)",
@@ -16492,5 +16492,5 @@
   "ALEX.CA: from TradingView (510 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 683
+ "runtime_s": 833
 }
