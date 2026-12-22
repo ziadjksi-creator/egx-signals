@@ -1,6 +1,6 @@
 {
- "version": "2.44.6",
- "generated_at": "2026-12-22T20:28:29Z",
+ "version": "2.45.0",
+ "generated_at": "2026-12-22T21:05:47Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4618,13 +4618,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 85,
-  "versions": 85,
+  "runs": 86,
+  "versions": 86,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-22",
-   "version": "2.44.6",
+   "version": "2.45.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.2,
@@ -8107,25 +8107,25 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52635,
+    "n": 52639,
     "days": 2763,
     "avg_excess_pct": -0.186,
     "avg_ret_pct": 0.735,
     "beat_pct": 43.6,
-    "t": -8.14
+    "t": -8.15
    },
    {
     "label": "بيع",
-    "n": 154188,
+    "n": 154172,
     "days": 2962,
     "avg_excess_pct": -0.108,
     "avg_ret_pct": 0.973,
     "beat_pct": 42.4,
-    "t": -5.06
+    "t": -5.05
    },
    {
     "label": "محايد",
-    "n": 56168,
+    "n": 56156,
     "days": 2730,
     "avg_excess_pct": -0.238,
     "avg_ret_pct": 1.083,
@@ -8134,12 +8134,12 @@
    },
    {
     "label": "شراء",
-    "n": 154397,
+    "n": 154421,
     "days": 2890,
     "avg_excess_pct": -0.092,
     "avg_ret_pct": 1.424,
     "beat_pct": 40.8,
-    "t": -0.99
+    "t": -1.0
    },
    {
     "label": "شراء قوي",
@@ -17964,5 +17964,5 @@
   "ALEX.CA: from TradingView (510 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 905
+ "runtime_s": 651
 }
