@@ -1,0 +1,78 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>نماذج الشكل الجديد</title>
+<style>
+.tA{--bg:#061819;--bg2:#0b2a2b;--s1:#0d2a2b;--s2:#123536;--line:rgba(255,255,255,.07);--acc:#19c39a;--accT:#06231f;--red:#ff6b6b;--tx:#eaf4f2;--m:#8aa6a3;--chip:rgba(25,195,154,.16)}
+.tB{--bg:#0a0b0d;--bg2:#15130d;--s1:#14161a;--s2:#1c1f24;--line:rgba(255,255,255,.07);--acc:#e3b04b;--accT:#17120a;--red:#ff6b61;--tx:#f3f4f6;--m:#9aa0aa;--chip:rgba(227,176,75,.15)}
+*{box-sizing:border-box}body{margin:0;background:#000;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#eee}
+.ltr{direction:ltr;unicode-bidi:isolate}
+.cap{padding:14px 16px 4px;font-size:13px;color:#aaa}.cap b{color:#fff;font-size:16px;display:block}
+.ph{position:relative;max-width:440px;margin:0 auto 30px;min-height:860px;padding:14px 14px 96px;color:var(--tx);background:radial-gradient(120% 60% at 100% 0%,var(--bg2),var(--bg) 60%);border-radius:28px;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px}.top h1{font-size:19px;margin:0}.top small{display:block;font-size:12px;color:var(--m);font-weight:400}
+.ib{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--s2);color:var(--tx);font-size:16px}.ibs{display:flex;gap:8px}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.mk{display:grid;grid-template-columns:1fr 150px;gap:10px;align-items:center}
+.mkl{display:grid;gap:10px}.mkl div{font-size:12px;color:var(--m)}.mkl b{display:block;font-size:17px;color:var(--tx)}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;margin-inline-start:6px;vertical-align:middle}.g{background:rgba(25,195,154,.18);color:#3ddbb2}.r{background:rgba(255,107,107,.16);color:#ff8f8f}.n{background:rgba(255,255,255,.08);color:var(--m)}
+.ring{position:relative;width:150px;height:150px}.ring svg{width:150px;height:150px;transform:rotate(-90deg)}.ring .ctr{position:absolute;inset:0;display:grid;place-content:center;text-align:center}.ring .ctr small{font-size:11px;color:var(--m)}.ring .ctr b{font-size:22px}.ring .ctr em{font-style:normal;font-size:11px;color:var(--m)}
+.seg{fill:none;stroke-width:14;stroke-linecap:round;animation:draw 1.2s cubic-bezier(.2,.8,.2,1) both}@keyframes draw{from{stroke-dasharray:0 999}}
+.qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.qa div{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-radius:14px;background:var(--s1);border:1px solid var(--line);font-size:14px}.qa i{font-style:normal;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--chip);color:var(--acc);font-size:12px}
+.sh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 2px 8px}.sh h2{font-size:17px;margin:0}.sh a{font-size:12px;color:var(--m)}
+.tabs{display:flex;gap:6px;padding:4px;border-radius:12px;background:var(--s1);margin-bottom:8px}.tabs span{flex:1;text-align:center;font-size:12px;padding:6px 2px;border-radius:9px;color:var(--m)}.tabs .on{background:var(--acc);color:var(--accT);font-weight:700}
+.row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:16px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}
+.lg{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:800;direction:ltr;flex:none;color:#fff}
+.nm{flex:1;min-width:0}.nm b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm small{font-size:12px;color:var(--m)}
+.mvp{position:relative;display:inline-grid;place-items:center;min-width:78px;height:36px;padding:0 8px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.06);direction:ltr;flex:none;line-height:1.1}
+.mvp i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--s));background:linear-gradient(90deg,rgba(25,195,154,.1),rgba(25,195,154,.5));animation:grow .9s cubic-bezier(.2,.8,.2,1)}.mvp.n i{transform-origin:right;background:linear-gradient(270deg,rgba(255,107,107,.1),rgba(255,107,107,.5))}
+@keyframes grow{from{transform:scaleX(0)}}.mvp b{position:relative;font-size:14px;color:#3ddbb2}.mvp.n b{color:#ff8f8f}.mvp small{position:relative;font-size:11px;color:var(--m)}
+.tB .mvp i{background:linear-gradient(90deg,rgba(53,208,127,.1),rgba(53,208,127,.5))}.tB .mvp b{color:#4fd18b}.tB .g{background:rgba(53,208,127,.15);color:#4fd18b}
+.mf{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mf>div{padding:10px;border-radius:14px;background:var(--s2)}.mf small{display:block;font-size:11px;color:var(--m)}.mf b{font-size:16px}.mf em{font-style:normal;font-size:12px;color:var(--acc)}
+.nav{position:absolute;left:12px;right:12px;bottom:14px;display:flex;justify-content:space-around;align-items:center;padding:10px 6px;border-radius:22px;background:var(--s1);border:1px solid var(--line)}
+.nav span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--m)}.nav span svg{width:22px;height:22px}.nav .on{background:var(--acc);color:var(--accT)}
+.sc{display:flex;align-items:center;gap:10px}.sc .px{margin-inline-start:auto;text-align:left}.sc .px b{font-size:22px;display:block}
+.tf{display:flex;gap:6px;margin:12px 0 6px}.tf span{flex:1;text-align:center;font-size:12px;padding:6px 0;border-radius:9px;color:var(--m);background:var(--s2)}.tf .on{background:var(--acc);color:var(--accT);font-weight:700}.tf .off{opacity:.35}
+.ch{position:relative}.ch svg{width:100%;height:190px;display:block;direction:ltr}.ch .xl{display:flex;justify-content:space-between;font-size:11px;color:var(--m);direction:ltr;margin-top:2px}
+.tbl{display:grid}.tbl div{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}.tbl div:last-child{border:0}.tbl span{color:var(--m)}
+.bt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.bt div{text-align:center;padding:12px;border-radius:14px;font-weight:700}.bt .p{background:var(--acc);color:var(--accT)}.bt .w{background:#fff;color:#111}
+.note{font-size:11.5px;color:var(--m);text-align:center;margin-top:8px}
+</style></head><body>
+<div class="cap"><b>نماذج الشكل الجديد لـ egx-signals</b>صفحة تجربة بس، مش جوه التطبيق. كل الأرقام حقيقية من إقفال الثلاثاء 22 ديسمبر.</div>
+<div id="app"></div>
+<script>
+const UP=105,DN=55,FL=9;
+const ST=[['COSG','القاهرة للزيوت والصابون',1.55,14.81,'#c2410c'],['TANM','تنمية للاستثمار العقاري',6.09,7.22,'#0e7490'],['SUGR','الدلتا للسكر',56.63,6.85,'#15803d'],['KABO','النصر للملابس والمنسوجات',7.98,5.84,'#7c3aed'],['CRST','كريستمارك',0.853,-7.88,'#b91c1c'],['CIRA','القاهرة للاستثمار والتنمية',36.11,-2.27,'#1d4ed8']];
+const sg=(v,d=2)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%',f=v=>v<2?v.toFixed(3):v.toFixed(2);
+const pill=(c,p)=>`<span class="mvp ${c<0?'n':''}" style="--s:${Math.min(1,Math.abs(c)/5)}"><i></i><b>${sg(c)}</b><small>${f(p)}</small></span>`;
+const I={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" fill="currentColor"/>',fc:'<path d="M3 17l5-5 4 4 8-8M14 8h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',mk:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/>',bag:'<rect x="3" y="7" width="18" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 7V5h6v2" fill="none" stroke="currentColor" stroke-width="2"/>',more:'<circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/>'};
+const nav=a=>`<div class="nav">${['home','fc','mk','bag','more'].map(k=>`<span class="${k===a?'on':''}"><svg viewBox="0 0 24 24">${I[k]}</svg></span>`).join('')}</div>`;
+function ring(){const T=UP+DN+FL,C=2*Math.PI*60;let off=0;const seg=(n,col)=>{const L=n/T*C-4,s=`<circle class="seg" cx="75" cy="75" r="60" stroke="${col}" stroke-dasharray="${L.toFixed(1)} ${C}" stroke-dashoffset="${(-off).toFixed(1)}"/>`;off+=n/T*C;return s};
+  return `<div class="ring"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="60" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="14"/>${seg(UP,'var(--acc)')}${seg(DN,'var(--red)')}${seg(FL,'#5b6b6a')}</svg><div class="ctr"><small>السوق النهارده</small><b class="ltr">+0.67%</b><em>${UP+DN+FL} سهم</em></div></div>`}
+function home(t,label){return `<div class="cap"><b>${label}</b></div><div class="ph ${t}" id="${t}-home">
+ <div class="top"><h1>النهارده<small>الثلاثاء، 22 ديسمبر • السوق مقفول</small></h1><div class="ibs"><span class="ib">⚙</span><span class="ib">⌕</span></div></div>
+ <div class="card mk"><div class="mkl"><div>طالعين<b>${UP} سهم<span class="chip g">62%</span></b></div><div>نازلين<b>${DN} سهم<span class="chip r">33%</span></b></div><div>الاتجاه العام<b>هابط<span class="chip n">30% فوق متوسط 50</span></b></div></div>${ring()}</div>
+ <div class="qa"><div>🔮 التوقعات<i>‹</i></div><div>📌 بتتابعها 5<i>‹</i></div></div>
+ <div class="sh"><h2>⭐ فيلدي الليلة</h2><a>من قفلة الثلاثاء ‹</a></div>
+ <div class="mf"><div><small>الأساسي • أكت فاينانشال</small><b class="ltr">ACTF 1.940</b><br><em>يطلع في 5 جلسات 58%</em></div><div><small>الاحتياطي • بنيان</small><b class="ltr">BONY 3.69</b><br><em>يطلع في 5 جلسات 58%</em></div></div>
+ <div class="sh"><h2>الأسهم</h2><a>الكل (169) ‹</a></div>
+ <div class="tabs"><span class="on">الأكتر طلوع</span><span>الأكتر نزول</span><span>عليها خبر</span><span>بتتابعها</span></div>
+ ${ST.slice(0,4).map(([k,n,p,c,col])=>`<div class="row"><span class="lg" style="background:${col}">${k}</span><div class="nm"><b>${n}</b><small class="ltr">${k}</small></div>${pill(c,p)}</div>`).join('')}
+ ${nav('home')}</div>`}
+function stock(t){const a=[128.1,128.2,128.74,128.5,128.01,126.3,127.69,126.99,126.05,125.16,124.65,122.7,122.49,121,122,125,124.97,124.97,125.9,129,125.15,122.03,120.1,122.8,119.9,120.47,118,121.4,123.48,126.51,128,127.31,128.05,131,130.34,128.75,128.82,128.22,128,127.5,125.01,126.5,126.47,126,124.25,125.12,124,125.9,125.9,126,125.5,126.89,126.11,125.97,125.5,124.8,124.98,123.58,122.65,126.47,125.5,126.49,127.99];
+  const W=400,H=190,lo=116,hi=133,X=i=>(i/(a.length-1)*(W-46)+4),Y=v=>(H-14-(v-lo)/(hi-lo)*(H-26));
+  const line=a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' '),lx=X(a.length-1),ly=Y(a[a.length-1]);
+  const grid=[120,125,130].map(v=>`<line x1="0" x2="${W-40}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(255,255,255,.08)" stroke-dasharray="3 5"/><text x="${W-36}" y="${Y(v)+4}" fill="#8aa6a3" font-size="11">${v}</text>`).join('');
+  return `<div class="cap"><b>1) صفحة السهم بنفس الشكل</b></div><div class="ph ${t}" id="${t}-stock">
+ <div class="top"><span class="ib">›</span><h1 style="font-size:17px">البنك التجاري الدولي</h1><div class="ibs"><span class="ib">🔔</span><span class="ib">☆</span></div></div>
+ <div class="card"><div class="sc"><span class="lg" style="background:#1e3a8a">COMI</span><div class="nm"><b>البنك التجاري الدولي</b><small>COMI • إقفال الثلاثاء</small></div><div class="px"><b class="ltr">127.99</b>${pill(1.19,127.99).replace(/<small>.*?<\/small>/,'<small>النهارده</small>')}</div></div>
+  <div class="tf"><span>أسبوع</span><span>شهر</span><span class="on">3 شهور</span><span class="off">6 شهور</span><span class="off">سنة</span></div>
+  <div class="ch"><svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="ga${t}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--acc)" stop-opacity=".35"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs>${grid}
+   <path d="${line} L${lx} ${H} L${X(0)} ${H} Z" fill="url(#ga${t})"/><path d="${line}" fill="none" stroke="var(--acc)" stroke-width="2.2" stroke-linejoin="round"/>
+   <line x1="${lx}" x2="${lx}" y1="${ly}" y2="${H}" stroke="var(--acc)" stroke-opacity=".5"/><circle cx="${lx}" cy="${ly}" r="5" fill="var(--acc)" stroke="#06231f" stroke-width="2"/>
+   <rect x="${lx-58}" y="${ly-30}" width="50" height="20" rx="6" fill="var(--s2)"/><text x="${lx-33}" y="${ly-16}" fill="#eaf4f2" font-size="11.5" text-anchor="middle">127.99</text></svg>
+   <div class="xl"><span>23 سبتمبر</span><span>أكتوبر</span><span>نوفمبر</span><span>22 ديسمبر</span></div></div></div>
+ <div class="sh"><h2>التوقع للخمس جلسات</h2><a>تحليل احتمالي مش ضمان</a></div>
+ <div class="card tbl"><div><span>المتوسط المتوقع</span><b class="ltr">+0.77%</b></div><div><span>8 من 10 بين</span><b class="ltr">124.87 – 133.08</b></div><div><span>يطلع</span><b>5 من 10</b></div><div><span>🛑 وقف الخسارة</span><b class="ltr" style="color:var(--red)">124.63 (−2.6%)</b></div><div><span>🎯 أول هدف</span><b class="ltr" style="color:var(--acc)">133.59 (+4.4%)</b></div><div><span>RSI • أعلى سنة</span><b class="ltr">57 • 145.01</b></div></div>
+ <div class="bt"><div class="p">📌 تابع التوقع</div><div class="w">🔔 نبهني عند سعر</div></div>
+ <div class="note">مفيش شراء أو بيع من هنا: التنفيذ بيفضل من ثاندر.</div>
+ ${nav('fc')}</div>`}
+document.getElementById('app').innerHTML=home('tA','1) الرئيسية: تيل غامق زي الصورة')+stock('tA')+home('tB','2) نفس الترتيب بألوان التطبيق الحالية: أسود ودهبي');
+</script></body></html>
