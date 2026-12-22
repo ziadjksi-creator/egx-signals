@@ -2549,6 +2549,52 @@
     "gated": true,
     "idea_key": "vol_ratio>2|ret1>1|5",
     "idea": "اختبار حجم التداول مع تغير السعر في المدى القصير"
+   },
+   {
+    "id": "2026-12-21:CCAP.CA",
+    "symbol": "CCAP.CA",
+    "signal_date": "2026-12-21",
+    "entry_ref": 5.78,
+    "entry_max": 5.8667,
+    "risk_pct": 5.59,
+    "gain_pct": 9.32,
+    "shares": 1730,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": null,
+     "exp_ret": null,
+     "beats_pct": null,
+     "committee": null,
+     "earnings_soon": false
+    },
+    "max_hold": 10,
+    "gated": true,
+    "idea_key": "body_pct>1.524|10",
+    "idea": "جسم الشمعة (الإغلاق - الافتتاح) % من الافتتاح أكبر من 1.52 ويمسك 10 يوم"
+   },
+   {
+    "id": "2026-12-21:COMI.CA",
+    "symbol": "COMI.CA",
+    "signal_date": "2026-12-21",
+    "entry_ref": 126.49,
+    "entry_max": 128.3873,
+    "risk_pct": 2.6,
+    "gain_pct": 4.34,
+    "shares": 79,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": null,
+     "exp_ret": null,
+     "beats_pct": null,
+     "committee": null,
+     "earnings_soon": false
+    },
+    "max_hold": 5,
+    "gated": true,
+    "idea_key": "close_pos>88.095|vol_ratio>1.247|5",
+    "idea": "قفل في أعلى اليوم بحجم (ممارسين)"
    }
   ]
  },
