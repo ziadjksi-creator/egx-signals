@@ -48,3 +48,13 @@ def test_skips_locked_up():
     fp[0]["lock"] = "up"
     pk = myfield.pick(fp)
     assert pk["main"]["s"] == "S1.CA" and pk["backup"]["s"] == "S2.CA"
+
+
+def test_backfill_from_forecast_log():
+    fdays = [{"date": "2026-12-14", "p": {"A.CA": [10, 0, 0, 0, 0, 2, 0], "B.CA": [5, 0, 0, 0, 0, 1, 0], "C.CA": [7, 0, 0, 0, 0, 3, 0]}}]
+    st = myfield.update({}, "2026-12-21", _fp(), [], {}, fdays=fdays)
+    d0 = st["days"][0]
+    assert d0["date"] == "2026-12-14" and d0["main"]["s"] == "B.CA" and d0["backup"]["s"] == "A.CA" and d0["from_log"]
+    assert st["days"][-1]["date"] == "2026-12-21" and st["backfilled"]
+    st = myfield.update(st, "2026-12-21", _fp(), [], {}, fdays=fdays)
+    assert len(st["days"]) == 2

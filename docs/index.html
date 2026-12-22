@@ -778,7 +778,7 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mfw{margin:8px 0 2px;padding-inline-start:18px;font-size:13px;line-height:1.8}.mfs{font-size:12px;line-height:1.7;margin-top:4px}.mft{font-size:13px;margin-top:6px}
 .mfx{font-size:13px;line-height:1.8;margin:10px 0;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.03)}
 .mftr{border-top:1px solid var(--line);padding-top:10px}.mfth{display:grid;gap:2px;margin-bottom:6px}.mftrr{display:grid;grid-template-columns:64px 1fr 1fr;gap:6px;align-items:center;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
-.mfst{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--line);white-space:nowrap}.mfst.ok{background:rgba(52,199,123,.16);color:#4fd18b}.mfst.no{background:rgba(255,99,99,.14);color:#ff8a8a}
+.mflog{display:block;font-size:11px;color:var(--m)}.mfst{font-size:12px;padding:2px 7px;border-radius:99px;background:var(--line);white-space:nowrap}.mfst.ok{background:rgba(52,199,123,.16);color:#4fd18b}.mfst.no{background:rgba(255,99,99,.14);color:#ff8a8a}
 @media(min-width:720px){.mfg{grid-template-columns:1.4fr 1fr}}
 .fcr{position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}.fcr::before{content:"";position:absolute;inset-block:10px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--line2)}
 .fcr.fpos::before{background:linear-gradient(180deg,#4fd18b,#2bb59f)}.fcr.fneg::before{background:linear-gradient(180deg,#ff8a8a,#c94b4b)}
@@ -895,8 +895,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"], ["2.38.0", "«توقع بكرة» بقى بيرتب «هيغلب السوق ولا لأ» بنموذج الأشجار بتاع التوقعات بدل النموذج القديم. اتجرب سنة بسنة على 2019 لـ 2026 بنماذج ما شافتش السنة: قوة الترتيب من 0.079 لـ 0.138، وأعلى 10 غلبوا السوق 57.9% من المرات بدل 52.9%، وفرقهم عن السوق 0.82% في اليوم بدل 0.51%، وأحسن في الـ8 سنين كلهم. النسب لسه متعايرة على السنة اللي قبلها"]];
-const UI_VERSION='2.40.3';
+const CHANGES=[["2.40.4", "تراكر فيلدي فيه الليالي اللي فاتت"], ["2.40.3", "كلام عقل الفريق أوضح"], ["2.40.2", "كارت كل عضو في الفريق بيعرض عقله"], ["2.40.1", "شكل احترافي لصفوف التوقع والتراكر وإصلاحات فيلدي"], ["2.40.0", "فيلدي: سهم أساسي واحتياطي كل ليلة بتراكر، وعقل لكل عضو في الفريق، ولوجو جديد"], ["2.38.1", "بعد نص الليل الأسهم مبقتش ترجع يوم ورا، فتوقعات الليل بتتحدث"]];
+const UI_VERSION='2.40.4';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1274,8 +1274,8 @@ function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON
    <div class="mfx"><b>ليه نثق فيه، وقد إيه:</b> الطريقة دي اتجربت على ${L(S.days)} يوم في ${L(S.of_years)} سنين مااتدربش عليهم، وكسبت في ${L(S.pos_years)} من ${L(S.of_years)}. السهم الأساسي سبق السوق في ${L(Math.round(sm.beat5))} من 100 أسبوع، بمتوسط ${L(sgp(sm.x5,1))} فوق السوق قبل العمولة.
     <span class="dn">ومش مضمون: في ${L(Math.round(sm.bad5))} من 100 أسبوع نزل أكتر من 5%.</span> عشان كده الاحتياطي موجود، وحط وقف الخسارة.</div>
    <div class="mftr"><div class="mfth"><b>📈 تراكر فيلدي</b>${live?`<small class="m">في الواقع: الأساسي سبق السوق ${L(live.beat_pct)}% من ${L(live.n)} أسبوع، بمتوسط ${L(sgp(live.excess_pct,1))}</small>`:'<small class="m">أول حكم بعد 5 جلسات من أول اختيار</small>'}</div>
-    ${rows.map(d=>`<div class="mftrr"><span class="m ltr">${esc(fcDate(d.date))}</span><span><b>${esc(tk(d.main.s))}</b> ${mfStatus(d.main)}</span><span class="m">${esc(tk(d.backup.s))} ${mfStatus(d.backup)}</span></div>`).join('')}
-    ${days.length>5?`<button class="lnk" data-mfall="1">${all?'أقل':'كل الأيام ('+L(days.length)+')'}</button>`:''}</div></section>`}
+    ${rows.map(d=>`<div class="mftrr"><span class="m">${esc(fcDate(d.date))}${d.from_log?'<small class="mflog">من الدفتر</small>':''}</span><span><b>${esc(tk(d.main.s))}</b> ${mfStatus(d.main)}</span><span class="m">${esc(tk(d.backup.s))} ${mfStatus(d.backup)}</span></div>`).join('')}
+    ${days.some(d=>d.from_log)?'<div class="m" style="font-size:12px;margin-top:6px">«من الدفتر» = ليالي قبل ما فيلدي يتعمل، واخدين الأول والتاني من ترتيب التوقع اللي اتسجل الليلة دي قبل الجلسة، فهما بالظبط اللي كان فيلدي هيختاره.</div>':''}${days.length>5?`<button class="lnk" data-mfall="1">${all?'أقل':'كل الأيام ('+L(days.length)+')'}</button>`:''}</div></section>`}
 async function renderDash(){
   const el=$('dash');if(!el||!DATA)return;
   if(!FC&&(!renderDash._f||Date.now()-renderDash._f>60000)){renderDash._f=Date.now();loadFC().then(()=>renderDash())}   // 2.30.1: a failed load is tried again a minute later

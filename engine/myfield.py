@@ -145,7 +145,30 @@ def record(st):
     return out
 
 
-def update(st, day, fp, nd_preds, frames, fresh_ok=True):
+def backfill(st, fdays):
+    """Nights before فيلدي existed: the forecast booked its whole ranking every evening before the next session
+    (docs/forecast.json days), so its first and second place are exactly what فيلدي would have shown. Added once,
+    marked as taken from that log."""
+    if st.get("backfilled") or not fdays:
+        return st
+    have = {d["date"] for d in st.get("days", [])}
+    rows = []
+    for d in fdays:
+        p = d.get("p") or {}
+        if d.get("date") in have or not p:
+            continue
+        top = sorted(((v[5], s, v[0]) for s, v in p.items() if isinstance(v, list) and len(v) > 5), key=lambda x: x[0])
+        if len(top) < 2:
+            continue
+        rows.append({"date": d["date"], "main": {"s": top[0][1], "px": top[0][2]}, "backup": {"s": top[1][1], "px": top[1][2]},
+                     "from_log": True})
+    st["days"] = sorted(rows + st.get("days", []), key=lambda d: d["date"])[-KEEP_DAYS:]
+    st["backfilled"] = True
+    return st
+
+
+def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None):
+    backfill(st, fdays)
     if fresh_ok and fp:
         pk = pick(fp, nd_preds)
         if pk:

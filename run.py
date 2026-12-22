@@ -874,7 +874,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             from engine import myfield
             mfp = os.path.join(out_dir, "myfield.json")
             mst = myfield.update(_load_json(mfp) or {}, bar_date, locals().get("fp_") or [],
-                                 locals().get("preds_") or [], dfs)
+                                 locals().get("preds_") or [], dfs, fdays=(locals().get("fst") or {}).get("days"))
             with open(mfp, "w", encoding="utf-8") as f:
                 json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
