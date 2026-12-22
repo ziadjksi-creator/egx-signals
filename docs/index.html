@@ -920,8 +920,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."], ["2.41.0", "فيلدي بقى بيتابع السهمين طول الجلسة: أول الجلسة، دلوقتي أو آخر الجلسة، والتغير، ورسم بسيط لحركة اليوم من 10:00 لـ 2:30. وبعد ما يتغير الاختيار بالليل، حركة جلسة الاختيار اللي فات بتفضل تحت في سطر تفتحه."], ["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"], ["2.40.9", "عقل شادي وشاديه ظاهر في صفحتهم كمان"]];
-const UI_VERSION='2.43.0';
+const CHANGES=[["2.43.1", "الكبسولة الخضرا والحمرا وصلت كمان لقوايم صفحة السوق: أقوى سهم في كل قطاع، أقوى من EGX30، تجميع وتصريف، وحجم التداول الغير عادي."], ["2.43.0", "كل سهم في كل الأقسام بقى جنبه كبسولة صغيرة بتتملا أخضر لو طالع النهارده أو أحمر لو نازل على قد الحركة، وجواها النسبة والسعر: التوقعات، الأسهم اللي بتتابعها، قايمة الأسهم، الأخبار، مين بيشتري، التداول العالي، كروت القرار وصفحة السهم."], ["2.42.1", "دوسة على شريط فيلدي بتوري أقل وأعلى سعر من غير ما الصفحة تتقفل وتتفتح، والسطر بتاع جلسة النهارده بيفضل مفتوح لو فتحته. ونسبة الجلسة في السطر ده بقت من نفس الأسعار بتاعة الشريط."], ["2.42.0", "فيلدي من غير رسومات: شريط واحد بيتحرك من سعر الفتح ناحية الأخضر لو طالع أو الأحمر لو نازل، ودوسة عليه بتوريك أقل وأعلى سعر النهارده. والمدى المتوقع ووقف الخسارة والهدف بقوا كروت صغيرة ملونة بدل الرسم."], ["2.41.0", "فيلدي بقى بيتابع السهمين طول الجلسة: أول الجلسة، دلوقتي أو آخر الجلسة، والتغير، ورسم بسيط لحركة اليوم من 10:00 لـ 2:30. وبعد ما يتغير الاختيار بالليل، حركة جلسة الاختيار اللي فات بتفضل تحت في سطر تفتحه."], ["2.40.10", "كارت توقعات بتتابعها رجع مظبوط على الموبايل"]];
+const UI_VERSION='2.43.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -2754,7 +2754,7 @@ function renderMarket(){
 }
 function allCards(){const A=DATA.agents||{};return [...(DATA.watchlist||[]),...(DATA.preview||[]),...(((A.executive||{}).decisions)||[])]}
 function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)return'';
-  const sym=s=>`<b data-sym="${esc(s)}" style="cursor:pointer">${tk(s)}</b>`;
+  const sym=s=>`<b data-sym="${esc(s)}" style="cursor:pointer">${tk(s)}</b> ${mvPill(s,null,{sm:1,lbl:'النهارده'})}`;
   const list=(arr,fn)=>arr&&arr.length?arr.map(fn).join(''):'<div class="m">مفيش النهارده</div>';
   const mx=Math.max(1,...(X.sectors||[]).map(r=>Math.abs(r.p20)));
   return `${X.sectors&&X.sectors.length?`<h2>القطاعات آخر شهر</h2><div class="glass note">${X.sectors.slice(0,12).map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(indAr(r.industry))} <span class="m">(${L(r.n)} سهم • ${L(r.breadth+'%')} فوق متوسط 50)</span></span><b class="ltr ${r.p20>0?'up':'dn'}">${pc(r.p20,1)}</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.p20)/mx*100}" style="width:0;background:${r.p20>0?'var(--g)':'var(--r)'}"></i></div>`).join('')}</div>`:''}
@@ -2764,7 +2764,7 @@ function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)retur
    <h2>🧲 تجميع وتصريف</h2><div class="glass note"><div class="m" style="margin-bottom:6px">تجميع ${qq('تجميع')}: فلوس بتدخل والسعر لسه هادي</div>${list(X.accumulation,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
     <div class="m" style="margin:10px 0 6px">تصريف ${qq('تصريف')}: فلوس بتخرج والسعر لسه ماسك</div>${list(X.distribution,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="dn">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
     <div class="m" style="margin-top:6px">معلومة بس: ما اتختبرتش كإشارة دخول لوحدها.</div></div>
-   <h2>🔊 حجم تداول غير عادي</h2><div class="glass note">${list(X.unusual_volume,r=>`<div class="row"><span>${sym(r.symbol)}</span><b>${L(f(r.vol_ratio)+'×')} المتوسط • <span class="${r.d1>0?'up':'dn'}">${pc(r.d1,1)}</span></b></div>`)}<div class="m" style="margin-top:6px">حجم النهارده 3 أضعاف متوسط 20 يوم أو أكتر. غالبا فيه خبر أو حركة كبيرة.</div></div>`}
+   <h2>🔊 حجم تداول غير عادي</h2><div class="glass note">${list(X.unusual_volume,r=>`<div class="row"><span>${sym(r.symbol)}</span><b>${L(f(r.vol_ratio)+'×')} المتوسط</b></div>`)}<div class="m" style="margin-top:6px">حجم النهارده 3 أضعاف متوسط 20 يوم أو أكتر. غالبا فيه خبر أو حركة كبيرة.</div></div>`}
 
 /* ---------- trust ---------- */
 /* ---------- trust: interactive ---------- */

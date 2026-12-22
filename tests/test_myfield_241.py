@@ -69,4 +69,4 @@ def test_every_stock_section_has_the_move_capsule_243():
     html = open("docs/index.html", encoding="utf-8").read()
     assert "function mvPill(" in html and "@keyframes mvgrow" in html
     # forecast rows, tracked forecasts, stocks list, news, who-buys, volume, watch/decision cards, stock sheet, alternatives
-    assert html.count("mvPill(") >= 11
+    assert html.count("mvPill(") >= 12
