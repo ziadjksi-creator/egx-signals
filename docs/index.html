@@ -829,7 +829,7 @@ body{background:radial-gradient(130% 42% at 100% 0%,#0b2c2d 0%,var(--bg) 60%) no
 .mkn{grid-column:1/-1;font-size:12px;color:var(--m2);border-top:1px solid var(--line);padding-top:10px;line-height:1.7}
 .qa{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
 .qa button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;padding:10px 14px;border-radius:16px;background:var(--s1);border:1px solid var(--line);color:var(--tx);font:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .15s var(--ease)}
-.qa button:active{transform:scale(.97)}.qa i{font-style:normal;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--at);color:var(--au);font-size:13px}
+.qa button:active{transform:scale(.97)}.qa button{white-space:nowrap}.qa i{font-style:normal;width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--at);color:var(--au);font-size:13px}
 .stb{margin-bottom:12px}.stbh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 8px}.stbh h4{margin:0;font-size:17px}
 .stt{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--s1);border:1px solid var(--line);margin-bottom:8px}
 .stt button{flex:1;min-width:0;min-height:36px;border:0;border-radius:10px;background:none;color:var(--m);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap;transition:background .2s,color .2s}
@@ -970,8 +970,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."], ["2.44.0", "شكل جديد كله بألوان التيل زي الصورة اللي بعتها: شريط تنقل عايم بخمس أيقونات وفيه السوق، والرئيسية بقى فيها حلقة للسوق (طالعين ونازلين والاتجاه)، وزرارين سريعين للتوقعات واللي بتتابعه، وقايمة أسهم بتابات: الأكتر طلوع، الأكتر نزول، عليها خبر، بتتابعها. الأرقام والحسابات زي ما هي."]];
-const UI_VERSION='2.44.5';
+const CHANGES=[["2.44.6", "تصليح: رقم «بتتابعها» في الرئيسية كان بيطلع كلام غريب بعد ما تدوس النجمة، دلوقتي بيطلع الرقم بس. والأسهم اللي متابع توقعها بس مكتوب جنبها «📌 متابع توقعه»."], ["2.44.5", "كل سهم بقى ليه زرار متابعة: في صفحة السهم «☆ تابع السهم ده»، وجنب كل سهم في قايمة الرئيسية وقايمة كل الأسهم نجمة ☆ تدوسها تتابعه أو تشيله. الأسهم اللي بتتابعها بتظهر في تاب «بتتابعها» في الرئيسية، وزرار «بتتابعها» فوق بيوديك عليها."], ["2.44.4", "الدوسة على «الكل» في قايمة الأسهم بقت تفتح صفحة السوق على طول من غير تأخير."], ["2.44.3", "فيلدي بقى فيه نفس كارت التوقعات (المتوسط، شريط المدى، النهارده، الحركة، يطلع كام من 10) لكل سهم من الاتنين. ورسم السعر في صفحة السهم اتنضف من نقطة كانت ظاهرة غلط فوق، والشرايح بقت تحت الرسم. والرئيسية بقى ليها شكل تحميل بدل ما تبان فاضية."], ["2.44.2", "تصليح: النسبة اللي في نص حلقة السوق كانت راكبة على الكلام، وقايمة الأسهم في الرئيسية بقت بتكتب اسم الشركة بالعربي بدل الرمز بس."], ["2.44.1", "صفحة السهم بقى فوقها رسم للسعر بنفس الشكل الجديد، وتقدر تختار المدة: أسبوع، شهر، 3 شهور، 6 شهور، سنة. حط صباعك على الرسم يقولك اليوم والسعر. تحت الرسم: التغير في المدة دي وأعلى وأقل سعر."]];
+const UI_VERSION='2.44.6';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1450,7 +1450,7 @@ function stkRows(k){const Qs=(DATA&&DATA.quotes)||{},has=s=>Qs[s]&&Qs[s].change_
 function stkList(k){if(!NAMES&&!stkList._n){stkList._n=1;loadNames().then(()=>{const b=document.querySelector('.stb .stbl');if(b)b.innerHTML=stkList(store.get('stb','up'))}).catch(()=>{})}
   const all=stkRows(k),n=store.get('stb_all','')==='1'?20:5,a=all.slice(0,n);
   if(!a.length)return `<div class="ste">${k==='mine'?'لسه مش بتتابع أي سهم. دوس ☆ جنب أي سهم، أو «تابع السهم ده» في صفحته.':k==='news'?'مفيش سهم عليه خبر في آخر 24 ساعة.':'مفيش أسعار للجلسة دي لسه.'}</div>`;
-  return a.map((s,i)=>`<div class="str stl" role="button" tabindex="0" style="animation-delay:${i*35}ms" data-stk="${esc(s)}">${stkLogo(s)}<span class="nm"><b>${esc(arName(s)||tk(s))}</b><small class="ltr">${esc(tk(s))}</small></span>${mvPill(s,null)||'<span class="m">—</span>'}${followBtn(s)}</div>`).join('')
+  return a.map((s,i)=>`<div class="str stl" role="button" tabindex="0" style="animation-delay:${i*35}ms" data-stk="${esc(s)}">${stkLogo(s)}<span class="nm"><b>${esc(arName(s)||tk(s))}</b><small><span class="ltr">${esc(tk(s))}</span>${k==='mine'&&!isFav(s)?' • 📌 متابع توقعه':''}</small></span>${mvPill(s,null)||'<span class="m">—</span>'}${followBtn(s)}</div>`).join('')
    +(all.length>5?`<button class="lnk" data-stball="1">${n>5?'أقل':'أكتر ('+L(Math.min(20,all.length))+')'}</button>`:'')}
 function stkTabs(){if(!DATA||!DATA.quotes)return '';const T=[['up','الأكتر طلوع'],['dn','الأكتر نزول'],['news','عليها خبر'],['mine','بتتابعها']];let k=store.get('stb','up');if(!T.some(t=>t[0]===k))k='up';
   return `<div class="stb"><div class="stbh"><h4>الأسهم</h4><button class="lnk" data-go="mkt">الكل (${L(Object.keys(DATA.quotes).length)}) ‹</button></div>
@@ -3402,7 +3402,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   document.querySelectorAll('[data-fav]').forEach(x=>{if(x.dataset.fav!==s)return;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on);
     if(x.classList.contains('flw'))x.textContent=on?'★ بتتابعه • دوس عشان تشيله':'☆ تابع السهم ده';else{x.textContent=on?'★':'☆';x.setAttribute('aria-label',(on?'شيل ':'تابع ')+tk(s)+(on?' من المتابعة':''))}});
   toast(on?'★ هتلاقيه في «بتتابعها» في الرئيسية':'شلته من المتابعة');
-  const qc=document.querySelector('[data-qfol]');if(qc)qc.textContent=L(followCount());
+  const qc=document.querySelector('[data-qfol]');if(qc)qc.innerHTML=L(followCount());
   if(store.get('stb','up')==='mine'){const l=document.querySelector('.stb .stbl');if(l)l.innerHTML=stkList('mine')}
   const vm=$('v-mkt');if(vm&&vm.classList.contains('on')&&typeof renderStocks==='function')setTimeout(renderStocks,0)},true);
 

@@ -68,3 +68,7 @@ def test_every_stock_has_a_follow_switch_2445():
     mine = HTML[HTML.index("function stkRows("):]
     assert "favList()" in mine[: mine.index("\nfunction ")]   # followed stocks show in «بتتابعها»
     assert 'id="favB"' not in HTML
+
+
+def test_follow_count_is_markup_not_text_2446():
+    assert "qc.textContent=L(" not in HTML and "qc.innerHTML=L(followCount())" in HTML
