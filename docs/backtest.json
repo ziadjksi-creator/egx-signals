@@ -1,6 +1,6 @@
 {
- "version": "2.51.8",
- "generated_at": "2026-12-22T23:53:31Z",
+ "version": "2.52.0",
+ "generated_at": "2026-12-23T04:19:15Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4618,13 +4618,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 91,
-  "versions": 91,
+  "runs": 92,
+  "versions": 92,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-23",
-   "version": "2.51.8",
+   "version": "2.52.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.2,
@@ -7626,8 +7626,8 @@
   "from": "2022-12",
   "to": "2026-12",
   "dividends": {
-   "index_pct": 4.13,
-   "ew_pct": 4.09,
+   "index_pct": 4.12,
+   "ew_pct": 4.07,
    "stocks": 86
   },
   "rows": [
@@ -7662,7 +7662,7 @@
    },
    {
     "key": "egx30_tr",
-    "ar": "EGX30 + التوزيعات (تقدير 4.13% في السنة، قبل الضريبة)",
+    "ar": "EGX30 + التوزيعات (تقدير 4.12% في السنة، قبل الضريبة)",
     "cagr_pct": 44.4,
     "max_dd_pct": -15.0,
     "months": 49
@@ -7683,7 +7683,7 @@
    },
    {
     "key": "ew_tr",
-    "ar": "كل الأسهم بالتساوي + التوزيعات (تقدير 4.09% في السنة، قبل الضريبة)",
+    "ar": "كل الأسهم بالتساوي + التوزيعات (تقدير 4.07% في السنة، قبل الضريبة)",
     "cagr_pct": 55.1,
     "max_dd_pct": -21.5,
     "months": 49
@@ -7698,9 +7698,9 @@
   ],
   "alpha": {
    "ew": {
-    "alpha_pct": 5.2,
+    "alpha_pct": 5.3,
     "beta": 0.65,
-    "t": 0.39,
+    "t": 0.4,
     "months": 49,
     "r2": 0.28
    },
@@ -7745,7 +7745,7 @@
       "key": "grid_10_1.0_2.5",
       "alpha_pct": 9.1,
       "beta": 0.44,
-      "t": 0.53,
+      "t": 0.54,
       "months": 49,
       "r2": 0.1
      },
@@ -7759,9 +7759,9 @@
      },
      {
       "key": "exit_fixed",
-      "alpha_pct": 5.2,
+      "alpha_pct": 5.3,
       "beta": 0.65,
-      "t": 0.39,
+      "t": 0.4,
       "months": 49,
       "r2": 0.28
      }
@@ -17960,5 +17960,5 @@
   "ALEX.CA: from TradingView (510 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 903
+ "runtime_s": 860
 }
