@@ -997,8 +997,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"], ["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"], ["2.51.5", "الاختراق وهو في أعلى 20 توقع بقى ظاهر جنب الترتيب بأرقامه، و«ترتيب أهدى» اترفض"], ["2.51.4", "بطاقة الإشارة بقت فيها الإشارات الفنية اللي ظهرت على السهم النهارده، الطالعة والنازلة جنب بعض، وعلامة ✔ على اللي اتأكدت في الاختبار"]];
-const UI_VERSION='2.52.0';
+const CHANGES=[["2.52.1", "عناوين المستويات على الشارت بقت جوه الرسم ومش فوق بعض"], ["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"], ["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"], ["2.51.5", "الاختراق وهو في أعلى 20 توقع بقى ظاهر جنب الترتيب بأرقامه، و«ترتيب أهدى» اترفض"]];
+const UI_VERSION='2.52.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3531,6 +3531,11 @@ function cmpTable(s,o,chS,chO,lab){const fa=fcOf(s),fb=fcOf(o),ta=pxStats(s),tb=
 const PXCANDLE=new Set(['hammer','inverted_hammer','dragonfly_doji','bullish_engulfing','piercing_line','morning_star','three_white_soldiers','bullish_harami','tweezer_bottom','bullish_marubozu','doji','shooting_star','hanging_man','gravestone_doji','bearish_engulfing','dark_cloud_cover','evening_star','three_black_crows','bearish_harami','tweezer_top','bearish_marubozu']);
 function pxCandles(S){return (S.ev||[]).filter(e=>PXCANDLE.has(e[0])).map(e=>[e[1],1]).concat((S.bev||[]).filter(e=>PXCANDLE.has(e[0])).map(e=>[e[1],-1]))}
 function pxFib(mn,mx,up){if(!(mx>mn))return [];return [0.382,0.5,0.618].map(r=>[up?mx-(mx-mn)*r:mn+(mx-mn)*r,r])}
+function pxLvSvg(FB,LV,Y,x0,x1){const used=[],lab=(y,t,c,w)=>{const yy=Y(y);if(used.some(u=>Math.abs(u-yy)<11))return '';used.push(yy);
+    return `<text x="${(x1-3).toFixed(1)}" y="${(yy-3).toFixed(1)}" direction="rtl" text-anchor="start" font-size="10.5" font-weight="${w}" fill="${c}" paint-order="stroke" stroke="var(--bg)" stroke-width="3">${t}</text>`};
+  const ln=(y,c,d,o,sw)=>`<line x1="${x0}" x2="${x1}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="${c}" stroke-opacity="${o}" stroke-dasharray="${d}" stroke-width="${sw}"/>`;
+  return LV.map(([y,,c])=>ln(y,c,'6 4',.85,1.5)).join('')+FB.map(([y])=>ln(y,'#ffb340','2 3',.55,1)).join('')
+    +LV.map(([y,t,c])=>lab(y,t+' '+f(y),c,700)).join('')+FB.map(([y,r])=>lab(y,'فيبو '+(Math.round(r*1000)/10)+'%','#ffb340',400)).join('')}
 function pxLvBox(S,on,mn,mx,up,lab,LV,CD){
   const btn=`<button class="pxmb${on?' on':''}" data-pxlv aria-pressed="${on}"><i class="lvi"></i>الدعم والمقاومة وفيبوناتشي والشموع</button>`;
   if(!on)return `<div class="pxm">${btn}</div>`;
@@ -3556,8 +3561,7 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
    <div class="pxw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="سعر الإقفال في ${lab}: من ${f(v[0])} لـ ${f(v[v.length-1])} (${sgp(ch,1)})">
     <defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity=".32"/><stop offset="1" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity="0"/></linearGradient></defs>
     ${pxNice(lo,hi).map(g=>`<line x1="${pl}" x2="${W-pr+4}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/><text x="${W-2}" y="${(Y(g)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--m)">${f(g)}</text>`).join('')}
-    ${lvOn?pxFib(mn,mx,up).map(([y,r])=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="#ffb340" stroke-opacity=".55" stroke-dasharray="2 3"/><text x="${pl+2}" y="${(Y(y)-3).toFixed(1)}" font-size="10" fill="#ffb340" fill-opacity=".85">فيبو ${Math.round(r*1000)/10}%</text>`).join(''):''}
-    ${LV.map(([y,t,c])=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="${c}" stroke-opacity=".8" stroke-dasharray="6 4" stroke-width="1.5"/><text x="${pl+2}" y="${(Y(y)+12).toFixed(1)}" font-size="10.5" font-weight="700" fill="${c}">${t} ${f(y)}</text>`).join('')}
+    ${lvOn?pxLvSvg(pxFib(mn,mx,up),LV,Y,pl,W-pr):''}
     <path class="pxa" d="${area}" fill="url(#pxg)"/>${mv?`<path d="${mv.map((y,i)=>y==null?'':((i&&mv[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`:''}${ov?`<path d="${ov.map((y,i)=>y==null?'':((i&&ov[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="#7aa7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>`:''}<path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
     <circle cx="${X(B.length-1).toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>${CD.some(c=>c[1]>0)?`<path d="M${X(B.length-1).toFixed(1)},${(ly+9).toFixed(1)}l-5,8h10z" fill="#35d07f"/>`:''}${CD.some(c=>c[1]<0)?`<path d="M${X(B.length-1).toFixed(1)},${(ly-9).toFixed(1)}l-5,-8h10z" fill="#ff6b61"/>`:''}
     <g class="pxh" style="display:none"><line class="pxhl" y1="${pt}" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><circle class="pxhc" r="4.5" fill="${col}" stroke="var(--bg)" stroke-width="2"/></g></svg>

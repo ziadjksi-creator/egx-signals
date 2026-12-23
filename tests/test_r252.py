@@ -65,3 +65,14 @@ def test_fund_numbers_show_source_time_sector_and_earnings():
 def test_fund_numbers_sit_in_the_fundamentals_section():
     i = HTML.index("<h3>🧾 الأساسيات</h3>")
     assert "${fundNums(s)}" in HTML[i:i + 1500]
+
+
+def test_level_labels_do_not_pile_up():
+    src = _slice("const PXCANDLE=", "function drawPx(s){")
+    js = ("const L=v=>v,f=v=>(+v).toFixed(2),esc=s=>s;\n" + src +
+          "const Y=v=>200-v;console.log(pxLvSvg([[150,0.382],[120,0.5],[100.5,0.618]],[[100,'دعم','#0f0']],Y,4,356))")
+    out = _node(js)
+    assert out.count("<line") == 4                      # every level keeps its line
+    assert "دعم 100.00" in out and "فيبو 38.2%" in out and "فيبو 50%" in out
+    assert "فيبو 61.8%" not in out                      # too close to the support label, so its text is dropped
+    assert 'direction="rtl"' in out
