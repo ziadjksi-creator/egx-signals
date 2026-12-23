@@ -841,6 +841,7 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .sgs{margin:4px 0 6px}.sgr{display:grid;grid-template-columns:76px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px;line-height:1.6}.sgr>span{color:var(--m);font-size:12px}.sgn{font-size:12px;margin-top:6px}
 .dsn{font-size:12px;flex-basis:100%;margin-top:2px}
 .dmb20{border-color:var(--g)!important}.chbrk{background:rgba(53,208,127,.14);color:var(--g)}
+.pxlv{font-size:12px;line-height:1.7;margin:4px 2px 8px}.pxmb i.lvi{border-top:2px dashed #ffb340}.fnum{margin-top:10px}.fnt{font-weight:700;margin:6px 0}.fncmp{display:block;font-size:11px;margin-top:2px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -996,8 +997,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"], ["2.51.5", "الاختراق وهو في أعلى 20 توقع بقى ظاهر جنب الترتيب بأرقامه، و«ترتيب أهدى» اترفض"], ["2.51.4", "بطاقة الإشارة بقت فيها الإشارات الفنية اللي ظهرت على السهم النهارده، الطالعة والنازلة جنب بعض، وعلامة ✔ على اللي اتأكدت في الاختبار"], ["2.51.3", "زرار «الكل» في صف الاختراقات بيوديك للفلتر على طول، والبطاقة بتقول إن سعر الجلسة متأخر حوالي 15 دقيقة"]];
-const UI_VERSION='2.51.8';
+const CHANGES=[["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"], ["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"], ["2.51.5", "الاختراق وهو في أعلى 20 توقع بقى ظاهر جنب الترتيب بأرقامه، و«ترتيب أهدى» اترفض"], ["2.51.4", "بطاقة الإشارة بقت فيها الإشارات الفنية اللي ظهرت على السهم النهارده، الطالعة والنازلة جنب بعض، وعلامة ✔ على اللي اتأكدت في الاختبار"]];
+const UI_VERSION='2.52.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3306,6 +3307,32 @@ function gaugeSvg(v){/* -1..+1 half dial */
   return `<svg width="110" height="62" viewBox="0 0 100 56">${seg(0,.25,'rgba(229,72,77,.55)')}${seg(.25,.45,'rgba(229,72,77,.25)')}${seg(.45,.55,'rgba(255,255,255,.15)')}${seg(.55,.75,'rgba(43,182,115,.25)')}${seg(.75,1,'rgba(43,182,115,.55)')}
    ${v==null?'':`<line x1="50" y1="50" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--tx)" stroke-width="2.5" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="var(--tx)"/>`}</svg>`}
 const AX=[['value','القيمة'],['growth','النمو'],['profit','الربحية'],['health','الصحة المالية'],['dividend','التوزيعات']];
+/* 2.52.0: the company's own numbers beside the five axes, from the free TradingView profile the app already loads
+   (universe.json), compared with the median of its sector and of the market (stocks.json medians), with the source,
+   the time it was fetched and the earnings dates. Shown only where published; nothing is filled in. */
+function fundNums(s){const P=((UNI&&UNI.profiles)||{})[s];if(!P)return '';
+  const M=(typeof STK!=='undefined'&&STK&&STK.medians)||{},sm=k=>(((M.sector||{})[k])||{})[P.sector],mm=k=>(M.market||{})[k];
+  const n=(x,d)=>x==null||!isFinite(x)?null:(+x).toFixed(d==null?1:d),rows=[];
+  const R=(t,v,cmp)=>{if(v!=null)rows.push(`<div class="row"><span>${t}${cmp?`<small class="m fncmp">${cmp}</small>`:''}</span><b class="ltr">${v}</b></div>`)};
+  const vs=(a,b,u)=>[a!=null?'قطاعه '+L(n(a)+(u||'')):'',b!=null?'السوق '+L(n(b)+(u||'')):''].filter(Boolean).join(' • ');
+  if(P.price_earnings_ttm>0)R('مكرر الربحية (آخر 12 شهر)',n(P.price_earnings_ttm),vs(sm('price_earnings_ttm'),mm('price_earnings_ttm')));
+  else if(P.price_earnings_ttm!=null)R('مكرر الربحية','الشركة خسرانة');
+  if(P.pb>0)R('السعر للقيمة الدفترية',n(P.pb,2),vs(sm('pb'),mm('pb')));
+  if(P.eps!=null)R('ربح السهم (آخر 12 شهر)',n(P.eps,2)+' ج');
+  if(P.dividends_yield!=null)R('عائد التوزيعات',n(P.dividends_yield)+'%',vs(sm('dividends_yield'),mm('dividends_yield'),'%'));
+  if(P.return_on_equity!=null)R('العائد على حقوق الملكية',n(P.return_on_equity)+'%');
+  if(P.rev_growth!=null)R('نمو الإيرادات في سنة',sgp(+P.rev_growth,1));
+  if(P.ni_growth!=null)R('نمو صافي الربح في سنة',sgp(+P.ni_growth,1));
+  if(P.debt_to_equity!=null)R('الديون لحقوق الملكية',n(P.debt_to_equity,2));
+  if(P.current_ratio!=null)R('السيولة الجارية (أصول قصيرة ÷ التزامات قصيرة)',n(P.current_ratio,2));
+  if(P.market_cap_basic)R('القيمة السوقية',n(P.market_cap_basic/1e9,1)+' مليار ج');
+  const ed=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){return d}};
+  if(P.earnings_release_date)R('آخر نتايج مالية',ed(P.earnings_release_date));
+  if(P.earnings_release_next_date){const dd=Math.round((new Date(P.earnings_release_next_date+'T12:00:00Z')-new Date(cairoDay()+'T12:00:00Z'))/864e5);
+    R('النتايج الجاية (متوقعة)',ed(P.earnings_release_next_date),dd>=0?'بعد '+L(dd)+' يوم':'')}
+  if(!rows.length)return '';
+  let at='';try{at=UNI.generated_at?new Date(UNI.generated_at).toLocaleString('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long',hour:'numeric',minute:'2-digit'}):''}catch(e){}
+  return `<div class="fnum"><div class="fnt">📋 أرقام الشركة</div>${rows.join('')}<div class="why">المصدر TradingView (أرقام مجانية، آخر 12 شهر)${at?`، اتجابت ${at} بتوقيت مصر`:''}. «قطاعه» و«السوق» = الرقم اللي في النص بين أسهم البورصة المصرية. دي معلومة، والتوقع مش مبني عليها.</div></div>`}
 function snowSvg(F){/* five axes, each = share of checks passed (blank when no data) */
   const R=40,cx=50,cy=50,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/5;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
   const ring=k=>AX.map((_,i)=>pt(i,R*k).map(n=>n.toFixed(1)).join(',')).join(' ');
@@ -3403,6 +3430,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
    ${fullAxes.length?`<div class="snow">${snowSvg(F)}<div style="flex:1">${AX.map(([k,t])=>{const a=F[k];return `<div class="axis"><span>${t}</span><b class="ltr">${a&&a[1]?a[0]+'/'+a[1]:'—'}</b></div>`}).join('')}</div></div>
     <details class="adv"><summary class="m" style="cursor:pointer;margin-top:6px">التفاصيل</summary>${AX.map(([k,t])=>(F[k]&&F[k][2]||[]).map(([x,ok])=>`<div class="tip"><i>${ok?'✅':'⚪'}</i>${esc(x)}</div>`).join('')).join('')}</details>
     <div class="why">الأرقام من TradingView. "—" يعني الرقم مش منشور للشركة دي.</div>`:'<div class="m">أرقام الشركة دي مش منشورة.</div>'}
+   ${fundNums(s)}
    ${(S.tips||[]).length?`<h3>💡 حاجات تعرفها</h3>${S.tips.map(([k,t])=>`<div class="tip"><i>${{up:'🟢',dn:'🔴',warn:'⚠️',info:'ℹ️'}[k]||'•'}</i>${esc(t)}</div>`).join('')}`:''}
    <h3>📐 لو دخلت بقواعد النظام</h3>${ladder(p)}
    <div class="m">وقف 1.5 مرة متوسط الحركة اليومية (${pc(-S.risk_pct,1)})، وهدف 2.5 مرة لحد 10% (${pc(S.gain_pct,1)})، ولحد 10 أيام تداول.</div>
@@ -3496,6 +3524,20 @@ function cmpTable(s,o,chS,chO,lab){const fa=fcOf(s),fb=fcOf(o),ta=pxStats(s),tb=
    ${cmpRow('أكبر نزول في سنة',pc_(ta&&ta.dd),pc_(tb&&tb.dd))}
    ${cmpRow('تذبذبه قدام السوق',ta&&ta.vr!=null?L(ta.vr.toFixed(1))+' ضعف':'—',tb&&tb.vr!=null?L(tb.vr.toFixed(1))+' ضعف':'—')}
   </tbody></table>`}
+/* 2.52.0: levels on the stock chart. Support and resistance are the engine's nearest levels (the same S.sup / S.res the
+   sheet lists), drawn when within 20% of the last close; Fibonacci 38.2 / 50 / 61.8% is measured on the window shown,
+   from its high back toward its low in a rise and the other way in a fall; candle patterns are the engine's own events
+   (bullish today, bearish in the last 3 sessions), marked at the last point. Drawing only: no new buy or sell rule. */
+const PXCANDLE=new Set(['hammer','inverted_hammer','dragonfly_doji','bullish_engulfing','piercing_line','morning_star','three_white_soldiers','bullish_harami','tweezer_bottom','bullish_marubozu','doji','shooting_star','hanging_man','gravestone_doji','bearish_engulfing','dark_cloud_cover','evening_star','three_black_crows','bearish_harami','tweezer_top','bearish_marubozu']);
+function pxCandles(S){return (S.ev||[]).filter(e=>PXCANDLE.has(e[0])).map(e=>[e[1],1]).concat((S.bev||[]).filter(e=>PXCANDLE.has(e[0])).map(e=>[e[1],-1]))}
+function pxFib(mn,mx,up){if(!(mx>mn))return [];return [0.382,0.5,0.618].map(r=>[up?mx-(mx-mn)*r:mn+(mx-mn)*r,r])}
+function pxLvBox(S,on,mn,mx,up,lab,LV,CD){
+  const btn=`<button class="pxmb${on?' on':''}" data-pxlv aria-pressed="${on}"><i class="lvi"></i>الدعم والمقاومة وفيبوناتشي والشموع</button>`;
+  if(!on)return `<div class="pxm">${btn}</div>`;
+  const out=(x,t)=>x&&!LV.some(z=>z[0]===x)?` (${t} ${L(f(x))} بعيد عن السعر فمش مرسوم)`:'';
+  const fb=pxFib(mn,mx,up).map(([y,r])=>`${L(Math.round(r*1000)/10+'%')}: ${L(f(y))}`).join(' • ');
+  const cd=CD.length?CD.map(([n,d])=>`${d>0?'⬆️':'⬇️'} ${esc(n)}${d>0?' (النهارده)':' (آخر 3 جلسات)'}`).join('، '):'مفيش نموذج شموع النهارده';
+  return `<div class="pxm">${btn}</div><div class="m pxlv">${LV.map(([y,t])=>`${t} ${L(f(y))}`).join(' • ')||'الدعم والمقاومة بعاد عن السعر'}${out(S.sup,'الدعم')}${out(S.res,'المقاومة')}<br>فيبوناتشي من ${up?'أعلى':'أقل'} سعر في ${lab}: ${fb}<br>🕯️ الشموع: ${cd}<br>دي مستويات للمتابعة من حسابات النظام، مش إشارة شراء أو بيع لوحدها.</div>`}
 function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=pxSeries(s);
   if(!A){box.innerHTML=HIST?'':'<div class="pxsk skel"></div>';return}
   const n=A.length,ok=k=>n>=Math.round(k*0.9)||(PXTF.find(t=>t[0]>=n-1)||[])[0]===k;let tf=+store.get('pxtf','63');
@@ -3503,7 +3545,9 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
   const B=A.slice(-(tf+1)),W=400,H=176,pt=12,pb=10,pl=4,pr=44,v=B.map(x=>x[1]);
   const O=PXCMP[s]&&HIST&&HIST[PXCMP[s]]?pxSeries(PXCMP[s]):null,om=O?new Map(O):null,o0=om?om.get(B[0][0]):null,ov=o0?B.map(x=>{const q=om.get(x[0]);return q?q/o0*v[0]:null}):null;
   const MK=mktIdx(),cmp=store.get('pxmk','1')==='1'&&MK&&MK.size,m0=cmp?MK.get(B[0][0]):null,mv=m0?B.map(x=>{const m=MK.get(x[0]);return m?m/m0*v[0]:null}):null;
-  const vv=(mv?v.concat(mv.filter(x=>x!=null)):v).concat(ov?ov.filter(x=>x!=null):[]),mn=Math.min(...v),mx=Math.max(...v),mn2=Math.min(...vv),mx2=Math.max(...vv),pad=(mx2-mn2)*.08||mx2*.01||1,lo=mn2-pad,hi=mx2+pad;
+  const SV=((typeof STK!=='undefined'&&STK&&STK.stocks)||{})[s]||{},lvOn=store.get('pxlv','1')==='1',lc=v[v.length-1],near=x=>!!(x&&lc&&Math.abs(x/lc-1)<=0.2);
+  const LV=lvOn?[[SV.sup,'دعم','#35d07f'],[SV.res,'مقاومة','#ff6b61']].filter(z=>near(z[0])):[],CD=lvOn?pxCandles(SV):[];
+  const vv=(mv?v.concat(mv.filter(x=>x!=null)):v).concat(ov?ov.filter(x=>x!=null):[]).concat(LV.map(z=>z[0])),mn=Math.min(...v),mx=Math.max(...v),mn2=Math.min(...vv),mx2=Math.max(...vv),pad=(mx2-mn2)*.08||mx2*.01||1,lo=mn2-pad,hi=mx2+pad;
   const X=i=>pl+i/(B.length-1)*(W-pl-pr),Y=c=>pt+(hi-c)/(hi-lo)*(H-pt-pb),up=v[v.length-1]>=v[0],col=up?'var(--g)':'var(--r)',ch=(v[v.length-1]/v[0]-1)*100;
   const line=B.map((x,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(x[1]).toFixed(1)).join(''),area=line+`L${X(B.length-1).toFixed(1)},${H}L${X(0).toFixed(1)},${H}Z`;
   const ly=Y(v[v.length-1]),lab=PXTF.find(t=>t[0]===tf)[1];
@@ -3512,12 +3556,15 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
    <div class="pxw"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="سعر الإقفال في ${lab}: من ${f(v[0])} لـ ${f(v[v.length-1])} (${sgp(ch,1)})">
     <defs><linearGradient id="pxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity=".32"/><stop offset="1" stop-color="${up?'#35d07f':'#ff6b61'}" stop-opacity="0"/></linearGradient></defs>
     ${pxNice(lo,hi).map(g=>`<line x1="${pl}" x2="${W-pr+4}" y1="${Y(g).toFixed(1)}" y2="${Y(g).toFixed(1)}" stroke="rgba(255,255,255,.07)" stroke-dasharray="3 4"/><text x="${W-2}" y="${(Y(g)+4).toFixed(1)}" text-anchor="end" font-size="11" fill="var(--m)">${f(g)}</text>`).join('')}
+    ${lvOn?pxFib(mn,mx,up).map(([y,r])=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="#ffb340" stroke-opacity=".55" stroke-dasharray="2 3"/><text x="${pl+2}" y="${(Y(y)-3).toFixed(1)}" font-size="10" fill="#ffb340" fill-opacity=".85">فيبو ${Math.round(r*1000)/10}%</text>`).join(''):''}
+    ${LV.map(([y,t,c])=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" stroke="${c}" stroke-opacity=".8" stroke-dasharray="6 4" stroke-width="1.5"/><text x="${pl+2}" y="${(Y(y)+12).toFixed(1)}" font-size="10.5" font-weight="700" fill="${c}">${t} ${f(y)}</text>`).join('')}
     <path class="pxa" d="${area}" fill="url(#pxg)"/>${mv?`<path d="${mv.map((y,i)=>y==null?'':((i&&mv[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="var(--m)" stroke-width="1.5" stroke-dasharray="4 4" opacity=".8"/>`:''}${ov?`<path d="${ov.map((y,i)=>y==null?'':((i&&ov[i-1]!=null?'L':'M')+X(i).toFixed(1)+','+Y(y).toFixed(1))).join('')}" fill="none" stroke="#7aa7ff" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"/>`:''}<path class="pxl" d="${line}" pathLength="1" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="${X(B.length-1).toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>
+    <circle cx="${X(B.length-1).toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="${col}" stroke="var(--bg)" stroke-width="2"/>${CD.some(c=>c[1]>0)?`<path d="M${X(B.length-1).toFixed(1)},${(ly+9).toFixed(1)}l-5,8h10z" fill="#35d07f"/>`:''}${CD.some(c=>c[1]<0)?`<path d="M${X(B.length-1).toFixed(1)},${(ly-9).toFixed(1)}l-5,-8h10z" fill="#ff6b61"/>`:''}
     <g class="pxh" style="display:none"><line class="pxhl" y1="${pt}" y2="${H}" stroke="rgba(255,255,255,.35)" stroke-dasharray="2 3"/><circle class="pxhc" r="4.5" fill="${col}" stroke="var(--bg)" stroke-width="2"/></g></svg>
     <div class="pxtt" hidden></div></div>
    <div class="pxx"><span>${xl[0]}</span><span>${xl[1]}</span><span>${xl[2]}</span><span>${xl[3]}</span></div>
    <div class="pxs"><span>التغير في ${lab}</span><b class="ltr ${up?'up':'dn'}">${sgp(ch,2)}</b><span>أعلى ${L(f(mx))} • أقل ${L(f(mn))}</span></div>
+   ${pxLvBox(SV,lvOn,mn,mx,up,lab,LV,CD)}
    ${MK&&MK.size?(()=>{const mlast=[...mv||[]].reverse().find(x=>x!=null),mc=mlast!=null?(mlast/v[0]-1)*100:null;
      return `<div class="pxm"><button class="pxmb${cmp?' on':''}" data-pxmk aria-pressed="${!!cmp}"><i></i>قارن بالسوق</button>${cmp&&mc!=null?`<span>السوق في نفس المدة ${L(sgp(mc,1))}، والسهم ${ch-mc>=0?'أحسن منه':'أضعف منه'} بـ ${L(Math.abs(ch-mc).toFixed(1))} نقطة</span>`:''}</div>`})():''}
    ${(()=>{const o=PXCMP[s];if(!o)return `<div class="pxm"><button class="pxmb" data-pxcmp><i class="cmpi"></i>⚖️ قارن بسهم تاني</button></div><div class="pxcq" hidden><input class="inp" placeholder="اكتب رمز أو اسم السهم" aria-label="السهم اللي هتقارن بيه"><div class="pxcr"></div></div>`;
@@ -3528,6 +3575,7 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
     i.oninput=()=>{const r=findSym(i.value,6).filter(x=>x.s!==s&&HIST&&HIST[x.s]);q.querySelector('.pxcr').innerHTML=r.map(x=>`<button class="pxsr" data-pxpick="${x.s}"><span class="sym">${tk(x.s)}</span><span class="nm">${esc(arName(x.s)||name(x.s)||'')}</span></button>`).join('')||(i.value.trim()?'<div class="m">مفيش سهم بالاسم ده</div>':'');
       q.querySelectorAll('[data-pxpick]').forEach(b=>b.onclick=()=>{buzz();PXCMP[s]=b.dataset.pxpick;drawPx(s)})}};
   const cx=box.querySelector('[data-pxcx]');if(cx)cx.onclick=()=>{buzz();delete PXCMP[s];drawPx(s)};
+  const lvb=box.querySelector('[data-pxlv]');if(lvb)lvb.onclick=()=>{buzz();store.set('pxlv',lvOn?'0':'1');drawPx(s)};
   const mkb=box.querySelector('[data-pxmk]');if(mkb)mkb.onclick=()=>{buzz();store.set('pxmk',store.get('pxmk','1')==='1'?'0':'1');drawPx(s)};
   box.querySelectorAll('[data-pxsim]').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.pxsim)});
   box.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{if(b.disabled)return;buzz();store.set('pxtf',b.dataset.tf);drawPx(s)});
