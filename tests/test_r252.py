@@ -70,9 +70,14 @@ def test_fund_numbers_sit_in_the_fundamentals_section():
 def test_level_labels_do_not_pile_up():
     src = _slice("const PXCANDLE=", "function drawPx(s){")
     js = ("const L=v=>v,f=v=>(+v).toFixed(2),esc=s=>s;\n" + src +
-          "const Y=v=>200-v;console.log(pxLvSvg([[150,0.382],[120,0.5],[100.5,0.618]],[[100,'دعم','#0f0']],Y,4,356))")
-    out = _node(js)
+          "const Y=v=>200-v;console.log(pxLvSvg([[150,0.382],[100.5,0.5],[99.8,0.618]],[[100,'دعم','#0f0']],Y,4,356))")
+    out = _node(js).replace("\u2066", "").replace("\u2069", "")
     assert out.count("<line") == 4                      # every level keeps its line
-    assert "دعم 100.00" in out and "فيبو 38.2%" in out and "فيبو 50%" in out
-    assert "فيبو 61.8%" not in out                      # too close to the support label, so its text is dropped
-    assert 'direction="rtl"' in out
+    assert "دعم 100.00" in out and "فيبو 38.2%" in out
+    assert "فيبو 50%" in out                            # pushed under its line instead of on top of the support label
+    assert "فيبو 61.8%" not in out                      # no free slot left, so only its line stays
+    assert 'direction="rtl"' in out and 'x="342.0"' in out   # clear of the last-price dot at the right edge
+
+
+def test_level_numbers_are_bidi_isolated():
+    assert "' \\u2066'+f(y)+'\\u2069'" in HTML and "'%\\u2069'" in HTML
