@@ -866,6 +866,8 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .segm button{white-space:nowrap}
 .trnow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:6px 0;padding:6px 10px;border-radius:10px;background:var(--s3);font-size:13px}.trnow small{font-size:12px}
 .dfx{margin:0 0 8px}.dfx>summary{list-style:none;display:flex;align-items:center;gap:6px;padding:10px 12px;border-radius:12px;background:var(--surface-2,rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.08);font-size:13px;font-weight:600}.dfx>summary::-webkit-details-marker{display:none}.dfx>summary::after{content:'‹';margin-inline-start:auto;transition:transform .2s}.dfx[open]>summary::after{transform:rotate(-90deg)}.dfx[open]>summary{margin-bottom:8px}
+.mtabs{margin-bottom:10px}.mtsg{display:flex;width:100%;margin-bottom:8px}.mtsg button{flex:1;padding:8px 4px}.mtp>.glass{margin-bottom:0}
+.gnote{font-size:13px;color:var(--m);margin:8px 0 4px;line-height:1.6}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -1021,8 +1023,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"], ["2.54.1", "فيلدي أذكى في السوق الهابط: الأساسي بيتختار من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان. على 2019-2026 كان أحسن في الـ8 سنين في السوق الهابط (+2.37% بدل +1.58% فوق السوق في 5 جلسات)"], ["2.54.0", "فيلدي بقى بيقول لكل سهم تعمل إيه (ادخل/استنى/كمّل) والثقة والوقف، وبيوري أرقامه في السوق الهابط. صفحة التوقعات القايمة بقت فوق والإثبات تحتها، وكل توقع بتتابعه بيقول قراءة النهارده، وزراير التتبع بقت زراير واضحة"]];
-const UI_VERSION='2.55.1';
+const CHANGES=[["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"], ["2.54.1", "فيلدي أذكى في السوق الهابط: الأساسي بيتختار من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان. على 2019-2026 كان أحسن في الـ8 سنين في السوق الهابط (+2.37% بدل +1.58% فوق السوق في 5 جلسات)"]];
+const UI_VERSION='2.56.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1472,7 +1474,7 @@ async function renderDash(){
   let trk='';try{const A=fcTrkUpdate(),dn=A.filter(t=>t.r5),inN=dn.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length,op=A.length-dn.length;
     if(A.length)trk=`<button class="glass drow" data-go="mine"><span class="mi">📌</span><span class="mt"><b>توقعات بتتابعها: ${dn.length?`${L(inN)} من ${L(dn.length)} وقعوا جوه المدى`:`${L(op)} لسه بيتحكم عليهم`}</b><small>${dn.length&&op?`و${L(op)} لسه بيتحكم عليهم • `:''}المفروض حوالي 8 من 10 تقع جوه المدى</small></span><span class="ch">‹</span></button>`}catch(e){}
   const qa=`<div class="qa"><button data-go="fc">🔮 التوقعات<i>‹</i></button><button data-stbgo="mine">📌 بتتابعها <span data-qfol>${L(followCount())}</span><i>‹</i></button></div>`;
-  el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${doList()}${qa}${myField()}${stkTabs()}${fcard}${trk}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
+  el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${doList()}${qa}${myField()}${stkTabs()}${fcard}${trk}${mktTabs()}${sys}${mine}${recovCard(0)}${hl}`;
   el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
   el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
   el.querySelectorAll('[data-wball]').forEach(b=>b.onclick=()=>{store.set('wb_all',store.get('wb_all','')==='1'?'':'1');renderDash()});
@@ -3511,14 +3513,14 @@ function openStock(sym){if(!sym)return;sym=String(sym);
    ${fcStockBlock(s)}
    <h3>📊 التحليل الفني</h3>
    <div class="gauge">${gaugeSvg(S.tr)}<div><div style="font-size:17px;font-weight:700">${(RLAB(S.tr)||['—'])[0]}</div>
-    <div class="m">المتوسطات المتحركة: ${(RLAB(S.tr_ma)||['—'])[0]} • المؤشرات: ${(RLAB(S.tr_osc)||['—'])[0]}</div></div></div>${ratingNote()}
+    <div class="m">المتوسطات المتحركة: ${(RLAB(S.tr_ma)||['—'])[0]} • المؤشرات: ${(RLAB(S.tr_osc)||['—'])[0]}</div></div></div>${ratingNote()}<div class="note gnote">ده رأي المؤشرات الفنية لوحدها. القرار اللي تمشي عليه في خانة «تعمل إيه» فوق، لأنها بتجمع التوقع وحالة السوق وقرار النظام.</div>
    <h3>🧾 الأساسيات</h3>
    ${fullAxes.length?`<div class="snow">${snowSvg(F)}<div style="flex:1">${AX.map(([k,t])=>{const a=F[k];return `<div class="axis"><span>${t}</span><b class="ltr">${a&&a[1]?a[0]+'/'+a[1]:'—'}</b></div>`}).join('')}</div></div>
     <details class="adv"><summary class="m" style="cursor:pointer;margin-top:6px">التفاصيل</summary>${AX.map(([k,t])=>(F[k]&&F[k][2]||[]).map(([x,ok])=>`<div class="tip"><i>${ok?'✅':'⚪'}</i>${esc(x)}</div>`).join('')).join('')}</details>
     <div class="why">الأرقام من TradingView. "—" يعني الرقم مش منشور للشركة دي.</div>`:'<div class="m">أرقام الشركة دي مش منشورة.</div>'}
    ${fundNums(s)}
    ${(S.tips||[]).length?`<h3>💡 حاجات تعرفها</h3>${S.tips.map(([k,t])=>`<div class="tip"><i>${{up:'🟢',dn:'🔴',warn:'⚠️',info:'ℹ️'}[k]||'•'}</i>${esc(t)}</div>`).join('')}`:''}
-   <h3>📐 لو دخلت بقواعد النظام</h3>${ladder(p)}
+   <h3>📐 لو دخلت بقواعد النظام</h3>${ladder(p)}${((DATA&&DATA.agents||{}).executive||{}).gate_closed?'<div class="note gnote">⚠️ النظام قافل الدخول النهارده، فالأرقام دي بتوضح الدخول والوقف والهدف لو الدخول اتفتح، مش دعوة إنك تدخل دلوقتي.</div>':''}
    <div class="m">وقف 1.5 مرة متوسط الحركة اليومية (${pc(-S.risk_pct,1)})، وهدف 2.5 مرة لحد 10% (${pc(S.gain_pct,1)})، ولحد 10 أيام تداول.</div>
    ${alertBox(s)}${stockNews(s)}${wbStock(s)}${avgCalc(s,S)}
    <h3>أرقام</h3>
@@ -4136,6 +4138,15 @@ function newsAll(){if(!NEWS)return [];if(NEWS._all)return NEWS._all;const seen=n
 function newsOf(s,hours){const lim=Date.now()-(hours||24)*36e5;return newsAll().filter(h=>h.s===s&&(!hours||new Date(h.at).getTime()>=lim))}
 function newsChip(s){const it=newsOf(s,24);if(!it.length)return '';const e=it.find(h=>h.ev);
   return `<span class="nwc" title="${esc(it[0].t)}">📰 ${e?esc(e.ev):'خبر'}</span>`}
+/* 2.56.0: «كل المعلومة في مكان واحد»: the three market-info boxes on home (stocks with news, who buys and sells,
+   unusual trading) sit in one card with tabs instead of three long boxes one after another. Nothing is removed:
+   each tab holds the same box as before, and the last tab you opened is remembered on the phone. Display only. */
+function mktTabs(){const P=[['nw','📰 أخبار',newsMovers()],['wb','👥 مين بيشتري',wbBox()],['vx','⚡ تداول عالي',volBox()]].filter(x=>x[2]);
+  if(P.length<2)return P.map(x=>x[2]).join('');let t=store.get('mtab','')||P[0][0];if(!P.find(x=>x[0]===t))t=P[0][0];
+  return `<section class="mtabs" aria-label="معلومات السوق"><div class="segm mtsg" role="tablist">${P.map(([k,l])=>`<button type="button" role="tab" data-mt="${k}" class="${k===t?'on':''}" aria-selected="${k===t}">${l}</button>`).join('')}</div>${P.map(([k,,h])=>`<div class="mtp" data-mtp="${k}"${k===t?'':' hidden'}>${h}</div>`).join('')}</section>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mt]');if(!b)return;const w=b.closest('.mtabs');if(!w)return;const k=b.dataset.mt;
+  w.querySelectorAll('[data-mt]').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-selected',on)});
+  w.querySelectorAll('[data-mtp]').forEach(x=>{x.hidden=x.dataset.mtp!==k});try{store.set('mtab',k)}catch(_){}});
 function newsMovers(){/* stocks with their own headline in the last 24 hours, the biggest movers first */
   const by=new Map();for(const h of newsAll()){if(Date.now()-new Date(h.at).getTime()>864e5)continue;if(!by.has(h.s))by.set(h.s,[]);by.get(h.s).push(h)}
   if(!by.size)return '';const chg=s=>{const q=Q(s),S=SK(s);return q&&q.change_pct!=null?q.change_pct:S?S.ch1:null};
