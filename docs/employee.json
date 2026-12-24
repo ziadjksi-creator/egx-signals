@@ -1,6 +1,6 @@
 {
  "born": "2026-12-10",
- "xp": 44149,
+ "xp": 44159,
  "counts": {
   "wake": 26,
   "headline": 186,
@@ -18,15 +18,15 @@
   "message": 10,
   "tour_start": 30,
   "tour": 30,
-  "scan": 280,
+  "scan": 281,
   "shadia_check": 278,
   "promote": 2,
   "shift": 57,
-  "shadia_evolve": 298,
+  "shadia_evolve": 299,
   "handoff": 110,
   "team": 466,
   "council": 473,
-  "invent": 92,
+  "invent": 93,
   "design": 192,
   "design_audit": 72,
   "design_search": 68,
@@ -39,7 +39,7 @@
   "project": 37,
   "factor": 22,
   "gp": 13,
-  "today_stocks": 554,
+  "today_stocks": 555,
   "whatif": 32,
   "design_solved": 3,
   "review": 1,
@@ -3384,12 +3384,12 @@
     "xp": 6
    },
    {
-    "t": "2026-12-24T04:19+00:00",
+    "t": "2026-12-24T04:49+00:00",
     "kind": "invent",
     "place": "board",
     "text": "يوسف: اخترع 0 فكرة في المناطق اللي محدش جرّبها، وبعت 0 للتطور",
     "xp": 2,
-    "x": 2
+    "x": 3
    },
    {
     "t": "2026-12-24T04:19+00:00",
@@ -3404,13 +3404,34 @@
     "place": "screen",
     "text": "شاديه: الجيل 1350: جرّبت 80 فكرة جديدة، وأحسن واحدة طلعت +5.7 على التاريخ اللي بتتدرب عليه (مزاجها: زهقانة وعايزة تجرّب حاجة جديدة)",
     "xp": 3
+   },
+   {
+    "t": "2026-12-24T04:49+00:00",
+    "kind": "scan",
+    "place": "screen",
+    "text": "شاديه: شاديه فحصت شكل الشمعة (جسم الشمعة (الإغلاق - الافتتاح) % من الا): طلع 2 حاجة تستاهل",
+    "xp": 3
+   },
+   {
+    "t": "2026-12-24T04:49+00:00",
+    "kind": "shadia_evolve",
+    "place": "screen",
+    "text": "شاديه: الجيل 1355: جرّبت 80 فكرة جديدة، وأحسن واحدة طلعت +5.7 على التاريخ اللي بتتدرب عليه (مزاجها: زهقانة وعايزة تجرّب حاجة جديدة)",
+    "xp": 3
+   },
+   {
+    "t": "2026-12-24T04:49+00:00",
+    "kind": "today_stocks",
+    "place": "board",
+    "text": "رشيد: بص على أسهم آخر يوم تداول (2026-12-23)، 8 عوامل ثابتة و42 فكرة بيشاوروا على 77 سهم (معلومة مش ترشيح)",
+    "xp": 2
    }
   ]
  },
  "level": {
   "n": 8,
   "title": "أسطورة الصالة",
-  "xp": 44149,
+  "xp": 44159,
   "from": 10000,
   "to": null,
   "next_title": null
@@ -7218,10 +7239,10 @@
   }
  ],
  "shadia": {
-  "tests_total": 1810,
-  "scan_k": 280,
-  "rounds": 280,
-  "last_round": "2026-12-24T04:19:21+00:00",
+  "tests_total": 1814,
+  "scan_k": 281,
+  "rounds": 281,
+  "last_round": "2026-12-24T04:49:21+00:00",
   "last_date": "2026-12-24",
   "near_copies": 143
  },
@@ -18817,13 +18838,13 @@
  ],
  "handoff": {
   "from": "شاديه",
-  "at": "2026-12-24T04:19:21+00:00",
+  "at": "2026-12-24T04:49:21+00:00",
   "date": "2026-12-24",
   "did": [],
   "stable": [],
   "killed": [],
   "next": [],
-  "evo": "الجيل 1350: جرّبت 80 فكرة، مزاجي: زهقانة وعايزة تجرّب حاجة جديدة",
+  "evo": "الجيل 1355: جرّبت 80 فكرة، مزاجي: زهقانة وعايزة تجرّب حاجة جديدة",
   "read_at": null
  },
  "mind": {
@@ -18832,7 +18853,7 @@
   "stable": 54,
   "killed": 6,
   "survival_pct": 90,
-  "tests_total": 2445,
+  "tests_total": 2449,
   "main_weakness": "الفرق مش قوي كفاية بعد عدد الأفكار اللي اتجربت",
   "first_pass_pct": 52,
   "forward": {
@@ -18847,19 +18868,18 @@
    "per_month": 18.0
   },
   "evo": {
-   "gen": 1350,
-   "rounds": 270,
+   "gen": 1355,
+   "rounds": 271,
    "pop": 20,
-   "tests": 22568,
+   "tests": 22648,
    "mood": "زهقانة وعايزة تجرّب حاجة جديدة",
-   "stagnant": 160,
+   "stagnant": 161,
    "graveyard": 600,
    "promoted": 28,
    "stable": 19,
    "killed": 22,
    "cutoff": "2025-06-30",
    "hist": [
-    5.35,
     5.85,
     5.85,
     5.38,
@@ -18867,6 +18887,7 @@
     5.38,
     5.38,
     5.38,
+    5.66,
     5.66,
     5.66,
     5.66,
@@ -18901,8 +18922,8 @@
     {
      "op": "nudge",
      "ar": "تعديل صغير في الرقم",
-     "p": 10,
-     "made": 278,
+     "p": 9,
+     "made": 279,
      "better": 3
     },
     {
@@ -18916,14 +18937,14 @@
      "op": "swap",
      "ar": "تبديل مؤشر بمؤشر",
      "p": 4,
-     "made": 409,
+     "made": 408,
      "better": 0
     },
     {
      "op": "drop",
      "ar": "حذف شرط",
      "p": 4,
-     "made": 279,
+     "made": 278,
      "better": 0
     }
    ],
@@ -18932,19 +18953,19 @@
      "f": "rank_ret20",
      "ar": "ترتيب السهم بين كل الأسهم بتغير 20 يوم (0-100)",
      "stable": 1.2,
-     "killed": 0.5
+     "killed": 0.4
     },
     {
      "f": "rsi",
      "ar": "RSI 14",
-     "stable": 1.3,
+     "stable": 1.2,
      "killed": 0.9
     },
     {
      "f": "dist_high",
      "ar": "البعد عن أعلى سعر في سنة %",
      "stable": 1.0,
-     "killed": 0.9
+     "killed": 0.8
     }
    ],
    "hall": [
@@ -19037,7 +19058,7 @@
  "shadia_profile": {
   "n": 6,
   "title": "خبيرة تحقق",
-  "xp": 6160,
+  "xp": 6170,
   "from": 3000,
   "to": null,
   "next_title": null,
@@ -19050,7 +19071,7 @@
    {
     "name": "كشّافة شموع",
     "v": 100,
-    "why": "1810 اختبار على أشكال الشموع"
+    "why": "1814 اختبار على أشكال الشموع"
    },
    {
     "name": "صارمة",
@@ -19060,7 +19081,7 @@
    {
     "name": "منتظمة",
     "v": 100,
-    "why": "اشتغلت 280 جولة"
+    "why": "اشتغلت 281 جولة"
    },
    {
     "name": "متابِعة",
@@ -19077,9 +19098,9 @@
   "rounds_total": 339
  },
  "evo": {
-  "gen": 1350,
-  "rounds": 270,
-  "tests": 22568,
+  "gen": 1355,
+  "rounds": 271,
+  "tests": 22648,
   "pop": [
    {
     "id": "g548-64",
@@ -19925,40 +19946,6 @@
    }
   ],
   "graveyard": [
-   "dist_ma200>0.9|h10",
-   "body_pct<0.6|h5",
-   "close_pos>0.7|dist_high>1.0|h10",
-   "dist_high<0.2|rank_ret20>0.0|vol_ratio<0.1|h10",
-   "body_pct<0.1|mkt_breadth<0.7|h10",
-   "ret5>0.3|h10",
-   "dist_high<0.8|h5",
-   "body_pct<0.8|ret1<0.2|h5",
-   "rel5<0.5|h10",
-   "gap_pct<0.9|ret20<0.5|rsi>0.9|h5",
-   "mkt_breadth>0.4|rsi<0.2|h5",
-   "dist_ma200<0.2|rank_ret20<0.0|rsi<0.1|h10",
-   "dist_high>0.2|rsi<0.1|vol20<0.9|h5",
-   "body_pct<0.1|dist_high<0.1|mkt_breadth<0.4|h10",
-   "ret20<0.8|ret5>0.3|h10",
-   "dist_ma50>0.9|h10",
-   "ret1<0.8|streak<0.8|h5",
-   "close_pos>0.2|lower_wick<0.2|vol20>0.7|h10",
-   "lower_wick>0.6|h5",
-   "dist_high<0.2|rsi>0.1|vol20<0.9|h5",
-   "body_pct<0.1|dist_ma200<0.2|rank_ret20>0.1|h5",
-   "rel5<0.2|upper_wick<0.7|h10",
-   "rank_vol<0.4|h10",
-   "close_pos<0.3|range_pct>0.9|ret1<0.1|h10",
-   "dist_high<0.1|mkt_ret5<0.3|h5",
-   "rank_ret20<0.7|rank_vol<0.0|h10",
-   "rank_vol<0.8|h10",
-   "dist_high>0.1|rsi<0.1|vol20<0.8|h5",
-   "dist_ma50<0.2|rank_ret20>0.0|vol20<0.1|h10",
-   "gap_pct>0.9|mkt_ret5>1.0|h10",
-   "mkt_breadth<0.8|h5",
-   "dist_high>0.6|h10",
-   "dist_high>0.2|h10",
-   "rsi<0.1|vol20<0.8|vol_ratio<0.1|h5",
    "dist_ma50<0.1|rank_ret20>0.0|streak<0.2|h10",
    "upper_wick>0.3|h5",
    "dist_ma200>1.0|ret1>0.6|h5",
@@ -20524,53 +20511,87 @@
    "close_pos<1.0|rank_ret20<0.5|h5",
    "dist_ma50>0.9|ret5>0.3|rsi>0.2|h10",
    "dist_ma50<0.8|h10",
-   "mkt_ret5>0.6|h5"
+   "mkt_ret5>0.6|h5",
+   "rank_ret20>0.0|h10",
+   "rank_ret20>0.0|rsi<0.1|vol_ratio<0.2|h5",
+   "mkt_ret5>0.6|range_pct<0.4|h10",
+   "dist_high<0.1|rank_ret20>0.9|h5",
+   "mkt_breadth>0.2|ret1>0.6|ret20>0.1|h5",
+   "rank_ret20>0.8|h5",
+   "dist_high<0.1|rsi<0.1|vol20>0.8|h5",
+   "dist_high>0.2|rank_ret20>0.0|rsi<0.1|h5",
+   "dist_ma50<0.1|mkt_breadth>0.1|rsi<0.2|h10",
+   "dist_ma50<0.1|rank_ret20>0.0|rank_vol<0.2|h10",
+   "gap_pct>0.9|lower_wick>0.9|rank_vol<0.0|h10",
+   "range_pct<0.6|h10",
+   "dist_ma200>0.3|rank_ret20<0.2|h5",
+   "close_pos<0.2|dist_high<0.7|rel5>0.4|h5",
+   "gap_pct<0.9|prev_body_pct>0.1|h10",
+   "mkt_breadth<0.5|h5",
+   "lower_wick<0.2|rel5>0.1|h5",
+   "prev_body_pct<0.7|ret5>0.9|rsi<0.1|h10",
+   "mkt_breadth>0.7|h5",
+   "rank_vol<0.7|ret5<0.6|h10",
+   "lower_wick>0.3|prev_body_pct>0.7|rsi>0.2|h5",
+   "dist_high<0.2|mkt_breadth<0.1|rank_ret20>0.0|h5",
+   "dist_ma50<0.1|h10",
+   "dist_ma50<0.1|rank_ret20<0.1|rsi<0.2|h10",
+   "dist_high>1.0|h5",
+   "gap_pct>0.9|h10",
+   "vol_ratio<0.1|h10",
+   "mkt_breadth>0.8|ret5<0.2|h5",
+   "dist_ma50>0.2|gap_pct<0.9|upper_wick>0.1|h10",
+   "rank_vol<0.5|h5",
+   "mkt_breadth<0.4|range_pct<0.4|h10",
+   "lower_wick>0.7|mkt_breadth<0.2|rank_vol<0.4|h5",
+   "mkt_breadth<0.8|vol20>0.5|h10",
+   "range_pct<0.4|ret20>0.2|vol_ratio<0.1|h5"
   ],
   "ops": {
    "swap": {
-    "made": 409.265,
+    "made": 407.657,
     "better": 0.016,
     "stable": 0.016,
     "killed": 0.016
    },
    "cross": {
-    "made": 310.106,
-    "better": 0.715,
-    "stable": 2.021,
-    "killed": 1.749
+    "made": 312.443,
+    "better": 0.694,
+    "stable": 1.96,
+    "killed": 1.697
    },
    "flip": {
-    "made": 96.89,
+    "made": 96.893,
     "better": 0.016,
     "stable": 0.0,
     "killed": 0.0
    },
    "horizon": {
-    "made": 237.744,
-    "better": 0.022,
+    "made": 237.402,
+    "better": 0.021,
     "stable": 0.016,
-    "killed": 0.021
+    "killed": 0.02
    },
    "add": {
-    "made": 5.045,
+    "made": 4.894,
     "better": 0.016,
-    "stable": 0.017,
+    "stable": 0.016,
     "killed": 0.016
    },
    "drop": {
-    "made": 278.837,
+    "made": 278.232,
     "better": 0.016,
     "stable": 0.016,
     "killed": 0.016
    },
    "nudge": {
-    "made": 278.493,
-    "better": 3.122,
-    "stable": 5.581,
-    "killed": 3.49
+    "made": 278.868,
+    "better": 3.028,
+    "stable": 5.414,
+    "killed": 3.385
    },
    "immigrant": {
-    "made": 963.842,
+    "made": 964.027,
     "better": 0.016,
     "stable": 0.016,
     "killed": 0.016
@@ -20590,16 +20611,16 @@
   },
   "feats": {
    "rsi": {
-    "stable": 1.277,
-    "killed": 0.884
+    "stable": 1.239,
+    "killed": 0.857
    },
    "dist_ma200": {
-    "stable": 0.266,
+    "stable": 0.258,
     "killed": 0.016
    },
    "dist_high": {
-    "stable": 1.012,
-    "killed": 0.873
+    "stable": 0.982,
+    "killed": 0.847
    },
    "close_pos": {
     "stable": 0.0,
@@ -20622,18 +20643,17 @@
     "killed": 0.016
    },
    "vol20": {
-    "stable": 0.051,
-    "killed": 0.42
+    "stable": 0.049,
+    "killed": 0.407
    },
    "rank_ret20": {
-    "stable": 1.216,
-    "killed": 0.455
+    "stable": 1.18,
+    "killed": 0.441
    }
   },
   "seeds": [],
-  "stagnant": 160,
+  "stagnant": 161,
   "best_hist": [
-   5.27,
    5.77,
    5.35,
    5.35,
@@ -20671,6 +20691,7 @@
    5.38,
    5.38,
    5.38,
+   5.66,
    5.66,
    5.66,
    5.66,
@@ -20835,19 +20856,18 @@
    "dist_high<0.2|rank_ret20>0.0|rsi<0.1|h10"
   ],
   "summary": {
-   "gen": 1350,
-   "rounds": 270,
+   "gen": 1355,
+   "rounds": 271,
    "pop": 20,
-   "tests": 22568,
+   "tests": 22648,
    "mood": "زهقانة وعايزة تجرّب حاجة جديدة",
-   "stagnant": 160,
+   "stagnant": 161,
    "graveyard": 600,
    "promoted": 28,
    "stable": 19,
    "killed": 22,
    "cutoff": "2025-06-30",
    "hist": [
-    5.35,
     5.85,
     5.85,
     5.38,
@@ -20855,6 +20875,7 @@
     5.38,
     5.38,
     5.38,
+    5.66,
     5.66,
     5.66,
     5.66,
@@ -20889,8 +20910,8 @@
     {
      "op": "nudge",
      "ar": "تعديل صغير في الرقم",
-     "p": 10,
-     "made": 278,
+     "p": 9,
+     "made": 279,
      "better": 3
     },
     {
@@ -20904,14 +20925,14 @@
      "op": "swap",
      "ar": "تبديل مؤشر بمؤشر",
      "p": 4,
-     "made": 409,
+     "made": 408,
      "better": 0
     },
     {
      "op": "drop",
      "ar": "حذف شرط",
      "p": 4,
-     "made": 279,
+     "made": 278,
      "better": 0
     }
    ],
@@ -20920,19 +20941,19 @@
      "f": "rank_ret20",
      "ar": "ترتيب السهم بين كل الأسهم بتغير 20 يوم (0-100)",
      "stable": 1.2,
-     "killed": 0.5
+     "killed": 0.4
     },
     {
      "f": "rsi",
      "ar": "RSI 14",
-     "stable": 1.3,
+     "stable": 1.2,
      "killed": 0.9
     },
     {
      "f": "dist_high",
      "ar": "البعد عن أعلى سعر في سنة %",
      "stable": 1.0,
-     "killed": 0.9
+     "killed": 0.8
     }
    ],
    "hall": [
@@ -20996,16 +21017,6 @@
  },
  "team": {
   "room": [
-   {
-    "id": "m1990",
-    "t": "2026-12-22T22:09:38+00:00",
-    "from": "شادي",
-    "to": "نادر",
-    "kind": "devil_reply",
-    "text": "هاخد ثغرة نادر في مراجعتي لـ «من موضوع المذاكرة: أيام طلوع (+) أو نزول (-) ورا بعض في…» بكرة.",
-    "ref": "streak>1|5",
-    "reply_to": "m1989"
-   },
    {
     "id": "m1991",
     "t": "2026-12-22T22:09:38+00:00",
@@ -23995,9 +24006,19 @@
     "text": "رسمت خريطة اللي الفريق جرّبه: 231 من 231 زوج مؤشرات (100%)، و0 زوج فاضي فيهم الأدوات الجديدة. اخترعت 0 فكرة الليلة، ومفيش واحدة تستاهل تدخل التطور.",
     "ref": null,
     "reply_to": null
+   },
+   {
+    "id": "m2290",
+    "t": "2026-12-24T04:49:21+00:00",
+    "from": "يوسف",
+    "to": "الفريق",
+    "kind": "invent",
+    "text": "رسمت خريطة اللي الفريق جرّبه: 231 من 231 زوج مؤشرات (100%)، و0 زوج فاضي فيهم الأدوات الجديدة. اخترعت 0 فكرة الليلة، ومفيش واحدة تستاهل تدخل التطور.",
+    "ref": null,
+    "reply_to": null
    }
   ],
-  "n": 2289,
+  "n": 2290,
   "lessons": [
    {
     "date": "2026-12-21",
@@ -25062,12 +25083,12 @@
    },
    "rashid": {
     "plans": 230,
-    "last": "2026-12-24T04:19:21+00:00"
+    "last": "2026-12-24T04:49:21+00:00"
    }
   },
   "plan": {
    "date": "2026-12-24",
-   "t": "2026-12-24T04:19:21+00:00",
+   "t": "2026-12-24T04:49:21+00:00",
    "rank": [
     {
      "key": "vol_ratio>2|mkt_ret5>2|mkt_breadth>66.6|10",
@@ -25360,11 +25381,11 @@
      },
      "did": [
       {
-       "t": "2026-12-24T03:48:45+00:00",
+       "t": "2026-12-24T04:19:21+00:00",
        "text": "رسمت خريطة اللي الفريق جرّبه: 231 من 231 زوج مؤشرات (100%)، و0 زوج فاضي فيهم الأدوات الجديدة. اخترعت 0 فكرة الليلة، ومفيش واحدة تستاهل تدخل التطور."
       },
       {
-       "t": "2026-12-24T04:19:21+00:00",
+       "t": "2026-12-24T04:49:21+00:00",
        "text": "رسمت خريطة اللي الفريق جرّبه: 231 من 231 زوج مؤشرات (100%)، و0 زوج فاضي فيهم الأدوات الجديدة. اخترعت 0 فكرة الليلة، ومفيش واحدة تستاهل تدخل التطور."
       }
      ],
@@ -33108,7 +33129,7 @@
   },
   "wins": 0,
   "descendants": 0,
-  "sessions_today": 9
+  "sessions_today": 10
  },
  "projects": {
   "n": 10,
@@ -34933,7 +34954,7 @@
    "n": 9,
    "score": 89,
    "date": "2026-12-24",
-   "t": "2026-12-24T04:19:21+00:00",
+   "t": "2026-12-24T04:49:21+00:00",
    "sig": [
     [
      "contrast_text",
@@ -38333,5 +38354,5 @@
    }
   }
  },
- "minds_at": "2026-12-24T04:19:21+00:00"
+ "minds_at": "2026-12-24T04:49:21+00:00"
 }
