@@ -1021,8 +1021,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"], ["2.54.1", "فيلدي أذكى في السوق الهابط: الأساسي بيتختار من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان. على 2019-2026 كان أحسن في الـ8 سنين في السوق الهابط (+2.37% بدل +1.58% فوق السوق في 5 جلسات)"], ["2.54.0", "فيلدي بقى بيقول لكل سهم تعمل إيه (ادخل/استنى/كمّل) والثقة والوقف، وبيوري أرقامه في السوق الهابط. صفحة التوقعات القايمة بقت فوق والإثبات تحتها، وكل توقع بتتابعه بيقول قراءة النهارده، وزراير التتبع بقت زراير واضحة"], ["2.53.1", "LightGBM في توقع الخمس جلسات: الترتيب أقوى في 6 من 8 سنين ما اتدربش عليها، وأعلى 10 بقوا أحسن من السهم العادي بـ 1.19% بدل 1.07% في 5 جلسات. بكرة والشهر زي ما هما"]];
-const UI_VERSION='2.55.0';
+const CHANGES=[["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"], ["2.54.1", "فيلدي أذكى في السوق الهابط: الأساسي بيتختار من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان. على 2019-2026 كان أحسن في الـ8 سنين في السوق الهابط (+2.37% بدل +1.58% فوق السوق في 5 جلسات)"], ["2.54.0", "فيلدي بقى بيقول لكل سهم تعمل إيه (ادخل/استنى/كمّل) والثقة والوقف، وبيوري أرقامه في السوق الهابط. صفحة التوقعات القايمة بقت فوق والإثبات تحتها، وكل توقع بتتابعه بيقول قراءة النهارده، وزراير التتبع بقت زراير واضحة"]];
+const UI_VERSION='2.55.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1394,7 +1394,7 @@ function mfPlan(h,px,K){if(!h||h.lo==null||h.hi==null)return '';const P=v=>px*(1
    ${K&&K.stop?`<div class="mft2"><span class="mfti no"><small>🛑 وقف الخسارة</small><b class="ltr">${f(K.stop)}</b><em class="ltr">${sgp(-K.risk_pct,1)}</em></span><span class="mfti ok"><small>🎯 أول هدف</small><b class="ltr">${f(K.target)}</b><em class="ltr">${sgp(K.gain_pct,1)}</em></span></div>`:''}</div>`}
 /* 2.54.0 (زياد: «طور ذكاء وخيار فيلدي»): the pick's answer in one strip, the same reading as the stock page's «تعمل إيه»
    box: what to do tonight, until when, how sure, and what to do if you already hold it. No new rule. */
-function mfDo(x){if(!x||typeof sigKind!=='function')return '';const S=SK(x.s);if(!S)return '';
+function mfDo(x){if(!x||typeof sigKind!=='function'||!FC)return '';const S=SK(x.s);if(!S)return '';
   const card=allCards().find(c=>c.symbol===x.s),K=sigKind(x.s,S,card),k=K.kind[0],v5=K.x&&K.x.h5,cf=fcConf(v5),held=heldOf(x.s).length>0,[ic,vt]=doVerdict(k,held);
   const c=K.go?card:null,bear=DATA&&DATA.market&&DATA.market.regime==='bear',st=c?c.stop:S.stop;
   const what=c?`ادخل لحد ${L(f(c.entry_max||c.entry))}، ووقفك ${L(f(c.stop))}، ولحد 10 جلسات`
