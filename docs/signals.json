@@ -1,6 +1,6 @@
 {
- "version": "2.53.1",
- "generated_at": "2026-12-24T19:52:02Z",
+ "version": "2.54.0",
+ "generated_at": "2026-12-24T19:59:29Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9173,41 +9173,29 @@
   ]
  },
  "levels": {
-  "AIDC.CA": {
-   "support": 0.486,
-   "resistance": 0.543,
+  "MEPA.CA": {
+   "support": 1.27,
+   "resistance": 1.42,
    "pivot": {
-    "p": 0.507,
-    "r1": 0.529,
-    "s1": 0.472
+    "p": 1.227,
+    "r1": 1.253,
+    "s1": 1.173
    },
-   "poc": 0.55,
-   "beta": 2.16,
-   "rs_pct": -16.3
+   "poc": 1.245,
+   "beta": 1.92,
+   "rs_pct": -13.9
   },
-  "EFID.CA": {
-   "support": 20.77,
-   "resistance": 28.2,
+  "SUGR.CA": {
+   "support": 56.05,
+   "resistance": 61.5,
    "pivot": {
-    "p": 21.34,
-    "r1": 21.91,
-    "s1": 21.03
+    "p": 52.367,
+    "r1": 54.233,
+    "s1": 49.383
    },
-   "poc": 21.473,
-   "beta": 1.23,
-   "rs_pct": 21.0
-  },
-  "SPMD.CA": {
-   "support": 0.31,
-   "resistance": 0.319,
-   "pivot": {
-    "p": 0.31,
-    "r1": 0.319,
-    "s1": 0.29
-   },
-   "poc": 0.337,
-   "beta": 1.48,
-   "rs_pct": -12.0
+   "poc": 54.278,
+   "beta": 0.97,
+   "rs_pct": 13.3
   },
   "ACGC.CA": {
    "support": 13.15,
@@ -9221,29 +9209,17 @@
    "beta": 0.88,
    "rs_pct": 0.9
   },
-  "MEPA.CA": {
-   "support": 1.27,
-   "resistance": 1.42,
+  "ELEC.CA": {
+   "support": 1.51,
+   "resistance": 1.6,
    "pivot": {
-    "p": 1.227,
-    "r1": 1.253,
-    "s1": 1.173
+    "p": 1.527,
+    "r1": 1.593,
+    "s1": 1.453
    },
-   "poc": 1.245,
-   "beta": 1.92,
-   "rs_pct": -13.9
-  },
-  "ICFC.CA": {
-   "support": 25.9,
-   "resistance": 31.0,
-   "pivot": {
-    "p": 27.403,
-    "r1": 28.907,
-    "s1": 25.307
-   },
-   "poc": 26.307,
-   "beta": 1.9,
-   "rs_pct": 38.6
+   "poc": 1.803,
+   "beta": 1.88,
+   "rs_pct": -11.0
   },
   "AFDI.CA": {
    "support": 47.7,
@@ -9269,66 +9245,6 @@
    "beta": 1.57,
    "rs_pct": 18.2
   },
-  "RAYA.CA": {
-   "support": 5.72,
-   "resistance": 6.33,
-   "pivot": {
-    "p": 5.85,
-    "r1": 6.27,
-    "s1": 5.24
-   },
-   "poc": 6.2,
-   "beta": 1.64,
-   "rs_pct": -1.3
-  },
-  "UNIP.CA": {
-   "support": 0.296,
-   "resistance": 0.312,
-   "pivot": {
-    "p": 0.3,
-    "r1": 0.316,
-    "s1": 0.283
-   },
-   "poc": 0.302,
-   "beta": 1.92,
-   "rs_pct": -1.4
-  },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": 12.37,
-   "pivot": {
-    "p": 12.173,
-    "r1": 12.627,
-    "s1": 11.907
-   },
-   "poc": 11.243,
-   "beta": 0.37,
-   "rs_pct": 10.9
-  },
-  "ELEC.CA": {
-   "support": 1.51,
-   "resistance": 1.6,
-   "pivot": {
-    "p": 1.527,
-    "r1": 1.593,
-    "s1": 1.453
-   },
-   "poc": 1.803,
-   "beta": 1.88,
-   "rs_pct": -11.0
-  },
-  "SUGR.CA": {
-   "support": 56.05,
-   "resistance": 61.5,
-   "pivot": {
-    "p": 52.367,
-    "r1": 54.233,
-    "s1": 49.383
-   },
-   "poc": 54.278,
-   "beta": 0.97,
-   "rs_pct": 13.3
-  },
   "GOUR.CA": {
    "support": 12.8,
    "resistance": 13.23,
@@ -9352,6 +9268,90 @@
    "poc": 31.72,
    "beta": 1.43,
    "rs_pct": -19.8
+  },
+  "AIDC.CA": {
+   "support": 0.486,
+   "resistance": 0.543,
+   "pivot": {
+    "p": 0.507,
+    "r1": 0.529,
+    "s1": 0.472
+   },
+   "poc": 0.55,
+   "beta": 2.16,
+   "rs_pct": -16.3
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": 12.37,
+   "pivot": {
+    "p": 12.173,
+    "r1": 12.627,
+    "s1": 11.907
+   },
+   "poc": 11.243,
+   "beta": 0.37,
+   "rs_pct": 10.9
+  },
+  "UNIP.CA": {
+   "support": 0.296,
+   "resistance": 0.312,
+   "pivot": {
+    "p": 0.3,
+    "r1": 0.316,
+    "s1": 0.283
+   },
+   "poc": 0.302,
+   "beta": 1.92,
+   "rs_pct": -1.4
+  },
+  "RAYA.CA": {
+   "support": 5.72,
+   "resistance": 6.33,
+   "pivot": {
+    "p": 5.85,
+    "r1": 6.27,
+    "s1": 5.24
+   },
+   "poc": 6.2,
+   "beta": 1.64,
+   "rs_pct": -1.3
+  },
+  "ICFC.CA": {
+   "support": 25.9,
+   "resistance": 31.0,
+   "pivot": {
+    "p": 27.403,
+    "r1": 28.907,
+    "s1": 25.307
+   },
+   "poc": 26.307,
+   "beta": 1.9,
+   "rs_pct": 38.6
+  },
+  "SPMD.CA": {
+   "support": 0.31,
+   "resistance": 0.319,
+   "pivot": {
+    "p": 0.31,
+    "r1": 0.319,
+    "s1": 0.29
+   },
+   "poc": 0.337,
+   "beta": 1.48,
+   "rs_pct": -12.0
+  },
+  "EFID.CA": {
+   "support": 20.77,
+   "resistance": 28.2,
+   "pivot": {
+    "p": 21.34,
+    "r1": 21.91,
+    "s1": 21.03
+   },
+   "poc": 21.473,
+   "beta": 1.23,
+   "rs_pct": 21.0
   }
  },
  "market_extra": {
