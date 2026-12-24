@@ -9,18 +9,24 @@ next-day confirmation, a calm-stocks cut all made it worse) and was ahead of the
 import numpy as np
 
 STUDY = {
-    "rule": "الأول والتاني في ترتيب توقع الخمس جلسات",
+    "rule": "الأول في توقع الخمس جلسات، وفي السوق الهابط الأول من اللي كانوا في أعلى 10% الليلة اللي قبلها كمان",
     "years": "2019-2026", "days": 1877, "pos_years": 8, "of_years": 8,
-    # 2.54.0: re-judged on the 5-session forecast's LightGBM trees (tools/lab_myfield2.py, 24 Dec); x1/beat1/up5 are from
-    # the 2.39 study (the next-day numbers did not change, the next-day model is the same)
-    "main": {"x5": 2.23, "beat5": 58.0, "up5": 55.3, "bad5": 12.1, "x1": 1.07, "beat1": 57.7},
+    # 2.54.1 (tools/lab_myfield2.py and lab_myfield3.py, 24 Dec, on the 5-session forecast's LightGBM trees): in a falling
+    # market (the equal-weight market under its 50-session average, 540 of 1,877 days) the main pick is the first place
+    # among stocks that were already in the top 10% the night before. On those days it beat the plain first place in
+    # all 8 years: +2.37% over the market in 5 sessions instead of +1.58%, ahead in 63.9% of weeks instead of 59.6%, a
+    # fall of 5% or more in 12.4% instead of 15.4%. Over all days +2.46% instead of +2.23%, better in all 8 years. In a
+    # rising market nothing changes. The backup stays the second place. Picked out of 3 new rules (a sticky main and
+    # the steady pick in every market were the others), so part of the gain may be luck; the live record judges it.
+    "main": {"x5": 2.46, "beat5": 59.2, "up5": 55.3, "bad5": 11.3, "x1": 1.07, "beat1": 57.7},
     "backup": {"x5": 1.85, "beat5": 54.9, "up5": 56.4, "bad5": 11.0, "x1": 0.79, "beat1": 54.0},
-    # the same pick on days the market (all stocks, equal weight) was under its 50-session average: 540 of 1,877 days
-    "bear": {"days": 540, "x5": 1.58, "beat5": 59.6, "bad5": 15.4, "pos_years": 8},
-    "tried": ["ترتيب الخمس جلسات بس (اللي اتختار)", "مع شرط سيولة عالية", "مع شرط توقع بكرة", "جمع ترتيب بكرة والخمس جلسات",
-              "مع استبعاد الأسهم العنيفة", "إنه يفضل على نفس السهم طول ما هو في أعلى 5 (أقل تغيير بس أقل مكسب)"],
-    "source": "tools/lab_myfield.py, tools/lab_myfield2.py",
+    "bear": {"days": 540, "x5": 2.37, "beat5": 63.9, "bad5": 12.4, "pos_years": 8, "plain_x5": 1.58, "plain_bad5": 15.4},
+    "tried": ["ترتيب الخمس جلسات بس", "مع شرط سيولة عالية", "مع شرط توقع بكرة", "جمع ترتيب بكرة والخمس جلسات",
+              "مع استبعاد الأسهم العنيفة", "إنه يفضل على نفس السهم طول ما هو في أعلى 5 (أقل تغيير بس أقل مكسب)",
+              "الاختيار الأثبت في كل الأوقات (أحسن في السوق الهابط بس، فاتاخد في السوق الهابط بس)"],
+    "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py",
 }
+STEADY_TOP = 0.10   # "already in the top 10% the night before"
 KEEP_DAYS = 160
 
 
@@ -47,8 +53,32 @@ def _reasons(x, of, beat=None):
     return out
 
 
-def pick(fp, nd_preds=None):
-    """fp: the forecast's list for tonight (each has rank, s, px, h1, h5). Returns {main, backup} or None."""
+def falling(frames, n=50):
+    """The market as the lab judged it: all stocks, equal weight, under its own 50-session average on the last bar."""
+    import pandas as pd
+    try:
+        C = pd.DataFrame({s: f["close"] for s, f in (frames or {}).items()}).sort_index()
+        mk = (1 + C.pct_change(fill_method=None).mean(axis=1).fillna(0)).cumprod()
+        ma = mk.rolling(n).mean()
+        return bool(len(mk) > n and mk.iloc[-1] < ma.iloc[-1])
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def prev_top(fdays, day, share=STEADY_TOP):
+    """The stocks in the top `share` of the 5-session ranking on the last booked night before `day`."""
+    prev = [d for d in fdays or [] if d.get("date") and d["date"] < str(day) and d.get("p")]
+    if not prev:
+        return set()
+    p = prev[-1]["p"]
+    rk = {s: v[5] for s, v in p.items() if isinstance(v, list) and len(v) > 5 and v[5]}
+    k = max(1, int(round(len(rk) * share)))
+    return {s for s, r in rk.items() if r <= k}
+
+
+def pick(fp, nd_preds=None, steady=None, fall=False):
+    """fp: the forecast's list for tonight (each has rank, s, px, h1, h5). Returns {main, backup} or None.
+    2.54.1: in a falling market (fall) the main pick is the first place among `steady` (last night's top 10%)."""
     # a stock that closed locked at its upper limit usually has no sellers at that price: skip it, like the home list
     rows = sorted((x for x in fp or [] if x.get("h5") and x.get("px") and x.get("lock") != "up"),
                   key=lambda x: x.get("rank") or 9999)
@@ -64,7 +94,18 @@ def pick(fp, nd_preds=None):
                 "h1": {k: _num((x.get("h1") or {}).get(k)) for k in ("mid", "up", "lo50", "hi50")},
                 "beat": _num(beat.get(x["s"]), 1), "lim": x.get("lim"),
                 "why": _reasons(x, of, beat.get(x["s"]))}
-    return {"main": one(rows[0], "main"), "backup": one(rows[1], "backup")}
+    main, back, why = rows[0], rows[1], None
+    if fall and steady:
+        ok = [x for x in rows if x["s"] in steady]
+        if len(ok) >= 2:
+            main = ok[0]
+            back = rows[1] if rows[1]["s"] != main["s"] else rows[0]
+            why = "السوق هابط، فده الأول من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان (ده كان أحسن في السوق الهابط في الـ8 سنين)"
+    m = one(main, "main")
+    if why:
+        m["why"] = [why] + m["why"]
+        m["rule"] = "steady"
+    return {"main": m, "backup": one(back, "backup")}
 
 
 def book(st, day, picks):
@@ -174,7 +215,8 @@ def backfill(st, fdays):
 def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None):
     backfill(st, fdays)
     if fresh_ok and fp:
-        pk = pick(fp, nd_preds)
+        fall = falling(frames)
+        pk = pick(fp, nd_preds, steady=prev_top(fdays, day) if fall else None, fall=fall)
         if pk:
             st["today"] = dict(pk, date=day)
             book(st, day, pk)

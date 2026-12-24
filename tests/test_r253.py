@@ -104,3 +104,27 @@ def test_myfield_and_followed_forecasts_carry_the_same_answer():
     assert "في السوق الهابط" in HTML and "S.bear" in HTML
     body = HTML[HTML.index("async function renderFC(){"):]
     assert body.index('id="fcQ"') < body.index("${dm?'':fcTruth(h)}")   # the list comes before the proof
+
+
+def test_myfield_steady_pick_in_a_falling_market():
+    """2.54.1: a falling market makes the main the first of last night's top 10%; a rising one changes nothing."""
+    import numpy as np
+    import pandas as pd
+    from engine import myfield as mf
+    fp = [{"s": f"S{i}.CA", "rank": i, "px": 10.0, "h5": {"avg": 1, "lo": -2, "hi": 3, "up": 55, "drop": 3}} for i in range(1, 41)]
+    steady = {"S3.CA", "S7.CA"}
+    a = mf.pick(fp, steady=steady, fall=False)
+    assert a["main"]["s"] == "S1.CA" and a["backup"]["s"] == "S2.CA" and "rule" not in a["main"]
+    b = mf.pick(fp, steady=steady, fall=True)
+    assert b["main"]["s"] == "S3.CA" and b["backup"]["s"] == "S2.CA" and b["main"]["rule"] == "steady"
+    assert "السوق هابط" in b["main"]["why"][0]
+    c = mf.pick(fp, steady={"S2.CA", "S9.CA"}, fall=True)
+    assert c["main"]["s"] == "S2.CA" and c["backup"]["s"] == "S1.CA"   # the backup never repeats the main
+    assert mf.pick(fp, steady={"S3.CA"}, fall=True)["main"]["s"] == "S1.CA"   # too few steady names: plain rule
+    days = [{"date": "2026-12-23", "p": {f"S{i}.CA": [10, 0, 0, 0, 0, i] for i in range(1, 41)}},
+            {"date": "2026-12-24", "p": {"X.CA": [10, 0, 0, 0, 0, 1]}}]
+    assert mf.prev_top(days, "2026-12-24") == {"S1.CA", "S2.CA", "S3.CA", "S4.CA"}
+    idx = pd.bdate_range("2026-01-01", periods=120)
+    dn = {f"S{i}.CA": pd.DataFrame({"close": np.linspace(20, 10, 120)}, index=idx) for i in range(3)}
+    up = {f"S{i}.CA": pd.DataFrame({"close": np.linspace(10, 20, 120)}, index=idx) for i in range(3)}
+    assert mf.falling(dn) is True and mf.falling(up) is False
