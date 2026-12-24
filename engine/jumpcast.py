@@ -289,7 +289,33 @@ def log(st, day, picks, frames):
     st["live"] = {"days": len(done), "picks": n, "hits": h, "hit_pct": round(h / n * 100, 1) if n else None,
                   "expected_pct": round(np.mean([x["chance_pct"] for d in done for x in d["picks"] if x.get("chance_pct") is not None]), 1) if n else None}
     st["live"].update(luck(done))
+    b = bands(done)
+    if b:
+        st["live"]["bands"] = b
     return st
+
+
+LIVE_BANDS = ((None, 8.0, "أقل من 8%"), (8.0, 12.0, "من 8% لـ 12%"), (12.0, None, "12% وأكتر"))
+BAND_NEED = 30   # judged picks in a band before its own hit rate means anything
+
+
+def bands(done):
+    """2.52.3 team capability: تنبؤ grades its own promises by level. The judged picks are split by the chance that was
+    booked for them (under 8%, 8-12%, 12%+), and each band shows how many really jumped against how many its own
+    chances promised. If the model's ordering is real, the high band should jump more often than the low one. Information
+    only: it changes no list, no chance and no rule, and a band with fewer than BAND_NEED picks is marked too early.
+    Like any new idea it is unproven (one more trial for the multiple-testing bar)."""
+    out = []
+    for lo, hi, ar in LIVE_BANDS:
+        xs = [x for d in done for x in d.get("picks") or [] if x.get("chance_pct") is not None and x.get("hit") is not None
+              and (lo is None or float(x["chance_pct"]) >= lo) and (hi is None or float(x["chance_pct"]) < hi)]
+        if not xs:
+            continue
+        n, h = len(xs), sum(1 for x in xs if x["hit"])
+        exp = sum(float(x["chance_pct"]) for x in xs) / 100
+        out.append({"band": ar, "n": n, "hits": h, "hit_pct": round(h / n * 100, 1), "exp_hits": round(exp, 1),
+                    "exp_pct": round(exp / n * 100, 1), "early": n < BAND_NEED})
+    return out
 
 
 def luck(done):

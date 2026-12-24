@@ -430,7 +430,10 @@ def research_ledger(version, sysr, ov, out_dir, path=None):
     if os.path.exists(path):
         with open(path, encoding="utf-8") as f:
             rows = [json.loads(x) for x in f if x.strip()]
-    if not rows or (rows[-1].get("date"), rows[-1].get("version")) != (row["date"], row["version"]):
+    # 2.52.3: a second run of the same version on the same day whose numbers CHANGED (new data, another night) is
+    # written too. Before, only the first run of a (day, version) was kept, so "last" kept showing that morning's
+    # numbers (e.g. 359 trades / PBO 0.2) while backtest.json already said 327 trades / PBO 0.457.
+    if not rows or rows[-1] != row:
         rows.append(row)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "a", encoding="utf-8") as f:

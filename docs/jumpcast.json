@@ -652,7 +652,36 @@
   "exp_hits": 8.1,
   "luck_n": 72,
   "p_low_pct": 7.7,
-  "p_high_pct": 97.0
+  "p_high_pct": 97.0,
+  "bands": [
+   {
+    "band": "أقل من 8%",
+    "n": 2,
+    "hits": 0,
+    "hit_pct": 0.0,
+    "exp_hits": 0.1,
+    "exp_pct": 5.8,
+    "early": true
+   },
+   {
+    "band": "من 8% لـ 12%",
+    "n": 54,
+    "hits": 3,
+    "hit_pct": 5.6,
+    "exp_hits": 5.2,
+    "exp_pct": 9.7,
+    "early": false
+   },
+   {
+    "band": "12% وأكتر",
+    "n": 16,
+    "hits": 1,
+    "hit_pct": 6.2,
+    "exp_hits": 2.8,
+    "exp_pct": 17.4,
+    "early": true
+   }
+  ]
  },
  "tonight": {
   "date": "2026-12-23",

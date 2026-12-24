@@ -30,12 +30,20 @@
 @media (prefers-reduced-motion:reduce){.dc{transition:none}}
 
 /* ---- 1.2: تنبؤ ---- */
-.jc{padding:12px 14px;margin-bottom:10px}.jc .row2{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.jc .nm{font-size:17px;font-weight:700}.jc .pc{font-size:20px;font-weight:800;color:#19c39a}
-.jc .bar{height:9px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;margin:8px 0 4px;overflow:hidden}
-.jc .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#19c39a,#f59e0b)}
-.jc .bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#9fb3c8}
-.jc .ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.jc .ch span{font-size:12px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.07)}
+/* 2.52.3: the jump cards were class "jc", the same name as the team cards (border-top in the member's color) and their
+   ticker "nm" / chip row "ch" picked up the global muted 12px name and the left-to-right price row, so the ticker looked
+   grey and the chips ran backwards. Own names now (jx-*), with the company's Arabic name under the ticker. */
+.jx{padding:12px 14px;margin-bottom:10px}.jx .jx-h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.jx .jx-nm{font-size:17px;font-weight:700;color:var(--tx);min-width:0;line-height:1.35}.jx .jx-nm small{display:block;font-size:12px;font-weight:500;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jx .jx-pc{font-size:20px;font-weight:800;color:#19c39a;white-space:nowrap;font-variant-numeric:tabular-nums}
+.jx .jx-bar{height:9px;border-radius:6px;background:rgba(255,255,255,.08);position:relative;margin:8px 0 4px;overflow:hidden}
+.jx .jx-bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:linear-gradient(90deg,#19c39a,#f59e0b)}
+.jx .jx-bar b{position:absolute;top:-3px;bottom:-3px;width:2px;background:#9fb3c8}
+.jx .jx-ch{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;direction:rtl}.jx .jx-ch span{font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.07);color:var(--m)}
+.jx .jx-ch span b{color:var(--tx);font-weight:600;font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.jx-tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;margin-inline-start:6px;vertical-align:middle;background:rgba(255,255,255,.07);color:var(--m)}
+.jx-tag.on{background:rgba(25,195,154,.16);color:#19c39a}
+.jx-bands{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}.jx-bands td,.jx-bands th{padding:5px 4px;text-align:center;border-top:1px solid rgba(255,255,255,.06)}.jx-bands th{font-weight:600;color:var(--m)}.jx-bands td:first-child,.jx-bands th:first-child{text-align:start}
 .jk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.jk div{padding:9px 6px;border-radius:12px;background:rgba(255,255,255,.05);text-align:center}.jk b{display:block;font-size:16px}.jk span{font-size:12px;color:#93a39d}
 
 /* 1.6.0: search, pull to refresh, view transitions, skeletons */
@@ -586,7 +594,7 @@ footer details{margin:0 auto 6px;max-width:560px;text-align:start}
 .obg.on{border-color:rgba(53,208,127,.6)}.obg.warn{border-color:rgba(25,195,154,.7)}.obg.done{border-color:rgba(124,196,255,.5)}.obg.rest{border-color:rgba(180,139,224,.55)}.obg.idle,.obg.off{opacity:.8}.obg.out{opacity:0}
 .ogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:10px}
-.jc{padding:14px;border-radius:16px;background:var(--s2);border:1px solid var(--line);border-top:3px solid var(--mc)}
+.jc{padding:14px;margin-bottom:10px;border-radius:16px;background:var(--s2);border:1px solid var(--line);border-top:3px solid var(--mc)}
 .jch{display:flex;gap:10px;align-items:center}.jm{font-size:13px;line-height:1.7;margin:8px 0 4px}
 /* 2.36.2: the KPI row was class "jk", the same name as the jump page's 3-box grid, so on a team card each goal was squeezed
    into three grey boxes with an empty bar in the middle. Its own name now. */
@@ -997,8 +1005,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.52.2", "عناوين خطوط الشارت بعيد عن آخر نقطة ومش بتتراكب، وأرقام فيبوناتشي بتتقري صح"], ["2.52.1", "عناوين المستويات على الشارت بقت جوه الرسم ومش فوق بعض"], ["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"], ["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"]];
-const UI_VERSION='2.52.2';
+const CHANGES=[["2.52.3", "كروت تنبؤ أوضح: اسم الشركة بالعربي، علامة «هتتحاسب» على الأسهم اللي في السجل، والأرقام بترتيب عربي صح. تنبؤ بقى بيراجع وعوده حسب النسبة اللي قالها (فحص جديد لسه ما اتثبتش). وسجل البحث بقى بيكتب آخر نتيجة فعلًا"], ["2.52.2", "عناوين خطوط الشارت بعيد عن آخر نقطة ومش بتتراكب، وأرقام فيبوناتشي بتتقري صح"], ["2.52.1", "عناوين المستويات على الشارت بقت جوه الرسم ومش فوق بعض"], ["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"], ["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"]];
+const UI_VERSION='2.52.3';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1509,6 +1517,9 @@ function poolNote(J,t){const pc_=J&&J.pool_check,p=t&&t.pool;let h='';
 function castLuck(v){if(!v||v.p_low_pct==null||!v.luck_n)return '';const lo=v.p_low_pct,hi=v.p_high_pct;
   const say=lo<5?'ده احتمال صغير: علامة إن النموذج بيبالغ في نسبه (لسه مش إثبات).':hi<5?'النتيجة أحسن من وعد النموذج بفرق كبير، بس ممكن تكون صدفة.':'يعني الفرق ده لسه ممكن يكون حظ عادي، مش دليل إن النموذج بايظ ولا إنه شغال.';
   return `<div class="m" style="font-size:12px;margin-top:6px">🎲 <b>حساب الحظ:</b> لو نسب النموذج مظبوطة كان المتوقع حوالي ${L(v.exp_hits)} قفزة من ${L(v.luck_n)} سهم، واحتمال ييجي ${L(v.hits)} أو أقل بالصدفة ${L(lo+'%')}. ${say}</div>`}
+/* 2.52.3 team capability: تنبؤ grades its own promises by level (engine/jumpcast.py bands). Information only */
+function castBands(v){const B=(v&&v.bands)||[];if(!B.length)return'';const pc=x=>x==null?'—':L(x+'%');
+  return `<div style="margin-top:10px"><b style="font-size:13px">🎚️ تنبؤ بيراجع وعوده حسب النسبة</b><table class="jx-bands"><tr><th>النسبة اللي اتقالت</th><th>أسهم</th><th>قفزوا</th><th>المتوقع</th></tr>${B.map(b=>`<tr><td>${esc(b.band)}</td><td>${L(b.n)}</td><td class="${b.hits>=b.exp_hits?'up':'dn'}">${L(b.hits)} <span class="m">(${pc(b.hit_pct)})</span></td><td>${L(b.exp_hits)} <span class="m">(${pc(b.exp_pct)})</span></td></tr>`).join('')}</table><div class="m" style="font-size:12px;margin-top:4px">لو ترتيب النموذج حقيقي، الأسهم اللي خدت نسبة أعلى المفروض تقفز أكتر. ${B.some(b=>b.early)?'أي خانة فيها أقل من 30 سهم لسه بدري عليها جدًا.':''} ده فحص جديد لسه ما اتثبتش، ومش بيغيّر القايمة ولا أي قاعدة.</div></div>`}
 /* 2.26.0: the close a list is measured from reads as a day name, not a raw 2026-12-17 that flips in RTL */
 function dayAr(d){if(!d)return'';try{const x=new Date(d+'T12:00:00Z');return isNaN(x)?d:x.toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})}catch(e){return d}}
 /* 2.26.0 data-sanity voice: a one-day move past EGX's 20% limit is almost always an unadjusted corporate action */
@@ -1528,19 +1539,20 @@ function castDiffHTML(J){const c=castDiff(J);if(!c)return'';const nm=a=>a.length
 async function renderCast(){
   const el=$('cast');if(!el)return;
   if(!JC){const d=await getJSON('jumpcast.json');if(d)JC=d}
+  try{await loadNames()}catch(e){}
   const J=JC||{},S=J.study||{},T=S.top||{},t=J.tonight,live=J.live||{},pc=v=>v==null?'—':L(v+'%');
   const nd=t?nextTD(t.date):null,day=nd?new Date(nd+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):'';
   const study=S.auc?`<div class="glass note"><b>📐 النموذج اتجرب إزاي؟</b>
     <div class="jk"><div><b>${pc(S.base_rate_pct)}</b><span>أي سهم بيقفز 5%+ في يوم عادي</span></div><div><b class="up">${pc(T.hit_pct)}</b><span>أعلى ${L(S.per_day||8)} أسهم عند النموذج</span></div><div><b>${L((T.lift||'—')+'x')}</b><span>أحسن من العشوائي</span></div></div>
     <div class="why">${S.refit==='yearly'?`اتجرب على ${L(S.oos_days||0)} يوم من ${esc(S.judged_from||'')}، كل سنة بنموذج اتدرب على اللي قبلها بس وما شافهاش (AUC ${L(S.auc)})، ونموذج الليلة متدرب لحد ${esc(S.trained_until||'')}.`:`اتدرب على البيانات لحد ${esc(S.trained_until||'')} واتجرب على ${L(S.oos_days||0)} يوم بعدها ما شافهاش (AUC ${L(S.auc)}).`} ${T.gap_share_pct!=null?`<b>بس انتبه:</b> حوالي ${L(T.gap_share_pct+'%')} من القفزة بتحصل في <b>سعر الفتح</b>، يعني قبل ما تلحق تشتري.`:''} لو اشتريت الأسهم دي على الفتح وبعت على الإقفال كان متوسطك ${pc(T.avg_open_close_pct)}، وبعد العمولة ${pc(T.net_open_close_pct)} في اليوم${T.t_net!=null?` (t ${L(T.t_net)})`:''}. ${(T.net_open_close_pct||0)>0&&(T.t_net||0)>=2?'ده مكسب واضح بعد العمولة.':'يعني التنبؤ صح أكتر من الصدفة، لكن الكسب منه بعد العمولة مش مضمون.'}</div></div>`
     :`<div class="glass note m">النموذج لسه بيتدرب في البحث الليلي، وأول تنبؤ هيطلع بعد أول إقفال بعدها.</div>`;
-  const list=poolNote(J,t)+(t&&t.picks&&t.picks.length?`<div class="m" style="font-size:13px;margin:4px 2px 8px">⏱️ التنبؤ للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>. القفزة بتتقاس من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>`+(t.booked&&t.booked.length?`<div class="glass note" style="font-size:13px">📌 <b>القايمة اللي هتتحاسب للجلسة دي اتسجلت بعد الإقفال على طول، وهي مختلفة عن اللي تحت:</b> ${t.booked.map(s=>esc(tk(s))).join('، ')}. السجل بيتكتب مرة واحدة في اليوم وما بيتعدلش، عشان الحكم يبقى أمين. القايمة اللي تحت دي من آخر تحديث (نموذج أحدث أو بيانات اتغيرت) وهي للعلم بس.</div>`:'')+castDiffHTML(J)+t.picks.map((x,i)=>{const c=x.chance_pct||0,b=x.base_pct||0,w=x.why||{};
-      return `<div class="glass jc"><div class="row2"><span class="nm">${L(i+1)}. ${tk(x.s)}</span><span class="pc">${pc(x.chance_pct)}</span></div>
-       <div class="bar" role="img" aria-label="فرصة القفزة ${c}% مقابل ${b}% لأي سهم"><i style="width:${Math.min(100,c*2)}%"></i><b style="left:${Math.min(100,b*2)}%"></b></div>
+  const list=poolNote(J,t)+(t&&t.picks&&t.picks.length?`<div class="m" style="font-size:13px;margin:4px 2px 8px">⏱️ التنبؤ للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>. القفزة بتتقاس من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>`+(t.booked&&t.booked.length?`<div class="glass note" style="font-size:13px">📌 <b>القايمة اللي هتتحاسب للجلسة دي اتسجلت بعد الإقفال على طول، وهي مختلفة عن اللي تحت:</b> ${t.booked.map(s=>esc(tk(s))).join('، ')}. السجل بيتكتب مرة واحدة في اليوم وما بيتعدلش، عشان الحكم يبقى أمين. القايمة اللي تحت دي من آخر تحديث (نموذج أحدث أو بيانات اتغيرت) وهي للعلم بس.</div>`:'')+castDiffHTML(J)+t.picks.map((x,i)=>{const c=x.chance_pct||0,b=x.base_pct||0,w=x.why||{},an=arName(x.s),bk=t.booked&&t.booked.length?t.booked.includes(x.s):null;
+      return `<div class="glass jx"><div class="jx-h"><span class="jx-nm">${L(i+1)}. ${tk(x.s)}${bk==null?'':bk?'<span class="jx-tag on">📌 هتتحاسب</span>':'<span class="jx-tag">للعلم بس</span>'}${an?`<small>${esc(an)}</small>`:''}</span><span class="jx-pc">${pc(x.chance_pct)}</span></div>
+       <div class="jx-bar" role="img" aria-label="فرصة القفزة ${c}% مقابل ${b}% لأي سهم"><i style="width:${Math.min(100,c*2)}%"></i><b style="left:${Math.min(100,b*2)}%"></b></div>
        <div class="m" style="font-size:12px">فرصة إنه يقفل بكره +5% أو أكتر، والخط الرمادي فرصة أي سهم <span class="nw">(${pc(b)})</span></div>${oddMove(x)?`<div class="m jodd" style="font-size:12px;color:var(--y,#e0b64a)">⚠️ ${esc(oddMove(x))}</div>`:''}${x.booked_pct!=null?`<div class="m" style="font-size:12px">📌 النسبة اللي اتسجلت للحكم بعد الإقفال: <b>${pc(x.booked_pct)}</b> (اللي فوق من تحديث أحدث للنموذج)</div>`:''}
-       <div class="ch"><span>متوسط بكره ${pc(x.avg_next_pct)}</span><span>من الفتح للإقفال ${pc(x.avg_open_close_pct)}</span>${w.r1!=null?`<span>النهارده ${L((w.r1>0?'+':'')+w.r1+'%')}</span>`:''}${w.vol_x!=null?`<span>حجم ${L(w.vol_x+'x')} المتوسط</span>`:''}${w.rsi!=null?`<span>RSI ${L(w.rsi)}</span>`:''}${w.d_hi20!=null?`<span>من قمة 20 يوم ${L(w.d_hi20+'%')}</span>`:''}</div></div>`}).join('')
+       <div class="jx-ch"><span>متوسط بكره <b>${pc(x.avg_next_pct)}</b></span><span>من الفتح للإقفال <b>${pc(x.avg_open_close_pct)}</b></span>${w.r1!=null?`<span>النهارده <b>${L((w.r1>0?'+':'')+w.r1+'%')}</b></span>`:''}${w.vol_x!=null?`<span>الحجم <b>${L(w.vol_x+'x')}</b> من المتوسط</span>`:''}${w.rsi!=null?`<span>RSI <b>${L(w.rsi)}</b></span>`:''}${w.d_hi20!=null?`<span>من قمة 20 يوم <b>${L(w.d_hi20+'%')}</b></span>`:''}</div></div>`}).join('')
     :`<div class="glass empty m">${S.auc?'مفيش قايمة الليلة لسه. القايمة بتطلع بعد إقفال كل جلسة.':''}</div>`);
-  const rec=live.picks?`<div class="glass note"><b>📒 السجل الحقيقي من أول يوم</b><div class="jk"><div><b>${L(live.days)}</b><span>يوم اتحكم عليه</span></div><div><b class="${(live.hit_pct||0)>=(live.expected_pct||0)?'up':'dn'}">${pc(live.hit_pct)}</b><span>قفزوا فعلًا (${L(live.hits)} من ${L(live.picks)})</span></div><div><b>${pc(live.expected_pct)}</b><span>اللي النموذج كان متوقعه</span></div></div>${live.days<20?'<div class="m" style="font-size:12px">لسه بدري: محتاج 20 يوم على الأقل قبل ما نحكم.</div>':''}${castLuck(live)}</div>`:'';
+  const rec=live.picks?`<div class="glass note"><b>📒 السجل الحقيقي من أول يوم</b><div class="jk"><div><b>${L(live.days)}</b><span>يوم اتحكم عليه</span></div><div><b class="${(live.hit_pct||0)>=(live.expected_pct||0)?'up':'dn'}">${pc(live.hit_pct)}</b><span>قفزوا فعلًا (${L(live.hits)} من ${L(live.picks)})</span></div><div><b>${pc(live.expected_pct)}</b><span>اللي النموذج كان متوقعه</span></div></div>${live.days<20?'<div class="m" style="font-size:12px">لسه بدري: محتاج 20 يوم على الأقل قبل ما نحكم.</div>':''}${castLuck(live)}${castBands(live)}</div>`:'';
   const EX=(DATA&&DATA.agents&&DATA.agents.executive)||{},gc=EX.gate_closed,gr=((EX.decisions||[]).find(d=>d.gated&&d.reason)||{}).reason;
   el.innerHTML=(gc&&t&&(t.picks||[]).length?`<div class="glass note" style="font-size:13px">🚦 <b>فرص النهارده مقفولة</b>${gr?`: ${esc(gr)}`:''}، فالنظام مش بيدخل صفقات جديدة. القايمة دي معلومة إحصائية بس ومش بتفتح الباب ده.</div>`:'')+list+study+rec+`<div class="m" style="font-size:12px;margin:8px 2px">ده تنبؤ إحصائي من السعر والحجم بس، مش توصية شراء. الأسهم اللي بتقفز ممكن تفتح عالي جدًا أو تقع تاني يوم.</div>`;
 }

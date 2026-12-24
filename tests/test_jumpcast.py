@@ -77,3 +77,22 @@ def test_a_void_day_is_kept_but_never_judged_and_can_be_booked_again():
     assert len(st["days"]) == 2 and st["days"][0]["void"] and not st["days"][0].get("done")   # kept, not judged
     assert st["days"][1]["done"] and st["live"]["days"] == 1 and st["live"]["picks"] == 1     # only the real list counts
     assert "booked" not in jc.tonight(st, d, [{"s": "S1.CA"}])
+
+
+def test_bands_grade_the_promises_by_level_honestly():
+    days = [{"date": "2026-12-14", "done": True, "picks": [
+        {"s": "A.CA", "chance_pct": 5.0, "hit": False}, {"s": "B.CA", "chance_pct": 7.9, "hit": True},
+        {"s": "C.CA", "chance_pct": 8.0, "hit": False}, {"s": "D.CA", "chance_pct": 14.0, "hit": True},
+        {"s": "E.CA", "chance_pct": None, "hit": True}, {"s": "F.CA", "chance_pct": 12.0}]}]
+    b = jc.bands(days)
+    assert [x["band"] for x in b] == ["أقل من 8%", "من 8% لـ 12%", "12% وأكتر"]
+    low, mid, high = b
+    assert (low["n"], low["hits"], low["exp_hits"]) == (2, 1, 0.1)       # 5% + 7.9% = 0.129 expected hits
+    assert (mid["n"], mid["hits"]) == (1, 0) and high["n"] == 1        # unjudged F and chance-less E are left out
+    assert all(x["early"] for x in b)                                  # far under BAND_NEED: too early, not a verdict
+    assert jc.bands([]) == []
+    # log() puts the bands on the live record and never touches the booked picks
+    fr, idx = _frames(n_st=3, n=40, plant=False)
+    st = jc.log({}, str(idx[-2].date()), [{"s": "S0.CA", "chance_pct": 10}], fr)
+    assert st["live"]["bands"][0]["band"] == "من 8% لـ 12%" and st["live"]["bands"][0]["n"] == 1
+    assert st["days"][0]["picks"][0]["chance_pct"] == 10
