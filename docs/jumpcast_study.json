@@ -3,131 +3,131 @@
  "judged_from": "2022-11-27",
  "refit": "yearly",
  "oos_days": 987,
- "oos_rows": 130708,
+ "oos_rows": 130710,
  "base_rate_pct": 5.34,
- "auc": 0.694,
+ "auc": 0.693,
  "top": {
   "n": 7874,
   "hit_pct": 14.9,
-  "lift": 2.79,
-  "avg_next_pct": 0.5,
+  "lift": 2.8,
+  "avg_next_pct": 0.49,
   "avg_open_close_pct": 0.31,
-  "net_open_close_pct": -0.89,
-  "t_net": -11.4,
-  "gap_share_pct": 37.0
+  "net_open_close_pct": -0.9,
+  "t_net": -11.32,
+  "gap_share_pct": 38.0
  },
  "calibration": [
   {
-   "lo": 0.00137,
-   "hi": 0.03581,
-   "n": 65354,
+   "lo": 0.00172,
+   "hi": 0.03565,
+   "n": 65355,
    "hit_pct": 2.7,
    "raw_hit_pct": 2.7,
-   "avg_next_pct": 0.06,
+   "avg_next_pct": 0.07,
    "avg_open_close_pct": 0.04
   },
   {
-   "lo": 0.03581,
-   "hi": 0.05601,
-   "n": 26141,
+   "lo": 0.03565,
+   "hi": 0.05561,
+   "n": 26142,
    "hit_pct": 4.9,
    "raw_hit_pct": 4.9,
    "avg_next_pct": 0.18,
    "avg_open_close_pct": 0.13
   },
   {
-   "lo": 0.05601,
-   "hi": 0.07255,
+   "lo": 0.05561,
+   "hi": 0.07218,
    "n": 13071,
-   "hit_pct": 6.3,
-   "raw_hit_pct": 6.3,
+   "hit_pct": 6.4,
+   "raw_hit_pct": 6.4,
    "avg_next_pct": 0.17,
-   "avg_open_close_pct": 0.11
+   "avg_open_close_pct": 0.1
   },
   {
-   "lo": 0.07255,
-   "hi": 0.08569,
+   "lo": 0.07218,
+   "hi": 0.08517,
    "n": 6535,
-   "hit_pct": 8.3,
-   "raw_hit_pct": 8.3,
-   "avg_next_pct": 0.23,
-   "avg_open_close_pct": 0.13
+   "hit_pct": 8.1,
+   "raw_hit_pct": 8.1,
+   "avg_next_pct": 0.21,
+   "avg_open_close_pct": 0.12
   },
   {
-   "lo": 0.08569,
-   "hi": 0.10737,
+   "lo": 0.08517,
+   "hi": 0.10718,
    "n": 6536,
-   "hit_pct": 9.7,
-   "raw_hit_pct": 9.7,
-   "avg_next_pct": 0.3,
-   "avg_open_close_pct": 0.2
+   "hit_pct": 9.3,
+   "raw_hit_pct": 9.3,
+   "avg_next_pct": 0.26,
+   "avg_open_close_pct": 0.17
   },
   {
-   "lo": 0.10737,
-   "hi": 0.13107,
+   "lo": 0.10718,
+   "hi": 0.1307,
    "n": 3921,
-   "hit_pct": 11.4,
-   "raw_hit_pct": 11.4,
-   "avg_next_pct": 0.34,
-   "avg_open_close_pct": 0.23
+   "hit_pct": 11.5,
+   "raw_hit_pct": 11.5,
+   "avg_next_pct": 0.36,
+   "avg_open_close_pct": 0.24
   },
   {
-   "lo": 0.13107,
-   "hi": 0.15587,
+   "lo": 0.1307,
+   "hi": 0.15619,
    "n": 2614,
-   "hit_pct": 12.6,
-   "raw_hit_pct": 12.6,
-   "avg_next_pct": 0.18,
-   "avg_open_close_pct": 0.13
+   "hit_pct": 12.2,
+   "raw_hit_pct": 12.2,
+   "avg_next_pct": 0.16,
+   "avg_open_close_pct": 0.15
   },
   {
-   "lo": 0.15587,
-   "hi": 0.20379,
+   "lo": 0.15619,
+   "hi": 0.20321,
    "n": 2614,
-   "hit_pct": 13.4,
-   "raw_hit_pct": 13.4,
-   "avg_next_pct": 0.35,
-   "avg_open_close_pct": 0.28
+   "hit_pct": 14.1,
+   "raw_hit_pct": 14.1,
+   "avg_next_pct": 0.36,
+   "avg_open_close_pct": 0.25
   },
   {
-   "lo": 0.20379,
-   "hi": 0.24066,
+   "lo": 0.20321,
+   "hi": 0.23948,
    "n": 1307,
-   "hit_pct": 15.8,
-   "raw_hit_pct": 15.8,
-   "avg_next_pct": 0.49,
-   "avg_open_close_pct": 0.28
+   "hit_pct": 15.6,
+   "raw_hit_pct": 15.6,
+   "avg_next_pct": 0.43,
+   "avg_open_close_pct": 0.31
   },
   {
-   "lo": 0.24066,
-   "hi": 0.2974,
+   "lo": 0.23948,
+   "hi": 0.29933,
    "n": 1307,
-   "hit_pct": 18.3,
-   "raw_hit_pct": 18.3,
-   "avg_next_pct": 0.65,
-   "avg_open_close_pct": 0.4
+   "hit_pct": 18.5,
+   "raw_hit_pct": 18.5,
+   "avg_next_pct": 0.67,
+   "avg_open_close_pct": 0.38
   },
   {
-   "lo": 0.2974,
-   "hi": 0.34798,
+   "lo": 0.29933,
+   "hi": 0.35114,
    "n": 654,
-   "hit_pct": 22.2,
-   "raw_hit_pct": 22.2,
-   "avg_next_pct": 1.25,
-   "avg_open_close_pct": 0.96
+   "hit_pct": 22.0,
+   "raw_hit_pct": 22.0,
+   "avg_next_pct": 1.26,
+   "avg_open_close_pct": 0.92
   },
   {
-   "lo": 0.34798,
-   "hi": 0.67436,
+   "lo": 0.35114,
+   "hi": 0.6917,
    "n": 654,
-   "hit_pct": 30.7,
-   "raw_hit_pct": 30.7,
-   "avg_next_pct": 2.26,
-   "avg_open_close_pct": 1.36
+   "hit_pct": 30.3,
+   "raw_hit_pct": 30.3,
+   "avg_next_pct": 2.27,
+   "avg_open_close_pct": 1.39
   }
  ],
  "jump_pct": 5.0,
  "per_day": 8,
  "fee_pct": 1.2,
- "generated": "2026-12-24T20:01Z"
+ "generated": "2026-12-24T20:19Z"
 }

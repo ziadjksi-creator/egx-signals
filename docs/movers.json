@@ -1,12 +1,12 @@
 {
- "generated": "2026-12-24T20:11Z",
+ "generated": "2026-12-24T20:27Z",
  "period": {
   "start": "2013-04-01",
   "end": "2026-12-22"
  },
  "oos_from": "2022-11-27",
  "stocks": 242,
- "liquid_stock_days": 157426,
+ "liquid_stock_days": 157428,
  "fee_round_trip_pct": 0.47,
  "per_day": {
   "avg_big5": 8.7,
@@ -55,7 +55,7 @@
   },
   {
    "name": "أي سهم عشوائي (المعدل الطبيعي)",
-   "stock_days": 157426,
+   "stock_days": 157428,
    "hit5_pct": 5.5,
    "lift5": 1.0,
    "hit9_pct": 1.8,
@@ -236,7 +236,7 @@
     "avg_pct": -0.2,
     "median_pct": -0.47,
     "win_pct": 39.8,
-    "vs_market_pct": -0.22
+    "vs_market_pct": -0.21
    },
    "close_5": {
     "n": 1237,
@@ -456,13 +456,13 @@
    "beats_random_pct": 100.0
   },
   "system": {
-   "trades": 356,
-   "win_rate_pct": 53.4,
-   "cagr_pct": 48.3,
-   "total_return_pct": 397.1,
-   "max_drawdown_pct": -31.7,
-   "edge_pct": 1.17,
-   "t": 3.41,
+   "trades": 354,
+   "win_rate_pct": 53.7,
+   "cagr_pct": 54.2,
+   "total_return_pct": 483.2,
+   "max_drawdown_pct": -20.0,
+   "edge_pct": 1.24,
+   "t": 3.53,
    "beats_random_pct": 100.0
   }
  },
@@ -719,12 +719,12 @@
   },
   "system_luck": {
    "runs": 30,
-   "cagr_p10": 23.0,
-   "cagr_median": 36.3,
-   "cagr_p90": 48.2,
-   "dd_median": -29.1,
-   "dd_p10": -40.6,
-   "share_above_bank_pct": 90.0
+   "cagr_p10": 23.6,
+   "cagr_median": 33.1,
+   "cagr_p90": 47.9,
+   "dd_median": -29.2,
+   "dd_p10": -38.6,
+   "share_above_bank_pct": 100.0
   },
   "system_per_year": [
    {
@@ -736,10 +736,10 @@
    },
    {
     "year": "2023",
-    "trades": 104,
-    "avg_ret_pct": 2.27,
-    "win_rate_pct": 60.6,
-    "account_pct": 135.8
+    "trades": 102,
+    "avg_ret_pct": 2.33,
+    "win_rate_pct": 60.8,
+    "account_pct": 139.6
    },
    {
     "year": "2024",
@@ -750,34 +750,34 @@
    },
    {
     "year": "2025",
-    "trades": 77,
-    "avg_ret_pct": 0.02,
-    "win_rate_pct": 45.5,
-    "account_pct": -7.0
+    "trades": 78,
+    "avg_ret_pct": 0.56,
+    "win_rate_pct": 47.4,
+    "account_pct": 9.9
    },
    {
     "year": "2026",
-    "trades": 81,
-    "avg_ret_pct": 1.25,
-    "win_rate_pct": 53.1,
-    "account_pct": 57.1
+    "trades": 80,
+    "avg_ret_pct": 1.16,
+    "win_rate_pct": 52.5,
+    "account_pct": 53.2
    }
   ]
  },
  "market_gate": {
   "with": {
-   "trades": 356,
-   "win_rate_pct": 53.4,
-   "cagr_pct": 48.3,
-   "total_return_pct": 397.1,
-   "max_drawdown_pct": -31.7
+   "trades": 354,
+   "win_rate_pct": 53.7,
+   "cagr_pct": 54.2,
+   "total_return_pct": 483.2,
+   "max_drawdown_pct": -20.0
   },
   "without": {
-   "trades": 380,
-   "win_rate_pct": 52.9,
-   "cagr_pct": 54.6,
-   "total_return_pct": 488.5,
-   "max_drawdown_pct": -20.0
+   "trades": 377,
+   "win_rate_pct": 53.1,
+   "cagr_pct": 54.9,
+   "total_return_pct": 493.9,
+   "max_drawdown_pct": -19.9
   },
   "gate_breadth_pct": 35
  }
