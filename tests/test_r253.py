@@ -1,0 +1,73 @@
+"""2.53.0: one answer per stock (what to do, entry, how long, expected move, honest confidence) and the home's short list."""
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+HTML = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
+
+
+def _slice(a, b):
+    i = HTML.index(a)
+    return HTML[i:HTML.index(b, i)]
+
+
+def _node(js):
+    if not shutil.which("node"):
+        pytest.skip("node missing")
+    return subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+
+
+STUBS = ("const L=v=>v,f=v=>(+v).toFixed(2),esc=s=>String(s),tk=s=>String(s).replace('.CA',''),SK=s=>STK[s],Q=()=>null;"
+         "const sgp=(v,d=1)=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%';"
+         "const nf=p=>Math.round(p/10)+' من 10';let FILLS=[];const fills=()=>FILLS;\n")
+
+
+def _env(gate, cards):
+    fc = {"tonight": {"preds": [{"s": "A.CA", "rank": 1, "h5": {"avg": 2.2, "lo": -2.8, "hi": 6.5, "up": 57, "drop": 2.5}},
+                                {"s": "B.CA", "rank": 2, "h5": {"avg": 0.1, "lo": -3, "hi": 3, "up": 50, "drop": 5}}]},
+          "study": {"5": {"mkt_ret_pct": 0.6, "avg_rel": [{"said_pct": 0.1, "real_pct": 0.62}, {"said_pct": 2.0, "real_pct": 1.7}]}},
+          "live": {"up5_n": 317, "up5_said": 48.6, "up5_real": 71.0}}
+    stk = {"A.CA": {"c": 10, "tr": 0.3, "stop": 9.5, "target": 11, "res": 10.4},
+           "B.CA": {"c": 5, "tr": -0.3, "stop": 4.7, "target": 5.5}}
+    data = {"agents": {"executive": {"gate_closed": gate, "gate_reason_ar": "السوق هابط", "decisions": cards}}}
+    return (f"const FC={json.dumps(fc)},STK={json.dumps(stk)},DATA={json.dumps(data)};"
+            "const fcList=()=>FC.tonight.preds,fcOf=s=>fcList().find(x=>x.s===s)||null,allCards=()=>DATA.agents.executive.decisions;\n")
+
+
+SRC = (_slice("function verdictOf(p,kind){", "\n/* ---------- confidence ring")
+       + _slice("function sigCal(avg){", "function sigAge(")
+       + _slice("function sigKind(s,S,card){", "function sigCard(s,S,card){"))
+
+
+def test_a_watch_card_on_a_closed_day_is_not_a_buy():
+    cards = [{"symbol": "A.CA", "go": False, "committee": {"verdict": "راقب"}, "entry": 9.9, "entry_max": 10.1, "stop": 9.4, "target": 11, "hold": {"median": 7}}]
+    js = STUBS + _env(True, cards) + SRC + ("const c=allCards()[0];console.log(JSON.stringify({k:sigKind('A.CA',STK['A.CA'],c).kind[0],"
+                                            "box:doBox('A.CA',STK['A.CA'],c),list:doList()}))")
+    o = json.loads(_node(js))
+    assert o["k"] == "watch"
+    assert "استنى" in o["box"] and "مش دلوقتي" in o["box"] and "التوقع عن 5 جلسات" in o["box"]
+    assert "+2.2%" in o["box"] and "8 من 10 بين −2.8% و+6.5%" in o["box"]
+    assert "الثقة: أعلى من العادي" in o["box"]                    # 1.7% real vs 0.6% for the average stock
+    assert "قال يطلع 49 من 100 وطلع فعلًا 71 من 100" in o["box"]
+    assert "النظام قافل الدخول النهارده" in o["list"] and o["list"].count("data-dostk") == 2
+
+
+def test_a_ready_entry_says_where_and_how_long_and_weak_edge_says_wait():
+    cards = [{"symbol": "A.CA", "go": True, "committee": {"verdict": "ادخل"}, "entry": 9.9, "entry_max": 10.1, "stop": 9.4, "target": 11, "hold": {"median": 6}}]
+    js = STUBS + _env(False, cards) + SRC + ("const c=allCards()[0];console.log(JSON.stringify({b:doBox('A.CA',STK['A.CA'],c),"
+                                            "w:doBox('B.CA',STK['B.CA'],null),l:doList()}))")
+    o = json.loads(_node(js))
+    assert "ادخل بقواعد النظام" in o["b"] and "لحد 10.10" in o["b"] and "حوالي 6 جلسات" in o["b"] and "9.40" in o["b"]
+    assert "الثقة: ضعيفة" in o["w"] and "الأفضل تستنى" in o["w"]   # 0.62% real vs 0.6%: no edge, said plainly
+    assert "فيه 1 فرصة دخول من النظام" in o["l"]
+
+
+def test_box_sits_under_the_price_and_list_on_home():
+    op = _slice("function openStock(sym){", "<h3>📊 التحليل الفني</h3>")
+    assert op.index("doBox(s,S,card)") < op.index('id="pxc"')
+    assert "${doList()}" in HTML and "data-dostk" in HTML
+    sc = _slice("function sigCard(s,S,card){", "function openStock(sym){")
+    assert "sigKind(s,S,card)" in sc

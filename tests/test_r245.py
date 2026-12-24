@@ -208,7 +208,11 @@ def test_signal_card_shows_every_field_and_builds_no_new_rule():
         assert lab in seg
     assert "سعر إقفال، مش مباشر" in seg and "مش ضمان" in seg
     # the kind comes from the same three readings the summary weighs, nothing new
-    assert "fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0" in seg and "sz=card?1:ex.gate_closed?-1:0" in seg
+    # (2.53.0: read in sigKind, shared with the «تعمل إيه» box; a card counts only when the system says it is ready)
+    kseg = HTML[HTML.index("function sigKind("):HTML.index("function sigCard(")]
+    assert "sigKind(s,S,card)" in seg
+    assert "fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0" in kseg and "sz=go?1:ex.gate_closed?-1:0" in kseg
+    assert "verdictOf(card,'dec').cls==='v-buy'&&!ex.gate_closed" in kseg
     assert "${FC?sigCard(s,S,card):" in HTML and "e.outerHTML=sigCard(s,S,card)" in HTML
     assert "function whyList(x)" in HTML and "const ph=whyPh(k,p,v)" in HTML
 

@@ -850,6 +850,15 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .dsn{font-size:12px;flex-basis:100%;margin-top:2px}
 .dmb20{border-color:var(--g)!important}.chbrk{background:rgba(53,208,127,.14);color:var(--g)}
 .pxlv{font-size:12px;line-height:1.7;margin:4px 2px 8px}.pxmb i.lvi{border-top:2px dashed #ffb340}.fnum{margin-top:10px}.fnt{font-weight:700;margin:6px 0}.fncmp{display:block;font-size:11px;margin-top:2px}
+.dobx{padding:12px;margin:10px 0}.dobh{display:flex;gap:10px;align-items:flex-start}.dobi{font-size:24px;line-height:1}.dobh b{font-size:17px}
+.do-buy.dobx{border-color:rgba(34,197,94,.45)!important}.do-off.dobx{border-color:rgba(244,63,94,.4)!important}.do-watch.dobx{border-color:rgba(250,204,21,.35)!important}
+.dobg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.dobc{background:var(--s3);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;min-width:0}
+.dobc>span{font-size:11px;color:var(--m)}.dobc>b{font-size:15px}.dobc>small{font-size:11px;color:var(--m);line-height:1.5}
+.dobf{margin-top:10px;padding:8px 10px;border-radius:12px;font-size:13px;line-height:1.6;display:flex;flex-direction:column;gap:2px}.dobf span{color:var(--m);font-size:12px}
+.dobf.conf3{background:rgba(34,197,94,.12)}.dobf.conf2{background:rgba(250,204,21,.1)}.dobf.conf1,.dobf.conf0{background:rgba(148,163,184,.12)}.dobn{font-size:12px;margin-top:6px}
+.dol{padding:12px;margin:10px 0}.dol h4{margin:0 0 4px}.doll{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.dolr{display:flex;align-items:center;gap:10px;width:100%;text-align:right;background:var(--s3);border:0;border-radius:12px;padding:9px 10px;color:inherit;font:inherit;cursor:pointer}
+.doln{font-weight:700;opacity:.6;min-width:14px}.dolt{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.dolt b{font-size:14px}.dolt small{font-size:12px;color:var(--m)}.dolv{font-weight:400;font-size:12px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -1005,8 +1014,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.52.4", "مراقبة الأداء الحقيقي بقت تقولك محتاجين كام صفقة ورقية مقفولة قبل ما النتيجة تبقى دليل مش صدفة (معلومة بس، مفيش قاعدة اتغيرت)."],["2.52.3", "كروت تنبؤ أوضح: اسم الشركة بالعربي، علامة «هتتحاسب» على الأسهم اللي في السجل، والأرقام بترتيب عربي صح. تنبؤ بقى بيراجع وعوده حسب النسبة اللي قالها (فحص جديد لسه ما اتثبتش). وسجل البحث بقى بيكتب آخر نتيجة فعلًا"], ["2.52.2", "عناوين خطوط الشارت بعيد عن آخر نقطة ومش بتتراكب، وأرقام فيبوناتشي بتتقري صح"], ["2.52.1", "عناوين المستويات على الشارت بقت جوه الرسم ومش فوق بعض"], ["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"], ["2.51.8", "صياغة أدق لتحذير الاختراق في السوق الهابط"], ["2.51.7", "علامة الاختراق بقت تقول بصراحة إن ميزتها في السوق الطالع، وبتحذر لما السوق هابط"], ["2.51.6", "بطاقة الإشارة بتقول لو السهم مخترق وهو في أعلى 20 توقع، بالرقم والمخاطرة"]];
-const UI_VERSION='2.52.4';
+const CHANGES=[["2.53.0", "تعمل إيه: لكل سهم فوق خلاصة واحدة فيها استنى أو ادخل، ادخل بكام، كام جلسة، المتوقع في 5 جلسات، الوقف والهدف، ودرجة ثقة صريحة. وفي الرئيسية قايمة قصيرة مرتبة. والكارت اللي مكتوب عليه راقب مبقاش بيتقري شراء"], ["2.52.4", "مراقبة الأداء الحقيقي بقت تقولك محتاجين كام صفقة ورقية مقفولة قبل ما النتيجة تبقى دليل مش صدفة (معلومة بس، مفيش قاعدة اتغيرت)."], ["2.52.3", "كروت تنبؤ أوضح: اسم الشركة بالعربي، علامة «هتتحاسب» على الأسهم اللي في السجل، والأرقام بترتيب عربي صح. تنبؤ بقى بيراجع وعوده حسب النسبة اللي قالها (فحص جديد لسه ما اتثبتش). وسجل البحث بقى بيكتب آخر نتيجة فعلًا"], ["2.52.2", "عناوين خطوط الشارت بعيد عن آخر نقطة ومش بتتراكب، وأرقام فيبوناتشي بتتقري صح"], ["2.52.1", "عناوين المستويات على الشارت بقت جوه الرسم ومش فوق بعض"], ["2.52.0", "الدعم والمقاومة وفيبوناتشي والشموع على شارت السهم، وأرقام الشركة بمصدرها ووقتها ومواعيد النتايج"]];
+const UI_VERSION='2.53.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1445,13 +1454,14 @@ async function renderDash(){
   let trk='';try{const A=fcTrkUpdate(),dn=A.filter(t=>t.r5),inN=dn.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length,op=A.length-dn.length;
     if(A.length)trk=`<button class="glass drow" data-go="mine"><span class="mi">📌</span><span class="mt"><b>توقعات بتتابعها: ${dn.length?`${L(inN)} من ${L(dn.length)} وقعوا جوه المدى`:`${L(op)} لسه بيتحكم عليهم`}</b><small>${dn.length&&op?`و${L(op)} لسه بيتحكم عليهم • `:''}المفروض حوالي 8 من 10 تقع جوه المدى</small></span><span class="ch">‹</span></button>`}catch(e){}
   const qa=`<div class="qa"><button data-go="fc">🔮 التوقعات<i>‹</i></button><button data-stbgo="mine">📌 بتتابعها <span data-qfol>${L(followCount())}</span><i>‹</i></button></div>`;
-  el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${qa}${myField()}${stkTabs()}${fcard}${trk}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
+  el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${doList()}${qa}${myField()}${stkTabs()}${fcard}${trk}${newsMovers()}${wbBox()}${volBox()}${sys}${mine}${recovCard(0)}${hl}`;
   el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
   el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
   el.querySelectorAll('[data-wball]').forEach(b=>b.onclick=()=>{store.set('wb_all',store.get('wb_all','')==='1'?'':'1');renderDash()});
   el.querySelectorAll('[data-vxall]').forEach(b=>b.onclick=()=>{store.set('vx_all',store.get('vx_all','')==='1'?'':'1');renderDash()});
   bindRecov(el);
   el.querySelectorAll('.fcr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.s)});
+  el.querySelectorAll('[data-dostk]').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.dostk)});
   el.querySelectorAll('[data-mfbar]').forEach(b=>b.onclick=e=>{e.stopPropagation();buzz();const on=store.get('mf_more','')!=='1';store.set('mf_more',on?'1':'');el.querySelectorAll('.mf').forEach(x=>x.classList.toggle('mfon',on))});
   el.querySelectorAll('.mfprev').forEach(d=>d.ontoggle=()=>store.set('mf_prev',d.open?'1':''));
   el.querySelectorAll('[data-mfs]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-trk]')||e.target.closest('[data-mfbar]')||e.target.closest('.fcr'))return;buzz();openStock(b.dataset.mfs)});
@@ -3389,10 +3399,55 @@ function sigAge(q,S,s){const at=q&&q.at,d=(q&&q.day)||(S&&S.d);let t='';
 function sigEv(S){const sel=(DATA&&DATA.selected)||[],up=(S.ev||[]).map(([k,a])=>(sel.includes(k)?'✔ ':'')+esc(a)),dn=(S.bev||[]).map(([,a])=>esc(a));
   return (up.length?`<span class="up">⬆️ ${up.join('، ')}</span>`:'')+(up.length&&dn.length?'<br>':'')+(dn.length?`<span class="dn">⬇️ ${dn.join('، ')}</span>`:'')
    +(up.length&&dn.length?'<br><small class="m">فيه إشارات في الاتجاهين، فكل واحدة لوحدها ترجيح ضعيف.</small>':'')+(up.length?'<br><small class="m">✔ = إشارة اتأكدت في الاختبار، الباقي بيظهر بس.</small>':'')}
-function sigCard(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agents&&DATA.agents.executive)||{},q=Q(s);
-  const fr=x&&n?x.rank/n:null,fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0,tz=S.tr==null?0:S.tr>0.1?1:S.tr<-0.1?-1:0,sz=card?1:ex.gate_closed?-1:0;
+/* 2.53.0: one reading of the stock for the signal card, the «تعمل إيه» box and the home list, so they can never disagree.
+   The same three readings as before (the system's card, the forecast rank, the chart rating). Fix: a card counts as a
+   buy only when the system itself says it is ready to enter (verdictOf: committee yes and price in the entry zone);
+   before, any card did, even the «راقب» ones on a day the system had closed entries. */
+function sigKind(s,S,card){const x=fcOf(s),n=fcList().length,ex=(DATA&&DATA.agents&&DATA.agents.executive)||{};
+  const go=!!(card&&verdictOf(card,'dec').cls==='v-buy'&&!ex.gate_closed);
+  const fr=x&&n?x.rank/n:null,fz=fr==null?0:fr<=0.1?1:fr>0.7?-1:0,tz=S.tr==null?0:S.tr>0.1?1:S.tr<-0.1?-1:0,sz=go?1:ex.gate_closed?-1:0;
   const z=[fz,tz,sz].filter(v=>v),agree=z.length>=2&&z.every(v=>v===z[0]);
-  const kind=card?['buy','شراء بقواعد النظام','السهم عليه إشارة من النظام النهارده']:agree&&z[0]<0?['off','مش وقته','التوقع والشارت متفقين إنه أضعف من غيره، ولو معاك راجع وقفك']:['watch','مراقبة',agree?'التوقع والشارت متفقين إنه أحسن من غيره، بس مفيش إشارة دخول من النظام':'مفيش اتفاق كفاية على دخول'];
+  const kind=go?['buy','شراء بقواعد النظام','السهم عليه إشارة دخول من النظام النهارده']:agree&&z[0]<0?['off','مش وقته','التوقع والشارت متفقين إنه أضعف من غيره، ولو معاك راجع وقفك']:['watch','مراقبة',agree?'التوقع والشارت متفقين إنه أحسن من غيره، بس مفيش إشارة دخول من النظام':ex.gate_closed?'النظام قافل الدخول النهارده'+(ex.gate_reason_ar?' ('+ex.gate_reason_ar+')':''):'مفيش اتفاق كفاية على دخول'];
+  return {kind,x,n,go,fz,tz,sz,agree,ex}}
+/* 2.53.0 (زياد, 24 Dec: «مفيش توصية ادخل بكام أو كام جلسة… المعلومات متفرقة… مفيش قراءة توقعات بسهولة»): the stock's
+   answer in one box at the top: what to do, at what price, for how long, how far it may go up or down, and how far the
+   numbers back it. Built only from readings the page already had; no new rule. The confidence says plainly when the
+   forecast has no real edge for this stock, so a weak reading is never shown as a sure one. */
+function fcConf(v5){const c=v5?sigCal(v5.avg):null;if(!c)return {lv:0,t:'مفيش رقم',w:'السهم مش في توقع الليلة'};
+  const e=c.real-c.mkt;return e>=0.8?{lv:3,t:'أعلى من العادي',w:`أسهم أخدت رقم زي ده عملت فعلًا ${sgp(c.real,1)} في 5 جلسات، والسهم العادي ${sgp(c.mkt,1)}`}
+   :e>=0.3?{lv:2,t:'بسيطة',w:`أسهم أخدت رقم زي ده عملت ${sgp(c.real,1)} في 5 جلسات، قريب من السهم العادي ${sgp(c.mkt,1)}`}
+   :{lv:1,t:'ضعيفة',w:`أسهم أخدت رقم زي ده عملت ${sgp(c.real,1)}، زي السهم العادي تقريبًا (${sgp(c.mkt,1)})، يعني مفيش ميزة`}}
+function heldOf(s){const t=tk(s);try{return fills().filter(f=>String(f.sym).replace('.CA','')===t&&!(f.sell>0))}catch(e){return[]}}
+function doVerdict(k,held){return k==='buy'?['🟢','ادخل بقواعد النظام']:k==='off'?['🔴',held?'لو معاك: فكّر تبيع أو شد الوقف':'ابعد عنه دلوقتي']:['🟡',held?'لو معاك: كمّل بالوقف':'استنى']}
+function doBox(s,S,card){const K=sigKind(s,S,card),k=K.kind[0],x=K.x,v5=x&&x.h5,cf=fcConf(v5),held=heldOf(s).length>0,[ic,vt]=doVerdict(k,held);
+  const c=K.go?card:null,stop=c?c.stop:S.stop,tgt=c?c.target:S.target,px=(Q(s)||{}).price||S.c;
+  const cell=(t,v,sm)=>`<div class="dobc"><span>${t}</span><b>${v}</b>${sm?`<small>${sm}</small>`:''}</div>`;
+  const entry=c?cell('ادخل بكام',`لحد ${L(f(c.entry_max||c.entry))}`,`من ${L(f(c.entry))}، ولو السعر عدّى كده ما تجريش وراه`)
+    :cell('ادخل بكام','مش دلوقتي',S.res?`يبقى أقوى لو قفل فوق ${L(f(S.res))}`:'');
+  const hold=c?cell('كام جلسة',`حوالي ${L((c.hold&&c.hold.median)||7)} جلسات`,'ولحد 10 جلسات بالكتير، أو لحد ما يضرب الوقف أو الهدف')
+    :cell('كام جلسة','التوقع عن 5 جلسات','مفيش صفقة مفتوحة من النظام');
+  const mv=v5?cell('المتوقع في 5 جلسات',L(sgp(v5.avg,1)),`8 من 10 بين ${L(sgp(v5.lo))} و${L(sgp(v5.hi))}`):cell('المتوقع','مفيش رقم','السهم مش في توقع الليلة');
+  const ch=v5?cell('يطلع؟',nf(v5.up),`يقع 5% أو أكتر: ${nf(v5.drop)}`):'';
+  const sl=stop?cell('وقف الخسارة',L(f(stop)),px?L(sgp((stop/px-1)*100,1))+' من السعر':''):'',tg=tgt?cell('الهدف',L(f(tgt)),px?L(sgp((tgt/px-1)*100,1))+' من السعر':''):'';
+  const lv=(FC&&FC.live)||{},rec=lv.up5_n?`في الواقع لحد دلوقتي: قال يطلع ${L(Math.round(lv.up5_said))} من 100 وطلع فعلًا ${L(Math.round(lv.up5_real))} من 100 (${L(lv.up5_n)} مرة)، والسجل لسه قصير.`:'';
+  return `<div class="glass dobx do-${k}" id="dobx"><div class="dobh"><span class="dobi">${ic}</span><div><b>${vt}</b><div class="m">${esc(K.kind[2])}.</div></div></div>
+   <div class="dobg">${entry}${hold}${mv}${ch}${sl}${tg}</div>
+   <div class="dobf conf${cf.lv}"><b>الثقة: ${cf.t}</b><span>${esc(cf.w)}.${cf.lv===1&&k!=='buy'?' الأفضل تستنى.':''}</span></div>
+   ${rec?`<div class="m dobn">${rec}</div>`:''}<div class="m dobn">ترجيح من أرقام اتختبرت، مش ضمان، والتطبيق مش بيشتري ولا يبيع. التفاصيل كلها تحت في «بطاقة الإشارة».</div></div>`}
+/* 2.53.0: the home's short answer: the stocks worth a look tonight, ranked, each with the same box's verdict, move,
+   chance and confidence in one line. The system's ready entries first, then the forecast's top. The ranking is worked
+   out once a night after the close, so the list stays put during the day. */
+function doList(){if(!FC||!DATA)return '';const ex=((DATA.agents||{}).executive)||{},T=fcList(),cards=allCards();
+  const go=cards.filter(c=>verdictOf(c,'dec').cls==='v-buy'&&!ex.gate_closed).map(c=>c.symbol);
+  const syms=[...new Set([...go,...T.filter(x=>x.h5&&x.lock!=='up').map(x=>x.s)])].filter(s=>SK(s)).slice(0,5);if(!syms.length)return '';
+  const rows=syms.map((s,i)=>{const S=SK(s),card=cards.find(c=>c.symbol===s),K=sigKind(s,S,card),k=K.kind[0],v5=K.x&&K.x.h5,cf=fcConf(v5),[ic,vt]=doVerdict(k,heldOf(s).length>0);
+    const c=K.go?card:null;return `<button class="dolr do-${k}" data-dostk="${esc(s)}"><span class="doln">${L(i+1)}</span><span class="dolt"><b>${tk(s)} <span class="dolv">${ic} ${vt}</span></b>
+     <small>${v5?`5 جلسات: <span class="ltr ${v5.avg>=0?'up':'dn'}">${sgp(v5.avg,1)}</span> • يطلع ${nf(v5.up)} • `:''}ثقة ${cf.t}${c?` • ادخل لحد ${L(f(c.entry_max||c.entry))}`:''}</small></span><span class="ch">‹</span></button>`}).join('');
+  const head=ex.gate_closed?`النظام قافل الدخول النهارده${ex.gate_reason_ar?' ('+esc(ex.gate_reason_ar)+')':''}، فالأفضل تستنى. دول أقوى ${L(syms.length)} للمتابعة:`
+    :go.length?`فيه ${L(go.length)} فرصة دخول من النظام، وبعدها أقوى التوقعات:`:'مفيش إشارة دخول من النظام النهارده، فالأفضل تستنى. دول أقوى التوقعات للمتابعة:';
+  return `<section class="glass dol" aria-label="تعمل إيه النهارده"><h4>🧭 تعمل إيه النهارده</h4><div class="m">${head}</div><div class="doll">${rows}</div>
+   <div class="m dobn">دوس على السهم تلاقي فوق: ادخل بكام، كام جلسة، المتوقع، والوقف. الترتيب بيتحسب مرة كل ليلة بعد الإقفال.</div></section>`}
+function sigCard(s,S,card){const q=Q(s),K=sigKind(s,S,card),{kind,x}=K;card=K.go?card:null;
   const v5=x&&x.h5,cal=v5?sigCal(v5.avg):null;
   const conf=v5?`النموذج: ${L(sgp(v5.avg,2))} في 5 جلسات، يطلع ${nf(v5.up)}.${cal?` الأسهم اللي أخدت رقم قريب من ده عملت فعلًا ${L(sgp(cal.real,2))} في المتوسط، والسهم العادي ${L(sgp(cal.mkt,2))}، على سنين ما اتدربش عليها.`:''}`:'السهم مش في التوقعات، فمفيش رقم ثقة نقدر نقوله.';
   const why=whyList(x).filter(r=>r.p>0).slice(0,2).map(r=>'النموذج: '+r.ph).concat((S.tips||[]).filter(t=>t[0]==='up').slice(0,2).map(t=>t[1]));   /* plain text: escaped below */
@@ -3429,10 +3484,11 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   const fullAxes=AX.filter(([k])=>F[k]&&F[k][1]);
   $('sheet-c').innerHTML=`<div class="h" style="padding-left:40px"><div><div class="sym">${tk(s)}</div><div class="m">${arName(s)?esc(arName(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')+(name(s)?`<div class="ltr" style="font-size:12px;opacity:.7">${esc(name(s))}</div>`:''):esc(name(s))+(pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):'')}</div></div>
      <div style="text-align:left"><div class="px">${f(px)}</div>${mvPill(s,chg,{lbl:'النهارده'})}</div></div>
+   ${FC?doBox(s,S,card):''}
    ${followBtn(s,'big')}
    <div class="pxc" id="pxc" data-s="${esc(s)}"><div class="pxsk skel"></div></div>
    ${card?`<button class="btn" id="openCard" style="width:100%;margin-top:10px">🎯 السهم ده عليه إشارة من النظام: افتح الكارت</button>`:`<div class="note" style="margin-top:10px;font-size:13px;color:var(--m)">السهم ده مش عليه إشارة من النظام دلوقتي. الأرقام دي للمعرفة، مش توصية.</div>`}
-   ${stockSum(s,S,card)}
+   ${FC?'':stockSum(s,S,card)}
    ${FC?sigCard(s,S,card):'<div id="sgcw"></div>'}
    ${fcStockBlock(s)}
    <h3>📊 التحليل الفني</h3>
