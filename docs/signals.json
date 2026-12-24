@@ -1,6 +1,6 @@
 {
- "version": "2.54.1",
- "generated_at": "2026-12-24T20:10:45Z",
+ "version": "2.54.2",
+ "generated_at": "2026-12-24T20:14:36Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9173,17 +9173,17 @@
   ]
  },
  "levels": {
-  "RAYA.CA": {
-   "support": 5.72,
-   "resistance": 6.33,
+  "TWSA.CA": {
+   "support": 7.05,
+   "resistance": 10.14,
    "pivot": {
-    "p": 5.85,
-    "r1": 6.27,
-    "s1": 5.24
+    "p": 7.193,
+    "r1": 8.687,
+    "s1": 6.297
    },
-   "poc": 6.2,
-   "beta": 1.64,
-   "rs_pct": -1.3
+   "poc": 8.03,
+   "beta": 1.57,
+   "rs_pct": 18.2
   },
   "ICFC.CA": {
    "support": 25.9,
@@ -9197,29 +9197,17 @@
    "beta": 1.9,
    "rs_pct": 38.6
   },
-  "SUGR.CA": {
-   "support": 56.05,
-   "resistance": 61.5,
+  "ACGC.CA": {
+   "support": 13.15,
+   "resistance": 13.98,
    "pivot": {
-    "p": 52.367,
-    "r1": 54.233,
-    "s1": 49.383
+    "p": 13.463,
+    "r1": 14.117,
+    "s1": 12.947
    },
-   "poc": 54.278,
-   "beta": 0.97,
-   "rs_pct": 13.3
-  },
-  "TWSA.CA": {
-   "support": 7.05,
-   "resistance": 10.14,
-   "pivot": {
-    "p": 7.193,
-    "r1": 8.687,
-    "s1": 6.297
-   },
-   "poc": 8.03,
-   "beta": 1.57,
-   "rs_pct": 18.2
+   "poc": 13.503,
+   "beta": 0.88,
+   "rs_pct": 0.9
   },
   "AIDC.CA": {
    "support": 0.486,
@@ -9233,42 +9221,6 @@
    "beta": 2.16,
    "rs_pct": -16.3
   },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": 12.37,
-   "pivot": {
-    "p": 12.173,
-    "r1": 12.627,
-    "s1": 11.907
-   },
-   "poc": 11.243,
-   "beta": 0.37,
-   "rs_pct": 10.9
-  },
-  "EFID.CA": {
-   "support": 20.77,
-   "resistance": 28.2,
-   "pivot": {
-    "p": 21.34,
-    "r1": 21.91,
-    "s1": 21.03
-   },
-   "poc": 21.473,
-   "beta": 1.23,
-   "rs_pct": 21.0
-  },
-  "GOUR.CA": {
-   "support": 12.8,
-   "resistance": 13.23,
-   "pivot": {
-    "p": 12.937,
-    "r1": 13.813,
-    "s1": 11.913
-   },
-   "poc": 15.928,
-   "beta": 1.31,
-   "rs_pct": -10.6
-  },
   "ELEC.CA": {
    "support": 1.51,
    "resistance": 1.6,
@@ -9280,6 +9232,18 @@
    "poc": 1.803,
    "beta": 1.88,
    "rs_pct": -11.0
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": 12.37,
+   "pivot": {
+    "p": 12.173,
+    "r1": 12.627,
+    "s1": 11.907
+   },
+   "poc": 11.243,
+   "beta": 0.37,
+   "rs_pct": 10.9
   },
   "UNIP.CA": {
    "support": 0.296,
@@ -9293,17 +9257,53 @@
    "beta": 1.92,
    "rs_pct": -1.4
   },
-  "ACGC.CA": {
-   "support": 13.15,
-   "resistance": 13.98,
+  "GOUR.CA": {
+   "support": 12.8,
+   "resistance": 13.23,
    "pivot": {
-    "p": 13.463,
-    "r1": 14.117,
-    "s1": 12.947
+    "p": 12.937,
+    "r1": 13.813,
+    "s1": 11.913
    },
-   "poc": 13.503,
-   "beta": 0.88,
-   "rs_pct": 0.9
+   "poc": 15.928,
+   "beta": 1.31,
+   "rs_pct": -10.6
+  },
+  "MOIN.CA": {
+   "support": 25.7,
+   "resistance": 31.47,
+   "pivot": {
+    "p": 26.227,
+    "r1": 27.563,
+    "s1": 23.973
+   },
+   "poc": 31.72,
+   "beta": 1.43,
+   "rs_pct": -19.8
+  },
+  "EFID.CA": {
+   "support": 20.77,
+   "resistance": 28.2,
+   "pivot": {
+    "p": 21.34,
+    "r1": 21.91,
+    "s1": 21.03
+   },
+   "poc": 21.473,
+   "beta": 1.23,
+   "rs_pct": 21.0
+  },
+  "RAYA.CA": {
+   "support": 5.72,
+   "resistance": 6.33,
+   "pivot": {
+    "p": 5.85,
+    "r1": 6.27,
+    "s1": 5.24
+   },
+   "poc": 6.2,
+   "beta": 1.64,
+   "rs_pct": -1.3
   },
   "SPMD.CA": {
    "support": 0.31,
@@ -9329,6 +9329,18 @@
    "beta": 1.34,
    "rs_pct": -0.9
   },
+  "SUGR.CA": {
+   "support": 56.05,
+   "resistance": 61.5,
+   "pivot": {
+    "p": 52.367,
+    "r1": 54.233,
+    "s1": 49.383
+   },
+   "poc": 54.278,
+   "beta": 0.97,
+   "rs_pct": 13.3
+  },
   "MEPA.CA": {
    "support": 1.27,
    "resistance": 1.42,
@@ -9340,18 +9352,6 @@
    "poc": 1.245,
    "beta": 1.92,
    "rs_pct": -13.9
-  },
-  "MOIN.CA": {
-   "support": 25.7,
-   "resistance": 31.47,
-   "pivot": {
-    "p": 26.227,
-    "r1": 27.563,
-    "s1": 23.973
-   },
-   "poc": 31.72,
-   "beta": 1.43,
-   "rs_pct": -19.8
   }
  },
  "market_extra": {
@@ -12472,7 +12472,7 @@
    "symbol": "ACTF.CA",
    "at": 0,
    "title": "⭐ فيلدي الليلة",
-   "body": "الأساسي ACTF بسعر 1.95، يطلع في 5 جلسات 58% ويسبق السوق بكرة 65%. الاحتياطي MCQE. مش مضمون: في الاختبار نزل أكتر من 5% في 11 من 100 أسبوع، فحط وقف خسارة."
+   "body": "الأساسي ACTF بسعر 1.95، يطلع في 5 جلسات 58% ويسبق السوق بكرة 66%. الاحتياطي MCQE. مش مضمون: في الاختبار نزل أكتر من 5% في 11 من 100 أسبوع، فحط وقف خسارة."
   },
   {
    "id": "shady:2026-12-24",
@@ -12754,7 +12754,7 @@
   "VLMRA.CA: from TradingView (519 bars)",
   "today's bar from TradingView for 168 stocks (Yahoo not out yet)"
  ],
- "kb_date": "2026-12-24T19:38:45Z",
+ "kb_date": "2026-12-24T20:01:12Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
  "desk": {
   "picks": {
