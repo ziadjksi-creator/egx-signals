@@ -1,6 +1,6 @@
 {
  "version": "2.53.0",
- "generated_at": "2026-12-24T19:00:48Z",
+ "generated_at": "2026-12-24T19:19:40Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4581,8 +4581,8 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 95,
-  "versions": 94,
+  "runs": 96,
+  "versions": 95,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
@@ -8092,43 +8092,43 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52645,
+    "n": 52649,
     "days": 2762,
     "avg_excess_pct": -0.189,
     "avg_ret_pct": 0.722,
     "beat_pct": 43.6,
-    "t": -8.36
+    "t": -8.37
    },
    {
     "label": "بيع",
-    "n": 154343,
+    "n": 154325,
     "days": 2960,
     "avg_excess_pct": -0.107,
-    "avg_ret_pct": 0.968,
+    "avg_ret_pct": 0.969,
     "beat_pct": 42.4,
-    "t": -4.94
+    "t": -4.92
    },
    {
     "label": "محايد",
-    "n": 56191,
+    "n": 56181,
     "days": 2732,
-    "avg_excess_pct": -0.239,
-    "avg_ret_pct": 1.075,
+    "avg_excess_pct": -0.24,
+    "avg_ret_pct": 1.074,
     "beat_pct": 40.6,
     "t": -2.94
    },
    {
     "label": "شراء",
-    "n": 154466,
+    "n": 154491,
     "days": 2885,
     "avg_excess_pct": -0.093,
     "avg_ret_pct": 1.42,
     "beat_pct": 40.8,
-    "t": -1.02
+    "t": -1.03
    },
    {
     "label": "شراء قوي",
-    "n": 70339,
+    "n": 70338,
     "days": 2664,
     "avg_excess_pct": 0.772,
     "avg_ret_pct": 2.698,
@@ -8154,21 +8154,21 @@
     },
     {
      "label": "بيع",
-     "n": 60294,
+     "n": 60292,
      "days": 977,
-     "avg_excess_pct": -0.1,
+     "avg_excess_pct": -0.099,
      "avg_ret_pct": 1.559,
      "beat_pct": 39.3,
-     "t": -3.8
+     "t": -3.79
     },
     {
      "label": "محايد",
-     "n": 25064,
+     "n": 25066,
      "days": 977,
-     "avg_excess_pct": -0.403,
-     "avg_ret_pct": 1.306,
+     "avg_excess_pct": -0.404,
+     "avg_ret_pct": 1.305,
      "beat_pct": 37.5,
-     "t": -6.72
+     "t": -6.73
     },
     {
      "label": "شراء",
@@ -17822,12 +17822,6 @@
     "gross": 10.0
    },
    {
-    "date": "2026-07-19",
-    "symbol": "MILS.CA",
-    "ret": 9.8,
-    "gross": 10.0
-   },
-   {
     "date": "2023-05-22",
     "symbol": "RREI.CA",
     "ret": 9.8,
@@ -17836,6 +17830,12 @@
    {
     "date": "2025-06-22",
     "symbol": "DSCW.CA",
+    "ret": 9.8,
+    "gross": 10.0
+   },
+   {
+    "date": "2026-07-19",
+    "symbol": "MILS.CA",
     "ret": 9.8,
     "gross": 10.0
    }
@@ -17933,5 +17933,5 @@
   "ALEX.CA: from TradingView (511 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 1043
+ "runtime_s": 886
 }
