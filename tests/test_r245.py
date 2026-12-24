@@ -93,7 +93,7 @@ def test_screener_history_file_matches_the_conditions():
 def test_month_horizon_in_engine_and_page():
     from engine import forecast as fc
     assert fc.HORIZONS == (1, 5, 20) and fc._ret_col(20) == "n20" and fc._ret_col(5) == "n5" and fc._ret_col(1) == "nxt"
-    assert fc.CFG["by_h"][20] == fc.CFG["by_h"][5]
+    assert fc.CFG["by_h"][20] == {"bag": 3, "gbm": fc.CFG_250_GBM}   # 2.53.0: the 5-session model moved to LightGBM
     import numpy as np
     import pandas as pd
     from engine import nextday

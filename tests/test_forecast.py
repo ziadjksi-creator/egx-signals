@@ -136,7 +136,11 @@ def test_a_horizon_can_keep_its_own_training_setup():
     c = fc.CFG
     assert c["gbm"].get("max_leaf_nodes") == 63 and c["gbm"]["min_samples_leaf"] == 400 and c["bag"] == 3
     h5 = {**c, **c["by_h"][5]}
-    assert h5["gbm"] == fc.CFG_250_GBM and h5["bag"] == 3 and h5["target"] == c["target"]
+    # 2.53.0: the 5-session trees are LightGBM (extra_trees) at the next-day size; the month keeps the 2.5 setup
+    assert h5["gbm"] == fc.CFG_DAY_GBM and h5["bag"] == 3 and h5["target"] == c["target"]
+    assert tuple(h5["kinds"]) == ("lin", "lgbm") and h5["lgbm"] == {"extra_trees": True}
+    h20 = {**c, **c["by_h"][20]}
+    assert h20["gbm"] == fc.CFG_250_GBM and "kinds" not in c["by_h"][20]
 
 
 def test_daily_list_record_is_judged_after_fees_and_follows_the_market_rule():

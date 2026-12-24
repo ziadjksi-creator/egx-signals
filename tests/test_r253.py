@@ -71,3 +71,25 @@ def test_box_sits_under_the_price_and_list_on_home():
     assert "${doList()}" in HTML and "data-dostk" in HTML
     sc = _slice("function sigCard(s,S,card){", "function openStock(sym){")
     assert "sigKind(s,S,card)" in sc
+
+
+def test_lightgbm_trees_match_the_library_and_run_without_it():
+    """2.53.0: LightGBM's trees are copied into the plain JSON layout; predicting needs no LightGBM and no code."""
+    lgb = pytest.importorskip("lightgbm")
+    import numpy as np
+    from engine import forecast as fc
+    r = np.random.default_rng(0)
+    A = r.normal(size=(6000, 8))
+    A[r.random(A.shape) < 0.05] = np.nan
+    y = np.nan_to_num(A[:, 0]) + np.sin(np.nan_to_num(A[:, 1])) + r.normal(size=6000) * 0.3
+    old = fc._CFG
+    try:
+        fc._CFG = {"bag": 2, "gbm": dict(fc.CFG_DAY_GBM, max_iter=40), "lgbm": {"extra_trees": True}}
+        m = fc.fit_lgbm(A, y)
+    finally:
+        fc._CFG = old
+    ref = np.mean([lgb.LGBMRegressor(**fc.lgbm_params(dict(fc.CFG_DAY_GBM, max_iter=40), {"extra_trees": True, "random_state": s}))
+                   .fit(A, y).predict(A) for s in range(2)], axis=0)
+    assert np.abs(fc.predict(m, A) - ref).max() < 1e-4
+    assert m["kind"] == "gbm" and m["lib"] == "lightgbm"
+    json.dumps(m)

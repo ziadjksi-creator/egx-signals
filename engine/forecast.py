@@ -76,17 +76,21 @@ CFG_250_GBM = {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samp
 # top 10's margin over the average stock 0.90% -> 1.13% per 5 sessions, better in all 8 years. The ranges and the
 # chances are then fitted on the blended ranking, the same way as before.
 BLEND1 = 0.5
-# 2.53 (on trial, not in CFG yet): the 5-session and month forecasts learned by LightGBM with extremely randomised splits (extra_trees), the
-# same tree sizes and rounds as before. Judged walk-forward 2019-2026 on years never trained on, against the scikit-learn
-# trees in the same run (tools/lab_lgbm*.py, 24 Dec): 5 sessions IC 0.125 -> 0.132, better in all 8 years, top-10 margin
-# 1.09% -> 1.16%, better in 6; month IC 0.109 -> 0.122, better in all 8, top-10 margin 1.78% -> 2.32%, better in all 8.
-# Plain LightGBM was a tie and row bagging was worse, so neither is used. The next-day model stays on the scikit-learn
-# trees: LightGBM tied on its ranking and was worse on the daily list after fees (5 good years of 8 instead of 6).
+# 2.53.0 (LightGBM, approved by the user on 24 Dec): the 5-session forecast is learned by LightGBM with extremely
+# randomised splits (extra_trees) and the next-day model's tree sizes (63 leaves, 400 rows a leaf, 400 rounds), a team of 3.
+# Judged walk-forward 2019-2026 on years never trained on, against the 2.52 setup in the same run on the same data
+# (tools/lab_lgbm_live.py, 24 Dec): ranking (IC) 0.124 -> 0.132, better in 6 of 8 years; the top 10's margin over the
+# average stock 1.07% -> 1.19% per 5 sessions, better in 7 years and level in 1. The same scikit-learn trees at that
+# size gave 0.125 / 1.09%, so the gain is LightGBM's. Not taken (no clear gain): LightGBM at the old 5-session size
+# (0.125 / 1.07%), plain LightGBM, row bagging (worse); for the month (IC 0.123 -> 0.122, worse in 5 years, though the
+# top 10's margin rose 2.08% -> 2.32%); and for the next day (tied ranking, the daily list after fees good in 5 of 8
+# years instead of 6). Five setups were tried in all, so part of the gain may be luck; the record on real nights judges.
 LGBM_H = {"kinds": ("lin", "lgbm"), "lgbm": {"extra_trees": True}}
+CFG_DAY_GBM = {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
+               "l2_regularization": 2.0, "max_features": 0.6}
 CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "blend1": BLEND1,
-       "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
-               "l2_regularization": 2.0, "max_features": 0.6},
-       "by_h": {5: {"bag": 3, "gbm": CFG_250_GBM}, 20: {"bag": 3, "gbm": CFG_250_GBM}}}
+       "gbm": dict(CFG_DAY_GBM),
+       "by_h": {5: {"bag": 3, "gbm": dict(CFG_DAY_GBM), **LGBM_H}, 20: {"bag": 3, "gbm": CFG_250_GBM}}}
 CFG_250 = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "gbm": CFG_250_GBM}
 _CFG = CFG
 
