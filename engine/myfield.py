@@ -13,18 +13,22 @@ STUDY = {
     "years": "2019-2026", "days": 1877, "pos_years": 8, "of_years": 8,
     # 2.54.1 (tools/lab_myfield2.py and lab_myfield3.py, 24 Dec, on the 5-session forecast's LightGBM trees): in a falling
     # market (the equal-weight market under its 50-session average, 540 of 1,877 days) the main pick is the first place
-    # among stocks that were already in the top 10% the night before. On those days it beat the plain first place in
-    # all 8 years: +2.37% over the market in 5 sessions instead of +1.58%, ahead in 63.9% of weeks instead of 59.6%, a
-    # fall of 5% or more in 12.4% instead of 15.4%. Over all days +2.46% instead of +2.23%, better in all 8 years. In a
-    # rising market nothing changes. The backup stays the second place. Picked out of 3 new rules (a sticky main and
-    # the steady pick in every market were the others), so part of the gain may be luck; the live record judges it.
-    "main": {"x5": 2.46, "beat5": 59.2, "up5": 55.3, "bad5": 11.3, "x1": 1.07, "beat1": 57.7},
-    "backup": {"x5": 1.85, "beat5": 54.9, "up5": 56.4, "bad5": 11.0, "x1": 0.79, "beat1": 54.0},
-    "bear": {"days": 540, "x5": 2.37, "beat5": 63.9, "bad5": 12.4, "pos_years": 8, "plain_x5": 1.58, "plain_bad5": 15.4},
+    # among stocks that were already in the top 10% the night before. In a rising market nothing changes; the backup
+    # stays the second place. 2.56.1: the same study run again on the 24 Dec night data (lab_myfield3, branch
+    # lab-lab_myfield3, 23:27Z) gave smaller numbers than the first run, so these are the ones shown: falling-market
+    # days +1.90% over the market in 5 sessions instead of +1.64% for the plain first place, ahead in 60.0% of weeks,
+    # a fall of 5% or more in 13.9% instead of 16.3%, but better in only 3 of 8 years (the first run said 8 of 8).
+    # Over all days +2.25% instead of +2.17%. The rule stays (higher average, fewer big falls) and the page says it is
+    # not steady year to year. lab_myfield4 (agree with the old trees, calmest of the top 3) beat it in no robust way.
+    "main": {"x5": 2.25, "beat5": 58.2, "up5": 55.3, "bad5": 11.8, "x1": 1.07, "beat1": 57.7},
+    "backup": {"x5": 1.89, "beat5": 56.7, "up5": 56.4, "bad5": 10.8, "x1": 0.79, "beat1": 54.0},
+    "bear": {"days": 540, "x5": 1.90, "beat5": 60.0, "bad5": 13.9, "pos_years": 8, "plain_x5": 1.64, "plain_bad5": 16.3,
+             "better_years": 3},
     "tried": ["ترتيب الخمس جلسات بس", "مع شرط سيولة عالية", "مع شرط توقع بكرة", "جمع ترتيب بكرة والخمس جلسات",
               "مع استبعاد الأسهم العنيفة", "إنه يفضل على نفس السهم طول ما هو في أعلى 5 (أقل تغيير بس أقل مكسب)",
-              "الاختيار الأثبت في كل الأوقات (أحسن في السوق الهابط بس، فاتاخد في السوق الهابط بس)"],
-    "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py",
+              "الاختيار الأثبت في كل الأوقات (أحسن في السوق الهابط بس، فاتاخد في السوق الهابط بس)",
+              "ترتيب النموذجين مع بعض (زي الحالي تقريبًا)", "الأهدى من أول 3 (نزول كبير أقل بس مكسب أقل كتير)"],
+    "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py, tools/lab_myfield4.py",
 }
 STEADY_TOP = 0.10   # "already in the top 10% the night before"
 KEEP_DAYS = 160
@@ -100,7 +104,7 @@ def pick(fp, nd_preds=None, steady=None, fall=False):
         if len(ok) >= 2:
             main = ok[0]
             back = rows[1] if rows[1]["s"] != main["s"] else rows[0]
-            why = "السوق هابط، فده الأول من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان (ده كان أحسن في السوق الهابط في الـ8 سنين)"
+            why = "السوق هابط، فده الأول من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان (ده قلّل النزول الكبير في السوق الهابط من 16 لـ 14 من 100 أسبوع)"
     m = one(main, "main")
     if why:
         m["why"] = [why] + m["why"]
