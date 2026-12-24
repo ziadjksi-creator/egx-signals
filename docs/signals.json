@@ -1,6 +1,6 @@
 {
  "version": "2.53.0",
- "generated_at": "2026-12-24T18:52:13Z",
+ "generated_at": "2026-12-24T19:07:47Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -9185,6 +9185,18 @@
    "beta": 1.23,
    "rs_pct": 21.0
   },
+  "GOUR.CA": {
+   "support": 12.8,
+   "resistance": 13.23,
+   "pivot": {
+    "p": 12.937,
+    "r1": 13.813,
+    "s1": 11.913
+   },
+   "poc": 15.928,
+   "beta": 1.31,
+   "rs_pct": -10.6
+  },
   "ELEC.CA": {
    "support": 1.51,
    "resistance": 1.6,
@@ -9196,30 +9208,6 @@
    "poc": 1.803,
    "beta": 1.88,
    "rs_pct": -11.0
-  },
-  "MEPA.CA": {
-   "support": 1.27,
-   "resistance": 1.42,
-   "pivot": {
-    "p": 1.227,
-    "r1": 1.253,
-    "s1": 1.173
-   },
-   "poc": 1.245,
-   "beta": 1.92,
-   "rs_pct": -13.9
-  },
-  "SPMD.CA": {
-   "support": 0.31,
-   "resistance": 0.319,
-   "pivot": {
-    "p": 0.31,
-    "r1": 0.319,
-    "s1": 0.29
-   },
-   "poc": 0.337,
-   "beta": 1.48,
-   "rs_pct": -12.0
   },
   "SUGR.CA": {
    "support": 56.05,
@@ -9233,17 +9221,29 @@
    "beta": 0.97,
    "rs_pct": 13.3
   },
-  "AIDC.CA": {
-   "support": 0.486,
-   "resistance": 0.543,
+  "ACGC.CA": {
+   "support": 13.15,
+   "resistance": 13.98,
    "pivot": {
-    "p": 0.507,
-    "r1": 0.529,
-    "s1": 0.472
+    "p": 13.463,
+    "r1": 14.117,
+    "s1": 12.947
    },
-   "poc": 0.55,
-   "beta": 2.16,
-   "rs_pct": -16.3
+   "poc": 13.503,
+   "beta": 0.88,
+   "rs_pct": 0.9
+  },
+  "TWSA.CA": {
+   "support": 7.05,
+   "resistance": 10.14,
+   "pivot": {
+    "p": 7.193,
+    "r1": 8.687,
+    "s1": 6.297
+   },
+   "poc": 8.03,
+   "beta": 1.57,
+   "rs_pct": 18.2
   },
   "SNFC.CA": {
    "support": 11.72,
@@ -9257,53 +9257,41 @@
    "beta": 0.37,
    "rs_pct": 10.9
   },
-  "ACGC.CA": {
-   "support": 13.15,
-   "resistance": 13.98,
+  "MEPA.CA": {
+   "support": 1.27,
+   "resistance": 1.42,
    "pivot": {
-    "p": 13.463,
-    "r1": 14.117,
-    "s1": 12.947
+    "p": 1.227,
+    "r1": 1.253,
+    "s1": 1.173
    },
-   "poc": 13.503,
-   "beta": 0.88,
-   "rs_pct": 0.9
+   "poc": 1.245,
+   "beta": 1.92,
+   "rs_pct": -13.9
   },
-  "GOUR.CA": {
-   "support": 12.8,
-   "resistance": 13.23,
+  "AFDI.CA": {
+   "support": 47.7,
+   "resistance": 48.47,
    "pivot": {
-    "p": 12.937,
-    "r1": 13.813,
-    "s1": 11.913
+    "p": 47.497,
+    "r1": 49.593,
+    "s1": 44.593
    },
-   "poc": 15.928,
-   "beta": 1.31,
-   "rs_pct": -10.6
+   "poc": 52.077,
+   "beta": 1.34,
+   "rs_pct": -0.9
   },
-  "ICFC.CA": {
-   "support": 25.9,
-   "resistance": 31.0,
+  "AIDC.CA": {
+   "support": 0.486,
+   "resistance": 0.543,
    "pivot": {
-    "p": 27.403,
-    "r1": 28.907,
-    "s1": 25.307
+    "p": 0.507,
+    "r1": 0.529,
+    "s1": 0.472
    },
-   "poc": 26.307,
-   "beta": 1.9,
-   "rs_pct": 38.6
-  },
-  "MOIN.CA": {
-   "support": 25.7,
-   "resistance": 31.47,
-   "pivot": {
-    "p": 26.227,
-    "r1": 27.563,
-    "s1": 23.973
-   },
-   "poc": 31.72,
-   "beta": 1.43,
-   "rs_pct": -19.8
+   "poc": 0.55,
+   "beta": 2.16,
+   "rs_pct": -16.3
   },
   "UNIP.CA": {
    "support": 0.296,
@@ -9329,29 +9317,41 @@
    "beta": 1.64,
    "rs_pct": -1.3
   },
-  "AFDI.CA": {
-   "support": 47.7,
-   "resistance": 48.47,
+  "MOIN.CA": {
+   "support": 25.7,
+   "resistance": 31.47,
    "pivot": {
-    "p": 47.497,
-    "r1": 49.593,
-    "s1": 44.593
+    "p": 26.227,
+    "r1": 27.563,
+    "s1": 23.973
    },
-   "poc": 52.077,
-   "beta": 1.34,
-   "rs_pct": -0.9
+   "poc": 31.72,
+   "beta": 1.43,
+   "rs_pct": -19.8
   },
-  "TWSA.CA": {
-   "support": 7.05,
-   "resistance": 10.14,
+  "ICFC.CA": {
+   "support": 25.9,
+   "resistance": 31.0,
    "pivot": {
-    "p": 7.193,
-    "r1": 8.687,
-    "s1": 6.297
+    "p": 27.403,
+    "r1": 28.907,
+    "s1": 25.307
    },
-   "poc": 8.03,
-   "beta": 1.57,
-   "rs_pct": 18.2
+   "poc": 26.307,
+   "beta": 1.9,
+   "rs_pct": 38.6
+  },
+  "SPMD.CA": {
+   "support": 0.31,
+   "resistance": 0.319,
+   "pivot": {
+    "p": 0.31,
+    "r1": 0.319,
+    "s1": 0.29
+   },
+   "poc": 0.337,
+   "beta": 1.48,
+   "rs_pct": -12.0
   }
  },
  "market_extra": {
@@ -12457,14 +12457,6 @@
    "at": 0,
    "title": "اخرج من: SNFC",
    "body": "وصل الهدف عند 12.44 (+5.34%). لو ما حطيتش أمر بيع عند الهدف، بيع دلوقتي."
-  },
-  {
-   "id": "decision:fd7214bae9",
-   "type": "entry",
-   "symbol": "",
-   "at": 0,
-   "title": "🔔 قرار اليوم اتحدث",
-   "body": "قرار اليوم بقى: مفيش صفقات. الانتظار أحسن دلوقتي."
   },
   {
    "id": "brief:2026-12-24",
