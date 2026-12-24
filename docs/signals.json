@@ -1,6 +1,6 @@
 {
- "version": "2.55.1",
- "generated_at": "2026-12-24T21:03:03Z",
+ "version": "2.56.0",
+ "generated_at": "2026-12-24T23:09:54Z",
  "provider": "yahoo",
  "validated": true,
  "mode": "live",
@@ -37,10 +37,10 @@
    "RUBX.CA 2026-12-10 x5/8",
    "UNIP.CA 2025-09-16 x1/3"
   ],
-  "stale_days": 0,
+  "stale_days": 1,
   "stale_sessions": 0,
   "source_check": {
-   "compared": 0,
+   "compared": 24,
    "mismatch": [],
    "tol_pct": 2.0,
    "blocked": 0
@@ -9184,66 +9184,6 @@
   ]
  },
  "levels": {
-  "AIDC.CA": {
-   "support": 0.486,
-   "resistance": 0.543,
-   "pivot": {
-    "p": 0.507,
-    "r1": 0.529,
-    "s1": 0.472
-   },
-   "poc": 0.55,
-   "beta": 2.16,
-   "rs_pct": -16.3
-  },
-  "ICFC.CA": {
-   "support": 25.9,
-   "resistance": 31.0,
-   "pivot": {
-    "p": 27.403,
-    "r1": 28.907,
-    "s1": 25.307
-   },
-   "poc": 26.307,
-   "beta": 1.9,
-   "rs_pct": 38.6
-  },
-  "MOIN.CA": {
-   "support": 25.7,
-   "resistance": 31.47,
-   "pivot": {
-    "p": 26.227,
-    "r1": 27.563,
-    "s1": 23.973
-   },
-   "poc": 31.72,
-   "beta": 1.43,
-   "rs_pct": -19.8
-  },
-  "ELEC.CA": {
-   "support": 1.51,
-   "resistance": 1.6,
-   "pivot": {
-    "p": 1.527,
-    "r1": 1.593,
-    "s1": 1.453
-   },
-   "poc": 1.803,
-   "beta": 1.88,
-   "rs_pct": -11.0
-  },
-  "ACGC.CA": {
-   "support": 13.15,
-   "resistance": 13.98,
-   "pivot": {
-    "p": 13.463,
-    "r1": 14.117,
-    "s1": 12.947
-   },
-   "poc": 13.503,
-   "beta": 0.88,
-   "rs_pct": 0.9
-  },
   "UNIP.CA": {
    "support": 0.296,
    "resistance": 0.312,
@@ -9256,18 +9196,6 @@
    "beta": 1.92,
    "rs_pct": -1.4
   },
-  "GOUR.CA": {
-   "support": 12.8,
-   "resistance": 13.23,
-   "pivot": {
-    "p": 12.937,
-    "r1": 13.813,
-    "s1": 11.913
-   },
-   "poc": 15.928,
-   "beta": 1.31,
-   "rs_pct": -10.6
-  },
   "EFID.CA": {
    "support": 20.77,
    "resistance": 28.2,
@@ -9279,42 +9207,6 @@
    "poc": 21.473,
    "beta": 1.23,
    "rs_pct": 21.0
-  },
-  "SPMD.CA": {
-   "support": 0.31,
-   "resistance": 0.319,
-   "pivot": {
-    "p": 0.31,
-    "r1": 0.319,
-    "s1": 0.29
-   },
-   "poc": 0.337,
-   "beta": 1.48,
-   "rs_pct": -12.0
-  },
-  "TWSA.CA": {
-   "support": 7.05,
-   "resistance": 10.14,
-   "pivot": {
-    "p": 7.193,
-    "r1": 8.687,
-    "s1": 6.297
-   },
-   "poc": 8.03,
-   "beta": 1.57,
-   "rs_pct": 18.2
-  },
-  "AFDI.CA": {
-   "support": 47.7,
-   "resistance": 48.47,
-   "pivot": {
-    "p": 47.497,
-    "r1": 49.593,
-    "s1": 44.593
-   },
-   "poc": 52.077,
-   "beta": 1.34,
-   "rs_pct": -0.9
   },
   "MEPA.CA": {
    "support": 1.27,
@@ -9340,17 +9232,77 @@
    "beta": 0.97,
    "rs_pct": 13.3
   },
-  "SNFC.CA": {
-   "support": 11.72,
-   "resistance": 12.37,
+  "SPMD.CA": {
+   "support": 0.31,
+   "resistance": 0.319,
    "pivot": {
-    "p": 12.173,
-    "r1": 12.627,
-    "s1": 11.907
+    "p": 0.31,
+    "r1": 0.319,
+    "s1": 0.29
    },
-   "poc": 11.243,
-   "beta": 0.37,
-   "rs_pct": 10.9
+   "poc": 0.337,
+   "beta": 1.48,
+   "rs_pct": -12.0
+  },
+  "GOUR.CA": {
+   "support": 12.8,
+   "resistance": 13.23,
+   "pivot": {
+    "p": 12.937,
+    "r1": 13.813,
+    "s1": 11.913
+   },
+   "poc": 15.928,
+   "beta": 1.31,
+   "rs_pct": -10.6
+  },
+  "ICFC.CA": {
+   "support": 25.9,
+   "resistance": 31.0,
+   "pivot": {
+    "p": 27.403,
+    "r1": 28.907,
+    "s1": 25.307
+   },
+   "poc": 26.307,
+   "beta": 1.9,
+   "rs_pct": 38.6
+  },
+  "AIDC.CA": {
+   "support": 0.486,
+   "resistance": 0.543,
+   "pivot": {
+    "p": 0.507,
+    "r1": 0.529,
+    "s1": 0.472
+   },
+   "poc": 0.55,
+   "beta": 2.16,
+   "rs_pct": -16.3
+  },
+  "ELEC.CA": {
+   "support": 1.51,
+   "resistance": 1.6,
+   "pivot": {
+    "p": 1.527,
+    "r1": 1.593,
+    "s1": 1.453
+   },
+   "poc": 1.803,
+   "beta": 1.88,
+   "rs_pct": -11.0
+  },
+  "MOIN.CA": {
+   "support": 25.7,
+   "resistance": 31.47,
+   "pivot": {
+    "p": 26.227,
+    "r1": 27.563,
+    "s1": 23.973
+   },
+   "poc": 31.72,
+   "beta": 1.43,
+   "rs_pct": -19.8
   },
   "RAYA.CA": {
    "support": 5.72,
@@ -9363,6 +9315,54 @@
    "poc": 6.2,
    "beta": 1.64,
    "rs_pct": -1.3
+  },
+  "SNFC.CA": {
+   "support": 11.72,
+   "resistance": 12.37,
+   "pivot": {
+    "p": 12.173,
+    "r1": 12.627,
+    "s1": 11.907
+   },
+   "poc": 11.243,
+   "beta": 0.37,
+   "rs_pct": 10.9
+  },
+  "AFDI.CA": {
+   "support": 47.7,
+   "resistance": 48.47,
+   "pivot": {
+    "p": 47.497,
+    "r1": 49.593,
+    "s1": 44.593
+   },
+   "poc": 52.077,
+   "beta": 1.34,
+   "rs_pct": -0.9
+  },
+  "TWSA.CA": {
+   "support": 7.05,
+   "resistance": 10.14,
+   "pivot": {
+    "p": 7.193,
+    "r1": 8.687,
+    "s1": 6.297
+   },
+   "poc": 8.03,
+   "beta": 1.57,
+   "rs_pct": 18.2
+  },
+  "ACGC.CA": {
+   "support": 13.15,
+   "resistance": 13.98,
+   "pivot": {
+    "p": 13.463,
+    "r1": 14.117,
+    "s1": 12.947
+   },
+   "poc": 13.503,
+   "beta": 0.88,
+   "rs_pct": 0.9
   }
  },
  "market_extra": {
@@ -10886,7 +10886,7 @@
       "score": 0.8,
       "summary": "إيديتا وقعت اتفاقية تصنيع جديدة مع فيوتشر فودز عشان توسع إنتاجها في قطاع المقرمشات.",
       "date": "2026-12-23",
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 49,
      "conf_ref": 44,
@@ -10999,9 +10999,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أي أخبار جديدة مؤثرة على السهم خلال الفترة اللي فاتت.",
+      "summary": "مفيش أخبار جديدة الفترة دي.",
       "date": null,
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11325,12 +11325,12 @@
       "real_cost": true
      },
      "news": {
-      "score": 0.0,
-      "summary": "مفيش أي أخبار جديدة مؤثرة على السهم خلال الفترة اللي فاتت.",
-      "date": null,
-      "at": "2026-12-24T18:35:08+00:00"
+      "score": 0.1,
+      "summary": "تم نشر مستويات الدعم والمقاومة الخاصة بسهم الدولية للأسمدة والكيماويات.",
+      "date": "2026-12-22",
+      "at": "2026-12-24T23:09:54+00:00"
      },
-     "conf": 43,
+     "conf": 44,
      "conf_ref": 44,
      "conf_real": true,
      "beats_pct": 16,
@@ -11350,8 +11350,10 @@
       "أغلب السوق هابط"
      ],
      "conf_base": 43,
-     "conf_notes": [],
-     "conf_rank": 44,
+     "conf_notes": [
+      "+1 الأخبار"
+     ],
+     "conf_rank": 45,
      "committee": {
       "votes": [
        {
@@ -11435,9 +11437,9 @@
      },
      "news": {
       "score": 0.1,
-      "summary": "نزلت تقديرات مالية جديدة للشركة على موقع مباشر من غير تفاصيل جوهرية.",
+      "summary": "ظهرت تقديرات جديدة تخص سهم ارابيا للاستثمار والتنمية.",
       "date": "2026-12-22",
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 44,
      "conf_ref": 44,
@@ -11752,9 +11754,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أي أخبار جديدة مؤثرة على السهم خلال الفترة اللي فاتت.",
+      "summary": "مفيش أخبار جديدة الفترة دي.",
       "date": null,
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11863,9 +11865,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أي أخبار جديدة مؤثرة على السهم خلال الفترة اللي فاتت.",
+      "summary": "مفيش أخبار جديدة الفترة دي.",
       "date": null,
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -11973,9 +11975,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أي أخبار جديدة مؤثرة على السهم خلال الفترة اللي فاتت.",
+      "summary": "مفيش أخبار جديدة الفترة دي.",
       "date": null,
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -12181,9 +12183,9 @@
      },
      "news": {
       "score": 0.0,
-      "summary": "مفيش أي أخبار جديدة مؤثرة على السهم خلال الفترة اللي فاتت.",
+      "summary": "مفيش أخبار جديدة الفترة دي.",
       "date": null,
-      "at": "2026-12-24T18:35:08+00:00"
+      "at": "2026-12-24T23:09:54+00:00"
      },
      "conf": 43,
      "conf_ref": 44,
@@ -12733,50 +12735,34 @@
  },
  "picks": [],
  "errors": [
-  "ACAP.CA: from TradingView (519 bars)",
-  "ACTF.CA: from TradingView (519 bars)",
-  "AIDC.CA: from TradingView (338 bars)",
-  "AIH.CA: from TradingView (519 bars)",
-  "AMII.CA: from TradingView (519 bars)",
-  "BONY.CA: from TradingView (351 bars)",
-  "BQDC.CA: from TradingView (519 bars)",
-  "CPME.CA: from TradingView (200 bars)",
-  "CRST.CA: from TradingView (519 bars)",
-  "GGRN.CA: from TradingView (446 bars)",
-  "GOUR.CA: from TradingView (212 bars)",
-  "GPIM.CA: from TradingView (519 bars)",
-  "GTWL.CA: from TradingView (519 bars)",
-  "KORA.CA: from TradingView (135 bars)",
-  "KRDI.CA: from TradingView (519 bars)",
-  "NARE.CA: from TradingView (519 bars)",
-  "PHGC.CA: from TradingView (519 bars)",
-  "QNBE.CA: from TradingView (519 bars)",
-  "TANM.CA: from TradingView (519 bars)",
-  "TAQA.CA: from TradingView (519 bars)",
-  "TWSA.CA: from TradingView (272 bars)",
-  "TYCN.CA: from TradingView (519 bars)",
-  "VALU.CA: from TradingView (369 bars)",
-  "VLMRA.CA: from TradingView (519 bars)",
-  "today's bar from TradingView for 169 stocks (Yahoo not out yet)"
+  "ACAP.CA: from TradingView (520 bars)",
+  "ACTF.CA: from TradingView (520 bars)",
+  "AIDC.CA: from TradingView (339 bars)",
+  "AIH.CA: from TradingView (520 bars)",
+  "AMII.CA: from TradingView (520 bars)",
+  "BONY.CA: from TradingView (352 bars)",
+  "BQDC.CA: from TradingView (520 bars)",
+  "CPME.CA: from TradingView (201 bars)",
+  "CRST.CA: from TradingView (520 bars)",
+  "GGRN.CA: from TradingView (447 bars)",
+  "GOUR.CA: from TradingView (213 bars)",
+  "GPIM.CA: from TradingView (520 bars)",
+  "GTWL.CA: from TradingView (520 bars)",
+  "KORA.CA: from TradingView (136 bars)",
+  "KRDI.CA: from TradingView (520 bars)",
+  "NARE.CA: from TradingView (520 bars)",
+  "PHGC.CA: from TradingView (520 bars)",
+  "QNBE.CA: from TradingView (520 bars)",
+  "TANM.CA: from TradingView (520 bars)",
+  "TAQA.CA: from TradingView (520 bars)",
+  "TWSA.CA: from TradingView (273 bars)",
+  "TYCN.CA: from TradingView (520 bars)",
+  "VALU.CA: from TradingView (370 bars)",
+  "VLMRA.CA: from TradingView (520 bars)",
+  "today's bar from TradingView for 145 stocks (Yahoo not out yet)"
  ],
  "kb_date": "2026-12-24T20:52:18Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
- "desk": {
-  "picks": {
-   "days": 0,
-   "avg_excess_pct": null,
-   "beat_pool_pct": null,
-   "t": null
-  },
-  "system": {
-   "days": 0,
-   "avg_excess_pct": null,
-   "beat_pool_pct": null,
-   "t": null
-  },
-  "empty_days": 8,
-  "pending": 10
- },
  "pushed": 0,
  "teach_private": false
 }
