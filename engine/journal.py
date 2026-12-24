@@ -1,6 +1,7 @@
 """Paper-trading journal: every FINAL executive decision is recorded, then followed with real prices
 using exactly the backtest's rules: enter at the next open unless it opens above entry_max,
 exit at the stop or target (a gap through either fills at the open) or after 10 sessions."""
+import math
 import datetime as dt
 import pandas as pd
 from .strategy import FEE_PCT_PER_SIDE
@@ -300,10 +301,16 @@ def drift(journal, bt_trades):
     bt = [t["r"] for t in (bt_trades or []) if t.get("r") is not None]
     out = {"n": len(rets), "min_trades": DRIFT_MIN_TRADES, "live_mean": round(sum(rets) / len(rets), 2) if rets else None,
            "bt_mean": round(sum(bt) / len(bt), 2) if bt else None, "z": None, "status": "collecting", "pause": False}
-    if len(bt) < 30 or len(rets) < DRIFT_MIN_TRADES:
+    if len(bt) < 30:
         return out
     m = sum(bt) / len(bt)
     sd = (sum((x - m) ** 2 for x in bt) / (len(bt) - 1)) ** 0.5
+    # 2.52.4, information only: how many closed trades a record needs before an average as good as the
+    # backtest's would sit 2 standard errors above zero (a minimum track record length on the trade scale).
+    # It changes no rule; it says how far a small paper record is from proving anything.
+    out["trades_to_tell"] = (min(9999, math.ceil((2 * sd / m) ** 2)) if m > 0 else None) if sd > 0 else None
+    if len(rets) < DRIFT_MIN_TRADES:
+        return out
     z = (out["live_mean"] - m) / (sd / len(rets) ** 0.5) if sd > 0 else 0.0
     out["z"] = round(z, 2)
     prev = journal.get("drift_pause", False)

@@ -782,6 +782,9 @@ def test_drift_monitor_pauses_and_recovers():
     assert not d2["pause"]
     few = jr.drift({"positions": [{"status": "loss", "ret": -5}] * 3}, bt)
     assert few["status"] == "collecting" and not few["pause"]
+    # mean +0.5, sd ~2.5 -> (2*2.5/0.5)^2 = 100 trades before a backtest-like average is 2 SE above zero
+    assert 95 <= few["trades_to_tell"] <= 105
+    assert jr.drift({"positions": []}, [{"r": x} for x in ([1.0, -2.0] * 20)])["trades_to_tell"] is None
 
 
 def test_push_alerts_dedupes_and_waits_for_due_time(monkeypatch=None):
