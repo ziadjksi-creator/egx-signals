@@ -76,6 +76,13 @@ CFG_250_GBM = {"max_iter": 200, "learning_rate": 0.05, "max_depth": 4, "min_samp
 # top 10's margin over the average stock 0.90% -> 1.13% per 5 sessions, better in all 8 years. The ranges and the
 # chances are then fitted on the blended ranking, the same way as before.
 BLEND1 = 0.5
+# 2.53 (on trial, not in CFG yet): the 5-session and month forecasts learned by LightGBM with extremely randomised splits (extra_trees), the
+# same tree sizes and rounds as before. Judged walk-forward 2019-2026 on years never trained on, against the scikit-learn
+# trees in the same run (tools/lab_lgbm*.py, 24 Dec): 5 sessions IC 0.125 -> 0.132, better in all 8 years, top-10 margin
+# 1.09% -> 1.16%, better in 6; month IC 0.109 -> 0.122, better in all 8, top-10 margin 1.78% -> 2.32%, better in all 8.
+# Plain LightGBM was a tie and row bagging was worse, so neither is used. The next-day model stays on the scikit-learn
+# trees: LightGBM tied on its ranking and was worse on the daily list after fees (5 good years of 8 instead of 6).
+LGBM_H = {"kinds": ("lin", "lgbm"), "lgbm": {"extra_trees": True}}
 CFG = {"target": "rank", "half_life": 2.0, "extra": True, "bag": 3, "blend1": BLEND1,
        "gbm": {"max_iter": 400, "learning_rate": 0.03, "max_depth": None, "max_leaf_nodes": 63, "min_samples_leaf": 400,
                "l2_regularization": 2.0, "max_features": 0.6},
@@ -616,7 +623,7 @@ def _metrics(te, h, fee_rt_pct):
     }
 
 
-def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRST_YEAR, flow=False, keep=None, cfg=None):
+def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, flow=False, keep=None, cfg=None):
     """Walk-forward for both horizons and both learners. Returns (model, report). cfg: the training setup (CFG)."""
     X = nextday.features(frames) if X is None else X
     X = add_targets(X, frames)
@@ -637,7 +644,9 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
         rc = _ret_col(h)
         hrep = {}
         best = None
-        for kind in kinds:
+        ch1 = (rep["horizons"].get("1") or {}).get("chosen")
+        for kind in (kinds or tuple(_CFG.get("kinds") or ("lin", "gbm"))):
+            bk = kind if kind in s1_all else ch1   # 2.53.0: the 5-session model blends with the served next-day model
             parts, prev_map = [], None
             for yr in [years[0] - 1] + years:
                 start = pd.Timestamp(f"{yr}-01-01")
@@ -650,8 +659,8 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
                 s = predict(m, te[cols(_FLOW)].to_numpy())
                 if h == 1:
                     s1_all.setdefault(kind, []).append(pd.Series(s, index=te.index))
-                elif h == 5 and _CFG.get("blend1") and s1_all.get(kind):
-                    s = blend_scores(s, pd.concat(s1_all[kind]).reindex(te.index).to_numpy(), te.index.get_level_values("date"), _CFG["blend1"])
+                elif h == 5 and _CFG.get("blend1") and s1_all.get(bk):
+                    s = blend_scores(s, pd.concat(s1_all[bk]).reindex(te.index).to_numpy(), te.index.get_level_values("date"), _CFG["blend1"])
                 if prev_map is not None and yr >= years[0]:
                     qs, up = apply_map(prev_map, s)
                     trn = X[(dates < start) & X[rc].notna()]
@@ -699,7 +708,8 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=("lin", "gbm"), first_year=FIRS
             hrep[k].pop("_res", None)
         model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1)), "edge": ed,
                                      "res": res if ed else None, "kind": best,
-                                     "blend1": (_CFG.get("blend1") or 0) if (h == 5 and s1_all.get(best)) else 0}
+                                     "blend1": (_CFG.get("blend1") or 0) if (h == 5 and s1_all.get(best if best in s1_all else ch1)) else 0,
+                                     "blend_kind": best if best in s1_all else ch1}
         hrep["chosen"] = best
         rep["horizons"][str(h)] = hrep
     _CFG = base
@@ -769,7 +779,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         if h == 5:
             why = explain(hm["model"], A, sc, fc)
         h1m = model["horizons"].get("1") or {}
-        if h == 5 and hm.get("blend1") and h1m.get("model") and h1m.get("kind", hm.get("kind")) == hm.get("kind"):
+        if h == 5 and hm.get("blend1") and h1m.get("model") and h1m.get("kind", hm.get("kind")) == hm.get("blend_kind", hm.get("kind")):
             d0 = pd.Index([last] * len(sc))
             sc = blend_scores(sc, predict(h1m["model"], A), d0, hm["blend1"])
         qs, up = apply_map(hm["map"], sc)
