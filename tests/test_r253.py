@@ -93,3 +93,14 @@ def test_lightgbm_trees_match_the_library_and_run_without_it():
     assert np.abs(fc.predict(m, A) - ref).max() < 1e-4
     assert m["kind"] == "gbm" and m["lib"] == "lightgbm"
     json.dumps(m)
+
+
+def test_myfield_and_followed_forecasts_carry_the_same_answer():
+    """2.54.0: فيلدي's two picks and every followed forecast show tonight's reading in the box's own words."""
+    assert "${mfDo(x)}" in HTML and "${t.r5?'':trkNow(t.s)}" in HTML
+    for fn in ("function mfDo(x){", "function trkNow(s){"):
+        seg = HTML[HTML.index(fn):HTML.index("\n", HTML.index(fn) + 200)]
+        assert "sigKind(" in seg and "fcConf(" in seg and "doVerdict(" in seg
+    assert "في السوق الهابط" in HTML and "S.bear" in HTML
+    body = HTML[HTML.index("async function renderFC(){"):]
+    assert body.index('id="fcQ"') < body.index("${dm?'':fcTruth(h)}")   # the list comes before the proof

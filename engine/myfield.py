@@ -10,12 +10,16 @@ import numpy as np
 
 STUDY = {
     "rule": "الأول والتاني في ترتيب توقع الخمس جلسات",
-    "years": "2019-2026", "days": 1871, "pos_years": 8, "of_years": 8,
-    "main": {"x5": 2.28, "beat5": 56.8, "up5": 55.3, "bad5": 12.4, "x1": 1.07, "beat1": 57.7},
-    "backup": {"x5": 1.55, "beat5": 54.9, "up5": 56.4, "bad5": 11.0, "x1": 0.79, "beat1": 54.0},
+    "years": "2019-2026", "days": 1877, "pos_years": 8, "of_years": 8,
+    # 2.54.0: re-judged on the 5-session forecast's LightGBM trees (tools/lab_myfield2.py, 24 Dec); x1/beat1/up5 are from
+    # the 2.39 study (the next-day numbers did not change, the next-day model is the same)
+    "main": {"x5": 2.23, "beat5": 58.0, "up5": 55.3, "bad5": 12.1, "x1": 1.07, "beat1": 57.7},
+    "backup": {"x5": 1.85, "beat5": 54.9, "up5": 56.4, "bad5": 11.0, "x1": 0.79, "beat1": 54.0},
+    # the same pick on days the market (all stocks, equal weight) was under its 50-session average: 540 of 1,877 days
+    "bear": {"days": 540, "x5": 1.58, "beat5": 59.6, "bad5": 15.4, "pos_years": 8},
     "tried": ["ترتيب الخمس جلسات بس (اللي اتختار)", "مع شرط سيولة عالية", "مع شرط توقع بكرة", "جمع ترتيب بكرة والخمس جلسات",
-              "مع استبعاد الأسهم العنيفة"],
-    "source": "tools/lab_myfield.py",
+              "مع استبعاد الأسهم العنيفة", "إنه يفضل على نفس السهم طول ما هو في أعلى 5 (أقل تغيير بس أقل مكسب)"],
+    "source": "tools/lab_myfield.py, tools/lab_myfield2.py",
 }
 KEEP_DAYS = 160
 
