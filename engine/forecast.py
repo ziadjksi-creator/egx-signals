@@ -248,7 +248,72 @@ def predict(m, A):
     return _tree_predict(m["boost"], A)
 
 
-LEARNERS = {"lin": fit_lin, "gbm": fit_gbm}
+# 2.53 (lab, 24 Dec): LightGBM as a second tree learner, approved by the user on 24 Dec. Its trees are copied into the
+# same plain JSON node lists as the scikit-learn ones, so the page, the model file and predict() are unchanged and a
+# model file never holds code. Only used where it beats the scikit-learn trees on unseen years (see LGBM_USE).
+LGBM_MAP = {"max_iter": "n_estimators", "learning_rate": "learning_rate", "max_leaf_nodes": "num_leaves",
+            "min_samples_leaf": "min_child_samples", "l2_regularization": "reg_lambda", "max_features": "feature_fraction_bynode"}
+
+
+def lgbm_params(g, extra=None):
+    """The scikit-learn setup translated to LightGBM's names, plus LightGBM-only options (extra)."""
+    p = {LGBM_MAP[k]: v for k, v in g.items() if k in LGBM_MAP and v is not None}
+    if g.get("max_depth"):
+        p["max_depth"] = int(g["max_depth"])
+        p.setdefault("num_leaves", 2 ** int(g["max_depth"]))
+    p.setdefault("num_leaves", 31)
+    p.update({"verbose": -1, "n_jobs": -1, "deterministic": True, "force_row_wise": True, "use_missing": True,
+              "zero_as_missing": False})
+    p.update(extra or {})
+    return p
+
+
+def _lgbm_tree(ts):
+    """One LightGBM tree (dump_model's nested dict) as flat node lists in the scikit-learn layout, root first."""
+    T = {k: [] for k in ("value", "feature_idx", "num_threshold", "missing_go_to_left", "left", "right", "is_leaf")}
+
+    def add(n):
+        i = len(T["value"])
+        for k in T:
+            T[k].append(0)
+        if "leaf_index" in n or "split_feature" not in n:
+            T["value"][i], T["is_leaf"][i] = float(n.get("leaf_value", 0.0)), 1
+            return i
+        if n.get("decision_type", "<=") != "<=":
+            raise ValueError("categorical split")
+        T["feature_idx"][i], T["num_threshold"][i] = int(n["split_feature"]), float(n["threshold"])
+        # NaN goes the default way only when the split learned a missing direction; otherwise LightGBM treats it as 0
+        T["missing_go_to_left"][i] = int(bool(n.get("default_left", True))) if n.get("missing_type") == "NaN" \
+            else int(0.0 <= float(n["threshold"]))
+        T["left"][i] = add(n["left_child"])
+        T["right"][i] = add(n["right_child"])
+        return i
+    add(ts)
+    return T
+
+
+def export_lgbm(booster):
+    d = booster.dump_model()
+    return {"base": 0.0, "trees": [_lgbm_tree(t["tree_structure"]) for t in d["tree_info"]]}
+
+
+def fit_lgbm(A, y, w=None):
+    """A team of `bag` LightGBM models (different seeds), averaged and stored like fit_gbm's team."""
+    import lightgbm as lgb
+    n = int(_CFG.get("bag", 1))
+    base, trees = 0.0, []
+    for seed in range(n):
+        p = lgbm_params(_CFG["gbm"], {**(_CFG.get("lgbm") or {}), "random_state": seed + int(_CFG.get("seed0", 0))})
+        m = lgb.LGBMRegressor(**p).fit(A, y, sample_weight=w)
+        b = export_lgbm(m.booster_)
+        base += b["base"] / n
+        for t in b["trees"]:
+            t["value"] = [v / n for v in t["value"]]
+            trees.append(t)
+    return {"kind": "gbm", "boost": _compact({"base": base, "trees": trees}), "lib": "lightgbm"}
+
+
+LEARNERS = {"lin": fit_lin, "gbm": fit_gbm, "lgbm": fit_lgbm}
 
 
 def _train(X, h, end, kind):
