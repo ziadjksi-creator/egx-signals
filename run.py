@@ -812,6 +812,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                           ensure_ascii=False, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         errors.append(f"hist.json: {type(e).__name__}: {str(e)[:80]}")
+    try:  # 2.64: highs, lows and volume for the candles; only once the session is over, so the file changes once a day
+        op = os.path.join(out_dir, "ohlc.json")
+        if session == "closed" or not os.path.exists(op):
+            with open(op, "w", encoding="utf-8") as f:
+                safejson.dump({"bar_date": bar_date, "stocks": stock_view.ohlc(dfs)}, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"ohlc.json: {type(e).__name__}: {str(e)[:80]}")
     mom_now = None
     try:  # the monthly strategy's current ranking (it trades once a month; the page shows what it would hold)
         sts = []

@@ -22,7 +22,7 @@ def _node(js):
 
 def test_chart_levels_are_wired_into_drawpx():
     body = _slice("function drawPx(s){", "\n/* 2.5.0")
-    for k in ("pxCandles(SV)", "pxFib(mn,mx,up)", "pxLvBox(SV,lvOn,mn,mx,up,lab,LV,CD)", "data-pxlv", ".concat(LV.map(z=>z[0]))"):
+    for k in ("pxCandles(SV)", "pxFib(mn,mx,up)", "pxLvBox(SV,lvOn,mn,mx,up,lab,LV,CD)", "data-pxlv", "LV.map(z=>z[0])"):
         assert k in body, k
 
 

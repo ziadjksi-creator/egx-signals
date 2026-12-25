@@ -44,7 +44,7 @@ def test_market_line_and_alike_stocks_on_synthetic_history():
 
 def test_chart_offers_the_market_comparison():
     body = _fn("function drawPx(s){", "\n/* 2.5.0")
-    assert "data-pxmk" in body and "store.get('pxmk','1')" in body and "data-pxsim" in body
+    assert "data-pxmk" in body and "store.get('pxmkt','')" in body and "data-pxsim" in body
 
 
 def test_diversification_box_counts_independent_stocks():

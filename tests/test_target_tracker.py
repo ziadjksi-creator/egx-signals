@@ -18,6 +18,8 @@ def _grab(start, end):
 def test_tracker_log_and_box():
     js = ("const L=v=>`<span class=\"ltr\">${v}</span>`;const f=v=>v==null?'—':(+v).toFixed(2);"
           "const sgp=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%';\n"
+          "const esc=s=>String(s);\n" + _grab("function pxDay(", "function drawPx(").split("\nconst PXCANDLE")[0].split("\n/*")[0] + "\n"
+          + _grab("const MC={}", "/* your account day by day")                 # 2.64: the shared chart engine
           + _grab("function tgtNow(", "function renderReal(){") + """
 let STK={bar_date:'2026-12-21',stocks:{'COMI.CA':{target:132,d:'2026-12-21'},'ETEL.CA':{target:45,d:'2026-12-21'}}};
 const A=[{id:1,sym:'COMI',buy:124,target:130,start:'2026-12-16',tgh:[['2026-12-16',130.4],['2026-12-18',131]]},

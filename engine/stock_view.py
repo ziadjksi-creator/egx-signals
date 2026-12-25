@@ -279,6 +279,23 @@ def rating_backtest(dfs, skip=(), hold=10, since=None):
             "rows": rows, "useful": useful}
 
 
+def ohlc(dfs, n=130):
+    """2.64: the last sessions' open, high, low and volume for the candles in the stock sheet, lined up with the last closes
+    of history() (same sessions, newest last). Volume keeps 3 significant digits. Display data only."""
+    out = {}
+    for s, df in (dfs or {}).items():
+        try:
+            d = df[df["close"].notna()].iloc[-n:]
+        except Exception:  # noqa: BLE001
+            continue
+        if len(d) < 5:
+            continue
+        num = lambda v: None if v != v else round(float(v), 3 if abs(float(v)) < 10 else 2)  # noqa: E731
+        out[s] = {k: [num(v) for v in d[c]] for k, c in (("o", "open"), ("h", "high"), ("l", "low"))}
+        out[s]["v"] = [0 if v != v else int(float(f"{float(v):.3g}")) for v in d["volume"]]
+    return out
+
+
 def history(dfs, n=250):
     """2.44: up to a year of daily closes per stock for the price chart in the stock sheet.
 
