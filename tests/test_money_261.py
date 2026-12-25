@@ -37,8 +37,8 @@ def test_fund_market_and_years():
 
 def test_reading_blocks_fold_and_say_when_buying_is_closed():
     for k in ("mf", "fc", "stk", "nws"):
-        i = PAGE.index("${hFold('" + k + "'")
-        assert "ex.gate_closed)}" in PAGE[i:i + 220], k
+        i = PAGE.index("hFold('" + k + "'")
+        assert "ex.gate_closed)}" in PAGE[i:i + 420], k
     f = PAGE[PAGE.index("function hFold("):PAGE.index("/* the trust page's first screen")]
     assert "الدخول مقفول" in f and "!closed&&" in f
     m = PAGE[PAGE.index("function moneyCard("):PAGE.index("const HFS={}")]

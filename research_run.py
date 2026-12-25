@@ -1085,6 +1085,24 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                     json.dump(nrep, f, ensure_ascii=False, indent=1)
         except Exception as e:  # noqa: BLE001
             errors.append(f"nextday trees: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.65.0 الرئيسية: the ten, their confidence, and the 5-session range learned from how each stock moves (engine/top10.py)
+            from engine import book as _bk, top10
+            HZ = fm.get("horizons") or {}
+            t10, t10s = top10.train(frn, forecast.add_targets(Xn if "Xn" in locals() else nextday.features(frn), frn), fkeep,
+                                    ((HZ.get("1") or {}).get("kind"), (HZ.get("5") or {}).get("kind")))
+            if t10:
+                _bk.save_model(os.path.join(ROOT, "data", "top10_model.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs")
+                               else os.path.join(out_dir, "top10_model.json.gz"), t10)
+                r5 = (frep.get("horizons") or {}).get("5") or {}   # the record beside the range speaks about the range now shown
+                if r5.get("chosen") in r5:
+                    ls = dict(t10s["list"])
+                    cy = ls.pop("cover80_by_year")
+                    r5[r5["chosen"]].update(ls, spread="learned", spread_years=t10s["years"])
+                    for y_, c_ in cy.items():
+                        if y_ in (r5[r5["chosen"]].get("years") or {}):
+                            r5[r5["chosen"]]["years"][y_]["cover80_pct"] = c_
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"top10: {type(e).__name__}: {str(e)[:80]}")
         fkeep = None
         try:   # 2.62.0 دفتر التوقع: tonight's model for the paper account (engine/book.py), aimed at a price a person can get
             from engine import book

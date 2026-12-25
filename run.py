@@ -896,6 +896,17 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 mk_now = forecast.market_now(fresh) if fresh else None
             except Exception:  # noqa: BLE001
                 mk_now = None
+            try:   # 2.65.0 الرئيسية: the ten best to enter, their confidence and prices, booked and judged (engine/top10.py). It also
+                # gives every stock's 5-session range its learned spread, so every page shows one and the same range
+                from engine import book as _bk, top10
+                tmodel = _bk.load_model(os.path.join(ROOT, "data", "top10_model.json.gz") if out_dir == DOCS else os.path.join(out_dir, "top10_model.json.gz"))
+                tpath = os.path.join(out_dir, "top10.json")
+                if tmodel:
+                    tst = top10.update(_load_json(tpath), bar_date, fresh, fp_, tmodel, (mk_now or {}).get("on"), dfs)
+                    with open(tpath, "w", encoding="utf-8") as f:
+                        json.dump(tst, f, ensure_ascii=False, separators=(",", ":"))
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"top10: {type(e).__name__}: {str(e)[:80]}")
             fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated"),
                                               on=(mk_now or {}).get("on") if fp_ else None,
                                               on_b=(mk_now or {}).get("b_on") if fp_ else None), dfs)

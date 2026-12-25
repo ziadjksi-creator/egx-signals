@@ -17,7 +17,7 @@ def _grab(start, end):
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")
 def test_live_gap_line():
     js = ("const L=v=>`<span class=\"ltr\">${v}</span>`;const num=n=>String(n);"
-          + _grab("const t10=", "function fcUpRel(") + _grab("const UPCAL=", "/* 2.12.0: when the real record") + """
+          + _grab("const t10=p", "function fcUpRel(") + _grab("const UPCAL=", "/* 2.12.0: when the real record") + """
 let FC={live:{up1_said:43.7,up1_real:31.0,up1_n:213},day:{mkt:{vs_ma_pct:-6.5,ma:50}}};
 const a=fcUpLive('1');FC.live.up1_n=30;const b=fcUpLive('1');FC.live={up1_said:42,up1_real:40,up1_n:900};const c=fcUpLive('1');
 FC.live={up1_said:30,up1_real:40,up1_n:300};FC.day.mkt.vs_ma_pct=2;const d=fcUpLive('1');
