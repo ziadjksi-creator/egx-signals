@@ -751,7 +751,7 @@
   "picks": [
    {
     "s": "AMER.CA",
-    "score": 0.2096,
+    "score": 0.2039,
     "chance_pct": 15.7,
     "base_pct": 5.33,
     "avg_next_pct": 0.44,
@@ -761,27 +761,39 @@
      "vol_x": 2.5,
      "rsi": 50.0,
      "d_hi20": -11.5
-    },
-    "booked_pct": 13.9
+    }
    },
    {
     "s": "COSG.CA",
-    "score": 0.1563,
-    "chance_pct": 14.1,
+    "score": 0.1553,
+    "chance_pct": 12.0,
     "base_pct": 5.33,
-    "avg_next_pct": 0.35,
-    "avg_open_close_pct": -0.35,
+    "avg_next_pct": 0.14,
+    "avg_open_close_pct": -0.39,
     "why": {
      "r1": -0.6,
      "vol_x": 5.7,
      "rsi": 73.0,
      "d_hi20": -6.4
-    },
-    "booked_pct": 12.7
+    }
+   },
+   {
+    "s": "MOIN.CA",
+    "score": 0.1475,
+    "chance_pct": 12.0,
+    "base_pct": 5.33,
+    "avg_next_pct": 0.14,
+    "avg_open_close_pct": -0.39,
+    "why": {
+     "r1": 7.4,
+     "vol_x": 14.8,
+     "rsi": 45.0,
+     "d_hi20": -18.9
+    }
    },
    {
     "s": "RUBX.CA",
-    "score": 0.1201,
+    "score": 0.1126,
     "chance_pct": 11.6,
     "base_pct": 5.33,
     "avg_next_pct": 0.37,
@@ -791,42 +803,25 @@
      "vol_x": 0.6,
      "rsi": 39.0,
      "d_hi20": -27.5
-    },
-    "booked_pct": 10.0
+    }
    },
    {
     "s": "KABO.CA",
-    "score": 0.1151,
-    "chance_pct": 11.6,
+    "score": 0.1021,
+    "chance_pct": 9.3,
     "base_pct": 5.33,
-    "avg_next_pct": 0.37,
+    "avg_next_pct": 0.26,
     "avg_open_close_pct": -0.29,
     "why": {
      "r1": 3.0,
      "vol_x": 1.0,
      "rsi": 70.0,
      "d_hi20": -1.2
-    },
-    "booked_pct": 10.0
-   },
-   {
-    "s": "SUGR.CA",
-    "score": 0.1032,
-    "chance_pct": 9.3,
-    "base_pct": 5.33,
-    "avg_next_pct": 0.26,
-    "avg_open_close_pct": -0.29,
-    "why": {
-     "r1": 3.5,
-     "vol_x": 2.1,
-     "rsi": 70.0,
-     "d_hi20": -1.5
-    },
-    "booked_pct": 10.0
+    }
    },
    {
     "s": "MPRC.CA",
-    "score": 0.1022,
+    "score": 0.1019,
     "chance_pct": 9.3,
     "base_pct": 5.33,
     "avg_next_pct": 0.26,
@@ -836,12 +831,11 @@
      "vol_x": 0.5,
      "rsi": 41.0,
      "d_hi20": -25.5
-    },
-    "booked_pct": 7.8
+    }
    },
    {
     "s": "TWSA.CA",
-    "score": 0.101,
+    "score": 0.1011,
     "chance_pct": 9.3,
     "base_pct": 5.33,
     "avg_next_pct": 0.26,
@@ -851,29 +845,37 @@
      "vol_x": 1.6,
      "rsi": 78.0,
      "d_hi20": -2.4
-    },
-    "booked_pct": 10.0
+    }
    },
    {
-    "s": "ELSH.CA",
-    "score": 0.0897,
+    "s": "SUGR.CA",
+    "score": 0.0991,
     "chance_pct": 9.3,
     "base_pct": 5.33,
     "avg_next_pct": 0.26,
     "avg_open_close_pct": -0.29,
     "why": {
-     "r1": 3.0,
-     "vol_x": 1.1,
-     "rsi": 54.0,
-     "d_hi20": -6.5
-    },
-    "booked_pct": 10.0
+     "r1": 3.5,
+     "vol_x": 2.1,
+     "rsi": 70.0,
+     "d_hi20": -1.5
+    }
    }
   ],
   "pool": {
    "n": 168,
    "of": 168
-  }
+  },
+  "booked": [
+   "AMER.CA",
+   "COSG.CA",
+   "RUBX.CA",
+   "KABO.CA",
+   "SUGR.CA",
+   "ELSH.CA",
+   "TWSA.CA",
+   "MPRC.CA"
+  ]
  },
  "study": {
   "trained_until": "2026-12-23",
