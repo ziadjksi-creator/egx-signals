@@ -293,6 +293,7 @@ def ohlc(dfs, n=130):
         num = lambda v: None if v != v else round(float(v), 3 if abs(float(v)) < 10 else 2)  # noqa: E731
         out[s] = {k: [num(v) for v in d[c]] for k, c in (("o", "open"), ("h", "high"), ("l", "low"))}
         out[s]["v"] = [0 if v != v else int(float(f"{float(v):.3g}")) for v in d["volume"]]
+        out[s]["d"] = str(pd.to_datetime(d.index[-1]))[:10]   # history() gains today's bar during the session, this file does not
     return out
 
 

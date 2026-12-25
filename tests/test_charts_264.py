@@ -117,6 +117,19 @@ def test_candles_line_up_with_the_closes():
     assert stock_view.ohlc({"Y.CA": df.iloc[:3], "Z.CA": None}) == {} and stock_view.ohlc(None) == {}
 
 
+@need_node
+def test_during_the_session_each_candle_stays_on_its_own_day():
+    """hist.json gets today's unfinished bar, ohlc.json is written after the close: they are joined by date, not by position."""
+    ix = pd.bdate_range("2026-11-01", periods=21)
+    c = np.arange(10, 31, dtype=float)
+    df = pd.DataFrame({"open": c, "high": c + .5, "low": c - .5, "close": c, "volume": c * 100}, index=ix)
+    H, O = stock_view.history({"X.CA": df}), stock_view.ohlc({"X.CA": df.iloc[:-1]})
+    js = f"const HIST={json.dumps(H)},OHL={json.dumps(O)},Q=()=>null;" + _cut("function pxBars(", "\nfunction inSma(").split("\nconst volTxt")[0] + """
+      const h=HIST['X.CA'],t0=Date.parse(h.d0+'T12:00:00Z'),B=pxBars('X.CA');console.log(JSON.stringify(h.c.map((c,i)=>[c,B.get(t0+h.o[i]*864e5)||null])))"""
+    r = _node(js)
+    assert r[-1] == [30, None] and all(b[2] <= c <= b[1] and b[1] - b[2] == 1 for c, b in r[:-1])
+
+
 def test_candle_file_is_published_and_the_page_survives_without_it():
     wf = (ROOT / ".github" / "workflows" / "signals.yml").read_text(encoding="utf-8")
     assert "docs/ohlc.json" in wf and "ohlc.json" in (ROOT / "run.py").read_text(encoding="utf-8")
