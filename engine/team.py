@@ -40,6 +40,7 @@ from . import council, shadia, understand
 SHADY, SHADIA, TEAM, REVIEWER = "شادي", "شاديه", "الفريق", "المراجعة (Claude)"
 ROOM_MAX, LESSONS_MAX = 300, 120   # their shared memory (raised in 0.80.0: room 160 -> 300, lessons 50 -> 120)
 RECENT_MIN_N = 30            # his challenge needs at least this many cases in his two years, or it can't judge
+RECENT_DAYS = 730            # his lens: the last two years (calendar days)
 SPREAD_MIN_STOCKS = 8
 SPREAD_KEEP = 0.4          # without its 3 best stocks an idea must keep at least 40% of its edge
 RETIRE_N, PROPOSE_N = 8, 20  # closed paper trades before an idea can be retired / proposed for the rules
@@ -56,6 +57,77 @@ SETTINGS = {
 STATUS_AR = {"جديدة": "مستنية فحص شاديه", "ثابتة": "عدّت عند شاديه ومستنية مراجعة شادي", "مختلفين عليها": "شادي وقّعها وشاديه هترد",
              "متابعة": "بتتتابع على الورق", "مش ثابتة": "سقطت", "اتسحبت": "اتسحبت بعد ما خسرت في الواقع"}
 CHECK_AR = {"recent": "آخر سنتين", "net": "بعد العمولات", "liquid": "الأسهم السايلة بس", "spread": "مش معتمدة على كام سهم"}
+
+
+# ---------- a new way of judging (2.70.0) ----------
+ERA = 2
+# measured 2026-12-26 on 222 stocks, 2016-2026 (docs/research_log.json): every rule of one or two of the 22 features, held 5, 20 or
+# 40 sessions, bought at a price a buyer can get: 3,558 tests, 8 passed before 2024 (luck alone gives about 5), none after it.
+# Then two hunts by genetic programming, 106,847 formulas of price and volume on top of the forecast: the first group ranks the whole market a
+# little better after 2024 (IC 0.035, t 3.9) and makes the best ten worse (0.88% -> 0.72% a week); the second, aimed at the best twenty, adds +0.04% (t 0.2)
+KNOWN = ("مسحنا كل القواعد البسيطة (مؤشر أو اتنين، 3558 اختبار): ولا واحدة كسبت بعد 2024 بسعر حقيقي وبعد العمولة. "
+         "وجرّبنا 107 ألف معادلة سعر وحجم فوق التوقع: ولا واحدة حسّنت أحسن أسهمه بعد 2024. فماتقترحش قاعدة مؤشرات؛ "
+         "دوّر على اللي بيقلل تكلفة التنفيذ أو الخطر، أو معلومة جديدة مش في السعر والحجم")
+ERA_PER_ROUND = 60         # old ideas judged again in one round (about a second each): all of them, before anyone works on one
+
+
+def new_era(st, dfs, today, now_iso, act=None):
+    """Once: every idea judged before the one referee (engine/referee.py) is judged again by it, a few a round, and the
+    records that were built on the old numbers start over (his calibration, her search's population and habits). The old
+    verdict stays on the idea (`old_check`), so the page can show what changed. Ideas with open paper trades keep them."""
+    e = st.get("era") or {}
+    if int(e.get("v", 1)) < ERA:
+        from . import evolution
+        old = st.get("evo") or {}
+        st["evo"] = evolution.new_state()
+        st["evo"]["old"] = {k: old.get(k) for k in ("gen", "tests", "stable", "killed")}
+        t = T(st)
+        t["calib"] = {"buckets": {}, "brier": [], "skipped": 0}
+        e = st["era"] = {"v": ERA, "date": today, "judged": 0, "kept": 0, "was": sum(1 for p in st.get("pipeline", []) if shadia.cleared(p)),
+                         "tests0": int((st.get("shadia") or {}).get("tests_total", 0)) + shadia.experiments_run(st)}
+        st["seal_book"] = []
+        # the queue was 68 questions about RSI, candles and volume, or about holes in ideas that are now gone. They are set
+        # aside (not lost), the owner's stay, and shady_mind.topup fills it with what is still open (shady_mind.ADVANCED)
+        q = [x for x in st.get("curiosity") or [] if isinstance(x, dict)]
+        keep = [x for x in q if str(x.get("from", "")).startswith("عربي")]
+        st["parked_questions"] = [{"q": str(x.get("q"))[:160], "from": x.get("from")} for x in q if x not in keep][:80]
+        st["curiosity"] = keep
+        e["parked"] = len(st["parked_questions"])
+        say(st, SHADIA, "era", "لازم أعترف بحاجة: كنت بعدّي أفكار كتير غلط. كنت بحسب الشرا بسعر إقفال يوم الإشارة نفسه، وده سعر راح، وبقارن بمتوسط كل السنين "
+            "بدل السوق في نفس اليوم، وبعدّ كل سهم في كل يوم دليل لوحده. من النهارده كلنا بنحكم بحكم واحد، وهعيد الحكم على كل فكرة قديمة.", now_iso, to=TEAM)
+        lesson(st, SHADIA, "أي رقم بيتحسب بسعر ما حدش يقدر يشتري بيه مش ميزة، ده غلط في الحساب", today, "era")
+    if not dfs:
+        return 0
+    todo = [p for p in st.get("pipeline", []) if p.get("when") and p.get("status") != "جديدة" and (p.get("check") or {}).get("ref") != 2
+            and not p.get("bad_data")][:ERA_PER_ROUND]
+    if not todo:
+        return 0
+    fell = []
+    for p in todo:
+        was = shadia.cleared(p)
+        res = shadia.check(p, dfs, shadia.tests_run(st, p), evo=st.get("evo"), bar_bonus=cfg(st, "bar_bonus"), opened=shadia.opened(st))
+        shadia.open_seal(st, p, res, today)
+        if p.get("check"):
+            p["old_check"] = {k: p["check"].get(k) for k in ("ok", "t", "diff_pct", "n")}
+        p["check"], p["checked_at"] = res, today
+        p.pop("understanding", None)
+        e["judged"] = int(e.get("judged", 0)) + 1
+        if res["ok"]:
+            e["kept"] = int(e.get("kept", 0)) + 1
+            p.pop("devil", None)
+        else:
+            if was:
+                fell.append(p)
+            if p.get("status") in ("ثابتة", "متابعة", "مختلفين عليها"):
+                p["status"], p["answered"], p["killed_by"] = "مش ثابتة", True, "الحكم الجديد"
+    old_t = sorted(float((p.get("old_check") or {}).get("t") or 0) for p in fell)
+    new_t = sorted(float(p["check"].get("t") or 0) for p in fell)
+    if fell:
+        say(st, SHADIA, "era", f"أعدت الحكم على {len(todo)} فكرة بالحكم الجديد: {len(fell)} كنت معدّياهم وقعوا. قوتهم (t) كانت {old_t[len(old_t) // 2]:.1f} في النص، "
+            f"وطلعت {new_t[len(new_t) // 2]:.1f}، و{sum(1 for p in fell if (p['check'].get('net_pct') or 0) <= 0)} منهم زيادتهم عن السوق أقل من العمولة وفرق السعر.", now_iso, to=TEAM)
+        if act:
+            act("shadia_check", f"شاديه أعادت الحكم على {len(todo)} فكرة بالحكم الجديد: {len(fell)} وقعوا", 8, "board")
+    return len(todo)
 
 
 # ---------- the room and the shared state ----------
@@ -148,47 +220,56 @@ def revert(st, v, today, now_iso, who=REVIEWER):
 # ---------- Shady's lens: does it work now, where money can move? ----------
 def challenge(idea, dfs, min_len=260):
     """His second check on an idea she cleared. Returns {ok: True/False/None (can't judge), checks:[...], n}."""
+    from . import referee      # 2.70.0: the one referee; here on the last two years only
+    referee.use(dfs)
     rows = []
     h = int(idea.get("horizon", 5))
+    end = max((d.index[-1] for d in (dfs or {}).values() if len(d)), default=None)
+    since = int(np.datetime64(end.date(), "D").astype(np.int64)) - RECENT_DAYS if end is not None else 0
     for s, d in (dfs or {}).items():
         if len(d) < min_len:
             continue
         F = shadia._feat(d)
-        c = d["close"].to_numpy(float)
-        f = np.full(len(c), np.nan)
-        f[:-h] = c[h:] / c[:-h] - 1
-        m = np.ones(len(c), bool)
+        f = referee.ret(d, h)
+        m = np.ones(len(f), bool)
         for w in idea["when"]:
             x = F[w["f"]]
             with np.errstate(invalid="ignore"):
                 m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
-        ok = ~np.isnan(f)
+        day = referee.day(d)
+        ok = np.isfinite(f) & (day >= since)
+        if not ok.any():
+            continue
         turn = float((d["close"] * d["volume"]).tail(60).mean())
-        rows.append((s, f[ok], m[ok], turn if np.isfinite(turn) else 0.0))
+        rows.append((s, f[ok], m[ok], turn if np.isfinite(turn) else 0.0, day[ok], referee.cost(d)[ok]))
     if not rows:
         return {"ok": None, "n": 0, "checks": [{"key": "recent", "ok": None, "ar": "مفيش أسعار كفاية عندي أحكم بيها"}]}
     r = np.concatenate([x[1] for x in rows])
     hit = np.concatenate([x[2] for x in rows])
-    full = shadia._diff(r, hit)
+    alld = np.concatenate([x[4] for x in rows])
+
+    def edge(some):
+        return shadia._diff(np.concatenate([x[1] for x in some]), np.concatenate([x[2] for x in some]), None,
+                            np.concatenate([x[4] for x in some]), h) if some else None
+    full = shadia._diff(r, hit, None, alld, h)
     n = (full or {}).get("n", 0)
     if not full or n < RECENT_MIN_N:
         return {"ok": None, "n": n, "checks": [{"key": "recent", "ok": None,
                                                  "ar": f"في آخر سنتين الشرط اتحقق {n} مرة بس، أقل من {RECENT_MIN_N}: مقدرش أحكم"}]}
-    checks = [{"key": "recent", "ok": full["diff"] > 0, "ar": f"في آخر سنتين: الفرق عن أي يوم {full['diff']:+.2f}% على {n} حالة (t={full['t']:.1f})"}]
-    net = full["avg"] - shadia.COST_PCT
-    checks.append({"key": "net", "ok": net > 0, "ar": f"متوسط الصفقة {full['avg']:+.2f}% وبعد العمولات {net:+.2f}%"})
+    checks = [{"key": "recent", "ok": full["diff"] > 0, "ar": f"في آخر سنتين: الفرق عن السوق في نفس الأيام {full['diff']:+.2f}% على {n} حالة (t={full['t']:.1f})"}]
+    net = full["avg"] - float(np.concatenate([x[5] for x in rows])[hit].mean())
+    checks.append({"key": "net", "ok": net > 0, "ar": f"زيادة الصفقة عن السوق {full['avg']:+.2f}% وبعد العمولة وفرق السعر {net:+.2f}%"})
     med = float(np.median([x[3] for x in rows]))
     liq = [x for x in rows if x[3] >= med]
-    dl = shadia._diff(np.concatenate([x[1] for x in liq]), np.concatenate([x[2] for x in liq])) if liq else None
+    dl = edge(liq)
     if dl and dl["n"] >= 20:
         checks.append({"key": "liquid", "ok": dl["diff"] > 0, "ar": f"في نص الأسهم الأكتر تداول: الفرق {dl['diff']:+.2f}% على {dl['n']} حالة"})
     else:
         checks.append({"key": "liquid", "ok": None, "ar": "الأسهم السايلة فيها حالات قليلة: مش هحكم بيها"})
-    base = float(r.mean())
-    contrib = sorted(((float((x[1][x[2]] - base).sum()), x[0], int(x[2].sum())) for x in rows if x[2].any()), reverse=True)
+    contrib = sorted(((float(x[1][x[2]].sum()), x[0], int(x[2].sum())) for x in rows if x[2].any()), reverse=True)
     stocks = len(contrib)
     rest = {s for _c, s, _n in contrib[3:]}
-    ds = shadia._diff(np.concatenate([x[1] for x in rows if x[0] in rest]), np.concatenate([x[2] for x in rows if x[0] in rest])) if rest else None
+    ds = edge([x for x in rows if x[0] in rest])
     sp_ok = stocks >= SPREAD_MIN_STOCKS and bool(ds and full["diff"] > 0 and ds["diff"] >= SPREAD_KEEP * full["diff"])
     checks.append({"key": "spread", "ok": sp_ok, "ar": f"اتحققت في {stocks} سهم" + (f"، ومن غير أكبر 3 أسهم كسبانة الفرق {ds['diff']:+.2f}%" if ds else "")
                    + ("" if sp_ok else f" (المطلوب {SPREAD_MIN_STOCKS}+ أسهم ومن غير أكبرهم يفضل {round(100 * SPREAD_KEEP)}% من المكسب على الأقل)")})
@@ -631,14 +712,19 @@ def goal(st, sig=None):
     t = T(st)
     P = st.get("pipeline", [])
     followed = [p for p in P if p.get("status") in ("متابعة", "اتسحبت")]
-    live_n = sum((p.get("live") or {}).get("n", 0) for p in P)
+    live_n = sum((p.get("live") or {}).get("n", 0) for p in followed)
     lt = _live_test(sig) or t.get("live_test") or {}
     if _live_test(sig):
         t["live_test"] = {k: lt.get(k) for k in ("n", "target_n", "status", "avg_net_pct", "t")}
+    # 2.70.0: the old first three steps read 100%, 100% and 95% on ideas that a fair price then killed. What is measured now
+    # is what the forecast really rests on, and an idea counts only after the sealed history (engine/referee.py)
+    L = st.get("labs") or {}
+    F, lv = L.get("faults") or {}, L.get("live") or {}
     steps = [
-        ("أفكار عدّت فحص شاديه الصارم", min(1.0, sum(1 for p in P if shadia.cleared(p)) / 3)),
-        ("أفكار عدّت عين شادي وبتتتابع", min(1.0, len(followed) / 2)),
-        (f"صفقات ورقية مقفولة للأفكار ({PROPOSE_N} للحكم)", min(1.0, live_n / PROPOSE_N)),
+        ("التوقع بيسبق السوق في كل أنواع الأسهم", (F["good"] / F["of"]) if F.get("of") else 0.0),
+        ("سعر الاختبار اتقارن بسعر الجلسة الحقيقي (20 جلسة)", min(1.0, (lv.get("days") or 0) / (lv.get("need") or 20))),
+        ("فكرة عدّت التاريخ المقفول وكل الفحوصات", 1.0 if any(shadia.cleared(p) and (p.get("check") or {}).get("ref") == 2 for p in P) else 0.0),
+        (f"صفقات ورقية مقفولة لأفكار عدّت ({PROPOSE_N} للحكم)", min(1.0, live_n / PROPOSE_N) if followed else 0.0),
         ("الاختبار الحي للنظام كله (100 صفقة)", min(1.0, (lt.get("n") or 0) / (lt.get("target_n") or 100))),
         ("اقتراح مثبت في الواقع جاهز للمراجعة", 1.0 if t["proposals"] else 0.0),
     ]
@@ -716,9 +802,9 @@ def _short(title, n=70):
 
 
 def understand_ideas(st, dfs, level_n, today, now_iso, act=None, compute=True):
-    """At night, on five years of every stock (level 3+), Shadia works out for each idea that survived her check which
+    """At night, on the whole history of every stock (level 3+), Shadia works out for each idea that survived her check which
     market it works in, whether a stronger signal does more, and how fast it acts, and tells him in the room;
-    anything odd goes to his study queue. In his day round (two years of prices) only today's market and the gate
+    anything odd goes to his study queue. In his day round only today's market and the gate
     his level opens are updated (`compute=False`)."""
     t = T(st)
     mk = understand.market_now(dfs)
@@ -780,6 +866,8 @@ def brain_note(st, limit=700):
             parts.append(f"«{p['title'][:50]}»: {u['ar'][0]}")
         if len(parts) >= 9:
             break
+    if (st.get("era") or {}).get("v") == ERA:      # what a full scan already answered: no study is spent on it again
+        parts.insert(0, KNOWN)
     mk = t.get("market")
     if mk:
         parts.append(f"السوق دلوقتي {mk['ar']} ({mk['breadth']:g}% من الأسهم فوق متوسط 200 يوم)")
@@ -812,6 +900,7 @@ def night_open(st, level_n, today, now_iso):
 
 
 def night_close(st, sig, today, now_iso, ideas=None, dfs=None, level_n=0, act=None):
+    new_era(st, dfs, today, now_iso, act)
     learn_live(st, ideas, today, now_iso)
     try:   # 2.39.0: each member grades last week's guess, learns from it and makes the next one (engine/minds.py)
         from . import minds

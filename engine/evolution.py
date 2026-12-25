@@ -7,28 +7,27 @@ remembered (a graveyard she will not walk into twice); a stalled population gets
 she learns which kinds of change and which features have paid off, from the verdicts the data gave her.
 
 Four rules keep it honest. Tests enforce every one:
-1. The search only ever sees history BEFORE a frozen cutoff date (70% through the history) minus an embargo. History
-   after the cutoff, which grows with every real day, is used for one thing: the verdict on an idea that already
-   won on the training side. Evolution never optimises against it.
+1. The search only ever sees history BEFORE the seal (engine/referee.py) minus an embargo. History after it, which
+   grows with every real day, is used for one thing: Shadia's verdict, once, on an idea that already won on the
+   training side (shadia.check). Evolution never optimises against it.
 2. Every genome evaluated is a test. The bar (shadia.t_required) rises with the number of tests, so the harder she
    searches the stricter the judge gets. Evolution changes where she looks, never how strict the judge is.
-3. Fitness is conservative: overlapping holding windows and many hits on the same day count once (effective n),
-   costs come off, and each extra condition is charged.
+3. Fitness is conservative: the edge is over the market of the same days at a price a buyer can get, overlapping holding
+   windows and many hits on the same day count once, costs come off, and each extra condition is charged.
 4. What she learns about herself comes from verdicts on unseen data, never from training fitness alone, forgets a
    little every round, and never drops below an exploration floor, so one lucky habit cannot take over.
 Nothing here touches the trading rules or the account: an idea that survives is only followed on paper.
 """
-import math
 import zlib
 
 import numpy as np
 
+from . import referee
 from . import shady_mind as sm
 from . import shadia
 
 POP, ELITE, GENS = 20, 4, 5
 MAX_COND = 3
-HOLDOUT, EMBARGO_DAYS = 0.30, 16
 MIN_TRAIN_N, MIN_TEST_ROWS = 60, 4000
 GRAVE_MAX, NICHE_CAP = 600, 3
 QPOS = (0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.85, 0.90, 0.95)
@@ -36,7 +35,6 @@ OPS = ("nudge", "swap", "flip", "add", "drop", "horizon", "cross", "immigrant")
 OP_AR = {"nudge": "تعديل صغير في الرقم", "swap": "تبديل مؤشر بمؤشر", "flip": "عكس الشرط", "add": "إضافة شرط",
          "drop": "حذف شرط", "horizon": "تغيير مدة الإمساك", "cross": "تزاوج فكرتين", "immigrant": "دم جديد",
          "web": "فكرة من مذاكرة شادي", "invent": "اختراع يوسف"}
-HOLD_T, HOLD_N, HOLD_NEFF = 2.0, 30, 15      # the verdict on unseen history: t, hits, effective hits
 FORGET = 0.97                                  # what she learned about herself fades a little every round
 
 
@@ -48,25 +46,25 @@ def new_state():
 
 # ---------- the data: one pooled table, split once and for good ----------
 class Pool:
-    """Every stock's rows pooled: features, 5 and 10 day forward returns, the day. `train` rows end an embargo
-    before the frozen cutoff; `test` rows start at it. Thresholds are quantiles of the TRAIN rows only."""
+    """Every stock's rows pooled: features, what a buyer earned over the market in 5 and 10 sessions (engine/referee.py,
+    2.70.0), its cost, the day. `train` rows end an embargo before the seal; `test` rows start at it. Thresholds are
+    quantiles of the TRAIN rows only."""
 
     def __init__(self, dfs, cutoff_iso=None, min_len=260):
-        cols, r5, r10, days = {f: [] for f in sm.FEATURES}, [], [], []
+        referee.use(dfs)
+        cols, r5, r10, days, cost = {f: [] for f in sm.FEATURES}, [], [], [], []
         for d in dfs.values():
             if len(d) < min_len:
                 continue
             F = shadia._feat(d)
-            c = d["close"].to_numpy(float)
-            f5, f10 = np.full(len(c), np.nan), np.full(len(c), np.nan)
-            f5[:-5] = c[5:] / c[:-5] - 1
-            f10[:-10] = c[10:] / c[:-10] - 1
-            keep = ~np.isnan(f5)
+            f5, f10 = referee.ret(d, 5), referee.ret(d, 10)
+            keep = np.isfinite(f5)
             for f in cols:
                 cols[f].append(np.asarray(F[f], float)[keep])
             r5.append(f5[keep])
             r10.append(f10[keep])
-            days.append(d.index.values.astype("datetime64[D]").astype(np.int64)[keep])
+            days.append(referee.day(d)[keep])
+            cost.append(referee.cost(d)[keep])
         self.n = int(sum(len(x) for x in days))
         self.cutoff_iso, self.feats = cutoff_iso, []
         if not self.n:
@@ -74,16 +72,12 @@ class Pool:
             return
         self.X = {f: np.concatenate(v) for f, v in cols.items()}
         self.r = {5: np.concatenate(r5), 10: np.concatenate(r10)}
-        self.day = np.concatenate(days)
-        if cutoff_iso:
-            cut = int(np.datetime64(cutoff_iso, "D").astype(np.int64))
-        else:
-            cut = int(np.quantile(self.day, 1 - HOLDOUT))
-            self.cutoff_iso = str(np.datetime64(cut, "D"))
-        self.cutoff = cut
-        self.train = self.day < cut - EMBARGO_DAYS
-        self.test = self.day >= cut
+        self.day, self.cost = np.concatenate(days), np.concatenate(cost)
+        self.cutoff = referee.cut(self.day)
+        self.cutoff_iso = str(np.datetime64(self.cutoff, "D"))
+        self.train, self.test = referee.parts(self.day)
         self.n_test = int(self.test.sum())
+        self.sessions = np.unique(self.day)
         grid = np.linspace(0, 1, 101)
         self.q = {}
         for f, x in self.X.items():
@@ -100,7 +94,8 @@ class Pool:
         return float(np.interp(v, self.q[f], self._grid))
 
     def stats(self, idea, part):
-        """Hits of the idea inside `part` against every day of `part`: effective n, t, average, difference."""
+        """The idea's hits inside `part`: each day once, t over blocks of days, the edge over the market and what is left
+        of it after costs (engine/referee.py)."""
         m = part.copy()
         for w in idea["when"]:
             x = self.X[w["f"]]
@@ -111,15 +106,10 @@ class Pool:
         hit = m & ok
         n = int(hit.sum())
         if n < 2:
-            return {"n": n, "days": 0, "n_eff": 0.0, "avg": 0.0, "diff": 0.0, "t": 0.0, "win": 0.0}
-        a, base = r[hit], r[ok]
-        diff = float(a.mean() - base.mean())
-        sd = float(a.std(ddof=1))
-        days = int(np.unique(self.day[hit]).size)
-        n_eff = max(1.0, min(n / idea["horizon"], float(days)))
-        t = diff / (sd / math.sqrt(n_eff)) if sd > 0 else 0.0
-        return {"n": n, "days": days, "n_eff": round(n_eff, 1), "avg": float(a.mean()) * 100, "diff": diff * 100,
-                "t": float(t), "win": float((a > 0).mean()) * 100}
+            return {"n": n, "days": 0, "n_eff": 0.0, "avg": 0.0, "diff": 0.0, "net": 0.0, "t": 0.0, "win": 0.0}
+        avg, t, blocks = referee.block_t(r[hit], self.day[hit], idea["horizon"], grid=self.sessions)
+        return {"n": n, "days": int(np.unique(self.day[hit]).size), "n_eff": float(blocks), "avg": avg * 100, "diff": avg * 100,
+                "net": avg * 100 - float(self.cost[hit].mean()), "t": float(t), "win": float((r[hit] > 0).mean()) * 100}
 
 
 _POOLS = {}
@@ -156,7 +146,7 @@ def fitness(s, g):
     if s["n"] < MIN_TRAIN_N:
         return -5.0 + s["n"] / MIN_TRAIN_N
     f = s["t"] - 0.4 * (len(g["when"]) - 1)
-    if s["diff"] <= 0 or s["avg"] - shadia.COST_PCT <= 0:
+    if s["diff"] <= 0 or s["net"] <= 0:
         f -= 3.0
     return float(f)
 
@@ -164,7 +154,7 @@ def fitness(s, g):
 def _evaluate(g, pool):
     s = pool.stats(g, pool.train)
     g.update(fit=round(fitness(s, g), 3), n=s["n"], t=round(s["t"], 2), avg=round(s["avg"], 2), diff=round(s["diff"], 2),
-             n_eff=s["n_eff"])
+             net=round(s["net"], 2), n_eff=s["n_eff"])
     return g
 
 
@@ -405,7 +395,7 @@ def round_(st, dfs, act, today):
 def _promote(st, evo, pool, pop, shd, today):
     """At most one winner a round goes to the pipeline, only if it clears the training bar for the number of
     tests spent so far and is not a repeat of something already sent, killed or buried."""
-    bar = shadia.t_required(int(evo["tests"]) + int(shd.get("tests_total", 0)))
+    bar = shadia.t_required(shadia.tests_run(st, {"origin": "evolved"}))
     live = [frozenset((w["f"], w["op"]) for w in p["when"]) for p in st.get("pipeline", [])
             if p.get("origin") == "evolved" and p.get("status") in ("جديدة", "ثابتة", "متابعة")]
     for g in pop[:3]:
@@ -423,18 +413,6 @@ def _promote(st, evo, pool, pop, shd, today):
             evo["promoted_sigs"] = (evo["promoted_sigs"] + [g["sig"]])[-200:]
             return dict(p, lineage=lineage)
     return None
-
-
-def holdout_check(idea, dfs, evo):
-    """The verdict on history the search never saw (everything after the frozen cutoff)."""
-    pool = pool_for(dfs, evo)
-    if pool is None:
-        return {"key": "holdout", "ok": False, "ar": "مفيش تاريخ جديد كفاية للحكم"}
-    s = pool.stats(idea, pool.test)
-    ok = (s["n"] >= HOLD_N and s["n_eff"] >= HOLD_NEFF and s["diff"] > 0 and s["t"] >= HOLD_T and s["avg"] - shadia.COST_PCT > 0)
-    return {"key": "holdout", "ok": bool(ok), "n": s["n"],
-            "ar": (f"على التاريخ اللي بعد {pool.cutoff_iso} (ما اتدربتش عليه): {s['n']} حالة، الفرق {s['diff']:+.2f}%، t={s['t']:.1f}، "
-                   f"وبعد العمولات {s['avg'] - shadia.COST_PCT:+.2f}%" + ("" if ok else f" (المطلوب {HOLD_N}+ حالة وt≥{HOLD_T:g} وربح بعد العمولات)"))}
 
 
 def learn(st, p, stable):

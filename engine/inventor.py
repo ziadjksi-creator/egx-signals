@@ -31,7 +31,7 @@ from . import shady_mind as sm
 
 NAME, ROLE = "يوسف", "المخترع"
 PER_NIGHT, SEED_MAX, LEDGER_MAX = 12, 2, 240
-SESSIONS_PER_NIGHT = 12   # 2.32.0: was 8   # 1.1.0: up to 4 night rounds of PER_NIGHT each (1.0.2: one a night, so 12 ideas a day at most)
+SESSIONS_PER_NIGHT = 1    # 2.70.0: was 12. A full scan of these rules found none that pays (team.KNOWN), and every try raises the bar
 EDGE = (0.2, 0.8)                     # the bottom and top fifth of a feature's range (training rows)
 CONTEXT = ("mkt_breadth", "mkt_ret5", "rel5", "rank_ret20")
 NEW_TOOLS = ("mkt_breadth", "mkt_ret5", "rel5", "rank_ret20", "rank_vol", "vol20", "streak")
@@ -195,7 +195,7 @@ def night(st, dfs, today, now_iso, act=None):
     inv["ledger"] = inv["ledger"][-LEDGER_MAX:]
     update_fates(st, today, now_iso, pool)
     inv["coverage"] = coverage(st, pool.feats)
-    bar = shadia.t_required(int(evo["tests"]) + int((st.get("shadia") or {}).get("tests_total", 0)))
+    bar = shadia.t_required(shadia.tests_run(st, {"origin": "evolved"}))
     best = tried[0] if tried else None
     msg = (f"رسمت خريطة اللي الفريق جرّبه: {cov['tried']} من {cov['pairs']} زوج مؤشرات ({cov['pct']}%)، "
            f"و{cov['untried_new']} زوج فاضي فيهم الأدوات الجديدة. اخترعت {len(tried)} {_pl(len(tried), 'فكرة', 'أفكار')} الليلة")

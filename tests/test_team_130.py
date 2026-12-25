@@ -58,7 +58,7 @@ def test_ic_days_do_not_overlap():
 
 def test_yusuf_mines_counts_every_formula_and_judges_the_best_once_on_unseen_dates():
     st, log = {}, []
-    rec = al.miner_night(st, _market(), _act(log), "2026-12-12")
+    rec = al.miner_night(st, _market(rev=0.35), _act(log), "2026-12-12")      # strong enough to be there a session later
     assert rec and st["gp"]["tried"] == rec["tried"] > 10 and st["gp"]["nights"] == 1
     assert rec["hold"] is not None and st["gp"]["held_tests"] == 1 and rec["need"] >= al.HOLD_T
     assert al.confirmed(rec) and any(k.startswith("gp:") for k in st["factors"])
@@ -129,7 +129,7 @@ def test_the_lab_calls_no_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/alpha_lab.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"math", "json", "os", "random", "numpy", "pandas", ":shadia", ":council", ":overfit"}, mods
+    assert mods <= {"math", "json", "os", "random", "numpy", "pandas", ":shadia", ":council", ":overfit", ":referee"}, mods
 
 
 def test_the_split_is_on_dates_with_enough_stocks():

@@ -1,9 +1,9 @@
 """Shadia (شاديه): the night shift. She works while Shady sleeps or rests, and he continues from what she leaves.
 
 What she does, with real numbers and no model in the loop (so it costs no quota and cannot make things up):
-* checks every idea Shady found with a stricter test than he used: both halves of history, most years, after
-  trading costs, with its thresholds nudged +-20% and other holding periods, and against the number of ideas
-  tested so far (the more ideas tried, the higher the bar);
+* checks every idea Shady found with the team's one referee (engine/referee.py): most years, after trading costs, with
+  its thresholds nudged +-20% and other holding periods, against the number of ideas tested so far (the more ideas
+  tried, the higher the bar), and then once on the sealed history nobody looked at;
 * scans candle-shape conditions herself (one feature a round) and queues what survives the same bar;
 * writes him a handoff note: what held, what died and why, and what to read next.
 An idea that passes becomes "ثابتة". From level 3 it is also followed forward on paper (book "ideas" in the journal).
@@ -15,7 +15,7 @@ import numpy as np
 
 from . import shady_mind as sm
 
-COST_PCT = 0.7          # round trip: ~0.47% fees on a 5,000 EGP position + slippage both ways
+COST_PCT = 0.7          # round trip on a busy stock (the referee's own cost follows each stock's liquidity)
 MIN_N = 60
 UNLOCK_CHECK, UNLOCK_FORWARD = 2, 3     # levels: Shadia checks his ideas from 2, a stable idea is followed forward from 3
 UNLOCK_GATE, UNLOCK_LOAD = 4, 5         # 4: an idea that only works in one market state is skipped in the other; 5: bigger load
@@ -53,37 +53,47 @@ def _feat(d):
 
 # ---------- observations ----------
 def _obs(idea, dfs, min_len=260):
-    """Forward returns after the days that meet the idea, and after every day: arrays of (ret, hit, year, order)."""
-    rets, hits, years, order = [], [], [], []
-    h = idea["horizon"]
+    """Every tradeable stock-day by the one referee (2.70.0): (edge over the market of the same sessions, hit, year,
+    place in time, day, cost %). See engine/referee.py for what each of them means and why."""
+    from . import referee
+    referee.use(dfs)
+    rets, hits, years, days, cost = [], [], [], [], []
+    h = int(idea["horizon"])
     for d in dfs.values():
         if len(d) < min_len:
             continue
         F = _feat(d)
-        c = d["close"].to_numpy(float)
-        f = np.full(len(c), np.nan)
-        f[:-h] = c[h:] / c[:-h] - 1
-        m = np.ones(len(c), bool)
+        f = referee.ret(d, h)
+        m = np.ones(len(f), bool)
         for w in idea["when"]:
             x = F[w["f"]]
             with np.errstate(invalid="ignore"):
                 m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
-        ok = ~np.isnan(f)
+        ok = np.isfinite(f)
         rets.append(f[ok])
         hits.append(m[ok])
         years.append(d.index.year.to_numpy()[ok])
-        order.append(np.arange(len(c))[ok] / max(len(c) - 1, 1))
-    if not rets:
+        days.append(referee.day(d)[ok])
+        cost.append(referee.cost(d)[ok])
+    if not rets or not sum(len(x) for x in rets):
         return None
-    return np.concatenate(rets), np.concatenate(hits), np.concatenate(years), np.concatenate(order)
+    day = np.concatenate(days)
+    order = (day - day.min()) / max(1, day.max() - day.min())
+    return np.concatenate(rets), np.concatenate(hits), np.concatenate(years), order, day, np.concatenate(cost)
 
 
-def _diff(r, hit, mask=None):
+def _diff(r, hit, mask=None, day=None, h=5):
+    """The edge of the hits: average, difference from the rest, t. With `day` every day counts once and only blocks of
+    2h sessions are counted (engine/referee.py); without it the rows are taken as separate cases."""
     sel = hit if mask is None else hit & mask
-    base = r if mask is None else r[mask]
     a = r[sel]
     if len(a) < 2:
         return None
+    if day is not None:
+        from . import referee
+        avg, t, blocks = referee.block_t(a, day[sel], h, grid=day)
+        return {"n": int(len(a)), "avg": avg * 100, "diff": avg * 100, "t": float(t), "blocks": int(blocks)}
+    base = r if mask is None else r[mask]
     d = float(a.mean() - base.mean())
     t = d / (a.std(ddof=1) / math.sqrt(len(a))) if a.std() > 0 else 0.0
     return {"n": int(len(a)), "avg": float(a.mean()) * 100, "diff": d * 100, "t": float(t)}
@@ -108,44 +118,57 @@ def _variants(idea):
     return out
 
 
-def check(idea, dfs, n_tested, evo=None, bar_bonus=0.0):
-    """The strict test. Returns {ok, t, n, need, checks:[{key, ok, ar}]}; ok only when every check holds.
+def check(idea, dfs, n_tested, evo=None, bar_bonus=0.0, opened=()):
+    """The strict test (2.70.0: by engine/referee.py). Returns {ok, t, n, need, checks:[{key, ok, ar}]}; ok only when
+    every check holds. Everything is judged on the history before the seal; the sealed part is opened only for an idea
+    that has nothing left to fix, and its bar follows the p of every idea opened before (`opened`).
     bar_bonus: what the team added to her bar after her cleared ideas did poorly forward (engine/team.py)."""
+    from . import referee
     base = _obs(idea, dfs)
     if base is None:
-        return {"ok": False, "n": 0, "t": None, "checks": [{"key": "data", "ok": False, "ar": "مفيش بيانات كفاية للفحص"}]}
-    r, hit, yr, order = base
-    full = _diff(r, hit)
+        return {"ok": False, "n": 0, "t": None, "ref": 2, "checks": [{"key": "data", "ok": False, "ar": "مفيش بيانات كفاية للفحص"}]}
+    r, hit, yr, _order, day, cost = base
+    h = int(idea["horizon"])
+    seen, sealed = referee.parts(day)
+    full = _diff(r, hit, seen, day, h)
     if not full or full["n"] < MIN_N:
-        return {"ok": False, "n": (full or {}).get("n", 0), "t": None,
+        return {"ok": False, "n": (full or {}).get("n", 0), "t": None, "ref": 2,
                 "checks": [{"key": "n", "ok": False, "ar": f"عينة صغيرة ({(full or {}).get('n', 0)} حالة، المطلوب {MIN_N}+)"}]}
     checks = []
     need = round(t_required(n_tested) + float(bar_bonus or 0), 2)
     checks.append({"key": "t", "ok": full["t"] >= need and full["diff"] > 0,
-                   "ar": f"الفرق عن أي يوم عادي {full['diff']:+.2f}% (t={full['t']:.1f}، المطلوب {need:.1f} عشان جرّبنا {n_tested} فكرة" + (f" وزيادة {bar_bonus:g} من الفريق" if bar_bonus else "") + ")"})
-    halves = [_diff(r, hit, order < .5), _diff(r, hit, order >= .5)]
-    hk = all(h and h["n"] >= 20 and h["diff"] > 0 for h in halves)
-    checks.append({"key": "halves", "ok": hk, "ar": "نص التاريخ الأول والتاني الاتنين كسبانين" if hk else
-                   "الفكرة مش ثابتة بين نص التاريخ الأول والتاني: " + " / ".join(f"{h['diff']:+.2f}%" if h else "؟" for h in halves)})
-    ys = [(y, _diff(r, hit, yr == y)) for y in sorted(set(yr.tolist()))]
+                   "ar": f"الفرق عن السوق في نفس الأيام {full['diff']:+.2f}% (t={full['t']:.1f}، المطلوب {need:.1f} عشان جرّبنا {n_tested} فكرة" + (f" وزيادة {bar_bonus:g} من الفريق" if bar_bonus else "") + ")"})
+    ys = [(y, _diff(r, hit, seen & (yr == y), day, h)) for y in sorted(set(yr[seen].tolist()))]
     ys = [(y, d) for y, d in ys if d and d["n"] >= 15]
     pos = sum(1 for _, d in ys if d["diff"] > 0)
     yk = len(ys) >= 3 and pos / len(ys) >= 0.6
-    checks.append({"key": "years", "ok": yk, "ar": f"كسبانة في {pos} من {len(ys)} سنة" + ("" if yk else " (المطلوب 60% من السنين)")})
-    net = full["avg"] - COST_PCT
-    checks.append({"key": "costs", "ok": net > 0, "ar": f"متوسط الصفقة {full['avg']:+.2f}% وبعد العمولات {net:+.2f}%"})
+    checks.append({"key": "years", "ok": yk, "ar": f"سبقت السوق في {pos} من {len(ys)} سنة" + ("" if yk else " (المطلوب 60% من السنين)")})
+    c0 = float(cost[hit & seen].mean())
+    net = full["avg"] - c0
+    checks.append({"key": "costs", "ok": net > 0, "ar": f"زيادة الصفقة عن السوق {full['avg']:+.2f}%، وبعد العمولة وفرق السعر ({c0:.2f}% على حسب سيولة أسهمها) {net:+.2f}%"})
     var = []
     for v in _variants(idea):
         o = _obs(v, dfs)
-        d = _diff(o[0], o[1]) if o else None
+        d = _diff(o[0], o[1], referee.parts(o[4])[0], o[4], int(v["horizon"])) if o else None
         var.append(bool(d and d["n"] >= 30 and d["diff"] > 0))
     rk = bool(var) and sum(var) / len(var) >= 0.75
-    checks.append({"key": "robust", "ok": rk, "ar": f"لما حرّكت أرقامها ±20% وغيّرت مدة الإمساك: {sum(var)} من {len(var)} فضلوا كسبانين"})
-    if idea.get("origin") == "evolved" and evo is not None:   # grown by the search: it must also win on history it never saw
-        from . import evolution
-        checks.append(evolution.holdout_check(idea, dfs, evo))
-    return {"ok": all(c["ok"] for c in checks), "n": full["n"], "t": round(full["t"], 2), "avg_pct": round(full["avg"], 2),
-            "diff_pct": round(full["diff"], 2), "need": need, "checks": checks}
+    checks.append({"key": "robust", "ok": rk, "ar": f"لما حرّكت أرقامها ±20% وغيّرت مدة الإمساك: {sum(var)} من {len(var)} فضلوا سابقين السوق"})
+    out = {"n": full["n"], "t": round(full["t"], 2), "avg_pct": round(full["avg"], 2), "diff_pct": round(full["diff"], 2),
+           "net_pct": round(net, 2), "need": need, "ref": 2}
+    if all(c["ok"] for c in checks):
+        s = _diff(r, hit, sealed, day, h)
+        bar = referee.need_t(opened)
+        if not s or s["n"] < 30 or s.get("blocks", 0) < referee.MIN_BLOCKS:
+            checks.append({"key": "sealed", "ok": False, "ar": f"حالاتها في التاريخ المقفول قليلة ({(s or {}).get('n', 0)}): مينفعش يتحكم عليها"})
+        else:
+            sn = s["avg"] - float(cost[hit & sealed].mean())
+            out["sealed"] = {"n": s["n"], "t": round(s["t"], 2), "diff_pct": round(s["diff"], 2), "net_pct": round(sn, 2),
+                             "p": round(referee.p_of(s["t"]), 5), "need": bar}
+            checks.append({"key": "sealed", "ok": bool(s["t"] >= bar and sn > 0),
+                           "ar": f"فتحت لها التاريخ المقفول (من {np.datetime64(referee.cut(day), 'D')})، ودي مرة واحدة لكل فكرة: "
+                                 f"{s['n']} حالة، الفرق {s['diff']:+.2f}% (t={s['t']:.1f}، المطلوب {bar:g})، وبعد العمولة {sn:+.2f}%"})
+    out.update(ok=all(c["ok"] for c in checks), checks=checks)
+    return out
 
 
 # ---------- the pipeline ----------
@@ -154,6 +177,30 @@ def experiments_run(st):
     once the lab and the effects catalog ran several a round, and the strict bar would have dropped with it. His
     counter of experiment results is kept for good."""
     return max(len(st.get("experiments", [])), int((st.get("counts") or {}).get("experiment", 0)))
+
+
+def tests_run(st, p=None):
+    """How many ideas were tried since the referee changed (`era`: engine/team.new_era). An idea grown by the search was
+    picked out of everything the search tried, so all of that counts against it too."""
+    e = st.get("era") or {}
+    n = int((st.get("shadia") or {}).get("tests_total", 0)) + experiments_run(st) - int(e.get("tests0", 0))
+    if p is not None and p.get("origin") == "evolved":
+        n += int((st.get("evo") or {}).get("tests", 0))
+    return max(0, n)
+
+
+def opened(st):
+    """The p of every idea the sealed history was opened for."""
+    return [float(x["p"]) for x in st.get("seal_book") or [] if x.get("p") is not None]
+
+
+def open_seal(st, p, res, today):
+    """Write down that the sealed history was opened for this idea: it is never opened for it again, and it counts in the
+    bar of every idea after it."""
+    s = res.get("sealed")
+    if s and not any(x["key"] == p["key"] for x in st.get("seal_book") or []):
+        st["seal_book"] = (st.get("seal_book") or []) + [{"key": p["key"], "title": str(p.get("title"))[:120], "date": today, "p": s["p"], "t": s["t"],
+                                                          "net": s["net_pct"], "ok": bool(res["ok"])}]
 
 
 def family(p):
@@ -236,6 +283,7 @@ def from_key(key, title=None, horizon=None):
 def scan_candles(dfs, st, k):
     """One candle-shape feature a round: the extreme 20% on each side, held 5 and 10 sessions. Every hypothesis
     counts in tests_total, so the bar rises with how many she has tried."""
+    from . import referee
     names = [f for f in sm.FEATURES if f in ("body_pct", "upper_wick", "lower_wick", "close_pos", "gap_pct", "range_pct", "prev_body_pct")]
     f = names[k % len(names)]
     vals = []
@@ -254,7 +302,7 @@ def scan_candles(dfs, st, k):
             idea = {"title": f"{sm.FEATURES[f]} {'أقل من' if op == '<' else 'أكبر من'} {v:.2f} ويمسك {hz} يوم", "when": [{"f": f, "op": op, "v": round(v, 3)}], "horizon": hz}
             sh["tests_total"] = int(sh.get("tests_total", 0)) + 1
             o = _obs(idea, dfs)
-            d = _diff(o[0], o[1]) if o else None
+            d = _diff(o[0], o[1], referee.parts(o[4])[0], o[4], hz) if o else None
             if d and d["n"] >= MIN_N and d["diff"] > 0 and d["t"] >= t_required(sh["tests_total"]):
                 found.append(dict(idea, n=d["n"], t=round(d["t"], 2), diff_pct=round(d["diff"], 2)))
     return f, found
@@ -304,10 +352,9 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
         order = {k: i for i, k in enumerate(((st.get("team") or {}).get("plan") or {}).get("queue") or [])}
         new = sorted((p for p in pipe if p["status"] == "جديدة"), key=lambda p: order.get(p["key"], len(order)))   # Rashid's order
         for p in new[:int(team.cfg(st, "checks_per_round"))]:
-            tested = int(sh.get("tests_total", 0)) + experiments_run(st)
-            if p.get("origin") == "evolved":   # picked out of everything the search tried: all of it counts
-                tested += int((st.get("evo") or {}).get("tests", 0))
-            res = check(p, dfs, tested, evo=st.get("evo"), bar_bonus=team.cfg(st, "bar_bonus"))
+            tested = tests_run(st, p)
+            res = check(p, dfs, tested, evo=st.get("evo"), bar_bonus=team.cfg(st, "bar_bonus"), opened=opened(st))
+            open_seal(st, p, res, today)
             try:   # 1.3.0: Deflated Sharpe, reported next to her verdict; it does not change the verdict
                 from . import alpha_lab
                 res["dsr"] = alpha_lab.dsr_of(p, dfs, tested)
@@ -329,16 +376,20 @@ def round_(st, dfs, act, today, level_n, now_iso=None):
                 evolution.learn(st, p, res["ok"])
             team.on_verdict(st, p, res, today, now_iso or today)
             did.append(p["title"])
-    f, found = scan_candles(dfs, st, int(sh.get("scan_k", 0)))
-    sh["scan_k"] = int(sh.get("scan_k", 0)) + 1
-    act("scan", f"شاديه فحصت شكل الشمعة ({sm.FEATURES[f][:40]}): طلع {len(found)} حاجة تستاهل", 3, "screen")
+    found = []
+    if sh.get("scan_date") != today:   # 2.70.0: one candle feature a night. Every round (~40 a day) only added tries to the bar
+        f, found = scan_candles(dfs, st, int(sh.get("scan_k", 0)))
+        sh["scan_k"], sh["scan_date"] = int(sh.get("scan_k", 0)) + 1, today
+        act("scan", f"شاديه فحصت شكل الشمعة ({sm.FEATURES[f][:40]}): طلع {len(found)} حاجة تستاهل", 3, "screen")
     for rec in found:
         if enqueue(st, rec, today, by="شاديه"):
             did.append(rec["title"])
     evo_line = None
     try:   # the living search: a model-free population that evolves a little every round
         from . import evolution
-        r = evolution.round_(st, dfs, act, today)
+        r = evolution.round_(st, dfs, act, today) if (st.get("evo") or {}).get("night") != today else None   # 2.70.0: once a night
+        if r:
+            st["evo"]["night"] = today
         if r:
             evo_line = (f"الجيل {r['gen']}: جرّبت {r['evals']} فكرة" + (" وبعت فكرة جديدة للفحص" if r["promoted"] else "")
                         + f"، مزاجي: {r['mood']}")
@@ -387,15 +438,15 @@ def mind(st, forward=None):
         for c in (p.get("check") or {}).get("checks", []):
             if not c["ok"]:
                 fails[c["key"]] = fails.get(c["key"], 0) + 1
-    name = {"t": "الفرق مش قوي كفاية بعد عدد الأفكار اللي اتجربت", "halves": "الفكرة بتكسب في نص التاريخ وتخسر في التاني",
-            "years": "كسبانة في سنين قليلة بس", "costs": "المكسب بيختفي بعد العمولات", "robust": "بتتبوّظ لما الأرقام تتحرك شوية",
+    name = {"t": "الفرق مش قوي كفاية بعد عدد الأفكار اللي اتجربت", "sealed": "بتقع على التاريخ المقفول اللي محدش بص عليه",
+            "years": "كسبانة في سنين قليلة بس", "costs": "الزيادة عن السوق أقل من العمولة وفرق السعر", "robust": "بتتبوّظ لما الأرقام تتحرك شوية",
             "n": "عينة صغيرة", "data": "مفيش بيانات"}
     top = max(fails, key=fails.get) if fails else None
     surv = round(100 * len(ok) / len(checked)) if checked else None
     ex = st.get("experiments", [])
     sig = sum(1 for e in ex if abs(e.get("t") or 0) >= 3)
     m = {"ideas_found": len(pipe), "checked": len(checked), "stable": len(ok), "killed": len(checked) - len(ok),
-         "survival_pct": surv, "tests_total": int((st.get("shadia") or {}).get("tests_total", 0)) + experiments_run(st), "main_weakness": name.get(top),
+         "survival_pct": surv, "tests_total": int((st.get("shadia") or {}).get("tests_total", 0)) + experiments_run(st), "era_tests": tests_run(st), "main_weakness": name.get(top),
          "first_pass_pct": round(100 * sig / len(ex)) if ex else None, "forward": forward}
     m["evo"] = (st.get("evo") or {}).get("summary")
     if surv is None:

@@ -6,11 +6,11 @@ The owner sends "[مشروع] <question>" from the app (the same inbox as his le
 1. بحث (study): the question goes to the front of Shady's study list. The step ends when he studied it (his summary
    and sources are kept) or after STUDY_DAYS without a key. If his study produced a testable idea, it is the
    project's first hypothesis.
-2. اختراع (invent, a night round on five years of prices): Youssef turns the question into at most MAX_HYP
+2. اختراع (invent, a night round on the whole price history): Youssef turns the question into at most MAX_HYP
    hypotheses: Shady's idea, and pairs of the features the question is about (a small keyword map, plus the features
    of Shady's idea), each at the bottom or top fifth of its range, alone and in each market context. Each is scored
    on the TRAINING history only and counted in the team's tests. One that clears Shadia's bar for that number of
-   tests is judged on the history the search never saw (evolution.holdout_check); one that passes goes to Shadia's
+   tests is judged on the history before the seal (engine/referee.py); one that passes goes to Shadia's
    pipeline (origin "project"), and from there her strict check and Nader decide, as for every idea.
 3. حكم (verdict): waits (at most VERDICT_DAYS) for Shadia's verdict on what was sent, and Nader's when it passed.
 4. خلاصة (conclusion): Rashid writes what the project found from those facts only, a lesson for the team, and the
@@ -171,30 +171,25 @@ def _invent(st, p, dfs, today, now_iso):
         return False
     hyps = [evolution._evaluate(h, pool) for h in hypotheses(p, pool)]
     evo["tests"] = int(evo.get("tests", 0)) + len(hyps)
-    bar = shadia.t_required(int(evo["tests"]) + int((st.get("shadia") or {}).get("tests_total", 0)))
+    bar = shadia.t_required(shadia.tests_run(st, {"origin": "evolved"}))
     sent = []
     for h in sorted(hyps, key=lambda g: -g["t"]):
         h["title"] = f"{sm.describe_idea(h)} ويمسك {h['horizon']} يوم"
         if h["t"] < bar or h["n"] < shadia.MIN_N or h["diff"] <= 0 or len(sent) >= 2:
             h["verdict"] = f"t={h['t']:.1f} على التدريب، أقل من العتبة {bar:.1f}" if h["t"] < bar else "ماتبعتتش"
             continue
-        ho = evolution.holdout_check(h, dfs, evo)
-        h["holdout"] = ho["ar"][:220]
-        if not ho["ok"]:
-            h["verdict"] = "عدّت التدريب ووقعت على التاريخ اللي ما اتشافش"
-            continue
         rec = {"title": h["title"], "when": h["when"], "horizon": h["horizon"], "n": h["n"], "t": h["t"], "diff_pct": h["diff"]}
         q = shadia.enqueue(st, rec, today, by="يوسف (مشروع)", extra={"origin": "project", "project": p["id"], "sig": h["sig"]})
         if q:
             sent.append(q["key"])
-            h["verdict"] = "عدّت التدريب والتاريخ اللي ما اتشافش، ورايحة لشاديه"
+            h["verdict"] = "عدّت التدريب، ورايحة لشاديه تفتح لها التاريخ المقفول"
         else:
             h["verdict"] = "موجودة عند شاديه أصلًا"
-    p["hyps"] = [{k: h.get(k) for k in ("title", "why", "n", "t", "diff", "verdict", "holdout")} for h in hyps]
+    p["hyps"] = [{k: h.get(k) for k in ("title", "why", "n", "t", "diff", "verdict")} for h in hyps]
     p["sent"] = sent
     p["bar"] = round(bar, 2)
     txt = (f"يوسف عمل {len(hyps)} {_pl(len(hyps), 'فرضية', 'فرضيات')} وجرّبهم على التدريب (العتبة t≥{bar:.1f} لأن الفريق جرّب كتير). " +
-           (f"{len(sent)} عدّوا التاريخ اللي ما اتشافش وراحوا لشاديه" if sent else "مفيش واحدة عدّت كل الشروط"))
+           (f"{len(sent)} عدّوا وراحوا لشاديه تفتح لهم التاريخ المقفول" if sent else "مفيش واحدة عدّت كل الشروط"))
     _step(p, STAGES[2] if sent else STAGES[3], txt, today)
     team.say(st, "يوسف", "project", f"مشروع {p['id']}: {txt}.", now_iso, to=team.TEAM)
     return True
@@ -213,6 +208,9 @@ def _verdict(st, p, today):
     return True
 
 
+FOLLOW = "إيه اللي ناقص عشان"
+
+
 def _conclude(st, p, today, now_iso):
     from . import team
     v = p.get("verdicts") or []
@@ -224,7 +222,8 @@ def _conclude(st, p, today, now_iso):
     elif best.get("t") is not None:
         concl = (f"السؤال اتجاوب بـ لأ لحد دلوقتي: أحسن فرضية t={best['t']:.1f} على التدريب"
                  + (f" والعتبة {p.get('bar')}" if p.get("bar") else "") + ". ده مش فشل، ده دليل إن الفكرة دي مش بتكسب لوحدها في البورصة المصرية.")
-        nxt = f"إيه اللي ناقص عشان «{p['q'][:80]}» تشتغل: توقيت دخول مختلف ولا مدة إمساك أطول؟"
+        # 2.70.0: one follow-up to a "no", not a chain: the queue had "what is missing so that «what is missing so that ...»"
+        nxt = None if FOLLOW in p["q"] else f"{FOLLOW} «{p['q'][:80]}» تشتغل: توقيت دخول مختلف ولا مدة إمساك أطول؟"
     else:
         concl = "مقدرناش نحكم: التاريخ مش كفاية للفرضيات دي."
         nxt = None
@@ -313,7 +312,7 @@ def do_tasks(st, today, now_iso, act=None):
 
 def round_(st, dfs, today, now_iso, act=None, night=False):
     """One step for each running project that can move. Study and conclusions any round; inventing needs the night's
-    five years of prices."""
+    the whole price history."""
     do_tasks(st, today, now_iso, act)
     self_open(st, today, now_iso, act, dfs)
     moved = 0

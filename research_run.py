@@ -1106,6 +1106,15 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                             r5[r5["chosen"]]["years"][y_]["cover80_pct"] = c_
         except Exception as e:  # noqa: BLE001
             errors.append(f"top10: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.70.0 the team's two labs on the forecast's walk-forward scores: how to place an order (Nader), where the best ten fall (Rashid)
+            from engine import execution, faults
+            k5_ = ((fm.get("horizons") or {}).get("5") or {}).get("kind")
+            sc5 = fkeep[(5, k5_)]["score"]
+            with open(os.path.join(out_dir, "teamlab.json"), "w", encoding="utf-8") as f:
+                safejson.dump({"generated": pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ"), "execution": execution.study(frn, sc5), "faults": faults.study(frn, sc5)},
+                              f, ensure_ascii=False, indent=1)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"teamlab: {type(e).__name__}: {str(e)[:80]}")
         fkeep = None
         try:   # 2.62.0 دفتر التوقع: tonight's model for the paper account (engine/book.py), aimed at a price a person can get
             from engine import book

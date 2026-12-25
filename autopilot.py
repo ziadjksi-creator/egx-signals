@@ -288,8 +288,10 @@ def main(out_dir=None, provider="yahoo"):
     problems, health = check(sig, bt)
     fixed = repair(problems)
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
-    dfs, _, _, errs = data.fetch_universe(provider, "2y", syms, with_index=False,
-                                          cache_dir=CACHE if provider == "yahoo" else None)  # never cache test data
+    # 2.70.0: ten years, for the employee's daily experiment (engine/referee.py judges it before the seal). The rest reads two
+    full, _, _, errs = data.fetch_universe(provider, "10y", syms, with_index=False,
+                                           cache_dir=CACHE if provider == "yahoo" else None)  # never cache test data
+    dfs = {s: d.iloc[-500:] for s, d in full.items()}
     prev = _load(os.path.join(out_dir, "learned.json")) or {}
     rolled = roll_up_library()
     rows = _library()
@@ -314,7 +316,7 @@ def main(out_dir=None, provider="yahoo"):
     except Exception as e:  # noqa: BLE001
         print("brief failed:", type(e).__name__, str(e)[:100])
     try:   # the employee's day: study, reviews, what-ifs, one side experiment, diary (docs/employee.json)
-        L = employee_life.live(out_dir, sig, journal, dfs, _load(os.path.join(DOCS, "news_feed.json")))
+        L = employee_life.live(out_dir, sig, journal, full, _load(os.path.join(DOCS, "news_feed.json")))
         print("employee:", L["level"]["title"], "xp", L["xp"], "actions", len(L["today"]["log"]))
     except Exception as e:  # noqa: BLE001
         print("employee failed:", type(e).__name__, str(e)[:100])

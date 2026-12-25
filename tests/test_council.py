@@ -39,7 +39,9 @@ def _two_month_market(seed=7):
         wick = r.random(len(c)) < 0.08
         for i in np.where(wick & lucky)[0]:
             if i + 6 < len(c):
-                c[i + 1:i + 6] *= 1.08
+                k5 = np.r_[1 + 0.08 * np.arange(1, 6) / 5, np.full(len(c) - i - 7, 1.08)]
+                o[i + 2:] *= k5
+                c[i + 2:] *= k5
         out[f"S{k}.CA"] = _frame(o, c, idx, wick)
     return out
 
@@ -55,13 +57,14 @@ def _common_day_market(seed=11):
         wick = np.zeros(len(c), bool)
         wick[days] = True
         for d, s in zip(days, shock):
-            c[d + 1:d + 6] *= 1 + s
+            o[d + 2:] *= 1 + s
+            c[d + 2:] *= 1 + s
         out[f"S{k}.CA"] = _frame(o, c, idx, wick)
     return out
 
 
 def _overnight_market(seed=13):
-    """The gain after the signal all comes in the next morning's open (1.2%, under the paper book's 1.5% skip)."""
+    """The gain after the signal is there for one session only: who buys the next session gets 3%, a day later nothing."""
     W, idx = _walks(seed=seed)
     r = np.random.default_rng(seed + 1)
     out = {}
@@ -69,8 +72,8 @@ def _overnight_market(seed=13):
         wick = r.random(len(c)) < 0.08
         for i in np.where(wick)[0]:
             if i + 6 < len(c):
-                o[i + 1] *= 1.012
-                c[i + 1:i + 6] *= 1.012
+                o[i + 2:] *= 1.03
+                c[i + 2:] *= 1.03
         out[f"S{k}.CA"] = _frame(o, c, idx, wick)
     return out
 
@@ -89,7 +92,7 @@ def test_tasks_are_parsed_by_member_and_idea():
 
 
 def test_nader_finds_no_hole_in_a_broad_edge():
-    res = council.devil(_p(), _market(edge=0.5, seed=4, n=900))
+    res = council.devil(_p(), _market(edge=0.5, seed=4, n=1300))
     assert res["ok"] is True and {c["key"] for c in res["checks"]} >= {"months", "days", "entry", "regime", "liquidity"}
     assert all(c["ok"] for c in res["checks"] if c["ok"] is not None)
 
@@ -97,7 +100,7 @@ def test_nader_finds_no_hole_in_a_broad_edge():
 def test_nader_catches_an_edge_made_in_two_months():
     dfs = _two_month_market()
     o = shadia._obs(_p(), dfs)
-    assert shadia._diff(o[0], o[1])["diff"] > 0.2              # on all history it looks like a real edge
+    assert shadia._diff(o[0], o[1], None, o[4], 5)["diff"] > 0.1   # on all history it looks like an edge
     res = council.devil(_p(), dfs)
     m = _check(res, "months")
     assert res["ok"] is False and m["ok"] is False and "2022-03" in m["ar"] and "2023-07" in m["ar"]
@@ -106,18 +109,23 @@ def test_nader_catches_an_edge_made_in_two_months():
 def test_nader_counts_each_day_once_when_the_stocks_move_together():
     dfs = _common_day_market()
     o = shadia._obs(_p(), dfs)
-    full = shadia._diff(o[0], o[1])
+    raw = np.concatenate([d["close"].shift(-6).to_numpy() / d["close"].to_numpy() - 1 for d in dfs.values()])
+    hit = np.concatenate([shadia._feat(d)["lower_wick"] > 60 for d in dfs.values()])
+    ok = np.isfinite(raw)
+    assert shadia._diff(raw[ok], hit[ok])["t"] >= 2                        # case by case, against any day, it looks significant
+    full = shadia._diff(o[0], o[1], None, o[4], 5)
+    assert abs(full["t"]) < 2                                              # against the same days' market there is nothing in it
     d = _check(council.devil(_p(), dfs), "days")
-    assert full["t"] >= 2 and d["ok"] is False and "حالة وقعت في" in d["ar"]   # per case it looks significant; per day it isn't
+    assert d["ok"] is False and "حالة وقعت في" in d["ar"]
 
 
-def test_nader_catches_a_gain_that_cannot_be_bought_at_the_next_open():
+def test_nader_catches_a_gain_that_does_not_wait_a_day():
     dfs = _overnight_market()
     p = _p()
-    o = shadia._obs(p, dfs)
-    assert shadia._diff(o[0], o[1])["avg"] - shadia.COST_PCT > 0            # her close-to-close costs check would pass
+    r, hit, _y, _o, day, cost = shadia._obs(p, dfs)
+    assert shadia._diff(r, hit, None, day, 5)["avg"] - cost.mean() > 0        # bought the next session it pays
     e = _check(council.devil(p, dfs), "entry")
-    assert e["ok"] is False and "بعد العمولات" in e["ar"]
+    assert e["ok"] is False and "لو اتأخرت جلسة" in e["ar"]
 
 
 def test_nader_cannot_judge_without_cases():
@@ -126,7 +134,7 @@ def test_nader_cannot_judge_without_cases():
 
 
 def test_his_hole_stops_an_idea_in_shadys_challenge_and_she_accepts():
-    dfs = _market(edge=0.5, seed=4, n=900)
+    dfs = _market(edge=0.5, seed=4, n=1300)
     hole = {"ok": False, "date": D, "checks": [{"key": "months", "ok": False, "ar": "المكسب كله في شهرين"}]}
     st = {"pipeline": [_p(status="ثابتة", check={"ok": True, "t": 9, "need": 3, "checks": []}, checked_at=D, devil=hole)]}
     team.shady_reviews(st, dfs, 3, D, NOW, _act())
@@ -138,7 +146,7 @@ def test_his_hole_stops_an_idea_in_shadys_challenge_and_she_accepts():
 
 
 def test_shady_waits_for_nader_before_following_and_then_follows():
-    dfs = _market(edge=0.5, seed=4, n=900)
+    dfs = _market(edge=0.5, seed=4, n=1300)
     st = {"pipeline": [_p()]}
     shadia.round_(st, dfs, _act(), D, level_n=3, now_iso=NOW)
     p = st["pipeline"][0]
@@ -180,7 +188,7 @@ def test_a_hole_becomes_his_study_question_after_the_owners_lessons():
 
 # ---------- Rashid ----------
 def test_rashid_orders_her_queue_and_she_follows_it():
-    dfs = _market(edge=0.5, seed=4, n=900)
+    dfs = _market(edge=0.5, seed=4, n=1300)
     st = {"pipeline": [_p("k1", first={"n": 300, "t": 2.5}), _p("k2", first={"n": 300, "t": 3.0}),
                        _p("k3", first={"n": 300, "t": 2.1}, pred=0.9)]}
     plan = council.make_plan(st, D, NOW)
@@ -209,7 +217,7 @@ def test_rashid_asks_for_down_market_ideas_when_all_need_a_rising_market():
 
 # ---------- tasks from the owner ----------
 def test_tasks_reach_each_member_and_are_carried_out(monkeypatch):
-    dfs = _market(edge=0.5, seed=4, n=900)
+    dfs = _market(edge=0.5, seed=4, n=1300)
     msgs = [{"id": "a", "text": "[نادر @k1] دوّر فيها"}, {"id": "b", "text": "[رشيد] إيه الخطة؟"},
             {"id": "c", "text": "[شاديه] إزاي أقرا الميزانية؟"}, {"id": "d", "text": "[شاديه @k1] افحصيها تاني"},
             {"id": "e", "text": "علّمني الشموع"}, {"id": "f", "text": "[نادر @مش-موجودة] x"}]
@@ -247,11 +255,11 @@ def test_council_members_measured_and_in_the_people_panel():
     council.make_plan(st, D, NOW)
     t = team.refresh(st)
     assert {council.NADER, council.RASHID, team.SHADY, team.SHADIA} <= set(t["people"])
-    assert t["people"][council.NADER]["role"] == "محامي الشيطان" and t["people"][council.RASHID]["role"] == "الاستراتيجي"
+    assert t["people"][council.NADER]["role"].startswith("محامي الشيطان") and t["people"][council.RASHID]["role"].startswith("الاستراتيجي")
 
 
 def test_council_calls_no_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/council.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"math", "re", "json", "numpy", "datetime", ":shadia", ":team", ":shady_mind", ":quant", ":alpha_lab"}, mods
+    assert mods <= {"math", "re", "json", "os", "numpy", "datetime", ":shadia", ":team", ":shady_mind", ":quant", ":alpha_lab", ":referee", ":execution", ":faults"}, mods

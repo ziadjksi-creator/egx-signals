@@ -234,6 +234,7 @@ def test_a_repeated_line_is_counted_not_added():
 
 
 def test_a_verdict_without_the_new_questions_is_judged_again():
-    old = {"date": TODAY, "ok": True, "checks": [{"key": "months", "ok": True, "ar": "a"}]}
+    old = {"date": TODAY, "ok": True, "ref": 2, "checks": [{"key": "months", "ok": True, "ar": "a"}]}
     assert council._stale(old, TODAY)
     assert not council._stale(dict(old, checks=old["checks"] + [{"key": "regime", "ok": True, "ar": "b"}]), TODAY)
+    assert council._stale(dict(old, ref=None, checks=old["checks"] + [{"key": "regime", "ok": True, "ar": "b"}]), TODAY)   # 2.70.0: before the one referee

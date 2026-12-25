@@ -10,7 +10,7 @@ word "السوق كله" made it a tour of today's prices). Now Shady answers th
 * days    - the edge on crowded signal days (many stocks at once: a market move) against lone ones, and when the
             market's last week was up against down; each signal DAY counted once, as Nader does;
 * entry   - four ways to buy after the signal: the next open, the next open skipping a 1.5% gap up (the paper book),
-            the next close, and a limit at the signal's close; each net of the round-trip costs;
+            the next close, and a limit at the signal's close; each over the market and net of the round-trip costs;
 * regime  - Rashid's "which ideas work in a falling market?": every idea the team follows, cut to the days the
             market is falling, and the documented effects in engine/anomalies.py the same way.
 
@@ -62,7 +62,7 @@ def kind_of(item):
         return "months"
     if "الأيام اللي السوق" in q or "بيتحرك فيها مع بعض" in q:
         return "days"
-    if "ندخل" in q or "فتحة" in q or "الفتح" in q:
+    if "ندخل" in q or "الدخول" in q or "فتحة" in q or "الفتح" in q:
         return "entry"
     if "نازل" in q or "السوق الطالع" in q:
         return "regime"
@@ -72,9 +72,13 @@ def kind_of(item):
 # ---------- the observations ----------
 def obs(idea, dfs, min_len=260):
     """Per day and stock: forward return, hit, month, day, next-open entry, gap-up, next-close entry, limit entry,
-    and the market around it (breadth, the market's last 5 days). Closes up to the signal day only for the hit."""
+    and the market around it (breadth, the market's last 5 days). Closes up to the signal day only for the hit.
+    2.70.0: r and e_open are the one referee's edge over the market (engine/referee.py); the other ways to buy have the
+    same sessions' market taken out, so the four are compared on the same ground."""
+    from . import referee
+    referee.use(dfs)
     h = int(idea.get("horizon", 5))
-    cols = {k: [] for k in ("r", "hit", "mon", "day", "e_open", "skip", "e_close", "e_limit", "filled", "breadth", "mret5")}
+    cols = {k: [] for k in ("r", "hit", "mon", "day", "e_open", "skip", "e_close", "e_limit", "filled", "breadth", "mret5", "cost")}
     for d in (dfs or {}).values():
         if len(d) < max(min_len, h + 3):
             continue
@@ -82,12 +86,10 @@ def obs(idea, dfs, min_len=260):
         c = d["close"].to_numpy(float)
         o = d["open"].to_numpy(float) if "open" in d else c
         lo = d["low"].to_numpy(float) if "low" in d else c
-        av = (d["high"].to_numpy(float) + lo + c) / 3 if "high" in d and "low" in d else o   # 2.69.0: what a buyer can really pay
         n = len(c)
-        f = np.full(n, np.nan)
-        f[:-h] = c[h:] / c[:-h] - 1
-        eo = np.full(n, np.nan)
-        eo[:-h] = c[h:] / av[1:n - h + 1] - 1
+        f = referee.ret(d, h)
+        mkt = referee.raw(d, h) - f                                   # what the market did over the same sessions
+        eo = f
         ec = np.full(n, np.nan)
         ec[:-(h + 1)] = c[h + 1:] / c[1:n - h] - 1                  # bought at the next close, held h sessions
         gap = np.full(n, np.nan)
@@ -103,7 +105,9 @@ def obs(idea, dfs, min_len=260):
             x = F[w["f"]]
             with np.errstate(invalid="ignore"):
                 m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
+        ec, el = ec - mkt, el - mkt
         ok = np.isfinite(f)
+        cols["cost"].append(referee.cost(d)[ok])
         idx = d.index
         cols["r"].append(f[ok])
         cols["hit"].append(m[ok])
@@ -131,7 +135,7 @@ def _t(x):
 
 def _day_edges(O, sel):
     """Each signal day counted once: the average excess of that day's signals (over every stock that day)."""
-    ex = O["r"] - np.nanmean(O["r"])
+    ex = O["r"]
     ud, inv = np.unique(O["day"][sel], return_inverse=True)
     if not len(ud):
         return np.array([]), np.array([])
@@ -160,8 +164,7 @@ def months(p, dfs):
     if O is None or int(O["hit"].sum()) < MIN_CASES:
         return None
     hit = O["hit"]
-    base = float(np.nanmean(O["r"]))
-    ex = O["r"][hit] - base
+    ex = O["r"][hit]
     um, inv = np.unique(O["mon"][hit], return_inverse=True)
     if len(um) < 6:
         return None
@@ -235,7 +238,7 @@ def entry(p, dfs):
     if O is None or int(O["hit"].sum()) < MIN_CASES:
         return None
     hit = O["hit"]
-    cost = shadia.COST_PCT
+    cost = float(O["cost"][hit].mean())
     ways = []
     for name, x, sel in (("من متوسط سعر اليوم اللي بعده", O["e_open"], hit),
                          ("من متوسط السعر ومن غير الأيام اللي بتفتح أعلى 1.5% (زي دفتر الأفكار)", O["e_open"], hit & ~O["skip"]),
@@ -249,7 +252,7 @@ def entry(p, dfs):
         return None
     ways.sort(key=lambda w: -w[1])
     t = _short(p["title"])
-    pts = [f"{w[0]}: بعد العمولات {w[1]:+.2f}% للصفقة ({w[2]} حالة، {w[3]}% من الإشارات)" for w in ways]
+    pts = [f"{w[0]}: زيادة عن السوق بعد العمولات {w[1]:+.2f}% للصفقة ({w[2]} حالة، {w[3]}% من الإشارات)" for w in ways]
     best = ways[0]
     why = (f"أحسن دخول {best[0]} ({best[1]:+.2f}% بعد العمولات)" if best[1] > 0 else
            f"ولا طريقة دخول بتكسب بعد العمولات (أحسنها {best[1]:+.2f}%): المكسب على الورق مش بيتاخد في الحقيقة")

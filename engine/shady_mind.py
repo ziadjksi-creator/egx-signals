@@ -34,6 +34,16 @@ CURRICULUM = [
 # Topics he works through during the day once the starting curriculum is done: candlestick patterns he does not
 # have yet, and heavier methods. Each is only something to LEARN and test on history; none can change the rules.
 ADVANCED = [
+    # 2.70.0: after the full scan found no simple rule that pays (team.KNOWN), what is worth reading is what an order costs,
+    # what makes a good stock fall, and information that is not in the price and volume
+    ("الفرق بين أمر محدد السعر وأمر السوق: مين فيهم أوفر للمستثمر الصغير في سوق سيولته قليلة؟ (Adverse selection)", "تنفيذ"),
+    ("تكلفة التنفيذ (Implementation shortfall) وإزاي تتقاس من بيانات يومية بس", "تنفيذ"),
+    ("شكل التداول خلال اليوم (Intraday volume and volatility pattern): أول الجلسة ولا آخرها أرخص؟", "تنفيذ"),
+    ("ليه السهم اللي طلع جامد في أسبوع بيقع بعدها: خطر الانهيار (Momentum crashes) وإزاي يتقاس", "إدارة مخاطر"),
+    ("تأثير MAX: الأسهم اللي شبه اليانصيب وعوايدها في الأسواق الناشئة", "أبحاث"),
+    ("تأثير إعلان النتايج: الانجراف بعد الأرباح (Post-earnings drift) في أسواق سيولتها قليلة", "معلومة جديدة"),
+    ("شراء الشركة لأسهمها وشراء كبار المساهمين: بيعمل إيه في السهم بعد شهر وتلات شهور؟", "معلومة جديدة"),
+    ("تدفقات الأجانب والمؤسسات في الأسواق الناشئة: بتسبق السعر ولا بتلحقه؟", "معلومة جديدة"),
     ("شمعة الهارامي (Harami) وإيه نسبة نجاحها بعد هبوط في الأسواق الناشئة؟", "شموع"),
     ("نمط الجنود الثلاثة البيض (Three White Soldiers) وشروطه الدقيقة", "شموع"),
     ("نمط نجمة الصباح ونجمة المسا (Morning/Evening Star) وإزاي بتتأكد", "شموع"),
@@ -544,37 +554,45 @@ def strict_verdict(t_eff):
 
 
 def run_idea(idea, dfs):
-    """Forward return after the days that meet every condition vs. after any day, over every stock."""
-    hit, base, when = [], [], set()
+    """His first look at an idea, by the team's one referee (engine/referee.py, 2.70.0): a price a buyer can get, against
+    the market of the same days, each day once. Only the history before the seal is read, so the part after it is still
+    unseen when Shadia opens it."""
+    from . import referee
+    referee.use(dfs)
+    h = int(idea["horizon"])
+    X, R, HIT, DAY, COST = [], [], [], [], []
     for d in dfs.values():
         if len(d) < 260:
             continue
         F = _features(d)
-        c = d["close"].to_numpy(float)
-        h = idea["horizon"]
-        f = np.full(len(c), np.nan)
-        f[:-h] = c[h:] / c[:-h] - 1
-        m = np.ones(len(c), bool)
+        x = referee.ret(d, h)
+        m = np.ones(len(x), bool)
         for w in idea["when"]:
-            x = F[w["f"]]
+            v = F[w["f"]]
             with np.errstate(invalid="ignore"):
-                m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
-        ok = ~np.isnan(f)
-        hit.append(f[ok & m])
-        base.append(f[ok])
-        when.update(d.index[ok & m])
-    if not hit:
+                m &= (v < w["v"]) if w["op"] == "<" else (v > w["v"])
+        ok = np.isfinite(x)
+        X.append(x[ok])
+        R.append(referee.raw(d, h)[ok])
+        HIT.append(m[ok])
+        DAY.append(referee.day(d)[ok])
+        COST.append(referee.cost(d)[ok])
+    if not X:
         return None
-    a, b = np.concatenate(hit), np.concatenate(base)
-    if len(a) < 30:
-        return {"n": int(len(a)), "verdict": "عينة صغيرة"}
-    diff = float(a.mean() - b.mean())
-    t = diff / (a.std(ddof=1) / np.sqrt(len(a))) if a.std() > 0 else 0.0
-    te = strict_t(t, len(a), idea["horizon"], len(when))
-    return {"n": int(len(a)), "avg_pct": round(a.mean() * 100, 2), "base_pct": round(b.mean() * 100, 2),
-            "diff_pct": round(diff * 100, 2), "win_pct": round(float((a > 0).mean()) * 100, 1), "t": round(float(t), 2),
-            "verdict": "أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح",
-            "days": len(when), "t_eff": te, "verdict_strict": strict_verdict(te)}
+    x, r, hit, day, cost = (np.concatenate(v) for v in (X, R, HIT, DAY, COST))
+    seen, _ = referee.parts(day)
+    hit = hit & seen
+    n = int(hit.sum())
+    if n < 30:
+        return {"n": n, "verdict": "عينة صغيرة"}
+    diff, t, blocks = referee.block_t(x[hit], day[hit], h, grid=day)
+    avg = float(referee.by_day(r[hit], day[hit])[1].mean()) * 100
+    net = diff * 100 - float(cost[hit].mean())
+    return {"n": n, "avg_pct": round(avg, 2), "base_pct": round(avg - diff * 100, 2), "diff_pct": round(diff * 100, 2),
+            "net_pct": round(net, 2), "win_pct": round(float((x[hit] > 0).mean()) * 100, 1), "t": round(t, 2),
+            "verdict": ("أيوه، وبتغطي عمولتها" if t >= 3 and net > 0 else "فرق ثابت بس أقل من العمولة" if t >= 3
+                        else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح"),
+            "days": int(np.unique(day[hit]).size), "blocks": int(blocks), "t_eff": round(t, 2), "verdict_strict": strict_verdict(t), "ref": 2}
 
 
 def describe_idea(idea):

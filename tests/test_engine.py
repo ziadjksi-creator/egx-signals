@@ -1636,9 +1636,12 @@ def _fake_market(n_stocks=30, n=900, edge=0.0, seed=3):
         if edge:
             wick = r.random(n) < 0.08
             lo[wick] = np.minimum(o, c)[wick] * 0.96            # long lower wick
+            k = np.ones(n)
             for i in np.where(wick)[0]:
-                if i + 5 < n:
-                    c[i + 1:i + 6] *= 1 + edge * np.arange(1, 6) / 5 * 0.2
+                if i + 6 < n:
+                    k[i + 1:i + 6] *= 1 + edge * np.arange(1, 6) / 5 * 0.2
+                    k[i + 6:] *= 1 + edge * 0.2                     # and it stays: a bounce given back is no gain to a real buyer
+            o, h, lo, c = o * k, h * k, lo * k, c * k
         out[f"S{k}.CA"] = pd.DataFrame({"open": o, "high": np.maximum(h, np.maximum(o, c)), "low": np.minimum(lo, np.minimum(o, c)),
                                        "close": c, "volume": 1e6}, index=pd.bdate_range("2021-01-01", periods=n))
     return out
@@ -1650,7 +1653,7 @@ def test_shadia_kills_noise_and_keeps_a_planted_edge():
     idea = {"title": "x", "when": [{"f": "lower_wick", "op": ">", "v": 60}], "horizon": 5}
     res = shadia.check(idea, noise, n_tested=20)
     assert res["ok"] is False and any(not c["ok"] for c in res["checks"])
-    real = _fake_market(edge=0.5, seed=4)
+    real = _fake_market(edge=0.15, seed=4)
     res2 = shadia.check(idea, real, n_tested=20)
     assert res2["t"] and res2["t"] > 3
     assert shadia.t_required(1000) > shadia.t_required(10) >= 3      # the more tried, the higher the bar

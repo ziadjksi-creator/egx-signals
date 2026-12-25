@@ -9,7 +9,7 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from engine import evolution as ev  # noqa: E402
-from engine import shadia  # noqa: E402
+from engine import referee, shadia  # noqa: E402
 
 
 def market(n_stocks=40, n=1300, edge=0.0, seed=0, edge_until=None):
@@ -48,12 +48,13 @@ def evolved(st):
 
 # ---------- it works ----------
 def test_finds_a_planted_edge_and_shadia_confirms_it():
-    st, _ = live(market(edge=0.012, seed=1))
+    st, _ = live(market(edge=0.012, seed=1, n=1900))
     stable = [p for p in evolved(st) if p["status"] in ("ثابتة", "متابعة")]
     assert stable, "a real edge must survive every check, holdout included"
     assert any(w["f"] == "ret5" and w["op"] == "<" for p in stable for w in p["when"])        # the rule that was planted
     p = stable[0]
-    assert p["lineage"] and p["gen"] >= 1 and any(c["key"] == "holdout" and c["ok"] for c in p["check"]["checks"])
+    assert p["lineage"] and p["gen"] >= 1 and any(c["key"] == "sealed" and c["ok"] for c in p["check"]["checks"])
+    assert len(st["seal_book"]) >= 1 and st["seal_book"][0]["ok"]      # the sealed history was opened for it once, and written down
     assert st["evo"]["stable"] >= 1 and st["evo"]["hall"]
 
 
@@ -64,10 +65,10 @@ def test_finds_nothing_in_pure_noise():
 
 
 def test_an_edge_that_only_existed_in_the_past_is_killed_by_the_holdout():
-    st, _ = live(market(edge=0.012, seed=3, edge_until=pd.Timestamp("2025-06-01")))
+    st, _ = live(market(edge=0.012, seed=3, n=1900, edge_until=pd.Timestamp("2023-12-20")))
     judged = [p for p in evolved(st) if p["status"] not in ("جديدة",)]
     assert judged and not [p for p in judged if p["status"] in ("ثابتة", "متابعة")]
-    assert any(c["key"] == "holdout" and not c["ok"] for p in judged for c in p["check"]["checks"])
+    assert any(c["key"] == "sealed" and not c["ok"] for p in judged for c in p["check"]["checks"])
     assert all(p["sig"] in st["evo"]["graveyard"] for p in judged)    # and she remembers it as a dead end
 
 
@@ -76,9 +77,9 @@ def test_train_and_test_rows_never_touch_and_an_embargo_separates_them():
     dfs = market(n_stocks=10)
     pool = ev.Pool(dfs)
     assert not (pool.train & pool.test).any()
-    assert pool.day[pool.train].max() < pool.cutoff - ev.EMBARGO_DAYS + 1
-    assert pool.day[pool.test].min() >= pool.cutoff
-    assert 0.25 < pool.n_test / pool.n < 0.35
+    s = pool.sessions
+    assert (s < pool.cutoff).sum() - (s <= pool.day[pool.train].max()).sum() == referee.EMBARGO
+    assert pool.day[pool.test].min() >= pool.cutoff and pool.cutoff_iso == referee.SEAL
 
 
 def test_thresholds_come_from_training_rows_only():
@@ -95,7 +96,7 @@ def test_thresholds_come_from_training_rows_only():
 
 
 def test_cutoff_is_frozen_once_and_new_days_only_grow_the_holdout():
-    dfs = market(n_stocks=25, n=1000)
+    dfs = market(n_stocks=25, n=1300)
     evo = ev.new_state()
     p1 = ev.pool_for(dfs, evo)
     cut = evo["cutoff"]

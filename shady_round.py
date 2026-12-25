@@ -29,9 +29,9 @@ def main(force=False):
         return None
     sig = ap._load(os.path.join(ap.DOCS, "signals.json"))
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
-    # Shady's study rounds need two years; Shadia's evolution needs more (the search trains on the older part and is
-    # judged on the part after a frozen cutoff), so the night shift reads five.
-    dfs, _, _, errs = data.fetch_universe("yahoo", "2y" if sh["state"] == "work" else "5y", syms, with_index=False, cache_dir=ap.CACHE)
+    # 2.70.0: ten years for everyone. An idea is looked for on the history before the seal (engine/referee.py) and judged
+    # on what is after it, so two years (all of them sealed) and five (two years to learn on) were not enough.
+    dfs, _, _, errs = data.fetch_universe("yahoo", "10y", syms, with_index=False, cache_dir=ap.CACHE)
     fwd = ((ap._load(os.path.join(ap.DOCS, "signals.json")) or {}).get("journal") or {}).get("ideas")
     # what really happened to the followed ideas (the paper book "ideas") and Claude's reviews of his drafts: the team
     # learns from both (engine/team.py)
@@ -39,11 +39,10 @@ def main(force=False):
     reviews = ap._load(os.path.join(ap.DOCS, "employee_reviews.json")) or {}
     if sh["state"] == "work":
         st = employee_life.work_round(ap.DOCS, sig, dfs, now=now, force=force, forward=fwd, reviews=reviews, ideas=ideas)
-        # 2.32.0: no breaks for him any more, so Shadia checks his ideas beside him once an hour (on five years)
+        # 2.32.0: no breaks for him any more, so Shadia checks his ideas beside him once an hour
         if not force and employee_life.shadia_due(ap.DOCS, now):
             try:
-                d5, _, _, _ = data.fetch_universe("yahoo", "5y", syms, with_index=False, cache_dir=ap.CACHE)
-                st2 = employee_life.night_round(ap.DOCS, d5, now=now, forward=fwd, sig=sig, ideas=ideas)
+                st2 = employee_life.night_round(ap.DOCS, dfs, now=now, forward=fwd, sig=sig, ideas=ideas)
                 st = st2 or st
                 print("shadia: daytime round", "done" if st2 else "skipped")
             except Exception as e:  # noqa: BLE001 - his round already counts

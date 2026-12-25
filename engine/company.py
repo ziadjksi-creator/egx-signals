@@ -45,7 +45,7 @@ CHARTER = {
     "رشيد": {"title": "مدير العمليات", "reports_to": OWNER,
              "mission": "يخلّي كل واحد شغال على أهم حاجة تقرّبنا من الهدف، ويراجع الكل كل أسبوع بالأرقام",
              "duties": ["يكتب خطة كل جولة: مين يفحص إيه ومين يذاكر إيه", "يشيل من طابور شادي أي سؤال مش هيوصلنا لفكرة تتجرب",
-                        "يعمل المراجعة الأسبوعية ويختار زميل الأسبوع"]},
+                        "يرسم خريطة التوقع كل ليلة: بيسبق السوق في أنهي أنواع وبيقع في أنهي", "يعمل المراجعة الأسبوعية ويختار زميل الأسبوع"]},
     "شادي": {"title": "باحث أول", "reports_to": "رشيد",
              "mission": "يحوّل المذاكرة والأبحاث لأفكار تتجرب على تاريخ البورصة المصرية، ويراجع أفكار شاديه بعين السوق دلوقتي",
              "duties": ["يذاكر أسئلة في صميم الشغل ويطلع منها فكرة قابلة للاختبار", "يجرّب كل فكرة على تاريخ الأسهم قبل ما يبعتها",
@@ -59,8 +59,9 @@ CHARTER = {
               "duties": ["تفحص كل فكرة جديدة بأشد الفحوصات", "تطوّر أفكار بنفسها بالتطور على التدريب بس",
                          "تتابع أحكامها في الصفقات الحقيقية على الورق"]},
     "نادر": {"title": "مدير المخاطر", "reports_to": "شاديه",
-             "mission": "يلاقي الثغرة في أي فكرة عدّت قبل ما تكلّفنا فلوس",
-             "duties": ["يدوّر في كل فكرة عدّت على مكسب متركّز أو أيام السوق كله بيتحرك فيها", "يوقف اقتراح أي فكرة لحد ما ثغرتها تتقفل"]},
+             "mission": "يلاقي الثغرة قبل ما تكلّفنا فلوس، ويقلل اللي بيضيع في التنفيذ",
+             "duties": ["يدوّر في كل فكرة عدّت على مكسب متركّز أو أيام السوق كله بيتحرك فيها", "يوقف اقتراح أي فكرة لحد ما ثغرتها تتقفل",
+                        "معمل التنفيذ: يقيس أحسن طريقة تحط بيها أمر الشرا والبيع", "يقارن سعر الاختبار بسعر الجلسة الحقيقي كل يوم"]},
     "سليم": {"title": "مصمم المنتج", "reports_to": "رشيد",
              "mission": "يخلّي التطبيق سهل وواضح ومريح بمعايير Apple وSamsung، وكل تغيير يتقاس برقم",
              "duties": ["يفحص التطبيق بالأرقام كل جولة", "يظبط الحاجات الصغيرة في حدود ثابتة وتترجع بزرار",
@@ -127,8 +128,9 @@ def kpis(st, who, today):
                      basis=f"{conv} من آخر {len(topics)} موضوع ذاكره", n=len(topics)),
                 _kpi("مذاكرته في صميم الشغل", _pct(on, len(studies)) if len(studies) >= 5 else None, 90, "%",
                      basis=f"{on} من آخر {len(studies)} موضوع ليه علاقة بأسعار وأحجام البورصة", n=len(studies)),
-                _kpi("أفكار بعتها لشاديه آخر أسبوعين", len(mine) if lib else None, 10, "",   # 2.35.0: was 1
-                     basis=f"عدّى منهم فحصها {sum(1 for p in mine if shadia.cleared(p))}", n=len(mine))]
+                # 2.70.0: it used to be "10 ideas sent": a goal that pays for the number of tries fills the queue with lucky ones
+                _kpi("أفكاره اللي عدّت الحكم كله", sum(1 for p in mine if shadia.cleared(p)) if mine else None, 1, "",
+                     basis=f"من {len(mine)} بعتهم في آخر أسبوعين", n=len(mine))]
     if who == "شاديه":
         waiting = [p for p in P if p.get("status") == "جديدة"]
         old = [p for p in waiting if (_days(p.get("date"), today) or 0) > 3]
@@ -141,7 +143,14 @@ def kpis(st, who, today):
     if who == "نادر":
         cleared = [p for p in P if p.get("status") in ("ثابتة", "متابعة", "مختلفين عليها")]
         looked = sum(1 for p in cleared if p.get("devil"))
-        return [_kpi("الأفكار اللي عدّت ودوّر فيها", _pct(looked, len(cleared)) if cleared else None, 100, "%",
+        L = st.get("labs") or {}
+        lv, ex = L.get("live") or {}, L.get("execution") or {}
+        a = lv.get("avg") or {}
+        return [_kpi("السعر الحقيقي أغلى من سعر الاختبار بكام", a.get("pct") if (lv.get("days") or 0) >= (lv.get("need") or 20) else None, 0.10, "%", up=False,
+                     basis=f"{lv.get('days', 0)} جلسة من {lv.get('need', 20)} محتاجينهم للحكم", n=lv.get("days")),
+                _kpi("طرق تنفيذ أثبتت توفير قبل 2024 وبعدها", sum(1 for s in ("buy", "sell") if ex.get(s)) if ex else None, 2, "",
+                     basis="واحدة للشرا وواحدة للبيع"),
+                _kpi("الأفكار اللي عدّت ودوّر فيها", _pct(looked, len(cleared)) if cleared else None, 100, "%",
                      basis=f"{looked} من {len(cleared)} فكرة عدّت عند شاديه", n=len(cleared))]
     if who == "رشيد":
         t = tm.T(st)
@@ -157,7 +166,10 @@ def kpis(st, who, today):
         weeks = C(st)["weeks"]
         g_now = (t.get("goal") or {}).get("pct")
         g_prev = weeks[-1].get("goal") if weeks else None
-        return [_kpi("خطته متجددة (من كام يوم)", age, 1, " يوم", up=False, basis=f"آخر خطة {plan.get('date') or 'لسه'}"),
+        F = (st.get("labs") or {}).get("faults") or {}
+        return [_kpi("أنواع الأسهم اللي التوقع سبق فيها السوق", _pct(F["good"], F["of"]) if F.get("of") else None, 80, "%",
+                     basis=f"{F.get('good', 0)} من {F.get('of', 0)} نوع، قبل 2024 وبعدها", n=F.get("of")),
+                _kpi("خطته متجددة (من كام يوم)", age, 1, " يوم", up=False, basis=f"آخر خطة {plan.get('date') or 'لسه'}"),
                 # 1.1.0: answered, not "in the queue" (a question waiting in the queue counted as done and the card read
                 # 100% while none of them had an answer)
                 _kpi("أسئلته لشادي اتجاوبت", _pct(done, len(asked)) if asked else None, 75, "%",   # 2.35.0: was 60

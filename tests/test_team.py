@@ -31,9 +31,11 @@ def _market(n_stocks=10, n=520, seed=1, edge=0.0, edge_stocks=None, turnover=Non
         wick = r.random(n) < 0.08
         lo[wick] = np.minimum(o, c)[wick] * 0.96
         if edge and (edge_stocks is None or k in edge_stocks):
-            for i in np.where(wick)[0]:
-                if i + 5 < n:
-                    c[i + 1:i + 6] *= 1 + edge * np.arange(1, 6) / 5 * 0.2
+            for i in np.where(wick)[0]:          # it climbs over sessions 2 to 6 and stays: one who buys the next session still gets it
+                if i + 6 < n:
+                    k5 = np.r_[1 + edge * np.arange(1, 6) / 5 * 0.2, np.full(n - i - 7, 1 + edge * 0.2)]
+                    for x in (o, c, h, lo):
+                        x[i + 2:] *= k5
         vol = (turnover or {}).get(k, 1e6)
         out[f"S{k}.CA"] = pd.DataFrame({"open": o, "high": np.maximum(h, np.maximum(o, c)), "low": np.minimum(lo, np.minimum(o, c)),
                                        "close": c, "volume": vol}, index=pd.bdate_range("2021-01-01", periods=n))
@@ -104,7 +106,7 @@ def test_his_challenge_cannot_judge_without_cases():
 
 # ---------- the argument ----------
 def test_she_clears_he_approves_and_it_is_followed_only_from_level_3():
-    dfs = _market(edge=0.5, seed=4, n=900)
+    dfs = _market(edge=0.5, seed=4, n=1300)
     for lv, want in ((2, "ثابتة"), (3, "متابعة")):
         st = {"pipeline": [_p()]}
         team.on_sent(st, st["pipeline"][0], D, NOW)
@@ -252,7 +254,12 @@ def test_goal_people_and_rituals_from_numbers():
     team.standup(st2, sig, D, "2026-12-11T07:30:00+00:00")
     assert team.last_msg(st2, "standup")["text"].startswith("صباح الخير")
     g = team.goal(st, sig)
-    assert 0 < g["pct"] < 100 and len(g["steps"]) == 5
+    assert 0 < g["pct"] < 100 and len(g["steps"]) == 6
+    assert g["steps"][2]["pct"] == 0                 # an idea passed by the old checks (no `ref`: 2) is not evidence
+    st["pipeline"][0]["check"]["ref"] = 2
+    st["labs"] = {"faults": {"good": 5, "of": 10}, "live": {"days": 5, "need": 20}}
+    g = team.goal(st, sig)
+    assert [x["pct"] for x in g["steps"][:3]] == [50, 25, 100]
     assert team.retro(st, D, NOW) and team.retro(st, "2026-12-14", NOW) is None and team.retro(st, "2026-12-18", NOW)
     pp = team.people(st)
     assert pp[team.SHADY]["role"] == "المستكشف" and pp[team.SHADIA]["role"] == "المدققة"
@@ -265,7 +272,7 @@ def test_a_real_day_and_night_through_the_employee_rounds(tmp_path):
     st0 = {"xp": 900, "counts": {}, "experiments": [], "notebook": [], "reviews": [], "whatif": [],
            "pipeline": [_p(key="lower_wick>60|5")], "shift": {"date": "2026-12-11", "last_round": "2026-12-11T19:40:00+00:00"}}
     (tmp_path / "employee.json").write_text(json.dumps(st0, ensure_ascii=False))
-    dfs = _market(edge=0.5, seed=4, n=900)
+    dfs = _market(edge=0.5, seed=4, n=1300)
     night = employee_life.night_round(str(tmp_path), dfs, now=dt.datetime(2026, 12, 11, 23, 30, tzinfo=z), sig={}, ideas=[])
     kinds = [m["kind"] for m in night["team"]["room"]]
     assert "evening" in kinds and "verdict" in kinds and night["pipeline"][0]["status"] == "ثابتة"
@@ -282,7 +289,7 @@ def test_team_writes_no_message_with_a_model_and_touches_no_rules_or_money():
     tree = ast.parse(open("engine/team.py", encoding="utf-8").read())
     mods = {a.name for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     mods |= {f"{n.module or ''}:{a.name}" for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) for a in n.names}
-    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand", ":council", ":designer", ":inventor", ":projects", ":company", ":minds"}, mods   # no model, no journal, no rules
+    assert mods <= {"datetime", "math", "numpy", "zoneinfo:ZoneInfo", ":shadia", ":evolution", ":shady_mind", ":understand", ":council", ":designer", ":inventor", ":projects", ":company", ":minds", ":referee"}, mods   # no model, no journal, no rules
 
 
 # ---------- understanding (engine/understand.py): when, how strongly and how fast an idea works ----------
@@ -305,7 +312,7 @@ def _regime_market(n_stocks=14, n=1000, seed=3, flip=600, dose=False):
             if 250 < i < flip - 6:
                 e = 0.02 * (depth[i] / 0.04 if dose else 1)
                 for a in (o, c, h, lo):   # the whole candle moves, so no fake wick appears on the bumped days
-                    a[i + 1:i + 6] *= 1 + e * np.arange(1, 6) / 5
+                    a[i + 2:] *= np.r_[1 + e * np.arange(1, 6) / 5, np.full(n - i - 7, 1 + e)]
         out[f"R{k}.CA"] = pd.DataFrame({"open": o, "high": np.maximum(h, np.maximum(o, c)), "low": np.minimum(lo, np.minimum(o, c)),
                                        "close": c, "volume": 1e6}, index=pd.bdate_range("2020-01-01", periods=n))
     return out

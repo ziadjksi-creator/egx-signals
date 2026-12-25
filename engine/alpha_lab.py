@@ -33,7 +33,7 @@ TRAIN_T, HOLD_T = 2.5, 1.5
 PER_ROUND = 5   # 2.32.0: was 3
 NIGHT_FACTORS = 6      # a night round judges this many (the catalog is done in three rounds, then a month later again)
 RETEST_DAYS = 30
-LAB_V = 2               # a record judged before the split fix (v1) is judged again
+LAB_V = 3               # a record judged before the split fix (v1) or before the one referee (v2, 2.70.0) is judged again
 
 
 # ---------- the price panel ----------
@@ -60,8 +60,13 @@ def panel(dfs, min_len=260):
 
 
 def fwd(P, h=H):
-    c = P["close"]
-    return c.shift(-h) / c - 1
+    """2.70.0: bought at the next session's average price and sold at the average h sessions later, and only where the
+    stock trades enough (engine/referee.py). From close to close, the bounce between two quotes looked like a factor."""
+    from . import referee
+    a = (P["high"] + P["low"] + P["close"]) / 3
+    val = (P["close"] * P["volume"]).rolling(20, min_periods=20).median()
+    line = np.minimum(referee.MIN_VALUE, val.median(axis=1))
+    return (a.shift(-1 - h) / a.shift(-1) - 1).clip(*referee.CLIP).where(val.ge(line, axis=0) & (P["volume"].shift(-1) > 0))
 
 
 # ---------- the factor catalog (WorldQuant 101, the ones that need only daily OHLCV) ----------
@@ -178,7 +183,16 @@ def stats(ic, spread):
 
 
 def split_at(index, train=TRAIN):
-    return index[int(len(index) * train)] if len(index) else None
+    """Where the unseen part starts: the team's one seal when the dates reach far enough on both sides of it (2.70.0),
+    the last 40% otherwise."""
+    if not len(index):
+        return None
+    from . import referee
+    days = np.asarray(index.values.astype("datetime64[D]").astype(np.int64))
+    s = int(np.datetime64(referee.SEAL, "D").astype(np.int64))
+    if days[0] <= s - 500 and days[-1] >= s + 240:
+        return pd.Timestamp(referee.SEAL)
+    return index[int(len(index) * train)]
 
 
 def usable(P):
@@ -262,7 +276,7 @@ def factor_round(st, dfs, act, today, k=PER_ROUND):
         led[f["id"]] = rec
         cnt = st.setdefault("counts", {})
         cnt["experiment"] = int(cnt.get("experiment", 0)) + 1
-        act("factor", f"معمل شادي (بالليل على 5 سنين) اختبر عامل من {f['src']}: {f['ar'][:60]}: {rec['verdict']}", 6, "screen")
+        act("factor", f"معمل شادي (بالليل على التاريخ كله) اختبر عامل من {f['src']}: {f['ar'][:60]}: {rec['verdict']}", 6, "screen")
         done.append(rec)
     return done
 

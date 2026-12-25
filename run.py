@@ -767,6 +767,19 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                         safejson.dump(bst_, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"book watch: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.70.0 معمل التنفيذ: the price really seen today for last night's ten, against the price the tests assume
+            from engine import execution
+            exp_ = os.path.join(out_dir, "execution.json")
+            est = _load_json(exp_) or {}
+            old_ = json.dumps(est, sort_keys=True)
+            execution.track(est, (_load_json(os.path.join(out_dir, "top10.json")) or {}).get("tonight"), quotes)
+            if session != "open":
+                execution.settle(est)
+            if json.dumps(est, sort_keys=True) != old_:
+                with open(exp_, "w", encoding="utf-8") as f:
+                    safejson.dump(est, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"execution: {type(e).__name__}: {str(e)[:80]}")
     # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
     # means one of them is wrong (bad tick, unadjusted split, stale bar): say which stocks, so no card or trade
     # silently rests on a wrong price
@@ -966,6 +979,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 tpath = os.path.join(out_dir, "top10.json")
                 if tmodel:
                     tst = top10.update(_load_json(tpath), bar_date, fresh_all, fp_, tmodel, bool(_bk.market(fresh_all).iloc[-1]), everyone)
+                    try:   # 2.70.0: the kinds each of the ten belongs to (engine/faults.py): information beside it, the order does not move
+                        from engine import faults
+                        kinds_ = faults.tag(everyone, [x["s"] for x in tst["tonight"]["ten"]])
+                        for x in tst["tonight"]["ten"]:
+                            x["kinds"] = kinds_.get(x["s"]) or []
+                    except Exception as e:  # noqa: BLE001
+                        errors.append(f"faults: {type(e).__name__}: {str(e)[:80]}")
                     with open(tpath, "w", encoding="utf-8") as f:
                         safejson.dump(tst, f, ensure_ascii=False, separators=(",", ":"))
             except Exception as e:  # noqa: BLE001

@@ -62,7 +62,8 @@ def test_shadys_kpis_come_from_his_own_record():
     k = {x["ar"]: x for x in company.kpis(st, "شادي", "2026-12-11")}
     assert k["مذاكرة طلّعت فكرة اتجرّبت"]["v"] == 20 and k["مذاكرة طلّعت فكرة اتجرّبت"]["ok"] is False
     assert k["مذاكرته في صميم الشغل"]["v"] == 100
-    assert k["أفكار بعتها لشاديه آخر أسبوعين"]["v"] == 1      # hers ("شاديه") is not his
+    x = k["أفكاره اللي عدّت الحكم كله"]                       # 2.70.0: what passed counts, not how many he sent
+    assert x["n"] == 1 and x["v"] == 0 and x["ok"] is False    # hers ("شاديه") is not his
 
 
 def test_by_shady_does_not_take_shadias_ideas():
@@ -95,7 +96,19 @@ def test_no_model_no_journal_no_rules():
 
 def test_a_plan_written_by_the_night_round_never_shows_a_negative_age():
     st = {"shift": {"date": "2026-12-11"}, "team": {"plan": {"date": "2026-12-12", "study": []}}}
-    k = company.kpis(st, "رشيد", "2026-12-11")[0]
+    k = {x["ar"]: x for x in company.kpis(st, "رشيد", "2026-12-11")}["خطته متجددة (من كام يوم)"]
     assert k["v"] == 0 and k["ok"] is True
     v = company.view(st)
-    assert v["people"]["رشيد"]["kpis"][0]["v"] >= 0
+    assert all(x["v"] is None or x["v"] >= 0 for x in v["people"]["رشيد"]["kpis"])
+
+
+def test_the_labs_are_measured_on_the_cards():
+    """2.70.0: Nader answers for what an order costs, Rashid for the map of the forecast."""
+    st = {"labs": {"live": {"days": 5, "need": 20, "avg": {"pct": 0.3}}, "execution": {"buy": {"x": "close"}, "sell": {"x": "close"}},
+                   "faults": {"good": 9, "of": 10}}, "team": {}}
+    k = company.kpis(st, "نادر", "2026-12-27")
+    assert k[0]["v"] is None and k[1]["v"] == 2                 # five sessions are not enough to say the tests are too kind
+    st["labs"]["live"]["days"] = 20
+    k = company.kpis(st, "نادر", "2026-12-27")[0]
+    assert k["v"] == 0.3 and k["ok"] is False
+    assert company.kpis(st, "رشيد", "2026-12-27")[0]["v"] == 90

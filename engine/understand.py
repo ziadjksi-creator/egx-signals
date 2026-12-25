@@ -61,9 +61,11 @@ def understand(idea, dfs, min_len=260):
     B = breadth(dfs, min_len)
     if B is None:
         return None
+    from . import referee      # 2.70.0: the edge over the market at a price a buyer can get, each day once
+    referee.use(dfs)
     h = int(idea.get("horizon", 5))
     R = {k: [] for k in HORIZONS + ((h,) if h not in HORIZONS else ())}
-    hit_all, up_all, str_all, r_h = [], [], [], []
+    hit_all, up_all, str_all, r_h, day_all = [], [], [], [], []
     for _s, d in dfs.items():
         if len(d) < min_len:
             continue
@@ -75,13 +77,12 @@ def understand(idea, dfs, min_len=260):
             with np.errstate(invalid="ignore"):
                 m &= (x < w["v"]) if w["op"] == "<" else (x > w["v"])
         for k in R:
-            f = np.full(len(c), np.nan)
-            f[:-k] = c[k:] / c[:-k] - 1
-            ok = ~np.isnan(f)
-            R[k].append((f[ok], m[ok]))
-        f = np.full(len(c), np.nan)
-        f[:-h] = c[h:] / c[:-h] - 1
-        ok = ~np.isnan(f)
+            f = referee.ret(d, k)
+            ok = np.isfinite(f)
+            R[k].append((f[ok], m[ok], referee.day(d)[ok]))
+        f = referee.ret(d, h)
+        ok = np.isfinite(f)
+        day_all.append(referee.day(d)[ok])
         b = B.reindex(d.index).to_numpy(float)
         r_h.append(f[ok])
         hit_all.append(m[ok])
@@ -89,13 +90,13 @@ def understand(idea, dfs, min_len=260):
         str_all.append(_strength(F, idea["when"][0])[ok])
     if not r_h:
         return None
-    r, hit, up, sg = (np.concatenate(x) for x in (r_h, hit_all, up_all, str_all))
-    full = shadia._diff(r, hit)
+    r, hit, up, sg, day = (np.concatenate(x) for x in (r_h, hit_all, up_all, str_all, day_all))
+    full = shadia._diff(r, hit, None, day, h)
     if not full or full["n"] < MIN_N:
         return None
     out = {"n": full["n"], "horizon": h}
     # 1. market state
-    du, dd = shadia._diff(r, hit, up), shadia._diff(r, hit, ~up)
+    du, dd = shadia._diff(r, hit, up, day, h), shadia._diff(r, hit, ~up, day, h)
     out["market"] = {"up": _num(du), "down": _num(dd)}
     only = None
     if du and dd and du["n"] >= MIN_N and dd["n"] >= MIN_N:
@@ -111,7 +112,7 @@ def understand(idea, dfs, min_len=260):
         med = float(np.nanmedian(s_hit))
         strong = hit & (sg > med)
         weak = hit & (sg <= med)
-        ds, dw = shadia._diff(r, strong), shadia._diff(r, weak)
+        ds, dw = shadia._diff(r, strong, None, day, h), shadia._diff(r, weak, None, day, h)
         if ds and dw and ds["n"] >= 20 and dw["n"] >= 20:
             gap = ds["diff"] - dw["diff"]
             clear = abs(gap) >= max(DOSE_MIN_GAP, DOSE_REL_GAP * abs(full["diff"]))   # a small gap is noise, not a finding
@@ -122,7 +123,7 @@ def understand(idea, dfs, min_len=260):
     # 3. timing: the effect per horizon, and where it is strongest per day held
     tm = []
     for k in sorted(R):
-        a = shadia._diff(np.concatenate([x[0] for x in R[k]]), np.concatenate([x[1] for x in R[k]]))
+        a = shadia._diff(*(np.concatenate([x[i] for x in R[k]]) for i in (0, 1)), None, np.concatenate([x[2] for x in R[k]]), k)
         if a:
             tm.append({"h": k, "diff": round(a["diff"], 2), "t": round(a["t"], 2), "per_day": round(a["diff"] / k, 3)})
     out["timing"] = tm

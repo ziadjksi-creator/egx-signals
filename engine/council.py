@@ -1,13 +1,13 @@
 """The council: two more colleagues in the office, each with real work (no model writes anything here).
 
 * Nader (نادر), the devil's advocate. His only job is to find the hole in an idea that already passed Shadia's
-  strict check. On five years of every stock (Shadia's night rounds) he asks three questions she never asks:
+  strict check. On the whole history of every stock (Shadia's night rounds) he asks three questions she never asks:
     1. months: is the gain made in a few lucky months? Take out the best 10% of months; the idea must keep at
        least 40% of its edge;
     2. days: the stocks move together and holds overlap, so the cases are not independent. Count each stretch of
        the holding period as one case (the average excess of its signals) and t must still be 2 or more;
-    3. entry: can the gain really be taken? Buy at the next session's average price, skip the days it opens 1.5% higher (the paper
-       ideas book does exactly that, engine/shadia.idea_signals) and after costs the trade must still win.
+    3. entry: does the gain wait for you? The same trade entered one session later must still beat the market after
+       costs.
   What his verdict does: an idea waiting for Shady's challenge carries his holes into that challenge (so a hole
   stops it before it is followed); an idea already followed on paper cannot be proposed for the rules while his
   verdict stands; every hole becomes a study question for Shady.
@@ -34,7 +34,6 @@ NADER, RASHID = "نادر", "رشيد"
 SHADIA = "شاديه"
 MONTHS_SHARE, MONTHS_KEEP = 0.10, 0.40   # best 10% of months out (at least 2): at least 40% of the edge must stay
 DAYS_T = 2.0                               # t with each signal day counted once
-GAP_SKIP = 0.015                           # the paper book skips a stock that opens 1.5% higher
 MIN_MONTHS, MIN_DAYS, MIN_ENTRY_N = 10, 30, 30
 MIN_BLOCKS = 15                            # separate stretches of the holding period needed to judge
 DEVIL_PER_ROUND = 2
@@ -57,7 +56,10 @@ def _short(title, n=60):
 
 # ---------- the devil's advocate ----------
 def _obs(idea, dfs, min_len=260):
-    """Per case: forward return (close to close), month, day, next-open return and whether it opened too high."""
+    """Per case, by the one referee (2.70.0): the edge over the market, hit, month, day, the edge of a buyer who came one
+    session later, the cost, the market's breadth and the stock's traded value."""
+    from . import referee
+    referee.use(dfs)
     h = int(idea.get("horizon", 5))
     R, HIT, MON, DAY, E, SKIP, BR, LQ = [], [], [], [], [], [], [], []
     for d in (dfs or {}).values():
@@ -65,15 +67,9 @@ def _obs(idea, dfs, min_len=260):
             continue
         F = shadia._feat(d)
         c = d["close"].to_numpy(float)
-        o = d["open"].to_numpy(float) if "open" in d else c
-        a = (d["high"].to_numpy(float) + d["low"].to_numpy(float) + c) / 3 if "high" in d and "low" in d else o
         n = len(c)
-        f = np.full(n, np.nan)
-        f[:-h] = c[h:] / c[:-h] - 1
-        e = np.full(n, np.nan)
-        e[:-h] = c[h:] / a[1:n - h + 1] - 1          # bought at the next session's average price (2.69.0; the feed's open is yesterday's close)
-        g = np.full(n, np.nan)
-        g[:-1] = o[1:] / c[:-1] - 1
+        f = referee.ret(d, h)
+        e = np.r_[f[1:], np.nan]                    # the same trade, by someone who came a day late
         m = np.ones(n, bool)
         for w in idea["when"]:
             x = F[w["f"]]
@@ -86,8 +82,7 @@ def _obs(idea, dfs, min_len=260):
         MON.append((idx.year * 12 + idx.month).to_numpy()[ok])
         DAY.append(idx.values.astype("datetime64[D]").astype(np.int64)[ok])
         E.append(e[ok])
-        with np.errstate(invalid="ignore"):
-            SKIP.append((g > GAP_SKIP)[ok])
+        SKIP.append(referee.cost(d)[ok])
         BR.append(np.asarray(F.get("mkt_breadth", np.full(n, np.nan)), float)[ok])
         v = d["volume"].to_numpy(float) if "volume" in d else np.full(n, np.nan)
         with np.errstate(invalid="ignore"):
@@ -106,10 +101,11 @@ def _ym(k):
 def devil(idea, dfs):
     """Nader's three questions. Returns {ok: True/False/None (can't judge), n, checks:[{key, ok, ar}]}."""
     o = _obs(idea, dfs)
-    full = shadia._diff(o[0], o[1]) if o else None
+    h = max(1, int(idea.get("horizon", 5)))
+    full = shadia._diff(o[0], o[1], None, o[3], h) if o else None
     if not full or full["n"] < shadia.MIN_N:
-        return {"ok": None, "n": (full or {}).get("n", 0), "checks": [{"key": "data", "ok": None, "ar": "الحالات قليلة: مقدرش أحكم"}]}
-    r, hit, mon, day, e, skip, br, lq = o
+        return {"ok": None, "n": (full or {}).get("n", 0), "ref": 2, "checks": [{"key": "data", "ok": None, "ar": "الحالات قليلة: مقدرش أحكم"}]}
+    r, hit, mon, day, e, cost, br, lq = o
     base = float(r.mean())
     ex = r[hit] - base
     checks = []
@@ -122,7 +118,7 @@ def devil(idea, dfs):
         k = max(2, math.ceil(MONTHS_SHARE * len(um)))
         top = np.argsort(s)[::-1][:k]
         keep = ~np.isin(mon, um[top])
-        dr = shadia._diff(r, hit, keep)
+        dr = shadia._diff(r, hit, keep, day, h)
         ok = bool(dr and full["diff"] > 0 and dr["diff"] > 0 and dr["diff"] >= MONTHS_KEEP * full["diff"])
         tot = float(s[s > 0].sum())
         share = round(100 * float(s[top].sum()) / tot) if tot > 0 else 0
@@ -137,51 +133,45 @@ def devil(idea, dfs):
     if len(ud) < MIN_DAYS:
         checks.append({"key": "days", "ok": None, "ar": f"الإشارات وقعت في {len(ud)} يوم بس: قليل أحكم منه"})
     else:
-        g = np.bincount(dinv, weights=ex) / np.bincount(dinv)
-        # 2.69.1: a hold of h sessions overlaps the next day's, so neighbouring days share most of their return. Each
-        # stretch of h sessions counts once; counting every day made t look up to sqrt(h) times bigger than it is.
-        h = max(1, int(idea.get("horizon", 5)))
-        _, binv = np.unique(np.searchsorted(np.unique(day), ud) // h, return_inverse=True)
-        g = np.bincount(binv, weights=g) / np.bincount(binv)
-        sd = float(g.std(ddof=1)) if len(g) > 1 else 0.0
-        td = float(g.mean() / (sd / math.sqrt(len(g)))) if sd > 0 else 0.0
-        ok = bool(td >= DAYS_T and g.mean() > 0) if len(g) >= MIN_BLOCKS else None
-        checks.append({"key": "days", "ok": ok, "blocks": int(len(g)),
-                       "ar": f"الـ {full['n']} حالة وقعت في {len(ud)} يوم. الأسهم بتتحرك مع بعض والمسكات بتتداخل، فلما بعدّ كل {h} جلسات "
-                             f"حالة واحدة ({len(g)} حالة) t بتبقى {td:.1f} بدل {full['t']:.1f}"
+        # every day counts once and holds that overlap count once (referee.block_t); what is asked here is whether the
+        # edge is still there on the days few stocks gave the signal, or only when the whole market moved together
+        cnt = np.bincount(dinv)
+        lone = np.isin(day, ud[cnt <= np.median(cnt)])
+        dl = shadia._diff(r, hit, lone, day, h)
+        td, blocks = full["t"], full.get("blocks", 0)
+        ok = bool(td >= DAYS_T and full["diff"] > 0 and dl and dl["diff"] > 0) if blocks >= MIN_BLOCKS else None
+        checks.append({"key": "days", "ok": ok, "blocks": int(blocks),
+                       "ar": f"الـ {full['n']} حالة وقعت في {len(ud)} يوم، يعني {blocks} فترة مستقلة بس، وt بيهم {td:.1f}. "
+                             f"وفي الأيام الهادية اللي أسهم قليلة ادّت فيها الإشارة الفرق {(dl or {}).get('diff', 0):+.2f}%"
                              + ("" if ok else f" (المطلوب {DAYS_T:g}+)" if ok is False else ": قليل أحكم منه")})
     # 3. entry
-    valid = np.isfinite(e)
-    take = hit & valid & ~skip
-    hv = int((hit & valid).sum())
+    take = hit & np.isfinite(e)
     if int(take.sum()) < MIN_ENTRY_N:
-        checks.append({"key": "entry", "ok": None, "ar": "حالات الدخول من الفتح قليلة: مقدرش أحكم"})
+        checks.append({"key": "entry", "ok": None, "ar": "حالات الدخول قليلة: مقدرش أحكم"})
     else:
-        avg = float(e[take].mean()) * 100
-        base_e = float(e[valid & ~skip].mean()) * 100
-        net = avg - shadia.COST_PCT
-        sk = round(100 * (hv - int(take.sum())) / hv) if hv else 0
-        ok = bool(net > 0 and avg > base_e)
+        late = shadia._diff(e, take, None, day, h)
+        c0 = float(cost[hit].mean())
+        ok = bool(late["avg"] - c0 > 0)
         checks.append({"key": "entry", "ok": ok,
-                       "ar": f"لو دخلت بمتوسط سعر الجلسة اللي بعدها (ومن غير الأيام اللي بتفتح أعلى 1.5%، ودي {sk}% من الإشارات): "
-                             f"متوسط الصفقة {avg:+.2f}% (أي يوم {base_e:+.2f}%) وبعد العمولات {net:+.2f}%"})
+                       "ar": f"لو اتأخرت جلسة كاملة في الدخول: الزيادة عن السوق {late['avg']:+.2f}% بدل {full['avg']:+.2f}%، "
+                             f"وبعد العمولة وفرق السعر {late['avg'] - c0:+.2f}%"})
     # 4 and 5 (1.1.0): two more questions. Since 1.1.1 they count in his verdict like the other three (the owner's
     # choice, 2026-12-12): an idea that fails them is not proposed for the rules until the hole is closed. A check
     # that can't be judged (too few cases) stays None and blocks nothing. The trading rules themselves are untouched.
-    checks += _regime_check(r, hit, br) + _liquidity_check(r, hit, lq)
+    checks += _regime_check(r, hit, br, day, h) + _liquidity_check(r, hit, lq, day, h)
     try:   # 1.3.0: the placebo (matched random entries). Reported only: ok stays None, so it blocks nothing.
         from . import alpha_lab
         checks.append(alpha_lab.placebo_check(r, hit, mon))
     except Exception:  # noqa: BLE001
         pass
     judged = [c for c in checks if c["ok"] is not None and not c.get("soft")]
-    return {"ok": (all(c["ok"] for c in judged) if judged else None), "n": full["n"], "checks": checks}
+    return {"ok": (all(c["ok"] for c in judged) if judged else None), "n": full["n"], "ref": 2, "checks": checks}
 
 
 REGIME_T, LIQ_MIN_N = 1.0, 30
 
 
-def _regime_check(r, hit, br):
+def _regime_check(r, hit, br, day=None, h=5):
     """Does the edge live in more than one kind of market? The days are cut in three by the share of stocks above
     their 50-day average (weak, middle, strong market); the edge has to be positive (t >= 1) in two of the three."""
     ok_b = np.isfinite(br)
@@ -190,7 +180,7 @@ def _regime_check(r, hit, br):
     lo, hi = np.nanpercentile(br[ok_b], [33.3, 66.7])
     parts, good = [], 0
     for name, m in (("السوق الضعيف", ok_b & (br <= lo)), ("السوق العادي", ok_b & (br > lo) & (br <= hi)), ("السوق القوي", ok_b & (br > hi))):
-        d = shadia._diff(r, hit, m)
+        d = shadia._diff(r, hit, m, day, h)
         if d and d["n"] >= 10:
             parts.append(f"{name} {d['diff']:+.2f}% (t={d['t']:.1f})")
             good += int(d["diff"] > 0 and d["t"] >= REGIME_T)
@@ -200,14 +190,14 @@ def _regime_check(r, hit, br):
              "ar": "قسّمت الأيام على حالة السوق: " + "، ".join(parts) + ("" if good >= 2 else " (المطلوب تكسب في نوعين على الأقل)")}]
 
 
-def _liquidity_check(r, hit, lq):
+def _liquidity_check(r, hit, lq, day=None, h=5):
     """Does it work in the stocks one can trade? The edge in the busier half: stocks whose average traded value
     (price x volume) is above the median stock's."""
     fin = lq[np.isfinite(lq)]
     if not len(fin):
         return [{"key": "liquidity", "ok": None, "ar": "مفيش أحجام تداول أحكم منها"}]
     m = np.isfinite(lq) & (lq >= float(np.median(np.unique(fin))))
-    d = shadia._diff(r, hit, m)
+    d = shadia._diff(r, hit, m, day, h)
     if not d or d["n"] < LIQ_MIN_N:
         return [{"key": "liquidity", "ok": None, "ar": "حالاتها في الأسهم السايلة قليلة أحكم منها"}]
     ok = bool(d["diff"] > 0 and d["t"] >= 2)
@@ -217,7 +207,7 @@ def _liquidity_check(r, hit, lq):
 
 DEVIL_Q = {"months": "ليه مكسب فكرة «{t}» متركّز في شهور قليلة؟ إيه اللي حصل في السوق ساعتها؟",
            "days": "هل فكرة «{t}» بتكسب بس في الأيام اللي السوق كله بيتحرك فيها مع بعض؟",
-           "entry": "إزاي ندخل فكرة «{t}» من غير ما فتحة اليوم اللي بعده تاكل مكسبها؟",
+           "entry": "ليه مكسب فكرة «{t}» بيضيع لو اتأخرنا يوم في الدخول؟",
            "regime": "فكرة «{t}» بتشتغل في أنهي نوع سوق بالظبط، وإيه اللي بيحصل لها في الباقي؟",
            "liquidity": "هل فكرة «{t}» بتكسب في الأسهم الصغيرة اللي صعب تتشري بس؟"}
 
@@ -225,8 +215,8 @@ DEVIL_Q = {"months": "ليه مكسب فكرة «{t}» متركّز في شهو�
 def _stale(dv, today):
     if not any(c.get("key") == "regime" for c in dv.get("checks", [])):
         return True   # 1.1.1: judged before his two new questions counted: judge it again with all five
-    if any(c.get("key") == "days" and c.get("ok") is not None and "blocks" not in c for c in dv.get("checks", [])):
-        return True   # 2.69.1: judged when overlapping holds still counted as separate cases
+    if dv.get("ref") != 2:
+        return True   # 2.70.0: judged before the one referee (engine/referee.py)
     try:
         import datetime as dt
         return (dt.date.fromisoformat(today) - dt.date.fromisoformat(dv.get("date", ""))).days >= REFRESH_DAYS
@@ -281,7 +271,7 @@ def attack(st, p, dfs, today, now_iso, act=None, asked=None):
 
 
 def devil_round(st, dfs, today, now_iso, act=None):
-    """At night, on five years: up to two ideas a round, the ones waiting for Shady's challenge first."""
+    """At night, on the whole history: up to two ideas a round, the ones waiting for Shady's challenge first."""
     if not dfs:
         return 0
     rank = {k: i for i, k in enumerate((plan_of(st) or {}).get("rank_keys") or [])}
@@ -509,7 +499,7 @@ def do_tasks(st, dfs, today, now_iso, act=None, night=False):
             sm.task_set(st, tk["text"], "done", today, result=res[:240])
             done += 1
         elif not night:
-            continue           # Shadia and Nader work on five years of prices: their rounds are the night ones
+            continue           # Shadia and Nader work on the whole price history: their rounds are the night ones
         elif who == NADER:
             p = p or next((x for x in st.get("pipeline", []) if x.get("key") in ((plan_of(st) or {}).get("rank_keys") or [])
                            and shadia.cleared(x)), None)
@@ -532,8 +522,10 @@ def do_tasks(st, dfs, today, now_iso, act=None, night=False):
                 done += 1
                 continue
             sd = st.setdefault("shadia", {})
-            tested = int(sd.get("tests_total", 0)) + shadia.experiments_run(st)
-            res = shadia.check(p, dfs, tested, evo=st.get("evo"), bar_bonus=tm.cfg(st, "bar_bonus"))
+            sd["tests_total"] = int(sd.get("tests_total", 0))
+            tested = shadia.tests_run(st, p)
+            res = shadia.check(p, dfs, tested, evo=st.get("evo"), bar_bonus=tm.cfg(st, "bar_bonus"), opened=shadia.opened(st))
+            shadia.open_seal(st, p, res, today)
             p["recheck"] = {"date": today, "ok": res["ok"], "t": res.get("t")}
             fail = next((c for c in res["checks"] if not c["ok"]), None)
             msg = (f"زي ما طلبت، فحصت «{_short(p['title'])}» تاني على آخر أسعار: " +
@@ -546,6 +538,73 @@ def do_tasks(st, dfs, today, now_iso, act=None, night=False):
     return done
 
 
+# ---------- the two labs (2.70.0): engine/execution.py is Nader's, engine/faults.py is Rashid's ----------
+LAB_SAY_DAYS = 7
+
+
+def read_labs(st, out_dir, today, now_iso, act=None):
+    """What the nightly labs found, kept short on the team's file and said in the room when it changed (once a week at
+    most). The numbers were computed in the research run and in the session's runs; nothing is computed or decided here."""
+    import os
+
+    from . import execution, faults
+    tm = _team()
+
+    def load(name):
+        try:
+            with open(os.path.join(out_dir, name), encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:  # noqa: BLE001 - a lab that has not run yet has nothing to say
+            return {}
+    lab, real = load("teamlab.json"), load("execution.json")
+    L = st.setdefault("labs", {})
+    F, X = lab.get("faults") or {}, lab.get("execution") or {}
+    if F.get("kinds"):
+        L["faults"] = {"good": sum(1 for k in F["kinds"] if k["seen"]["pct"] > 0 and k["sealed"]["pct"] > 0), "of": len(F["kinds"]),
+                       "rough": [k["ar"] for k in F["kinds"] if k.get("rough")], "weak": [k["ar"] for k in F["kinds"] if k.get("weak")]}
+    if X.get("buy"):
+        L["execution"] = {s: next(({"x": w["x"], "seen": w["seen"]["pct"], "sealed": w["sealed"]["pct"]} for w in X[s]["ways"] if w["x"] == X[s]["best"]), None)
+                          if X[s].get("best") is not None else None for s in ("buy", "sell")}
+    if real.get("live"):
+        L["live"] = real["live"]
+    said = L.setdefault("said", {})
+    for who, key, text in ((RASHID, "faults", faults.sentence(F)), (NADER, "execution", execution.sentence({"study": X}))):
+        old = said.get(key) or {}
+        if text and text != old.get("text") and (not old.get("date") or _days(old["date"], today) >= LAB_SAY_DAYS):
+            tm.say(st, who, "lab", ("خريطة التوقع: " if key == "faults" else "معمل التنفيذ: ") + text, now_iso, to=tm.TEAM)
+            said[key] = {"text": text, "date": today}
+            if act:
+                act("council", f"{who}: {text[:90]}", 3, "board")
+    lv = L.get("live") or {}
+    if lv.get("ok") is False and (said.get("live") or {}).get("date") != today and _days((said.get("live") or {}).get("date"), today) >= LAB_SAY_DAYS:
+        tm.say(st, NADER, "lab", f"تحذير: في {lv['days']} جلسة حقيقية، متوسط السعر اللي شفناه أغلى {lv['avg']['pct']:+.2f}% من السعر اللي اختباراتنا بتشتري بيه. "
+               "يعني أرقام الاختبار متفائلة بالقدر ده في كل دخول.", now_iso, to=tm.TEAM)
+        said["live"] = {"date": today}
+    return L
+
+
+def lab_stats(st, key):
+    """One measured line about a lab for its owner's card (none before the lab's first night)."""
+    L = st.get("labs") or {}
+    if key == "faults":
+        f = L.get("faults")
+        return [f"أحسن 10 في التوقع سبقوا السوق في {f['good']} من {f['of']} أنواع أسهم"] if f else []
+    x, lv = L.get("execution") or {}, L.get("live") or {}
+    out = [f"وفّر في {'الشرا' if s == 'buy' else 'البيع'} حوالي {min(x[s]['seen'], x[s]['sealed']):.2f}% عن أمر على إقفال امبارح"
+           for s in ("buy", "sell") if x.get(s)]
+    if lv.get("days"):
+        out.append(f"قارن سعر الاختبار بسعر الجلسة الحقيقي في {lv['days']} جلسة" + ("" if lv["days"] >= lv.get("need", 20) else f" (الحكم بعد {lv.get('need', 20)})"))
+    return out
+
+
+def _days(a, b):
+    import datetime as dt
+    try:
+        return (dt.date.fromisoformat(str(b)[:10]) - dt.date.fromisoformat(str(a)[:10])).days
+    except (ValueError, TypeError):
+        return 10 ** 6
+
+
 def members(st):
     """The two council members, measured, for the app's team panel (Shady and Shadia are in team.people)."""
     tm = _team()
@@ -556,12 +615,12 @@ def members(st):
     held = sum(1 for p in P if p.get("status") == "متابعة" and blocks_proposal(p))
     plan = plan_of(st) or {}
     return {
-        NADER: {"role": "محامي الشيطان", "lens": "شغلته الوحيدة يدوّر على الثغرة: مكسب متركّز في كام شهر، أيام السوق كله بيتحرك فيها، ودخول مستحيل من الفتح",
-                "stats": [f"دوّر في {nd.get('looked', 0)} فكرة ولقى {nd.get('holes', 0)} ثغرة", f"أفكار عليها حكمه دلوقتي: {len(dv)}",
+        NADER: {"role": "محامي الشيطان ومعمل التنفيذ", "lens": "بيدوّر على الثغرة في أي فكرة، وبيقيس الأمر بيتحط إزاي عشان ما ندفعش زيادة، وبيقارن سعر الاختبار بسعر الجلسة الحقيقي",
+                "stats": lab_stats(st, "execution") + [f"دوّر في {nd.get('looked', 0)} فكرة ولقى {nd.get('holes', 0)} ثغرة", f"أفكار عليها حكمه دلوقتي: {len(dv)}",
                           f"أفكار متابعة مستنية تقفل ثغرته: {held}"],
                 "voice": "لو الفكرة كويسة بجد هتستحمل أسئلتي." if not nd.get("holes") else "كل ثغرة بلاقيها بتوفّر فلوس قدّام."},
-        RASHID: {"role": "الاستراتيجي", "lens": "بيسمع النقاش كله ويطلّع خطة: ترتيب الأفكار بالدليل، شاديه تفحص إيه الأول، شادي يذاكر إيه، والمخاطر",
-                 "stats": [f"كتب {rd.get('plans', 0)} خطة", f"طابور فحص شاديه: {len(plan.get('queue') or [])} فكرة",
+        RASHID: {"role": "الاستراتيجي وخريطة التوقع", "lens": "بيقسّم أحسن أسهم التوقع لأنواع ويشوف بيغلط فين، ويطلّع خطة: ترتيب الأفكار بالدليل، شادي يذاكر إيه، والمخاطر",
+                 "stats": lab_stats(st, "faults") + [f"كتب {rd.get('plans', 0)} خطة", f"طابور فحص شاديه: {len(plan.get('queue') or [])} فكرة",
                            f"مخاطر مفتوحة: {len(plan.get('risks') or [])}"],
                  "voice": "الخطة بتتغير لما الدليل يتغير، مش قبل كده."},
     }

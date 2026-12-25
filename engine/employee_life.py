@@ -14,7 +14,6 @@ grows exactly as fast as the work he really does. Everything is kept in docs/emp
 import re
 import datetime as dt
 import json
-import math
 import os
 import time
 
@@ -24,6 +23,7 @@ from . import journal as jr
 from . import shady_mind
 from . import news
 from . import safejson
+from . import council
 from . import designer
 from . import shadia
 from . import shifts
@@ -42,12 +42,6 @@ def level(xp):
 
 
 # ---------- side experiments: each one a real test over every stock's history ----------
-def _fwd(c, k):
-    out = np.full(len(c), np.nan)
-    out[:-k] = c[k:] / c[:-k] - 1
-    return out
-
-
 def _cond(name, d):
     c, v = d["close"].to_numpy(float), d["volume"].to_numpy(float)
     r1 = np.r_[np.nan, c[1:] / c[:-1] - 1]
@@ -105,29 +99,34 @@ def log_push(log, e, look=8):
 
 
 def run_experiment(key, title, horizon, dfs):
-    hit, base, when = [], [], set()
+    """One question a day, by the team's one referee (engine/referee.py, 2.70.0)."""
+    from . import referee
+    referee.use(dfs)
+    X, HIT, DAY, COST = [], [], [], []
     for d in dfs.values():
         if len(d) < 260:
             continue
-        f = _fwd(d["close"].to_numpy(float), horizon)
-        m = _cond(key, d)
-        ok = ~np.isnan(f)
-        hit.append(f[ok & m])
-        base.append(f[ok])
-        when.update(d.index[ok & m])
-    if not hit:
+        f = referee.ret(d, horizon)
+        ok = np.isfinite(f)
+        X.append(f[ok])
+        HIT.append(np.asarray(_cond(key, d), bool)[ok])
+        DAY.append(referee.day(d)[ok])
+        COST.append(referee.cost(d)[ok])
+    if not X:
         return None
-    h, b = np.concatenate(hit), np.concatenate(base)
-    if len(h) < 30:
-        return {"key": key, "title": title, "n": int(len(h)), "verdict": "عينة صغيرة", "horizon": horizon}
-    diff = float(h.mean() - b.mean())
-    t = diff / (h.std(ddof=1) / math.sqrt(len(h))) if h.std() > 0 else 0.0
-    # overlapping forward windows make t look bigger than it is, so the bar is 3, not 2
-    verdict = ("أيوه، وبفرق ثابت إحصائيًا" if t >= 3 else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح")
-    return {"key": key, "title": title, "horizon": horizon, "n": int(len(h)), "avg_pct": round(h.mean() * 100, 2),
-            "base_pct": round(b.mean() * 100, 2), "diff_pct": round(diff * 100, 2), "win_pct": round(float((h > 0).mean()) * 100, 1),
-            "t": round(t, 2), "verdict": verdict, "days": len(when),
-            "t_eff": (te := shady_mind.strict_t(t, len(h), horizon, len(when))), "verdict_strict": shady_mind.strict_verdict(te)}
+    x, hit, day, cost = (np.concatenate(v) for v in (X, HIT, DAY, COST))
+    hit = hit & referee.parts(day)[0]
+    n = int(hit.sum())
+    if n < 30:
+        return {"key": key, "title": title, "n": n, "verdict": "عينة صغيرة", "horizon": horizon}
+    diff, t, _ = referee.block_t(x[hit], day[hit], horizon, grid=day)
+    net = diff * 100 - float(cost[hit].mean())
+    verdict = ("أيوه، وبتغطي عمولتها" if t >= 3 and net > 0 else "فرق ثابت بس أقل من العمولة" if t >= 3
+               else "لأ، العكس وبفرق ثابت" if t <= -3 else "مفيش فرق واضح")
+    return {"key": key, "title": title, "horizon": horizon, "n": n, "avg_pct": round(diff * 100, 2), "base_pct": 0.0,
+            "diff_pct": round(diff * 100, 2), "net_pct": round(net, 2), "win_pct": round(float((x[hit] > 0).mean()) * 100, 1),
+            "t": round(t, 2), "verdict": verdict, "days": int(np.unique(day[hit]).size), "t_eff": round(t, 2),
+            "verdict_strict": shady_mind.strict_verdict(t), "ref": 2}
 
 
 # ---------- what if I had entered ----------
@@ -403,7 +402,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
         if r:
             r["date"] = today
             st["experiments"].append(r)
-            msg = (f"نتيجة التجربة: {r['verdict']} (متوسط {r.get('avg_pct')}% مقابل {r.get('base_pct')}% لأي يوم عادي، على {r['n']} حالة)"
+            msg = (f"نتيجة التجربة: {r['verdict']} ({r.get('diff_pct')}% عن السوق في نفس الأيام، على {r['n']} حالة)"
                    if r.get("avg_pct") is not None else f"نتيجة التجربة: {r['verdict']}")
             act("experiment", msg, XP["experiment"], "board")
             st["notebook"].append({"date": today, "from": "تجربة", "lesson": f"{r['title']} → {r['verdict']}"
@@ -494,7 +493,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
         shady_mind.study(st, key, dfs, act, today, max_topics=ROUND_TOPICS, sig=sig, now_iso=now.isoformat(timespec="seconds"))
     except Exception as e:  # noqa: BLE001 - a bad round must not lose the day
         act("search_fail", f"الجولة وقفت ({type(e).__name__})", 0, "shelf")
-    try:   # 1.3.0: Rashid's view of today's stocks (Shady's factor lab runs at night, on five years of prices)
+    try:   # 1.3.0: Rashid's view of today's stocks (Shady's factor lab runs at night, on the whole history)
         _today_view(st, dfs, act, today)
     except Exception as e:  # noqa: BLE001
         act("search_fail", f"رشيد: أسهم النهارده وقفت ({type(e).__name__})", 0, "screen")
@@ -502,6 +501,7 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
         team.day_round(st, dfs, sig, act, today, now.isoformat(timespec="seconds"), level(st["xp"])["n"], reviews=reviews, ideas=ideas)
     except Exception as e:  # noqa: BLE001 - the team's talk must never cost the round
         act("search_fail", f"اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
+    _labs(st, out_dir, today, now.isoformat(timespec="seconds"), act)
     try:   # سليم, the designer: audits the app, one tested small change at most, proposals, one design study a day
         designer.round_(st, out_dir, today, now.isoformat(timespec="seconds"), act, key)
     except Exception as e:  # noqa: BLE001 - his round must never cost the day
@@ -519,6 +519,15 @@ def work_round(out_dir, sig, dfs, now=None, key=None, force=False, forward=None,
     with open(path, "w", encoding="utf-8") as f:
         safejson.dump(st, f, ensure_ascii=False, indent=1)
     return st
+
+
+def _labs(st, out_dir, today, now_iso, act):
+    """2.70.0: what Nader's execution lab and Rashid's map of the forecast found (engine/council.read_labs)."""
+    try:
+        council.read_labs(st, out_dir, today, now_iso, act)
+        team.refresh(st)
+    except Exception as e:  # noqa: BLE001
+        act("search_fail", f"المعامل: القراية وقفت ({type(e).__name__})", 0, "desk")
 
 
 def _today_view(st, dfs, act, today):
@@ -594,7 +603,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         shadia.round_(st, dfs, act, today, lv, now_iso=now_iso)
     except Exception as e:  # noqa: BLE001 - a bad night round must not corrupt his file
         act("search_fail", f"شاديه: الجولة وقفت ({type(e).__name__})", 0, "shelf")
-    try:   # 1.3.0: Shady's factor lab (WorldQuant 101 judged the alphalens way) runs here, on the five years the night
+    try:   # 1.3.0: Shady's factor lab (WorldQuant 101 judged the alphalens way) runs here, on the whole history the night
         # reads (his day rounds read two, too short to judge a factor on dates it never saw); Yusuf's formula miner,
         # once a night; and Rashid's view of today's stocks
         from . import alpha_lab
@@ -607,6 +616,7 @@ def night_round(out_dir, dfs, now=None, force=False, forward=None, sig=None, ide
         team.night_close(st, sig, today, now_iso, ideas=ideas, dfs=dfs, level_n=lv, act=act)
     except Exception as e:  # noqa: BLE001
         act("search_fail", f"شاديه: اجتماع الفريق وقف ({type(e).__name__})", 0, "desk")
+    _labs(st, out_dir, today, now_iso, act)
     try:   # سليم works nights too, without the model: the audit, his small tested changes and proposals
         designer.round_(st, out_dir, today, now_iso, act, None)
     except Exception as e:  # noqa: BLE001

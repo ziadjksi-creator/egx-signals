@@ -33,9 +33,9 @@ def test_overlapping_holds_count_once(monkeypatch):
     c = {x["key"]: x for x in council.devil({"when": [], "horizon": 10}, {})["checks"]}["days"]
     g = shock + .012 - r.mean()
     every_day = g.mean() / (g.std(ddof=1) / np.sqrt(1000))
-    assert c["blocks"] == 100 and every_day > 2.3 and c["ok"] is False   # counting every day would have passed it
-    old = {"date": "2026-12-25", "checks": [{"key": "regime", "ok": True}, {"key": "days", "ok": True}]}
-    assert council._stale(old, "2026-12-25") and not council._stale(dict(old, checks=[{"key": "regime", "ok": True}, c]), "2026-12-25")
+    assert c["blocks"] == 50 and every_day > 2.3 and c["ok"] is False   # counting every day would have passed it
+    old = {"date": "2026-12-25", "ref": 1, "checks": [{"key": "regime", "ok": True}, {"key": "days", "ok": True}]}
+    assert council._stale(old, "2026-12-25") and not council._stale(dict(old, ref=2, checks=[{"key": "regime", "ok": True}, c]), "2026-12-25")
 
 
 def test_the_new_signal_study_buys_at_a_price_one_can_get():
