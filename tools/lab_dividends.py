@@ -132,13 +132,21 @@ def main():
         for c in F.columns:
             X[g + "_" + c] = F[c]
     ud = np.sort(d.unique())
+    # the same 55 measures on prices with the dividends paid back; what depends on the level of the price stays raw
+    f2 = {s: f.assign(**{c: f[c] * K[s].reindex(f.index).ffill().bfill() for c in ("open", "high", "low", "close")}) for s, f in fr.items()}
+    X2 = forecast.add_targets(nextday.features(f2), f2).reindex(X.index)
+    for c in ("lprice", "liq", "amihud20"):
+        X2[c] = X[c]
+    X2["z1"] = X["z1"]
+    print("measures changed by dividends", {c: round(float((X2[c] - X[c]).abs().gt(1e-9).mean() * 100), 1) for c in ("r1", "roc5", "roc20", "d_hi250", "lim_dn")}, flush=True)
     sets = {"base": (y0, base), "tr": (y1, base), "tr_div": (y1, base + names["div"]), "tr_global": (y1, base + names["global"]),
-            "tr_all": (y1, base + sum(names.values(), []))}
+            "tr_all": (y1, base + sum(names.values(), [])), "trf": (y1, base)}
     D0, ways, ic = None, {}, {}
     for k, (y, cols) in sets.items():
-        X["y"], ways[k] = y, []
+        Z = X2 if k == "trf" else X
+        Z["y"], ways[k] = y, []
         for b in range(BAGS):
-            s = bag(X, d, ud, cols, b)
+            s = bag(Z, d, ud, cols, b)
             if D0 is None:
                 D0 = lr.panels(fr, s)
             ways[k].append(lr.panels(fr, s)["R"].astype(np.float32))
