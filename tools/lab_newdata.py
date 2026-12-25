@@ -214,7 +214,7 @@ def nets(X, D, ud, cols):
         rng, te, p = np.random.default_rng(yr), Z[D.year == yr], 0
         for sd in range(6):
             i = rng.choice(len(tr), size=min(len(tr), 110000), p=w / w.sum())          # age weights by sampling
-            m = MLPRegressor((32, 16), alpha=1e-2, batch_size=2048, learning_rate_init=2e-3, max_iter=12, random_state=sd)
+            m = MLPRegressor(hidden_layer_sizes=(32, 16), alpha=1e-2, batch_size=2048, learning_rate_init=2e-3, max_iter=12, random_state=sd)
             p = p + m.fit(Z.loc[tr.index[i]].to_numpy(), tr["y"].to_numpy()[i] * 3).predict(te.to_numpy())
         parts.append(pd.Series(p, index=te.index))
     print("nets trained", flush=True)
