@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
+        with: { ref: main }   # 2.69.1: a run that waited in the queue must not start from the older files that were there when it was asked for
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: pip install -q -r requirements.txt

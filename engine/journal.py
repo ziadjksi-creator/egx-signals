@@ -26,7 +26,8 @@ def set_calendar(cal):
 MAX_HOLD = 10
 MAX_POS = 2
 REASON_AR = {"target": "وصل الهدف", "stop": "ضرب وقف الخسارة", "timeout": "عدّى 10 جلسات من غير هدف أو وقف",
-             "skipped": "السعر فضل فوق حد الدخول طول الجلسة، الصفقة اتلغت"}
+             "skipped": "السعر فضل فوق حد الدخول طول الجلسة، الصفقة اتلغت",
+             "held": "السهم كان لسه ماسكينه من صفقة قبلها، فالتانية اتشالت"}
 CLOSED = ("win", "loss", "skipped")
 
 
@@ -95,6 +96,24 @@ def reprice(pos, df):
               "unrealized_pct", "due_today", "stop_price", "target_price"):
         pos.pop(k, None)
     pos["status"] = "pending"
+
+
+def one_at_a_time(positions):
+    """A paper book holds a stock once. Following the old trades again (reprice) kept some of them open for longer, so a
+    second trade on the same stock, booked while the first one now turns out to be still running, would never have been
+    taken: it is set aside as skipped, without a result (2.69.1)."""
+    last = {}
+    for p in sorted(positions, key=lambda x: (x["signal_date"], str(x.get("id")))):
+        if p["status"] == "skipped":
+            continue
+        q = last.get(p["symbol"])
+        if q and (q["status"] in ("pending", "open") or (q.get("exit_date") or "") > p["signal_date"]):
+            for k in ("entry_date", "entry_price", "exit_date", "exit_price", "ret", "days", "cost_pct", "last_price", "unrealized_pct",
+                      "due_today", "stop_price", "target_price"):
+                p.pop(k, None)
+            p.update(status="skipped", exit_reason="held", fp=1)
+            continue
+        last[p["symbol"]] = p
 
 
 def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):

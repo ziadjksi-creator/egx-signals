@@ -5,9 +5,9 @@ two carry something the 93 don't look at:
 
 - drop_rebound: EGX research (Boubaker, Farag & Nguyen 2015; Farag 2015) found overreaction: big losers bounce
   within 1-3 days, especially near the daily price limits. Event: the stock fell >= 7% today and closed in the
-  bottom quarter of its range. Buy at the next open, sell at the close 3 sessions later.
+  bottom quarter of its range. Buy at the next session's average price, sell at the close 3 sessions later.
 - sector_lag: the stock fell >= 7% more than its sector's median over 5 sessions (the sector didn't fall, the
-  stock did). Buy at the next open, sell at the close 5 sessions later.
+  stock did). Buy at the next session's average price, sell at the close 5 sessions later.
 
 Each signal day is judged against the average of every liquid stock over the very same sessions (the control),
 so a rising market can't make a signal look good. Rules are fixed here and not tuned; the research only reports.
@@ -72,11 +72,14 @@ def _judge(excess, net, split, hold):
 def evaluate(stocks, mkt, sector_of, split, t_bar):
     """Event study of every rule in RULES. Returns {name: {...is/oos stats..., passed, label_ar}}."""
     C, O, H, L = (_wide(stocks, k) for k in ("close", "open", "high", "low"))
+    # 2.69.1: the feed's "open" is yesterday's close on most days, a price nobody can still get: a stock that fell 7%
+    # and bounced was "bought" before the bounce. The next session's average is what a buyer really pays.
+    A = (H + L + C) / 3
     liq = mkt["liq"].reindex(index=C.index, columns=C.columns)
     res = {}
     for name, R in RULES.items():
         h = R["hold"]
-        fwd = C.shift(-h) / O.shift(-1) - 1   # buy at the next open, sell at the close h sessions later
+        fwd = C.shift(-h) / A.shift(-1) - 1   # buy at the next session's average price, sell at the close h sessions later
         ok = (liq >= knowledge.LIQ_PCT) & (C >= knowledge.MIN_PRICE) & ~_bad(stocks, C.index, h) & fwd.notna()
         ok &= O.shift(-1) <= C * 1.10   # the next day must open where a buyer can still get in
         ctl = fwd.where(ok).mean(axis=1)

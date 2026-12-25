@@ -1,7 +1,7 @@
 import datetime as dt
 import json
 
-from engine import whobuys as wb
+from engine import agency, whobuys as wb
 
 CSV = """\ufeffتاريخ,أداة,مجموعة,جنسية,شراء,بيع,صافي,نسبة_من_التداول
 2026-12-17,اسهم,اجمالي,اجانب,1083.0,933.0,150.0,19.79
@@ -68,3 +68,33 @@ def test_snapshot_has_todays_value_vs_usual():
     df = pd.DataFrame({"open": 10.0, "high": 10.5, "low": 9.5, "close": 10.0, "volume": vol}, index=idx)
     snap = stock_view.snapshot("X.CA", df, {}, {})
     assert snap["vx"] == 5.0 and snap["tv"] == 50000
+
+
+def test_who_bought_reads_the_headline_as_a_person_would():
+    """2.69.1: headlines that were on the page with the wrong direction or the wrong company."""
+    uni = set(agency.AR)
+    c = lambda t, fam="insider": wb.classify(fam, t, uni)
+    assert c("كبار المستثمرين يبيعون أسهم في CIB وكليوباترا.. ويشترون في النساجون الشرقيون") == [("CLHO.CA", "sell"), ("ORWE.CA", "buy")]
+    assert c("السويدي للأسمنت تشتري 10ملايين حق اكتتاب في القلعة وترفع حصتها إلى 5.823%") == [("CCAP.CA", "buy")]     # not Elsewedy Electric
+    assert c("الماظة للتنمية العقارية تتخارج بالكامل من بنك البركة مصر بصفقة قيمتها 623.3 مليون جنيه") == [("SAUD.CA", "sell")]
+    assert c("Electra investment holding تقلص حصتها بالسويدي إليكتريك") == [("SWDY.CA", "sell")]
+    assert c("الكبار اشتروا في جهينة 3 مرات وباعوا في التجاري الدولي مرتين في نفس الجلسة", "roundup") == [("JUFO.CA", "buy"), ("COMI.CA", "sell")]
+    for t in ("الرئيس التنفيذي والعضو المنتدب لشركة «مدينة مصر»: ارتفاع سعر السهم من 4.23 إلى 7.40 جنيه خلال 6 أشهر بزيادة 75%",
+              "سبيد ميديكال تقترح زيادة رأس المال المصدر 600 مليون جنيه عبر إصدار 3 مليارات سهم",
+              "بالم هيلز تعدم 17مليون سهم من أسهمها.. وتخفض رأسمالها 33.8 مليون جنيه",
+              "سعر سهم الغربية الاسلامية للتنمية العمرانية - معلومات مباشر",
+              "باع واشترى نفس الكمية.. 5.16 مليون سهم في المصرية للمنتجعات",
+              'تابعة لـ "القلعة" ترفع حصتها بالمصرية للتكرير إلى 27.1%',
+              "رئيس مجلس إدارة بالم هيلز: شراء أراضي جديدة في الساحل"):
+        assert c(t) == [], t
+    assert agency.match("Elsewedy wins tower deal, shares of the company up سهم", agency.name_index({}), uni) != "ETEL.CA"
+
+
+def test_stored_events_are_read_again_when_the_rules_change():
+    now = dt.datetime(2026, 12, 25, 12, tzinfo=dt.timezone.utc)
+    at = "2026-12-25T10:00+00:00"
+    st = {"events_at": now.isoformat(), "events": [
+        {"k": "1", "s": "ORWE.CA", "kind": "sell", "t": "كبار المستثمرين يبيعون أسهم في CIB وكليوباترا.. ويشترون في النساجون الشرقيون", "at": at},
+        {"k": "2", "s": "SPMD.CA", "kind": "buy", "t": "سبيد ميديكال تقترح زيادة رأس المال المصدر 600 مليون جنيه", "at": at}]}
+    wb.refresh_events(st, set(agency.AR), now, news=lambda *a, **k: [])
+    assert [(e["s"], e["kind"]) for e in st["events"]] == [("ORWE.CA", "buy")] and st["rules"] == wb.RULES

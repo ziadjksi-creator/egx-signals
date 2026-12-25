@@ -101,7 +101,7 @@ def _try(key, models, body):
                     break  # unknown model / no quota / busy: the other auth style won't help, try the next model
             except Exception as e:  # noqa: BLE001
                 errs.append(f"{m}: {type(e).__name__}: {str(e)[:100]}")
-    raise RuntimeError(" | ".join(errs) or "no response")
+    raise RuntimeError((" | ".join(errs) or "no response").replace(key, "***"))   # these messages end up in public files
 
 
 def _body(text, search=False, temperature=0.1):

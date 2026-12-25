@@ -4,9 +4,9 @@
   strict check. On five years of every stock (Shadia's night rounds) he asks three questions she never asks:
     1. months: is the gain made in a few lucky months? Take out the best 10% of months; the idea must keep at
        least 40% of its edge;
-    2. days: the stocks move together, so the cases are not independent. Count each signal DAY as one case
-       (the average excess of that day's signals) and t must still be 2 or more;
-    3. entry: can the gain really be taken? Buy at the next open, skip the days it opens 1.5% higher (the paper
+    2. days: the stocks move together and holds overlap, so the cases are not independent. Count each stretch of
+       the holding period as one case (the average excess of its signals) and t must still be 2 or more;
+    3. entry: can the gain really be taken? Buy at the next session's average price, skip the days it opens 1.5% higher (the paper
        ideas book does exactly that, engine/shadia.idea_signals) and after costs the trade must still win.
   What his verdict does: an idea waiting for Shady's challenge carries his holes into that challenge (so a hole
   stops it before it is followed); an idea already followed on paper cannot be proposed for the rules while his
@@ -36,6 +36,7 @@ MONTHS_SHARE, MONTHS_KEEP = 0.10, 0.40   # best 10% of months out (at least 2): 
 DAYS_T = 2.0                               # t with each signal day counted once
 GAP_SKIP = 0.015                           # the paper book skips a stock that opens 1.5% higher
 MIN_MONTHS, MIN_DAYS, MIN_ENTRY_N = 10, 30, 30
+MIN_BLOCKS = 15                            # separate stretches of the holding period needed to judge
 DEVIL_PER_ROUND = 2
 REFRESH_DAYS = 45
 FOCUS_DAYS = 7
@@ -137,12 +138,18 @@ def devil(idea, dfs):
         checks.append({"key": "days", "ok": None, "ar": f"الإشارات وقعت في {len(ud)} يوم بس: قليل أحكم منه"})
     else:
         g = np.bincount(dinv, weights=ex) / np.bincount(dinv)
-        sd = float(g.std(ddof=1))
+        # 2.69.1: a hold of h sessions overlaps the next day's, so neighbouring days share most of their return. Each
+        # stretch of h sessions counts once; counting every day made t look up to sqrt(h) times bigger than it is.
+        h = max(1, int(idea.get("horizon", 5)))
+        _, binv = np.unique(np.searchsorted(np.unique(day), ud) // h, return_inverse=True)
+        g = np.bincount(binv, weights=g) / np.bincount(binv)
+        sd = float(g.std(ddof=1)) if len(g) > 1 else 0.0
         td = float(g.mean() / (sd / math.sqrt(len(g)))) if sd > 0 else 0.0
-        ok = bool(td >= DAYS_T and g.mean() > 0)
-        checks.append({"key": "days", "ok": ok,
-                       "ar": f"الـ {full['n']} حالة وقعت في {len(ud)} يوم. الأسهم بتتحرك مع بعض، فلما بعدّ كل يوم حالة واحدة "
-                             f"t بتبقى {td:.1f} بدل {full['t']:.1f}" + ("" if ok else f" (المطلوب {DAYS_T:g}+)")})
+        ok = bool(td >= DAYS_T and g.mean() > 0) if len(g) >= MIN_BLOCKS else None
+        checks.append({"key": "days", "ok": ok, "blocks": int(len(g)),
+                       "ar": f"الـ {full['n']} حالة وقعت في {len(ud)} يوم. الأسهم بتتحرك مع بعض والمسكات بتتداخل، فلما بعدّ كل {h} جلسات "
+                             f"حالة واحدة ({len(g)} حالة) t بتبقى {td:.1f} بدل {full['t']:.1f}"
+                             + ("" if ok else f" (المطلوب {DAYS_T:g}+)" if ok is False else ": قليل أحكم منه")})
     # 3. entry
     valid = np.isfinite(e)
     take = hit & valid & ~skip
@@ -156,7 +163,7 @@ def devil(idea, dfs):
         sk = round(100 * (hv - int(take.sum())) / hv) if hv else 0
         ok = bool(net > 0 and avg > base_e)
         checks.append({"key": "entry", "ok": ok,
-                       "ar": f"لو دخلت من فتح اليوم اللي بعده زي دفتر الأفكار (ومن غير الأيام اللي بتفتح أعلى 1.5%، ودي {sk}% من الإشارات): "
+                       "ar": f"لو دخلت بمتوسط سعر الجلسة اللي بعدها (ومن غير الأيام اللي بتفتح أعلى 1.5%، ودي {sk}% من الإشارات): "
                              f"متوسط الصفقة {avg:+.2f}% (أي يوم {base_e:+.2f}%) وبعد العمولات {net:+.2f}%"})
     # 4 and 5 (1.1.0): two more questions. Since 1.1.1 they count in his verdict like the other three (the owner's
     # choice, 2026-12-12): an idea that fails them is not proposed for the rules until the hole is closed. A check
@@ -218,6 +225,8 @@ DEVIL_Q = {"months": "ليه مكسب فكرة «{t}» متركّز في شهو�
 def _stale(dv, today):
     if not any(c.get("key") == "regime" for c in dv.get("checks", [])):
         return True   # 1.1.1: judged before his two new questions counted: judge it again with all five
+    if any(c.get("key") == "days" and c.get("ok") is not None and "blocks" not in c for c in dv.get("checks", [])):
+        return True   # 2.69.1: judged when overlapping holds still counted as separate cases
     try:
         import datetime as dt
         return (dt.date.fromisoformat(today) - dt.date.fromisoformat(dv.get("date", ""))).days >= REFRESH_DAYS

@@ -389,7 +389,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     # 3) what if I had entered
     for w in track_whatif(st, sig, dfs, today)[:8]:
         if w["status"] == "skipped":
-            txt = f"{w['symbol'].replace('.CA', '')}: كانت هتتلغي (فتح فوق حد الدخول)"
+            txt = f"{w['symbol'].replace('.CA', '')}: كانت هتتلغي (السعر ما نزلش لحد الدخول)"
         else:
             txt = f"{w['symbol'].replace('.CA', '')}: لو كنت دخلتها كانت {'هتكسب' if w['status'] == 'win' else 'هتخسر'} {w.get('ret', 0):+.2f}% — النظام سابها عشان {w.get('why_not', '')[:60]}"
         w["lesson"] = txt

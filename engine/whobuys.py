@@ -21,6 +21,7 @@ FLOWS_URL = "https://raw.githubusercontent.com/ahmedetrby/egx-data/main/EGX_Inst
 FLOWS_TTL_MIN = 120
 EVENTS_TTL_MIN = 60
 KEEP_DAYS = 14
+RULES = 2            # raise it when classify() changes, so the stored events are read again
 GROUP = {"اجمالي": "total", "افراد": "individuals", "مؤسسات": "institutions"}
 NAT = {"مصريين": "egy", "مصرين": "egy", "عرب": "arab", "اجانب": "foreign"}
 N = agency._norm
@@ -33,10 +34,17 @@ EVQ = {
     "deal": '"تنفيذ صفقة على" OR "صفقة على أسهم" OR "صفقة على سهم" OR "صفقات على أسهم" OR "نقل ملكية"',
     "insider": '("عضو مجلس" OR "رئيس مجلس" OR "مساهم رئيسي" OR "أطراف مرتبطة" OR "العضو المنتدب") (يشتري OR يبيع OR شراء OR بيع) سهم',
 }
-BUY_W = [N(w) for w in ("شراء", "يشتري", "تشتري", "اشترى", "اشترت", "اشتروا", "مشتريات", "يرفع", "ترفع", "رفع", "زيادة", "يزيد", "تزيد",
-                        "تجميع", "يستحوذ", "تستحوذ")]
-SELL_W = [N(w) for w in ("بيع", "يبيع", "تبيع", "باع", "باعت", "باعوا", "مبيعات", "يخفض", "تخفض", "خفض", "تقلص", "يقلص", "تخارج", "يتخارج",
-                         "تتخارج", "تسييل")]
+# 2.69.1: whole words with their usual prefixes and endings. Before, any run of letters counted: "الطبيعي" read as a
+# sale, "ارتفاع ... بزيادة 75%" as a purchase, and "ويشترون في النساجون" was not seen at all, so it showed as a sale.
+_PRE = r"(?<![\w])(?:[وفبل]|ال|بال|وال|لل)?"
+BUY_RX = _PRE + r"(?:شراء|يشتر\w*|تشتر\w*|اشتر\w*|بيشتر\w*|مشتريات|تجميع|يستحوذ\w*|تستحوذ|استحوذ\w*)(?![\w])"
+SELL_RX = _PRE + r"(?:بيع|بيعيه|يبيع\w*|تبيع|بيبيع\w*|باع|باعت|باعوا|مبيعات|تخارج|يتخارج|تتخارج|تسييل)(?![\w])"
+_STAKE = r"(?:حص|حيازت|ملكيت)"
+UP_RX = _PRE + r"(?:رفع|يرفع|ترفع|زياده|يزيد|تزيد|يعزز|تعزز)\s+" + _STAKE
+DOWN_RX = _PRE + r"(?:خفض|تخفض|يخفض|تقليص|تقلص|يقلص)\s+" + _STAKE
+# a change of the company's own capital, an information page or a price move is nobody buying or selling
+NOT_TRADE = [N(w) for w in ("رأس المال", "رأسمال", "رأس مال", "تعدم", "إعدام", "معلومات مباشر", "بيانات الشركة", "سعر سهم",
+                            "سعر السهم")]
 KIND_AR = {"buy": "شراء", "sell": "بيع", "treasury": "الشركة بتشتري أسهمها", "deal": "صفقة كبيرة"}
 
 
@@ -114,7 +122,7 @@ def refresh_flows(store, now, errors=None, get=None):
 # ---------------------------------------------------------------- 2. per-company events
 def name_spans(title, universe):
     """every listed company named in the headline, with where its name starts"""
-    t = N(title).lower()
+    t = agency.without_others(N(title).lower())
     taken, out = [], []
     cue = any(N(c) in t for c in agency.CUES + ("الكبار", "حصة", "حصته", "حصتها", "صفقة", "خزينة"))
     for frag, s in agency.name_index({}):
@@ -123,9 +131,9 @@ def name_spans(title, universe):
         if len(frag) < agency.MIN_NAME:
             if not cue:
                 continue
-            pat = "(?<![" + agency.AR_LETTER + "])" + re.escape(frag) + "(?![" + agency.AR_LETTER + "])"
+            pat = "(?<![" + agency.LETTER + "])" + re.escape(frag.lower()) + "(?![" + agency.LETTER + "])"
         else:
-            pat = re.escape(frag)
+            pat = re.escape(frag.lower())
         for m in re.finditer(pat, t):
             if any(a <= m.start() < b or a < m.end() <= b for a, b in taken):
                 continue
@@ -134,48 +142,60 @@ def name_spans(title, universe):
     return t, sorted(out)
 
 
+def _words(t):
+    """[(position, +1 bought / -1 sold / 0 both in one breath)] in reading order"""
+    out = [(m.start(), m.end(), d) for rx, d in ((BUY_RX, 1), (UP_RX, 1), (SELL_RX, -1), (DOWN_RX, -1)) for m in re.finditer(rx, t)]
+    out.sort()
+    for i in range(len(out) - 1):      # "شراء وبيع", "باع واشترى", "بيبيعوا ولا بيشتروا": says nothing about the direction
+        (a, b, d), (c, e, f) = out[i], out[i + 1]
+        if d * f < 0 and re.fullmatch(r"\W*(?:و|او|ولا|ام)?\W*", t[b:c]):
+            out[i], out[i + 1] = (a, b, 0), (c, e, 0)
+    return [(a, d) for a, _b, d in out]
+
+
 def _nearest_dir(t, pos, back=45):
-    lo, best = max(0, pos - back), None
-    seg = t[lo:pos]
-    for words, d in ((BUY_W, 1), (SELL_W, -1)):
-        for w in words:
-            for m in re.finditer(re.escape(w), seg):
-                dist = pos - (lo + m.start())
-                if best is None or dist < best[0]:
-                    best = (dist, d)
-    return best[1] if best else 0
+    near = [(p, d) for p, d in _words(t) if pos - back <= p < pos]
+    return near[-1][1] if near else None
 
 
 FAM_RX_DEAL = "|".join(N(w) for w in ("صفقة على", "صفقات على", "على أسهم", "على سهم", "نقل ملكية"))
 
 
 def classify(fam, title, universe):
-    """-> [(symbol, kind)], kind in buy / sell / treasury / deal"""
+    """-> [(symbol, kind)], kind in buy / sell / treasury / deal. What the headline itself says it is wins over the
+    query that found it (a search for insiders also returns stake changes and treasury shares)."""
     if not title or agency.not_about_company(title):
         return []
+    fam = family_of(title) or fam
     t, names = name_spans(title, universe)
     if not names:
         return []
     if fam == "treasury":
-        if N("خزينة") not in t or any(N(w) in t for w in ("بيع أسهم الخزينة", "بيع أسهم خزينة", "إعدام", "تخفيض رأس")):
+        if N("خزينة") not in t or any(N(w) in t for w in ("بيع أسهم الخزينة", "بيع أسهم خزينة", "إعدام", "تعدم", "تخفيض رأس")):
             return []
         return [(names[0][1], "treasury")]
+    if any(w in t for w in NOT_TRADE):
+        return []
     if fam in ("stake_up", "stake_down"):
-        m = re.search(" " + N("في") + " ", t)
-        tgt = [s for p, s in names if p > m.start()] if m else [names[-1][1]]
-        if not tgt:          # "raises its stake in its subsidiary": the stock that changed hands is not named
+        m = re.search(_STAKE + r"|تخارج", t)
+        tgt = [s for p, s in names if m and p > m.start()]
+        if not tgt:          # "buys rights in X and raises its stake to 5.8%": the stock is the one after "في"
+            tgt = [s for p, s in names if re.search(r"(?<!\w)في\W+$", t[:p])]
+        if not tgt:          # "raises its stake in its subsidiary": the stock that changed hands is not a listed one
             return []
         return [(tgt[0], "buy" if fam == "stake_up" else "sell")]
     if fam == "deal":
         if not re.search(FAM_RX_DEAL, t):
             return []
         return [(names[0][1], "deal")]
+    if fam == "insider" and not re.search(r"(?<!\w)(?:ال|ب|لل|و)?(?:سهم|اسهم|سهما|اسهما)|" + _STAKE, t):
+        return []            # "the chairman: we are buying land": a purchase, but not of shares
     out = []
     for p, s in names:
         d = _nearest_dir(t, p, back=45 if fam == "roundup" else 80)
-        if d == 0 and fam == "insider":
-            b, se = any(w in t for w in BUY_W), any(w in t for w in SELL_W)
-            d = 1 if b and not se else (-1 if se and not b else 0)
+        if d is None and (len(names) == 1 or N("قائمة") in t):      # the direction may come after the name ("... في قائمة مبيعات الكبار")
+            ds = {x for _p, x in _words(t)}
+            d = ds.pop() if len(ds) == 1 else 0
         if d:
             out.append((s, "buy" if d > 0 else "sell"))
     return out
@@ -184,9 +204,8 @@ def classify(fam, title, universe):
 FAM_RX = [
     ("treasury", N("خزينة")),
     ("roundup", N("الكبار")),
-    ("stake_up", "(" + "|".join(N(w) for w in ("ترفع", "يرفع", "رفع", "زيادة", "يزيد", "تزيد")) + ")" + r"\s+" + N("حص")),
-    ("stake_down", "(" + "|".join(N(w) for w in ("تخفض", "يخفض", "خفض", "تقلص", "يقلص", "تبيع", "يبيع", "بيع")) + ")" + r"\s+" + N("حص")
-     + "|" + N("تخارج") + "|" + N("يتخارج") + "|" + N("تتخارج")),
+    ("stake_up", UP_RX),
+    ("stake_down", DOWN_RX + "|" + _PRE + r"(?:بيع|يبيع|تبيع)\s+" + _STAKE + "|" + _PRE + r"(?:تخارج|يتخارج|تتخارج)(?![\w])"),
     ("deal", N("صفقة على") + "|" + N("صفقات على") + "|" + N("على أسهم") + "|" + N("على سهم") + "|" + N("نقل ملكية")),
     ("insider", "|".join(N(w) for w in ("عضو مجلس", "رئيس مجلس", "مساهم رئيسي", "أطراف مرتبطة", "العضو المنتدب"))),
 ]
@@ -197,7 +216,7 @@ def family_of(title):
     t = N(title or "")
     for fam, rx in FAM_RX:
         if re.search(rx, t):
-            if fam == "insider" and not (any(w in t for w in BUY_W) or any(w in t for w in SELL_W)):
+            if fam == "insider" and not _words(t):
                 continue
             return fam
     return None
@@ -205,9 +224,16 @@ def family_of(title):
 
 def refresh_events(store, universe, now, errors=None, news=None):
     last = store.get("events_at")
-    if last and (now - dt.datetime.fromisoformat(last)).total_seconds() < EVENTS_TTL_MIN * 60:
+    if store.get("rules") == RULES and last and (now - dt.datetime.fromisoformat(last)).total_seconds() < EVENTS_TTL_MIN * 60:
         return []
     news = news or agency.google_news
+    if store.get("rules") != RULES:      # the rules were sharpened: what is already on the page is read again with them
+        keep = []
+        for e in store.get("events", []):
+            now_says = dict(classify(e.get("kind"), e.get("t"), universe | {e["s"]}))
+            if e["s"] in now_says:
+                keep.append(dict(e, kind=now_says[e["s"]]))
+        store["events"], store["rules"] = keep, RULES
     have = {(e["k"], e["s"]) for e in store.get("events", [])}
     new = []
     for fam, q in EVQ.items():

@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 40   # 2.32.0: more work a round (was 25)
     steps:
       - uses: actions/checkout@v4
+        with: { ref: main }   # 2.69.1: a run that waited in the queue must not start from the older files that were there when it was asked for
       - name: Take the latest employee file (this run may have queued behind another one)
         run: git fetch -q origin main && git checkout -q origin/main -- docs/employee.json docs/signals.json || true
       - uses: actions/setup-python@v5

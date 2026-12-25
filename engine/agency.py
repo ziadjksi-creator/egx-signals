@@ -145,12 +145,24 @@ AR_LETTER = "\u0621-\u064a\u0671-\u06d3"
 CUES = ("شركة", "سهم", "أسهم", "البورصة", "أرباح", "نتائج", "توزيع", "رأس المال", "رأسمال", "مجلس الإدارة", "إفصاح")
 
 
+LETTER = AR_LETTER + "a-zA-Z"      # 2.69.1: "we" is Telecom Egypt's brand, not the middle of "Elsewedy" or "tower"
+# other companies whose name starts with a listed one's name: cut out before any matching
+OTHER_COMPANY = ("السويدي للأسمنت", "السويدي للاسمنت", "سويدي للأسمنت", "وزارة التربية والتعليم", "وزير التربية والتعليم")
+
+
+def without_others(t):
+    """A normalised headline without the names of other companies that contain a listed company's name."""
+    for w in OTHER_COMPANY:
+        t = t.replace(_norm(w).lower(), "،")
+    return t
+
+
 def _whole(frag, text):
-    return re.search("(?<![" + AR_LETTER + "])" + re.escape(frag) + "(?![" + AR_LETTER + "])", text) is not None
+    return re.search("(?<![" + LETTER + "])" + re.escape(frag) + "(?![" + LETTER + "])", text) is not None
 
 
 def match(title, idx, universe):
-    t = _norm(title).lower()
+    t = without_others(_norm(title).lower())
     tight = t.replace(" ", "")     # "أبو قير" also matches "أبوقير"
     for frag, s in idx:
         if s not in universe:

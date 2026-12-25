@@ -231,7 +231,7 @@ def should_send(st, rec):
         return True, None
     c["skipped"] = int(c.get("skipped", 0)) + 1
     if c["skipped"] % EXPLORE_EVERY == 0:
-        return True, "تجربة معايرة: ببعت واحدة من كل 5 عشان أتأكد إن حكمي لسه صح"
+        return True, f"تجربة معايرة: ببعت واحدة من كل {EXPLORE_EVERY} عشان أتأكد إن حكمي لسه صح"
     return False, reason
 
 

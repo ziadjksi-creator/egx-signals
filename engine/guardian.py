@@ -3,8 +3,10 @@
 For every system trade (from the research backtest) and every session it was still open, record the state at
 that close (session number, unrealised return, best return so far) and how the trade finally ended. The page
 looks up your open trade's state and shows the outcome of similar trades, so "sell now?" is answered with
-data: selling locks today's return; holding to the plan ended, on average, at the table's number.
-Only states the backtest saw at least MIN_N times are shown.
+data. What it compares (2.69.1) is each trade with itself: how much further it moved from that close to its own exit,
+one number per trade, with its t. Before, the page set the group's final result, after fees, against YOUR return today,
+before them: a trade at the bad edge of its group looked worth holding, and one far above it looked worth selling, with
+nothing behind either. Only states the backtest saw at least MIN_N times are shown.
 """
 import numpy as np
 
@@ -27,7 +29,7 @@ def path_table(stocks, trade_list):
     by = {st["sym"]: st for st in stocks}
     cells = {}
     giveback = []
-    for tr in trade_list:
+    for n_tr, tr in enumerate(trade_list):
         st = by.get(tr.get("s"))
         if st is None or not tr.get("x"):
             continue
@@ -52,7 +54,7 @@ def path_table(stocks, trade_list):
             db, rb = _bucket(day, DAY_B), _bucket(now, RET_B)
             if db is None or rb is None:
                 continue
-            cells.setdefault((db, rb), []).append((tr["r"], stop_hit, tgt_hit, now))
+            cells.setdefault((db, rb), []).append((tr["r"], stop_hit, tgt_hit, now, tr["g"] - now, n_tr))
             if peak >= 3 and now <= peak / 2:
                 giveback.append((tr["r"], stop_hit, tgt_hit, now))
     rows = []
@@ -60,12 +62,19 @@ def path_table(stocks, trade_list):
         if len(v) < MIN_N:
             continue
         r = np.array([x[0] for x in v])
+        own = {}
+        for x in v:
+            own.setdefault(x[5], []).append(x[4])
+        m = np.array([np.mean(a) for a in own.values()])            # a trade seen on three closes is one trade
+        sd = float(m.std(ddof=1)) if len(m) > 1 else 0.0
         rows.append({"day": DAY_B[db][2], "d0": DAY_B[db][0], "d1": DAY_B[db][1], "state": RET_B[rb][2],
                      "r0": RET_B[rb][0], "r1": RET_B[rb][1], "n": len(v),
                      "final_avg_pct": round(float(r.mean()), 2), "final_win_pct": round(float((r > 0).mean() * 100), 1),
                      "stop_pct": round(float(np.mean([x[1] for x in v]) * 100), 1),
                      "target_pct": round(float(np.mean([x[2] for x in v]) * 100), 1),
-                     "now_avg_pct": round(float(np.mean([x[3] for x in v])), 2)})
+                     "now_avg_pct": round(float(np.mean([x[3] for x in v])), 2),
+                     "trades": len(m), "more_pct": round(float(m.mean()), 2),
+                     "more_t": round(float(m.mean() / (sd / len(m) ** 0.5)), 2) if sd > 0 else None})
     gb = None
     if len(giveback) >= MIN_N:
         r = np.array([x[0] for x in giveback])

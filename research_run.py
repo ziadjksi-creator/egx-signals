@@ -1054,7 +1054,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                       else os.path.join(out_dir, "jumpcast_model.pkl"))
         jrep["generated"] = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")
         with open(os.path.join(out_dir, "jumpcast_study.json"), "w", encoding="utf-8") as f:
-            json.dump(jrep, f, ensure_ascii=False, indent=1)
+            safejson.dump(jrep, f, ensure_ascii=False, indent=1)
     except Exception as e:  # noqa: BLE001
         errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
     try:   # توقع بكرة: P(beat the market tomorrow) for every liquid stock, judged year by year out of sample
@@ -1069,7 +1069,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         with open(mpath, "w", encoding="utf-8") as f:
             json.dump(nm, f)
         with open(os.path.join(out_dir, "nextday_study.json"), "w", encoding="utf-8") as f:
-            json.dump(nrep, f, ensure_ascii=False, indent=1)
+            safejson.dump(nrep, f, ensure_ascii=False, indent=1)
     except Exception as e:  # noqa: BLE001
         errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
     try:   # 2.0 التوقع بالأرقام: expected move, ranges and chances (1 and 5 sessions), judged year by year out of sample
@@ -1085,7 +1085,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 with open(mpath, "w", encoding="utf-8") as f:
                     json.dump(nm, f)
                 with open(os.path.join(out_dir, "nextday_study.json"), "w", encoding="utf-8") as f:
-                    json.dump(nrep, f, ensure_ascii=False, indent=1)
+                    safejson.dump(nrep, f, ensure_ascii=False, indent=1)
         except Exception as e:  # noqa: BLE001
             errors.append(f"nextday trees: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.65.0 الرئيسية: the ten, their confidence, and the 5-session range learned from how each stock moves (engine/top10.py)
@@ -1120,7 +1120,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             with open(fpath, "w", encoding="utf-8") as f:
                 json.dump(fm, f)
         with open(os.path.join(out_dir, "forecast_study.json"), "w", encoding="utf-8") as f:
-            json.dump(frep, f, ensure_ascii=False, indent=1)
+            safejson.dump(frep, f, ensure_ascii=False, indent=1)
         # 2.3.0: the page reads its study numbers from forecast.json, which run.py only rewrites after the close,
         # so a retrain in the morning left the forecasts tab showing the old model's record all day. Refresh just
         # the study there now; the booked days and tonight's list stay as they are until the next close.
@@ -1131,7 +1131,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             fst["study"] = forecast.summary(frep)
             fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}
             with open(fjp, "w", encoding="utf-8") as f:
-                json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
+                safejson.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
     except Exception as e:  # noqa: BLE001
         errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
     try:   # the big risers Thndr shows: could they be seen coming, does chasing them pay, does the gate cost us?

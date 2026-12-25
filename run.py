@@ -729,6 +729,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 if not any(pos is p for p in journal["positions"]):      # the paper books only: what the phone was told stays as it was
                     jr.reprice(pos, df)
                 jr.evaluate(pos, df, final_bar=not partial)
+        for b in ("shadow", "challenger", "burst", "ideas", "signals"):
+            jr.one_at_a_time((journal.get(b) or {}).get("positions", []))
 
     follow()
     # accurate prices on every card: TradingView's last price for every stock we show (Yahoo lags a day)
@@ -751,7 +753,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             if mst and mst.get("today"):
                 myfield.track(mst, quotes)
                 with open(mfp, "w", encoding="utf-8") as f:
-                    json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
+                    safejson.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"myfield track: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.63.1 دفتر التوقع: the prices really seen today for the names in its plan
@@ -762,7 +764,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 old_ = json.dumps(bst_.get("seen"))
                 if json.dumps(book.watch(bst_, quotes).get("seen")) != old_:
                     with open(bkp, "w", encoding="utf-8") as f:
-                        json.dump(bst_, f, ensure_ascii=False, separators=(",", ":"))
+                        safejson.dump(bst_, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"book watch: {type(e).__name__}: {str(e)[:80]}")
     # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
@@ -939,7 +941,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 jst["tonight"] = jumpcast.tonight(jst, bar_date, picks_, pool=pool_)
             jst["study"] = {k: jrep_.get(k) for k in ("trained_until", "judged_from", "refit", "oos_days", "base_rate_pct", "auc", "top", "jump_pct", "per_day", "fee_pct")}
             with open(jpath, "w", encoding="utf-8") as f:
-                json.dump(jst, f, ensure_ascii=False, indent=1)
+                safejson.dump(jst, f, ensure_ascii=False, indent=1)
         except Exception as e:  # noqa: BLE001
             errors.append(f"jumpcast: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.0 التوقع بالأرقام: each stock's expected move, ranges and chances (1 and 5 sessions), booked and judged
@@ -965,7 +967,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 if tmodel:
                     tst = top10.update(_load_json(tpath), bar_date, fresh_all, fp_, tmodel, bool(_bk.market(fresh_all).iloc[-1]), everyone)
                     with open(tpath, "w", encoding="utf-8") as f:
-                        json.dump(tst, f, ensure_ascii=False, separators=(",", ":"))
+                        safejson.dump(tst, f, ensure_ascii=False, separators=(",", ":"))
             except Exception as e:  # noqa: BLE001
                 errors.append(f"top10: {type(e).__name__}: {str(e)[:80]}")
             fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated"),
@@ -979,7 +981,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 errors.append(f"forecast day: {type(e).__name__}: {str(e)[:80]}")
             fst["study_meta"] = {k: frep.get(k) for k in ("trained_until", "n_feats", "embargo", "fee_rt_pct", "generated")}
             with open(fpath, "w", encoding="utf-8") as f:
-                json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
+                safejson.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.62.0 دفتر التوقع: the paper account that trades the forecast at a fair price (engine/book.py)
@@ -989,7 +991,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             if bmodel and jumpcast.pool_ok(len(fresh), len(dfs)):
                 bst = book.update(_load_json(bpath), bar_date, everyone, bmodel, bool(book.market(fresh_all).iloc[-1]), fresh=fresh_all, div=_keep_feed(data.DIVIDENDS, divs_, since_))
                 with open(bpath, "w", encoding="utf-8") as f:
-                    json.dump(bst, f, ensure_ascii=False, separators=(",", ":"))
+                    safejson.dump(bst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"book: {type(e).__name__}: {str(e)[:80]}")
         try:   # توقع بكرة: every liquid stock's calibrated chance to beat the market tomorrow (engine/nextday.py),
@@ -1009,7 +1011,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 nst["tonight"] = {"date": bar_date, "preds": preds_, "pool": {"n": len(fresh), "of": len(dfs)}}
             nst["study"] = nrep
             with open(npath, "w", encoding="utf-8") as f:
-                json.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
+                safejson.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"nextday: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.40.0: فيلدي: tonight's main stock and backup, booked and judged after 1 and 5 sessions
@@ -1018,7 +1020,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             mst = myfield.update(_load_json(mfp) or {}, bar_date, locals().get("fp_") or [],
                                  locals().get("preds_") or [], dfs, fdays=(locals().get("fst") or {}).get("days"), market=everyone)
             with open(mfp, "w", encoding="utf-8") as f:
-                json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
+                safejson.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"myfield: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
@@ -1091,7 +1093,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                [{"id": "pause:" + account["paused_until"], "type": "risk", "symbol": "", "at": 0,
                  "title": "إيقاف مؤقت للدخول",
                  "body": (account.get("pause_reason") or f"سجل النظام خسر {exe['money']['kill_dd'] * 100:g}% من أعلى رصيد. "
-                          f"مفيش صفقات جديدة لحد {account['paused_until']}") + "، والصفقات المفتوحة بتكمل على خطتها."}]
+                          f"مفيش صفقات جديدة لحد {account['paused_until']}").rstrip(".") + "، والصفقات المفتوحة بتكمل على خطتها."}]
                if account.get("paused_until") else []),
            "brief": None,
            "champion": {"status_ar": champion.status_ar(champ_st), "note": champ_note, "champion": champ_st.get("champion"),
