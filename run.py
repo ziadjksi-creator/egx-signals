@@ -706,6 +706,17 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"myfield track: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.63.1 دفتر التوقع: the prices really seen today for the names in its plan
+            from engine import book
+            bkp = os.path.join(out_dir, "book.json")
+            bst_ = _load_json(bkp)
+            if bst_ and bst_.get("plan"):
+                old_ = json.dumps(bst_.get("seen"))
+                if json.dumps(book.watch(bst_, quotes).get("seen")) != old_:
+                    with open(bkp, "w", encoding="utf-8") as f:
+                        json.dump(bst_, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"book watch: {type(e).__name__}: {str(e)[:80]}")
     # two independent sources for the same session: Yahoo's daily bar vs TradingView's last price. A big gap
     # means one of them is wrong (bad tick, unadjusted split, stale bar): say which stocks, so no card or trade
     # silently rests on a wrong price

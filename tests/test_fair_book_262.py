@@ -128,3 +128,21 @@ def test_target_looks_only_at_prices_after_the_night_and_page_agrees():
 def test_paused_patterns_are_not_announced():
     src = (ROOT / "run.py").read_text(encoding="utf-8")
     assert src.count('(bt.get("fair") or {}).get("ok") is False') == 2 and 'account["pause_reason"] = "أنماط الدخول خسرت' in src
+
+
+def test_prices_seen_through_the_session_are_compared_with_the_booked_ones():
+    fr = _frames()
+    S = [str(x.date()) for x in fr["S0.CA"].index]
+    st = book.new(S[70])
+    book.plan(st, S[70], {"S1.CA": 1.0}, True, {}, fr)
+    p = float(fair.price(fr["S1.CA"]).iloc[71])
+    q = lambda d, t, px: {"S1.CA": {"price": px, "day": d, "at": f"{d}T{t}+02:00"}}
+    book.watch(st, q(S[70], "14:30", 1.0))                                                    # last night's close is not a look
+    assert not st.get("seen")
+    for t in ("10:15", "10:15", "11:00", "12:00", "13:00"):                                    # the same quote twice counts once
+        book.watch(st, q(S[71], t, p * 1.002))
+    assert st["seen"]["px"]["S1.CA"][1] == 4
+    book.advance(st, S[71], fr)
+    assert st["pos"][0]["slip"] == pytest.approx(0.2, abs=0.01)
+    s = book.summary(st)
+    assert s["slip_seen"] == pytest.approx(0.2, abs=0.01) and s["slip_n"] == 1 and s["state"] == "paper"

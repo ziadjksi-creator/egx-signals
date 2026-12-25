@@ -22,7 +22,9 @@ from . import costs, fair, forecast, nextday, overfit
 
 K, TOP, OUT, HMIN, HMAX, GAP, LIQ, MA, H = 2, 0.90, 0.50, 5, 15, 0.03, 0.5, 50, 5
 CAP, MIN_ORDER, JUMP, MIN_RANKED = 5000.0, 300.0, 0.45, 40   # fewer than 40 ranked = a data gap, not a market
-GO = {"trades": 20, "months": 3}
+# to be judged at all: this many closed trades and months. To pass: ahead of the fund and the market, the prices really seen through
+# the sessions within `slip` of the booked ones (watch), and never deeper than `dd` (the test's own worst was -31%).
+GO = {"trades": 30, "months": 3, "slip": 0.3, "dd": -35}
 # tools/lab_book.py, 25 Dec 2026: walk-forward 2019-2026 on years never trained on, 226 stocks, 5,000 EGP, fair prices.
 # 10 rankings x 8 setups were tried and are all counted; this ranking was the steadiest (median of its 8 setups +32% a year, up in
 # 8 of 8 years in the middle case). `luck`: 80 runs where a quarter of the names could not be bought.
@@ -138,6 +140,33 @@ def _value(st):
     return st["cash"] + sum(p["px"] * p["n"] for p in st["pos"])
 
 
+def watch(st, quotes):
+    """Through the session: the delayed prices really seen for the names in tonight's plan, one per run. Their average is what
+    an order spread over the day would have paid, and it is compared with the price the book uses (`slip_seen` in summary)."""
+    p = (st or {}).get("plan") or {}
+    names = {x["s"] for x in p.get("buy") or []} | set(p.get("sell") or {})
+    for s in names:
+        q = (quotes or {}).get(s) or {}
+        day, px, at = str(q.get("day") or ""), q.get("price"), str(q.get("at") or "")
+        if not px or day <= p["date"] or at[:10] != day:
+            continue
+        w = st.get("seen") or {}
+        if w.get("date") != day:
+            w = {"date": day, "px": {}}
+        r = w["px"].setdefault(s, [0.0, 0, ""])
+        if at > r[2]:
+            w["px"][s] = [round(r[0] + float(px), 4), r[1] + 1, at]
+        st["seen"] = w
+    return st
+
+
+def _seen(st, day, s, booked, side):
+    """How much worse (+) the prices seen that day were than the booked one, in %. Needs 4 looks at least."""
+    w = st.get("seen") or {}
+    r = (w.get("px") or {}).get(s) if w.get("date") == day else None
+    return round((r[0] / r[1] / booked - 1) * 100 * side, 2) if r and r[1] >= 4 else None
+
+
 def _trade_day(st, d, frames, slip):
     """Carry out last night's plan at this session's average price."""
     plan, day = st["plan"], str(d.date())
@@ -153,7 +182,7 @@ def _trade_day(st, d, frames, slip):
         st["cash"] += got
         st["pos"].remove(p)
         st["trades"].append({"s": p["s"], "in": p["in"], "out": day, "buy": round(p["buy"], 3), "sell": round(b[0] * (1 - slip), 3),
-                             "n": p["n"], "ret": round((got / p["paid"] - 1) * 100, 2), "egp": round(got - p["paid"], 1), "why": why})
+                             "n": p["n"], "slip": [p.get("slip"), _seen(st, day, p["s"], b[0], -1)], "ret": round((got / p["paid"] - 1) * 100, 2), "egp": round(got - p["paid"], 1), "why": why})
     val = _value(st)
     for x in plan.get("buy") or []:
         if len(st["pos"]) >= K:
@@ -169,7 +198,8 @@ def _trade_day(st, d, frames, slip):
             continue
         paid = n * px + costs.order_cost(n * px)
         st["cash"] -= paid
-        st["pos"].append({"s": x["s"], "in": day, "buy": px, "n": n, "paid": paid, "px": px, "lim": x["lim"]})
+        st["pos"].append({"s": x["s"], "in": day, "buy": px, "n": n, "paid": paid, "px": px, "lim": x["lim"],
+                          "slip": _seen(st, day, x["s"], b[0], 1)})
     st["plan"] = None
 
 
@@ -259,10 +289,13 @@ def summary(st):
     months = (pd.Timestamp(v[0]) - pd.Timestamp(st["start"])).days / 30.4
     me, mk, fu = v[1] / st["cap"] - 1, v[2] - 1, v[3] - 1
     done = len(T) >= GO["trades"] and months >= GO["months"]
+    sl = [v for t in T for v in t.get("slip") or [] if v is not None] + [p["slip"] for p in st["pos"] if p.get("slip") is not None]
+    slip = round(float(np.mean(sl)), 2) if sl else None
+    good = me > max(mk, fu) and (slip is None or slip <= GO["slip"]) and dd * 100 > GO["dd"]
     return {"value": round(v[1], 1), "ret_pct": round(me * 100, 2), "market_pct": round(mk * 100, 2), "fund_pct": round(fu * 100, 2),
             "worst_pct": round(dd * 100, 1), "closed": len(T), "wins": sum(1 for t in T if t["ret"] > 0),
             "avg_ret_pct": round(float(np.mean([t["ret"] for t in T])), 2) if T else None, "months": round(months, 1),
-            "state": "paper" if not done else ("passed" if me > max(mk, fu) else "failed")}
+            "slip_seen": slip, "slip_n": len(sl), "state": "paper" if not done else ("passed" if good else "failed")}
 
 
 def update(st, day, frames, model, on, fresh=None, X=None):
