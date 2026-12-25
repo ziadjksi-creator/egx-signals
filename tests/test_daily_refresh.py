@@ -21,26 +21,27 @@ def _grab(start, end):
 def test_new_night_replaces_old_lists_and_redraws_only_them():
     src = _grab("const dayKey=", "async function load(manual){")
     js = """
-let FC={tonight:{date:'2026-12-14',preds:[]},filt:{modes:1}},JC={tonight:{date:'2026-12-14'},days:[{date:'a'}]},ND=null,DESK={days:[1]},FC_OLD=1;
+let FC={tonight:{date:'2026-12-14',preds:[]},filt:{modes:1}},JC={tonight:{date:'2026-12-14'},days:[{date:'a'}]},ND=null,DESK={days:[1]},FC_OLD=1,BOOK={tonight:{date:'2026-12-14',on:false},summary:{n:0}};
 const SRV={'forecast.json':{tonight:{date:'2026-12-15',preds:[]}},'jumpcast.json':{tonight:{date:'2026-12-15'},days:[{date:'a'},{date:'b'}]},
-           'nextday.json':{tonight:{date:'2026-12-15'}},'desk.json':{days:[1]}};
+           'nextday.json':{tonight:{date:'2026-12-15'}},'desk.json':{days:[1]},'book.json':{tonight:{date:'2026-12-15',on:true},summary:{n:0}}};
 const asked=[],drawn=[];
 const getJSON=async f=>{asked.push(f);return JSON.parse(JSON.stringify(SRV[f]))};
 const renderFC=()=>drawn.push('fc'),renderDash=()=>drawn.push('dash'),renderRecov=()=>drawn.push('recov'),
-      renderCast=()=>drawn.push('cast'),renderNext=()=>drawn.push('next'),renderDesk=()=>drawn.push('desk');
+      renderCast=()=>drawn.push('cast'),renderNext=()=>drawn.push('next'),renderDesk=()=>drawn.push('desk'),renderBook=()=>drawn.push('book');
 """ + src + """
 (async()=>{const a=await refreshDaily();const b=await refreshDaily();
- console.log(JSON.stringify({a,b,asked,drawn,fc:FC.tonight.date,filt:!!FC.filt,old:FC_OLD,jc:JC.tonight.date,nd:ND}))})();
+ console.log(JSON.stringify({a,b,asked,drawn,fc:FC.tonight.date,filt:!!FC.filt,old:FC_OLD,jc:JC.tonight.date,nd:ND,book:BOOK.tonight.on}))})();
 """
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
     r = json.loads(out.stdout)
-    assert r["a"] == ["forecast.json", "jumpcast.json"]          # the desk file did not change: not redrawn
+    assert r["a"] == ["forecast.json", "jumpcast.json", "book.json"]          # the desk file did not change: not redrawn
     assert r["b"] == []                                           # nothing new the second time
     assert r["fc"] == "2026-12-15" and r["jc"] == "2026-12-15"
     assert r["filt"] and r["old"] == 0                           # keeps the filter test, drops the "offline copy" flag
     assert r["nd"] is None and "nextday.json" not in r["asked"]   # a list never opened is not fetched
-    assert sorted(r["drawn"]) == ["cast", "dash", "fc", "recov"]
+    assert r["book"] is True                                      # 2.69.1: the book's market rule follows the night too
+    assert sorted(set(r["drawn"])) == ["book", "cast", "dash", "fc", "recov"]
 
 
 def test_refresh_is_wired_into_load():
