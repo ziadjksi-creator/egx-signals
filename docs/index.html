@@ -234,6 +234,15 @@ h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical
 .t10f{border-top:1px solid var(--line);margin-top:10px}.t10f summary{padding:13px 4px;font-size:14px;font-weight:600;cursor:pointer}.t10f ul{margin:0;padding:0 18px 10px 0;font-size:13px;line-height:1.8}.t10f li{margin-bottom:6px}.t10f p{font-size:13px;line-height:1.7;margin:0 4px 10px}
 .t10x{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 10px}.t10x th{font-size:12px;color:var(--m2);font-weight:600;padding:6px 4px;text-align:center}.t10x td{padding:9px 4px;border-top:1px solid var(--line);text-align:center}.t10x th:first-child,.t10x td:first-child{text-align:right}
 .t10a{width:100%;justify-content:center;padding-top:12px}
+/* 2.66.0 فلوسك الحقيقية */
+.rmc{padding:0;margin-bottom:14px;border:1px solid var(--line);overflow:hidden}.rmc.b{border-color:rgba(255,107,97,.6)}.rmc.w{border-color:rgba(244,201,93,.4)}.rmc.g{border-color:rgba(25,195,154,.55)}
+.rmc>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none}.rmc>summary::-webkit-details-marker{display:none}.rmt small{display:block;color:var(--m2);font-size:12px;margin-bottom:2px}.rmt b{font-size:16px;line-height:1.5}.rmv{white-space:nowrap}.rmv b{font-size:20px}.rmv small{color:var(--m2);font-size:12px;margin-inline-start:4px}
+.rmb{padding:2px 14px 14px;border-top:1px solid var(--line)}.rmb p{font-size:13px;line-height:1.75;margin:10px 2px}.rmo{color:#f4c95d}.rmh{padding:10px 12px;border-radius:12px;background:var(--s2)}
+.rmf{padding-top:12px;display:grid;gap:10px}.rmf label{font-size:13px;color:var(--m2);display:grid;gap:6px}.rmf input{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;font-size:17px;direction:ltr;text-align:right}.rmf p{margin:0}
+.rml{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;margin:14px 2px 6px;font-size:12px;color:var(--m2)}.rml>div{flex:1 0 100%;height:10px;border-radius:5px;background:rgba(255,107,97,.22);overflow:hidden}.rml i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#19c39a,#17937a)}
+.rmr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--tx);font:inherit;margin-top:8px;text-align:right}.rmr b{font-size:15px}.rmr span{font-size:13px;color:var(--m2)}.rmr.g{border-color:rgba(25,195,154,.5)}.rmr.b{border-color:rgba(255,107,97,.5)}
+.rmx{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}.rmx div{padding:10px 6px;border-radius:12px;background:var(--s2);text-align:center}.rmx small,.rmx em{display:block;font-size:12px;color:var(--m2);font-style:normal}.rmx b{font-size:17px;display:block;margin:3px 0}
+.rmg{display:grid;gap:4px;margin-top:12px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.6;border:1px solid var(--line)}.rmg.no{background:rgba(255,107,97,.1);border-color:rgba(255,107,97,.45)}.rmg.ok{background:rgba(25,195,154,.1);border-color:rgba(25,195,154,.4)}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.json">
@@ -1084,8 +1093,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.65.0", "«الرئيسية» بقت أول تاب، وبتبدأ بأقوى 10 أسهم لو عايز تدخل حتى لو السوق واقع: مترتبين بالثقة، وكل سهم سعره المتوقع بعد 5 جلسات والمدى والسعر اللي ممكن يلمسه في السكة، ومعاهم العشرة عملوا إيه قبل كده. ومدى الخمس جلسات في البرنامج كله بقى بيتعلم من حركة السهم نفسه، وأدق في 7 سنين من 7."], ["2.64.1", "شموع السهم مربوطة بتاريخ اليوم نفسه، فوقت الجلسة كل شمعة بتفضل على يومها بالظبط."], ["2.64.0", "رسومات جديدة في كل البرنامج: شارت السهم بقى شموع وحجم، ومعاه متوسطات وبولينجر وRSI وماكد، ومروحة التوقع طالعة من آخر سعر. وكل صفقة مفتوحة بقى ليها رسمة: الهدف أخضر والوقف أحمر وانت فين بينهم. وفلوسك يوم بيوم قدام الصندوق والسوق، وخط السوق ومتوسطه، وخريطة السوق بمربعات. اسحب صباعك على أي رسمة تقرا أي يوم."], ["2.63.1", "دفتر التوقع: الحكم بعد 30 صفقة و3 شهور، وبقى بيسجل السعر اللي بيشوفه فعلًا طول الجلسة ويقارنه بالسعر اللي اتحسب بيه، عشان نعرف فرق التنفيذ الحقيقي."], ["2.63.0", "تصليح كبير في المنطق: سعر «الفتح» في بيانات البورصة بيطلع نفس إقفال امبارح في حوالي 80% من الأيام، فكل اختبار كان بيشتري بسعر فات. دلوقتي كل القياسات بمتوسط سعر الجلسة الجاية، يعني سعر تقدر تاخده. النتيجة بصراحة: أنماط الدخول والتداول اليومي بيخسروا، فالدخول بيهم اتوقف وبيتسجلوا على الورق بس. وترتيب الخمس جلسات لسه بيكسب، فاتعمله «دفتر التوقع»: حساب على الورق بقواعد ثابتة، قدام صندوق نقدي وقدام السوق، والحكم بعد 30 صفقة. والرقم المتوقع جنب كل سهم بقى بيخصم الحركة اللي بتفوت قبل ما تشتري."], ["2.62.0", "فيلدي: «تشتري إمتى وتبيع إمتى» بتاريخ الشرا والبيع، والرقم الواقعي بعد العمولة لو اشتريت أول الجلسة، و6 طرق مسك اتجربت على 8 سنين. الاختيار نفسه ما اتغيرش."], ["2.61.0", "الرئيسية بقت قصيرة: القرار، وفلوسك قدام صندوق نقدي وقدام السوق في نفس الأيام، والباقي (فيلدي والتوقعات والأسهم والأخبار) كل واحد في سطر بيتفتح بدوسة، وبيبدأ مقفول لما الدخول مقفول. والعمولة مكتوبة بالجنيه والنسبة اللي السهم لازم يطلعها قبل ما تكسب. وصفحة الثقة بتبدأ بكشف درجات: النظام قدام الصندوق والسوق في نفس السنين، وكل جزء قال إيه وحصل إيه. قواعد النظام زي ما هي."], ["2.60.0", "الرقم اللي جنب كل سهم بقى الأقرب للواقع: الحالة اللي في النص بعد عمولة ثاندر على مبلغك، بدل المتوسط قبل العمولة. في يوم «استنى» الرئيسية بتعرض 3 أسهم بالكتير وبس اللي يغطوا العمولة. قايمة القفزات اتوقفت ورا تحذير لأن سجلها أقل من اللي وعدت بيه. واسم التطبيق بقى كامل، واتجاه السوق ظاهر فوق، وزرار شادي بيختفي وإنت بتنزل. قواعد النظام زي ما هي."], ["2.59.0", "ليفل 2 للتجربة، من «المزيد»: قرار واحد في اليوم، وصفحة واحدة لكل سهم بالمكسب بعد العمولة، وفلوسك قدام السوق، وكشف درجات لكل جزء. بيقرا نفس بياناتك وصفقاتك وما بيغيّرش فيها حاجة، والشكل الحالي زي ما هو."], ["2.58.2", "اسم الشركة بالإنجليزي في الصفحة المختصرة بقى في سطر لوحده."], ["2.58.1", "زرار «لينك السهم» في صفحة السهم، واللينك بيفتح السهم على طول. شريط أقسام السوق اتظبط."]];
-const UI_VERSION='2.65.0';
+const CHANGES=[["2.66.0", "💰 «فلوسك الحقيقية» أول حاجة في الرئيسية وفي صفقاتي: تكتب رأس مالك والمبلغ اللي محتاجه قريب، ويقول لك تشتري أو تبيع إيه الجلسة الجاية بحدود متجربة: نص الفلوس بالكتير، سهمين، مفيش شرا والسوق واقع، وخط خروج نهائي عند 10%. ومعاها ممكن تخسر أو تكسب كام بالجنيه."], ["2.65.0", "«الرئيسية» بقت أول تاب، وبتبدأ بأقوى 10 أسهم لو عايز تدخل حتى لو السوق واقع: مترتبين بالثقة، وكل سهم سعره المتوقع بعد 5 جلسات والمدى والسعر اللي ممكن يلمسه في السكة، ومعاهم العشرة عملوا إيه قبل كده. ومدى الخمس جلسات في البرنامج كله بقى بيتعلم من حركة السهم نفسه، وأدق في 7 سنين من 7."], ["2.64.1", "شموع السهم مربوطة بتاريخ اليوم نفسه، فوقت الجلسة كل شمعة بتفضل على يومها بالظبط."], ["2.64.0", "رسومات جديدة في كل البرنامج: شارت السهم بقى شموع وحجم، ومعاه متوسطات وبولينجر وRSI وماكد، ومروحة التوقع طالعة من آخر سعر. وكل صفقة مفتوحة بقى ليها رسمة: الهدف أخضر والوقف أحمر وانت فين بينهم. وفلوسك يوم بيوم قدام الصندوق والسوق، وخط السوق ومتوسطه، وخريطة السوق بمربعات. اسحب صباعك على أي رسمة تقرا أي يوم."], ["2.63.1", "دفتر التوقع: الحكم بعد 30 صفقة و3 شهور، وبقى بيسجل السعر اللي بيشوفه فعلًا طول الجلسة ويقارنه بالسعر اللي اتحسب بيه، عشان نعرف فرق التنفيذ الحقيقي."], ["2.63.0", "تصليح كبير في المنطق: سعر «الفتح» في بيانات البورصة بيطلع نفس إقفال امبارح في حوالي 80% من الأيام، فكل اختبار كان بيشتري بسعر فات. دلوقتي كل القياسات بمتوسط سعر الجلسة الجاية، يعني سعر تقدر تاخده. النتيجة بصراحة: أنماط الدخول والتداول اليومي بيخسروا، فالدخول بيهم اتوقف وبيتسجلوا على الورق بس. وترتيب الخمس جلسات لسه بيكسب، فاتعمله «دفتر التوقع»: حساب على الورق بقواعد ثابتة، قدام صندوق نقدي وقدام السوق، والحكم بعد 30 صفقة. والرقم المتوقع جنب كل سهم بقى بيخصم الحركة اللي بتفوت قبل ما تشتري."], ["2.62.0", "فيلدي: «تشتري إمتى وتبيع إمتى» بتاريخ الشرا والبيع، والرقم الواقعي بعد العمولة لو اشتريت أول الجلسة، و6 طرق مسك اتجربت على 8 سنين. الاختيار نفسه ما اتغيرش."], ["2.61.0", "الرئيسية بقت قصيرة: القرار، وفلوسك قدام صندوق نقدي وقدام السوق في نفس الأيام، والباقي (فيلدي والتوقعات والأسهم والأخبار) كل واحد في سطر بيتفتح بدوسة، وبيبدأ مقفول لما الدخول مقفول. والعمولة مكتوبة بالجنيه والنسبة اللي السهم لازم يطلعها قبل ما تكسب. وصفحة الثقة بتبدأ بكشف درجات: النظام قدام الصندوق والسوق في نفس السنين، وكل جزء قال إيه وحصل إيه. قواعد النظام زي ما هي."], ["2.60.0", "الرقم اللي جنب كل سهم بقى الأقرب للواقع: الحالة اللي في النص بعد عمولة ثاندر على مبلغك، بدل المتوسط قبل العمولة. في يوم «استنى» الرئيسية بتعرض 3 أسهم بالكتير وبس اللي يغطوا العمولة. قايمة القفزات اتوقفت ورا تحذير لأن سجلها أقل من اللي وعدت بيه. واسم التطبيق بقى كامل، واتجاه السوق ظاهر فوق، وزرار شادي بيختفي وإنت بتنزل. قواعد النظام زي ما هي."], ["2.59.0", "ليفل 2 للتجربة، من «المزيد»: قرار واحد في اليوم، وصفحة واحدة لكل سهم بالمكسب بعد العمولة، وفلوسك قدام السوق، وكشف درجات لكل جزء. بيقرا نفس بياناتك وصفقاتك وما بيغيّرش فيها حاجة، والشكل الحالي زي ما هو."], ["2.58.2", "اسم الشركة بالإنجليزي في الصفحة المختصرة بقى في سطر لوحده."], ["2.58.1", "زرار «لينك السهم» في صفحة السهم، واللينك بيفتح السهم على طول. شريط أقسام السوق اتظبط."]];
+const UI_VERSION='2.66.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1707,6 +1716,63 @@ function trustCard(){const el=$('tcard');if(!el||!BT)return;const FR=BT.fair,y=F
    ${FR.ok===false?`<div class="tcr"><span>أنماط بتكسب بالسعر ده</span><b>${L(FR.passed_fair)} من ${L(FR.tested)}</b></div><p class="m"><b>ليه الرقم اتغير؟</b> لحد الإصدار ${L('2.61')} الاختبار كان بيشتري بسعر «الفتح» في البيانات، وهو نفس إقفال امبارح في ${L((FR.stale_open_pct||80)+'%')} من الأيام. ده سعر بيبقى فات. مكسب الأنماط كله (${L(sgp(FR.edge_feed_pct,2))} للصفقة) كان من الفرق ده، وبالسعر الحقيقي بقى ${L(sgp(FR.edge_fair_pct,2))}. عشان كده الدخول بيها متوقف.</p>`:''}</section>
    ${parts?`<section class="glass tcd"><h4>كل جزء قال إيه وحصل إيه فعلًا</h4>${parts}</section>`:''}`:FR?'':`<section class="glass tcd"><h3>الأرقام بتتحسب من جديد</h3><p class="m">لقينا إن الاختبار القديم كان بيشتري بسعر ما ينفعش تاخده، فاتشال. الرقم الجديد بيطلع مع أول تشغيل للبحث.</p></section>`;try{renderBook()}catch(e){}
   if(!trustCard._l){trustCard._l=1;Promise.all([FC?0:loadFC(),JC?0:getJSON('jumpcast.json').then(d=>{if(d)JC=d}),ND?0:getJSON('nextday.json').then(d=>{if(d)ND=d})]).then(()=>{try{trustCard()}catch(e){}}).catch(()=>{})}}
+/* 2.66.0 (زياد دخل بفلوس حقيقية): one place that says what his own money may and may not do at the next session. The trades are the
+   forecast book's (engine/book.py), the limits come from tools/lab_real.py: half the account at most, two stocks, no buying while
+   the market is under its average, and a final exit line. It protects; it does not promise, and it says the live test is not done. */
+function rmGet(){try{return JSON.parse(store.get('rm','null'))}catch(e){return null}}
+function rmSet(o){store.set('rm',JSON.stringify(o))}
+function rmState(){const B=BOOK;if(!B){bookLoad();return null}const R=B.real,T=B.tonight;if(!R||!T||!T.rk)return null;
+  const r=rmGet(),K=(B.rules||{}).k||2,c0=startCap(),res=r?Math.max(0,Math.min(c0,+r.res||0)):0,a0=c0-res,open=fills().filter(x=>!(x.sell>0)),pxo=x=>livePrice(x.sym+'.CA',x.buy);
+  const un=open.reduce((a,x)=>a+netAt(x.q,x.buy,pxo(x)),0),val=Math.max(0,a0+realised()+un),inv=open.reduce((a,x)=>a+x.q*pxo(x),0),floor=a0*(1-R.floor_pct/100);
+  /* the line is final: once touched it stays, unless a price or a quantity typed wrong is corrected afterwards */
+  const sig=JSON.stringify(fills().map(x=>[x.id,x.q,x.buy]));let hit=r&&r.hit||null;
+  if(r&&hit&&val>floor&&r.sig){const now=new Map(fills().map(x=>[String(x.id),x.q+'/'+x.buy]));if(JSON.parse(r.sig).some(z=>now.get(String(z[0]))!==z[1]+'/'+z[2])){hit=null;delete r.hit;delete r.sig;rmSet(r)}}
+  if(r&&!hit&&a0>0&&fills().length&&val<=floor){hit=r.hit=cairoParts(new Date()).date;r.sig=sig;rmSet(r)}
+  const nx=nextTD(T.date),U=B.rules||{},maxIn=val*R.share/100,slot=maxIn/K,old=DATA&&DATA.bar_date&&T.date<DATA.bar_date;
+  const sells=open.map(x=>{const held=Math.max(0,tdBetween(x.start||x.date||nx,nx)-1),p=T.rk[x.sym+'.CA'];
+    const why=hit?'وصلت لخط الخروج':held>=(U.hmax||15)?`عدّى ${U.hmax||15} جلسة`:!T.on&&held>=1?'السوق تحت متوسطه':held>=(U.hmin||5)&&p!=null&&p<(U.out||0.5)?'ترتيبه نزل تحت النص':'';return {x,why,held}}).filter(z=>z.why);
+  const kept=open.length-sells.length,inS=sells.reduce((a,z)=>a+z.x.q*pxo(z.x),0);let room=Math.max(0,maxIn-(inv-inS)),free=Math.max(0,K-kept);const buys=[];
+  if(r&&!hit&&T.on&&!old)for(const l of T.lead||[]){if(!free)break;if(open.some(x=>x.sym+'.CA'===l.s))continue;const q=Math.floor(Math.min(slot,room)/l.max);if(q<1||q*l.px<300)continue;buys.push({...l,q});free--;room-=q*l.max}
+  return {r,R,T,B,K,c0,res,a0,open,val,inv,floor,hit,maxIn,slot,sells,buys,old,nx,lead:new Set((T.lead||[]).map(l=>l.s))}}
+/* what the limits say about one purchase. Nothing here can stop an order on Thndr, so a trade that breaks them is still recorded. */
+function rmCheck(s,v){const S=rmState();if(!S||!S.r)return null;const m=[];if(S.hit)m.push('إنت وصلت لخط الخروج النهائي، فمفيش شرا جديد.');
+  if(!S.T.on)m.push('السوق تحت متوسطه، والقاعدة إن مفيش شرا.');if(!S.lead.has(s))m.push('السهم مش من أوائل الدفتر الليلة.');
+  if(v>S.slot*1.02)m.push(`أكبر من حد السهم الواحد: ${L(num(S.slot))} ج.`);if(v>0&&S.inv+v>S.maxIn*1.02)m.push(`هتعدّي حد الأسهم كلها: ${L(num(S.maxIn))} ج، ومعاك فيها ${L(num(S.inv))}.`);return m}
+function rmGuard(s,v){const m=rmCheck(s,v);return !m?'':m.length?`<div class="rmg no"><b>⛔ برا قواعد فلوسك</b>${m.map(x=>`<span>${x}</span>`).join('')}</div>`:'<div class="rmg ok"><b>✅ جوه الحدود</b><span>الحدود بتقلل الخسارة، مش بتضمن مكسب.</span></div>'}
+function rmOdds(S){const C=S.R.caps||{},k=S.a0>=20000?'50000':'5000',D=C[k];if(!D)return '';const e=p=>{const v=S.a0*p/100;return `<b class="ltr ${v>0?'up':v<0?'dn':''}">${(v>0?'+':v<0?'−':'')+num(Math.abs(v))}</b>`};
+  const row=(t,h)=>`<tr><td rowspan="2">${t}</td><td>النص</td><td>${e(D[50][h].bad)}</td><td>${e(D[50][h].mid)}</td><td>${L(D[50][h].loss)}</td></tr><tr><td>الكل</td><td>${e(D[100][h].bad)}</td><td>${e(D[100][h].mid)}</td><td>${L(D[100][h].loss)}</td></tr>`,F=S.R.down||{};
+  return `<details class="t10f" data-t10f="rmo" ${T10O._rmo?'open':''}><summary>🎲 ممكن يحصل إيه لـ ${L(num(S.a0))} ج؟</summary>
+   <p class="m">بالجنيه، من نسخة مضعّفة عمدًا من الدفتر على ${L(S.R.years)}، عشان الاختبار دايمًا أحلى من الواقع.</p>
+   <table class="t10x"><thead><tr><th>بعد</th><th>في الأسهم</th><th>حالة وحشة</th><th>في النص</th><th>تخسر كام من 100</th></tr></thead><tbody>${row('3 شهور','63')}${row('سنة','252')}</tbody></table>
+   <p class="m">«حالة وحشة» يعني مرة من كل 20 بتبقى كده أو أسوأ. وبنص الفلوس، فرصتك تسبق صندوق نقدي بعد سنة ${L(D[50][252].fund)} من 100 بس.</p>
+   ${F.buy?`<p><b>والشرا والسوق واقع؟</b> بنص الفلوس، الحالة الوحشة بعد 3 شهور ${L(sgp(F.buy[0],0))} لو اشتريت دلوقتي، و${L(sgp(F.wait[0],0))} لو استنيت. والنص ${L(sgp(F.buy[1],1))} قدام ${L(sgp(F.wait[1],1))}. يعني الانتظار مش بيضيّع عليك حاجة.</p>`:''}</details>`}
+function rmCard(place){const S=rmState();if(!S)return '';const {r,R,T,hit}=S,G=(S.B.go||{}),sm=S.B.summary||{},ed_=!r||T10O._rmed,op=T10O['_rm'+place]!=null?T10O['_rm'+place]:place==='mine';
+  const st=!r?['w','ظبّط حدودك قبل أول جنيه']:hit?['b','⛔ خط الخروج: بيع كل الأسهم واقفل']:S.sells.length?['b',`بيع ${S.sells.length===1?tk(S.sells[0].x.sym):S.sells.length+' أسهم'} الجلسة الجاية`]:S.old?['w','استنى تحديث الليلة']:!T.on?['w','مفيش شرا: السوق تحت متوسطه']:S.buys.length?['g',`القاعدة بتسمح بـ ${S.buys.map(b=>tk(b.s)).join(' و')}`]:['n','مفيش حاجة تتعمل'];
+  const span=Math.max(1,S.a0-S.floor),fill=Math.max(0,Math.min(100,(S.val-S.floor)/span*100)),mk=FC&&FC.day&&FC.day.mkt;
+  const form=`<div class="rmf"><label>رأس مالك كله (ج)<input type="number" inputmode="decimal" aria-label="رأس مالك كله بالجنيه" data-rm="cap" value="${esc(S.c0)}"></label><label>محتاج منه كام في الـ6 شهور الجاية؟<input type="number" inputmode="decimal" aria-label="المبلغ اللي محتاجه خلال 6 شهور" data-rm="res" value="${esc(S.res||'')}" placeholder="0"></label>
+    <p class="m">إيجار، قسط، علاج، أو سلفة لازم ترجع. المبلغ ده مش هيدخل في الحساب خالص، وسيبه برا البورصة.</p><button class="btn" data-rm="save">${r?'حفظ':'احسب حدودي'}</button></div>`;
+  const til=(t,v,s)=>`<div><small>${t}</small><b class="ltr">${num(v)}</b><em>${s}</em></div>`;
+  const plan=hit?`<p><b>حسابك نزل ${L(R.floor_pct+'%')} عن اللي حطيته يوم ${esc(dayAr(hit))}.</b> بيع كل الأسهم وحط الفلوس في الصندوق. مش هيظهر شرا تاني غير لما الدفتر يعدّي اختباره الحي: ${L(G.trades||30)} صفقة و${L(G.months||3)} شهور على الورق.</p>`:'';
+  const sl=S.sells.map(z=>`<div class="rmr b"><b>بيع ${esc(z.x.sym)}</b><span>${L(z.x.q)} سهم، ${esc(z.why)}</span></div>`).join('');
+  const by=S.buys.map(b=>`<button class="rmr g" data-bks="${esc(b.s)}"><b>${esc(tk(b.s))}</b><span>لحد ${L(b.q)} سهم، ولو السعر عدّى ${L(f(b.max))} سيبه</span></button>`).join('')+(S.buys.length?'<p class="m">دول من ترتيب الدفتر، لأنه اللي متجرب بقواعد بيع كاملة، فممكن يختلفوا عن أقوى 10 تحت. والقرار ليك.</p>':'');
+  const no=!hit&&!T.on?`<p><b>مفيش شرا الجلسة الجاية.</b> السوق تحت متوسط آخر ${L((S.B.rules||{}).ma||50)} جلسة${mk&&mk.vs_ma_pct<0?` بـ ${L(Math.abs(mk.vs_ma_pct).toFixed(1)+'%')}`:''}. سيب الفلوس في صندوق نقدي لحد ما يرجع. في اللي فات، نص المرات رجع خلال ${L((R.back||[24])[0])} جلسة، و3 من كل 4 خلال ${L((R.back||[0,46])[1])}.</p>`:'';
+  const over=!hit&&S.inv>S.maxIn*1.05&&!S.sells.length?`<p class="rmo">⚠️ معاك ${L(num(S.inv))} ج في الأسهم، والحد ${L(num(S.maxIn))}. ما تشتريش جديد، ونزّل الزيادة.</p>`:'';
+  return `<details class="glass rmc ${st[0]}" data-rmp="${place}" ${op?'open':''}><summary><span class="rmt"><small>💰 فلوسك الحقيقية</small><b>${st[1]}</b></span>${r?`<span class="rmv"><b class="ltr">${num(S.val)}</b><small>ج</small></span>`:''}</summary><div class="rmb">
+   ${ed_?form:''}${r?`<div class="rml" role="img" aria-label="حسابك ${num(S.val)} وخط الخروج ${num(S.floor)}"><div><i style="width:${fill.toFixed(1)}%"></i></div><span>خط الخروج ${L(num(S.floor))}</span><span>${hit?'اتلمس':`فاضل ${L(num(Math.max(0,S.val-S.floor)))} ج`}</span></div>
+   ${plan}${sl}${by}${no}${over}
+   ${hit?'':`<div class="rmx">${til('حد كل الأسهم',S.maxIn,`${R.share}% بالكتير`)}${til('حد السهم الواحد',S.slot,S.K===2?'سهمين بالكتير':`${S.K} أسهم بالكتير`)}${til('صندوق نقدي',Math.max(0,S.val-Math.max(S.inv,T.on&&!hit?S.maxIn:S.inv)),'مش للشرا')}</div>`}
+   ${rmOdds(S)}
+   <details class="t10f" data-t10f="rmw" ${T10O._rmw?'open':''}><summary>🛡️ الحدود دي جت منين؟</summary><ul>
+    <li><b>النص بالكتير:</b> أكبر نسبة خلّت أسوأ هبوط في السنة (مرة من 20) أقل من 15%. بكل الفلوس وصل ${L(sgp((R.caps[S.a0>=20000?'50000':'5000']||{})[100][252].low,0))}.</li>
+    <li><b>خط الخروج ${L(R.floor_pct+'%')}:</b> بيشتغل لو النموذج طلع مكسور في الواقع، ساعتها الحالة الوحشة بعد سنة ${L(sgp(R.broken[0],0))} بدل ${L(sgp(R.broken[1],0))}. مش مضمون بالظبط: لو سهم قفل على الحد الأدنى يومين هتخرج أقل من الخط.</li>
+    <li><b>مفيش وقف لكل سهم:</b> اتجرب مع فرامل مؤقتة في ${L(14)} إعداد، ولا واحد حسّن الحالة الوحشة بفرق يستاهل، وأغلبهم وحّشها.</li>
+    <li><b>بيتحسب لما تفتح البرنامج،</b> وعلى الصفقات اللي بتسجلها هنا بس. البرنامج ما بيبعتش أوامر لثاندر.</li></ul></details>
+   <p class="rmh">الدفتر لسه ما عدّاش اختباره الحي: ${L(sm.closed||0)} من ${L(G.trades||30)} صفقة. إنت داخل قبل الدليل، فالحدود دي أهم من التوقع نفسه.</p>${ed_?'':'<button class="lnk" data-rm="edit">عدّل رأس المال ‹</button>'}`:`<p class="rmh">بعد ما تكتبهم هيطلع لك: أقصى مبلغ في الأسهم، وحد كل سهم، وخط خروج نهائي، وتشتري أو تبيع إيه الجلسة الجاية.</p>`}</div></details>`}
+function rmDraw(){try{renderDash()}catch(e){}try{renderReal()}catch(e){}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d||!d.dataset)return;if(d.dataset.rmp)T10O['_rm'+d.dataset.rmp]=d.open;else if(d.classList.contains('t10f')&&d.closest('.rmc'))T10O['_'+d.dataset.t10f]=d.open},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-rm]');if(!b)return;buzz();if(b.dataset.rm==='edit'){T10O._rmed=1;return rmDraw()}
+  const c=b.closest('.rmc'),v=k=>parseFloat((c.querySelector(`input[data-rm="${k}"]`)||{}).value),cp=v('cap'),rs=v('res')||0;if(!(cp>0))return toast('اكتب رأس مالك');if(rs<0||rs>=cp)return toast('لو محتاج المبلغ كله قريب، ما تدخلوش البورصة');
+  store.set('cap',String(cp));try{APP&&APP.setCapital&&APP.setCapital(String(cap()))}catch(_){}const o=rmGet()||{v:1,start:cairoParts(new Date()).date};o.res=rs;rmSet(o);T10O._rmed=0;T10O['_rm'+c.dataset.rmp]=true;rmDraw();toast('اتحفظت حدودك')});
 /* 2.65.0 (زياد): الرئيسية opens on the ten best stocks to enter, whatever the market does: ordered by confidence, each with
    where it is expected in five sessions, the range, and the price it reaches on the way in half the cases. Everything comes
    from engine/top10.py (docs/top10.json); the page only draws it, next to what the same ten did on unseen years. */
@@ -1769,7 +1835,7 @@ async function renderDash(){
   let trk='';try{const A=fcTrkUpdate(),dn=A.filter(t=>t.r5),inN=dn.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length,op=A.length-dn.length;
     if(A.length)trk=`<button class="glass drow" data-go="mine"><span class="mi">📌</span><span class="mt"><b>توقعات بتتابعها: ${dn.length?`${L(inN)} من ${L(dn.length)} وقعوا جوه المدى`:`${L(op)} لسه بيتحكم عليهم`}</b><small>${dn.length&&op?`و${L(op)} لسه بيتحكم عليهم • `:''}المفروض حوالي 8 من 10 تقع جوه المدى</small></span><span class="ch">‹</span></button>`}catch(e){}
   const qa=`<div class="qa"><button data-go="fc">🔮 التوقعات<i>‹</i></button><button data-stbgo="mine">📌 بتتابعها <span data-qfol>${L(followCount())}</span><i>‹</i></button></div>`;
-  const tenC=t10Card();el.innerHTML=`${tenC}${mktRing(M,S,ex,buys)||hero}${doList()}${bookCard()}${moneyCard('dash')}${recovCard(0)}${trk}
+  const tenC=t10Card(),rmC=rmCard('dash');el.innerHTML=`${rmC}${tenC}${mktRing(M,S,ex,buys)||hero}${doList()}${bookCard()}${moneyCard('dash')}${recovCard(0)}${trk}
    ${hFold('mf','⭐ فيلدي','اختيار الليلة وتراكره',myField(),ex.gate_closed)}${tenC?hFold('fc','🔮 توقع الشهر والاختراقات','أعلى 3 للشهر',`<div class="glass dfc">${dashMonth(T)}${dashScan(T)}</div>`,ex.gate_closed):hFold('fc','🔮 أعلى 5 توقعات','الخمس جلسات الجاية',fcard,ex.gate_closed)}${hFold('stk','📊 حركة الأسهم','طلوع ونزول وعليها خبر',stkTabs(),ex.gate_closed)}${hFold('nws','📰 الأخبار ومين بيشتري','وتداول عالي',mktTabs(),ex.gate_closed)}${qa}
    <button class="glass drow" data-go="trust"><span class="mi">🛡️</span><span class="mt"><b>تقدر تعتمد عليه قد إيه؟</b><small>النظام قدام الصندوق والسوق</small></span><span class="ch">‹</span></button>${hl}`;
   try{mktMini()}catch(e){}
@@ -3087,7 +3153,7 @@ function renderReal(){
      ${guardBox(x)}
      ${x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🛡️ اتأكد إنك حاطط أمر بيع عند الوقف ${L(f(x.stop))} في ثاندر.</div>`:''}
      <div class="btns"><button class="btn" data-sell="${x.id}">✅ قفلت الصفقة</button><button class="btn ghost" data-edit="${x.id}">✏️ تعديل</button><button class="btn ghost" data-cancel="${x.id}" style="color:#fda4af">🗑️ مسح</button></div></div>`}).join('');
-  $('real').innerHTML=`<div class="glass note">${S.t}</div>${moneyCard('mine')}
+  $('real').innerHTML=`<div class="glass note">${S.t}</div>${typeof rmCard==='function'?rmCard('mine'):''}${moneyCard('mine')}
    <div class="kpis" style="margin-bottom:10px"><div class="glass kpi"><b>${num(cap())}</b><span>رأس مالك دلوقتي</span></div>
     <div class="glass kpi"><b class="${R>0?'up':R<0?'dn':''}">${(R>0?'+':'')+num(R)}</b><span>ربح/خسارة محقق (ج)</span></div>
     <div class="glass kpi"><b>${done.length?Math.round(wins/done.length*100)+'%':'—'}</b><span>نسبة الكسب (${done.length})</span></div></div>
@@ -3113,10 +3179,12 @@ function fillForm(sellId,pre){
    :`<h3>صفقة يدوي</h3><div class="m" style="margin-bottom:6px">السهم (الكود أو الاسم بالعربي أو الإنجليزي)</div><input id="fy" placeholder="COMI أو التجاري الدولي" autocomplete="off" value="${pre&&pre.sym?esc(pre.sym):''}" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;direction:auto"><div id="fyL" class="spl"></div>
     <div class="m" style="margin:12px 0 6px">سعر الشراء</div><input type="number" inputmode="decimal" step="0.001" id="fb" aria-label="سعر الشراء" value="${pre&&pre.buy?f(pre.buy):''}">
     <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" inputmode="numeric" step="1" id="fq" aria-label="الكمية">
-    <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" inputmode="decimal" step="0.001" id="fs2" aria-label="سعر البيع">
+    <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" inputmode="decimal" step="0.001" id="fs2" aria-label="سعر البيع"><div id="rmg"></div>
     <div class="btns"><button class="btn" id="fok" aria-label="حفظ الصفقة">حفظ</button></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
-  if(!x)symPicker($('fy'),$('fyL'),s=>{const q=Q(s),S=SK(s),px=q&&q.price?q.price:S&&S.c;if(px)$('fb').value=f(px)});
+  if(!x)symPicker($('fy'),$('fyL'),s=>{const q=Q(s),S=SK(s),px=q&&q.price?q.price:S&&S.c;if(px)$('fb').value=f(px);gd()});
+  const gd=()=>{const el=$('rmg');if(!el||typeof rmGuard!=='function')return;const rs=resolveSym(($('fy').value||'').trim()),q=parseInt($('fq').value),b=parseFloat($('fb').value),sv=parseFloat($('fs2').value);el.innerHTML=rs&&!(sv>0)?rmGuard(tk(rs)+'.CA',b>0&&q>0?b*q:0):''};
+  if(!x)['fy','fb','fq','fs2'].forEach(i=>$(i).addEventListener('input',gd));
   $('fok').onclick=()=>{const A=fills(),today=cairoParts(new Date()).date;
     if(x){const v=parseFloat($('fs').value);if(!(v>0))return toast('اكتب سعر البيع');const y=A.find(z=>z.id===x.id);y.sell=v;y.sold=today}
     else{const raw=($('fy').value||'').trim(),rs=resolveSym(raw),sym=rs?tk(rs):'',b=parseFloat($('fb').value),q=parseInt($('fq').value),sv=parseFloat($('fs2').value);
@@ -4628,7 +4696,7 @@ function renderMarketPro(){const el=$('mpro');if(!el)return;
 
 
 /* ---------- keeping my trades safe ---------- */
-function backupBlob(){return JSON.stringify({v:1,at:new Date().toISOString(),cap:startCap(),fills:fills(),plans:plans(),palerts:pAlerts(),favs:favList()})}
+function backupBlob(){return JSON.stringify({v:1,at:new Date().toISOString(),cap:startCap(),fills:fills(),plans:plans(),palerts:pAlerts(),favs:favList(),rm:rmGet()})}
 function applyBackup(o){if(!o||!Array.isArray(o.fills))throw 0;
   // keep only trades that make sense: a broken or hand-edited file must not break the page afterwards
   const num_=v=>{const x=+v;return Number.isFinite(x)?x:null};
@@ -4640,6 +4708,7 @@ function applyBackup(o){if(!o||!Array.isArray(o.fills))throw 0;
   const c=num_(o.cap);store.set('cap',String(c>0?c:startCap()));saveFills(ok);
   if(Array.isArray(o.plans))store.set('plans',JSON.stringify(o.plans));
   if(Array.isArray(o.palerts))savePAlerts(o.palerts);
+  if(o.rm&&typeof o.rm==='object'&&!Array.isArray(o.rm))rmSet({v:1,start:String(o.rm.start||'').slice(0,10),res:Math.max(0,num_(o.rm.res)||0),...(o.rm.hit?{hit:String(o.rm.hit).slice(0,10),sig:typeof o.rm.sig==='string'?o.rm.sig:undefined}:{})});
   if(Array.isArray(o.favs)){store.set('favs',JSON.stringify(o.favs));syncFavs()}}
 function backupAgeMs(){try{if(APP&&APP.backupAge){const a=APP.backupAge();if(a>0)return a}}catch(e){}
   const t=+store.get('backup_ms',0);return t?Date.now()-t:null}

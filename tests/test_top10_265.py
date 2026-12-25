@@ -152,7 +152,7 @@ def test_files_travel_with_the_runs():
 
 def test_the_home_tab_opens_on_the_ten():
     dash = PAGE[PAGE.index("async function renderDash(){"):PAGE.index("/* 2.44.0: the market as a ring")]
-    assert "el.innerHTML=`${tenC}${mktRing(" in dash
+    assert "el.innerHTML=`${rmC}${tenC}${mktRing(" in dash
     assert "VTITLE={dash:'الرئيسية'" in PAGE and "'top10.json':[renderDash]" in PAGE
     card = PAGE[PAGE.index("let T10=null"):PAGE.index("async function renderDash(){")]
     assert "الثقة مش فرصة المكسب" in card and "مش مضمون" in card and "أسوأ ليلة من كل 20" in card

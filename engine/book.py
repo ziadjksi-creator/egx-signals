@@ -36,6 +36,23 @@ STUDY = {"years": "2019-2026", "cagr_pct": 42.6, "luck": [31.0, 37.2, 48.0], "sl
          "forward_pct": 21.8, "forward_market_pct": 26.6, "forward_fund_pct": 15.2,
          "source": "tools/lab_book.py"}
 
+# 2.66.0 real money (tools/lab_real.py, 25 Dec 2026). The owner puts his own capital in before the paper test is over, so the question was
+# not "how to earn more" but "what limits the damage". Read in a deliberately WEAK version of this book: the ranking blurred until it
+# earns about 20% a year (the honest forward test above) and 0.3% a side. All shares, places, brakes and stops tried are in that file.
+#   share: the largest part of the account whose 1-in-20 deepest fall within a year stays above -15%. The rest sits in a money fund.
+#   floor: under the money put in by this much, everything is sold for good. It hardly fires by mistake (false_hit), and with a model
+#          that turns out worthless it halves the worst case (broken: with / without).
+#   No stop per stock and no temporary brake: 14 settings at two shares, none moved the worst case by more than 1.3 points.
+#   down: buying anyway while the market is under its average, at the same share, against waiting. bad/mid at 63 sessions.
+# loss = chance to be under the starting money; bad = the worst 1 in 20; low = the deepest fall on the way; fund = chance to beat the fund.
+REAL = {"share": 50, "floor_pct": 10, "years": "2019-2026", "tried": 34, "weak_cagr": 19.0, "false_hit": 9,
+        "broken": [-9.5, -18.0],
+        "down": {"wait": [-4.0, 1.6], "buy": [-12.1, 1.5], "buy_all": [-26.3, 0.9]}, "back": [24, 46],
+        "caps": {
+            "5000": {"100": {"63": {"loss": 42, "bad": -14.4, "mid": 0.7, "low": -16.6, "fund": 42}, "252": {"loss": 28, "bad": -23.4, "mid": 17.9, "low": -29.9, "fund": 55}}, "50": {"63": {"loss": 32, "bad": -5.9, "mid": 1.8, "low": -7.5, "fund": 41}, "252": {"loss": 15, "bad": -7.7, "mid": 14.9, "low": -12.5, "fund": 53}}},
+            "50000": {"100": {"63": {"loss": 40, "bad": -13.9, "mid": 1.2, "low": -16.2, "fund": 44}, "252": {"loss": 26, "bad": -21.7, "mid": 20.3, "low": -29.0, "fund": 58}}, "50": {"63": {"loss": 28, "bad": -5.3, "mid": 2.3, "low": -7.0, "fund": 44}, "252": {"loss": 12, "bad": -5.5, "mid": 17.6, "low": -11.0, "fund": 59}}}},
+        "source": "tools/lab_real.py"}
+
 
 # ---------- the model ----------
 def target(frames, index):
@@ -309,17 +326,22 @@ def update(st, day, frames, model, on, fresh=None, X=None):
         rk = ranks(model, fresh, day, X)
         if rk:
             top = [s for s, r in rk.items() if r >= TOP]
-            plan(st, day, rk, on, limits(frames, top), frames)
+            lm = limits(frames, top)
+            plan(st, day, rk, on, lm, frames)
             C = nextday._panel(frames, "close").iloc[-1]
             P = st["plan"]
             # with the market rule off nothing is bought; the names at the top are shown as information only
             see = P["buy"] or [{"s": s, "r": rk[s], "lim": None} for s in sorted(top, key=lambda s: -rk[s])[:5]]
             st["tonight"] = {"date": day, "on": bool(on), "of": len(rk), "sell": P["sell"],
                              "free": max(0, K - len(st["pos"]) + len(P["sell"])),
+                             # the whole top tenth and everyone's place, for a person whose holdings differ from the paper account's
+                             "lead": [{"s": s, "px": round(float(C[s]), 3), "max": round(float(C[s]) * (1 + min(GAP, 0.9 * (lm.get(s) or 0.10))), 3)}
+                                      for s in sorted(top, key=lambda s: -rk[s])],
+                             "rk": {s: round(r, 2) for s, r in rk.items()},
                              "top": [{"s": x["s"], "r": x["r"], "px": round(float(C[x["s"]]), 3),
                                       "max": round(float(C[x["s"]]) * (1 + min(GAP, 0.9 * (x["lim"] or 0.10))), 3)} for x in see[:5]]}
     st["eq"], st["trades"] = st["eq"][-400:], st["trades"][-200:]
     st["summary"] = summary(st)
-    st["study"], st["go"] = STUDY, GO
-    st["rules"] = {"k": K, "hmin": HMIN, "hmax": HMAX, "gap_pct": GAP * 100, "ma": MA}
+    st["study"], st["go"], st["real"] = STUDY, GO, REAL
+    st["rules"] = {"k": K, "hmin": HMIN, "hmax": HMAX, "gap_pct": GAP * 100, "ma": MA, "out": OUT}
     return st
