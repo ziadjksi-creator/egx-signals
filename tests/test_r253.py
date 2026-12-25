@@ -22,7 +22,7 @@ def _node(js):
 
 STUBS = ("const L=v=>v,f=v=>(+v).toFixed(2),esc=s=>String(s),tk=s=>String(s).replace('.CA',''),SK=s=>STK[s],Q=()=>null;"
          "const sgp=(v,d=1)=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d)+'%';"
-         "const nf=p=>Math.round(p/10)+' من 10';let FILLS=[];const fills=()=>FILLS;\n")
+         "const nf=p=>Math.round(p/10)+' من 10';let FILLS=[];const fills=()=>FILLS;const fcNet=()=>null;\n")
 
 
 def _env(gate, cards):
