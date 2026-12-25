@@ -151,7 +151,7 @@ def main():
     k_ = K.reindex(index=D0["ix"]).to_numpy()
     kp = K.shift(1).fillna(1.0).reindex(index=D0["ix"]).to_numpy()
     # the previous close on an ex-day is the exchange's own reference: last close minus the dividend
-    D1 = {**D0, "P": D0["P"] * k_, "C": D0["C"] * k_, "PC": pd.DataFrame(D0["C"] * k_).ffill().shift(1).to_numpy()}
+    D1 = {**D0, "P": D0["P"] * k_, "C": D0["C"] * k_, "PC": pd.DataFrame(D0["C"] * k_).ffill().shift(1).to_numpy(copy=True)}
     D1["PC"][0] = D0["PC"][0] * kp[0]
     print("dividends paid", flush=True)
     out["verdict"] = verdict(D1, ways)
