@@ -28,7 +28,20 @@ STUDY = {
               "مع استبعاد الأسهم العنيفة", "إنه يفضل على نفس السهم طول ما هو في أعلى 5 (أقل تغيير بس أقل مكسب)",
               "الاختيار الأثبت في كل الأوقات (أحسن في السوق الهابط بس، فاتاخد في السوق الهابط بس)",
               "ترتيب النموذجين مع بعض (زي الحالي تقريبًا)", "الأهدى من أول 3 (نزول كبير أقل بس مكسب أقل كتير)"],
-    "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py, tools/lab_myfield4.py",
+    # 2.62.0 (tools/lab_myfield5.py and lab_myfield6.py, 25 Dec): how to hold the pick, not which. Bought the way the user
+    # can, at the open of the session after the evening pick, with the real round-trip cost (0.67%), against the average
+    # stock over the same days, 2019-2026. Holding 5 sessions stays the best; stop and target cut the average; buying at
+    # the close of that session instead of its open cost 0.4 points; half in the main and half in the backup gave a third
+    # fewer big falls for 0.1 point less. Information on the page; the pick itself is unchanged.
+    "hold": {"fee": 0.67, "ret5": 1.69, "x5": 1.06, "beat5": 49.3, "bad5": 14.1, "close_x5": 0.69, "rows": [
+        {"k": "hold5", "t": "تمسكه 5 جلسات (اللي التوقع محسوب عليه)", "x": 1.06, "bad": 14.1, "yrs": 8},
+        {"k": "split5", "t": "نص في الأساسي ونص في الاحتياطي، 5 جلسات", "x": 0.97, "bad": 9.5, "yrs": 8},
+        {"k": "st5", "t": "5 جلسات بوقف الخسارة والهدف", "x": 0.80, "bad": 16.6, "yrs": 8, "worst": -19.4},
+        {"k": "hold3", "t": "تمسكه 3 جلسات بس", "x": 0.68, "bad": 9.2, "yrs": 8},
+        {"k": "hold10", "t": "تمسكه 10 جلسات", "x": 1.84, "bad": 19.5, "yrs": 8, "per": 10},
+        {"k": "hold1", "t": "تبيعه تاني يوم", "x": -0.13, "bad": 3.7, "yrs": 2}]},
+    "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py, tools/lab_myfield4.py, "
+              "tools/lab_myfield5.py, tools/lab_myfield6.py",
 }
 STEADY_TOP = 0.10   # "already in the top 10% the night before"
 KEEP_DAYS = 160
