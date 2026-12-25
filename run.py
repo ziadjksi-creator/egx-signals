@@ -947,7 +947,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             bpath = os.path.join(out_dir, "book.json")
             mk_b = forecast.market_now(fresh) if fresh else None
             if bmodel and mk_b and jumpcast.pool_ok(len(fresh), len(dfs)):
-                bst = book.update(_load_json(bpath), bar_date, fresh, bmodel, mk_b["on"])
+                bst = book.update(_load_json(bpath), bar_date, fresh, bmodel, mk_b["on"], div=data.DIVIDENDS)
                 with open(bpath, "w", encoding="utf-8") as f:
                     json.dump(bst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001

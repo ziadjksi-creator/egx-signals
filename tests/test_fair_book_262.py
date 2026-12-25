@@ -146,3 +146,29 @@ def test_prices_seen_through_the_session_are_compared_with_the_booked_ones():
     assert st["pos"][0]["slip"] == pytest.approx(0.2, abs=0.01)
     s = book.summary(st)
     assert s["slip_seen"] == pytest.approx(0.2, abs=0.01) and s["slip_n"] == 1 and s["state"] == "paper"
+
+
+def test_a_dividend_is_paid_to_whoever_held_over_the_night_and_is_not_a_loss():
+    fr = _frames()
+    S = [str(x.date()) for x in fr["S0.CA"].index]
+    fr["S1.CA"].iloc[74:, :4] *= 0.95                                                          # goes ex on session 74: -5% that morning
+    cash = float(fr["S1.CA"]["close"].iloc[73]) * 0.05
+    div = {"S1.CA": [(S[74], cash)]}
+    a, b = book.new(S[70]), book.new(S[70])
+    for st, d in ((a, None), (b, div)):
+        book.plan(st, S[70], {"S1.CA": 1.0}, True, {}, fr)
+        book.advance(st, S[73], fr, div=d)
+        assert not st.get("div")                                                               # not before the ex-date
+        book.plan(st, S[73], {"S1.CA": 1.0}, False, {}, fr)                                    # sold on the ex-day itself: still paid
+        book.advance(st, S[75], fr, div=d)
+        book.advance(st, S[75], fr, div=d)                                                     # and only once
+    n = b["trades"][0]["n"]
+    assert b["cash"] - a["cash"] == pytest.approx(n * cash * 0.95, abs=0.01) and b["div"] == pytest.approx(n * cash * 0.95, abs=0.01)
+    assert b["trades"][0]["ret"] > a["trades"][0]["ret"] and book.summary(b)["div"] == b["div"]
+    assert b["trades"][0]["egp"] == pytest.approx(b["cash"] - 5000, abs=0.1)
+    late = book.new(S[73])                                                                     # bought on the ex-day itself: nothing is due
+    book.plan(late, S[73], {"S1.CA": 1.0}, True, {}, fr)
+    book.advance(late, S[75], fr, div=div)
+    assert late["pos"] and not late.get("div")
+    m0, m1 = (book._market_move(fr, pd.Timestamp(S[74]), pd.Timestamp(S[73]), d) for d in (None, {k: [(S[74], 0.5)] for k in fr}))
+    assert m1 > m0                                                                             # the market it is compared with is paid as well

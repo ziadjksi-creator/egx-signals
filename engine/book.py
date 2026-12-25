@@ -22,6 +22,7 @@ from . import costs, fair, forecast, nextday, overfit
 
 K, TOP, OUT, HMIN, HMAX, GAP, LIQ, MA, H = 2, 0.90, 0.50, 5, 15, 0.03, 0.5, 50, 5
 CAP, MIN_ORDER, JUMP, MIN_RANKED = 5000.0, 300.0, 0.45, 40   # fewer than 40 ranked = a data gap, not a market
+DIV_TAX = 0.05   # what is withheld from a listed company's cash dividend in Egypt
 # to be judged at all: this many closed trades and months. To pass: ahead of the fund and the market, the prices really seen through
 # the sessions within `slip` of the booked ones (watch), and never deeper than `dd` (the test's own worst was -31%).
 GO = {"trades": 30, "months": 3, "slip": 0.3, "dd": -35}
@@ -200,6 +201,7 @@ def _trade_day(st, d, frames, slip):
         v = b[0] * (1 - slip) * p["n"]
         got = v - costs.order_cost(v)
         st["cash"] += got
+        got += p.get("div", 0)                       # already in the cash since its ex-date
         st["pos"].remove(p)
         st["trades"].append({"s": p["s"], "in": p["in"], "out": day, "buy": round(p["buy"], 3), "sell": round(b[0] * (1 - slip), 3),
                              "n": p["n"], "slip": [p.get("slip"), _seen(st, day, p["s"], b[0], -1)], "ret": round((got / p["paid"] - 1) * 100, 2), "egp": round(got - p["paid"], 1), "why": why})
@@ -229,28 +231,45 @@ def sessions(frames, min_stocks=20):
     return n.index[n >= min(min_stocks, max(1, len(frames) // 2))].sort_values()
 
 
-def _market_move(frames, d, prev):
-    """The average move of the more traded half between two sessions (what was liquid the night before)."""
+def _paid(div, s, d, prev):
+    """Cash per share (after tax) of the dividends that went ex after `prev` and up to `d`: whoever held it over that night is paid."""
+    lo, hi = "" if prev is None else str(prev.date()), str(d.date())
+    return sum(float(a) for x, a in (div or {}).get(s) or [] if lo < str(x)[:10] <= hi) * (1 - DIV_TAX) if prev is not None else 0.0
+
+
+def _market_move(frames, d, prev, div=None):
+    """The average move of the more traded half between two sessions (what was liquid the night before), dividends included."""
     v, r = {}, {}
     for s, f in frames.items():
         g = f.loc[:prev]
         if len(g) < 11 or d not in f.index or g.index[-1] != prev:
             continue
         v[s] = float((g["close"] * g["volume"]).iloc[-20:].mean())
-        r[s] = float(f.at[d, "close"] / g["close"].iloc[-1] - 1)
+        r[s] = float((f.at[d, "close"] + _paid(div, s, d, prev)) / g["close"].iloc[-1] - 1)
     if len(v) < 4:
         return 0.0
     q = pd.Series(v).rank(pct=True)
     return float(np.mean([max(-0.25, min(0.25, r[s])) for s in q.index[q >= LIQ]]))
 
 
-def advance(st, day, frames, slip=costs.SLIPPAGE_PCT / 100):
-    """Live through every session after the last one booked, up to `day`."""
+def _dividends(st, d, prev, div):
+    """A share held over the night before its ex-date is paid: the fall of that morning is not a loss."""
+    for p in st["pos"]:
+        a = _paid(div, p["s"], d, prev) * p["n"]
+        if a > 0:
+            st["cash"] += a
+            p["div"] = round(p.get("div", 0) + a, 2)
+            st["div"] = round(st.get("div", 0) + a, 2)
+
+
+def advance(st, day, frames, slip=costs.SLIPPAGE_PCT / 100, div=None):
+    """Live through every session after the last one booked, up to `day`. div: {stock: [(ex-date, cash per share)]}."""
     S = sessions(frames)
     idx = {str(x.date()): x for x in S}
     prev = idx.get(st["last"])
     _rescale(st, frames)
     for x in S[(S > pd.Timestamp(st["last"])) & (S <= pd.Timestamp(day))]:
+        _dividends(st, x, prev, div)
         _trade_day(st, x, frames, slip)
         for p in st["pos"]:
             b = _bar(frames, p["s"], x)
@@ -258,7 +277,7 @@ def advance(st, day, frames, slip=costs.SLIPPAGE_PCT / 100):
                 p["px"], p["ref"] = b[2], [str(x.date()), b[2]]
         ds, last = str(x.date()), (st["eq"][-1] if st["eq"] else [st["start"], st["cap"], 1.0, 1.0])
         fund = last[3] * float(1 + overfit.cash_monthly([ds[:7]]).iloc[0]) ** ((x - pd.Timestamp(last[0])).days / 30.4)
-        mk = last[2] * (1 + (_market_move(frames, x, prev) if prev is not None else 0.0))
+        mk = last[2] * (1 + (_market_move(frames, x, prev, div) if prev is not None else 0.0))
         st["eq"].append([ds, round(_value(st), 2), round(mk, 6), round(fund, 6)])
         st["last"], prev = ds, x
     return st
@@ -314,17 +333,17 @@ def summary(st):
     good = me > max(mk, fu) and (slip is None or slip <= GO["slip"]) and dd * 100 > GO["dd"]
     return {"value": round(v[1], 1), "ret_pct": round(me * 100, 2), "market_pct": round(mk * 100, 2), "fund_pct": round(fu * 100, 2),
             "worst_pct": round(dd * 100, 1), "closed": len(T), "wins": sum(1 for t in T if t["ret"] > 0),
-            "avg_ret_pct": round(float(np.mean([t["ret"] for t in T])), 2) if T else None, "months": round(months, 1),
+            "avg_ret_pct": round(float(np.mean([t["ret"] for t in T])), 2) if T else None, "months": round(months, 1), "div": st.get("div", 0),
             "slip_seen": slip, "slip_n": len(sl), "state": "paper" if not done else ("passed" if good else "failed")}
 
 
-def update(st, day, frames, model, on, fresh=None, X=None):
+def update(st, day, frames, model, on, fresh=None, X=None, div=None):
     """One evening: live through the sessions since the last run, then decide for the next one. fresh: only the stocks whose
     newest bar is tonight's (the ranking never uses a stale one); frames: everything, so a held stock is always followed."""
     fresh = frames if fresh is None else fresh
     if not st or st.get("v") != 1:
         st = new(day)
-    advance(st, day, frames)
+    advance(st, day, frames, div=div)
     if st["last"] == day:
         rk = ranks(model, fresh, day, X)
         if rk:
