@@ -191,6 +191,13 @@ h3 .hic,h4 .hic{width:24px;height:24px;border-radius:8px;font-size:13px;vertical
 .stat #vchip{order:2}.stat .pills{flex:1;min-width:0}
 .fab{transition:transform .2s,opacity .2s}.fab.hid{transform:translateY(90px);opacity:0;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.fab{transition:none}}
+
+/* 2.61.0 */
+.mny,.tcd{padding:14px 16px;margin:0 0 12px}.mny h4,.tcd h3,.tcd h4{margin:0 0 8px}.tcd h3{font-size:17px;line-height:1.4}.mny p,.tcd p{margin:6px 0 0;font-size:13px}
+.mny3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.mny3>div{background:var(--s2);border-radius:12px;padding:10px 6px;text-align:center}.mny3 b{display:block;font-size:17px}.mny3 small{font-size:12px;color:var(--m);line-height:1.35;display:block}
+.hf{margin:0 0 8px}.hf>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;justify-content:center;min-height:58px;padding:9px 40px 9px 16px;padding-inline:16px 40px;position:relative;background:var(--s1);border:1px solid var(--line);border-radius:var(--rad)}.hf>summary::-webkit-details-marker{display:none}.hf>summary small{color:var(--m);font-size:12px}
+.hf>summary::after{content:"";position:absolute;inset-inline-end:18px;top:50%;width:8px;height:8px;border:solid var(--m);border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);transition:transform .2s}.hf[open]>summary::after{transform:translateY(-20%) rotate(225deg)}.hf>summary:focus-visible{outline:2px solid var(--au)}.hfb{padding-top:8px}
+.tcr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)}.tcr small{display:block;font-size:12px}.tct{font-style:normal;font-size:12px;white-space:nowrap;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--m2)}.tct.ok{color:var(--g)}.tct.bad{color:#ff8f83}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="manifest" href="manifest.json">
@@ -1010,12 +1017,15 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
   </section>
   <section class="view" id="v-trust">
     <h2>قد إيه تقدر تعتمد عليه؟</h2>
+    <div id="tcard"></div>
+    <details class="hf" id="tmore"><summary><b>🔬 كل التفاصيل والاختبارات</b><small>الشروط، سنة بسنة، التجارب، والفريق</small></summary><div class="hfb">
     <div id="trust"></div>
     <div id="sboard"></div>
     <div id="desk"></div>
     <div id="champ"></div>
     <div id="rlog"></div><div id="road"></div>
     <div id="learned"></div>
+    </div></details>
     <div id="settings" style="display:none"></div>
   </section>
   <footer id="ver"></footer>
@@ -1036,8 +1046,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.60.0", "الرقم اللي جنب كل سهم بقى الأقرب للواقع: الحالة اللي في النص بعد عمولة ثاندر على مبلغك، بدل المتوسط قبل العمولة. في يوم «استنى» الرئيسية بتعرض 3 أسهم بالكتير وبس اللي يغطوا العمولة. قايمة القفزات اتوقفت ورا تحذير لأن سجلها أقل من اللي وعدت بيه. واسم التطبيق بقى كامل، واتجاه السوق ظاهر فوق، وزرار شادي بيختفي وإنت بتنزل. قواعد النظام زي ما هي."], ["2.59.0", "ليفل 2 للتجربة، من «المزيد»: قرار واحد في اليوم، وصفحة واحدة لكل سهم بالمكسب بعد العمولة، وفلوسك قدام السوق، وكشف درجات لكل جزء. بيقرا نفس بياناتك وصفقاتك وما بيغيّرش فيها حاجة، والشكل الحالي زي ما هو."], ["2.58.2", "اسم الشركة بالإنجليزي في الصفحة المختصرة بقى في سطر لوحده."], ["2.58.1", "زرار «لينك السهم» في صفحة السهم، واللينك بيفتح السهم على طول. شريط أقسام السوق اتظبط."], ["2.58.0", "كل سهم بيتداس عليه بيفتح صفحته: أسهم برا الـ169 بتفتح صفحة مختصرة، صفوف السوق كلها بتتداس، الرموز في القوايم والجداول والشات بقت زراير. جديد في صفحة السهم: السهم وسط قطاعه وسنته (معلومة بس). شاشة السوق فيها شريط أقسام."], ["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"]];
-const UI_VERSION='2.60.0';
+const CHANGES=[["2.61.0", "الرئيسية بقت قصيرة: القرار، وفلوسك قدام صندوق نقدي وقدام السوق في نفس الأيام، والباقي (فيلدي والتوقعات والأسهم والأخبار) كل واحد في سطر بيتفتح بدوسة، وبيبدأ مقفول لما الدخول مقفول. والعمولة مكتوبة بالجنيه والنسبة اللي السهم لازم يطلعها قبل ما تكسب. وصفحة الثقة بتبدأ بكشف درجات: النظام قدام الصندوق والسوق في نفس السنين، وكل جزء قال إيه وحصل إيه. قواعد النظام زي ما هي."], ["2.60.0", "الرقم اللي جنب كل سهم بقى الأقرب للواقع: الحالة اللي في النص بعد عمولة ثاندر على مبلغك، بدل المتوسط قبل العمولة. في يوم «استنى» الرئيسية بتعرض 3 أسهم بالكتير وبس اللي يغطوا العمولة. قايمة القفزات اتوقفت ورا تحذير لأن سجلها أقل من اللي وعدت بيه. واسم التطبيق بقى كامل، واتجاه السوق ظاهر فوق، وزرار شادي بيختفي وإنت بتنزل. قواعد النظام زي ما هي."], ["2.59.0", "ليفل 2 للتجربة، من «المزيد»: قرار واحد في اليوم، وصفحة واحدة لكل سهم بالمكسب بعد العمولة، وفلوسك قدام السوق، وكشف درجات لكل جزء. بيقرا نفس بياناتك وصفقاتك وما بيغيّرش فيها حاجة، والشكل الحالي زي ما هو."], ["2.58.2", "اسم الشركة بالإنجليزي في الصفحة المختصرة بقى في سطر لوحده."], ["2.58.1", "زرار «لينك السهم» في صفحة السهم، واللينك بيفتح السهم على طول. شريط أقسام السوق اتظبط."], ["2.58.0", "كل سهم بيتداس عليه بيفتح صفحته: أسهم برا الـ169 بتفتح صفحة مختصرة، صفوف السوق كلها بتتداس، الرموز في القوايم والجداول والشات بقت زراير. جديد في صفحة السهم: السهم وسط قطاعه وسنته (معلومة بس). شاشة السوق فيها شريط أقسام."], ["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"]];
+const UI_VERSION='2.61.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1465,6 +1475,49 @@ function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON
    <div class="mftr"><div class="mfth"><b>📈 تراكر فيلدي</b>${live?`<small class="m">في الواقع: الأساسي سبق السوق في ${L(Math.round(live.beat_pct*live.n/100))} من ${L(live.n)} أسبوع، بمتوسط ${L(sgp(live.excess_pct,1))}${R.main1?`، وفي اليوم التالي سبقه ${L(Math.round(R.main1.beat_pct*R.main1.n/100))} من ${L(R.main1.n)} مرة`:''}${live.n<10?'. لسه عدد صغير، فبدري نحكم':''}</small>`:'<small class="m">أول حكم بعد 5 جلسات من أول اختيار</small>'}</div>
     ${rows.map(d=>`<div class="mftrr"><span class="m">${esc(fcDate(d.date))}${d.from_log?'<small class="mflog">من الدفتر</small>':''}</span><span>${symB(d.main.s)} ${mfStatus(d.main)}</span><span class="m">${symB(d.backup.s,1)} ${mfStatus(d.backup)}</span></div>`).join('')}
     ${days.some(d=>d.from_log)?'<div class="m" style="font-size:12px;margin-top:6px">«من الدفتر» = ليالي قبل ما فيلدي يتعمل، واخدين الأول والتاني من ترتيب التوقع اللي اتسجل الليلة دي قبل الجلسة، فهما بالظبط اللي كان فيلدي هيختاره.</div>':''}${days.length>5?`<button class="lnk" data-mfall="1">${all?'أقل':'كل الأيام ('+L(days.length)+')'}</button>`:''}</div></section>`}
+/* 2.61.0: your money against the two easy choices over the same days: a money-market fund (the central bank's deposit rate
+   minus 2 points of fees, engine/overfit.py CBE_DEPOSIT, an estimate) and every stock bought equally (hist.json). */
+const CBE=[["2016-11",14.75],["2017-05",16.75],["2017-07",18.75],["2018-02",17.75],["2018-03",16.75],["2019-02",15.75],["2019-08",14.25],["2019-09",13.25],["2019-11",12.25],["2020-03",9.25],["2020-09",8.75],["2020-11",8.25],["2022-03",9.25],["2022-05",11.25],["2022-10",13.25],["2022-12",16.25],["2023-03",18.25],["2023-08",19.25],["2024-02",21.25],["2024-03",27.25],["2025-04",25],["2025-05",24],["2025-08",22],["2025-10",21]];
+const CBE_NOW=["2026-11",20];   // research_run.py: the rate since 1 Nov 2026
+function fundRate(m,now){const T=now?CBE.concat([CBE_NOW]):CBE;let v=T[0][1];for(const [d,x] of T)if(d<=m)v=x;return Math.max(v-2,0)}
+function fundYear(y){let g=1;for(let m=1;m<=12;m++)g*=Math.pow(1+fundRate(y+'-'+String(m).padStart(2,'0'))/100,1/12);return (g-1)*100}
+function fundSince(d0,d1){let g=1;for(let t=Date.parse(d0),e=Date.parse(d1);t<e;t+=864e5)g*=Math.pow(1+fundRate(new Date(t).toISOString().slice(0,7),1)/100,1/365);return (g-1)*100}
+function mktSince(H,d0){const g=[];for(const k in H||{}){const h=H[k],o=(Date.parse(d0)-Date.parse(h.d0))/864e5,i=(h.o||[]).findIndex(x=>x>=o);if(o>=0&&i>=0&&h.c[i]>0)g.push(h.c[h.c.length-1]/h.c[i]-1)}return g.length>=50?g.reduce((a,b)=>a+b,0)/g.length*100:null}
+/* the honest yearly scoreboard: each full year the system traded, against the fund and all the stocks in the SAME year */
+function yearsBoard(W){const Y=(W||[]).filter(w=>!w.partial&&w.trades&&w.account_pct!=null&&w.index_pct!=null);if(Y.length<3)return null;
+  const cg=f=>(Math.pow(Y.reduce((a,w)=>a*(1+f(w)/100),1),1/Y.length)-1)*100;
+  return {n:Y.length,from:Y[0].year,to:Y[Y.length-1].year,sys:cg(w=>w.account_pct),fund:cg(w=>fundYear(w.year)),mkt:cg(w=>w.index_pct),win:Y.filter(w=>w.account_pct>0).length,
+    beatFund:Y.filter(w=>w.account_pct>fundYear(w.year)).length,worst:Y.reduce((a,w)=>w.account_pct<a.account_pct?w:a),dd:Math.min(...Y.map(w=>w.max_drawdown_pct||0))}}
+function moneyCard(place){const A=fills(),st=A.map(x=>x.start||x.date).filter(Boolean).sort()[0],c0=startCap(),pos=slotPos(),be=rtPct(pos)+0.2,fr=fundRate('9999',1);
+  const un=A.filter(x=>!(x.sell>0)).reduce((a,x)=>a+netAt(x.q,x.buy,livePrice(x.sym+'.CA',x.buy)),0),tot=cap()+un,dn=A.filter(x=>x.sell>0).length,sg=v=>`<b class="ltr ${v>0.04?'up':v<-0.04?'dn':''}">${sgp(v,1)}</b>`;
+  const feeN=`العمولة: صفقة بـ ${L(num(pos))} ج بتاكل حوالي ${L(num(pos*be/100))} ج رايح جاي، يعني السهم لازم يطلع ${L(be.toFixed(1)+'%')} قبل ما تكسب أول جنيه.`;
+  if(!st||!(c0>0))return `<section class="glass mny" aria-label="فلوسك"><h4>💼 فلوسك: ${L(num(tot))} ج، كلها كاش</h4><p class="m">للمقارنة: المبلغ ده في صندوق نقدي بيجيب تقريبًا ${L(num(c0*(Math.pow(1+fr/100,1/12)-1)))} ج في الشهر (على فايدة ${L(fr+'%')} في السنة، تقدير).</p><p class="m">${feeN}</p></section>`;
+  const me=(tot/c0-1)*100,today=cairoParts(new Date()).date,fu=fundSince(st,today);if(!HIST&&!moneyCard._h){moneyCard._h=1;loadHist().then(()=>{try{renderDash();renderReal()}catch(e){}})}
+  const mk=HIST?mktSince(HIST,st):null;
+  return `<section class="glass mny" aria-label="فلوسك قدام الصندوق والسوق"><h4>💼 فلوسك: ${L(num(tot))} ج</h4><div class="mny3"><div>${sg(me)}<small>فلوسك بعد العمولة</small></div><div>${sg(fu)}<small>لو كلها في صندوق نقدي</small></div><div>${mk==null?'<b>—</b>':sg(mk)}<small>لو كل الأسهم بالتساوي</small></div></div>
+   <p class="m">من ${esc(dayAr(st))} لحد النهارده. الصندوق رقم تقديري. ${dn<20?`<b>بدري على الحكم: ${L(dn)} من ${L(20)} صفقة مقفولة.</b>`:''}</p>${place==='dash'?`<button class="lnk" data-go="mine">تفاصيل صفقاتي ‹</button>`:`<p class="m">${feeN}</p>`}</section>`}
+/* 2.61.0: home blocks that are for reading, not deciding, are one line each. While buying is closed they start folded
+   every time; when it is open the page remembers which ones you keep open. */
+const HFS={};
+function hFold(k,t,sub,html,closed){if(!html)return '';const on=HFS[k]!=null?HFS[k]:(!closed&&store.get('hf_'+k,'')==='1');
+  return `<details class="hf" data-hf="${k}" ${on?'open':''}><summary><b>${t}</b><small>${sub}${closed?' • للمتابعة بس، الدخول مقفول':''}</small></summary><div class="hfb">${html}</div></details>`}
+/* the trust page's first screen: what it is, against the fund and the market in the same years, and what each part
+   said against what happened. Built only from the published numbers. */
+function trustCard(){const el=$('tcard');if(!el||!BT)return;const y=yearsBoard(BT.walk_forward),C=(v,o)=>`<b class="ltr ${v>o+0.05?'up':v<o-0.05?'dn':''}">${sgp(v,1)}</b>`;
+  const fl=(FC&&FC.live)||{},nl=(ND&&ND.live)||{},jl=(JC&&JC.live)||{},js=((DATA||{}).journal||{}).summary||{};
+  const ln=(t,x,tag,cl)=>`<div class="tcr"><span><b>${t}</b><small class="m">${x}</small></span><i class="tct ${cl}">${tag}</i></div>`,early=['لسه بدري',''];
+  const gap=(s,h)=>h>=s-5?['ماشي','ok']:['أقل من كلامه','bad'];
+  const parts=[fl.h5_n?ln('مدى الخمس جلسات',`قال ${L(80)} من ${L(100)} جوه المدى، وحصل ${L(Math.round(fl.h5_cover80_pct))} (${L(fl.h5_n)} مرة)`,...((fl.top5_days||0)<20?early:gap(80,fl.h5_cover80_pct))):'',
+    nl.top_picks?ln('توقع بكرة',`قال ${L(Math.round(nl.said_pct))} من ${L(100)} يسبقوا السوق، وحصل ${L(Math.round(nl.top_hit_pct))} (${L(nl.top_picks)} مرة)`,...(nl.days<20?early:gap(nl.said_pct,nl.top_hit_pct))):'',
+    jl.picks?ln('قفزات 5%',`قال ${L(jl.expected_pct+'%')}، وحصل ${L(jl.hit_pct+'%')} (${L(jl.picks)} مرة)`,...(jcOff(jl)?['موقوف','bad']:jl.days<20?early:gap(jl.expected_pct,jl.hit_pct))):'',
+    js.closed!=null?ln('صفقات النظام',`كسب ${L(js.wins||0)} من ${L(js.closed)}، والحكم بعد ${L(20)} صفقة`,...(js.closed<20?early:(js.avg_ret_pct>0?['كسبان','ok']:['خسران','bad']))):''].join('');
+  el.innerHTML=y?`<section class="glass tcd"><h3>${y.sys>y.fund&&y.sys>y.mkt?'في الاختبار سبق الصندوق والسوق':y.sys>y.fund?'في الاختبار سبق الصندوق النقدي، وما سبقش السوق':'في الاختبار جاب أقل من الصندوق النقدي'}</h3>
+   <p class="m">العائد في السنة من ${L(y.from)} لـ ${L(y.to)}، وكل سنة قواعدها اتختارت من السنين اللي قبلها بس. دي أقرب صورة للواقع.</p>
+   <div class="mny3"><div>${C(y.sys,y.fund)}<small>النظام بعد العمولة</small></div><div><b class="ltr">${sgp(y.fund,1)}</b><small>صندوق نقدي (تقدير)</small></div><div><b class="ltr">${sgp(y.mkt,1)}</b><small>الأسهم النشطة بالتساوي</small></div></div>
+   <div class="tcr"><span>سنين كسب فيها</span><b>${L(y.win)} من ${L(y.n)}</b></div><div class="tcr"><span>سنين سبق فيها الصندوق</span><b>${L(y.beatFund)} من ${L(y.n)}</b></div>
+   <div class="tcr"><span>أسوأ سنة (${L(y.worst.year)})</span><b class="ltr dn">${sgp(y.worst.account_pct,1)}</b></div><div class="tcr"><span>أكبر نزول جوه سنة</span><b class="ltr dn">${sgp(y.dd,1)}</b></div></section>
+   ${parts?`<section class="glass tcd"><h4>كل جزء قال إيه وحصل إيه فعلًا</h4>${parts}</section>`:''}`:'';
+  if(!trustCard._l){trustCard._l=1;Promise.all([FC?0:loadFC(),JC?0:getJSON('jumpcast.json').then(d=>{if(d)JC=d}),ND?0:getJSON('nextday.json').then(d=>{if(d)ND=d})]).then(()=>{try{trustCard()}catch(e){}}).catch(()=>{})}}
 async function renderDash(){
   const el=$('dash');if(!el||!DATA)return;
   if(!FC&&(!renderDash._f||Date.now()-renderDash._f>60000)){renderDash._f=Date.now();loadFC().then(()=>renderDash())}   // 2.30.1: a failed load is tried again a minute later
@@ -1487,7 +1540,10 @@ async function renderDash(){
   let trk='';try{const A=fcTrkUpdate(),dn=A.filter(t=>t.r5),inN=dn.filter(t=>trkWhere(t.h5,t.r5.m)==='in').length,op=A.length-dn.length;
     if(A.length)trk=`<button class="glass drow" data-go="mine"><span class="mi">📌</span><span class="mt"><b>توقعات بتتابعها: ${dn.length?`${L(inN)} من ${L(dn.length)} وقعوا جوه المدى`:`${L(op)} لسه بيتحكم عليهم`}</b><small>${dn.length&&op?`و${L(op)} لسه بيتحكم عليهم • `:''}المفروض حوالي 8 من 10 تقع جوه المدى</small></span><span class="ch">‹</span></button>`}catch(e){}
   const qa=`<div class="qa"><button data-go="fc">🔮 التوقعات<i>‹</i></button><button data-stbgo="mine">📌 بتتابعها <span data-qfol>${L(followCount())}</span><i>‹</i></button></div>`;
-  el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${doList()}${qa}${myField()}${stkTabs()}${fcard}${trk}${mktTabs()}${sys}${mine}${recovCard(0)}${hl}`;
+  el.innerHTML=`${mktRing(M,S,ex,buys)||hero}${doList()}${moneyCard('dash')}${recovCard(0)}${trk}
+   ${hFold('mf','⭐ فيلدي','اختيار الليلة وتراكره',myField(),ex.gate_closed)}${hFold('fc','🔮 أعلى 5 توقعات','الخمس جلسات الجاية',fcard,ex.gate_closed)}${hFold('stk','📊 حركة الأسهم','طلوع ونزول وعليها خبر',stkTabs(),ex.gate_closed)}${hFold('nws','📰 الأخبار ومين بيشتري','وتداول عالي',mktTabs(),ex.gate_closed)}${qa}
+   <button class="glass drow" data-go="trust"><span class="mi">🛡️</span><span class="mt"><b>تقدر تعتمد عليه قد إيه؟</b><small>النظام قدام الصندوق والسوق</small></span><span class="ch">‹</span></button>${hl}`;
+  el.querySelectorAll('.hf').forEach(d=>d.ontoggle=()=>{const k=d.dataset.hf;HFS[k]=d.open;if(!ex.gate_closed)store.set('hf_'+k,d.open?'1':'')});
   el.querySelectorAll('.nmr').forEach(b=>b.onclick=()=>{buzz();openStock(b.dataset.stk)});
   el.querySelectorAll('[data-nmall]').forEach(b=>b.onclick=()=>{store.set('nm_all',store.get('nm_all','')==='1'?'':'1');renderDash()});
   el.querySelectorAll('[data-wball]').forEach(b=>b.onclick=()=>{store.set('wb_all',store.get('wb_all','')==='1'?'':'1');renderDash()});
@@ -2817,7 +2873,7 @@ function renderReal(){
      ${guardBox(x)}
      ${x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🛡️ اتأكد إنك حاطط أمر بيع عند الوقف ${L(f(x.stop))} في ثاندر.</div>`:''}
      <div class="btns"><button class="btn" data-sell="${x.id}">✅ قفلت الصفقة</button><button class="btn ghost" data-edit="${x.id}">✏️ تعديل</button><button class="btn ghost" data-cancel="${x.id}" style="color:#fda4af">🗑️ مسح</button></div></div>`}).join('');
-  $('real').innerHTML=`<div class="glass note">${S.t}</div>
+  $('real').innerHTML=`<div class="glass note">${S.t}</div>${moneyCard('mine')}
    <div class="kpis" style="margin-bottom:10px"><div class="glass kpi"><b>${num(cap())}</b><span>رأس مالك دلوقتي</span></div>
     <div class="glass kpi"><b class="${R>0?'up':R<0?'dn':''}">${(R>0?'+':'')+num(R)}</b><span>ربح/خسارة محقق (ج)</span></div>
     <div class="glass kpi"><b>${done.length?Math.round(wins/done.length*100)+'%':'—'}</b><span>نسبة الكسب (${done.length})</span></div></div>
@@ -3047,7 +3103,7 @@ async function renderRoad(){const el=$('road');if(!el)return;const R=await getJS
   const c=s=>R.filter(x=>x.s===s).length;
   el.innerHTML=`<h2>🗺️ خريطة الأفكار <small>اللي اتعمل واللي جاي</small></h2><div class="glass note"><p style="margin:0 0 6px">${L(R.length)} فكرة: ${L(c('done'))} اتعملت، ${L(c('no'))} اترفضت بعد التجربة، و${L(c('plan'))} جاية. الفكرة المرفوضة متدخلش التطبيق، وأي فكرة توقع لازم تكسب على سنين النموذج ما شافهاش الأول.</p>
    ${Object.keys(GN).map(g=>{const X=R.filter(x=>x.g===g);if(!X.length)return'';return `<details><summary style="cursor:pointer;padding:6px 0">${GN[g]} <span class="m">(${['done','no','plan'].map(k=>[k,X.filter(x=>x.s===k).length]).filter(a=>a[1]).map(([k,v])=>L(v)+' '+({done:'اتعمل',no:'اترفض',plan:'جاي'})[k]).join(' • ')})</span></summary>${X.map(x=>`<div style="padding:6px 0;border-top:1px solid var(--line2)">${tag(x.s)} ${esc(x.t)} <span class="m" style="font-size:13px">• ${who(x.who)}</span></div>`).join('')}</details>`}).join('')}</div>`}
-function renderTrust(){renderRlog();renderRoad();
+function renderTrust(){try{trustCard()}catch(e){}renderRlog();renderRoad();
   if(!BT){$('trust').innerHTML='<div class="glass note">لسه بيتحسب…</div>';return}
   const G=BT.capital_analysis||[],caps=[...new Set(G.map(r=>r.capital))].sort((x,y)=>x-y);
   if(TR.cap==null){const c=cap();TR.cap=caps.filter(x=>x<=c).pop()||caps[0]}
@@ -3750,7 +3806,7 @@ function drawPx(s){const box=$('pxc');if(!box||box.dataset.s!==s)return;const A=
 function sheetNav(){const c=$('sheet-c');if(!c)return;const hs=[...c.querySelectorAll('h3')].filter(h=>!h.closest('details:not([open]),.dz-hide,[hidden]'));   // 2.33.2: no layout read here (offsetParent forced one before the sheet was drawn)if(hs.length<4)return;
   const lab=h=>{const t=(h.childNodes[0]&&h.childNodes[0].textContent||h.textContent).replace(/[^\u0600-\u06FFA-Za-z0-9 ]/g,'').trim();return t.length>16?t.slice(0,15)+'…':t};
   const nav=document.createElement('div');nav.className='chips snav';nav.setAttribute('aria-label','أقسام صفحة السهم');
-  hs.forEach((h,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=lab(h);b.onclick=()=>{h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};nav.appendChild(b)});
+  hs.forEach((h,i)=>{const b=document.createElement('button');b.className='chip';b.type='button';b.textContent=lab(h);b.onclick=()=>{const dt=h.closest('details');if(dt)dt.open=true;h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})};nav.appendChild(b)});
   const hd=c.querySelector('.pxc')||c.querySelector('.h');if(hd)hd.after(nav)}
 function favList(){try{return JSON.parse(store.get('favs','[]'))}catch(e){return[]}}
 function toggleFav(s){const a=favList(),i=a.indexOf(s);i>=0?a.splice(i,1):a.push(s);store.set('favs',JSON.stringify(a));syncFavs()}

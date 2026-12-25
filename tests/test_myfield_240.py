@@ -38,7 +38,7 @@ def test_book_once_and_judge():
 
 def test_page_shows_field_honestly():
     s = open("docs/index.html", encoding="utf-8").read()
-    assert "function myField()" in s and "${myField()}" in s and "تراكر فيلدي" in s
+    assert "function myField()" in s and ",myField()," in s and "تراكر فيلدي" in s
     assert "مش مضمون" in s and "myfield.json" in s
     assert "docs/myfield.json" in open(".github/workflows/signals.yml", encoding="utf-8").read()
 

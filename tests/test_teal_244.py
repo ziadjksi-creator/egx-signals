@@ -19,7 +19,7 @@ def test_teal_palette_replaces_brass():
 
 
 def test_home_has_ring_quick_buttons_and_stock_tabs():
-    for k in ("function mktRing(", "function stkTabs(", "function bindStkTabs(", 'class="qa"', "${stkTabs()}"):
+    for k in ("function mktRing(", "function stkTabs(", "function bindStkTabs(", 'class="qa"', ",stkTabs(),"):
         assert k in HTML, k
     # the tab switch redraws only the list, never the whole home page (no freeze on tap)
     b = HTML[HTML.index("function bindStkTabs("):]

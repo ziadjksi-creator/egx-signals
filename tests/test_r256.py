@@ -6,7 +6,7 @@ H = Path(__file__).resolve().parents[1].joinpath("docs", "index.html").read_text
 
 
 def test_home_info_in_one_tabbed_card():
-    assert "${mktTabs()}${sys}" in H
+    assert "${hFold('nws'" in H and ",mktTabs()," in H
     body = H[H.index("function mktTabs(){"):H.index("function newsMovers(){")]
     for f in ("newsMovers()", "wbBox()", "volBox()"):
         assert f in body                      # all three boxes still there, one per tab
