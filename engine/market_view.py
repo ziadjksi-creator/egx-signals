@@ -20,7 +20,7 @@ def levels(df):
     wk = df.resample("W-THU").agg({"high": "max", "low": "min", "close": "last"}).dropna()
     piv = None
     if len(wk) >= 2:
-        H, L, C = wk.iloc[-2]
+        H, L, C = wk.iloc[-1 if df.index[-1].weekday() == 3 else -2]      # after Thursday's close the week that just ended is "last week"
         P = (H + L + C) / 3
         piv = {"p": round(float(P), 3), "r1": round(float(2 * P - L), 3), "s1": round(float(2 * P - H), 3)}
     poc = _poc(df["close"], df["volume"]).iloc[-1]

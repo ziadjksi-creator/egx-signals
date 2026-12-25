@@ -21,7 +21,7 @@ import math
 import numpy as np
 import pandas as pd
 
-from . import costs, forecast, nextday
+from . import book, costs, forecast, nextday
 
 N, H = 10, 5
 REF = 2500.0                       # EGP per stock, for the fee in "after fees"
@@ -214,7 +214,7 @@ def train(frames, X, keep, kinds):
     yr = d.year.to_numpy()
     M["mkt"] = M.groupby(level="date")["net"].transform("mean")
     M["beat"] = (M["net"] > M.groupby(level="date")["net"].transform("median")).astype(float).where(M["net"].notna())
-    M["on"] = M["tr"] > 0
+    M["on"] = book.market(frames).reindex(d).fillna(False).to_numpy(bool)     # 2.69.0: one market rule for the whole page (it was "tr" > 0)
     ok = M["net"].notna().to_numpy() & M["r5"].notna().to_numpy()
     M["place0"] = M["score"].where(~M["lock"].astype(bool)).groupby(level="date").rank(ascending=False, method="first")
     ten = (M["place0"] <= N).to_numpy()
@@ -350,13 +350,22 @@ def log(st, day, ten, on):
     return st
 
 
+def _in_study(f, i):
+    """The study's own pool on that night: 1 EGP or more and trading that day. Returns the 20-session traded value, or None."""
+    w = f.iloc[max(0, i - 19):i + 1]
+    if len(w) < 10 or not (float(w["close"].iloc[-1]) >= nextday.MIN_PRICE and float(w["volume"].iloc[-1]) > 0):
+        return None
+    return float((w["close"] * w["volume"]).mean())
+
+
 def judge(st, frames):
-    """Five sessions later: where each one closed, the highest price on the way, and what was left after fees."""
+    """Five sessions later: where each one closed, the highest price on the way, and what was left after fees. The ordinary stock is
+    the average of the same kind of stocks the study compared with: the 70% most traded of the night."""
     idx = {}
     for d in st.get("days") or []:
         if d.get("done"):
             continue
-        n5, res, mk = 0, {}, []
+        n5, res, mk, val = 0, {}, {}, {}
         for s, f in frames.items():
             if s not in idx:
                 idx[s] = {str(t.date()): i for i, t in enumerate(f.index)}
@@ -369,15 +378,21 @@ def judge(st, frames):
                 d["seen"] = 1
             if len(w) < H + 1 or not c0 > 0 or ((w["close"] / w["close"].shift(1) - 1).abs() > JUMP).any():
                 continue
+            n5 += 1
+            if not float(w["volume"].iloc[1]) > 0:            # nobody could buy it the next session
+                continue
             av = float((w["high"].iloc[1] + w["low"].iloc[1] + w["close"].iloc[1]) / 3)
             net = (float(w["close"].iloc[H]) / av - 1) * 100 - FEE
-            mk.append(net)
-            n5 += 1
+            v20 = _in_study(f, i)
+            if v20 is not None:
+                val[s], mk[s] = v20, net
             for x in d["ten"]:
                 if x["s"] == s:
                     res[s] = {"r": round((float(w["close"].iloc[H]) / c0 - 1) * 100, 2),
                               "h": round((float(w["high"].iloc[1:].max()) / c0 - 1) * 100, 2), "net": round(net, 2)}
         if n5 >= max(20, 0.6 * len(frames)) and len(res) >= 8:
+            pool = pd.Series(val).rank(pct=True)
+            mk = [mk[s] for s in pool.index[pool >= nextday.LIQ_MIN]] or [0.0]
             d["done"], d["res"], d["mkt"] = 1, res, round(float(np.mean(mk)), 2)
     st["live"] = live(st)
     return st

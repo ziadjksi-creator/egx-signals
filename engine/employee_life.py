@@ -149,6 +149,8 @@ def track_whatif(st, sig, dfs, today):
     for p in book:
         if p["status"] in jr.CLOSED or p["symbol"] not in dfs:
             continue
+        if p["status"] == "open":
+            jr.reprice(p, dfs[p["symbol"]])
         if jr.evaluate(p, dfs[p["symbol"]]) and p["status"] in ("win", "loss", "skipped"):
             done.append(p)
     st["whatif"] = book[-80:]

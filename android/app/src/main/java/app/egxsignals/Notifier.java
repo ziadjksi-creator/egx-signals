@@ -263,7 +263,7 @@ final class Notifier {
             double stop = x.optDouble("stop", 0) * cf, tgt = x.optDouble("target", 0) * cf, buy = x.optDouble("buy", 0) * cf;
             long due = x.optLong("due_ms", 0);
             if (due > 0) alerts.put(new JSONObject().put("id", "mine:due:" + id).put("at", due)
-                    .put("title", "آخر يوم لصفقتك: " + sym).put("body", "بيع قبل نهاية الجلسة الساعة 2:30 بتوقيت مصر، حسب الخطة."));
+                    .put("title", "آخر يوم لصفقتك: " + sym).put("body", "بيع قبل نهاية جلسة النهارده، حسب الخطة. فاضل حوالي نص ساعة."));
             JSONObject q = quotes == null ? null : quotes.optJSONObject(sym + ".CA");
             if (q == null) continue;
             double px = q.optDouble("price", 0);

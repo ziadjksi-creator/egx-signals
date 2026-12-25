@@ -405,6 +405,7 @@ public class MainActivity extends Activity {
         /** The newest backup this app wrote, so the page can restore without the user hunting for a file. */
         @JavascriptInterface
         public String lastBackup() {
+            if (!onSite) return "";
             try {
                 if (Build.VERSION.SDK_INT >= 29) {
                     String n = ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).getString("backup_name", "");

@@ -62,7 +62,7 @@ def mom_paper(state, mom_now, quotes, dfs, now, session):
                 if px and p_["entry"]:
                     rets.append(px / p_["entry"] - 1)
                     p_["exit"] = round(px, 3)
-            r = (sum(rets) / len(rets) if rets else 0.0) - _c.round_trip_pct(2500) / 100
+            r = sum(rets) / len(rets) - _c.round_trip_pct(2500) / 100 if rets else 0.0   # a month in cash trades nothing and pays nothing
             cur.update(closed=True, ret_pct=round(r * 100, 2))
             rec["equity"] = round(rec["equity"] * (1 + r), 2)
         picks = [{"symbol": p_["symbol"], "entry": price(p_["symbol"])} for p_ in mom_now["picks"][:3]] if mom_now.get("market_ok") else []
@@ -75,6 +75,13 @@ def mom_paper(state, mom_now, quotes, dfs, now, session):
         rets = [price(p_["symbol"]) / p_["entry"] - 1 for p_ in cur["picks"] if price(p_["symbol"]) and p_["entry"]]
         out["open_ret_pct"] = round(sum(rets) / len(rets) * 100, 2) if rets else None
     return out
+
+
+def session_before(dfs, bar_date):
+    """The session before `bar_date`, as most of the followed stocks have it ("" when nobody knows)."""
+    from collections import Counter
+    c = Counter(str(x.date()) for d_ in dfs.values() for x in d_.index[-3:] if str(x.date()) < bar_date)
+    return max((k for k, n in c.items() if n >= 0.5 * len(dfs)), default="9999")
 
 
 def _load_json(path):
@@ -422,12 +429,24 @@ def book_alert(st, state, bar_date, session, now):
                                               "ده مش ضمان مكسب، وفلوس السلفة والمصاريف ما تدخلش.")
     else:
         ti, body = "⛔ السوق نزل تحت متوسطه", "القاعدة قفلت: مفيش شرا جديد، وأسهم الدفتر تتباع الجلسة الجاية. افتح «فلوسك الحقيقية»."
-    return [{"id": f"book:{m['date']}:{int(on)}", "type": "decision", "symbol": "", "at": 0, "title": ti, "body": body}]
+    return [{"id": f"decision:book:{m['date']}:{int(on)}", "type": "decision", "symbol": "", "at": 0, "title": ti, "body": body}]
 
 
-def _corp_actions(adjusted):
+def _keep_feed(now_, before, since):
+    """This run's {sym: [[date, value], ...]} from Yahoo, with last run's list for a stock Yahoo did not answer for this time, so one
+    missed download never takes a dividend or a split away from an open trade."""
+    out = {}
+    for s_ in set(now_) | set(before or {}):
+        v = [[str(x[0]), x[1]] for x in (now_.get(s_) or (before or {}).get(s_) or []) if str(x[0]) >= since]
+        if v:
+            out[s_] = v
+    return out
+
+
+def _corp_actions(adjusted, splits=None):
     """'ADIB.CA 2025-05-26 x1/2' -> {'ADIB.CA': [{'date': '2025-05-26', 'ratio': 0.5}]}: the price after the
-    action is `ratio` times the price before it (so shares held become shares / ratio)."""
+    action is `ratio` times the price before it (so shares held become shares / ratio). splits: the ones the feed adjusted by
+    itself (2.69.0; until then a trade typed in before such a day showed a false loss)."""
     out = {}
     for a in adjusted:
         try:
@@ -437,6 +456,11 @@ def _corp_actions(adjusted):
             out.setdefault(sym, []).append({"date": day, "ratio": ratio})
         except (ValueError, ZeroDivisionError):
             continue
+    for sym, v in (splits or {}).items():
+        for day, ratio in v:
+            near = [a for a in out.get(sym, []) if abs((dt.date.fromisoformat(a["date"]) - dt.date.fromisoformat(day)).days) <= 10]
+            if ratio > 0 and abs(1 - ratio) >= 0.04 and not near:      # smaller ones are rights issues, where the shares held stay the same
+                out.setdefault(sym, []).append({"date": day, "ratio": ratio})
     return out
 
 
@@ -612,6 +636,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         cal = calendar_egx.Calendar(calendar_egx.load(out_dir))
         errors.append(f"calendar: {type(e).__name__}: {str(e)[:80]}")
     jr.set_calendar(cal)
+    since_ = str(now.astimezone(ZoneInfo("Africa/Cairo")).date() - dt.timedelta(days=400))
+    divs_, splits_ = _keep_feed(data.DIVIDENDS, (prev or {}).get("dividends"), since_), _keep_feed(data.SPLITS, (prev or {}).get("splits"), max(since_, "2026-12-25"))   # from this release on: older ones may be corrected by hand already
     scout = Scout().run(dfs, liquid=set(liquid) if liquid and provider == "yahoo" else None)
     analyst = Analyst(kb).run(scout)
     validated = strategy_validated(out_dir)
@@ -700,6 +726,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             df = dfs.get(pos["symbol"])
             if df is not None:
                 partial = session == "open" and df.index[-1].date() == today_cairo
+                if not any(pos is p for p in journal["positions"]):      # the paper books only: what the phone was told stays as it was
+                    jr.reprice(pos, df)
                 jr.evaluate(pos, df, final_bar=not partial)
 
     follow()
@@ -865,6 +893,20 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     # 2.62.0: patterns that lose at a fair price are never announced as today's decision (they still go to the shadow books)
     eligible = [] if (bt.get("fair") or {}).get("ok") is False else [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
     if session == "closed" and bar_date:
+        fresh = {k: v for k, v in dfs.items() if str(v.index[-1].date()) == bar_date}   # no stale bar as today's signal
+        # 2.69.0: the evening's models rank tonight inside the whole market, as they were trained and tested. Until then they were
+        # given only the followed 70%, then dropped the bottom of those again, and the place of every stock came out different
+        everyone, fresh_all = dict(dfs), dict(fresh)
+        if provider == "yahoo":
+            try:
+                skip = set(dfs) | set((uni or {}).get("bad_data") or [])
+                bars_ = session_before(dfs, bar_date)
+                rest, notes_ = data.rest_of_market([s_ for s_ in universe.ALL if s_ not in skip], bar_date, bars_, cache_dir)
+                everyone.update(rest)
+                fresh_all.update({k: v for k, v in rest.items() if str(v.index[-1].date()) == bar_date})
+                health["models_pool"] = [len(fresh_all), len(everyone)]
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"rest of the market: {type(e).__name__}: {str(e)[:80]}")
         state["final"] = {"date": bar_date, "watchlist": eligible[:4],
                           "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
         # the journal (and the phone alarms) follow the executive's decisions for CAPITAL: the trades you'd make
@@ -879,7 +921,6 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         jr.record_shadow(journal, [{k: d.get(k) for k in KEEP} for d in exe["decisions"] if d.get("paper_ok")],
                          bar_date, book_name="signals", keep=600)
         try:   # forward test of the momentum-burst rule, paper only (its own book, never the account)
-            fresh = {k: v for k, v in dfs.items() if str(v.index[-1].date()) == bar_date}   # no stale bar as today's signal
             jr.record_shadow(journal, burst.candidates(fresh, scout["market"]), bar_date, book_name="burst")
         except Exception as e:  # noqa: BLE001
             errors.append(f"burst: {type(e).__name__}: {str(e)[:80]}")
@@ -891,7 +932,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             jst = _load_json(jpath) or {}
             pool_ = (len(fresh), len(dfs))
             full_ = jumpcast.pool_ok(*pool_)   # a list from a partial pool (night data gap) is not booked nor shown
-            picks_ = jumpcast.today(jm_, fresh, jrep_, bar_date) if jm_ is not None and full_ else []
+            picks_ = jumpcast.today(jm_, fresh_all, jrep_, bar_date, only=set(fresh)) if jm_ is not None and full_ else []
             jst = jumpcast.log(jst, bar_date, picks_, dfs)
             jst["pool_check"] = {"date": bar_date, "n": pool_[0], "of": pool_[1], "ok": full_}
             if picks_:
@@ -908,12 +949,12 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             fpath = os.path.join(out_dir, "forecast.json")
             fst = _load_json(fpath) or {}
             full_f = jumpcast.pool_ok(len(fresh), len(dfs))
-            fp_ = forecast.today(fmodel, fresh, frep, bar_date) if fmodel and full_f else []
+            fp_ = forecast.today(fmodel, fresh_all, frep, bar_date, only=set(fresh)) if fmodel and full_f else []
             if fp_:
                 fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)},
                                   "model_gen": frep.get("generated")}
             try:   # 2.10: tonight's market rule is booked with the night, so the real daily record follows it
-                mk_now = forecast.market_now(fresh) if fresh else None
+                mk_now = forecast.market_now(fresh_all) if fresh_all else None
             except Exception:  # noqa: BLE001
                 mk_now = None
             try:   # 2.65.0 الرئيسية: the ten best to enter, their confidence and prices, booked and judged (engine/top10.py). It also
@@ -922,7 +963,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 tmodel = _bk.load_model(os.path.join(ROOT, "data", "top10_model.json.gz") if out_dir == DOCS else os.path.join(out_dir, "top10_model.json.gz"))
                 tpath = os.path.join(out_dir, "top10.json")
                 if tmodel:
-                    tst = top10.update(_load_json(tpath), bar_date, fresh, fp_, tmodel, (mk_now or {}).get("on"), dfs)
+                    tst = top10.update(_load_json(tpath), bar_date, fresh_all, fp_, tmodel, bool(_bk.market(fresh_all).iloc[-1]), everyone)
                     with open(tpath, "w", encoding="utf-8") as f:
                         json.dump(tst, f, ensure_ascii=False, separators=(",", ":"))
             except Exception as e:  # noqa: BLE001
@@ -942,12 +983,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         except Exception as e:  # noqa: BLE001
             errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.62.0 دفتر التوقع: the paper account that trades the forecast at a fair price (engine/book.py)
-            from engine import book, forecast, jumpcast  # noqa: F811
+            from engine import book, jumpcast  # noqa: F811
             bmodel = book.load_model(os.path.join(ROOT, "data", "book_model.json.gz") if out_dir == DOCS else os.path.join(out_dir, "book_model.json.gz"))
             bpath = os.path.join(out_dir, "book.json")
-            mk_b = forecast.market_now(fresh) if fresh else None
-            if bmodel and mk_b and jumpcast.pool_ok(len(fresh), len(dfs)):
-                bst = book.update(_load_json(bpath), bar_date, fresh, bmodel, mk_b["on"], div=data.DIVIDENDS)
+            if bmodel and jumpcast.pool_ok(len(fresh), len(dfs)):
+                bst = book.update(_load_json(bpath), bar_date, everyone, bmodel, bool(book.market(fresh_all).iloc[-1]), fresh=fresh_all, div=_keep_feed(data.DIVIDENDS, divs_, since_))
                 with open(bpath, "w", encoding="utf-8") as f:
                     json.dump(bst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
@@ -962,7 +1002,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             full_n = jumpcast.pool_ok(len(fresh), len(dfs))   # same night data-gap guard as تنبؤ
             # 2.38.0: the next-day trees' scores tonight (from the forecast just above) rank "beat the market"
             tree_ = {x["s"]: (x.get("h1") or {}).get("score") for x in (locals().get("fp_") or [])}
-            preds_ = nextday.today(nmodel, fresh, nrep, bar_date, tree=tree_) if nmodel and full_n else []
+            preds_ = nextday.today(nmodel, fresh_all, nrep, bar_date, tree=tree_, only=set(fresh)) if nmodel and full_n else []
             nst = nextday.log(nst, bar_date, preds_, dfs)
             nst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_n}
             if preds_:
@@ -976,7 +1016,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             from engine import myfield
             mfp = os.path.join(out_dir, "myfield.json")
             mst = myfield.update(_load_json(mfp) or {}, bar_date, locals().get("fp_") or [],
-                                 locals().get("preds_") or [], dfs, fdays=(locals().get("fst") or {}).get("days"))
+                                 locals().get("preds_") or [], dfs, fdays=(locals().get("fst") or {}).get("days"), market=everyone)
             with open(mfp, "w", encoding="utf-8") as f:
                 json.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
@@ -1009,11 +1049,9 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
            "app": _load_json(os.path.join(DOCS, "apk.json")),   # so the phone knows a newer app exists
            "calendar": dict(cal.export(today_cairo), learned=cal_notes[:10]),
            # bonus issues / splits repaired in the prices: the page re-scales your trades held over them
-           "corp_actions": _corp_actions(health.get("adjusted") or []),
+           "corp_actions": _corp_actions(health.get("adjusted") or [], splits_), "splits": splits_,
            # cash dividends of the last ~13 months (ex-date, EGP per share): the page credits them to your trades
-           "dividends": {s_: [x for x in v if x[0] >= str(today_cairo - dt.timedelta(days=400))]
-                         for s_, v in data.DIVIDENDS.items() if any(x[0] >= str(today_cairo - dt.timedelta(days=400)) for x in v)},
-
+           "dividends": divs_,
            "decision_date": final["date"], "live": live, "quotes": quotes,
            "spark": {s_: [round(float(x), 3) for x in dfs[s_]["close"].iloc[-63:]] for s_ in show if s_ in dfs
                      and s_ in set([e["symbol"] for e in exe["eligible"][:12]] + [d["symbol"] for d in exe["decisions"]]

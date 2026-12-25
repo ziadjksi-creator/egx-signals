@@ -1,7 +1,7 @@
 import sys, os, json, tempfile, datetime as dt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import numpy as np, pandas as pd
+import numpy as np, pandas as pd, pytest
 from engine import indicators as ind, strategy, backtest, data, features, knowledge
 from engine.agents import Executive
 
@@ -291,15 +291,35 @@ def test_journal_gap_above_entry_max_is_skipped():
     j, p = _pos()
     df = _bars([[10, 10, 10, 10], [10.5, 10.6, 10.4, 10.5]])
     assert jr.evaluate(p, df) == "skipped" and p["status"] == "skipped"
+    # 2.69.0: it opened above the limit but came down to it: the limit order was filled, at the limit and no better
+    j, p = _pos()
+    assert jr.evaluate(p, _bars([[10, 10, 10, 10], [10.5, 10.6, 10.1, 10.5]])) is None and p["entry_price"] == 10.15
+
+
+def test_journal_pays_the_sessions_average_not_yesterdays_close():
+    from engine import journal as jr
+    df = _bars([[10, 10, 10, 10], [10.0, 10.2, 9.95, 10.15], [10.1, 10.2, 10.0, 10.1]])     # the feed's open is yesterday's close
+    j, p = _pos()
+    jr.evaluate(p, df)
+    assert p["entry_price"] == pytest.approx(10.1, abs=1e-4) and p["fp"] == 1
+    old = dict(p, status="win", entry_price=10.0, exit_price=10.8, exit_reason="target", exit_date="2026-12-09", ret=7.8)
+    old.pop("fp")
+    jr.reprice(old, df)                                                                       # a paper trade booked the old way
+    assert old["status"] == "pending" and "ret" not in old and "exit_price" not in old
+    jr.evaluate(old, df)
+    assert old["status"] == "open" and old["entry_price"] == p["entry_price"]
+    again = dict(old)
+    jr.reprice(old, df)                                                                       # once
+    assert old == again
 
 
 def test_journal_target_stop_timeout_and_open():
     from engine import journal as jr
     j, p = _pos()
-    df = _bars([[10, 10, 10, 10], [10.0, 10.3, 9.9, 10.2], [10.2, 10.9, 10.1, 10.8]])
+    df = _bars([[10, 10, 10, 10], [10.0, 10.3, 9.9, 10.2], [10.2, 11.0, 10.1, 10.8]])
     assert jr.evaluate(p, df) == "target" and p["status"] == "win" and abs(p["ret"] - (8 - 0.2)) < 1e-6
     j, p = _pos()
-    df = _bars([[10, 10, 10, 10], [10.0, 10.1, 9.4, 9.6]])
+    df = _bars([[10, 10, 10, 10], [10.0, 10.1, 9.0, 9.8]])
     assert jr.evaluate(p, df) == "stop" and p["status"] == "loss" and abs(p["ret"] - (-5 - 0.2)) < 1e-6
     j, p = _pos()
     df = _bars([[10, 10, 10, 10]] + [[10.0, 10.2, 9.9, 10.1]] * 4)
@@ -373,7 +393,7 @@ def test_live_bar_lets_an_open_trade_hit_its_target_during_the_session():
     jr.evaluate(p, df, final_bar=True)
     assert p["status"] == "open"
     today = (df.index[-1] + pd.offsets.BDay(1)).date()
-    df2 = data.with_live_bar(df, today, {"open": 10.2, "high": 10.9, "low": 10.15, "close": 10.85, "volume": 5e5})
+    df2 = data.with_live_bar(df, today, {"open": 10.2, "high": 10.95, "low": 10.15, "close": 10.85, "volume": 5e5})
     assert len(df2) == 3 and df2.index[-1].date() == today
     assert data.with_live_bar(df2, today, {"open": 1, "high": 1, "low": 1, "close": 1, "volume": 1}) is df2  # no dupes
     assert jr.evaluate(p, df2, final_bar=False) == "target" and p["status"] == "win"
@@ -409,11 +429,11 @@ def test_entry_from_the_live_bar_is_corrected_by_the_official_bar():
     j, p = _pos()
     live = _bars([[10, 10, 10, 10], [10.05, 10.1, 10.0, 10.08]])
     jr.evaluate(p, live, final_bar=False)
-    assert p["status"] == "open" and p["entry_price"] == 10.05
+    assert p["status"] == "open" and p["entry_price"] == 10.06
     official = _bars([[10, 10, 10, 10], [10.1, 10.2, 10.0, 10.15]])
     jr.evaluate(p, official, final_bar=True)
-    assert p["entry_price"] == 10.1 and p["status"] == "open"
-    gap = _bars([[10, 10, 10, 10], [10.3, 10.4, 10.2, 10.3]])  # the real open was above the entry limit
+    assert p["entry_price"] == pytest.approx(10.1167, abs=1e-4) and p["status"] == "open"
+    gap = _bars([[10, 10, 10, 10], [10.3, 10.4, 10.2, 10.3]])  # never came down to the entry limit
     assert jr.evaluate(p, gap, final_bar=True) == "skipped"
 
 
@@ -480,7 +500,7 @@ def test_journal_uses_real_costs_when_shares_are_known():
     d = dict(symbol="X.CA", entry=10.0, entry_max=10.15, risk_pct=5.0, gain_pct=8.0, patterns_ar=["x"], shares=50)
     jr.record(j, [d], "2026-12-07", capital=1000)
     p = j["positions"][0]
-    df = _bars([[10, 10, 10, 10], [10.0, 10.9, 9.9, 10.8]])
+    df = _bars([[10, 10, 10, 10], [10.0, 10.1, 9.9, 10.0], [10.0, 10.9, 9.9, 10.8]])
     assert jr.evaluate(p, df) == "target"
     expect = 8.0 - (costs.round_trip_pct(500, 540) + 2 * costs.SLIPPAGE_PCT)
     assert abs(p["ret"] - round(expect, 2)) < 0.011 and p["cost_pct"] > 1.5

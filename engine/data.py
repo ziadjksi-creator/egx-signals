@@ -35,6 +35,9 @@ def _clean(d: pd.DataFrame) -> pd.DataFrame:
 # cash dividends per share as paid (ex-date, EGP), filled by yahoo(); kept apart from the price frames so
 # nothing that reads prices changes. Used to credit dividends to trades held over an ex-date.
 DIVIDENDS = {}
+# bonus issues and splits the feed already adjusted its prices for: {sym: [(date, new price / old price)]}, filled by yahoo(). The prices
+# need nothing, but a trade the owner typed in before that day does (the page re-scales it).
+SPLITS = {}
 
 
 def yahoo(symbol: str, period="1y") -> pd.DataFrame:
@@ -48,6 +51,11 @@ def yahoo(symbol: str, period="1y") -> pd.DataFrame:
         dv = dv[dv > 0]
         if len(dv):
             DIVIDENDS[symbol] = [(str(pd.Timestamp(t).date()), round(float(v), 4)) for t, v in dv.items()]
+    if "Stock Splits" in d:
+        sp = d["Stock Splits"]
+        sp = sp[(sp > 0) & (sp != 1)]
+        if len(sp):
+            SPLITS[symbol] = [(str(pd.Timestamp(t).date()), round(1 / float(v), 6)) for t, v in sp.items()]
     return _clean(d)
 
 
@@ -242,6 +250,28 @@ def _cache_src(cache_dir, s):
             return f.read().strip()
     except OSError:
         return None
+
+
+def rest_of_market(symbols, day, before, cache_dir, period="2y"):
+    """2.69.0: the stocks the page does not follow (the least traded 30%), only so the evening's models rank tonight inside the same
+    market they were trained and tested on. day: tonight's session; before: the session before it. A copy that already reaches
+    `before` is used as it is, the rest is downloaded; tonight's bar comes from TradingView where Yahoo is late. {sym: frame}, notes."""
+    out, need, notes = {}, [], []
+    for s in symbols:
+        c = _cache_load(cache_dir, s) if cache_dir else None
+        if c is not None and len(c) >= 60 and str(c.index[-1].date()) >= before:
+            out[s] = c
+        else:
+            need.append(s)
+    if need:
+        got, _, _, notes = fetch_universe("yahoo", period, need, with_index=False, cache_dir=cache_dir)
+        out.update(got)
+    late = [s for s, f in out.items() if str(f.index[-1].date()) < day]
+    if late:
+        d = pd.Timestamp(day).date()
+        for s, b in tradingview_live(late, d).items():
+            out[s] = with_live_bar(out[s], d, b)
+    return out, notes
 
 
 def fetch_universe(provider="yahoo", period="1y", symbols=None, with_index=True, cache_dir=None, stable_source=False):

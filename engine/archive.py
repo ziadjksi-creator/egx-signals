@@ -12,6 +12,8 @@ import os
 import numpy as np
 import pandas as pd
 
+from . import fair
+
 FUND_KEYS = ("price_earnings_ttm", "pb", "eps", "return_on_equity", "roic", "rev_growth", "ni_growth",
              "debt_to_equity", "current_ratio", "dividends_yield", "market_cap_basic", "industry")
 CARD_KEYS = ("symbol", "action", "entry", "entry_max", "stop", "target", "risk_pct", "gain_pct", "score",
@@ -83,7 +85,7 @@ def load_all(root):
 
 
 def evaluate(root, dfs, hold=10):
-    """What each archived card did afterwards (buy at the next open, sell at the close `hold` sessions later),
+    """What each archived card did afterwards (buy at the next session's average price, sell at the close `hold` sessions later),
     grouped by what the system knew that day. Grows by itself as days pass."""
     snaps = load_all(root)
     rows = []
@@ -96,7 +98,7 @@ def evaluate(root, dfs, hold=10):
             after = df[df.index > d]
             if len(after) < hold:
                 continue
-            ret = (float(after["close"].iloc[hold - 1]) / float(after["open"].iloc[0]) - 1) * 100
+            ret = (float(after["close"].iloc[hold - 1]) / float(fair.price(after.iloc[:1]).iloc[0]) - 1) * 100
             pe, med = None, (c.get("peers") or {}).get("pe_med")
             f = (s.get("fund") or {}).get(c["symbol"]) or {}
             if med and isinstance(f.get("price_earnings_ttm"), (int, float)) and f["price_earnings_ttm"] > 0:

@@ -153,22 +153,35 @@ def test_a_dividend_is_paid_to_whoever_held_over_the_night_and_is_not_a_loss():
     S = [str(x.date()) for x in fr["S0.CA"].index]
     fr["S1.CA"].iloc[74:, :4] *= 0.95                                                          # goes ex on session 74: -5% that morning
     cash = float(fr["S1.CA"]["close"].iloc[73]) * 0.05
-    div = {"S1.CA": [(S[74], cash)]}
-    a, b = book.new(S[70]), book.new(S[70])
-    for st, d in ((a, None), (b, div)):
+    div = {"S1.CA": [(S[74], cash)], "S0.CA": [(S[74], 0.0)]}
+
+    def run(known_from):
+        st = book.new(S[70])
         book.plan(st, S[70], {"S1.CA": 1.0}, True, {}, fr)
-        book.advance(st, S[73], fr, div=d)
-        assert not st.get("div")                                                               # not before the ex-date
-        book.plan(st, S[73], {"S1.CA": 1.0}, False, {}, fr)                                    # sold on the ex-day itself: still paid
-        book.advance(st, S[75], fr, div=d)
-        book.advance(st, S[75], fr, div=d)                                                     # and only once
-    n = b["trades"][0]["n"]
-    assert b["cash"] - a["cash"] == pytest.approx(n * cash * 0.95, abs=0.01) and b["div"] == pytest.approx(n * cash * 0.95, abs=0.01)
-    assert b["trades"][0]["ret"] > a["trades"][0]["ret"] and book.summary(b)["div"] == b["div"]
-    assert b["trades"][0]["egp"] == pytest.approx(b["cash"] - 5000, abs=0.1)
-    late = book.new(S[73])                                                                     # bought on the ex-day itself: nothing is due
-    book.plan(late, S[73], {"S1.CA": 1.0}, True, {}, fr)
-    book.advance(late, S[75], fr, div=div)
-    assert late["pos"] and not late.get("div")
-    m0, m1 = (book._market_move(fr, pd.Timestamp(S[74]), pd.Timestamp(S[73]), d) for d in (None, {k: [(S[74], 0.5)] for k in fr}))
-    assert m1 > m0                                                                             # the market it is compared with is paid as well
+        for i in range(71, 80):
+            book.advance(st, S[i], fr, div=div if i >= known_from else {})
+            assert bool(st.get("div")) == (i >= max(known_from, 74))                           # never before the ex-date
+            if i == 73:
+                book.plan(st, S[73], {"S1.CA": 1.0}, False, {}, fr)                            # sold on the ex-day itself: still paid
+        book.advance(st, S[79], fr, div=div)                                                   # the same night again: paid only once
+        return st
+    ontime, late = run(0), run(77)                                                             # the feed often names it days later
+    plain = book.new(S[70])
+    book.plan(plain, S[70], {"S1.CA": 1.0}, True, {}, fr)
+    book.advance(plain, S[73], fr)
+    book.plan(plain, S[73], {"S1.CA": 1.0}, False, {}, fr)
+    book.advance(plain, S[79], fr)
+    got = plain["trades"][0]["n"] * cash * 0.95
+    for st in (ontime, late):
+        assert st["cash"] - plain["cash"] == pytest.approx(got, abs=0.01) and book.summary(st)["div"] == pytest.approx(got, abs=0.01)
+        t = st["trades"][0]
+        assert t["egp"] == pytest.approx(st["cash"] - 5000, abs=0.1) and t["ret"] > plain["trades"][0]["ret"]
+        assert t["ret"] == pytest.approx(t["egp"] / t["paid"] * 100, abs=0.02)
+        assert st["eq"][-1][1] == pytest.approx(st["cash"], abs=0.02) and st["eq"][3][1] - plain["eq"][3][1] == pytest.approx(got, abs=0.02)
+    assert [e[1:3] for e in late["eq"]] == [pytest.approx(e[1:3], abs=0.02) for e in ontime["eq"]]        # late or not, the same account
+    after = book.new(S[73])                                                                     # bought on the ex-day itself: nothing is due
+    book.plan(after, S[73], {"S1.CA": 1.0}, True, {}, fr)
+    book.advance(after, S[75], fr, div=div)
+    assert after["pos"] and not after.get("div")
+    d0, d1 = pd.Timestamp(S[73]), pd.Timestamp(S[74])
+    assert book._market_move(fr, d1, d0, only={k: 0.5 for k in fr}) > 0                         # the market it is compared with is paid as well

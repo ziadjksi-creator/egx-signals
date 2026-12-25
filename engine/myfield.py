@@ -233,10 +233,10 @@ def backfill(st, fdays):
     return st
 
 
-def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None):
+def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None, market=None):
     backfill(st, fdays)
     if fresh_ok and fp:
-        fall = falling(frames)
+        fall = falling(market or frames)      # the lab judged the rule on every stock, not only the followed ones
         pk = pick(fp, nd_preds, steady=prev_top(fdays, day) if fall else None, fall=fall)
         if pk:
             st["today"] = dict(pk, date=day)

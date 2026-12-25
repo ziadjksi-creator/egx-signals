@@ -94,7 +94,7 @@ def test_money_chart_starts_at_zero_and_ends_on_the_card_number():
     days = [str(x.date()) for x in pd.bdate_range("2026-12-01", periods=8)]
     js = f"""const D={json.dumps(days)}.map(d=>Date.parse(d+'T12:00:00Z'));let HIST={{x:1}};
       const mktIdx=()=>new Map(D.map((t,i)=>[t,100+i])),startCap=()=>1000,fundSince=(a,b)=>1;
-      const fills=()=>[{{sym:'AAA',buy:10,q:50,start:'{days[2]}'}}],pxSeries=()=>D.map((t,i)=>[t,10+i*.1]),netAt=(q,b,p)=>q*(p-b),fillEGP=()=>0;
+      const fills=()=>[{{sym:'AAA',buy:10,q:50,start:'{days[2]}'}}],pxSeries=()=>D.map((t,i)=>[t,10+i*.1]),netAt=(q,b,p)=>q*(p-b),openEGP=(x,p)=>netAt(x.q,x.buy,p),fillEGP=()=>0;
       """ + _cut("function moneySeries(", "function moneyChart(") + "const r=moneySeries(1030),z=moneySeries(null);HIST=null;console.log(JSON.stringify({r,z,none:moneySeries(1)}))"
     o = _node(js)
     r = o["r"]

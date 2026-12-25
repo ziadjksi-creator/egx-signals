@@ -239,7 +239,7 @@ def snapshot(sym, df, p, med, idx=None, today=None):
 
 
 def rating_backtest(dfs, skip=(), hold=10, since=None):
-    """Did the technical rating predict anything on EGX? For every stock-day: enter next open, exit at the
+    """Did the technical rating predict anything on EGX? For every stock-day: enter at the next session's average price, exit at the
     close `hold` sessions later; excess = that return minus the same-day average of all stocks (removes market
     moves). Days near impossible price jumps (unadjusted corporate actions) are left out.
     Returns rows per rating label with n, average excess, % beating the day's average and a date-clustered t."""
@@ -252,7 +252,8 @@ def rating_backtest(dfs, skip=(), hold=10, since=None):
         o, c = df["open"].to_numpy(float), df["close"].to_numpy(float)
         n = len(c)
         fwd = np.full(n, np.nan)
-        fwd[:n - hold - 1] = c[hold + 1:] / o[1:n - hold] - 1
+        a = (df["high"].to_numpy(float) + df["low"].to_numpy(float) + c) / 3
+        fwd[:n - hold - 1] = c[hold + 1:] / a[1:n - hold] - 1
         bad = jump_mask(o, c)
         badw = np.convolve(bad.astype(float), np.ones(hold + 2), mode="full")[:n] > 0 if bad.any() else np.zeros(n, bool)
         fwd[badw] = np.nan

@@ -98,6 +98,18 @@ def load_model(path):
         return None
 
 
+def market(frames, gap=False):
+    """The market rule this book was tested with (tools/lab_book.py): the average move of the more traded half (chosen the night
+    before, each stock held to 25% a day), above its own MA-session average. 2.69.0: until then the live book asked the daily
+    list's rule instead (every stock, any move), which says something else on about 6 nights in 100. One True/False per session (gap: how far from its average, in %)."""
+    C = nextday._panel(frames, "close")
+    V = nextday._panel(frames, "volume").reindex(C.index)
+    ok = ((C * V).rolling(20, min_periods=10).mean().rank(axis=1, pct=True) >= LIQ) & (C >= 1)
+    r = (C / C.ffill().shift(1) - 1).where(ok.shift(1).fillna(False).astype(bool)).clip(-0.25, 0.25).mean(axis=1).fillna(0)
+    ix = (1 + r).cumprod()
+    return ix > ix.rolling(MA).mean() if not gap else (ix / ix.rolling(MA).mean() - 1) * 100
+
+
 def eligible(frames):
     """The more traded half of the market on the last bar (20-session traded value), price 1 EGP or more."""
     C, V = nextday._panel(frames, "close"), nextday._panel(frames, "volume")
@@ -204,7 +216,7 @@ def _trade_day(st, d, frames, slip):
         got += p.get("div", 0)                       # already in the cash since its ex-date
         st["pos"].remove(p)
         st["trades"].append({"s": p["s"], "in": p["in"], "out": day, "buy": round(p["buy"], 3), "sell": round(b[0] * (1 - slip), 3),
-                             "n": p["n"], "slip": [p.get("slip"), _seen(st, day, p["s"], b[0], -1)], "ret": round((got / p["paid"] - 1) * 100, 2), "egp": round(got - p["paid"], 1), "why": why})
+                             "n": p["n"], "paid": round(p["paid"], 2), "div": p.get("div", 0), "slip": [p.get("slip"), _seen(st, day, p["s"], b[0], -1)], "ret": round((got / p["paid"] - 1) * 100, 2), "egp": round(got - p["paid"], 1), "why": why})
     val = _value(st)
     for x in plan.get("buy") or []:
         if len(st["pos"]) >= K:
@@ -231,35 +243,56 @@ def sessions(frames, min_stocks=20):
     return n.index[n >= min(min_stocks, max(1, len(frames) // 2))].sort_values()
 
 
-def _paid(div, s, d, prev):
-    """Cash per share (after tax) of the dividends that went ex after `prev` and up to `d`: whoever held it over that night is paid."""
-    lo, hi = "" if prev is None else str(prev.date()), str(d.date())
-    return sum(float(a) for x, a in (div or {}).get(s) or [] if lo < str(x)[:10] <= hi) * (1 - DIV_TAX) if prev is not None else 0.0
-
-
-def _market_move(frames, d, prev, div=None):
-    """The average move of the more traded half between two sessions (what was liquid the night before), dividends included."""
+def _market_move(frames, d, prev, only=None):
+    """The average move of the more traded half between two sessions (what was liquid the night before). only: {stock: cash per
+    share}: what those dividends add to that average instead."""
     v, r = {}, {}
     for s, f in frames.items():
         g = f.loc[:prev]
         if len(g) < 11 or d not in f.index or g.index[-1] != prev:
             continue
         v[s] = float((g["close"] * g["volume"]).iloc[-20:].mean())
-        r[s] = float((f.at[d, "close"] + _paid(div, s, d, prev)) / g["close"].iloc[-1] - 1)
+        r[s] = float(f.at[d, "close"] / g["close"].iloc[-1] - 1) if only is None else only.get(s, 0.0) / float(g["close"].iloc[-1])
     if len(v) < 4:
         return 0.0
     q = pd.Series(v).rank(pct=True)
     return float(np.mean([max(-0.25, min(0.25, r[s])) for s in q.index[q >= LIQ]]))
 
 
-def _dividends(st, d, prev, div):
-    """A share held over the night before its ex-date is paid: the fall of that morning is not a loss."""
-    for p in st["pos"]:
-        a = _paid(div, p["s"], d, prev) * p["n"]
-        if a > 0:
-            st["cash"] += a
-            p["div"] = round(p.get("div", 0) + a, 2)
-            st["div"] = round(st.get("div", 0) + a, 2)
+def _dividends(st, S, frames, div, back=20):
+    """A share held over the night before its ex-date is paid: the fall of that morning is not a loss. The feed names a dividend up to
+    a few days after its ex-date, so every night the last `back` sessions are asked again and each dividend is paid once, back
+    from its own ex-date: to what is held, to what was sold since, and to the market it is compared with."""
+    S = [x for x in S if x <= pd.Timestamp(st["last"])][-back - 1:]
+    if not div or len(S) < 2:
+        return
+    lo, seen, late = str(S[0].date()), st.setdefault("dvd", []), {}
+    for s, v in div.items():
+        for x, a in v:
+            x, a = str(x)[:10], float(a) * (1 - DIV_TAX)
+            if not (lo < x <= st["last"] and x > st["start"] and a > 0):
+                continue
+            if any(k.split("|")[0] == s and abs((pd.Timestamp(k.split("|")[1]) - pd.Timestamp(x)).days) <= 7 for k in seen):
+                continue                                      # paid already (the feed sometimes moves a date by a day or two)
+            seen.append(f"{s}|{x}")
+            late.setdefault(x, {})[s] = a
+            for p in [p for p in st["pos"] if p["s"] == s and p["in"] < x] + [t for t in st["trades"] if t["s"] == s and t["in"] < x <= t["out"]]:
+                got = a * p["n"]
+                st["cash"] += got
+                st["div"], p["div"] = round(st.get("div", 0) + got, 2), round(p.get("div", 0) + got, 2)
+                if "ret" in p:                                # sold already: its result is corrected
+                    p["egp"] = round(p["egp"] + got, 1)
+                    p["ret"] = round(p["egp"] / p["paid"] * 100, 2)
+                for e in st["eq"]:
+                    if e[0] >= x:
+                        e[1] = round(e[1] + got, 2)
+    for x, cash in late.items():
+        i = next(i for i, d in enumerate(S) if str(d.date()) >= x)
+        add = 1 + _market_move(frames, S[i], S[i - 1], only=cash)
+        for e in st["eq"]:
+            if e[0] >= x:
+                e[2] = round(e[2] * add, 6)
+    st["dvd"] = seen[-300:]
 
 
 def advance(st, day, frames, slip=costs.SLIPPAGE_PCT / 100, div=None):
@@ -269,7 +302,6 @@ def advance(st, day, frames, slip=costs.SLIPPAGE_PCT / 100, div=None):
     prev = idx.get(st["last"])
     _rescale(st, frames)
     for x in S[(S > pd.Timestamp(st["last"])) & (S <= pd.Timestamp(day))]:
-        _dividends(st, x, prev, div)
         _trade_day(st, x, frames, slip)
         for p in st["pos"]:
             b = _bar(frames, p["s"], x)
@@ -277,9 +309,10 @@ def advance(st, day, frames, slip=costs.SLIPPAGE_PCT / 100, div=None):
                 p["px"], p["ref"] = b[2], [str(x.date()), b[2]]
         ds, last = str(x.date()), (st["eq"][-1] if st["eq"] else [st["start"], st["cap"], 1.0, 1.0])
         fund = last[3] * float(1 + overfit.cash_monthly([ds[:7]]).iloc[0]) ** ((x - pd.Timestamp(last[0])).days / 30.4)
-        mk = last[2] * (1 + (_market_move(frames, x, prev, div) if prev is not None else 0.0))
+        mk = last[2] * (1 + (_market_move(frames, x, prev) if prev is not None else 0.0))
         st["eq"].append([ds, round(_value(st), 2), round(mk, 6), round(fund, 6)])
         st["last"], prev = ds, x
+    _dividends(st, S, frames, div)
     return st
 
 
@@ -354,7 +387,8 @@ def update(st, day, frames, model, on, fresh=None, X=None, div=None):
             P = st["plan"]
             # with the market rule off nothing is bought; the names at the top are shown as information only
             see = P["buy"] or [{"s": s, "r": rk[s], "lim": None} for s in sorted(top, key=lambda s: -rk[s])[:5]]
-            st["tonight"] = {"date": day, "on": bool(on), "of": len(rk), "sell": P["sell"],
+            away = float(market(fresh, gap=True).iloc[-1])
+            st["tonight"] = {"date": day, "on": bool(on), "ma_pct": round(away, 1) if away == away else None, "of": len(rk), "sell": P["sell"],
                              "free": max(0, K - len(st["pos"]) + len(P["sell"])),
                              # the whole top tenth and everyone's place, for a person whose holdings differ from the paper account's
                              "lead": [{"s": s, "px": round(float(C[s]), 3), "max": round(float(C[s]) * (1 + min(GAP, 0.9 * (lm.get(s) or 0.10))), 3)}

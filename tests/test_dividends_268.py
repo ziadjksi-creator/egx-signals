@@ -28,5 +28,5 @@ def test_dividend_note_speaks_only_when_it_matters():
 def test_listed_dividend_tax_is_the_same_everywhere():
     from engine import book
     assert "const DIV_TAX=0.05;" in HTML and book.DIV_TAX == 0.05
-    assert "div=data.DIVIDENDS" in (ROOT / "run.py").read_text(encoding="utf-8")
+    assert "div=_keep_feed(data.DIVIDENDS, divs_, since_)" in (ROOT / "run.py").read_text(encoding="utf-8")
     assert "divNote(x.s,x.px)" in HTML and "S.div>0" in HTML

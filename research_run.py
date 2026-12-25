@@ -1023,19 +1023,22 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     sig_bench = None
     try:   # what one signal of the system's own list returns on average (unseen years, before costs): the yardstick
         # for the all-signals paper book, split by days the market gate was closed or open
+        from engine import fair as fair_
+        S_f = fair_.stocks_at_fair(stocks, mkt, strategy.FEE_PCT_PER_SIDE)      # 2.69.0: bought like the paper book buys, at the session's average
         g_all, g_closed, g_open = [], [], []
         for t, lst in C["cands"].items():
             reg, br = mkt["regime"].get(t, "unknown"), mkt["breadth"].get(t, np.nan)
             shut = bool(reg == "bear" and br < knowledge.GATE_BREADTH)
             for cand in lst:
-                st = stocks[cand[1]]
-                g = float(st["ret"][cand[2]]) + 2 * strategy.FEE_PCT_PER_SIDE
+                g = float(S_f[cand[1]]["ret"][cand[2]]) + 2 * strategy.FEE_PCT_PER_SIDE
+                if g != g:
+                    continue
                 g_all.append(g)
                 (g_closed if shut else g_open).append(g)
         avg = lambda v: round(float(np.mean(v)), 3) if v else None
         # a win = positive after Thndr's real round trip on 5,000 EGP (0.47%), the cost the user pays
         win = lambda v: round(float(np.mean(np.asarray(v) > 2 * costs.real_side_pct())) * 100, 1) if v else None
-        sig_bench = {"n": len(g_all), "avg_gross_pct": avg(g_all), "win_pct": win(g_all),
+        sig_bench = {"n": len(g_all), "fair": 1, "avg_gross_pct": avg(g_all), "win_pct": win(g_all),
                      "gate_closed": {"n": len(g_closed), "avg_gross_pct": avg(g_closed)},
                      "gate_open": {"n": len(g_open), "avg_gross_pct": avg(g_open)}}
     except Exception as e:  # noqa: BLE001

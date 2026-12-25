@@ -54,6 +54,7 @@ def study(stocks, mkt, kb):
     chase = []
     for si, st in enumerate(stocks):
         o, c = st["open"], st["close"]
+        a = (st["high"] + st["low"] + c) / 3      # 2.69.0: bought at the next session's average price, not at the feed's open
         n = len(c)
         dates = st["dates"]
         liq = mkt["liq"][st["sym"]].reindex(dates).to_numpy(float)
@@ -81,8 +82,8 @@ def study(stocks, mkt, kb):
                 for h in HOLDS:
                     if t + h < n and badc[t + h + 1] - badc[t + 1] == 0:
                         rec[f"close_{h}"] = c[t + h] / c[t] - 1 - COST
-                        rec[f"open_{h}"] = c[t + h] / o[t + 1] - 1 - COST if o[t + 1] > 0 else np.nan
-                        rec["next_gap"] = o[t + 1] / c[t] - 1 if o[t + 1] > 0 else np.nan
+                        rec[f"open_{h}"] = c[t + h] / a[t + 1] - 1 - COST if a[t + 1] > 0 else np.nan
+                        rec["next_gap"] = a[t + 1] / c[t] - 1 if a[t + 1] > 0 else np.nan
                 chase.append(rec)
     df = pd.DataFrame(rows)
     base_fwd = {h: {d: float(np.mean(v)) for d, v in fwd[h].items() if v} for h in HOLDS}
@@ -131,8 +132,8 @@ def study(stocks, mkt, kb):
     for _, rw in best.iterrows():
         st = stocks[int(rw["si"])]
         t = int(rw["t"])
-        if t + 5 < len(st["close"]) and st["open"][t + 1] > 0:
-            top_next.append(st["close"][t + 5] / st["open"][t + 1] - 1 - COST)
+        if t + 5 < len(st["close"]) and st["low"][t + 1] > 0:
+            top_next.append(st["close"][t + 5] / ((st["high"][t + 1] + st["low"][t + 1] + st["close"][t + 1]) / 3) - 1 - COST)
 
     # 4. the latest session
     last = df["d"].max()

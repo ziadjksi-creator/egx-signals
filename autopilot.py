@@ -23,7 +23,7 @@ import sys
 
 import numpy as np
 
-from engine import employee, employee_life, agency, data
+from engine import employee, employee_life, agency, data, fair
 from engine import safejson
 from engine import journal as jr
 
@@ -84,7 +84,7 @@ def repair(problems):
     if any(p["fix"] == "cache" for p in problems) and os.path.isdir(CACHE):
         cut = dt.datetime.now().timestamp() - STALE_CACHE_DAYS * 86400
         dropped = 0
-        for f in glob.glob(os.path.join(CACHE, "*.json")):
+        for f in glob.glob(os.path.join(CACHE, "*.csv.gz")):
             if os.path.basename(f).startswith("_"):
                 continue
             try:
@@ -139,7 +139,8 @@ def _library():
 def event_study(rows, dfs):
     """What a stock actually did after each kind of news, measured against the market the same days.
 
-    Entry is the next open after the headline, so it is a result the user could have had. The market leg is
+    Entry is the average price of the session after the headline (2.69.0: the feed's open is yesterday's close on most days, a price
+    from before the news), so it is a result the user could have had. The market leg is
     the equal-weight average of every stock that day, which takes the whole market's move out."""
     if not dfs:
         return {"events": [], "note": "مفيش أسعار"}
@@ -147,7 +148,7 @@ def event_study(rows, dfs):
     for h in HOLDS:
         rets = {}
         for df in dfs.values():
-            o, c = df["open"].to_numpy(float), df["close"].to_numpy(float)
+            o, c = fair.price(df).to_numpy(float), df["close"].to_numpy(float)
             for i in range(len(df) - h - 1):
                 if o[i + 1] > 0:
                     rets.setdefault(df.index[i].date(), []).append(c[i + h] / o[i + 1] - 1)
@@ -167,9 +168,9 @@ def event_study(rows, dfs):
             continue
         i = idx[0]
         for h in HOLDS:
-            if i + h >= len(df) or df["open"].iloc[i + 1 if i + 1 < len(df) else i] <= 0:
+            if i + h >= len(df):
                 continue
-            entry = float(df["open"].iloc[i + 1]) if i + 1 < len(df) else None
+            entry = float(fair.price(df.iloc[i + 1:i + 2]).iloc[0])
             if not entry:
                 continue
             ret = float(df["close"].iloc[i + h]) / entry - 1

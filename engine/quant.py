@@ -82,11 +82,12 @@ def obs(idea, dfs, min_len=260):
         c = d["close"].to_numpy(float)
         o = d["open"].to_numpy(float) if "open" in d else c
         lo = d["low"].to_numpy(float) if "low" in d else c
+        av = (d["high"].to_numpy(float) + lo + c) / 3 if "high" in d and "low" in d else o   # 2.69.0: what a buyer can really pay
         n = len(c)
         f = np.full(n, np.nan)
         f[:-h] = c[h:] / c[:-h] - 1
         eo = np.full(n, np.nan)
-        eo[:-h] = c[h:] / o[1:n - h + 1] - 1
+        eo[:-h] = c[h:] / av[1:n - h + 1] - 1
         ec = np.full(n, np.nan)
         ec[:-(h + 1)] = c[h + 1:] / c[1:n - h] - 1                  # bought at the next close, held h sessions
         gap = np.full(n, np.nan)
@@ -236,8 +237,8 @@ def entry(p, dfs):
     hit = O["hit"]
     cost = shadia.COST_PCT
     ways = []
-    for name, x, sel in (("من فتح اليوم اللي بعده", O["e_open"], hit),
-                         ("من الفتح ومن غير الأيام اللي بتفتح أعلى 1.5% (زي دفتر الأفكار)", O["e_open"], hit & ~O["skip"]),
+    for name, x, sel in (("من متوسط سعر اليوم اللي بعده", O["e_open"], hit),
+                         ("من متوسط السعر ومن غير الأيام اللي بتفتح أعلى 1.5% (زي دفتر الأفكار)", O["e_open"], hit & ~O["skip"]),
                          ("من إغلاق اليوم اللي بعده", O["e_close"], hit),
                          ("بأمر محدد على سعر إغلاق يوم الإشارة", O["e_limit"], hit & O["filled"])):
         v = x[sel]

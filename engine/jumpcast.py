@@ -226,8 +226,9 @@ def odd_move(r1_pct, limit=DAY_LIMIT_PCT):
             "على السهم (زي حق اكتتاب أو توزيع أسهم) مش حركة حقيقية، والنموذج ممكن يكون اتلخبط بيها.")
 
 
-def today(model, frames, rep, day):
-    """Tonight's list: the TOP stocks with the highest calibrated chance of a 5%+ jump next session."""
+def today(model, frames, rep, day, only=None):
+    """Tonight's list: the TOP stocks with the highest calibrated chance of a 5%+ jump next session. frames: the whole market, as the
+    model was trained; only: the stocks the page follows."""
     X = features(frames)
     if X.empty:
         return []
@@ -235,6 +236,8 @@ def today(model, frames, rep, day):
     if str(pd.Timestamp(last).date()) != day:
         return []
     T = X.xs(last, level="date").dropna(subset=["r1"])
+    if only is not None:
+        T = T[T.index.isin(only)]
     if T.empty:
         return []
     p = model.predict_proba(T[FEATS])[:, 1]

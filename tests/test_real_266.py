@@ -26,7 +26,7 @@ def _run(on=True, rm=None, fills=(), cap=5000, px=None, extra="", hold_days=8):
          "tonight": {"date": "2026-12-24", "on": on, "lead": lead, "rk": {"AAA.CA": 1, "BBB.CA": .98, "CCC.CA": .95, "LOW.CA": .2, "MID.CA": .7}}}
     js = f"""const mem={{rm:{json.dumps(json.dumps(rm)) if rm else 'null'},cap:{cap}}};const store={{get:(k,d)=>mem[k]==null?d:mem[k],set:(k,v)=>mem[k]=v}};
       let F={json.dumps(list(fills))};const PX={json.dumps(px or {})},BOOK={json.dumps(B)},DATA={{bar_date:'2026-12-24'}},bookLoad=()=>0,fills=()=>F;
-      const startCap=()=>+store.get('cap',5000),netAt=(q,b,s)=>q*(s-b)-6-.0035*q*b,realised=()=>F.filter(x=>x.sell>0).reduce((a,x)=>a+netAt(x.q,x.buy,x.sell),0);
+      const startCap=()=>+store.get('cap',5000),netAt=(q,b,s)=>q*(s-b)-6-.0035*q*b,openEGP=(x,p)=>netAt(x.q,x.buy,p),realised=()=>F.filter(x=>x.sell>0).reduce((a,x)=>a+netAt(x.q,x.buy,x.sell),0);
       const livePrice=(s,d)=>PX[s]||d,cairoParts=()=>({{date:'2026-12-25'}}),nextTD=()=>'2026-12-27',tdBetween=()=>{hold_days}+1,L=v=>v,num=v=>Math.round(v);
       {code}
       const S=rmState();{extra or "console.log(JSON.stringify(S,(k,v)=>k==='B'||k==='R'||k==='T'?undefined:v instanceof Set?[...v]:v))"}"""

@@ -365,7 +365,7 @@ def add_tree(model, rep, X, s1, fee_rt_pct=0.67):
     return model, rep
 
 
-def today(model, frames, rep, day=None, X=None, tree=None):
+def today(model, frames, rep, day=None, X=None, tree=None, only=None):
     """Tonight's prediction for every liquid stock: calibrated P(beat the market) and P(close up) tomorrow."""
     X = features(frames) if X is None else X
     if X.empty or not model or "beat" not in model:
@@ -402,6 +402,8 @@ def today(model, frames, rep, day=None, X=None, tree=None):
         if pd.notna(row.get("tier")):
             x["lim"] = int(round(float(row["tier"]) * 100))
         out.append(x)
+    if only is not None:       # ranked inside the whole market, shown for the stocks the page follows
+        out = [x for x in out if x["s"] in only]
     out.sort(key=lambda x: -x["beat"])
     for i, x in enumerate(out):
         x["rank"] = i + 1

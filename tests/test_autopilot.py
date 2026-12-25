@@ -66,7 +66,7 @@ def test_check_ignores_harmless_source_notes(sandbox):
 # ---------- repair ----------
 def test_repair_drops_only_old_cache_files(sandbox):
     cache = sandbox / ".cache" / "prices"
-    old, new, meta = cache / "OLD.json", cache / "NEW.json", cache / "_meta.json"
+    old, new, meta = cache / "OLD_CA.csv.gz", cache / "NEW_CA.csv.gz", cache / "_meta.csv.gz"      # the names engine/data.py really writes
     for f in (old, new, meta):
         f.write_text("{}")
     past = dt.datetime.now().timestamp() - (ap.STALE_CACHE_DAYS + 5) * 86400

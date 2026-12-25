@@ -1,6 +1,8 @@
 """Paper-trading journal: every FINAL executive decision is recorded, then followed with real prices
-using exactly the backtest's rules: enter at the next open unless it opens above entry_max,
-exit at the stop or target (a gap through either fills at the open) or after 10 sessions."""
+using the plan the card gives: a limit order up to entry_max for the next session, filled at that session's average price
+(at entry_max if the average was above it), cancelled if the price never came down to entry_max; then exit at the stop or
+target (a gap through either fills at the open) or after 10 sessions. 2.69.0: until then the fill was the feed's open, which is
+yesterday's close on about 4 days in 5 (engine/fair.py), a price nobody could still get."""
 import math
 import datetime as dt
 import pandas as pd
@@ -24,7 +26,7 @@ def set_calendar(cal):
 MAX_HOLD = 10
 MAX_POS = 2
 REASON_AR = {"target": "وصل الهدف", "stop": "ضرب وقف الخسارة", "timeout": "عدّى 10 جلسات من غير هدف أو وقف",
-             "skipped": "فتح فوق حد الدخول، الصفقة اتلغت"}
+             "skipped": "السعر فضل فوق حد الدخول طول الجلسة، الصفقة اتلغت"}
 CLOSED = ("win", "loss", "skipped")
 
 
@@ -85,6 +87,16 @@ def _close(pos, date, px, reason, k, fee):
     return reason
 
 
+def reprice(pos, df):
+    """A paper trade booked before 2.69.0 at the feed's open is followed again from its signal, once, at a price a person could get."""
+    if pos.get("fp") or pos["status"] == "pending" or df is None or df.empty or df.index[0] > pd.Timestamp(pos["signal_date"]):
+        return
+    for k in ("entry_date", "entry_price", "exit_date", "exit_price", "exit_reason", "ret", "days", "cost_pct", "last_price",
+              "unrealized_pct", "due_today", "stop_price", "target_price"):
+        pos.pop(k, None)
+    pos["status"] = "pending"
+
+
 def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
     """Update one position from daily bars. Returns the exit reason if the position closed on this update.
     final_bar=False means the last bar is today's unfinished session: stop/target touches count (they really
@@ -97,14 +109,15 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
     after = after[after[["open", "high", "low", "close"]].notna().all(axis=1) & (after["open"] > 0)]   # no bad bars
     if after.empty:
         return None
-    o, h, l, c = (after[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close"))
+    o, h, l, c = (after[k].to_numpy(dtype=float, copy=True) for k in ("open", "high", "low", "close"))
     # pending AND open: the entry bar is re-read every run, so an entry first seen on the delayed live bar
     # is corrected once the official daily bar arrives
     if pos["status"] in ("pending", "open"):
-        if o[0] > pos["entry_max"]:
-            pos.update(status="skipped", entry_date=str(after.index[0].date()), exit_reason="skipped")
+        if min(o[0], l[0]) > pos["entry_max"]:
+            pos.update(status="skipped", entry_date=str(after.index[0].date()), exit_reason="skipped", fp=1)
             return "skipped"
-        pos.update(status="open", entry_date=str(after.index[0].date()), entry_price=round(float(o[0]), 4))
+        o[0] = min((h[0] + l[0] + c[0]) / 3, pos["entry_max"])
+        pos.update(status="open", entry_date=str(after.index[0].date()), entry_price=round(float(o[0]), 4), fp=1)
     mh = int(pos.get("max_hold") or MAX_HOLD)   # a book can hold shorter (the momentum-burst test: 3 sessions)
     entry = pos["entry_price"]
     stop, target = entry * (1 - pos["risk_pct"] / 100), entry * (1 + pos["gain_pct"] / 100)
@@ -234,7 +247,7 @@ def alerts(journal, session, bar_date, now_ms):
         body = {"target": f"وصل الهدف عند {_f(x['price'])}{res}. لو ما حطيتش أمر بيع عند الهدف، بيع دلوقتي.",
                 "stop": f"ضرب وقف الخسارة عند {_f(x['price'])}{res}. بيع دلوقتي عشان الخسارة ما تكبرش.",
                 "timeout": f"عدّى 10 جلسات من غير هدف أو وقف{res}. بيع حسب الخطة.",
-                "skipped": "فتح فوق حد الدخول. متشتريش، الصفقة اتلغت."}
+                "skipped": "السعر فضل فوق حد الدخول طول الجلسة. متشتريش، الصفقة اتلغت."}
         reason = next((p.get("exit_reason") for p in journal["positions"] if p["id"] == x["id"]), "")
         out.append({"id": "exit:" + x["id"], "type": "exit", "symbol": x["symbol"], "at": 0,
                     "title": ("اتلغت صفقة: " if x["status"] == "skipped" else "اخرج من: ") + sym,

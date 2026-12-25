@@ -500,7 +500,8 @@ def drift(X, h, before):
     stocks they would all rise), so the map keeps only each score's edge over the year's average."""
     rc = _ret_col(h)
     d = X.index.get_level_values("date")
-    w = X.loc[(d < before - pd.Timedelta(days=10)) & (d >= before - pd.Timedelta(days=3 * 365)), rc].dropna().to_numpy()
+    # only moves already over by then: 20 sessions are about 28 days (2.69.0; it was 10 days for every horizon)
+    w = X.loc[(d < before - pd.Timedelta(days=max(10, round(1.5 * h)))) & (d >= before - pd.Timedelta(days=3 * 365)), rc].dropna().to_numpy()
     if len(w) < 1000:
         return None
     return round(float(np.clip(w, *np.percentile(w, [1, 99])).mean()), 5)
@@ -627,6 +628,12 @@ def _metrics(te, h, fee_rt_pct):
     }
 
 
+def _until(p, ends):
+    """A judged year's rows up to the last night whose outcome was known before the next year began."""
+    d = p.index.get_level_values("date")
+    return p[d <= ends[int(d.year.min())]]
+
+
 def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, flow=False, keep=None, cfg=None):
     """Walk-forward for both horizons and both learners. Returns (model, report). cfg: the training setup (CFG)."""
     X = nextday.features(frames) if X is None else X
@@ -641,6 +648,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
     if not years:
         return model, rep
     base = _CFG
+    ud_ = np.sort(dates.unique())
     day_oos = {}
     s1_all = {}   # 2.33.0: the next-day model's out-of-sample score of every judged and warm-up year, by learner
     for h in HORIZONS:
@@ -651,7 +659,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
         ch1 = (rep["horizons"].get("1") or {}).get("chosen")
         for kind in (kinds or tuple(_CFG.get("kinds") or ("lin", "gbm"))):
             bk = kind if kind in s1_all else ch1   # 2.53.0: the 5-session model blends with the served next-day model
-            parts, prev_map = [], None
+            parts, prev_map, ends = [], None, {}
             for yr in [years[0] - 1] + years:
                 start = pd.Timestamp(f"{yr}-01-01")
                 m = _train(X, h, start, kind)
@@ -661,6 +669,9 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
                 if te.empty:
                     continue
                 s = predict(m, te[cols(_FLOW)].to_numpy())
+                # 2.69.0: what this year teaches the next one stops at the last night whose outcome was known when it began
+                nx = int(np.searchsorted(ud_, np.datetime64(f"{yr + 1}-01-01")))
+                ends[yr] = ud_[max(nx - h - 1, 0)] if nx < len(ud_) else ud_[-1]
                 if h == 1:
                     s1_all.setdefault(kind, []).append(pd.Series(s, index=te.index))
                 elif h == 5 and _CFG.get("blend1") and s1_all.get(bk):
@@ -671,7 +682,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
                     zt = (BIG / 100) / (te["sig"].to_numpy() * math.sqrt(h))
                     big_prior = float((trn[rc] >= BIG / 100).mean())
                     pct = day_pct(s, te.index.get_level_values("date"))
-                    prior = [p_ for p_ in parts if p_.index.get_level_values("date").year.min() >= yr - EDGE_YEARS]
+                    prior = [_until(p_, ends) for p_ in parts if p_.index.get_level_values("date").year.min() >= yr - EDGE_YEARS]
                     ed = fit_edge(pd.concat(prior)[["pct", rc]] if prior else None, rc)
                     dr = drift(X, h, start)
                     avg_r = apply_edge(ed, pct, dr) if ed else mean_ret(prev_map, s, dr)
@@ -682,7 +693,8 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
                         up = edge_up(ed, pct)
                     parts.append(te.assign(score=s, pct=pct, **_sel(qs), p_up=up, avg_z=mean_z(prev_map, s), avg_r=avg_r, base_prior=float((trn[rc] > 0).mean()),
                                            p_big=p_above(qs, zt), big_prior=big_prior))
-                prev_map = fit_map(s, te[f"z{h}"].to_numpy(), te[rc].to_numpy())
+                kn = np.asarray(te.index.get_level_values("date") <= ends[yr])
+                prev_map = fit_map(s[kn], te[f"z{h}"].to_numpy()[kn], te[rc].to_numpy()[kn])
             if not parts:
                 continue
             oos = pd.concat(parts)
@@ -696,7 +708,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
             if best is None or met["ic_mean"] > hrep[best]["ic_mean"]:
                 best = kind
             hrep[kind]["_map"] = prev_map
-            last = [p_ for p_ in parts if p_.index.get_level_values("date").year.min() > years[-1] - EDGE_YEARS]
+            last = [_until(p_, ends) for p_ in parts if p_.index.get_level_values("date").year.min() > years[-1] - EDGE_YEARS]
             hrep[kind]["_edge"] = fit_edge(pd.concat(last)[["pct", rc]] if last else None, rc)
             hrep[kind]["_res"] = fit_res(pd.concat(last)[["pct", rc, "avg_r", "sig"]] if last else None, rc, h)
         if best is None:
@@ -765,7 +777,7 @@ def gap_next(rank):
     return next((g for r, g in GAP_NEXT if rank <= r), 0.0)
 
 
-def today(model, frames, rep=None, day=None, X=None, prices=None):
+def today(model, frames, rep=None, day=None, X=None, prices=None, only=None):
     """Tonight's numbers for every liquid stock: per horizon the centre, 80% and 50% ranges (in %, and as prices),
     the chance of a rise, and the record's real coverage next to them."""
     if not model or not model.get("horizons"):
@@ -834,7 +846,7 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
         for i, s in enumerate(T.index):
             if why[i]:
                 out[s]["why"] = why[i]
-    res = [x for x in out.values() if "h5" in x or "h1" in x]
+    res = [x for x in out.values() if ("h5" in x or "h1" in x) and (only is None or x["s"] in only)]
     res.sort(key=lambda x: (-(x.get("h5", {}).get("score", -9)), -(x.get("h5", {}).get("avg", -99))))
     for i, x in enumerate(res):
         x["rank"] = i + 1
@@ -1010,7 +1022,7 @@ def summary(rep):
         best = dict(r.get(ch) or {})
         yrs = best.pop("years", None)
         best.pop("big_rel", None)
-        out[h] = {"chosen": ch, **best, "ic_by_model": {k: (r.get(k) or {}).get("ic_mean") for k in ("lin", "gbm")}, "years": yrs}
+        out[h] = {"chosen": ch, **best, "ic_by_model": {k: (r.get(k) or {}).get("ic_mean") for k in ("lin", "gbm", "lgbm") if k in r}, "years": yrs}
     return out
 
 
