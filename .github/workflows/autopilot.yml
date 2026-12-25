@@ -16,7 +16,7 @@ jobs:
         with: { ref: main }   # 2.69.1: a run that waited in the queue must not start from the older files that were there when it was asked for
       - name: Take the latest employee file (a study round may have changed it)
         run: git fetch -q origin main && git checkout -q origin/main -- docs/employee.json || true
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with: { python-version: '3.12' }
       - name: Last good prices
         uses: actions/cache@v4
