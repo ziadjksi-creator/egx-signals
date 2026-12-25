@@ -32,3 +32,8 @@ def test_peer_box_is_information_only():
 
 def test_chat_tickers_link_to_the_stock():
     assert "symB(t+'.CA',1):m" in H
+
+
+def test_stock_link_opens_the_stock():
+    assert "new URLSearchParams(location.search).get('s')" in H
+    assert 'data-share="${esc(tk(s))}"' in H and "'?s='+b.dataset.share" in H

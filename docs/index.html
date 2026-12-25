@@ -1030,8 +1030,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.58.0", "كل سهم بيتداس عليه بيفتح صفحته: أسهم برا الـ169 بتفتح صفحة مختصرة، صفوف السوق كلها بتتداس، الرموز في القوايم والجداول والشات بقت زراير. جديد في صفحة السهم: السهم وسط قطاعه وسنته (معلومة بس). شاشة السوق فيها شريط أقسام."], ["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"]];
-const UI_VERSION='2.58.0';
+const CHANGES=[["2.58.1", "زرار «لينك السهم» في صفحة السهم، واللينك بيفتح السهم على طول. شريط أقسام السوق اتظبط."], ["2.58.0", "كل سهم بيتداس عليه بيفتح صفحته: أسهم برا الـ169 بتفتح صفحة مختصرة، صفوف السوق كلها بتتداس، الرموز في القوايم والجداول والشات بقت زراير. جديد في صفحة السهم: السهم وسط قطاعه وسنته (معلومة بس). شاشة السوق فيها شريط أقسام."], ["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"]];
+const UI_VERSION='2.58.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -2907,7 +2907,7 @@ function renderMom(){
 /* ---------- market ---------- */
 /* 2.58.0: the market screen is a long page of 12 boxes; a row of short chips at the top jumps to each one. */
 function mSecBar(){const nav=$('msec'),v=$('v-mkt');if(!nav||!v)return;const hs=[...v.querySelectorAll('#market h2,#mpro h2')];
-  nav.innerHTML=hs.map((h,i)=>{if(!h.id)h.id='msh'+i;const t=h.textContent.replace(/[؟?]/g,'').replace(/من \d+ (ساعة|ساعات|دقيقة|دقايق).*/,'').trim().replace(/^(\S+)\s+(.*)$/u,(m,a,b)=>b.length>22?a+' '+b.split(' ').slice(0,3).join(' '):m);return `<button type="button" data-msj="${h.id}">${esc(t)}</button>`}).join('')}
+  nav.innerHTML=hs.map((h,i)=>{if(!h.id)h.id='msh'+i;const t=h.textContent.replace(/[؟?]/g,'').replace(/^(\p{Extended_Pictographic}\uFE0F?)(?=\S)/u,'$1 ').replace(/من \d+ (ساعة|ساعات|دقيقة|دقايق).*/,'').trim().replace(/^(\S+)\s+(.*)$/u,(m,a,b)=>b.length>22?a+' '+b.split(' ').slice(0,3).join(' '):m);return `<button type="button" data-msj="${h.id}">${esc(t)}</button>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-msj]');if(!b)return;const t=$(b.dataset.msj);if(t){buzz();t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
 function renderMarket(){
   const M=DATA.market||{},RG={bull:['صاعد','up'],neutral:['محايد',''],bear:['هابط','dn']}[DATA.regime]||['—',''];
@@ -3516,6 +3516,9 @@ if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e
    open nothing (results dates, news, the journal). Now it opens a short sheet with what is really known about it:
    the company figures TradingView gives (universe.json), its last price if the feed has one, and its own news. No
    indicators and no forecast, and the sheet says so. */
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-share]');if(!b)return;const u=location.origin+location.pathname+'?s='+b.dataset.share;
+  const ok=()=>toast('اتنسخ لينك '+b.dataset.share+': لما تفتحه بيفتح صفحة السهم على طول');
+  try{if(navigator.share){navigator.share({title:b.dataset.share,url:u}).catch(()=>{});return}navigator.clipboard.writeText(u).then(ok,()=>toast(u))}catch(_){toast(u)}});   // 2.58.1
 function liteStock(s){const pr=((UNI&&UNI.profiles)||{})[s]||{},q=Q(s),nm=arName(s),en=name(s);
   const nw=((NEWS&&NEWS.items)||[]).filter(h=>h.s===s).slice(0,5);
   if(!pr.description&&!nm&&!q&&!nw.length){toast('مفيش بيانات عن السهم ده');return}
@@ -3547,7 +3550,7 @@ function peerBox(s,S){if(!S||!STK||!STK.stocks)return '';const P=(UNI&&UNI.profi
   const rw=(a,b)=>rows.push(`<div class="row"><span>${a}</span><b>${b}</b></div>`);
   if(r20)rw(`ترتيبه وسط ${esc(secN)} على شهر`,`${L(r20[0])} من ${L(r20[1])} (${L(sgp(S.ch20,1))})`);
   if(r60)rw('وعلى 3 شهور',`${L(r60[0])} من ${L(r60[1])} (${L(sgp(S.ch60,1))})`);
-  if(pos!=null)rw('مكانه بين أقل وأعلى سعر في السنة',`<span class="rgbar" role="img" aria-label="${L(pos)} من 100"><i style="left:${Math.max(0,Math.min(100,pos))}%"></i></span> ${L(pos)} من 100`);
+  if(pos!=null)rw('مكانه بين أقل وأعلى سعر في السنة',`<span class="rgbar" role="img" aria-label="${pos} من 100"><i style="left:${Math.max(0,Math.min(100,pos))}%"></i></span> ${L(pos)} من 100`);
   if(D&&D.dd<-1)rw('أكبر نزول في السنة',`${L(sgp(D.dd,1))} في ${L(D.days)} يوم، ${D.rec!=null?'ورجع لمكانه بعد '+L(D.rec)+' يوم':'ولسه مرجعش لمكانه'}`);
   if(D&&D.now<-0.5)rw('بعيد عن أعلى سعر في السنة',L(sgp(D.now,1)));
   if(!rows.length)return '';
@@ -3587,7 +3590,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
    ${S.rsi!=null?`<div class="row"><span>مؤشر القوة النسبية ${qq('RSI')}</span><b class="ltr">${S.rsi}</b></div>`:''}
    ${S.beta!=null?`<div class="row"><span>بيتا قدام EGX30 • القوة النسبية 3 شهور</span><b class="ltr">${S.beta} • ${pc(S.rs60)}</b></div>`:''}
    ${S.sup||S.res?`<div class="row"><span>أقرب دعم / مقاومة</span><b class="ltr">${f(S.sup)} / ${f(S.res)}</b></div>`:''}
-   <div class="btns"><button class="btn" id="toPlan">📐 احسب خطة</button><button class="btn ghost" id="logBuy">＋ اشتريته من ثاندر</button><a class="btn ghost" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(s)}" target="_blank" rel="noopener">📈 الشارت</a><a class="btn ghost" href="${egxDisc(s)}" target="_blank" rel="noopener">📄 الإفصاحات</a></div>`;
+   <div class="btns"><button class="btn" id="toPlan">📐 احسب خطة</button><button class="btn ghost" id="logBuy">＋ اشتريته من ثاندر</button><a class="btn ghost" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(s)}" target="_blank" rel="noopener">📈 الشارت</a><a class="btn ghost" href="${egxDisc(s)}" target="_blank" rel="noopener">📄 الإفصاحات</a><button class="btn ghost" data-share="${esc(tk(s))}">🔗 لينك السهم</button></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   $('toPlan').onclick=()=>{closeSheet();planFor(s)};
   $('logBuy').onclick=()=>{buzz();fillForm(null,{sym:tk(s),buy:px})};
@@ -4945,6 +4948,8 @@ $('lts').textContent=subTitle('dash');
 try{const ls=JSON.parse(store.get('lastsub','{}'))||{};Object.keys(ls).forEach(t=>{if(TABS[t]&&TABS[t].includes(ls[t]))LASTSUB[t]=ls[t]})}catch(e){}
 window.addEventListener('popstate',()=>{try{const sh=$('sheet');if(sh&&sh.classList.contains('on'))closeSheet()}catch(e){}const v=(location.hash||'#dash').slice(1);if(VT[v]&&v!==CURV)go(v,{pop:1})});
 setTimeout(()=>{const v=(location.hash||'').slice(1);if(VT[v]&&v!=='dash')go(v,{pop:1})},0);
+/* 2.58.0: a link with ?s=COMI opens that stock's page once the data is in (for sharing a stock or opening it from a note) */
+(()=>{let s='';try{s=(new URLSearchParams(location.search).get('s')||'').toUpperCase().replace(/[^A-Z0-9.]/g,'')}catch(e){}if(!s)return;let n=0;const t=setInterval(()=>{if(++n>40){clearInterval(t);return}if(STK&&DATA){clearInterval(t);openStock(s)}},500)})();
 $('ltvc').onclick=()=>{buzz();const h=$('vch');if(h)h.click()};
 /* swipe between tabs like a modern app (RTL: swipe left = the next tab), with a slide transition */
 (function(){const order=VORD;let x0=null,y0=null,ok=false;
