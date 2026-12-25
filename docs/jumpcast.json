@@ -761,8 +761,7 @@
      "vol_x": 2.5,
      "rsi": 50.0,
      "d_hi20": -11.5
-    },
-    "booked_pct": 13.9
+    }
    },
    {
     "s": "COSG.CA",
@@ -776,8 +775,7 @@
      "vol_x": 5.7,
      "rsi": 73.0,
      "d_hi20": -6.4
-    },
-    "booked_pct": 12.7
+    }
    },
    {
     "s": "KABO.CA",
@@ -791,8 +789,7 @@
      "vol_x": 1.0,
      "rsi": 70.0,
      "d_hi20": -1.2
-    },
-    "booked_pct": 10.0
+    }
    },
    {
     "s": "RUBX.CA",
@@ -806,8 +803,7 @@
      "vol_x": 0.6,
      "rsi": 39.0,
      "d_hi20": -27.5
-    },
-    "booked_pct": 10.0
+    }
    },
    {
     "s": "TWSA.CA",
@@ -821,8 +817,7 @@
      "vol_x": 1.6,
      "rsi": 78.0,
      "d_hi20": -2.4
-    },
-    "booked_pct": 10.0
+    }
    },
    {
     "s": "SUGR.CA",
@@ -836,8 +831,7 @@
      "vol_x": 2.1,
      "rsi": 70.0,
      "d_hi20": -1.5
-    },
-    "booked_pct": 10.0
+    }
    },
    {
     "s": "MPRC.CA",
@@ -851,29 +845,37 @@
      "vol_x": 0.5,
      "rsi": 41.0,
      "d_hi20": -25.5
-    },
-    "booked_pct": 7.8
+    }
    },
    {
-    "s": "ELSH.CA",
-    "score": 0.0794,
+    "s": "GTWL.CA",
+    "score": 0.0798,
     "chance_pct": 8.0,
     "base_pct": 5.34,
     "avg_next_pct": 0.2,
     "avg_open_close_pct": 0.11,
     "why": {
-     "r1": 3.0,
-     "vol_x": 1.1,
-     "rsi": 54.0,
-     "d_hi20": -6.5
-    },
-    "booked_pct": 10.0
+     "r1": -0.5,
+     "vol_x": 0.4,
+     "rsi": 43.0,
+     "d_hi20": -31.4
+    }
    }
   ],
   "pool": {
    "n": 169,
    "of": 169
-  }
+  },
+  "booked": [
+   "AMER.CA",
+   "COSG.CA",
+   "RUBX.CA",
+   "KABO.CA",
+   "SUGR.CA",
+   "ELSH.CA",
+   "TWSA.CA",
+   "MPRC.CA"
+  ]
  },
  "study": {
   "trained_until": "2026-12-23",
