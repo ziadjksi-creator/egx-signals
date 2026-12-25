@@ -869,6 +869,11 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mtabs{margin-bottom:10px}.mtsg{display:flex;width:100%;margin-bottom:8px}.mtsg button{flex:1;padding:8px 4px}.mtp>.glass{margin-bottom:0}
 .gnote{font-size:13px;color:var(--m);margin:8px 0 4px;line-height:1.6}
 .dsx{margin-top:8px}.dsx>summary{font-size:12px;font-weight:500;padding:8px 10px}
+.symlink{background:none;border:0;padding:2px 0;margin:0;font:inherit;font-weight:700;color:var(--tx);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:24px}.symlink.q{font-weight:600;color:inherit}
+.lite{border-inline-start:3px solid var(--y)}.lite .m{margin-top:4px}details.peer{margin-top:12px}details.peer>summary{cursor:pointer;font-weight:700;font-size:15px;padding:8px 0;min-height:44px;display:flex;align-items:center}.rgbar{display:inline-block;position:relative;width:64px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--r),var(--m),var(--g));vertical-align:middle;margin-inline-end:4px;direction:ltr}.rgbar i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--tx);transform:translateX(-50%)}
+.row.tap{cursor:pointer;border-radius:8px}.row.tap:active{background:var(--s2)}
+.msec{display:flex;gap:6px;overflow-x:auto;margin:-4px 0 12px;padding-bottom:4px;scrollbar-width:none}.msec::-webkit-scrollbar{display:none}.msec button{flex:none;font:inherit;font-size:13px;padding:8px 12px;border-radius:999px;border:1px solid var(--line);background:var(--s1);color:var(--m2);cursor:pointer;min-height:44px;white-space:nowrap}.msec button:active{background:var(--s2)}
+#v-mkt h2{scroll-margin-top:72px}
 /* ===================== 2.44 "تيل": the look زياد picked from his reference picture =====================
    deep teal surfaces, one green accent, a floating tab bar with a filled circle behind the active tab, a market ring on
    the home page and one tabbed stock list. Colours only: no formula or forecast logic changes here. */
@@ -983,6 +988,7 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
   <section class="view" id="v-mkt">
     <div class="mjump"><button data-mjump="stocks">🔎 فلترة الأسهم بالشروط</button><button data-mjump="market">📊 حالة السوق والقطاعات</button></div>
+    <div class="msec" id="msec" role="navigation" aria-label="أقسام السوق"></div>
     <h2>حالة السوق</h2>
     <div id="market"></div>
     <div id="mpro"></div>
@@ -1024,8 +1030,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"]];
-const UI_VERSION='2.57.0';
+const CHANGES=[["2.58.0", "كل سهم بيتداس عليه بيفتح صفحته: أسهم برا الـ169 بتفتح صفحة مختصرة، صفوف السوق كلها بتتداس، الرموز في القوايم والجداول والشات بقت زراير. جديد في صفحة السهم: السهم وسط قطاعه وسنته (معلومة بس). شاشة السوق فيها شريط أقسام."], ["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"]];
+const UI_VERSION='2.58.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1355,7 +1361,7 @@ function renderDesk(){const el=$('desk');if(!el)return;const D=DESK;if(!D||!(D.d
    <div class="m" style="font-size:13px;line-height:1.8">فكرة مشاريع "صندوق التحوط بالذكاء الاصطناعي" على جيت هب، بس متجربة صح: كل يوم بعد الإقفال Gemini بيختار من أعلى ${L((last&&last.pool||[]).length||24)} سهم سيولة، والكود بيراجع اختياره، وبعد 10 جلسات بنقارن اختياره ب<b>متوسط نفس الأسهم</b>، وبنقارن اختيارات النظام بنفس الطريقة. بيبدأ من ${esc(D.started||'')} لقدام بس، فمستحيل يكون عارف النتيجة.</div>
    ${row('🧑‍💼 اختيار المكتب',P)}${row('🤖 اختيار النظام',Y)}
    <div class="m" style="font-size:12px">${L(S.pending||0)} يوم لسه مستني نتيجته${S.empty_days?` • ${L(S.empty_days)} يوم المكتب قال مفيش ميزة`:''}. ${(P.days||0)<30?'محتاج 30 يوم متحكم على الأقل قبل أي حكم، والأيام متداخلة فالـ t متصحح لده.':''}</div>
-   ${last?`<details style="margin-top:8px"><summary><b>آخر قرار (${esc(last.date)})</b></summary>${(last.picks||[]).length?last.picks.map(x=>`<div class="row" style="display:block"><b>${tk(x.s)}</b> <small class="m">وزن ${L(Math.round(x.w*100)+'%')}${x.p!=null?' • احتمال '+L(Math.round(x.p*100)+'%'):''}</small><div class="m" style="font-size:13px">${esc(x.why)}</div></div>`).join(''):'<div class="m">المكتب ما شافش ميزة في أي سهم.</div>'}${last.view?`<div class="m" style="font-size:12px;margin-top:4px">رأيه في السوق: ${esc(last.view)}</div>`:''}</details>`:''}
+   ${last?`<details style="margin-top:8px"><summary><b>آخر قرار (${esc(last.date)})</b></summary>${(last.picks||[]).length?last.picks.map(x=>`<div class="row" style="display:block">${symB(x.s)} <small class="m">وزن ${L(Math.round(x.w*100)+'%')}${x.p!=null?' • احتمال '+L(Math.round(x.p*100)+'%'):''}</small><div class="m" style="font-size:13px">${esc(x.why)}</div></div>`).join(''):'<div class="m">المكتب ما شافش ميزة في أي سهم.</div>'}${last.view?`<div class="m" style="font-size:12px;margin-top:4px">رأيه في السوق: ${esc(last.view)}</div>`:''}</details>`:''}
    <div class="m" style="font-size:12px;margin-top:6px">تجربة ورقية للمقارنة بس. مش إشارة شراء، ومش بتغيّر قواعد النظام.</div></div>`}
 /* the team's scoreboard: every member's forward record side by side, with its honest sample size (engine/scoreboard.py) */
 let SBD=null;
@@ -1451,7 +1457,7 @@ function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON
    <div class="mfx"><b>ليه نثق فيه، وقد إيه:</b> الطريقة دي اتجربت على ${L(S.days)} يوم في ${L(S.of_years)} سنين مااتدربش عليهم، وكسبت في ${L(S.pos_years)} من ${L(S.of_years)}. السهم الأساسي سبق السوق في ${L(Math.round(sm.beat5))} من 100 أسبوع، بمتوسط ${L(sgp(sm.x5,1))} فوق السوق قبل العمولة.
     <span class="dn">ومش مضمون: في ${L(Math.round(sm.bad5))} من 100 أسبوع نزل أكتر من 5%.</span> عشان كده الاحتياطي موجود، وحط وقف الخسارة.${S.bear?`<br>📉 <b>في السوق الهابط</b> (${L(num(S.bear.days))} يوم من دول) الأساسي بيتختار من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان: سبق السوق في ${L(Math.round(S.bear.beat5))} من 100 أسبوع بمتوسط ${L(sgp(S.bear.x5,1))}${S.bear.plain_x5!=null?` بدل ${L(sgp(S.bear.plain_x5,1))} للأول العادي`:''}، ونزل أكتر من 5% في ${L(Math.round(S.bear.bad5))} من 100${S.bear.plain_bad5!=null?` بدل ${L(Math.round(S.bear.plain_bad5))}`:''}.${S.bear.better_years!=null?` بس الميزة دي مش ثابتة: كانت أحسن من الأول العادي في ${L(S.bear.better_years)} سنين بس من 8.`:''}${T.main&&T.main.rule==='steady'?' واختيار الليلة اتعمل بالطريقة دي.':''}`:''}</div>
    <div class="mftr"><div class="mfth"><b>📈 تراكر فيلدي</b>${live?`<small class="m">في الواقع: الأساسي سبق السوق في ${L(Math.round(live.beat_pct*live.n/100))} من ${L(live.n)} أسبوع، بمتوسط ${L(sgp(live.excess_pct,1))}${R.main1?`، وفي اليوم التالي سبقه ${L(Math.round(R.main1.beat_pct*R.main1.n/100))} من ${L(R.main1.n)} مرة`:''}${live.n<10?'. لسه عدد صغير، فبدري نحكم':''}</small>`:'<small class="m">أول حكم بعد 5 جلسات من أول اختيار</small>'}</div>
-    ${rows.map(d=>`<div class="mftrr"><span class="m">${esc(fcDate(d.date))}${d.from_log?'<small class="mflog">من الدفتر</small>':''}</span><span><b>${esc(tk(d.main.s))}</b> ${mfStatus(d.main)}</span><span class="m">${esc(tk(d.backup.s))} ${mfStatus(d.backup)}</span></div>`).join('')}
+    ${rows.map(d=>`<div class="mftrr"><span class="m">${esc(fcDate(d.date))}${d.from_log?'<small class="mflog">من الدفتر</small>':''}</span><span>${symB(d.main.s)} ${mfStatus(d.main)}</span><span class="m">${symB(d.backup.s,1)} ${mfStatus(d.backup)}</span></div>`).join('')}
     ${days.some(d=>d.from_log)?'<div class="m" style="font-size:12px;margin-top:6px">«من الدفتر» = ليالي قبل ما فيلدي يتعمل، واخدين الأول والتاني من ترتيب التوقع اللي اتسجل الليلة دي قبل الجلسة، فهما بالظبط اللي كان فيلدي هيختاره.</div>':''}${days.length>5?`<button class="lnk" data-mfall="1">${all?'أقل':'كل الأيام ('+L(days.length)+')'}</button>`:''}</div></section>`}
 async function renderDash(){
   const el=$('dash');if(!el||!DATA)return;
@@ -1578,7 +1584,7 @@ async function renderCast(){
     <div class="why">${S.refit==='yearly'?`اتجرب على ${L(S.oos_days||0)} يوم من ${esc(S.judged_from||'')}، كل سنة بنموذج اتدرب على اللي قبلها بس وما شافهاش (AUC ${L(S.auc)})، ونموذج الليلة متدرب لحد ${esc(S.trained_until||'')}.`:`اتدرب على البيانات لحد ${esc(S.trained_until||'')} واتجرب على ${L(S.oos_days||0)} يوم بعدها ما شافهاش (AUC ${L(S.auc)}).`} ${T.gap_share_pct!=null?`<b>بس انتبه:</b> حوالي ${L(T.gap_share_pct+'%')} من القفزة بتحصل في <b>سعر الفتح</b>، يعني قبل ما تلحق تشتري.`:''} لو اشتريت الأسهم دي على الفتح وبعت على الإقفال كان متوسطك ${pc(T.avg_open_close_pct)}، وبعد العمولة ${pc(T.net_open_close_pct)} في اليوم${T.t_net!=null?` (t ${L(T.t_net)})`:''}. ${(T.net_open_close_pct||0)>0&&(T.t_net||0)>=2?'ده مكسب واضح بعد العمولة.':'يعني التنبؤ صح أكتر من الصدفة، لكن الكسب منه بعد العمولة مش مضمون.'}</div></div>`
     :`<div class="glass note m">النموذج لسه بيتدرب في البحث الليلي، وأول تنبؤ هيطلع بعد أول إقفال بعدها.</div>`;
   const list=poolNote(J,t)+(t&&t.picks&&t.picks.length?`<div class="m" style="font-size:13px;margin:4px 2px 8px">⏱️ التنبؤ للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>. القفزة بتتقاس من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>`+(t.booked&&t.booked.length?`<div class="glass note" style="font-size:13px">📌 <b>القايمة اللي هتتحاسب للجلسة دي اتسجلت بعد الإقفال على طول، وهي مختلفة عن اللي تحت:</b> ${t.booked.map(s=>esc(tk(s))).join('، ')}. السجل بيتكتب مرة واحدة في اليوم وما بيتعدلش، عشان الحكم يبقى أمين. القايمة اللي تحت دي من آخر تحديث (نموذج أحدث أو بيانات اتغيرت) وهي للعلم بس.</div>`:'')+castDiffHTML(J)+t.picks.map((x,i)=>{const c=x.chance_pct||0,b=x.base_pct||0,w=x.why||{},an=arName(x.s),bk=t.booked&&t.booked.length?t.booked.includes(x.s):null;
-      return `<div class="glass jx"><div class="jx-h"><span class="jx-nm">${L(i+1)}. ${tk(x.s)}${bk==null?'':bk?'<span class="jx-tag on">📌 هتتحاسب</span>':'<span class="jx-tag">للعلم بس</span>'}${an?`<small>${esc(an)}</small>`:''}</span><span class="jx-pc">${pc(x.chance_pct)}</span></div>
+      return `<div class="glass jx"><div class="jx-h"><span class="jx-nm">${L(i+1)}. ${symB(x.s)}${bk==null?'':bk?'<span class="jx-tag on">📌 هتتحاسب</span>':'<span class="jx-tag">للعلم بس</span>'}${an?`<small>${esc(an)}</small>`:''}</span><span class="jx-pc">${pc(x.chance_pct)}</span></div>
        <div class="jx-bar" role="img" aria-label="فرصة القفزة ${c}% مقابل ${b}% لأي سهم"><i style="width:${Math.min(100,c*2)}%"></i><b style="left:${Math.min(100,b*2)}%"></b></div>
        <div class="m" style="font-size:12px">فرصة إنه يقفل بكره +5% أو أكتر، والخط الرمادي فرصة أي سهم <span class="nw">(${pc(b)})</span></div>${oddMove(x)?`<div class="m jodd" style="font-size:12px;color:var(--y,#e0b64a)">⚠️ ${esc(oddMove(x))}</div>`:''}${x.booked_pct!=null?`<div class="m" style="font-size:12px">📌 النسبة اللي اتسجلت للحكم بعد الإقفال: <b>${pc(x.booked_pct)}</b> (اللي فوق من تحديث أحدث للنموذج)</div>`:''}
        <div class="jx-ch"><span>متوسط بكره <b>${pc(x.avg_next_pct)}</b></span><span>من الفتح للإقفال <b>${pc(x.avg_open_close_pct)}</b></span>${w.r1!=null?`<span>النهارده <b>${L((w.r1>0?'+':'')+w.r1+'%')}</b></span>`:''}${w.vol_x!=null?`<span>الحجم <b>${L(w.vol_x+'x')}</b> من المتوسط</span>`:''}${w.rsi!=null?`<span>RSI <b>${L(w.rsi)}</b></span>`:''}${w.d_hi20!=null?`<span>من قمة 20 يوم <b>${L(w.d_hi20+'%')}</b></span>`:''}</div></div>`}).join('')
@@ -1610,7 +1616,7 @@ async function renderNext(){
     list+=`<div class="m" style="font-size:13px;margin:4px 2px 8px">⏱️ التوقع للجلسة الجاية: <b style="color:var(--tx)">${esc(day)}</b>، من إقفال ${esc(dayAr(t.date))} لإقفال الجلسة دي.</div>
      <div class="ndtabs" data-noswipe><button data-k="top" class="${NDT==='top'?'on':''}">الأقرب يغلب السوق</button><button data-k="bottom" class="${NDT==='bottom'?'on':''}">الأضعف (ابعد عنهم)</button><button data-k="all" class="${NDT==='all'?'on':''}">كل الأسهم (${L(P.length)})</button></div>
      <div class="glass" style="padding:4px 14px">${rows.map(r=>{const c=r.beat,good=c>=base;return `<div class="ndr" data-sym="${esc(r.s)}"><span class="n">${L(r.rank)}</span>
-       <div><b>${esc(tk(r.s))}</b>${r.lock==='up'?`<span class="ndlk">🔒 قافل على الحد +${L(r.lim||'')}%</span>`:r.lock==='dn'?`<span class="ndlk dn">قافل على الحد −${L(r.lim||'')}%</span>`:''}<div class="ndbar" role="img" aria-label="فرصة يغلب السوق ${c}% والسهم العادي ${base}%${r.lo!=null?`، ومداها بين ${r.lo}% و${r.hi}% حسب السنة`:''}">${r.lo!=null?`<u style="inset-inline-start:${x(r.lo)}%;width:${x(r.hi)-x(r.lo)}%"></u>`:''}<i style="${good?`inset-inline-start:${x(base)}%;width:${x(c)-x(base)}%;background:var(--g)`:`inset-inline-start:${x(c)}%;width:${x(base)-x(c)}%;background:var(--r)`}"></i><b style="inset-inline-start:${x(base)}%"></b></div>
+       <div>${symB(r.s)}${r.lock==='up'?`<span class="ndlk">🔒 قافل على الحد +${L(r.lim||'')}%</span>`:r.lock==='dn'?`<span class="ndlk dn">قافل على الحد −${L(r.lim||'')}%</span>`:''}<div class="ndbar" role="img" aria-label="فرصة يغلب السوق ${c}% والسهم العادي ${base}%${r.lo!=null?`، ومداها بين ${r.lo}% و${r.hi}% حسب السنة`:''}">${r.lo!=null?`<u style="inset-inline-start:${x(r.lo)}%;width:${x(r.hi)-x(r.lo)}%"></u>`:''}<i style="${good?`inset-inline-start:${x(base)}%;width:${x(c)-x(base)}%;background:var(--g)`:`inset-inline-start:${x(c)}%;width:${x(base)-x(c)}%;background:var(--r)`}"></i><b style="inset-inline-start:${x(base)}%"></b></div>
        <div class="ndsub"><span>${ICO.up}يطلع بكرة <b>${pc(r.up)}</b> <i>(أي سهم ${pc(U?U.base_pct:null)})</i></span>${r.lo!=null?`<span>المدى <b>${pc(r.lo)} لـ ${pc(r.hi)}</b></span>`:''}</div></div><span class="p ${good?'up':'dn'}"><b>${pc(c)}</b><small>يغلب السوق</small></span></div>`}).join('')}</div>
      ${rows.length>1&&rows.every(r=>r.beat===rows[0].beat)?`<div class="m" style="font-size:12px;margin:6px 2px 0">كلهم نفس الفرصة لأن النموذج مابيفرّقش بينهم بدقة أكتر من كده (الترتيب جواهم من النموذج نفسه).</div>`:''}
      <div class="m" style="font-size:12px;margin:6px 2px 12px">الرقم الكبير = فرصة إن السهم يقفل بكرة أحسن من نص أسهم السوق. الخط الرمادي = فرصة أي سهم (${pc(base)}). الأخضر يمين الخط يعني أحسن من العشوائي.${P.some(r=>r.lo!=null)?` الضل الفاتح = مدى الغلط: الأسهم اللي خدت رقم قريب من ده في السنين اللي فاتت غلبت السوق ما بين أسوأ سنة وأحسن سنة.`:''}${P.some(r=>r.lock==='up')?` 🔒 يعني السهم قفل على حده الأعلى النهارده، فغالبًا مفيش بايع بالسعر ده، وصعب تشتريه بيه.`:''}</div>`;
@@ -2495,7 +2501,7 @@ async function askGemini(q){
       last=(j.error&&j.error.message)||('HTTP '+r.status);if(r.status===400&&/API key/i.test(last))throw new Error('badkey');if(r.status===403)throw new Error('badkey')}
     catch(e){if(e.message==='badkey')throw e;last=e.message}}
   throw new Error(last||'مفيش رد')}
-function chatMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}
+function chatMd(t){return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\b([A-Z]{3,5})(?:\.CA)?\b/g,(m,t)=>SK(t)||(NAMES||{})[t+'.CA']?symB(t+'.CA',1):m).replace(/\n/g,'<br>')}   // 2.57.0: a ticker in a chat answer opens the stock
 function openChat(){buzz();if(!EMP){getJSON('employee.json').then(e=>{if(e){EMP=e;openChat()}});}const key=gKey();
   if(!key){$('sheet-c').innerHTML=`<h3 style="margin-top:4px">💬 كلّم شادي</h3>
     <div class="m" style="line-height:1.9">الصق مفتاح Gemini اللي عملته من AI Studio. المفتاح بيتحفظ على الموبايل ده بس، ومش بيتبعت لأي مكان غير جوجل، ومش بيدخل في النسخة الاحتياطية.</div>
@@ -2564,7 +2570,7 @@ function renderMine(){
     let bar='',ret=null;
     if(e&&last){ret=(last-e)/e*100;const up=last>=e,v=Math.max(0,Math.min(100,Math.round(up?(last-e)/(t-e)*100:(e-last)/(e-s)*100)));
       bar=`<div class="bar"><i style="width:${v}%;background:${up?'var(--g)':'var(--r)'}"></i></div><div class="m" style="margin-top:4px">${up?`قطعت ${v}% من الطريق للهدف`:`قطعت ${v}% من الطريق للوقف`}</div>`}
-    return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="sym">${tk(p.symbol)}</div><div class="m">${p.status==='pending'?'منتظرة الافتتاح':`يوم ${p.days||0} من 10`}</div></div>
+    return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center"><div><div class="sym">${symB(p.symbol)}</div><div class="m">${p.status==='pending'?'منتظرة الافتتاح':`يوم ${p.days||0} من 10`}</div></div>
      <div style="text-align:left"><div class="px">${f(last)}</div><div class="ch ${ret>0?'up':ret<0?'dn':''}">${ret!=null?pc(ret,2):''}</div>${ret!=null?'<div class="m" style="font-size:12px">قبل العمولة</div>':''}</div></div>
      <div class="lvl" style="margin-top:10px"><div><small>وقف</small><b class="dn">${f(s||p.stop_ref)}</b></div><div><small>دخلت</small><b>${f(e||p.entry_ref)}</b></div><div><small>هدف</small><b class="up">${f(t||p.target_ref)}</b></div></div>${bar}</div>`}).join('')
     :'<div class="glass empty"><div class="big">💤</div>مفيش صفقات مفتوحة</div>';
@@ -2587,7 +2593,7 @@ function renderMine(){
    ${liveTestBox()}
    <p class="m" style="margin:10px 4px">بعد حوالي 20 صفقة مقفولة هنعرف هل الواقع ماشي زي الاختبار.</p>
    ${(J.history||[]).length?`<details class="glass note"><summary><b>📒 صفقات النظام الورقية اللي اتقفلت (${L((J.history||[]).length)})</b></summary>
-    ${(J.history||[]).slice().reverse().map(p=>`<div class="row"><span>${tk(p.symbol)} <span class="m">من ${L(esc(p.entry_date||'-'))} لـ ${L(esc(p.exit_date||'-'))}</span></span><b class="${(p.ret||0)>0?'up':'dn'}">${pc(p.ret,2)} <span class="m">${esc(p.status==='skipped'?'ما اتنفذتش':({stop:'وقف',target:'هدف',time:'انتهت المدة',timeout:'انتهت المدة'})[p.exit_reason]||'')}</span></b></div>`).join('')}
+    ${(J.history||[]).slice().reverse().map(p=>`<div class="row"><span>${symB(p.symbol)} <span class="m">من ${L(esc(p.entry_date||'-'))} لـ ${L(esc(p.exit_date||'-'))}</span></span><b class="${(p.ret||0)>0?'up':'dn'}">${pc(p.ret,2)} <span class="m">${esc(p.status==='skipped'?'ما اتنفذتش':({stop:'وقف',target:'هدف',time:'انتهت المدة',timeout:'انتهت المدة'})[p.exit_reason]||'')}</span></b></div>`).join('')}
     <div class="m" style="margin-top:6px">دي قرارات النظام اللي اتسجلت يوم بيوم من غير فلوس حقيقية، بالسعر الفعلي والعمولة.</div></details>`:''}</details>`;
 }
 
@@ -2889,7 +2895,7 @@ function renderMom(){
      ${(B.variants||[]).map(v=>`<div class="row"><span>${esc(v.label_ar)}</span><b class="dn"><span class="ltr">${pc(v.cagr_pct,0)}</span> سنويًا • نزول <span class="ltr">${pc(v.max_drawdown_pct,0)}</span></b></div>`).join('')}
      <div class="m" style="margin-top:6px">السبب: أكتر الأسهم طلوعًا في البورصة المصرية غالبًا بتكون مضاربات بتنهار بعدها. هتفضل التجربة تتعاد كل يوم، ولو بقت بتكسب هتظهر هنا لوحدها.</div></div>`
    :N?(N.market_ok?`<div class="cards">${N.picks.slice(0,Math.max(k,2)).map((p,i)=>{const q=Q(p.symbol),px=q&&q.price||p.price;return `<div class="glass sc" style="animation-delay:${i*70}ms;cursor:default;--accent:rgba(34,211,238,.6)">
-      <div class="h"><div><div class="sym">${tk(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div><div><div class="px">${f(px)}</div><div class="ch up">▲ ${p.mom_pct}% في 6 شهور</div></div></div>
+      <div class="h"><div><div class="sym">${symB(p.symbol)}</div><div class="nm">${esc(name(p.symbol))||'&nbsp;'}</div></div><div><div class="px">${f(px)}</div><div class="ch up">▲ ${p.mom_pct}% في 6 شهور</div></div></div>
       <div class="status" style="margin-top:10px">${i<k?`✅ ده اللي هيتشال في الشهر الجاي لو فضل في المركز ده`:`احتياطي لو سهم من اللي فوق نزل`} • التنفيذ أول جلسة في ${esc(nx)} • ${(()=>{const sl=c/k,n=Math.floor(sl/px);return n>0?`رشّح ${n} سهم ≈ ${num(n*px)} ج`:'رأس المال مش كفاية'})()}</div></div>`}).join('')}</div>`
      :`<div class="glass note warn">🏦 السوق كله تحت متوسط 200 يوم: الاستراتيجية دي بتقول خليك كاش في صندوق نقدي لحد ما السوق يتعدل.</div>`):''}
    ${(()=>{const P=DATA.momentum_paper;if(!P||!P.months||!P.months.length)return'';const cur=P.months[P.months.length-1];
@@ -2899,6 +2905,10 @@ function renderMom(){
 }
 
 /* ---------- market ---------- */
+/* 2.58.0: the market screen is a long page of 12 boxes; a row of short chips at the top jumps to each one. */
+function mSecBar(){const nav=$('msec'),v=$('v-mkt');if(!nav||!v)return;const hs=[...v.querySelectorAll('#market h2,#mpro h2')];
+  nav.innerHTML=hs.map((h,i)=>{if(!h.id)h.id='msh'+i;const t=h.textContent.replace(/[؟?]/g,'').replace(/من \d+ (ساعة|ساعات|دقيقة|دقايق).*/,'').trim().replace(/^(\S+)\s+(.*)$/u,(m,a,b)=>b.length>22?a+' '+b.split(' ').slice(0,3).join(' '):m);return `<button type="button" data-msj="${h.id}">${esc(t)}</button>`}).join('')}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-msj]');if(!b)return;const t=$(b.dataset.msj);if(t){buzz();t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}});
 function renderMarket(){
   const M=DATA.market||{},RG={bull:['صاعد','up'],neutral:['محايد',''],bear:['هابط','dn']}[DATA.regime]||['—',''];
   const S=DATA.agents.scout||{};
@@ -2912,26 +2922,27 @@ function renderMarket(){
    <div class="m" style="margin-top:6px">✔ الأخضر = إشارة اتأكد نجاحها في الاختبار وبتدخل في القرار. الباهت = بتظهر بس ما أثبتتش نفسها.</div>
    <div class="chips" style="margin-top:8px">${(S.bearish_today||[]).slice(0,6).map(p=>`<span class="chip r">${esc(p.ar)} ${L(p.count)}</span>`).join('')}</div></div>
    ${mkExtra()}`;
-  document.querySelectorAll('#market [data-sym]').forEach(e=>e.onclick=()=>{buzz();if(SK(e.dataset.sym))openStock(e.dataset.sym);else{const c=allCards().find(x=>x.symbol===e.dataset.sym);if(c)openSheet(c);else window.open('https://www.tradingview.com/chart/?symbol=EGX%3A'+tk(e.dataset.sym),'_blank')}});
+  document.querySelectorAll('#market [data-sym]').forEach(e=>{e.onclick=()=>{buzz();openStock(e.dataset.sym)};e.onkeydown=k=>{if(k.key==='Enter'||k.key===' '){k.preventDefault();openStock(e.dataset.sym)}}});
   setTimeout(()=>$('market').querySelectorAll('.grow').forEach(e=>e.style.width=e.dataset.w+'%'),60);
   renderMarketPro();renderStocks();if($('learn')&&!$('learn').innerHTML)$('learn').innerHTML=learnBox();
+  mSecBar();
 }
 function allCards(){const A=DATA.agents||{};return [...(DATA.watchlist||[]),...(DATA.preview||[]),...(((A.executive||{}).decisions)||[])]}
 function mkExtra(){const X=DATA.market_extra;if(!X||!Object.keys(X).length)return'';
-  const sym=s=>`<b data-sym="${esc(s)}" style="cursor:pointer">${tk(s)}</b> ${mvPill(s,null,{sm:1,lbl:'النهارده'})}`;
+  const sym=s=>`<b>${tk(s)}</b> ${mvPill(s,null,{sm:1,lbl:'النهارده'})}`,rw=s=>`<div class="row tap" data-sym="${esc(s)}" role="button" tabindex="0" aria-label="افتح ${esc(tk(s))}">`;   // 2.58.0: the whole row opens the stock, not just the ticker word
   const list=(arr,fn)=>arr&&arr.length?arr.map(fn).join(''):'<div class="m">مفيش النهارده</div>';
   const mx=Math.max(1,...(X.sectors||[]).map(r=>Math.abs(r.p20)));
   /* 2.45.0: how many of tonight's top 20 five-session forecasts sit in each industry (same numbers as التوقعات) */
   const P_=(UNI&&UNI.profiles)||{},t20={};if(typeof FC!=='undefined'&&FC&&FC.tonight)fcList().filter(x=>x.rank<=20).forEach(x=>{const i=(P_[x.s]||{}).industry;if(i)t20[i]=(t20[i]||0)+1});
   else if(typeof loadFC==='function'&&!mkExtra._fc){mkExtra._fc=1;loadFC().then(()=>{try{renderMarket()}catch(e){}}).catch(()=>{})}
   return `${X.sectors&&X.sectors.length?`<h2>القطاعات آخر شهر</h2><div class="glass note">${X.sectors.slice(0,12).map(r=>`<div class="row" style="border:0;padding:4px 0"><span>${esc(indAr(r.industry))} <span class="m">(${L(r.n)} سهم • ${L(r.breadth+'%')} فوق متوسط 50)</span>${t20[r.industry]?` <span class="chp n">🔮 ${L(t20[r.industry])} في أعلى 20 توقع</span>`:''}</span><b class="ltr ${r.p20>0?'up':'dn'}">${pc(r.p20,1)}</b></div><div class="bar"><i class="grow" data-w="${Math.abs(r.p20)/mx*100}" style="width:0;background:${r.p20>0?'var(--g)':'var(--r)'}"></i></div>`).join('')}</div>`:''}
-   ${X.leaders&&X.leaders.length?`<h2>🏆 أقوى سهم في كل قطاع</h2><div class="glass note">${X.leaders.slice(0,10).map(r=>`<div class="row"><span>${esc(indAr(r.industry))}</span><span>${sym(r.symbol)} <b class="up">${pc(r.p60,0)}</b> <span class="m">3 شهور</span></span></div>`).join('')}<div class="m" style="margin-top:6px">أكتر سهم طلع في آخر 3 شهور في قطاعه، وهو لسه فوق متوسط 50 يوم.</div></div>`:''}
-   ${X.rs_leaders&&X.rs_leaders.length?`<h2>💪 أقوى من EGX30 ${qq('القوة النسبية')}</h2><div class="glass note">${X.rs_leaders.map(r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">${pc(r.rs_pct,1)} <span class="m">بيتا ${L(r.beta??'—')}</span></b></div>`).join('')}</div>`:''}
+   ${X.leaders&&X.leaders.length?`<h2>🏆 أقوى سهم في كل قطاع</h2><div class="glass note">${X.leaders.slice(0,10).map(r=>`${rw(r.symbol)}<span>${esc(indAr(r.industry))}</span><span>${sym(r.symbol)} <b class="up">${pc(r.p60,0)}</b> <span class="m">3 شهور</span></span></div>`).join('')}<div class="m" style="margin-top:6px">أكتر سهم طلع في آخر 3 شهور في قطاعه، وهو لسه فوق متوسط 50 يوم.</div></div>`:''}
+   ${X.rs_leaders&&X.rs_leaders.length?`<h2>💪 أقوى من EGX30 ${qq('القوة النسبية')}</h2><div class="glass note">${X.rs_leaders.map(r=>`${rw(r.symbol)}<span>${sym(r.symbol)}</span><b class="up">${pc(r.rs_pct,1)} <span class="m">بيتا ${L(r.beta??'—')}</span></b></div>`).join('')}</div>`:''}
    ${X.macro&&X.macro.length?`<h2>🌍 الدولار والدهب والبترول</h2><div class="glass note">${X.macro.map(m=>`<div class="row"><span>${esc(m.ar)} <span class="m">${L(esc(m.date))}</span></span><b>${L(m.last.toLocaleString('en-US'))} <span class="m">يوم ${pc(m.d1,2)} • شهر ${pc(m.d20,1)}</span></b></div>`).join('')}<div class="m" style="margin-top:6px">معلومة بس. فيه دراسة مستقلة على البورصة المصرية لقت إن حركة الدولار والدهب والبترول ما بتتوقعش حركة الأسهم، فالنظام مش بيستخدمهم في القرار.</div></div>`:''}
-   <h2>🧲 تجميع وتصريف</h2><div class="glass note"><div class="m" style="margin-bottom:6px">تجميع ${qq('تجميع')}: فلوس بتدخل والسعر لسه هادي</div>${list(X.accumulation,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="up">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
-    <div class="m" style="margin:10px 0 6px">تصريف ${qq('تصريف')}: فلوس بتخرج والسعر لسه ماسك</div>${list(X.distribution,r=>`<div class="row"><span>${sym(r.symbol)}</span><b class="dn">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
+   <h2>🧲 تجميع وتصريف</h2><div class="glass note"><div class="m" style="margin-bottom:6px">تجميع ${qq('تجميع')}: فلوس بتدخل والسعر لسه هادي</div>${list(X.accumulation,r=>`${rw(r.symbol)}<span>${sym(r.symbol)}</span><b class="up">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
+    <div class="m" style="margin:10px 0 6px">تصريف ${qq('تصريف')}: فلوس بتخرج والسعر لسه ماسك</div>${list(X.distribution,r=>`${rw(r.symbol)}<span>${sym(r.symbol)}</span><b class="dn">تدفق ${pc(r.obv20,0)} • السعر ${pc(r.p20,1)}</b></div>`)}
     <div class="m" style="margin-top:6px">معلومة بس: ما اتختبرتش كإشارة دخول لوحدها.</div></div>
-   <h2>🔊 حجم تداول غير عادي</h2><div class="glass note">${list(X.unusual_volume,r=>`<div class="row"><span>${sym(r.symbol)}</span><b>${L(f(r.vol_ratio)+'×')} المتوسط</b></div>`)}<div class="m" style="margin-top:6px">حجم النهارده 3 أضعاف متوسط 20 يوم أو أكتر. غالبا فيه خبر أو حركة كبيرة.</div></div>`}
+   <h2>🔊 حجم تداول غير عادي</h2><div class="glass note">${list(X.unusual_volume,r=>`${rw(r.symbol)}<span>${sym(r.symbol)}</span><b>${L(f(r.vol_ratio)+'×')} المتوسط</b></div>`)}<div class="m" style="margin-top:6px">حجم النهارده 3 أضعاف متوسط 20 يوم أو أكتر. غالبا فيه خبر أو حركة كبيرة.</div></div>`}
 
 /* ---------- trust ---------- */
 /* ---------- trust: interactive ---------- */
@@ -3497,9 +3508,53 @@ function sigCard(s,S,card){const q=Q(s),K=sigKind(s,S,card),{kind,x}=K;card=K.go
    ${row('المدة',card?'لحد 10 أيام تداول (قواعد النظام)، والتوقع عن 5 جلسات':'التوقع عن 5 جلسات، والشهر تحت')}
    ${row('البيانات',`${ag.live?'سعر الجلسة، متأخر حوالي 15 دقيقة':'سعر إقفال، مش مباشر'}: ${esc(ag.t||'—')} • المصدر ${esc(ag.src)}${ag.bad?` • ⚠️ ياهو وTradingView مختلفين على سعره بأكتر من ${L((((DATA.health||{}).source_check||{}).tol_pct)||2)}%، فخد السعر بحذر`:''}${x&&FC.tonight?` • التوقع اتحسب بعد إقفال ${esc(pxDay(Date.parse(FC.tonight.date+'T12:00:00Z'),{weekday:'long',day:'numeric',month:'long'}))}`:''}`)}
    <div class="m sgn">ده ترجيح مبني على أرقام اتختبرت، مش ضمان، والتطبيق مش بيشتري ولا يبيع بنفسه.</div></div>`}
+/* 2.57.0: «في أسهم بدوس عليها مبتفتحش». A ticker shown inside a list, a table or a note is a small button that opens
+   the stock, wherever it is (capture phase, so a card or row it sits in does not take the tap instead). */
+function symB(s,quiet){if(!s)return '';s=String(s);const t=tk(s);return `<button type="button" class="symlink${quiet?' q':''}" data-open="${esc(s.endsWith('.CA')?s:s+'.CA')}" aria-label="افتح ${esc(t)}">${esc(t)}</button>`}
+if(typeof document!=='undefined')document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-open]');if(!b)return;e.preventDefault();e.stopPropagation();try{buzz()}catch(_){}openStock(b.dataset.open)},true);
+/* 2.57.0: a stock outside the 169 the system follows every day (low liquidity) used to toast «مفيش بيانات كفاية» and
+   open nothing (results dates, news, the journal). Now it opens a short sheet with what is really known about it:
+   the company figures TradingView gives (universe.json), its last price if the feed has one, and its own news. No
+   indicators and no forecast, and the sheet says so. */
+function liteStock(s){const pr=((UNI&&UNI.profiles)||{})[s]||{},q=Q(s),nm=arName(s),en=name(s);
+  const nw=((NEWS&&NEWS.items)||[]).filter(h=>h.s===s).slice(0,5);
+  if(!pr.description&&!nm&&!q&&!nw.length){toast('مفيش بيانات عن السهم ده');return}
+  const bn=v=>v==null||isNaN(v)?null:wbMoney(v/1e6)+' ج',rows=[
+    ['القيمة السوقية',bn(pr.market_cap_basic)],['صافي الربح (آخر سنة)',pr.net_income!=null?(pr.net_income<0?'خسارة ':'')+bn(Math.abs(pr.net_income)):null],
+    ['السعر للقيمة الدفترية P/B',pr.pb!=null?L(pr.pb.toFixed(2)):null],['عائد التوزيعات',pr.dividends_yield!=null?L(pr.dividends_yield.toFixed(1))+'%':null],
+    ['الديون للملكية',pr.debt_to_equity!=null?L(pr.debt_to_equity.toFixed(2)):null],['النتايج الجاية',pr.earnings_release_next_date?L(esc(pr.earnings_release_next_date)):null]].filter(r=>r[1]);
+  $('sheet-c').innerHTML=`<div class="h" style="padding-left:40px"><div><div class="sym">${tk(s)}</div><div class="m">${esc(nm||en)}${pr.sector?' • '+esc(SEC_AR[pr.sector]||pr.sector):''}${nm&&en?`<div class="ltr" style="font-size:12px;opacity:.7">${esc(en)}</div>`:''}</div></div>
+     ${q&&q.price?`<div style="text-align:left"><div class="px">${f(q.price)}</div>${mvPill(s,null,{lbl:'النهارده'})}</div>`:''}</div>
+   <div class="glass note lite"><b>السهم ده برا الأسهم اللي النظام بيتابعها يوم بيوم</b><div class="m">بنتابع ${L(STK&&STK.stocks?Object.keys(STK.stocks).length:169)} سهم بس، اللي بيتداول فيهم كفاية. فمفيش للسهم ده مؤشرات ولا توقع ولا قرار. اللي تحت أرقام الشركة من TradingView بس، مش رأي.</div></div>
+   ${rows.length?`<h3>🏢 أرقام الشركة</h3><div class="glass note">${rows.map(r=>`<div class="row"><span>${r[0]}</span><b class="ltr">${r[1]}</b></div>`).join('')}</div>`:''}
+   ${nw.length?`<h3>📰 أخباره</h3><div class="glass note">${nw.map(newsRow).join('')}</div>`:''}
+   <div class="btns"><a class="btn ghost" href="https://www.tradingview.com/chart/?symbol=EGX%3A${tk(s)}" target="_blank" rel="noopener">📈 الشارت</a></div>`;
+  $('sbg').classList.add('on');$('sheet').classList.add('on')}
+/* 2.57.0: two checks an analyst makes before trusting a move, shown as information only (no rule, no score):
+   how the stock ranks inside its own sector over a month and three months (stocks.json ch20/ch60, sector from
+   universe.json), where it sits between its one-year low and high, and its worst fall in the last year from the
+   daily closes in hist.json (how deep, and whether it has come back). */
+function maxDD(s){const h=HIST&&HIST[s];if(!h||!h.c||h.c.length<30)return null;let pk=h.c[0],pi=0,dd=0,a=0,b=0;
+  h.c.forEach((c,i)=>{if(c>pk){pk=c;pi=i}const d=c/pk-1;if(d<dd){dd=d;a=pi;b=i}});
+  const pkv=h.c[a],back=h.c.slice(b).findIndex(c=>c>=pkv);return {dd:dd*100,days:h.o[b]-h.o[a],rec:back>=0?h.o[b+back]-h.o[b]:null,now:(h.c[h.c.length-1]/Math.max(...h.c)-1)*100}}
+function peerBox(s,S){if(!S||!STK||!STK.stocks)return '';const P=(UNI&&UNI.profiles)||{},me=P[s]||{},E=Object.entries(STK.stocks);
+  const byInd=me.industry?E.filter(([k])=>(P[k]||{}).industry===me.industry):[],useInd=byInd.length>=4,peers=useInd?byInd:me.sector?E.filter(([k])=>(P[k]||{}).sector===me.sector):[];
+  const secN=useInd?(typeof indAr==='function'?indAr(me.industry):me.industry):(SEC_AR[me.sector]||me.sector);
+  const rk=key=>{const v=peers.filter(([,x])=>x[key]!=null).sort((a,b)=>b[1][key]-a[1][key]);const i=v.findIndex(([k])=>k===s);return i<0?null:[i+1,v.length]};
+  const r20=peers.length>=3?rk('ch20'):null,r60=peers.length>=3?rk('ch60'):null;
+  const pos=S.hi52>S.lo52&&S.c!=null?Math.round((S.c-S.lo52)/(S.hi52-S.lo52)*100):null,D=maxDD(s);
+  const rows=[];
+  const rw=(a,b)=>rows.push(`<div class="row"><span>${a}</span><b>${b}</b></div>`);
+  if(r20)rw(`ترتيبه وسط ${esc(secN)} على شهر`,`${L(r20[0])} من ${L(r20[1])} (${L(sgp(S.ch20,1))})`);
+  if(r60)rw('وعلى 3 شهور',`${L(r60[0])} من ${L(r60[1])} (${L(sgp(S.ch60,1))})`);
+  if(pos!=null)rw('مكانه بين أقل وأعلى سعر في السنة',`<span class="rgbar" role="img" aria-label="${L(pos)} من 100"><i style="left:${Math.max(0,Math.min(100,pos))}%"></i></span> ${L(pos)} من 100`);
+  if(D&&D.dd<-1)rw('أكبر نزول في السنة',`${L(sgp(D.dd,1))} في ${L(D.days)} يوم، ${D.rec!=null?'ورجع لمكانه بعد '+L(D.rec)+' يوم':'ولسه مرجعش لمكانه'}`);
+  if(D&&D.now<-0.5)rw('بعيد عن أعلى سعر في السنة',L(sgp(D.now,1)));
+  if(!rows.length)return '';
+  return `<details class="peer"><summary>🧭 السهم وسط قطاعه وسنته</summary><div class="glass note">${rows.join('')}<div class="m" style="font-size:12px;margin-top:6px">معلومة تساعدك تفهم السهم بس، مش داخلة في القرار ولا في التوقع. الترتيب من ${L(peers.length)} سهم في نفس القطاع بنتابعهم.</div></div></details>`}
 function openStock(sym){if(!sym)return;sym=String(sym);
   const s=sym.endsWith('.CA')?sym:sym+'.CA',S=SK(s),q=Q(s),pr=((UNI&&UNI.profiles)||{})[s]||{},card=allCards().find(c=>c.symbol===s);
-  if(!S){if(card)return openSheet(card);toast('مفيش بيانات كفاية عن السهم ده');return}
+  if(!S){if(card)return openSheet(card);return liteStock(s)}
   const px=q&&q.price?q.price:S.c,chg=q&&q.change_pct!=null?q.change_pct:S.ch1,F=S.fund||{},favs=favList();
   const p={symbol:s,entry:px,entry_max:px,stop:S.stop,target:S.target};
   const fullAxes=AX.filter(([k])=>F[k]&&F[k][1]);
@@ -3512,6 +3567,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
    ${FC?'':stockSum(s,S,card)}
    ${FC?sigCard(s,S,card):'<div id="sgcw"></div>'}
    ${fcStockBlock(s)}
+   <div id="peerw">${peerBox(s,S)}</div>
    <h3>📊 التحليل الفني</h3>
    <div class="gauge">${gaugeSvg(S.tr)}<div><div style="font-size:17px;font-weight:700">${(RLAB(S.tr)||['—'])[0]}</div>
     <div class="m">المتوسطات المتحركة: ${(RLAB(S.tr_ma)||['—'])[0]} • المؤشرات: ${(RLAB(S.tr_osc)||['—'])[0]}</div></div></div>${ratingNote()}<div class="note gnote">ده رأي المؤشرات الفنية لوحدها. القرار اللي تمشي عليه في خانة «تعمل إيه» فوق، لأنها بتجمع التوقع وحالة السوق وقرار النظام.</div>
@@ -3539,7 +3595,7 @@ function openStock(sym){if(!sym)return;sym=String(sym);
   if($('openCard'))$('openCard').onclick=()=>openSheet(card);
   sheetNav();
   if(!FC)loadFC().then(()=>{const e=$('sgcw'),b=$('pxc');if(e&&FC&&b&&b.dataset.s===s)e.outerHTML=sigCard(s,S,card)}).catch(()=>{});
-  drawPx(s);if(!HIST)loadHist().then(()=>{const b=$('pxc');if(b&&b.dataset.s===s)drawPx(s)})}
+  drawPx(s);if(!HIST)loadHist().then(()=>{const b=$('pxc');if(b&&b.dataset.s===s){drawPx(s);const w=$('peerw');if(w)w.innerHTML=peerBox(s,S)}})}
 /* 2.44.1: the price chart at the top of the stock sheet, like the reference picture: an area line with time-frame chips
    (week, month, 3 months, 6 months, year). The closes come from hist.json (a year per stock, loaded the first time a stock
    is opened); before it arrives, or for a stock it lacks, the 3 months the signals file already carries are used. A finger
@@ -3576,7 +3632,7 @@ function divBox(syms,who){syms=[...new Set(syms.map(s=>/\./.test(s)?s:s+'.CA'))]
   const effR=Math.round(eff*10)/10,tight=eff<n*0.6;
   return `<div class="glass note dvb"><b>🧩 ${who} متنوعة؟</b>
    <div style="margin-top:6px">${who==='محفظتك'?'عندك':'بتتابع'} ${L(n)} سهم، وحركتهم في آخر 6 شهور ${tight?`شبه بعض: كأنهم حوالي ${L(effR)} سهم بس`:`مختلفة كفاية: كأنهم حوالي ${L(effR)} سهم مستقلين`}.</div>
-   ${top&&top.c>=.35&&top.same!=null?`<div class="m" style="margin-top:6px">أكتر اتنين شبه بعض: ${tk(top.a)} و${tk(top.b)}، بيطلعوا أو ينزلوا سوا في ${L(Math.round(top.same*10))} من 10 أيام.</div>`:''}
+   ${top&&top.c>=.35&&top.same!=null?`<div class="m" style="margin-top:6px">أكتر اتنين شبه بعض: ${symB(top.a)} و${symB(top.b)}، بيطلعوا أو ينزلوا سوا في ${L(Math.round(top.same*10))} من 10 أيام.</div>`:''}
    <div class="m" style="margin-top:6px">ده وصف لحركة فاتت، مش توقع. ${tight?'لو خبر وحش ضرب واحد منهم، غالبًا الباقيين هيتأثروا.':''}</div></div>`}
 function pxSim(s){if(SIMC[s])return SIMC[s];if(!HIST||!HIST[s]||!HIST[s].c)return null;const a=dRet(HIST[s],120),out=[];
   Object.entries(HIST).forEach(([o,x])=>{if(o===s||!x||!x.c||!x.o)return;const b=dRet(x,120);const p=[];a.forEach((r,t)=>{const q=b.get(t);if(q!=null)p.push([r,q])});if(p.length<60)return;
@@ -3753,7 +3809,7 @@ function renderIdeas(){
     :v.cls!=='v-buy'?`<div class="note warn" style="margin:0 0 10px;font-size:13px">⚠️ الفرصة دي مش مؤهلة للدخول حسب اللجنة (${esc((p.committee||{}).verdict||'راقب')}). اللي تحت للفهم بس.</div>`:'';
   const exp=p.exp_ret;
   $('plan').innerHTML=planModes('ideas')+warn+`<div class="glass idc">
-    <div class="hd"><b>${tk(p.symbol)}</b><span class="m" style="font-size:12px">${esc(p.best_pattern||'')}</span></div>
+    <div class="hd">${symB(p.symbol)}<span class="m" style="font-size:12px">${esc(p.best_pattern||'')}</span></div>
     <div class="k3"><div><b>${L(f(e))}</b><span>ادخل بسعر حد لحد</span></div><div><b>${L((H.median||'—')+'')} جلسة</b><span>المدة المتوقعة (${L(H.p25||'?')}–${L(H.p75||'?')})</span></div><div><b class="${(exp||0)>0?'up':'dn'}">${exp!=null?L((exp>0?'+':'')+exp+'%'):'—'}</b><span>العائد المتوقع للصفقة</span></div></div>
     ${ideaChart(p)}
     ${c!=null?`<div class="obar" role="img" aria-label="احتمال الكسب ${c}%"><div style="width:${c}%;background:#22c55e">كسب ${L(c+'%')}</div><div style="width:${100-c}%;background:#f43f5e;color:#fff">خسارة ${L((100-c)+'%')}</div></div>`:''}
@@ -3791,7 +3847,7 @@ function renderBasket(mode){
     const cashLeft=B-paid,pct=v=>(v/B*100).toFixed(1)+'%',sg=v=>(v>=0?'+':'-')+num(Math.abs(v));
     body=`<div class="glass note"><div class="big3"><div><b class="dn">${num(B+worst)}</b><span>رأس مالك لو كلهم ضربوا الوقف (${L(pct(worst))})</span></div>${ex!=null?`<div><b>${num(B+ex)}</b><span>الأرجح بنسب الثقة (${L((ex>=0?'+':'')+pct(ex))})</span></div>`:''}<div><b class="up">${num(B+best)}</b><span>لو كلهم وصلوا الهدف (+${L(pct(best))})</span></div></div>
      <div class="why">هتدفع ${num(paid)} ج بالعمولة والباقي ${num(cashLeft)} ج كاش. الأرقام بعد عمولة الشراء والبيع زي ثاندر. "كلهم ضربوا الوقف" أسوأ سيناريو وبعيد إنه يحصل مرة واحدة، و"الأرجح" بيعتمد على ثقة النموذج وهي تقريبية.</div>
-     <table class="bsk"><tr><th>السهم</th><th>الكمية</th><th>هتدفع</th><th>لو الوقف</th><th>لو الهدف</th></tr>${rows.map(r=>`<tr><td><b>${tk(r.sym)}</b><span class="st">${L(f(r.px))}${r.conf!=null?' • ثقة '+L(r.conf+'%'):''}</span></td><td>${L(r.q)}</td><td>${L(num(r.paid))}</td><td class="dn">${L(sg(r.lose))}</td><td class="up">${L(sg(r.win))}</td></tr>`).join('')}
+     <table class="bsk"><tr><th>السهم</th><th>الكمية</th><th>هتدفع</th><th>لو الوقف</th><th>لو الهدف</th></tr>${rows.map(r=>`<tr><td>${symB(r.sym)}<span class="st">${L(f(r.px))}${r.conf!=null?' • ثقة '+L(r.conf+'%'):''}</span></td><td>${L(r.q)}</td><td>${L(num(r.paid))}</td><td class="dn">${L(sg(r.lose))}</td><td class="up">${L(sg(r.win))}</td></tr>`).join('')}
       <tr><td><b>الإجمالي</b></td><td></td><td>${L(num(paid))}</td><td class="dn">${L(sg(worst))}</td><td class="up">${L(sg(best))}</td></tr></table>
      <h3 style="margin:12px 0 4px;font-size:14px">🛡️ توزيع المخاطر في السلة</h3>${exposureHTML(exposureOf(rows.map(r=>({sym:r.sym,value:r.q*r.px,risk:Math.max(0,-r.lose)})),B),B)}
      ${skipped.length?`<div class="m" style="font-size:12px;margin-top:6px">مفيش نصيب كفاية لسهم واحد من: ${skipped.join('، ')}</div>`:''}</div>`}
@@ -3831,7 +3887,7 @@ function renderBasket(mode){
        <svg class="eqc" viewBox="0 0 ${Wd} ${Hh}" preserveAspectRatio="none" role="img" aria-label="رأس المال يوم بيوم"><line x1="0" x2="${Wd}" y1="${sy(B).toFixed(1)}" y2="${sy(B).toFixed(1)}" stroke="rgba(255,255,255,.3)" stroke-dasharray="3 4"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scalable-stroke"/></svg>
        <div class="m" style="display:flex;justify-content:space-between;font-size:12px"><span class="ltr">${esc(D[0]||'')}</span><span>أسوأ نقطة: ${L((dd>=0?'+':'')+dd.toFixed(1)+'%')}</span><span class="ltr">${esc(D[D.length-1]||'')}</span></div>
        <div class="why">${L(win)} من ${L(res.length)} أسهم كسبت. أحسن سهم ${tk(order[0].sym)} (${L(sg(order[0].net))}) وأسوأ سهم ${tk(order[order.length-1].sym)} (${L(sg(order[order.length-1].net))}).</div>
-       <table class="bsk"><tr><th>السهم</th><th>دخل بـ</th><th>خرج/دلوقتي</th><th>الربح/الخسارة</th></tr>${order.map(r=>`<tr><td><b>${tk(r.sym)}</b><span class="st ${lab[r.why][1]}">${lab[r.why][0]} • ${L(r.days)} جلسة</span></td><td>${L(f(r.en))}<span class="st">${L(r.q)} سهم</span></td><td>${L(f(r.exitPx))}</td><td class="${r.net>=0?'up':'dn'}">${L(sg(r.net))}<span class="st">${L((r.net>=0?'+':'')+(r.net/r.paid*100).toFixed(1)+'%')}</span></td></tr>`).join('')}</table>
+       <table class="bsk"><tr><th>السهم</th><th>دخل بـ</th><th>خرج/دلوقتي</th><th>الربح/الخسارة</th></tr>${order.map(r=>`<tr><td>${symB(r.sym)}<span class="st ${lab[r.why][1]}">${lab[r.why][0]} • ${L(r.days)} جلسة</span></td><td>${L(f(r.en))}<span class="st">${L(r.q)} سهم</span></td><td>${L(f(r.exitPx))}</td><td class="${r.net>=0?'up':'dn'}">${L(sg(r.net))}<span class="st">${L((r.net>=0?'+':'')+(r.net/r.paid*100).toFixed(1)+'%')}</span></td></tr>`).join('')}</table>
        <div class="note warn" style="margin:10px 0 0;font-size:12px;line-height:1.8">⚠️ دي الأسهم اللي النظام مختارها <b>النهارده</b>، مش معناه إنه كان هيختارها يوم ${esc(d)} (ده اسمه تحيّز النظرة المتأخرة). الشراء على سعر الإقفال، والوقف والهدف بنفس المسافة بالنسبة لسعر الدخول، و${intraday?'بيتفحصوا على أعلى وأدنى سعر في كل يوم: لو السهم فتح تحت الوقف بيتحسب على سعر الفتح (أسوأ من الوقف)، ولو لمس الاتنين في نفس اليوم بنفترض الوقف (الأحوط)':'بيتفحصوا على أسعار الإقفال بس لحد ما أرقام داخل اليوم توصل في التحديث الجاي'}، وأقصى مدة 10 جلسات. الغرض فهم حجم الربح والخسارة، مش إثبات إن النظام بيكسب.</div></div>`}
   }
   $('plan').innerHTML=nav+ctl+body+shortNote();
@@ -4245,7 +4301,7 @@ function heatBox(){/* every liquid stock as a tile, grouped by sector, coloured 
    ${all?'':`<button class="btn ghost" id="heatAll" style="width:100%;margin-top:8px">اعرض كل الأسهم (${Object.keys(STK.stocks).length})</button>`}
    <div class="why">${all?'':'أكتر 40 سهم تداولًا. '}الأخضر طالع والأحمر نازل، وكل ما اللون يغمق الحركة أكبر.</div></div>`}
 function renderMarketPro(){const el=$('mpro');if(!el)return;
-  el.innerHTML=newsBox()+heatBox()+calBox();
+  el.innerHTML=newsBox()+heatBox()+calBox();setTimeout(()=>{try{mSecBar()}catch(e){}},0);
   el.querySelectorAll('[data-ht],[data-cal]').forEach(e=>e.onclick=()=>{buzz();openStock(e.dataset.ht||e.dataset.cal)});
   el.querySelectorAll('[data-nsym]').forEach(e=>e.onclick=ev=>{ev.preventDefault();ev.stopPropagation();buzz();openStock(e.dataset.nsym)});
   if($('newsAll'))$('newsAll').onclick=()=>{store.set('news_all','1');renderMarketPro()};
@@ -4589,7 +4645,7 @@ function dayLive(fp){const rows=((FC&&FC.live)||{}).day_rows||[];
   if(!rows.length)return `<div class="m daylive">📒 <b>على الحقيقة:</b> القايمة دي بتتسجل كل ليلة قبل الفتح، وأول نتيجة بتظهر بعد جلستين من أول ليلة اتسجلت. هنا هتشوف الحساب ماشي إزاي بجد، مش على سنين فاتت.</div>`;
   let eq=1;const nets=rows.map(r=>{const n=r[1]-fp*r[2]-(fp/2)*r[4];eq*=1+n/100;return n});
   const inn=rows.filter(r=>r[3]).length,last=rows[rows.length-1],ln=nets[nets.length-1];
-  const tl=rows.slice(-5).reverse().map((r,i)=>{const n=nets[nets.length-1-i];return `<tr><td>${L(esc(fcDate(r[0])))}</td><td class="ltr">${r[5].length?r[5].map(x=>esc(tk(x))).join(' ، '):'كاش'}</td><td class="ltr ${n>0?'up':n<0?'dn':''}">${r[3]||r[4]?sgp(n,2):'0'}</td></tr>`}).join('');
+  const tl=rows.slice(-5).reverse().map((r,i)=>{const n=nets[nets.length-1-i];return `<tr><td>${L(esc(fcDate(r[0])))}</td><td class="ltr">${r[5].length?r[5].map(x=>symB(x,1)).join(' ، '):'كاش'}</td><td class="ltr ${n>0?'up':n<0?'dn':''}">${r[3]||r[4]?sgp(n,2):'0'}</td></tr>`}).join('');
   return `<div class="m daylive">📒 <b>على الحقيقة من ${L(esc(fcDate(rows[0][0])))}:</b> ${(n=>n===1?'ليلة واحدة':n===2?'ليلتين':n<=10?L(n)+' ليالي':L(n)+' ليلة')(rows.length)} اتحاسبت، منهم ${L(inn)} في السوق. الحساب عمل <b class="ltr ${eq>1?'up':eq<1?'dn':''}">${sgp((eq-1)*100,1)}</b> بعد عمولتك. آخر ليلة: ${last[5].length?last[5].map(x=>esc(tk(x))).join(' و')+` عملوا ${L(sgp(ln,2))}`:'كاش'}.
    <details class="adv"><summary class="m">آخر الليالي واحدة واحدة</summary><table class="dayy"><tr><th>الليلة</th><th>الأسهم</th><th>بعد العمولة</th></tr>${tl}</table></details></div>`}
 function dayPanel(){const D=(FC&&FC.day)||{},R0=D.rec,M=D.mkt,all=fcList().filter(x=>x.h1),c=cap(),R=dayRow(R0,c);
@@ -4608,7 +4664,7 @@ function dayPanel(){const D=(FC&&FC.day)||{},R0=D.rec,M=D.mkt,all=fcList().filte
   const cap0=R&&R.capital,big=R0&&R0.caps?R0.caps[Object.keys(R0.caps).map(Number).sort((a,b)=>a-b).pop()]:null;
   return `<div class="glass dayc"><h4>⚡ التداول اليومي</h4>
    <p class="m">أول ${L(top.length)} أسهم في توقع ${(()=>{const t=FC&&FC.tonight;try{return t?'جلسة '+L(esc(fcDate(nextTD(t.date)))):'الجلسة الجاية'}catch(e){return 'الجلسة الجاية'}})()}، بطريقة اتجربت على سنين النموذج ما اتدربش عليها.</p>${st}
-   <div class="fcl">${rows||'<div class="m">قايمة بكرة بتطلع بعد إقفال الجلسة.</div>'}</div>${keepOnly.length?`<div class="m daykeep">↩️ ${keepOnly.map((x,i)=>`رقم ${L(k+i+1)}: <b>${esc(tk(x.s))}</b>`).join(' • ')}: لو معاك من قبل خليه، بس متشتريهوش جديد.</div>`:''}${top.length?feeLine:''}${live}
+   <div class="fcl">${rows||'<div class="m">قايمة بكرة بتطلع بعد إقفال الجلسة.</div>'}</div>${keepOnly.length?`<div class="m daykeep">↩️ ${keepOnly.map((x,i)=>`رقم ${L(k+i+1)}: ${symB(x.s)}`).join(' • ')}: لو معاك من قبل خليه، بس متشتريهوش جديد.</div>`:''}${top.length?feeLine:''}${live}
    <h4 style="margin-top:12px">الطريقة</h4><ol class="dayr">
     <li>اشتري الـ${L(top.length)} على فتح الجلسة الجاية بمبالغ متساوية.</li>
     <li>لو سهم فتح طالع قريب من الحد الأعلى بتاعه سيبه، لأن على الحد غالبًا مفيش بايع: ${L('9%')} أو أكتر للسهم اللي حده ${L('10%')} أو ${L('20%')}، و${L('4.5%')} أو أكتر للسهم اللي حده ${L('5%')} (مكتوب جنبه).</li>
@@ -4834,7 +4890,7 @@ function recovIdeas(){const T=fcList();if(!T.length)return [];const P=(UNI&&UNI.
     return alt?{x,s,pl,own,alt,closed}:null}).filter(Boolean)}
 function recovCard(full){const R=recovIdeas();if(!R.length)return '';
   return `<div class="glass rcv"><h4>🔁 عايز تعوّض؟</h4>${R.slice(0,full?5:2).map(({s,pl,own,alt,closed})=>{const a=alt.h5,o=own&&own.h5;
-     return `<div class="rci"><div class="m">${esc(tk(s))} ${closed?'قفلته على':'نازل'} ${L(sgp(pl))}.${o?` توقعه للخمس جلسات ${L(sgp(o.avg,2))} (يطلع ${nf(o.up)}).`:''}</div>
+     return `<div class="rci"><div class="m">${symB(s,1)} ${closed?'قفلته على':'نازل'} ${L(sgp(pl))}.${o?` توقعه للخمس جلسات ${L(sgp(o.avg,2))} (يطلع ${nf(o.up)}).`:''}</div>
       <button class="rcb" data-s="${esc(alt.s)}"><b>${esc(tk(alt.s))}</b> <span class="ltr ${a.avg>=0?'up':'dn'}">${sgp(a.avg,2)}</span><small>8 من 10 بين ${L(sgp(a.lo))} و${L(sgp(a.hi))} • يطلع ${nf(a.up)} • قطاع تاني</small></button></div>`}).join('')}
    <p class="m rcw">دي أعلى أسهم في التوقع من قطاع مختلف، للمعلومة مش توصية. لو دخلت، بنفس المبلغ مش ضعفه: مضاعفة الحجم بعد خسارة بتخلّي غلطة تانية أكبر بكتير. والسهم الجديد ممكن ينزل هو كمان، فالخسارة اللي فاتت ما بتتعوضش بسهم معين.</p></div>`}
 function renderRecov(){const el=$('recov');if(!el)return;if(!FC&&!renderRecov._l){renderRecov._l=1;loadFC().then(renderRecov)}el.innerHTML=recovCard(1);bindRecov(el)}

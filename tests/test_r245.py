@@ -59,7 +59,7 @@ def test_diversification_box_counts_independent_stocks():
             x *= 1 + (0.01 * math.sin(i * 0.9) if k < 3 else 0.01 * math.cos(i * 2.3 + 1))
             c.append(round(x, 4))
         hist[f"S{k}.CA"] = {"d0": "2026-01-01", "o": list(range(160)), "c": c}
-    js = (f"let HIST={json.dumps(hist)};let CURV='mine';const L=v=>v,tk=s=>s.replace('.CA','');function renderReal(){{}}\n{src}\n"
+    js = (f"let HIST={json.dumps(hist)};let CURV='mine';const L=v=>v,tk=s=>s.replace('.CA',''),symB=s=>tk(s);function renderReal(){{}}\n{src}\n"
           "console.log(divBox(['S0','S1','S2'],'محفظتك'));console.log('---');console.log(divBox(['S0'],'محفظتك'))")
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
     same, one = out.split("---")
