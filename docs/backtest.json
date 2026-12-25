@@ -1,6 +1,6 @@
 {
- "version": "2.62.0",
- "generated_at": "2026-12-25T08:17:01Z",
+ "version": "2.63.0",
+ "generated_at": "2026-12-25T09:00:13Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -19,9 +19,9 @@
    "win_rate_pct": 43.2
   },
   "oos": {
-   "n": 155830,
-   "avg_ret_pct": 0.487,
-   "win_rate_pct": 48.3
+   "n": 155975,
+   "avg_ret_pct": 0.491,
+   "win_rate_pct": 48.4
   }
  },
  "system": {
@@ -53,8 +53,8 @@
   "cagr_pct": 27.6,
   "max_drawdown_pct": -37.2,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.491,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.04,
@@ -4452,18 +4452,18 @@
    "egp_per_usd_end": 53.83,
    "system_total_usd_pct": 23.3,
    "system_cagr_usd_pct": 5.3,
-   "index_total_usd_pct": 137.6
+   "index_total_usd_pct": 138.4
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 104,
-  "versions": 103,
+  "runs": 105,
+  "versions": 104,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-25",
-   "version": "2.62.0",
+   "version": "2.63.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.829,
@@ -5561,8 +5561,8 @@
   "cagr_pct": 15.7,
   "max_drawdown_pct": -33.9,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.51,
   "beats_random_pct": 100.0,
   "trades_per_month": 6.94,
@@ -6251,7 +6251,7 @@
    "avg_ret_pct": 0.282,
    "win_rate_pct": 48.8,
    "account_pct": 14.4,
-   "index_pct": 16.7,
+   "index_pct": 17.0,
    "max_drawdown_pct": -17.0,
    "beats_random_pct": 75.0,
    "partial": true
@@ -6471,7 +6471,7 @@
     "avg_ret_pct": 0.424,
     "win_rate_pct": 50.0,
     "account_pct": 20.4,
-    "index_pct": 16.7,
+    "index_pct": 17.0,
     "max_drawdown_pct": -16.7,
     "beats_random_pct": 75.0,
     "partial": true
@@ -6681,8 +6681,8 @@
    "cagr_pct": 39.3,
    "max_drawdown_pct": -22.5,
    "years": 4.07,
-   "index_buy_hold_pct": 419.4,
-   "index_cagr_pct": 49.9,
+   "index_buy_hold_pct": 421.1,
+   "index_cagr_pct": 50.0,
    "random_avg_ret_pct": 0.514,
    "beats_random_pct": 100.0,
    "trades_per_month": 7.19,
@@ -7390,13 +7390,13 @@
      1.0,
      3.0
     ],
-    "vwap_reclaim": [
-     2.0,
-     4.0
-    ],
     "gap_and_go": [
      1.5,
      3.5
+    ],
+    "vwap_reclaim": [
+     2.0,
+     4.0
     ],
     "psar_flip": [
      2.0,
@@ -7432,25 +7432,25 @@
  "archive_eval": {
   "days": 12,
   "first": "2026-12-09",
-  "cards": 11,
+  "cards": 24,
   "groups": {
    "اللجنة": {
     "ابعد": {
-     "n": 11,
-     "avg_ret_pct": -4.25,
-     "win_pct": 36.4
+     "n": 24,
+     "avg_ret_pct": -2.35,
+     "win_pct": 37.5
     }
    },
    "الثقة": {
     "أقل من 45": {
-     "n": 2,
-     "avg_ret_pct": -9.31,
-     "win_pct": 0.0
+     "n": 14,
+     "avg_ret_pct": -2.3,
+     "win_pct": 28.6
     },
     "وسط": {
-     "n": 9,
-     "avg_ret_pct": -3.12,
-     "win_pct": 44.4
+     "n": 10,
+     "avg_ret_pct": -2.42,
+     "win_pct": 50.0
     }
    },
    "الأخبار": {
@@ -7460,12 +7460,18 @@
      "win_pct": 100.0
     },
     "محايدة": {
-     "n": 5,
-     "avg_ret_pct": -2.91,
-     "win_pct": 40.0
+     "n": 12,
+     "avg_ret_pct": -1.19,
+     "win_pct": 41.7
     }
    },
-   "التقييم": {}
+   "التقييم": {
+    "أغلى من قطاعه": {
+     "n": 1,
+     "avg_ret_pct": -2.53,
+     "win_pct": 0.0
+    }
+   }
   }
  },
  "overfit": {
@@ -7515,7 +7521,7 @@
    {
     "key": "system_sweep_mkt",
     "ar": "نفس الصفقات + الكاش الفاضي في كل السوق",
-    "cagr_pct": 58.9,
+    "cagr_pct": 59.0,
     "max_dd_pct": -29.9,
     "months": 49
    },
@@ -7543,15 +7549,15 @@
    {
     "key": "ew",
     "ar": "كل الأسهم السايلة بالتساوي (السعر بس)",
-    "cagr_pct": 49.3,
-    "max_dd_pct": -22.4,
+    "cagr_pct": 49.4,
+    "max_dd_pct": -22.2,
     "months": 49
    },
    {
     "key": "ew_tr",
     "ar": "كل الأسهم بالتساوي + التوزيعات (تقدير 4.02% في السنة، قبل الضريبة)",
-    "cagr_pct": 55.1,
-    "max_dd_pct": -21.3,
+    "cagr_pct": 55.2,
+    "max_dd_pct": -21.1,
     "months": 49
    },
    {
@@ -7564,16 +7570,16 @@
   ],
   "alpha": {
    "ew": {
-    "alpha_pct": -0.7,
-    "beta": 0.7,
+    "alpha_pct": -0.8,
+    "beta": 0.71,
     "t": -0.05,
     "months": 49,
     "r2": 0.27
    },
    "ew_sweep": {
-    "alpha_pct": 8.7,
-    "beta": 0.68,
-    "t": 0.59,
+    "alpha_pct": 8.6,
+    "beta": 0.69,
+    "t": 0.58,
     "months": 49,
     "r2": 0.26
    },
@@ -7617,17 +7623,17 @@
      },
      {
       "key": "no_crash_day",
-      "alpha_pct": 7.2,
+      "alpha_pct": 7.1,
       "beta": 0.59,
-      "t": 0.52,
+      "t": 0.51,
       "months": 49,
       "r2": 0.23
      },
      {
       "key": "grid_12_1.5_2.0",
-      "alpha_pct": 4.4,
+      "alpha_pct": 4.3,
       "beta": 0.39,
-      "t": 0.31,
+      "t": 0.3,
       "months": 49,
       "r2": 0.11
      }
@@ -7640,7 +7646,7 @@
      "drop_rebound": {
       "label_ar": "ارتداد بعد نزول كبير (7% أو أكتر وقفل قريب من أقل سعر)",
       "hold": 3,
-      "events": 3517,
+      "events": 3519,
       "is": {
        "days": 539,
        "events": 2115,
@@ -7651,11 +7657,11 @@
       },
       "oos": {
        "days": 398,
-       "events": 1402,
-       "avg_excess_pct": -0.291,
-       "avg_net_pct": -1.142,
+       "events": 1404,
+       "avg_excess_pct": -0.299,
+       "avg_net_pct": -1.151,
        "beat_pct": 44.5,
-       "t": -0.41
+       "t": -0.43
       },
       "t_bar": 3.4,
       "passed": false
@@ -7663,7 +7669,7 @@
      "sector_lag": {
       "label_ar": "سهم وقع أكتر من قطاعه بـ 7% في 5 جلسات",
       "hold": 5,
-      "events": 18955,
+      "events": 18960,
       "is": {
        "days": 1440,
        "events": 11214,
@@ -7673,12 +7679,12 @@
        "t": -1.02
       },
       "oos": {
-       "days": 972,
-       "events": 7741,
-       "avg_excess_pct": -0.321,
+       "days": 973,
+       "events": 7746,
+       "avg_excess_pct": -0.322,
        "avg_net_pct": -0.69,
        "beat_pct": 40.4,
-       "t": -1.27
+       "t": -1.28
       },
       "t_bar": 3.4,
       "passed": false
@@ -7698,8 +7704,8 @@
   "limits": {
    "limit_pct": 20.0,
    "halt_pct": 10.0,
-   "stock_days": 537167,
-   "halt_days_pct": 1.676,
+   "stock_days": 537376,
+   "halt_days_pct": 1.675,
    "pinned_days_pct": 0.275,
    "stop_exits": 140,
    "stop_exits_on_pinned_day": 0
@@ -7961,48 +7967,48 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52660,
+    "n": 52718,
     "days": 2763,
-    "avg_excess_pct": -0.189,
-    "avg_ret_pct": 0.722,
+    "avg_excess_pct": -0.188,
+    "avg_ret_pct": 0.719,
     "beat_pct": 43.6,
     "t": -8.37
    },
    {
     "label": "بيع",
-    "n": 154342,
+    "n": 154422,
     "days": 2961,
-    "avg_excess_pct": -0.107,
-    "avg_ret_pct": 0.968,
+    "avg_excess_pct": -0.108,
+    "avg_ret_pct": 0.966,
     "beat_pct": 42.4,
     "t": -4.94
    },
    {
     "label": "محايد",
-    "n": 56172,
+    "n": 56189,
     "days": 2732,
-    "avg_excess_pct": -0.238,
-    "avg_ret_pct": 1.075,
+    "avg_excess_pct": -0.239,
+    "avg_ret_pct": 1.074,
     "beat_pct": 40.6,
     "t": -2.94
    },
    {
     "label": "شراء",
-    "n": 154480,
+    "n": 154519,
     "days": 2886,
     "avg_excess_pct": -0.093,
-    "avg_ret_pct": 1.42,
+    "avg_ret_pct": 1.419,
     "beat_pct": 40.8,
-    "t": -1.03
+    "t": -1.02
    },
    {
     "label": "شراء قوي",
-    "n": 70343,
-    "days": 2664,
+    "n": 70346,
+    "days": 2665,
     "avg_excess_pct": 0.773,
-    "avg_ret_pct": 2.698,
+    "avg_ret_pct": 2.697,
     "beat_pct": 43.0,
-    "t": 6.01
+    "t": 6.02
    }
   ],
   "useful": true,
@@ -8014,48 +8020,48 @@
    "rows": [
     {
      "label": "بيع قوي",
-     "n": 17109,
+     "n": 17167,
      "days": 962,
-     "avg_excess_pct": -0.019,
-     "avg_ret_pct": 2.133,
+     "avg_excess_pct": -0.016,
+     "avg_ret_pct": 2.121,
      "beat_pct": 41.5,
      "t": -4.55
     },
     {
      "label": "بيع",
-     "n": 60269,
+     "n": 60349,
      "days": 977,
-     "avg_excess_pct": -0.096,
-     "avg_ret_pct": 1.558,
+     "avg_excess_pct": -0.098,
+     "avg_ret_pct": 1.552,
      "beat_pct": 39.3,
      "t": -3.72
     },
     {
      "label": "محايد",
-     "n": 25054,
+     "n": 25071,
      "days": 977,
      "avg_excess_pct": -0.402,
-     "avg_ret_pct": 1.305,
+     "avg_ret_pct": 1.302,
      "beat_pct": 37.5,
-     "t": -6.71
+     "t": -6.69
     },
     {
      "label": "شراء",
-     "n": 72778,
+     "n": 72816,
      "days": 977,
-     "avg_excess_pct": -0.11,
-     "avg_ret_pct": 1.833,
+     "avg_excess_pct": -0.109,
+     "avg_ret_pct": 1.832,
      "beat_pct": 38.4,
-     "t": -4.14
+     "t": -4.1
     },
     {
      "label": "شراء قوي",
-     "n": 35774,
-     "days": 975,
+     "n": 35778,
+     "days": 976,
      "avg_excess_pct": 0.676,
      "avg_ret_pct": 2.879,
      "beat_pct": 41.5,
-     "t": 4.8
+     "t": 4.82
     }
    ],
    "useful": true
@@ -8243,7 +8249,7 @@
     "label_ar": "الكل السايل (نص السوق الأعلى تداولًا)",
     "cagr_pct": 8.9,
     "max_drawdown_pct": -58.5,
-    "oos_cagr_pct": 13.6,
+    "oos_cagr_pct": 13.7,
     "per_year": [
      {
       "year": 2013,
@@ -8299,7 +8305,7 @@
      },
      {
       "year": 2026,
-      "pct": -9.8
+      "pct": -9.7
      }
     ],
     "passed": false
@@ -8307,9 +8313,9 @@
    {
     "key": "large",
     "label_ar": "الأسهم الكبيرة بس (أعلى 15% تداولًا) ومن غير الطلعات الصاروخية (+100%)",
-    "cagr_pct": 2.6,
+    "cagr_pct": 2.5,
     "max_drawdown_pct": -63.5,
-    "oos_cagr_pct": 7.0,
+    "oos_cagr_pct": 6.9,
     "per_year": [
      {
       "year": 2013,
@@ -8365,7 +8371,7 @@
      },
      {
       "year": 2026,
-      "pct": -40.5
+      "pct": -40.6
      }
     ],
     "passed": false
@@ -8379,9 +8385,9 @@
     "k": 1,
     "look": 126,
     "years": 13.92,
-    "cagr_pct": -5.4,
+    "cagr_pct": -5.3,
     "max_drawdown_pct": -86.7,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 89,
     "trades_per_year": 6.4,
     "fees_pct_of_capital": 46.1,
@@ -8440,11 +8446,11 @@
      },
      {
       "year": 2026,
-      "pct": -25.0
+      "pct": -24.2
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": -22.9,
+    "oos_cagr_pct": -22.6,
     "oos_dd_pct": -86.2,
     "curve": [
      [
@@ -9166,7 +9172,7 @@
     "years": 13.92,
     "cagr_pct": -7.3,
     "max_drawdown_pct": -85.2,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 155,
     "trades_per_year": 11.1,
     "fees_pct_of_capital": 60.4,
@@ -9225,7 +9231,7 @@
      },
      {
       "year": 2026,
-      "pct": -39.2
+      "pct": -39.3
      }
     ],
     "beats_bank": false,
@@ -9951,7 +9957,7 @@
     "years": 13.92,
     "cagr_pct": 7.0,
     "max_drawdown_pct": -61.0,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 201,
     "trades_per_year": 14.4,
     "fees_pct_of_capital": 82.9,
@@ -10734,9 +10740,9 @@
     "k": 1,
     "look": 126,
     "years": 13.92,
-    "cagr_pct": -4.8,
+    "cagr_pct": -4.7,
     "max_drawdown_pct": -86.2,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 91,
     "trades_per_year": 6.5,
     "fees_pct_of_capital": 26.1,
@@ -10795,11 +10801,11 @@
      },
      {
       "year": 2026,
-      "pct": -31.7
+      "pct": -30.7
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": -23.2,
+    "oos_cagr_pct": -23.0,
     "oos_dd_pct": -86.1,
     "curve": [
      [
@@ -11521,7 +11527,7 @@
     "years": 13.92,
     "cagr_pct": -5.6,
     "max_drawdown_pct": -81.0,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 158,
     "trades_per_year": 11.4,
     "fees_pct_of_capital": 24.9,
@@ -11580,7 +11586,7 @@
      },
      {
       "year": 2026,
-      "pct": -34.6
+      "pct": -34.5
      }
     ],
     "beats_bank": false,
@@ -12306,7 +12312,7 @@
     "years": 13.92,
     "cagr_pct": 8.7,
     "max_drawdown_pct": -58.9,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 203,
     "trades_per_year": 14.6,
     "fees_pct_of_capital": 37.6,
@@ -12365,7 +12371,7 @@
      },
      {
       "year": 2026,
-      "pct": -10.1
+      "pct": -10.0
      }
     ],
     "beats_bank": false,
@@ -13091,7 +13097,7 @@
     "years": 13.92,
     "cagr_pct": -5.2,
     "max_drawdown_pct": -80.2,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 158,
     "trades_per_year": 11.4,
     "fees_pct_of_capital": 17.7,
@@ -13150,7 +13156,7 @@
      },
      {
       "year": 2026,
-      "pct": -34.5
+      "pct": -34.4
      }
     ],
     "beats_bank": false,
@@ -13876,7 +13882,7 @@
     "years": 13.92,
     "cagr_pct": 8.9,
     "max_drawdown_pct": -58.5,
-    "index_cagr_pct": 19.4,
+    "index_cagr_pct": 19.5,
     "trades": 203,
     "trades_per_year": 14.6,
     "fees_pct_of_capital": 28.5,
@@ -13935,11 +13941,11 @@
      },
      {
       "year": 2026,
-      "pct": -9.8
+      "pct": -9.7
      }
     ],
     "beats_bank": false,
-    "oos_cagr_pct": 13.6,
+    "oos_cagr_pct": 13.7,
     "oos_dd_pct": -47.8,
     "curve": [
      [
@@ -14677,7 +14683,7 @@
    {
     "look": 126,
     "k": 1,
-    "cagr_pct": -4.7,
+    "cagr_pct": -4.6,
     "max_drawdown_pct": -86.1
    },
    {
@@ -14695,19 +14701,19 @@
    {
     "look": 252,
     "k": 1,
-    "cagr_pct": -16.7,
+    "cagr_pct": -16.6,
     "max_drawdown_pct": -97.2
    },
    {
     "look": 252,
     "k": 2,
-    "cagr_pct": 11.0,
+    "cagr_pct": 11.1,
     "max_drawdown_pct": -68.4
    },
    {
     "look": 252,
     "k": 3,
-    "cagr_pct": 17.2,
+    "cagr_pct": 17.3,
     "max_drawdown_pct": -56.3
    }
   ],
@@ -14717,28 +14723,58 @@
    "market_ok": false,
    "picks": [
     {
+     "symbol": "BIOC.CA",
+     "mom_pct": 337.4,
+     "price": 317.75,
+     "sma200": 213.31
+    },
+    {
+     "symbol": "GTWL.CA",
+     "mom_pct": 101.3,
+     "price": 39.78,
+     "sma200": 36.213
+    },
+    {
      "symbol": "CPME.CA",
      "mom_pct": 89.5,
      "price": 36.11,
      "sma200": 27.547
     },
     {
-     "symbol": "GPIM.CA",
-     "mom_pct": 44.4,
-     "price": 1.63,
-     "sma200": 1.27
+     "symbol": "ICFC.CA",
+     "mom_pct": 83.8,
+     "price": 29.12,
+     "sma200": 19.417
     },
     {
-     "symbol": "TWSA.CA",
-     "mom_pct": 29.6,
-     "price": 8.46,
-     "sma200": 6.08
+     "symbol": "SDTI.CA",
+     "mom_pct": 79.8,
+     "price": 85.69,
+     "sma200": 62.406
     },
     {
-     "symbol": "TANM.CA",
-     "mom_pct": 8.9,
-     "price": 6.0,
-     "sma200": 5.508
+     "symbol": "AJWA.CA",
+     "mom_pct": 72.6,
+     "price": 305.0,
+     "sma200": 185.056
+    },
+    {
+     "symbol": "AFMC.CA",
+     "mom_pct": 69.3,
+     "price": 120.48,
+     "sma200": 115.571
+    },
+    {
+     "symbol": "AMIA.CA",
+     "mom_pct": 64.9,
+     "price": 14.2,
+     "sma200": 12.396
+    },
+    {
+     "symbol": "ETEL.CA",
+     "mom_pct": 52.7,
+     "price": 144.85,
+     "sma200": 111.899
     }
    ]
   },
@@ -14749,10 +14785,10 @@
  },
  "confidence_test": {
   "train_rows": 29864,
-  "test_rows": 27508,
+  "test_rows": 27531,
   "target": "boost:no_season",
-  "auc": 0.54,
-  "base_win_pct": 49.0,
+  "auc": 0.539,
+  "base_win_pct": 49.1,
   "top20_win_pct": 54.0,
   "top20_ret_pct": 1.6,
   "bottom20_ret_pct": 0.28,
@@ -14761,56 +14797,56 @@
   "skill": true,
   "trials": {
    "win": {
-    "auc_win": 0.515,
+    "auc_win": 0.514,
     "top20_win_pct": 50.2,
     "top20_ret_pct": 1.22,
     "bottom20_ret_pct": 0.43,
     "lift_pct": 0.33
    },
    "win:no_season": {
-    "auc_win": 0.512,
+    "auc_win": 0.511,
     "top20_win_pct": 50.7,
-    "top20_ret_pct": 1.36,
-    "bottom20_ret_pct": 0.57,
+    "top20_ret_pct": 1.37,
+    "bottom20_ret_pct": 0.58,
     "lift_pct": 0.48
    },
    "target": {
-    "auc_win": 0.514,
-    "top20_win_pct": 51.5,
+    "auc_win": 0.513,
+    "top20_win_pct": 51.4,
     "top20_ret_pct": 1.32,
-    "bottom20_ret_pct": 0.58,
+    "bottom20_ret_pct": 0.59,
     "lift_pct": 0.43
    },
    "target:no_season": {
-    "auc_win": 0.511,
+    "auc_win": 0.51,
     "top20_win_pct": 50.9,
     "top20_ret_pct": 1.27,
-    "bottom20_ret_pct": 0.62,
+    "bottom20_ret_pct": 0.64,
     "lift_pct": 0.38
    },
    "return": {
-    "auc_win": 0.519,
+    "auc_win": 0.518,
     "top20_win_pct": 51.3,
     "top20_ret_pct": 1.43,
-    "bottom20_ret_pct": 0.34,
+    "bottom20_ret_pct": 0.35,
     "lift_pct": 0.54
    },
    "return:no_season": {
-    "auc_win": 0.515,
+    "auc_win": 0.514,
     "top20_win_pct": 52.1,
     "top20_ret_pct": 1.58,
-    "bottom20_ret_pct": 0.59,
+    "bottom20_ret_pct": 0.6,
     "lift_pct": 0.69
    },
    "boost": {
-    "auc_win": 0.54,
+    "auc_win": 0.539,
     "top20_win_pct": 53.6,
     "top20_ret_pct": 1.57,
     "bottom20_ret_pct": 0.33,
     "lift_pct": 0.68
    },
    "boost:no_season": {
-    "auc_win": 0.54,
+    "auc_win": 0.539,
     "top20_win_pct": 54.0,
     "top20_ret_pct": 1.6,
     "bottom20_ret_pct": 0.28,
@@ -14820,49 +14856,49 @@
   "calibration_is_model": [
    {
     "lo": -1000000003.50467,
-    "hi": -0.45593,
-    "n": 5502,
-    "pred_pct": -98.4,
-    "win_pct": 44.1,
+    "hi": -0.45737,
+    "n": 5506,
+    "pred_pct": -98.8,
+    "win_pct": 44.3,
     "avg_ret_pct": 0.28,
-    "win_real_pct": 42.8,
+    "win_real_pct": 43.0,
     "avg_ret_real_pct": 0.01
    },
    {
-    "lo": -0.45593,
-    "hi": 0.00888,
-    "n": 5501,
-    "pred_pct": -20.7,
-    "win_pct": 47.0,
+    "lo": -0.45737,
+    "hi": 0.00824,
+    "n": 5506,
+    "pred_pct": -20.8,
+    "win_pct": 47.1,
     "avg_ret_pct": 0.61,
-    "win_real_pct": 45.9,
+    "win_real_pct": 46.0,
     "avg_ret_real_pct": 0.34
    },
    {
-    "lo": 0.00888,
-    "hi": 0.37349,
-    "n": 5502,
+    "lo": 0.00824,
+    "hi": 0.37286,
+    "n": 5507,
     "pred_pct": 18.8,
-    "win_pct": 49.2,
+    "win_pct": 49.3,
     "avg_ret_pct": 0.88,
     "win_real_pct": 48.3,
     "avg_ret_real_pct": 0.61
    },
    {
-    "lo": 0.37349,
-    "hi": 0.81457,
-    "n": 5501,
+    "lo": 0.37286,
+    "hi": 0.81403,
+    "n": 5505,
     "pred_pct": 58.1,
     "win_pct": 50.7,
-    "avg_ret_pct": 1.08,
+    "avg_ret_pct": 1.07,
     "win_real_pct": 49.6,
-    "avg_ret_real_pct": 0.81
+    "avg_ret_real_pct": 0.8
    },
    {
-    "lo": 0.81457,
+    "lo": 0.81403,
     "hi": 1000000004.16502,
-    "n": 5502,
-    "pred_pct": 134.8,
+    "n": 5507,
+    "pred_pct": 134.7,
     "win_pct": 54.0,
     "avg_ret_pct": 1.6,
     "win_real_pct": 53.2,
@@ -14900,10 +14936,10 @@
    },
    {
     "year": 2026,
-    "n": 7295,
-    "top20_ret_pct": 1.87,
-    "all_ret_pct": 0.7,
-    "lift_pct": 1.17
+    "n": 7318,
+    "top20_ret_pct": 1.85,
+    "all_ret_pct": 0.71,
+    "lift_pct": 1.14
    }
   ]
  },
@@ -15139,8 +15175,8 @@
   "cagr_pct": 27.6,
   "max_drawdown_pct": -37.2,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.518,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.04,
@@ -15689,8 +15725,8 @@
   "cagr_pct": 45.2,
   "max_drawdown_pct": -26.7,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.536,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.59,
@@ -16164,23 +16200,23 @@
    "industry_guard": false,
    "cost_model": "thndr"
   },
-  "trades": 379,
-  "win_rate_pct": 50.1,
-  "avg_ret_pct": 0.875,
+  "trades": 378,
+  "win_rate_pct": 50.8,
+  "avg_ret_pct": 0.897,
   "avg_cost_pct": 0.71,
-  "avg_value_egp": 4592.8,
-  "reference_avg_ret_pct": 1.385,
-  "edge_pct": 0.731,
-  "t": 2.13,
-  "total_return_pct": 229.0,
-  "cagr_pct": 34.0,
+  "avg_value_egp": 4586.8,
+  "reference_avg_ret_pct": 1.408,
+  "edge_pct": 0.748,
+  "t": 2.18,
+  "total_return_pct": 238.3,
+  "cagr_pct": 34.9,
   "max_drawdown_pct": -33.0,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
-  "random_avg_ret_pct": 0.581,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
+  "random_avg_ret_pct": 0.56,
   "beats_random_pct": 100.0,
-  "trades_per_month": 7.76,
+  "trades_per_month": 7.74,
   "breaker_pauses": [
    [
     "2023-02-21 00:00:00",
@@ -16219,13 +16255,13 @@
     "2026-10-25 00:00:00"
    ]
   ],
-  "profit_factor": 1.34,
-  "expectancy_pct": 0.875,
-  "avg_win_pct": 6.93,
-  "avg_loss_pct": -5.21,
+  "profit_factor": 1.35,
+  "expectancy_pct": 0.897,
+  "avg_win_pct": 6.88,
+  "avg_loss_pct": -5.28,
   "realized_max_drawdown_pct": -33.0,
   "mtm_max_drawdown_pct": -33.6,
-  "sharpe": 0.59,
+  "sharpe": 0.62,
   "sharpe_basis": "daily_mtm",
   "exposure_pct": 57.1,
   "monthly_eq": [
@@ -16427,7 +16463,7 @@
    ],
    [
     "2026-12",
-    3.29007
+    3.38294
    ]
   ],
   "monthly_exp": [
@@ -16629,12 +16665,12 @@
    ],
    [
     "2026-12",
-    0.5516
+    0.5682
    ]
   ],
   "without_top5": {
-   "total_pct": 175.5,
-   "cagr_pct": 28.3
+   "total_pct": 183.3,
+   "cagr_pct": 29.1
   },
   "top_trades": [
    {
@@ -16668,7 +16704,7 @@
     "gross": 9.8
    }
   ],
-  "top5_share_pct": 23.3,
+  "top5_share_pct": 23.1,
   "validated": true
  },
  "system_reference": {
@@ -16700,8 +16736,8 @@
   "cagr_pct": 39.3,
   "max_drawdown_pct": -22.5,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.514,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.19,
@@ -17188,12 +17224,12 @@
   "validated": true
  },
  "signals_bench": {
-  "n": 27037,
-  "avg_gross_pct": 1.019,
+  "n": 27060,
+  "avg_gross_pct": 1.021,
   "win_pct": 47.6,
   "gate_closed": {
-   "n": 909,
-   "avg_gross_pct": -0.942
+   "n": 932,
+   "avg_gross_pct": -0.837
   },
   "gate_open": {
    "n": 26128,
@@ -17229,8 +17265,8 @@
   "cagr_pct": 115.7,
   "max_drawdown_pct": -27.9,
   "years": 4.07,
-  "index_buy_hold_pct": 419.4,
-  "index_cagr_pct": 49.9,
+  "index_buy_hold_pct": 421.1,
+  "index_cagr_pct": 50.0,
   "random_avg_ret_pct": 0.584,
   "beats_random_pct": 100.0,
   "trades_per_month": 7.72,
@@ -17687,8 +17723,136 @@
   "top5_share_pct": 22.3,
   "validated": true
  },
- "validated": true,
- "verdict_ar": "النظام تفوّق على اختيار أسهم عشوائية في نفس الأيام، على فترة ما شافهاش قبل كده، والفرق مؤكد إحصائيًا. وبعد عمولات ثاندر الحقيقية على 5,000 جنيه، عائده السنوي في الاختبار 27.6% مقابل 20% في البنك. لكن لازم تعرف إن شراء كل الأسهم بالتساوي والاحتفاظ بيها في نفس الفترة عمل 49.9% في السنة، يعني أعلى من النظام. المقارنة بالتفصيل في تاب الثقة. الأهم: في الاختبار سنة بسنة (أنماط كل سنة اتختارت من السنين اللي قبلها بس، زي ما النظام بيشتغل فعلًا) عائده 10.4% في السنة على 8 سنين، كسبان في 4 منهم، يعني أقل من فايدة البنك النهارده (20%). اعتبره أداة مساعدة مش مصدر دخل مضمون.",
+ "fair": {
+  "walk_forward": [
+   {
+    "year": 2017,
+    "patterns": 0,
+    "trades": 0,
+    "avg_ret_pct": null,
+    "win_rate_pct": null,
+    "account_pct": null,
+    "index_pct": null,
+    "max_drawdown_pct": null,
+    "partial": false
+   },
+   {
+    "year": 2018,
+    "patterns": 3,
+    "trades": 33,
+    "avg_ret_pct": 0.671,
+    "win_rate_pct": 45.5,
+    "account_pct": 2.5,
+    "index_pct": -10.9,
+    "max_drawdown_pct": -11.9,
+    "partial": false
+   },
+   {
+    "year": 2019,
+    "patterns": 4,
+    "trades": 14,
+    "avg_ret_pct": -2.257,
+    "win_rate_pct": 21.4,
+    "account_pct": -12.3,
+    "index_pct": -7.2,
+    "max_drawdown_pct": -13.9,
+    "partial": false
+   },
+   {
+    "year": 2020,
+    "patterns": 6,
+    "trades": 42,
+    "avg_ret_pct": -0.725,
+    "win_rate_pct": 40.5,
+    "account_pct": -14.2,
+    "index_pct": 53.5,
+    "max_drawdown_pct": -19.8,
+    "partial": false
+   },
+   {
+    "year": 2021,
+    "patterns": 14,
+    "trades": 46,
+    "avg_ret_pct": -2.508,
+    "win_rate_pct": 23.9,
+    "account_pct": -38.4,
+    "index_pct": 16.0,
+    "max_drawdown_pct": -38.4,
+    "partial": false
+   },
+   {
+    "year": 2022,
+    "patterns": 21,
+    "trades": 34,
+    "avg_ret_pct": -0.612,
+    "win_rate_pct": 44.1,
+    "account_pct": -4.1,
+    "index_pct": 19.4,
+    "max_drawdown_pct": -13.9,
+    "partial": false
+   },
+   {
+    "year": 2023,
+    "patterns": 23,
+    "trades": 77,
+    "avg_ret_pct": 0.243,
+    "win_rate_pct": 45.5,
+    "account_pct": 9.5,
+    "index_pct": 78.4,
+    "max_drawdown_pct": -23.2,
+    "partial": false
+   },
+   {
+    "year": 2024,
+    "patterns": 23,
+    "trades": 75,
+    "avg_ret_pct": 0.258,
+    "win_rate_pct": 42.7,
+    "account_pct": 2.9,
+    "index_pct": 37.5,
+    "max_drawdown_pct": -20.1,
+    "partial": false
+   },
+   {
+    "year": 2025,
+    "patterns": 20,
+    "trades": 72,
+    "avg_ret_pct": -1.487,
+    "win_rate_pct": 38.9,
+    "account_pct": -39.8,
+    "index_pct": 54.6,
+    "max_drawdown_pct": -41.1,
+    "partial": false
+   },
+   {
+    "year": 2026,
+    "patterns": 23,
+    "trades": 67,
+    "avg_ret_pct": -0.572,
+    "win_rate_pct": 37.3,
+    "account_pct": -13.8,
+    "index_pct": 17.0,
+    "max_drawdown_pct": -17.2,
+    "partial": true
+   }
+  ],
+  "wf_summary": {
+   "years": 8,
+   "positive": 3,
+   "total_pct": -73.4,
+   "cagr_pct": -13.7
+  },
+  "tested": 74,
+  "used": 24,
+  "passed_feed": 24,
+  "passed_fair": 1,
+  "edge_feed_pct": 0.385,
+  "edge_fair_pct": -0.174,
+  "ok": false,
+  "stale_open_pct": 80.3
+ },
+ "validated": false,
+ "verdict_ar": "بسعر تقدر تشتري بيه فعلًا (متوسط سعر الجلسة الجاية) أنماط النظام ما بتكسبش: -13.7% في السنة على 8 سنين، كسبان في 3 منهم، ونجح 1 نمط من 74. الأرقام القديمة كانت بتشتري بسعر الفتح في البيانات، وهو نفس إقفال امبارح في 80.3% من الأيام. ما تشتريش بإشارات النظام ده بفلوس حقيقية.",
  "wf_summary": {
   "years": 8,
   "positive": 4,
@@ -17777,5 +17941,5 @@
   "ALEX.CA: from TradingView (511 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 1047
+ "runtime_s": 979
 }
