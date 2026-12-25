@@ -1,6 +1,6 @@
 {
- "version": "2.63.1",
- "generated_at": "2026-12-25T09:21:16Z",
+ "version": "2.64.0",
+ "generated_at": "2026-12-25T10:01:03Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4457,13 +4457,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 105,
-  "versions": 104,
+  "runs": 106,
+  "versions": 105,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-25",
-   "version": "2.63.1",
+   "version": "2.64.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.829,
@@ -7498,7 +7498,7 @@
   "from": "2022-12",
   "to": "2026-12",
   "dividends": {
-   "index_pct": 4.11,
+   "index_pct": 4.1,
    "ew_pct": 4.02,
    "stocks": 86
   },
@@ -7534,7 +7534,7 @@
    },
    {
     "key": "egx30_tr",
-    "ar": "EGX30 + التوزيعات (تقدير 4.11% في السنة، قبل الضريبة)",
+    "ar": "EGX30 + التوزيعات (تقدير 4.1% في السنة، قبل الضريبة)",
     "cagr_pct": 44.5,
     "max_dd_pct": -15.0,
     "months": 49
@@ -7976,25 +7976,25 @@
    },
    {
     "label": "بيع",
-    "n": 154424,
+    "n": 154422,
     "days": 2961,
     "avg_excess_pct": -0.108,
     "avg_ret_pct": 0.966,
     "beat_pct": 42.4,
-    "t": -4.95
+    "t": -4.94
    },
    {
     "label": "محايد",
-    "n": 56187,
+    "n": 56189,
     "days": 2732,
-    "avg_excess_pct": -0.238,
-    "avg_ret_pct": 1.075,
+    "avg_excess_pct": -0.239,
+    "avg_ret_pct": 1.074,
     "beat_pct": 40.6,
-    "t": -2.93
+    "t": -2.94
    },
    {
     "label": "شراء",
-    "n": 154518,
+    "n": 154519,
     "days": 2886,
     "avg_excess_pct": -0.093,
     "avg_ret_pct": 1.419,
@@ -8003,7 +8003,7 @@
    },
    {
     "label": "شراء قوي",
-    "n": 70347,
+    "n": 70346,
     "days": 2665,
     "avg_excess_pct": 0.773,
     "avg_ret_pct": 2.697,
@@ -8029,21 +8029,21 @@
     },
     {
      "label": "بيع",
-     "n": 60351,
+     "n": 60349,
      "days": 977,
      "avg_excess_pct": -0.098,
      "avg_ret_pct": 1.552,
      "beat_pct": 39.3,
-     "t": -3.74
+     "t": -3.72
     },
     {
      "label": "محايد",
-     "n": 25069,
+     "n": 25071,
      "days": 977,
-     "avg_excess_pct": -0.401,
-     "avg_ret_pct": 1.303,
+     "avg_excess_pct": -0.402,
+     "avg_ret_pct": 1.302,
      "beat_pct": 37.5,
-     "t": -6.68
+     "t": -6.69
     },
     {
      "label": "شراء",
@@ -17941,5 +17941,5 @@
   "ALEX.CA: from TradingView (511 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 1299
+ "runtime_s": 1120
 }
