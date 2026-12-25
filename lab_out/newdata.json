@@ -1,0 +1,492 @@
+{
+ "notes": {
+  "research": 226,
+  "live": 176,
+  "fresh": 0
+ },
+ "world": {
+  "EEM": [
+   "2015-12-28",
+   "2026-12-24",
+   2765
+  ],
+  "SPY": [
+   "2015-12-28",
+   "2026-12-24",
+   2765
+  ],
+  "OIL": [
+   "2015-12-28",
+   "2026-12-24",
+   2766
+  ],
+  "GOLD": [
+   "2015-12-28",
+   "2026-12-24",
+   2765
+  ],
+  "USD": [
+   "2015-12-28",
+   "2026-12-24",
+   2766
+  ],
+  "VIX": [
+   "2015-12-28",
+   "2026-12-24",
+   2768
+  ],
+  "EGP": [
+   "2015-12-25",
+   "2026-12-25",
+   2863
+  ]
+ },
+ "gdr": [
+  "2015-12-24",
+  "2026-12-24",
+  2780
+ ],
+ "dividend_stocks": 131,
+ "ic": {
+  "peer_ind1": [
+   0.76,
+   -0.0005,
+   -0.1
+  ],
+  "peer_ind5": [
+   0.76,
+   -0.0031,
+   -0.5
+  ],
+  "peer_ind20": [
+   0.75,
+   0.0016,
+   0.2
+  ],
+  "peer_clu1": [
+   1.0,
+   0.0057,
+   0.6
+  ],
+  "peer_clu5": [
+   1.0,
+   -0.0023,
+   -0.2
+  ],
+  "peer_clu20": [
+   0.99,
+   -0.0167,
+   -1.7
+  ],
+  "peer_gap_ind5": [
+   0.76,
+   0.0191,
+   2.4
+  ],
+  "peer_gap_clu5": [
+   1.0,
+   0.0188,
+   2.9
+  ],
+  "season_same_wd": [
+   1.0,
+   -0.0125,
+   -1.8
+  ],
+  "season_same_mo": [
+   0.98,
+   -0.0024,
+   -0.4
+  ],
+  "season_tom": [
+   1.0,
+   null,
+   null
+  ],
+  "season_ramadan": [
+   1.0,
+   null,
+   null
+  ],
+  "div_div_days": [
+   0.09,
+   0.0209,
+   0.7
+  ],
+  "div_div_paid": [
+   1.0,
+   null,
+   null
+  ],
+  "div_div_yield": [
+   0.68,
+   0.0261,
+   3.3
+  ],
+  "global_w_eem": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_eem": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_eem": [
+   0.99,
+   0.0008,
+   0.1
+  ],
+  "global_w_spy": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_spy": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_spy": [
+   0.99,
+   0.0031,
+   0.3
+  ],
+  "global_w_oil": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_oil": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_oil": [
+   0.99,
+   0.0054,
+   0.7
+  ],
+  "global_w_gold": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_gold": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_gold": [
+   0.99,
+   0.0033,
+   0.5
+  ],
+  "global_w_usd": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_usd": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_usd": [
+   0.99,
+   0.0086,
+   1.3
+  ],
+  "global_w_vix": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_vix": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_vix": [
+   0.99,
+   0.0045,
+   0.5
+  ],
+  "global_w_egp": [
+   1.0,
+   null,
+   null
+  ],
+  "global_w5_egp": [
+   1.0,
+   null,
+   null
+  ],
+  "global_s_egp": [
+   0.99,
+   0.0014,
+   0.2
+  ],
+  "global_gdr": [
+   1.0,
+   null,
+   null
+  ],
+  "global_gdr5": [
+   1.0,
+   null,
+   null
+  ]
+ },
+ "rank_ic": {
+  "base": 0.0994,
+  "peer": 0.1022,
+  "season": 0.101,
+  "div": 0.0992,
+  "global": 0.0969,
+  "all": 0.1017,
+  "nn": 0.0947
+ },
+ "verdict": {
+  "base": {
+   "median": 26.1,
+   "fall": -31.7,
+   "pairs": 0,
+   "years": 0,
+   "h1": 0.0,
+   "h2": 0.0,
+   "by_year": [
+    15,
+    9,
+    19,
+    52,
+    34,
+    38,
+    10,
+    15
+   ],
+   "pass": false
+  },
+  "peer": {
+   "median": 27.2,
+   "fall": -33.0,
+   "pairs": 30,
+   "years": 5,
+   "h1": 12.7,
+   "h2": 10.9,
+   "by_year": [
+    7,
+    16,
+    17,
+    65,
+    41,
+    41,
+    4,
+    19
+   ],
+   "pass": false
+  },
+  "season": {
+   "median": 24.9,
+   "fall": -31.3,
+   "pairs": 32,
+   "years": 3,
+   "h1": -17.2,
+   "h2": 25.6,
+   "by_year": [
+    8,
+    9,
+    17,
+    54,
+    29,
+    56,
+    3,
+    25
+   ],
+   "pass": false
+  },
+  "div": {
+   "median": 29.8,
+   "fall": -31.6,
+   "pairs": 43,
+   "years": 6,
+   "h1": 5.2,
+   "h2": 39.2,
+   "by_year": [
+    2,
+    20,
+    21,
+    56,
+    58,
+    31,
+    10,
+    21
+   ],
+   "pass": false
+  },
+  "global": {
+   "median": 26.9,
+   "fall": -30.4,
+   "pairs": 35,
+   "years": 6,
+   "h1": 39.7,
+   "h2": 38.4,
+   "by_year": [
+    8,
+    23,
+    26,
+    60,
+    51,
+    43,
+    4,
+    22
+   ],
+   "pass": false
+  },
+  "all": {
+   "median": 28.9,
+   "fall": -31.9,
+   "pairs": 41,
+   "years": 5,
+   "h1": 31.3,
+   "h2": 49.5,
+   "by_year": [
+    1,
+    29,
+    18,
+    68,
+    66,
+    39,
+    -2,
+    26
+   ],
+   "pass": false
+  },
+  "nn": {
+   "median": 23.2,
+   "fall": -32.5,
+   "pairs": 28,
+   "years": 2,
+   "h1": -20.9,
+   "h2": 7.8,
+   "by_year": [
+    14,
+    5,
+    14,
+    52,
+    42,
+    34,
+    9,
+    17
+   ],
+   "pass": false
+  },
+  "nn_alone": {
+   "median": 17.5,
+   "fall": -33.3,
+   "pairs": 13,
+   "years": 2,
+   "h1": -72.1,
+   "h2": -20.4,
+   "by_year": [
+    1,
+    8,
+    11,
+    28,
+    46,
+    23,
+    12,
+    8
+   ],
+   "pass": false
+  },
+  "risk": {
+   "median": 7.2,
+   "fall": -29.6,
+   "pairs": 0,
+   "years": 2,
+   "h1": -94.4,
+   "h2": -109.4,
+   "by_year": [
+    -1,
+    11,
+    1,
+    20,
+    6,
+    6,
+    13,
+    0
+   ],
+   "pass": false
+  }
+ },
+ "ramadan": {
+  "2016": {
+   "before10": -2.1,
+   "during": -11.4,
+   "days": 20,
+   "usual": 2.0
+  },
+  "2017": {
+   "before10": -0.7,
+   "during": 1.7,
+   "days": 20,
+   "usual": 2.0
+  },
+  "2018": {
+   "before10": -2.4,
+   "during": -5.1,
+   "days": 21,
+   "usual": 2.1
+  },
+  "2019": {
+   "before10": -0.4,
+   "during": -7.1,
+   "days": 22,
+   "usual": 2.3
+  },
+  "2020": {
+   "before10": 7.1,
+   "during": -0.3,
+   "days": 20,
+   "usual": 2.0
+  },
+  "2021": {
+   "before10": 2.3,
+   "during": 6.1,
+   "days": 18,
+   "usual": 1.8
+  },
+  "2022": {
+   "before10": 0.7,
+   "during": -1.4,
+   "days": 18,
+   "usual": 1.8
+  },
+  "2023": {
+   "before10": -6.7,
+   "during": 6.0,
+   "days": 18,
+   "usual": 1.8
+  },
+  "2024": {
+   "before10": 1.0,
+   "during": -7.5,
+   "days": 21,
+   "usual": 2.1
+  },
+  "2025": {
+   "before10": 3.0,
+   "during": 4.2,
+   "days": 20,
+   "usual": 2.0
+  },
+  "2026": {
+   "before10": 2.5,
+   "during": -1.5,
+   "days": 21,
+   "usual": 2.1
+  }
+ }
+}
