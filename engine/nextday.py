@@ -108,7 +108,8 @@ def features(frames):
     out = out.dropna(subset=["r1", "liq", "roc5"])
     out["nxt"] = nxt.stack(future_stack=True).reindex(out.index)
     out["tier"] = tier.stack(future_stack=True).reindex(out.index)
-    out["oc_nxt"] = (C.shift(-1) / O.shift(-1) - 1).stack(future_stack=True).reindex(out.index)
+    # 2.62.0: bought at the session's average price (engine/fair.py), not at the feed's open, which is often yesterday's close
+    out["oc_nxt"] = (C.shift(-1) / ((H + L + C) / 3).shift(-1) - 1).stack(future_stack=True).reindex(out.index)
     dates = out.index.get_level_values("date")
     med = out["nxt"].groupby(level="date").transform("median")
     out["mkt_nxt"] = med

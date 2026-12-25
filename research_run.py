@@ -34,7 +34,13 @@ RULES = {"slippage": costs.SLIPPAGE_PCT, "risk_cap": money.RISK_CAP, "min_ratio"
          "kill_dd": money.KILL_DD}
 
 
-def verdict_ar(sysr, capital=None, wf=None):
+def verdict_ar(sysr, capital=None, wf=None, fair_t=None):
+    if fair_t and fair_t.get("ok") is False:   # 2.62.0: at a price a person can get, the patterns have no edge
+        f, w = fair_t, fair_t.get("wf_summary") or {}
+        return (f"بسعر تقدر تشتري بيه فعلًا (متوسط سعر الجلسة الجاية) أنماط النظام ما بتكسبش: {w.get('cagr_pct', 0):g}% في السنة على "
+                f"{w.get('years', 0)} سنين، كسبان في {w.get('positive', 0)} منهم، ونجح {f['passed_fair']} نمط من {f['tested']}. "
+                f"الأرقام القديمة كانت بتشتري بسعر الفتح في البيانات، وهو نفس إقفال امبارح في {f.get('stale_open_pct') or 0:g}% من الأيام. "
+                "ما تشتريش بإشارات النظام ده بفلوس حقيقية.")
     if not sysr.get("trades"):
         return "مفيش نمط نجح بشكل مؤكد في الجزء الأول من التاريخ، فالنظام ما دخلش صفقات في فترة الاختبار."
     if sysr["validated"]:
@@ -812,6 +818,13 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         return {"capital": cap, "slots": sl, "walk_forward": wf_c, "monte_carlo": mc_c, "robustness": rob_c, "luck": lk_c,
                 "trust": trust_checks(sysr_c, wf_c, mc_c, rob_c, stress_c, len(fdr_names), cap, min_cap, lk_c, ov)}
 
+    fair_t = None
+    try:   # 2.62.0: the same system, chosen the same way, bought and sold at a price a person can really get
+        from engine import fair
+        fair_t = fair.pattern_test(stocks, mkt, kb, ykbs, _real, wf_summary, capital, slots, strategy.FEE_PCT_PER_SIDE, mkt["ew"].index[-1])
+        fair_t["stale_open_pct"] = fair.stale_open_pct({s_["sym"]: pd.DataFrame({k: s_[k] for k in ("open", "close", "volume")}) for s_ in stocks})
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"fair: {type(e).__name__}: {str(e)[:80]}")
     mine = suite(capital, slots, sysr, stress)
     wf, mc, rob, trust, lk = mine["walk_forward"], mine["monte_carlo"], mine["robustness"], mine["trust"], mine["luck"]
     at_min = None
@@ -1073,6 +1086,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         except Exception as e:  # noqa: BLE001
             errors.append(f"nextday trees: {type(e).__name__}: {str(e)[:80]}")
         fkeep = None
+        try:   # 2.62.0 دفتر التوقع: tonight's model for the paper account (engine/book.py), aimed at a price a person can get
+            from engine import book
+            book.save_model(os.path.join(ROOT, "data", "book_model.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs")
+                            else os.path.join(out_dir, "book_model.json.gz"), book.train(frn, Xn if "Xn" in locals() else None))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"book: {type(e).__name__}: {str(e)[:80]}")
         frep["generated"] = pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")
         fpath = (os.path.join(ROOT, "data", "forecast_model.json") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs")
                  else os.path.join(out_dir, "forecast_model.json"))
@@ -1155,7 +1174,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                        without_breaker=brief(no_breaker), without_market_gate=brief(no_gate), system_reference=brief(ref),
                        signals_bench=sig_bench,
                        system_without_gap_rule=brief(sys_any),
-                       validated=sysr["validated"], verdict_ar=verdict_ar(sysr, capital, wf), wf_summary=wf_summary(wf), errors=errors[:80],
+                       fair=fair_t, validated=bool(sysr["validated"] and (fair_t is None or fair_t["ok"] is not False)),
+                       verdict_ar=verdict_ar(sysr, capital, wf, fair_t), wf_summary=wf_summary(wf), errors=errors[:80],
                        runtime_s=round(time.time() - t0)), f, ensure_ascii=False, indent=1, default=_jsonable)
     try:   # 2.3.0: the Arabic and short names the page's stock search knows
         from engine import names_page
@@ -1187,7 +1207,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
     print("MOMENTUM:", mom and [(r["capital"], r["k"], r["cagr_pct"], r["max_drawdown_pct"], r["oos_cagr_pct"], r["trades_per_year"]) for r in mom["by_capital"]],
           mom and [(g["look"], g["k"], g["cagr_pct"]) for g in mom["grid"]])
     print("CONFIDENCE:", (conf_model or {}).get("test"), "| rank test:", model_test)
-    print("verdict:", verdict_ar(sysr, capital, wf))
+    print("FAIR:", fair_t)
+    print("verdict:", verdict_ar(sysr, capital, wf, fair_t))
     return {"kb": kb, "system": sysr, "liquid": liquid}
 
 

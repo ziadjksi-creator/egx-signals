@@ -611,6 +611,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
     act = jr.active(journal)
     account = {"active": len(act), "held": [p["symbol"] for p in act], "paused_until": jr.paused_until(journal, today_cairo),
                "today": str(today_cairo)}
+    if (bt.get("fair") or {}).get("ok") is False and not account["paused_until"]:
+        # 2.62.0: at a price a person can get the patterns lose money, so they open nothing new for the account. The signals
+        # still go to the shadow book, so the record that could prove them right keeps growing.
+        account["paused_until"] = "إثبات الأنماط"
+        account["pause_reason"] = "أنماط الدخول خسرت في الاختبار لما اتحسبت بسعر شراء حقيقي. الدخول بيها متوقف، والإشارات بتتسجل على الورق بس."
     drift = jr.drift(journal, (bt.get("system") or {}).get("trade_list"))
     if drift["pause"] and not account["paused_until"]:   # live trading clearly worse than the backtest: stop new entries
         account["paused_until"] = "مراجعة الأداء"
@@ -819,7 +824,8 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         exe["eligible"].sort(key=lambda e: -(e.get("conf_ref", e.get("conf_base")) or 0))   # same order as before 0.83
     elif ((kb or {}).get("confidence") or {}).get("rank_by_blend"):  # patterns + model percentile (tested blend)
         exe["eligible"].sort(key=lambda e: -((e.get("expected_edge") or 0) + (e.get("beats_pct") or 0) / 100))
-    eligible = [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
+    # 2.62.0: patterns that lose at a fair price are never announced as today's decision (they still go to the shadow books)
+    eligible = [] if (bt.get("fair") or {}).get("ok") is False else [{k: e.get(k) for k in KEEP} for e in exe["eligible"]]
     if session == "closed" and bar_date:
         state["final"] = {"date": bar_date, "watchlist": eligible[:4],
                           "generated_at": now.isoformat(timespec="seconds").replace("+00:00", "Z")}
@@ -886,6 +892,17 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 json.dump(fst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"forecast: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.62.0 دفتر التوقع: the paper account that trades the forecast at a fair price (engine/book.py)
+            from engine import book, forecast, jumpcast  # noqa: F811
+            bmodel = book.load_model(os.path.join(ROOT, "data", "book_model.json.gz") if out_dir == DOCS else os.path.join(out_dir, "book_model.json.gz"))
+            bpath = os.path.join(out_dir, "book.json")
+            mk_b = forecast.market_now(fresh) if fresh else None
+            if bmodel and mk_b and jumpcast.pool_ok(len(fresh), len(dfs)):
+                bst = book.update(_load_json(bpath), bar_date, fresh, bmodel, mk_b["on"])
+                with open(bpath, "w", encoding="utf-8") as f:
+                    json.dump(bst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"book: {type(e).__name__}: {str(e)[:80]}")
         try:   # توقع بكرة: every liquid stock's calibrated chance to beat the market tomorrow (engine/nextday.py),
             # booked once per evening and judged next session: the live error rate shown beside the backtest one
             from engine import jumpcast, nextday  # noqa: F811

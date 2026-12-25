@@ -756,6 +756,15 @@ def explain(m, A, sc, feats, k=3):
     return out
 
 
+# 2.62.0: how far the price has already moved, in the middle case, between tonight's close (what every forecast is counted from)
+# and the next session's average price (what a person pays), by place in the 5-session ranking. Years 2023-2026, unseen.
+GAP_NEXT = ((1, 0.69), (3, 0.49), (5, 0.34), (10, 0.25), (20, 0.23), (40, 0.18), (70, 0.11))
+
+
+def gap_next(rank):
+    return next((g for r, g in GAP_NEXT if rank <= r), 0.0)
+
+
 def today(model, frames, rep=None, day=None, X=None, prices=None):
     """Tonight's numbers for every liquid stock: per horizon the centre, 80% and 50% ranges (in %, and as prices),
     the chance of a rise, and the record's real coverage next to them."""
@@ -829,6 +838,9 @@ def today(model, frames, rep=None, day=None, X=None, prices=None):
     res.sort(key=lambda x: (-(x.get("h5", {}).get("score", -9)), -(x.get("h5", {}).get("avg", -99))))
     for i, x in enumerate(res):
         x["rank"] = i + 1
+        for hk in ("h1", "h5", "h20"):
+            if hk in x:
+                x[hk]["gap"] = gap_next(i + 1)
     return res
 
 
@@ -907,12 +919,16 @@ def gap_line(tier):
 def _day_rows(score, frames, k, hold=None):
     """The rotation session by session before costs: gross % of the account, the share of names bought new
     (each pays a round trip), whether the account was in the market, the share of names that went up, and
-    whether the account went to cash that session (the names it held are sold)."""
+    whether the account went to cash that session (the names it held are sold).
+    2.62.0: bought and sold at the session's average price (engine/fair.py). The feed's open is yesterday's close on 4
+    stock-days of 5, so until 2.61 this record bought at a price nobody could get. A name is skipped when even the lowest
+    price of the session was above its skip line (nobody could buy it any lower)."""
     C = nextday._panel(frames, "close")
-    O = nextday._panel(frames, "open").reindex(C.index)
-    oo = (O.shift(-2) / O.shift(-1) - 1).stack(future_stack=True)
-    gap = (O.shift(-1) / C - 1).stack(future_stack=True)
-    _, tier = nextday._limits(C, nextday._panel(frames, "high").reindex(C.index))
+    H, W = (nextday._panel(frames, k).reindex(C.index) for k in ("high", "low"))
+    A = (H + W + C) / 3
+    oo = (A.shift(-2) / A.shift(-1) - 1).stack(future_stack=True)
+    gap = (W.shift(-1) / C - 1).stack(future_stack=True)
+    _, tier = nextday._limits(C, H)
     on, _ = market_on(frames)
     df = pd.DataFrame({"score": score})
     df["oo"] = oo.reindex(df.index).to_numpy()
@@ -982,7 +998,7 @@ def day_by_capital(score, frames, caps=DAY_CAPS, k=None):
         r["pos_egp"] = round(c / k)
         by[str(c)] = r
     return {"k": k, "hold": DAY.get("hold", k), "ma": DAY["ma"], "gap_skip_pct": DAY["gap_skip"] * 100, "slip_side_pct": costs.SLIPPAGE_PCT,
-            "caps": by}
+            "fair": 1, "caps": by}   # fair: priced at the session's average (2.62.0); the page ignores a record without it
 
 
 def summary(rep):
@@ -1071,9 +1087,31 @@ def judge(st, frames):
     def _pos(s, f):
         if s not in pos:
             tail = f.index[-120:]
-            pos[s] = ({str(t.date()): i for i, t in enumerate(tail)}, f["close"].iloc[-120:].to_numpy(float),
-                      f["open"].iloc[-120:].to_numpy(float) if "open" in f else None)
+            cl = f["close"].iloc[-120:].to_numpy(float)
+            ok = "high" in f and "low" in f
+            lo = f["low"].iloc[-120:].to_numpy(float) if ok else None
+            pos[s] = ({str(t.date()): i for i, t in enumerate(tail)}, cl,
+                      ((f["high"].iloc[-120:].to_numpy(float) + lo + cl) / 3, lo) if ok else None)
         return pos[s]
+
+    for d in st.get("days", []):   # 2.62.0: nights booked at the feed's open (yesterday's close) are re-priced once
+        if not d.get("x1_done") or d.get("fp"):
+            continue
+        done = True
+        for sfx in ("", "b"):
+            xs = []
+            for s in d.get("dn" + sfx) or []:
+                f = frames.get(s)
+                where, _c, av = _pos(s, f) if f is not None else ({}, None, None)
+                i = where.get(d["date"])
+                if i is None or av is None or i + 2 >= len(av[0]):
+                    done = False
+                    continue
+                xs.append(float((av[0][i + 2] / av[0][i + 1] - 1) * 100))
+            if xs and len(xs) == len(d.get("dn" + sfx) or []):
+                d["day_pct" + sfx] = round(float(np.mean(xs)), 2)
+        if done:
+            d["fp"] = 1
 
     for d in st.get("days", []):
         for h, lo_i, hi_i, key in ((1, 1, 2, "h1"), (5, 3, 4, "h5"), (20, 10, 11, "h20")):
@@ -1119,8 +1157,8 @@ def judge(st, frames):
     prev, prevb = set(), set()
     for d in st.get("days", []):
         # 2.10: tomorrow's list and the daily list, judged on what really happened. The daily list buys at the next
-        # open and sells at the open after, with the same rules as the page (skip a 9%+ gap up, keep a held name
-        # while it stays in the top `hold`, cash when the market rule is off)
+        # session's average price and sells at the average price after (2.62.0), with the same rules as the page (skip a
+        # 9%+ gap up, keep a held name while it stays in the top `hold`, cash when the market rule is off)
         if d.get("x1_done"):
             prev = set(d.get("dn") or [])
             prevb = set(d.get("dnb") or []) if "ob" in d else set()
@@ -1134,13 +1172,13 @@ def judge(st, frames):
             f = frames.get(s)
             if f is None or not v[0]:
                 continue
-            where, close, opn = _pos(s, f)
+            where, close, av = _pos(s, f)
             i = where.get(d["date"])
-            if i is None or opn is None or i + 2 >= len(close):
+            if i is None or av is None or i + 2 >= len(close):
                 continue
             c1[s] = float((close[i + 1] / close[i] - 1) * 100)
-            oo[s] = float((opn[i + 2] / opn[i + 1] - 1) * 100)
-            gp[s] = float(opn[i + 1] / close[i] - 1)
+            oo[s] = float((av[0][i + 2] / av[0][i + 1] - 1) * 100)
+            gp[s] = float(av[1][i + 1] / close[i] - 1)
         if len(c1) < max(10, int(0.8 * len(P))):
             break   # later nights can't be judged before this one (the daily list carries its names forward)
         order = sorted(c1, key=lambda s: -P[s][6])
@@ -1158,7 +1196,7 @@ def judge(st, frames):
             prevb = set(nb)
         else:
             prevb = set()
-        d["x1_done"] = True
+        d["x1_done"], d["fp"] = True, 1
         prev = set(names)
     for d in st.get("days", []):
         for key in ("h1", "h5", "h20"):

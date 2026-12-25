@@ -1,4 +1,7 @@
-"""2.59 study, second run. lab_myfield5 measured from the evening close; this one buys the way the user can, at the next
+"""2.63.0 note: this run bought at the feed's open, which is the previous close on ~80% of days (engine/fair.py). Its numbers were
+redone at the next session's average price; the table in engine/myfield.py holds the redone ones.
+
+2.59 study, second run. lab_myfield5 measured from the evening close; this one buys the way the user can, at the next
 session's open (or its close), for every way of holding, and splits main and backup for 3 and 5 sessions and the stop.
 (فيلدي, 25 Dec: «ركز علي تطوير فيلدي»): not which stock, but how to hold it. The pick stays the 2.54.1
 switch rule (first place on the 5-session LightGBM ranking; in a falling market the first of those already in the top 10%

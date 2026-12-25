@@ -20,7 +20,8 @@ STUDY = {
     # a fall of 5% or more in 13.9% instead of 16.3%, but better in only 3 of 8 years (the first run said 8 of 8).
     # Over all days +2.25% instead of +2.17%. The rule stays (higher average, fewer big falls) and the page says it is
     # not steady year to year. lab_myfield4 (agree with the old trees, calmest of the top 3) beat it in no robust way.
-    "main": {"x5": 2.25, "beat5": 58.2, "up5": 55.3, "bad5": 11.8, "x1": 1.07, "beat1": 57.7},
+    # x5_fair: the same margin after costs, bought at the next session's average price (2.63.0, see "hold")
+    "main": {"x5": 2.25, "x5_fair": 0.1, "beat5": 58.2, "up5": 55.3, "bad5": 11.8, "x1": 1.07, "beat1": 57.7},
     "backup": {"x5": 1.89, "beat5": 56.7, "up5": 56.4, "bad5": 10.8, "x1": 0.79, "beat1": 54.0},
     "bear": {"days": 540, "x5": 1.90, "beat5": 60.0, "bad5": 13.9, "pos_years": 8, "plain_x5": 1.64, "plain_bad5": 16.3,
              "better_years": 3},
@@ -33,13 +34,16 @@ STUDY = {
     # stock over the same days, 2019-2026. Holding 5 sessions stays the best; stop and target cut the average; buying at
     # the close of that session instead of its open cost 0.4 points; half in the main and half in the backup gave a third
     # fewer big falls for 0.1 point less. Information on the page; the pick itself is unchanged.
-    "hold": {"fee": 0.67, "ret5": 1.69, "x5": 1.06, "beat5": 49.3, "bad5": 14.1, "close_x5": 0.69, "rows": [
-        {"k": "hold5", "t": "تمسكه 5 جلسات (اللي التوقع محسوب عليه)", "x": 1.06, "bad": 14.1, "yrs": 8},
-        {"k": "split5", "t": "نص في الأساسي ونص في الاحتياطي، 5 جلسات", "x": 0.97, "bad": 9.5, "yrs": 8},
-        {"k": "st5", "t": "5 جلسات بوقف الخسارة والهدف", "x": 0.80, "bad": 16.6, "yrs": 8, "worst": -19.4},
-        {"k": "hold3", "t": "تمسكه 3 جلسات بس", "x": 0.68, "bad": 9.2, "yrs": 8},
-        {"k": "hold10", "t": "تمسكه 10 جلسات", "x": 1.84, "bad": 19.5, "yrs": 8, "per": 10},
-        {"k": "hold1", "t": "تبيعه تاني يوم", "x": -0.13, "bad": 3.7, "yrs": 2}]},
+    # 2.63.0: that "open" was yesterday's close on ~80% of days (engine/fair.py), so the table is redone with the same code,
+    # bought at the next session's average price, (high + low + close) / 3. Most of the margin is gone: +1.06% -> +0.14% over the
+    # market in 5 sessions, ahead in 4 of 8 years. Buying at that session's close did better than at its average (+0.75%).
+    "hold": {"fee": 0.67, "fair": 1, "ret5": 0.77, "x5": 0.14, "beat5": 42.7, "bad5": 15.7, "close_x5": 0.75, "rows": [
+        {"k": "hold5", "t": "تمسكه 5 جلسات (اللي التوقع محسوب عليه)", "x": 0.14, "bad": 15.7, "yrs": 4},
+        {"k": "split5", "t": "نص في الأساسي ونص في الاحتياطي، 5 جلسات", "x": 0.12, "bad": 10.4, "yrs": 3},
+        {"k": "st5", "t": "5 جلسات بوقف الخسارة والهدف", "x": -0.36, "bad": 20.9, "yrs": 1, "worst": -21.0},
+        {"k": "hold3", "t": "تمسكه 3 جلسات بس", "x": -0.32, "bad": 11.1, "yrs": 2},
+        {"k": "hold10", "t": "تمسكه 10 جلسات", "x": 0.90, "bad": 21.5, "yrs": 6, "per": 10},
+        {"k": "hold1", "t": "تبيعه تاني يوم", "x": -1.06, "bad": 1.6, "yrs": 0}]},
     "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py, tools/lab_myfield4.py, "
               "tools/lab_myfield5.py, tools/lab_myfield6.py",
 }

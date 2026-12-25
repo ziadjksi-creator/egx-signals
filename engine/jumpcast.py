@@ -77,7 +77,8 @@ def features(frames):
     out = out.stack(level=1, future_stack=True)
     out.index.names = ["date", "sym"]
     out["nxt"] = (C.shift(-1) / C - 1).stack(future_stack=True).reindex(out.index)
-    out["oc_nxt"] = (C.shift(-1) / O.shift(-1) - 1).stack(future_stack=True).reindex(out.index)
+    # 2.62.0: bought at the session's average price, not at the feed's open (yesterday's close on most days)
+    out["oc_nxt"] = (C.shift(-1) / ((H + L + C) / 3).shift(-1) - 1).stack(future_stack=True).reindex(out.index)
     out = out.dropna(subset=["r1", "r5", "vol_r", "liq"])
     return out.replace([np.inf, -np.inf], np.nan)
 
@@ -274,7 +275,8 @@ def log(st, day, picks, frames):
             i = idx.index(d["date"])
             if i + 1 >= len(idx):
                 continue
-            c0, o1, c1 = float(f["close"].iloc[i]), float(f["open"].iloc[i + 1]), float(f["close"].iloc[i + 1])
+            c0, c1 = float(f["close"].iloc[i]), float(f["close"].iloc[i + 1])
+            o1 = (float(f["high"].iloc[i + 1]) + float(f["low"].iloc[i + 1]) + c1) / 3   # the session's average price
             x["next_pct"] = round((c1 / c0 - 1) * 100, 2)
             x["open_close_pct"] = round((c1 / o1 - 1) * 100, 2) if o1 > 0 else None
             x["hit"] = c1 / c0 - 1 >= JUMP
