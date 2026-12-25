@@ -14,6 +14,8 @@ It only reads files. It checks:
   * 2.21.0, the owner's top priority: تنبؤ / التوقعات / توقع بكرة carry the last finished session's night, every
     past day is judged once and only after its next session, and no live day waits unjudged for long
   * no API key or token pasted into docs/ or data/
+  * 2.57.0: every data/*.json parses as strict JSON, and a warning when one passes DATA_WARN (each rewrite of a big
+    file adds its whole size to the git history the workflows clone)
 """
 import datetime as dt
 import json
@@ -26,6 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SIZE_ERR = 2_000_000          # bytes: a page JSON over this slows the phone on a weak network
 SIZE_WARN = 1_000_000
 SIZE_FREE = {"employee.json"}   # the owner's call (2026-12-13): the team's records may grow as they need
+DATA_WARN = 8_000_000         # bytes: data/ is not served, but every commit of a file this big grows the clone
 PCT_TOL = 0.15                # percentage points: rounding of risk/gain % against the prices
 SECRET = re.compile(r"(AIza[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}|github_pat_[0-9A-Za-z_]{30,}|sk-[A-Za-z0-9]{32,}"
                     r"|-----BEGIN [A-Z ]*PRIVATE KEY-----)")
@@ -132,6 +135,26 @@ def check_json(root, rep):
             rep.err("size", f"docs/{name} is {size / 1e6:.1f} MB (budget {SIZE_ERR / 1e6:.0f} MB)")
         elif size > SIZE_WARN:
             rep.warn("size", f"docs/{name} is {size / 1e6:.1f} MB, getting close to the {SIZE_ERR / 1e6:.0f} MB budget")
+
+
+def check_data_json(root, rep, warn_at=None):
+    """data/ holds the engine's own state and models: they must stay strict JSON, and big ones are worth knowing about."""
+    warn_at = DATA_WARN if warn_at is None else warn_at
+    d = os.path.join(root, "data")
+    if not os.path.isdir(d):
+        return
+    for name in sorted(os.listdir(d)):
+        if not name.endswith(".json"):
+            continue
+        p = os.path.join(d, name)
+        try:
+            with open(p, encoding="utf-8") as f:
+                _strict(f.read())
+        except (ValueError, UnicodeDecodeError) as e:
+            rep.err("json", f"data/{name} is not strict JSON: {str(e)[:80]}")
+        size = os.path.getsize(p)
+        if size > warn_at:
+            rep.warn("size", f"data/{name} is {size / 1e6:.1f} MB: every commit that rewrites it adds that much to the git history")
 
 
 def _trio(p):
@@ -295,6 +318,7 @@ def run(root=ROOT, now=None):
     check_markers(root, rep)
     check_versions(root, rep)
     check_json(root, rep)
+    check_data_json(root, rep)
     try:
         sys.path.insert(0, root)
         from engine.calendar_egx import Calendar, load

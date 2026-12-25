@@ -155,6 +155,22 @@ def track_whatif(st, sig, dfs, today):
     return done
 
 
+def independent_note(rows):
+    """2.57.0: the same stock refused on several days is one bet, not several. Returns '' when every row is a different
+    stock, else a short Arabic clause with the real number of different stocks and the most repeated one."""
+    syms = [str(r.get("symbol") or "").replace(".CA", "") for r in rows if r.get("symbol")]
+    if not syms:
+        return ""
+    cnt = {}
+    for s in syms:
+        cnt[s] = cnt.get(s, 0) + 1
+    top, n = max(cnt.items(), key=lambda kv: (kv[1], kv[0]))
+    if n < 2:
+        return ""
+    k = len(cnt)
+    return f"، بس دول {k} {'أسهم مختلفة' if 3 <= k <= 10 else 'سهم مختلف'} بس ({top} اتكرر {'مرتين' if n == 2 else f'{n} مرات'})، فالعينة مش مستقلة"
+
+
 def _closed_since(journal, since):
     out = []
     for name, P in (("الحساب", journal.get("positions", [])), ("الظل", (journal.get("shadow") or {}).get("positions", []))):
@@ -201,7 +217,7 @@ def draft_ideas(st, log, key, today, max_new=2):
     if len(wi) >= 5:
         w = sum(1 for x in wi if x["status"] == "win")
         fallback.append({"idea": "ملاحظة عن الفرص اللي النظام بيسيبها",
-                         "why": f"من {len(wi)} فرصة اتسابت، {w} كانت هتكسب و{len(wi) - w} كانت هتخسر",
+                         "why": f"من {len(wi)} فرصة اتسابت، {w} كانت هتكسب و{len(wi) - w} كانت هتخسر" + independent_note(wi),
                          "test": "نراجع أسباب الرفض الأكتر تكرارًا"})
     new = fallback
     if key and facts:

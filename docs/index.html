@@ -1024,8 +1024,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"]];
-const UI_VERSION='2.56.1';
+const CHANGES=[["2.57.0", "الفريق بقى أصدق في العدّ: حصيلة «لو كنت دخلت» وملاحظة شادي بيقولوا الصفقات الممنوعة دي كام سهم مختلف فعلاً (نفس السهم في كذا يوم رهان واحد مش كذا رهان)، والفحص الذاتي بقى بيراجع ملفات data كمان وبينبّه على الملفات الكبيرة"], ["2.56.1", "فيلدي: أرقام قاعدة السوق الهابط اتصححت بعد ما التجربة اتعادت على بيانات النهارده (أصدق وأقل)، وشرح الاختراق في الرئيسية بقى بيتفتح بدوسة"], ["2.56.0", "كل المعلومة في مكان واحد: أخبار ومين بيشتري والتداول العالي في كارت واحد بتابات في الرئيسية، وصفحة السهم بتوضح إن الرأي الفني والسلم مش هما القرار"], ["2.55.1", "سطر القرار في فيلدي بيستنى التوقع يحمّل بدل ما يبان أحمر ثانية وبعدين يتغير"], ["2.55.0", "الرئيسية أنضف: أرقام أعلى 5 بالتفصيل بقت تتفتح بدوسة لأن قايمة «تعمل إيه» فوقها بتعرض نفس الخمسة"], ["2.54.3", "سطر القرار في فيلدي وصفقاتي بيقول «مش في توقع الليلة» بدل «ثقة مفيش رقم» لما السهم مش في توقع الليلة"], ["2.54.2", "صفقاتي: سطر «النهارده» بيظهر تحت كل توقع بتتابعه حتى لو فتحت الصفحة على طول، و«مش وقت دخول» بدل «ابعد عنه» لما السهم مش معاك"]];
+const UI_VERSION='2.57.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -4441,10 +4441,15 @@ function wiTally(W){const d=(W||[]).filter(w=>(w.status==='win'||w.status==='los
   d.forEach(w=>{const k=w.why_not||'سبب مش متسجل';(G[k]=G[k]||[]).push(w.ret)});
   const rows=Object.entries(G).sort((a,b)=>b[1].length-a[1].length).slice(0,3).map(([k,a])=>({why:k,n:a.length,win:a.filter(r=>r>0).length,avg:a.reduce((s,r)=>s+r,0)/a.length}));
   const f=v=>'<span class="ltr">'+(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%</span>';
+  // 2.57.0: the same stock refused on several days is one bet, not several: say how many different stocks the count really is
+  const S={};d.forEach(w=>{const k=String(w.symbol||'').replace(/\.CA$/,'');if(k)S[k]=(S[k]||0)+1});
+  const uniq=Object.keys(S).length,rep=Object.entries(S).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]);
+  const indep=uniq&&rep.length?`<div class="m" style="font-size:12px">🔂 بس دول <b>${uniq}</b> ${uniq>=3&&uniq<=10?'أسهم مختلفة':'سهم مختلف'} (${rep.slice(0,2).map(e=>`<span class="ltr">${esc(e[0])}</span> اتكرر ${e[1]===2?'مرتين':e[1]+' مرات'}`).join('، ')})، فالصفقات مش مستقلة عن بعض والعينة الحقيقية أصغر من الرقم.</div>`:'';
   const html=`<div class="wit"><div><b>📊 حصيلة المنع:</b> من ${d.length} صفقة النظام منعها وخلصت، <b class="up">${win}</b> كانت هتكسب و<b class="dn">${d.length-win}</b> كانت هتخسر، ومتوسط الصفقة بعد العمولة <b class="${avg<0?'dn':'up'}">${f(avg)}</b>${avg<0?' (يعني المنع وفّر الخسارة دي)':' (يعني المنع ضيّع المكسب ده)'}.${run?` و${run} لسه بتتابع.`:''}</div>
+   ${indep}
    ${rows.map(r=>`<div class="m" style="font-size:12px">• «${esc(r.why)}»: ${r.n} صفقة، ${r.win} كسبانة، متوسط ${f(r.avg)}</div>`).join('')}
    <div class="m" style="font-size:12px">${d.length<20?`⏳ لسه بدري: ${d.length} صفقة بس (أقل من 20)، فده مش دليل إن المنع صح أو غلط. `:''}معلومة بس للمتابعة، مش بتغيّر قواعد التداول.</div></div>`;
-  return {n:d.length,win,avg:Math.round(avg*100)/100,run,rows,html}}
+  return {n:d.length,win,avg:Math.round(avg*100)/100,run,rows,uniq,html}}
 function xTally(xs){const seen=new Set(),a=(xs||[]).filter(x=>{const k=(x.rule||x.title)+'|'+x.n+'|'+x.horizon;if(!xStrict(x)||x.diff_pct==null||seen.has(k))return false;seen.add(k);return true});if(!a.length)return '';
   const raw=a.filter(x=>x.t>=3).length,ok=a.filter(x=>xStrict(x).ok).length;
   return `<div class="m" style="font-size:13px;margin-bottom:6px">🔎 <b>الحكم الصارم:</b> من آخر ${L(a.length)} تجربة مختلفة، ${L(raw)} اتقال عليها «ثابت إحصائيًا»، وبعد ما نحسب إن أيام الـ${L(5)} و${L(10)} جلسات متداخلة ${ok?`<b>${L(ok)} بس</b> فضلوا ثابتين`:'<b>ولا واحدة</b> فضلت ثابتة'}. كل تجربة محاولة زيادة، فالنتيجة دي للعلم ومش بتغير أي قاعدة.</div>`}
