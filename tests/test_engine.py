@@ -1,7 +1,7 @@
 import sys, os, json, tempfile, datetime as dt
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-import numpy as np, pandas as pd, pytest
+import numpy as np, pandas as pd   # no pytest here: research.yml runs this file with the program's own packages only
 from engine import indicators as ind, strategy, backtest, data, features, knowledge
 from engine.agents import Executive
 
@@ -301,7 +301,7 @@ def test_journal_pays_the_sessions_average_not_yesterdays_close():
     df = _bars([[10, 10, 10, 10], [10.0, 10.2, 9.95, 10.15], [10.1, 10.2, 10.0, 10.1]])     # the feed's open is yesterday's close
     j, p = _pos()
     jr.evaluate(p, df)
-    assert p["entry_price"] == pytest.approx(10.1, abs=1e-4) and p["fp"] == 1
+    assert p["entry_price"] - 10.1 < 1e-4 and p["entry_price"] - 10.1 > -1e-4 and p["fp"] == 1
     old = dict(p, status="win", entry_price=10.0, exit_price=10.8, exit_reason="target", exit_date="2026-12-09", ret=7.8)
     old.pop("fp")
     jr.reprice(old, df)                                                                       # a paper trade booked the old way
@@ -432,7 +432,7 @@ def test_entry_from_the_live_bar_is_corrected_by_the_official_bar():
     assert p["status"] == "open" and p["entry_price"] == 10.06
     official = _bars([[10, 10, 10, 10], [10.1, 10.2, 10.0, 10.15]])
     jr.evaluate(p, official, final_bar=True)
-    assert p["entry_price"] == pytest.approx(10.1167, abs=1e-4) and p["status"] == "open"
+    assert p["entry_price"] - 10.1167 < 1e-4 and p["entry_price"] - 10.1167 > -1e-4 and p["status"] == "open"
     gap = _bars([[10, 10, 10, 10], [10.3, 10.4, 10.2, 10.3]])  # never came down to the entry limit
     assert jr.evaluate(p, gap, final_bar=True) == "skipped"
 

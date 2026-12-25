@@ -1,5 +1,6 @@
 """2.69.0, the line-by-line review: the live program does what was tested, and the owner's own trades are counted right."""
 import datetime as dt
+import re
 import json
 import subprocess
 from pathlib import Path
@@ -135,3 +136,11 @@ def test_the_last_day_reminder_comes_before_the_close_in_ramadan_too():
 def test_every_idea_in_the_log_says_accepted_or_rejected():
     L = json.loads((ROOT / "docs" / "research_log.json").read_text(encoding="utf-8"))
     assert all(type(x.get("ok")) is not bool for x in L)                         # true/false were drawn as «no data»
+
+
+def test_the_research_jobs_own_test_file_needs_nothing_extra():
+    # research.yml runs tests/test_engine.py with the program's packages only: a pytest import at the top stopped the nightly study
+    top = [x for x in (ROOT / "tests" / "test_engine.py").read_text(encoding="utf-8").splitlines() if x.startswith(("import ", "from "))]
+    assert not [x for x in top if re.search(r"\bpytest\b", x.split("#")[0])]
+    from engine import events
+    assert events.warnings(dt.date(2027, 1, 20)) and not events.warnings(dt.date(2027, 2, 20))      # the 2027 rate meetings are known
