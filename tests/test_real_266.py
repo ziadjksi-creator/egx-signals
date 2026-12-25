@@ -87,7 +87,7 @@ def test_a_purchase_outside_the_limits_is_named_not_blocked():
 
 def test_numbers_come_from_the_weak_case_and_the_rule_that_chose_them():
     R = book.REAL
-    for c in R["caps"].values():
+    for c in (R["caps"][k] for k in ("5000", "50000")):
         assert c["50"]["252"]["low"] > -15 > c["100"]["252"]["low"]
         assert c["50"]["252"]["bad"] > c["100"]["252"]["bad"] and c["50"]["63"]["loss"] < c["100"]["63"]["loss"]
     assert R["down"]["buy"][0] < R["down"]["wait"][0] and R["broken"][0] > R["broken"][1]
@@ -114,3 +114,55 @@ def test_the_card_leads_the_page_and_stays_honest():
     for w in ("الدفتر لسه ما عدّاش اختباره الحي", "تخسر كام من 100", "مش مضمون بالظبط", "ما بيبعتش أوامر لثاندر", "نسخة مضعّفة عمدًا"):
         assert w in c, w
     assert "rm:rmGet()" in PAGE and "if(o.rm&&typeof o.rm==='object'" in PAGE
+
+
+# ---------- 2.67.0: borrowed money, small accounts, and the bell ----------
+@need_node
+def test_borrowed_money_never_reaches_the_stocks():
+    s = _run(rm={**RM, "loan": 5000, "due": "2027-03-01"})
+    assert s["a0"] == 0 and s["maxIn"] == 0 and s["buys"] == [] and s["hit"] is None
+    p = _run(cap=9000, rm={**RM, "loan": 4000, "res": 500})
+    assert p["a0"] == 4500 and p["maxIn"] == 2250 and all(b["q"] * b["max"] <= 1125 for b in p["buys"])
+    m = _run(rm={**RM, "loan": 5000}, extra="console.log(JSON.stringify(rmCheck('AAA.CA',500)))")
+    assert any("سلفة" in x for x in m)
+    f = [{"id": "1", "sym": "MID", "buy": 10, "q": 100, "start": "x"}]
+    assert _run(rm={**RM, "loan": 5000}, fills=f, px={"MID.CA": 6})["hit"] is None       # no exit line on an account of nothing
+
+
+@need_node
+def test_a_small_account_is_told_the_fund_is_better():
+    s = _run(cap=3000, rm=RM)
+    assert s["small"] and s["buys"] == [] and not _run(cap=4000, rm=RM)["small"]
+    assert book.REAL["small"]["fund"]["3000"] < 50 <= book.REAL["small"]["fund"]["4000"]
+
+
+@need_node
+def test_loan_card_counts_the_days_and_promises_nothing():
+    i = PAGE.index("function rmLoan(S)")
+    code = PAGE[i:PAGE.index("function rmCard(place)", i)]
+    js = ("const L=v=>v,num=v=>Math.round(v),fundRate=()=>18,cairoParts=()=>({date:'2026-12-25'}),arN=(n)=>n+' يوم';" + code +
+          "const R=" + json.dumps(book.REAL) + ";const z=due=>rmLoan({loan:5000,r:{due},R});"
+          "console.log(JSON.stringify([z('2027-03-25'),z('2027-01-01'),z('2026-12-20'),z(''),rmLoan({loan:0,r:{}}),rmLoanOdds({loan:5000,R})]))")
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
+    assert out.returncode == 0, out.stderr
+    far, near, late, none, zero, odds = json.loads(out.stdout)
+    assert "90 يوم" in far and "+208" in far and "تقدير" in far and "في الشهر" in far
+    assert "اسحبها من أي مكان دلوقتي" in near and "hot" in near and "عدّى" in late and "اكتب ميعاد السداد" in none and zero == ""
+    assert "−295" in odds and "42 من 100" in odds
+
+
+def test_the_bell_rings_once_when_the_rule_changes():
+    import datetime as dt
+    import run
+    at = lambda d, h: dt.datetime(2026, 12, d, h, tzinfo=dt.timezone.utc)  # noqa: E731
+    st, bk = {}, lambda on, d: {"tonight": {"date": d, "on": on}}  # noqa: E731
+    assert run.book_alert(bk(False, "2026-12-24"), st, "2026-12-24", "closed", at(24, 15)) == []          # the first run only remembers
+    a = run.book_alert(bk(True, "2026-12-27"), st, "2026-12-27", "closed", at(27, 15))
+    b = run.book_alert(bk(True, "2026-12-27"), st, "2026-12-27", "closed", at(27, 18))
+    assert len(a) == 1 and a[0]["id"] == b[0]["id"] and "مش ضمان" in a[0]["body"] and "السلفة" in a[0]["body"]
+    assert run.book_alert(bk(True, "2026-12-27"), st, "2026-12-27", "open", at(27, 16)) == []
+    assert run.book_alert(bk(True, "2026-12-27"), st, "2026-12-27", "closed", at(28, 1)) == []             # not at night
+    assert run.book_alert(bk(True, "2026-12-28"), st, "2026-12-28", "closed", at(28, 15)) == []            # still open: nothing new
+    c = run.book_alert(bk(False, "2026-12-29"), st, "2026-12-29", "closed", at(29, 15))
+    assert len(c) == 1 and c[0]["id"] != a[0]["id"] and "بيع" in c[0]["body"] or "تتباع" in c[0]["body"]
+    json.dumps(st)

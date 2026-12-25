@@ -390,7 +390,7 @@ def brief_alert(brief, bar_date):
              "title": "📝 تقرير الموظف لآخر النهارده", "body": first[:160] + " • افتح التطبيق وشوف التقرير كامل."}]
 
 
-def myfield_alert(mf, bar_date, session, hour=18):
+def myfield_alert(mf, bar_date, session, hour=18, on=None):
     """One ring a night with فيلدي's main stock and backup, never during the session and never called sure.
     Only between 3 PM and 11 PM Cairo time, so a late run never wakes anyone."""
     t = (mf or {}).get("today") or {}
@@ -402,7 +402,27 @@ def myfield_alert(mf, bar_date, session, hour=18):
     body = (f"الأساسي {tk_(m['s'])} بسعر {m['px']:g}" + (f"، يطلع في 5 جلسات {up:.0f}%" if up is not None else "") +
             (f" ويسبق السوق بكرة {m['beat']:.0f}%" if m.get("beat") is not None else "") +
             f". الاحتياطي {tk_(b['s'])}. مش مضمون: في الاختبار نزل أكتر من 5% في {sm.get('bad5', 12):.0f} من 100 أسبوع، فحط وقف خسارة.")
-    return [{"id": f"myfield:{bar_date}", "type": "decision", "symbol": m["s"], "at": 0, "title": "⭐ فيلدي الليلة", "body": body[:300]}]
+    return [{"id": f"myfield:{bar_date}", "type": "decision", "symbol": m["s"], "at": 0, "title": "⭐ فيلدي الليلة" if on is not False else "⭐ فيلدي الليلة: للمتابعة بس، السوق واقع", "body": body[:300]}]
+
+
+def book_alert(st, state, bar_date, session, now):
+    """One ring when the book's market rule opens or closes, so nobody has to open the app every day to wait for it. It stays in
+    the feed for 20 hours under one id, is never sent during a session or at night, and the first run only remembers."""
+    t = (st or {}).get("tonight") or {}
+    if not bar_date or t.get("date") != bar_date or t.get("on") is None:
+        return []
+    on, m = bool(t["on"]), state.get("book_rule")
+    if not m or m.get("on") != on:
+        state["book_rule"] = m = {"on": on, "date": bar_date, "at": now.isoformat(timespec="seconds") if m else "2000-01-01T00:00:00+00:00"}
+    hour = now.astimezone(ZoneInfo("Africa/Cairo")).hour
+    if session == "open" or not (8 <= hour < 23) or (now - dt.datetime.fromisoformat(m["at"])).total_seconds() > 20 * 3600:
+        return []
+    if on:
+        ti, body = "✅ السوق رجع فوق متوسطه", ("قاعدة الشرا فتحت للجلسة الجاية. افتح «فلوسك الحقيقية» وشوف حدودك قبل أي أمر. "
+                                              "ده مش ضمان مكسب، وفلوس السلفة والمصاريف ما تدخلش.")
+    else:
+        ti, body = "⛔ السوق نزل تحت متوسطه", "القاعدة قفلت: مفيش شرا جديد، وأسهم الدفتر تتباع الجلسة الجاية. افتح «فلوسك الحقيقية»."
+    return [{"id": f"book:{m['date']}:{int(on)}", "type": "decision", "symbol": "", "at": 0, "title": ti, "body": body}]
 
 
 def _corp_actions(adjusted):
@@ -1065,9 +1085,14 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         refresh_brief(out_dir, out, bt, out["errors"])
     out["brief"] = _brief(out_dir, out, bt)
     out["alerts"] += brief_alert(out.get("brief"), bar_date)
+    bk_ = _load(os.path.join(out_dir, "book.json")) or {}
+    try:   # 2.67.0: the market rule opened or closed
+        out["alerts"] += book_alert(bk_, state, bar_date, session, now)
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"book alert: {type(e).__name__}: {str(e)[:60]}")
     try:   # 2.40.7: tonight's فيلدي pick rings once, after the close
         out["alerts"] += myfield_alert(_load(os.path.join(out_dir, "myfield.json")), bar_date, session,
-                                      now.astimezone(ZoneInfo("Africa/Cairo")).hour)
+                                      now.astimezone(ZoneInfo("Africa/Cairo")).hour, (bk_.get("tonight") or {}).get("on"))
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"myfield alert: {type(e).__name__}: {str(e)[:60]}")
     try:   # Shady's latest message rings once on the phone

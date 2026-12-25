@@ -11,6 +11,7 @@ blurred until it earns about 20% a year (the honest forward test's 21.8%), with 
      mistake in at most 1 of 10 years. 10% (9.2 of 100); in BROKEN the worst 1 in 20 after a year is -9.5% instead of -18.0%.
   4. starting while the market is under its average, as it was that day: buying anyway against waiting, 50% share, after 63 sessions:
      worst 1 in 20 -12.1% against -4.0%, middle 1.5% against 1.6%. Waiting costs nothing.
+  5. (2.67.0) small accounts: at 1,000 / 2,000 / 3,000 / 4,000 EGP the book beats the fund after a year in 4 / 41 / 48 / 52 of 100.
 The windows start on every session and overlap, and the stocks that left the exchange are missing, so real life can be worse than this."""
 import json
 import subprocess
@@ -176,7 +177,7 @@ def panels(fr, sc):
     R = sc.unstack().reindex(index=C.index, columns=C.columns).where(elig).rank(axis=1, pct=True).to_numpy()
     return {"P": ((Hh + Ll + C) / 3 * scale).to_numpy()[z], "C": CC[z], "V": V.fillna(0).to_numpy()[z],
             "PC": pd.DataFrame(CC).ffill().shift(1).to_numpy()[z], "T": nextday._limits(C, Hh)[1].ffill().fillna(0.1).to_numpy()[z],
-            "R": R[z], "ON": (ix > ix.rolling(book.MA).mean()).to_numpy()[z], "FUND": fund[z], "ix": C.index[z]}
+            "R": R[z], "ON": (ix > ix.rolling(book.MA).mean()).to_numpy()[z], "REL": (ix / ix.rolling(book.MA).mean() - 1).to_numpy()[z], "FUND": fund[z], "ix": C.index[z]}
 
 
 def play(D, R, cap=5000.0, k=book.K, expo=1.0, brake=0.0, stop=0.0, slip=0.003, gate=True):
@@ -241,6 +242,7 @@ def main():
             for ex in (1.0, .75, .5, .33, .25):
                 out["share"][f"{cap:.0f}|{k}|{ex}"] = r = windows([play(D, Q, cap, k, ex) for Q in weak], every, fd)
                 print(cap, k, ex, r["252"], flush=True)
+    out["small"] = {f"{c:.0f}": windows([play(D, Q, c, expo=.5) for Q in weak], every, fd) for c in (1000.0, 2000.0, 3000.0, 4000.0)}   # 2.67.0
     for ex in (1.0, .5):
         for br in (0.0, .08, .12, .16, .20):
             for sp in (0.0, .08, .12):

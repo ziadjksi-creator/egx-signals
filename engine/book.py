@@ -48,7 +48,10 @@ STUDY = {"years": "2019-2026", "cagr_pct": 42.6, "luck": [31.0, 37.2, 48.0], "sl
 REAL = {"share": 50, "floor_pct": 10, "years": "2019-2026", "tried": 34, "weak_cagr": 19.0, "false_hit": 9,
         "broken": [-9.5, -18.0],
         "down": {"wait": [-4.0, 1.6], "buy": [-12.1, 1.5], "buy_all": [-26.3, 0.9]}, "back": [24, 46],
+        # small: under 4,000 EGP of his own money the fixed fees eat the edge and the fund wins more often (chance to beat it after a year)
+        "small": {"min": 4000, "fund": {"1000": 4, "2000": 41, "3000": 48, "4000": 52}},
         "caps": {
+            "2000": {"100": {"63": {"loss": 46, "bad": -15.5, "mid": 0.0, "low": -17.6, "fund": 39}, "252": {"loss": 34, "bad": -27.7, "mid": 12.4, "low": -33.0, "fund": 49}}, "50": {"63": {"loss": 40, "bad": -7.2, "mid": 1.0, "low": -8.5, "fund": 35}, "252": {"loss": 27, "bad": -12.5, "mid": 9.3, "low": -16.1, "fund": 41}}},
             "5000": {"100": {"63": {"loss": 42, "bad": -14.4, "mid": 0.7, "low": -16.6, "fund": 42}, "252": {"loss": 28, "bad": -23.4, "mid": 17.9, "low": -29.9, "fund": 55}}, "50": {"63": {"loss": 32, "bad": -5.9, "mid": 1.8, "low": -7.5, "fund": 41}, "252": {"loss": 15, "bad": -7.7, "mid": 14.9, "low": -12.5, "fund": 53}}},
             "50000": {"100": {"63": {"loss": 40, "bad": -13.9, "mid": 1.2, "low": -16.2, "fund": 44}, "252": {"loss": 26, "bad": -21.7, "mid": 20.3, "low": -29.0, "fund": 58}}, "50": {"63": {"loss": 28, "bad": -5.3, "mid": 2.3, "low": -7.0, "fund": 44}, "252": {"loss": 12, "bad": -5.5, "mid": 17.6, "low": -11.0, "fund": 59}}}},
         "source": "tools/lab_real.py"}
