@@ -265,6 +265,24 @@ PERSONA = ("إنت شادي، موظف تحليل صغير في برنامج إ�
            "اعتمد على الحقايق اللي هتتقالك بس ومتخترعش أرقام.\n")
 
 
+def diary_truth(st):
+    """2.71.0: the recorded scoreboard, said in one line, so the diary is written against it: the language model wrote
+    «مية في المية» and «عدت كلها بنجاح» on days when no idea had survived. Empty when nothing is recorded yet."""
+    m, e = (st or {}).get("mind") or {}, (st or {}).get("era") or {}
+    bits = []
+    if isinstance(m.get("checked"), int):
+        bits.append(f"من {m['checked']} فكرة اتفحصت فحص كامل فضل {int(m.get('stable') or 0)}")
+    if isinstance(e.get("judged"), int):
+        bits.append(f"ولما اتحكم من جديد على {e['judged']} فكرة بسعر حقيقي فضل {int(e.get('kept') or 0)}")
+    f = m.get("forward") or {}
+    if f.get("closed") and isinstance(f.get("avg_ret_pct"), (int, float)):
+        bits.append(f"والصفقات الورقية {f['closed']} صفقة متوسطها {f['avg_ret_pct']:+.2f}%")
+    if not bits:
+        return ""
+    return ("الحقيقة المسجلة لحد النهارده: " + "، ".join(bits) + ". متقولش إن حاجة نجحت أو اتثبتت أو «مية في المية» "
+            "إلا لو الأرقام دي بتقول كده.\n")
+
+
 _GLUED = re.compile(r"[\u0600-\u06FF][A-Za-z]|[A-Za-z][\u0600-\u06FF]")
 _WORD = re.compile(r"[A-Za-z][A-Za-z.&-]*")
 
@@ -415,7 +433,7 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     # 5) diary
     lv = level(st["xp"])
     facts = "\n".join(f"- {x['text']}" for x in log if x["kind"] not in ("wake", "headline"))[:2500] or "- يوم هادي"
-    diary, model = _say(key, PERSONA + f"إنت مستواك دلوقتي {lv['title']}. ده اللي عملته النهارده فعلاً:\n{facts}\n"
+    diary, model = _say(key, PERSONA + diary_truth(st) + f"إنت مستواك دلوقتي {lv['title']}. ده اللي عملته النهارده فعلاً:\n{facts}\n"
                         "اكتب يومياتك في 3 لـ 4 جمل بصيغة المتكلم: اتعلمت إيه، وإيه اللي فاجئك، وهتركز على إيه بكرة.",
                         f"النهارده قريت {sum(1 for x in log if x['kind'] == 'headline')} خبر وعملت تجربة. لسه بتعلم، وبكرة هكمّل.")
     act("diary", "كتب يومياته", 0, "bed")
