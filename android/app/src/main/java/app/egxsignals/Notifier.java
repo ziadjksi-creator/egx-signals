@@ -234,16 +234,12 @@ final class Notifier {
     /** 2.2.0 نتيجة اليوم: once the session is closed, one message with what your trades made or lost in it. */
     static void day(Context c, JSONObject d) throws Exception {
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        JSONObject cal = d.optJSONObject("calendar"), quotes = d.optJSONObject("quotes");
+        JSONObject cal = d.optJSONObject("calendar");
         if (cal != null) sp.edit().putString("cal", cal.toString()).apply();
-        String day = DayResult.lastDay(quotes);
-        long now = System.currentTimeMillis();
-        if (day.equals(sp.getString("day_told", "")) || !DayResult.due(d.optString("session"), day, now, cal)) return;
-        JSONObject r = DayResult.of(new JSONObject(sp.getString("my_day", "{}")), quotes, d.optJSONObject("corp_actions"), d.optJSONObject("dividends"), day);
-        if (r == null || r.optInt("priced") == 0) return;   // nothing held, or no price yet: look again at the next check
-        String[] t = DayResult.text(r, day, java.time.LocalDate.now(DayResult.CAIRO).toString());
-        ringOnce(c, "day:" + day, t[0], t[1]);
-        sp.edit().putString("day_told", day).apply();
+        String[] m = DayResult.message(d, new JSONObject(sp.getString("my_day", "{}")), sp.getString("day_told", ""), System.currentTimeMillis());
+        if (m == null) return;
+        ringOnce(c, "day:" + m[0], m[1], m[2]);
+        sp.edit().putString("day_told", m[0]).apply();
     }
 
     static PendingIntent dayIntent(Context c, int flag) {
@@ -391,7 +387,17 @@ final class Notifier {
         String[] dt = DayResult.text(dr, "2026-12-27", "2026-12-27");
         boolean dOk = "📈 النهارده كسبت 100 ج (2.0%)".equals(dt[0]) && dt[1].contains("من ساعة ما اشتريت: كسبان 200 ج");
         ringOnce(c, "selftest:day:" + now, dt[0], dt[1]);
-        st = st + " day=" + (dOk ? "ok" : "FAIL");
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String mine = sp.getString("my_day", "{}");
+        sp.edit().putString("my_day", "{\"t\":[{\"sym\":\"COMI\"}]}").apply();
+        armDay(c);
+        boolean armed = dayIntent(c, PendingIntent.FLAG_NO_CREATE) != null;
+        sp.edit().putString("my_day", "{}").apply();
+        armDay(c);
+        boolean off = dayIntent(c, PendingIntent.FLAG_NO_CREATE) == null;   // nothing held: no wake-up is kept
+        sp.edit().putString("my_day", mine).apply();
+        armDay(c);
+        st = st + " day=" + (dOk && armed && off ? "ok" : "FAIL text=" + dOk + " armed=" + armed + " off=" + off);
         boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.contains("corp=ok") && st.endsWith("day=ok");
         return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }

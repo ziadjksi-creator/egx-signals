@@ -27,7 +27,8 @@ public class JSONObject {
       if(c=='"')return str();
       int j=i; while(i<s.length()&&",]} \n".indexOf(s.charAt(i))<0)i++; String t=s.substring(j,i);
       return t.equals("true")?Boolean.TRUE:t.equals("false")?Boolean.FALSE:t.equals("null")?null:(Object)Double.valueOf(t); }
-    String str(){ c(); i++; StringBuilder b=new StringBuilder(); while(s.charAt(i)!='"')b.append(s.charAt(i++)); i++; return b.toString(); } }
+    String str(){ c(); i++; StringBuilder b=new StringBuilder(); while(s.charAt(i)!='"'){ char h=s.charAt(i++); if(h!='\\'){ b.append(h); continue; } char e=s.charAt(i++);
+      if(e=='u'){ b.append((char)Integer.parseInt(s.substring(i,i+4),16)); i+=4; } else b.append(e=='n'?'\n':e=='t'?'\t':e=='r'?'\r':e=='b'?'\b':e=='f'?'\f':e); } i++; return b.toString(); } }
 }
 //FILE JSONArray
 package org.json;

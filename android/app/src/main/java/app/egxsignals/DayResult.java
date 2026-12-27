@@ -178,6 +178,18 @@ final class DayResult {
         return now >= close && now - close <= LATE_H * 3600_000L;
     }
 
+    /** The whole decision: {session day, title, body}, or null when there is nothing to tell now.
+     *  d = signals.json, book = what the page saved, told = the last session already told. */
+    static String[] message(JSONObject d, JSONObject book, String told, long now) throws Exception {
+        JSONObject quotes = d.optJSONObject("quotes");
+        String day = lastDay(quotes);
+        if (day.equals(told) || !due(d.optString("session"), day, now, d.optJSONObject("calendar"))) return null;
+        JSONObject r = of(book, quotes, d.optJSONObject("corp_actions"), d.optJSONObject("dividends"), day);
+        if (r == null || r.optInt("priced") == 0) return null;      // nothing held, or no price yet: look again at the next check
+        String[] t = text(r, day, java.time.Instant.ofEpochMilli(now).atZone(CAIRO).toLocalDate().toString());
+        return new String[]{day, t[0], t[1]};
+    }
+
     /** When to look next (epoch ms). `told` = the last session already told. */
     static long next(long now, JSONObject cal, String told) {
         LocalDate d = java.time.Instant.ofEpochMilli(now).atZone(CAIRO).toLocalDate();

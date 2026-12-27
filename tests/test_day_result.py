@@ -38,12 +38,15 @@ public class M { public static void main(String[] z) throws Exception {
   java.io.PrintStream o=new java.io.PrintStream(System.out,true,"UTF-8");
   for(int i=0;i<c.length();i++){ JSONObject x=c.optJSONObject(i); String k=x.optString("k");
     if(k.equals("due")){ o.println(app.egxsignals.T.due(x)); continue; }
+    if(k.equals("msg")){ o.println(app.egxsignals.T.msg(x)); continue; }
     if(k.equals("next")){ o.println(app.egxsignals.T.next(x)); continue; }
     o.println(app.egxsignals.T.of(x)); } } }"""
 GLUE = """package app.egxsignals; import org.json.*;
 public class T {
   static long ms(String t){ return java.time.LocalDateTime.parse(t).atZone(DayResult.CAIRO).toInstant().toEpochMilli(); }
   public static String due(JSONObject x){ return ""+DayResult.due(x.optString("s"),x.optString("day"),ms(x.optString("now")),x.optJSONObject("cal")); }
+  public static String msg(JSONObject x) throws Exception { JSONObject d=new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(x.optString("file"))),"UTF-8"));
+    if(x.has("s"))d.put("session",x.optString("s")); String[] m=DayResult.message(d,x.optJSONObject("book"),x.optString("told"),ms(x.optString("now"))); return m==null?"null":String.join("|",m).replace('\\n','~'); }
   public static String next(JSONObject x){ return java.time.Instant.ofEpochMilli(DayResult.next(ms(x.optString("now")),x.optJSONObject("cal"),x.optString("told"))).atZone(DayResult.CAIRO).toLocalDateTime().toString(); }
   public static String of(JSONObject x) throws Exception {
     JSONObject q=x.optJSONObject("quotes"); String day=DayResult.lastDay(q);
@@ -179,6 +182,25 @@ for(const c of JSON.parse(require('fs').readFileSync({json.dumps(str(tmp_path / 
         assert all(abs(float(p) - float(q)) < 1e-6 for p, q in zip(x[:5], y[:5], strict=True)) and x[5] == y[5]
         said += 1
     assert said > 100
+
+
+@needs_java
+def test_from_the_real_data_file_to_the_message(java):
+    """The file the phone really reads (docs/signals.json), a trade saved by the page, a quarter of an hour after the final prices."""
+    f = ROOT / "docs" / "signals.json"
+    d = json.loads(f.read_text(encoding="utf-8"))
+    day = max(q.get("day") or "" for q in d["quotes"].values())
+    q = d["quotes"]["COMI.CA"]
+    book = {"fee": FEE, "t": [_t("COMI", 40, round(q["prev_close"] * 0.97, 2), start="2026-01-04")]}
+
+    def ask(now="T15:20:00", **k):
+        return {"k": "msg", "file": str(f), "s": "closed", "book": book, "now": day + now, "told": "", **k}
+    r = java([ask(), ask(told=day), ask(s="open"), ask("T12:00:00"), ask(book={"fee": FEE, "t": []}), ask(book={})])
+    got, title, body = r[0].split("|")
+    cash = sum(x[1] for x in (d.get("dividends") or {}).get("COMI.CA", []) if x[0] == day) * 0.95
+    move = 40 * ((q["price"] - q["prev_close"] if q["day"] == day else 0) + cash)
+    assert got == day and ("كسبت" in title) == (move > 0.005) and ("خسرت" in title) == (move < -0.005) and body.startswith("COMI: ")
+    assert r[1:] == ["null"] * 5                                          # told already, still open, too early, nothing held, nothing saved
 
 
 @needs_java

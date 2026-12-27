@@ -47,7 +47,7 @@ PID=$(A shell pidof "$PKG" | tr -d '\r')
   grep -q "job scheduled: 1" "$OUT/logcat.txt" && echo "job_scheduled=yes" || echo "job_scheduled=not-seen"
   grep -q "checked v" "$OUT/logcat.txt" && echo "background_check=ran" || echo "background_check=not-seen"
   grep "checked v" "$OUT/logcat.txt" | tail -1
-  grep -q "selftest" "$OUT/logcat.txt" && grep -o "selftest.*" "$OUT/logcat.txt" | head -2 || echo "selftest=not-seen"
+  grep -q "selftest" "$OUT/logcat.txt" && grep -o "selftest rung.*" "$OUT/logcat.txt" | head -2 || echo "selftest=not-seen"
   grep -q "alarm selftest:fire" "$OUT/logcat.txt" && echo "alarm_receiver=fired" || echo "alarm_receiver=not-seen"
   [ -s "$OUT/screen.png" ] && echo "screen=ok" || echo "screen=empty"
 } > "$OUT/summary.txt"
