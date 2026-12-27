@@ -1,23 +1,23 @@
 {
  "born": "2026-12-10",
- "xp": 60721,
+ "xp": 60837,
  "counts": {
-  "wake": 28,
-  "headline": 207,
-  "lesson": 35,
-  "experiment_start": 827,
-  "experiment": 865,
-  "draft": 10,
-  "diary": 18,
-  "search": 880,
+  "wake": 29,
+  "headline": 219,
+  "lesson": 37,
+  "experiment_start": 828,
+  "experiment": 866,
+  "draft": 11,
+  "diary": 19,
+  "search": 881,
   "search_fail": 74,
-  "study": 868,
-  "curious": 858,
+  "study": 869,
+  "curious": 859,
   "taught": 4,
-  "self_check": 856,
-  "message": 11,
-  "tour_start": 40,
-  "tour": 40,
+  "self_check": 857,
+  "message": 12,
+  "tour_start": 42,
+  "tour": 42,
   "scan": 340,
   "shadia_check": 345,
   "promote": 2,
@@ -46,26 +46,6 @@
   "mind": 70
  },
  "notebook": [
-  {
-   "date": "2026-12-26",
-   "from": "النت",
-   "lesson": "النصوص المتاحة لا تحتوي على بيانات كافية لقياس تأثير فجوة الافتتاح بعد العمولة."
-  },
-  {
-   "date": "2026-12-26",
-   "from": "النت",
-   "lesson": "المعلومات الموجودة تتنوع بين سلاسل التجزئة، الجغرافيا، الأبحاث الفيزيائية، وعناوين متفرقة عن الأسواق."
-  },
-  {
-   "date": "2026-12-26",
-   "from": "النت",
-   "lesson": "المعلومات المتوفرة في النصوص لا تحتوي على أي أرقام أو تفاصيل تخص فجوة الافتتاح أو سيولة الأسهم الصغيرة في البورصة المصرية."
-  },
-  {
-   "date": "2026-12-26",
-   "from": "النت",
-   "lesson": "الاعتماد على مصادر غير دقيقة أو غير مرتبطة بالسؤال بيوقعنا في أخطاء زي ما حصل في اختبارات الأفكار القديمة."
-  },
   {
    "date": "2026-12-26",
    "from": "النت",
@@ -445,41 +425,29 @@
    "date": "2026-12-27",
    "from": "النت",
    "lesson": "البيانات اللي قدامي مفيهاش أي معلومة عن توفير بيانات تاريخية (Historical Intraday)."
+  },
+  {
+   "date": "2026-12-27",
+   "from": "الأخبار",
+   "lesson": "استغلال فرص الاستحواذ والتوسع الخارجي بيعزز العوائد المستهدفة، زي ما بنشوف في خطط سيرا للتعليم وتوقعات أرباح طاقة عربية من كويك فيول."
+  },
+  {
+   "date": "2026-12-27",
+   "from": "الأخبار",
+   "lesson": "النمو القوي في المبيعات والربحية يعكس صلابة المركز المالي للشركات، وده واضح في القفزة الكبيرة لمؤشرات مدينة مصر."
+  },
+  {
+   "date": "2026-12-27",
+   "from": "النت",
+   "lesson": "النصوص الحالية مبتوفرش أي بيانات رقمية أو أدلة تخص البورصة المصرية في النقطة دي."
+  },
+  {
+   "date": "2026-12-27",
+   "from": "تجربة",
+   "lesson": "السهم بعد ما ينزل 5% في يوم: بيرجع؟ → لأ، العكس وبفرق ثابت (عكسه ثابت حتى بعد التصحيح)"
   }
  ],
  "experiments": [
-  {
-   "title": "اختبار تأثير البعد عن متوسط 50 يوم على عائد السهم خلال 5 أيام",
-   "when": [
-    {
-     "f": "dist_ma50",
-     "op": ">",
-     "v": 10
-    }
-   ],
-   "horizon": 5,
-   "n": 16062,
-   "avg_pct": 1.38,
-   "base_pct": 0.9,
-   "diff_pct": 0.48,
-   "win_pct": 48.3,
-   "t": 6.14,
-   "verdict": "أيوه، وبفرق ثابت إحصائيًا",
-   "days": 467,
-   "t_eff": 1.05,
-   "verdict_strict": "مش ثابت بعد التصحيح",
-   "date": "2026-12-25",
-   "author": "شادي",
-   "rule": "البعد عن متوسط 50 يوم % أكبر من 10",
-   "key": "idea:اختبار تأثير البعد عن متوسط 50 يوم على ع",
-   "source_topic": "هل البعد عن متوسط 50 يوم بنسبة معينة بيأثر على حركة السهم في البورصة المصرية ولا لأ؟",
-   "second_opinion": {
-    "by": "Gemma",
-    "sound": false,
-    "note": "المنطق هو الـ Momentum بس غالباً هتشتري في القمة وممكن يحصل تصحيح، والشرط مش نادر ولا بيبص للمستقبل."
-   },
-   "sent": true
-  },
   {
    "title": "من موضوع المذاكرة: البعد عن متوسط 200 يوم % في أقل خُمس من قيمه",
    "horizon": 5,
@@ -1735,6 +1703,24 @@
    "second_opinion": null,
    "from_topic": true,
    "sent": false
+  },
+  {
+   "key": "drop5",
+   "title": "السهم بعد ما ينزل 5% في يوم: بيرجع؟",
+   "horizon": 5,
+   "n": 4111,
+   "avg_pct": -1.12,
+   "base_pct": 0.0,
+   "diff_pct": -1.12,
+   "net_pct": -2.33,
+   "win_pct": 44.5,
+   "t": -3.47,
+   "verdict": "لأ، العكس وبفرق ثابت",
+   "days": 814,
+   "t_eff": -3.47,
+   "verdict_strict": "عكسه ثابت حتى بعد التصحيح",
+   "ref": 2,
+   "date": "2026-12-27"
   }
  ],
  "reviews": [
@@ -1746,303 +1732,6 @@
  ],
  "whatif": [
   {
-   "id": "2026-12-16:ZEOT.CA",
-   "symbol": "ZEOT.CA",
-   "signal_date": "2026-12-16",
-   "entry_ref": 12.9,
-   "entry_max": 13.093,
-   "risk_pct": 9.15,
-   "gain_pct": 10.0,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-17",
-   "entry_price": 12.9,
-   "stop_price": 11.7196,
-   "target_price": 14.19,
-   "last_price": 13.45,
-   "unrealized_pct": 4.06,
-   "days": 5,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-16:DTPP.CA",
-   "symbol": "DTPP.CA",
-   "signal_date": "2026-12-16",
-   "entry_ref": 50.35,
-   "entry_max": 51.105,
-   "risk_pct": 13.42,
-   "gain_pct": 10.0,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-17",
-   "entry_price": 50.35,
-   "stop_price": 43.593,
-   "target_price": 55.385,
-   "last_price": 52.1,
-   "unrealized_pct": 3.28,
-   "days": 5,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-16:COSG.CA",
-   "symbol": "COSG.CA",
-   "signal_date": "2026-12-16",
-   "entry_ref": 1.26,
-   "entry_max": 1.279,
-   "risk_pct": 6.67,
-   "gain_pct": 10.0,
-   "status": "win",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-17",
-   "entry_price": 1.26,
-   "stop_price": 1.176,
-   "target_price": 1.386,
-   "days": 4,
-   "due_today": false,
-   "cost_pct": 0.2,
-   "exit_date": "2026-12-22",
-   "exit_price": 1.386,
-   "exit_reason": "target",
-   "ret": 9.8,
-   "lesson": "COSG: لو كنت دخلتها كانت هتكسب +9.80% — النظام سابها عشان السوق هابط واتساعه ضعيف، مفيش دخول جديد"
-  },
-  {
-   "id": "2026-12-16:ELSH.CA",
-   "symbol": "ELSH.CA",
-   "signal_date": "2026-12-16",
-   "entry_ref": 9.73,
-   "entry_max": 9.876,
-   "risk_pct": 6.83,
-   "gain_pct": 10.0,
-   "status": "win",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-17",
-   "entry_price": 9.73,
-   "stop_price": 9.0654,
-   "target_price": 10.703,
-   "days": 2,
-   "due_today": false,
-   "cost_pct": 0.2,
-   "exit_date": "2026-12-20",
-   "exit_price": 10.703,
-   "exit_reason": "target",
-   "ret": 9.8,
-   "lesson": "ELSH: لو كنت دخلتها كانت هتكسب +9.80% — النظام سابها عشان السوق هابط واتساعه ضعيف، مفيش دخول جديد"
-  },
-  {
-   "id": "2026-12-20:EGREF.CA",
-   "symbol": "EGREF.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 24.05,
-   "entry_max": 24.411,
-   "risk_pct": 9.36,
-   "gain_pct": 10.0,
-   "status": "loss",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 24.05,
-   "stop_price": 21.7989,
-   "target_price": 26.455,
-   "days": 2,
-   "due_today": false,
-   "cost_pct": 0.2,
-   "exit_date": "2026-12-22",
-   "exit_price": 21.7989,
-   "exit_reason": "stop",
-   "ret": -9.56,
-   "lesson": "EGREF: لو كنت دخلتها كانت هتخسر -9.56% — النظام سابها عشان السوق هابط واتساعه ضعيف، مفيش دخول جديد"
-  },
-  {
-   "id": "2026-12-20:EFIH.CA",
-   "symbol": "EFIH.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 24.02,
-   "entry_max": 24.38,
-   "risk_pct": 4.98,
-   "gain_pct": 8.3,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 24.02,
-   "stop_price": 22.8238,
-   "target_price": 26.0137,
-   "last_price": 24.01,
-   "unrealized_pct": -0.24,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:ETRS.CA",
-   "symbol": "ETRS.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 11.55,
-   "entry_max": 11.723,
-   "risk_pct": 5.16,
-   "gain_pct": 8.61,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 11.55,
-   "stop_price": 10.954,
-   "target_price": 12.5445,
-   "last_price": 11.48,
-   "unrealized_pct": -0.81,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:MBSC.CA",
-   "symbol": "MBSC.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 324.74,
-   "entry_max": 329.611,
-   "risk_pct": 5.75,
-   "gain_pct": 9.58,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 324.74,
-   "stop_price": 306.0675,
-   "target_price": 355.8501,
-   "last_price": 317.9,
-   "unrealized_pct": -2.31,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:MILS.CA",
-   "symbol": "MILS.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 127.25,
-   "entry_max": 129.159,
-   "risk_pct": 9.2,
-   "gain_pct": 10.0,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 127.25,
-   "stop_price": 115.543,
-   "target_price": 139.975,
-   "last_price": 125.14,
-   "unrealized_pct": -1.86,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:ATLC.CA",
-   "symbol": "ATLC.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 5.0,
-   "entry_max": 5.075,
-   "risk_pct": 8.72,
-   "gain_pct": 10.0,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 5.0,
-   "stop_price": 4.564,
-   "target_price": 5.5,
-   "last_price": 4.97,
-   "unrealized_pct": -0.8,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:TYCN.CA",
-   "symbol": "TYCN.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 12.45,
-   "entry_max": 12.637,
-   "risk_pct": 10.14,
-   "gain_pct": 10.0,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 12.45,
-   "stop_price": 11.1876,
-   "target_price": 13.695,
-   "last_price": 12.2,
-   "unrealized_pct": -2.21,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:ELSH.CA",
-   "symbol": "ELSH.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 10.88,
-   "entry_max": 11.043,
-   "risk_pct": 7.11,
-   "gain_pct": 10.0,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 10.88,
-   "stop_price": 10.1064,
-   "target_price": 11.968,
-   "last_price": 10.44,
-   "unrealized_pct": -4.24,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:TMGH.CA",
-   "symbol": "TMGH.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 85.5,
-   "entry_max": 86.782,
-   "risk_pct": 4.68,
-   "gain_pct": 7.79,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 85.5,
-   "stop_price": 81.4986,
-   "target_price": 92.1605,
-   "last_price": 84.9,
-   "unrealized_pct": -0.9,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:PHDC.CA",
-   "symbol": "PHDC.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 11.16,
-   "entry_max": 11.327,
-   "risk_pct": 5.36,
-   "gain_pct": 8.92,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 11.16,
-   "stop_price": 10.5618,
-   "target_price": 12.1555,
-   "last_price": 11.14,
-   "unrealized_pct": -0.38,
-   "days": 3,
-   "due_today": false
-  },
-  {
-   "id": "2026-12-20:EGAL.CA",
-   "symbol": "EGAL.CA",
-   "signal_date": "2026-12-20",
-   "entry_ref": 275.0,
-   "entry_max": 279.125,
-   "risk_pct": 4.13,
-   "gain_pct": 6.89,
-   "status": "open",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
-   "entry_date": "2026-12-21",
-   "entry_price": 275.86,
-   "stop_price": 264.467,
-   "target_price": 294.8668,
-   "last_price": 275.09,
-   "unrealized_pct": -0.48,
-   "days": 3,
-   "due_today": false
-  },
-  {
    "id": "2026-12-20:GPIM.CA",
    "symbol": "GPIM.CA",
    "signal_date": "2026-12-20",
@@ -2053,12 +1742,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-21",
-   "entry_price": 1.63,
-   "stop_price": 1.5301,
-   "target_price": 1.793,
-   "last_price": 1.62,
-   "unrealized_pct": -0.81,
-   "days": 3,
+   "entry_price": 1.61,
+   "fp": 1,
+   "stop_price": 1.5113,
+   "target_price": 1.771,
+   "last_price": 1.63,
+   "unrealized_pct": 1.04,
+   "days": 4,
    "due_today": false
   },
   {
@@ -2072,12 +1762,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-21",
-   "entry_price": 24.07,
-   "stop_price": 23.1722,
-   "target_price": 25.5647,
-   "last_price": 24.28,
-   "unrealized_pct": 0.67,
-   "days": 3,
+   "entry_price": 24.1867,
+   "fp": 1,
+   "stop_price": 23.2845,
+   "target_price": 25.6887,
+   "last_price": 24.32,
+   "unrealized_pct": 0.35,
+   "days": 4,
    "due_today": false
   },
   {
@@ -2091,12 +1782,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-21",
-   "entry_price": 8.81,
-   "stop_price": 7.9211,
-   "target_price": 9.691,
-   "last_price": 8.27,
-   "unrealized_pct": -6.33,
-   "days": 3,
+   "entry_price": 8.3767,
+   "fp": 1,
+   "stop_price": 7.5315,
+   "target_price": 9.2144,
+   "last_price": 8.25,
+   "unrealized_pct": -1.71,
+   "days": 4,
    "due_today": false
   },
   {
@@ -2110,12 +1802,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-21",
-   "entry_price": 22.9,
-   "stop_price": 21.7596,
-   "target_price": 24.803,
-   "last_price": 23.28,
-   "unrealized_pct": 1.46,
-   "days": 3,
+   "entry_price": 22.7967,
+   "fp": 1,
+   "stop_price": 21.6614,
+   "target_price": 24.6911,
+   "last_price": 23.26,
+   "unrealized_pct": 1.83,
+   "days": 4,
    "due_today": false
   },
   {
@@ -2129,12 +1822,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-21",
-   "entry_price": 14.52,
-   "stop_price": 13.5239,
-   "target_price": 15.972,
-   "last_price": 14.24,
-   "unrealized_pct": -2.13,
-   "days": 3,
+   "entry_price": 14.49,
+   "fp": 1,
+   "stop_price": 13.496,
+   "target_price": 15.939,
+   "last_price": 14.2,
+   "unrealized_pct": -2.2,
+   "days": 4,
    "due_today": false
   },
   {
@@ -2148,12 +1842,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 0.294,
-   "stop_price": 0.276,
-   "target_price": 0.323,
-   "last_price": 0.29,
-   "unrealized_pct": -1.56,
-   "days": 2,
+   "entry_price": 0.298,
+   "fp": 1,
+   "stop_price": 0.2798,
+   "target_price": 0.3274,
+   "last_price": 0.289,
+   "unrealized_pct": -3.22,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2167,12 +1862,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 305.0,
-   "stop_price": 283.7415,
-   "target_price": 335.5,
-   "last_price": 299.77,
-   "unrealized_pct": -1.91,
-   "days": 2,
+   "entry_price": 308.23,
+   "fp": 1,
+   "stop_price": 286.7464,
+   "target_price": 339.053,
+   "last_price": 302.49,
+   "unrealized_pct": -2.06,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2186,12 +1882,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 12.41,
-   "stop_price": 12.0104,
-   "target_price": 13.0752,
-   "last_price": 12.3,
-   "unrealized_pct": -1.09,
-   "days": 2,
+   "entry_price": 12.3133,
+   "fp": 1,
+   "stop_price": 11.9168,
+   "target_price": 12.9733,
+   "last_price": 12.33,
+   "unrealized_pct": -0.06,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2205,12 +1902,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 1.61,
-   "stop_price": 1.472,
-   "target_price": 1.771,
-   "last_price": 1.55,
-   "unrealized_pct": -3.93,
-   "days": 2,
+   "entry_price": 1.63,
+   "fp": 1,
+   "stop_price": 1.4903,
+   "target_price": 1.793,
+   "last_price": 1.57,
+   "unrealized_pct": -3.88,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2224,12 +1922,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 5.78,
-   "stop_price": 5.4569,
-   "target_price": 6.3193,
-   "last_price": 5.73,
-   "unrealized_pct": -1.07,
-   "days": 2,
+   "entry_price": 5.8133,
+   "fp": 1,
+   "stop_price": 5.4883,
+   "target_price": 6.3557,
+   "last_price": 5.78,
+   "unrealized_pct": -0.77,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2266,12 +1965,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 29.85,
-   "stop_price": 27.0471,
-   "target_price": 32.835,
-   "last_price": 29.7,
-   "unrealized_pct": -0.7,
-   "days": 2,
+   "entry_price": 29.98,
+   "fp": 1,
+   "stop_price": 27.1649,
+   "target_price": 32.978,
+   "last_price": 30.4,
+   "unrealized_pct": 1.2,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2285,12 +1985,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 224.9,
-   "stop_price": 204.4791,
-   "target_price": 247.39,
-   "last_price": 217.73,
-   "unrealized_pct": -3.39,
-   "days": 2,
+   "entry_price": 222.58,
+   "fp": 1,
+   "stop_price": 202.3697,
+   "target_price": 244.838,
+   "last_price": 218.02,
+   "unrealized_pct": -2.25,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2304,12 +2005,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 48.6,
-   "stop_price": 44.1774,
-   "target_price": 53.46,
-   "last_price": 47.0,
-   "unrealized_pct": -3.49,
-   "days": 2,
+   "entry_price": 48.5133,
+   "fp": 1,
+   "stop_price": 44.0986,
+   "target_price": 53.3646,
+   "last_price": 47.39,
+   "unrealized_pct": -2.52,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2323,12 +2025,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 32.27,
-   "stop_price": 29.3463,
-   "target_price": 35.497,
-   "last_price": 30.89,
-   "unrealized_pct": -4.48,
-   "days": 2,
+   "entry_price": 31.8633,
+   "fp": 1,
+   "stop_price": 28.9765,
+   "target_price": 35.0496,
+   "last_price": 30.88,
+   "unrealized_pct": -3.29,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2342,12 +2045,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 1.49,
-   "stop_price": 1.4019,
-   "target_price": 1.636,
-   "last_price": 1.51,
-   "unrealized_pct": 1.14,
-   "days": 2,
+   "entry_price": 1.5033,
+   "fp": 1,
+   "stop_price": 1.4145,
+   "target_price": 1.6506,
+   "last_price": 1.5,
+   "unrealized_pct": -0.42,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2361,12 +2065,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 9.15,
-   "stop_price": 8.3887,
-   "target_price": 10.065,
-   "last_price": 9.4,
-   "unrealized_pct": 2.53,
-   "days": 2,
+   "entry_price": 9.287,
+   "fp": 1,
+   "stop_price": 8.5143,
+   "target_price": 10.2157,
+   "last_price": 9.7,
+   "unrealized_pct": 4.25,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2402,12 +2107,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 6.09,
-   "stop_price": 5.7691,
-   "target_price": 6.6259,
-   "last_price": 6.01,
-   "unrealized_pct": -1.51,
-   "days": 2,
+   "entry_price": 6.0467,
+   "fp": 1,
+   "stop_price": 5.728,
+   "target_price": 6.5788,
+   "last_price": 6.11,
+   "unrealized_pct": 0.85,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2421,12 +2127,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-22",
-   "entry_price": 11.64,
-   "stop_price": 11.0627,
-   "target_price": 12.6015,
-   "last_price": 11.48,
-   "unrealized_pct": -1.57,
-   "days": 2,
+   "entry_price": 11.5633,
+   "fp": 1,
+   "stop_price": 10.9898,
+   "target_price": 12.5184,
+   "last_price": 11.44,
+   "unrealized_pct": -1.27,
+   "days": 3,
    "due_today": false
   },
   {
@@ -2462,12 +2169,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 56.63,
-   "stop_price": 52.9547,
-   "target_price": 62.293,
-   "last_price": 56.5,
-   "unrealized_pct": -0.43,
-   "days": 1,
+   "entry_price": 56.8933,
+   "fp": 1,
+   "stop_price": 53.2009,
+   "target_price": 62.5826,
+   "last_price": 58.5,
+   "unrealized_pct": 2.62,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2481,12 +2189,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 6.09,
-   "stop_price": 5.559,
-   "target_price": 6.699,
-   "last_price": 5.92,
-   "unrealized_pct": -2.99,
-   "days": 1,
+   "entry_price": 5.9933,
+   "fp": 1,
+   "stop_price": 5.4707,
+   "target_price": 6.5926,
+   "last_price": 6.0,
+   "unrealized_pct": -0.09,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2500,12 +2209,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 0.299,
-   "stop_price": 0.2791,
-   "target_price": 0.3289,
-   "last_price": 0.29,
-   "unrealized_pct": -3.21,
-   "days": 1,
+   "entry_price": 0.2927,
+   "fp": 1,
+   "stop_price": 0.2732,
+   "target_price": 0.322,
+   "last_price": 0.289,
+   "unrealized_pct": -1.46,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2519,12 +2229,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 13.22,
-   "stop_price": 12.1465,
-   "target_price": 14.542,
-   "last_price": 13.45,
-   "unrealized_pct": 1.54,
-   "days": 1,
+   "entry_price": 13.418,
+   "fp": 1,
+   "stop_price": 12.3285,
+   "target_price": 14.7598,
+   "last_price": 13.08,
+   "unrealized_pct": -2.72,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2538,12 +2249,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 5.2,
-   "stop_price": 5.044,
-   "target_price": 5.46,
+   "entry_price": 5.2667,
+   "fp": 1,
+   "stop_price": 5.1087,
+   "target_price": 5.53,
    "last_price": 5.28,
-   "unrealized_pct": 1.34,
-   "days": 1,
+   "unrealized_pct": 0.05,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2557,12 +2269,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 127.99,
-   "stop_price": 124.6239,
-   "target_price": 133.596,
-   "last_price": 129.97,
-   "unrealized_pct": 1.35,
-   "days": 1,
+   "entry_price": 129.0033,
+   "fp": 1,
+   "stop_price": 125.6105,
+   "target_price": 134.6536,
+   "last_price": 127.75,
+   "unrealized_pct": -1.17,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2577,11 +2290,12 @@
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
    "entry_price": 1.41,
+   "fp": 1,
    "stop_price": 1.321,
    "target_price": 1.551,
-   "last_price": 1.4,
-   "unrealized_pct": -0.91,
-   "days": 1,
+   "last_price": 1.41,
+   "unrealized_pct": -0.2,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2595,12 +2309,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 12.28,
-   "stop_price": 10.9685,
-   "target_price": 13.508,
-   "last_price": 12.2,
-   "unrealized_pct": -0.85,
-   "days": 1,
+   "entry_price": 12.3167,
+   "fp": 1,
+   "stop_price": 11.0013,
+   "target_price": 13.5484,
+   "last_price": 12.16,
+   "unrealized_pct": -1.47,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2614,12 +2329,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 0.31,
-   "stop_price": 0.291,
-   "target_price": 0.341,
-   "last_price": 0.309,
-   "unrealized_pct": -0.52,
-   "days": 1,
+   "entry_price": 0.3087,
+   "fp": 1,
+   "stop_price": 0.2898,
+   "target_price": 0.3396,
+   "last_price": 0.31,
+   "unrealized_pct": 0.22,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2633,12 +2349,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 12.7,
-   "stop_price": 11.985,
-   "target_price": 13.8925,
+   "entry_price": 12.7767,
+   "fp": 1,
+   "stop_price": 12.0574,
+   "target_price": 13.9764,
    "last_price": 12.89,
-   "unrealized_pct": 1.3,
-   "days": 1,
+   "unrealized_pct": 0.69,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2652,12 +2369,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 0.904,
-   "stop_price": 0.855,
-   "target_price": 0.986,
-   "last_price": 0.891,
-   "unrealized_pct": -1.64,
-   "days": 1,
+   "entry_price": 0.896,
+   "fp": 1,
+   "stop_price": 0.8474,
+   "target_price": 0.9773,
+   "last_price": 0.901,
+   "unrealized_pct": 0.36,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2671,12 +2389,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 56.5,
-   "stop_price": 54.483,
-   "target_price": 59.8618,
-   "last_price": 56.12,
-   "unrealized_pct": -0.87,
-   "days": 1,
+   "entry_price": 56.3133,
+   "fp": 1,
+   "stop_price": 54.3029,
+   "target_price": 59.6639,
+   "last_price": 56.39,
+   "unrealized_pct": -0.06,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2690,12 +2409,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 8.25,
-   "stop_price": 7.3772,
-   "target_price": 9.075,
-   "last_price": 8.27,
-   "unrealized_pct": 0.04,
-   "days": 1,
+   "entry_price": 8.3167,
+   "fp": 1,
+   "stop_price": 7.4368,
+   "target_price": 9.1484,
+   "last_price": 8.25,
+   "unrealized_pct": -1.0,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2709,12 +2429,13 @@
    "status": "open",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
    "entry_date": "2026-12-23",
-   "entry_price": 21.56,
-   "stop_price": 20.6114,
-   "target_price": 23.1382,
-   "last_price": 21.69,
-   "unrealized_pct": 0.4,
-   "days": 1,
+   "entry_price": 21.62,
+   "fp": 1,
+   "stop_price": 20.6687,
+   "target_price": 23.2026,
+   "last_price": 22.14,
+   "unrealized_pct": 2.21,
+   "days": 2,
    "due_today": false
   },
   {
@@ -2725,8 +2446,17 @@
    "entry_max": 22.015,
    "risk_pct": 4.22,
    "gain_pct": 7.03,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 21.9533,
+   "fp": 1,
+   "stop_price": 21.0269,
+   "target_price": 23.4966,
+   "last_price": 22.14,
+   "unrealized_pct": 0.65,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:KABO.CA",
@@ -2736,8 +2466,17 @@
    "entry_max": 8.455,
    "risk_pct": 6.93,
    "gain_pct": 10.0,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 8.455,
+   "fp": 1,
+   "stop_price": 7.8691,
+   "target_price": 9.3005,
+   "last_price": 8.58,
+   "unrealized_pct": 1.28,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:COMI.CA",
@@ -2747,8 +2486,17 @@
    "entry_max": 131.92,
    "risk_pct": 2.64,
    "gain_pct": 4.4,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 128.4567,
+   "fp": 1,
+   "stop_price": 125.0654,
+   "target_price": 134.1088,
+   "last_price": 127.75,
+   "unrealized_pct": -0.75,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:HELI.CA",
@@ -2758,8 +2506,17 @@
    "entry_max": 6.263,
    "risk_pct": 5.2,
    "gain_pct": 8.67,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 6.263,
+   "fp": 1,
+   "stop_price": 5.9373,
+   "target_price": 6.806,
+   "last_price": 6.34,
+   "unrealized_pct": 1.03,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:POUL.CA",
@@ -2769,8 +2526,17 @@
    "entry_max": 6.344,
    "risk_pct": 5.52,
    "gain_pct": 9.2,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 6.3,
+   "fp": 1,
+   "stop_price": 5.9522,
+   "target_price": 6.8796,
+   "last_price": 6.3,
+   "unrealized_pct": -0.2,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:ATQA.CA",
@@ -2780,8 +2546,17 @@
    "entry_max": 9.744,
    "risk_pct": 5.9,
    "gain_pct": 9.83,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 9.5867,
+   "fp": 1,
+   "stop_price": 9.0211,
+   "target_price": 10.5291,
+   "last_price": 9.52,
+   "unrealized_pct": -0.9,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:BONY.CA",
@@ -2791,8 +2566,17 @@
    "entry_max": 4.04,
    "risk_pct": 5.15,
    "gain_pct": 8.59,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 3.93,
+   "fp": 1,
+   "stop_price": 3.7276,
+   "target_price": 4.2676,
+   "last_price": 3.93,
+   "unrealized_pct": -0.2,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:MENA.CA",
@@ -2802,8 +2586,17 @@
    "entry_max": 6.394,
    "risk_pct": 7.9,
    "gain_pct": 10.0,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 6.3933,
+   "fp": 1,
+   "stop_price": 5.8882,
+   "target_price": 7.0326,
+   "last_price": 6.36,
+   "unrealized_pct": -0.72,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:ZEOT.CA",
@@ -2813,8 +2606,17 @@
    "entry_max": 13.652,
    "risk_pct": 7.95,
    "gain_pct": 10.0,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 13.2567,
+   "fp": 1,
+   "stop_price": 12.2028,
+   "target_price": 14.5824,
+   "last_price": 13.08,
+   "unrealized_pct": -1.53,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:CPME.CA",
@@ -2824,8 +2626,17 @@
    "entry_max": 37.047,
    "risk_pct": 6.88,
    "gain_pct": 10.0,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 36.5567,
+   "fp": 1,
+   "stop_price": 34.0416,
+   "target_price": 40.2124,
+   "last_price": 36.11,
+   "unrealized_pct": -1.42,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:AREH.CA",
@@ -2835,8 +2646,17 @@
    "entry_max": 1.157,
    "risk_pct": 7.72,
    "gain_pct": 10.0,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 1.1267,
+   "fp": 1,
+   "stop_price": 1.0397,
+   "target_price": 1.2394,
+   "last_price": 1.11,
+   "unrealized_pct": -1.68,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:RMDA.CA",
@@ -2846,8 +2666,17 @@
    "entry_max": 5.024,
    "risk_pct": 4.38,
    "gain_pct": 7.29,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 4.93,
+   "fp": 1,
+   "stop_price": 4.7141,
+   "target_price": 5.2894,
+   "last_price": 4.95,
+   "unrealized_pct": 0.21,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:ORWE.CA",
@@ -2857,8 +2686,17 @@
    "entry_max": 23.629,
    "risk_pct": 4.44,
    "gain_pct": 7.4,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 23.25,
+   "fp": 1,
+   "stop_price": 22.2177,
+   "target_price": 24.9705,
+   "last_price": 23.26,
+   "unrealized_pct": -0.16,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:ISMQ.CA",
@@ -2868,8 +2706,17 @@
    "entry_max": 6.648,
    "risk_pct": 5.31,
    "gain_pct": 8.85,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 6.6033,
+   "fp": 1,
+   "stop_price": 6.2527,
+   "target_price": 7.1877,
+   "last_price": 6.64,
+   "unrealized_pct": 0.36,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-23:MEPA.CA",
@@ -2879,8 +2726,17 @@
    "entry_max": 1.319,
    "risk_pct": 5.69,
    "gain_pct": 9.54,
-   "status": "pending",
-   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+   "status": "open",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد",
+   "entry_date": "2026-12-24",
+   "entry_price": 1.319,
+   "fp": 1,
+   "stop_price": 1.2439,
+   "target_price": 1.4448,
+   "last_price": 1.33,
+   "unrealized_pct": 0.63,
+   "days": 1,
+   "due_today": false
   },
   {
    "id": "2026-12-24:EFID.CA",
@@ -3046,6 +2902,171 @@
    "gain_pct": 9.62,
    "status": "pending",
    "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:SNFC.CA",
+   "symbol": "SNFC.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 13.57,
+   "entry_max": 13.774,
+   "risk_pct": 3.59,
+   "gain_pct": 5.98,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:ICID.CA",
+   "symbol": "ICID.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 22.07,
+   "entry_max": 22.401,
+   "risk_pct": 6.19,
+   "gain_pct": 10.0,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:COSG.CA",
+   "symbol": "COSG.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 1.76,
+   "entry_max": 1.786,
+   "risk_pct": 7.61,
+   "gain_pct": 10.0,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:KABO.CA",
+   "symbol": "KABO.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 9.11,
+   "entry_max": 9.247,
+   "risk_pct": 6.55,
+   "gain_pct": 10.0,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:SVCE.CA",
+   "symbol": "SVCE.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 8.77,
+   "entry_max": 8.902,
+   "risk_pct": 5.35,
+   "gain_pct": 8.92,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:CIRA.CA",
+   "symbol": "CIRA.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 37.17,
+   "entry_max": 37.728,
+   "risk_pct": 5.16,
+   "gain_pct": 8.6,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:BONY.CA",
+   "symbol": "BONY.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 4.15,
+   "entry_max": 4.212,
+   "risk_pct": 5.13,
+   "gain_pct": 8.55,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:AIFI.CA",
+   "symbol": "AIFI.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 2.82,
+   "entry_max": 2.862,
+   "risk_pct": 5.96,
+   "gain_pct": 9.89,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:ELEC.CA",
+   "symbol": "ELEC.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 1.62,
+   "entry_max": 1.644,
+   "risk_pct": 4.94,
+   "gain_pct": 8.21,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:JUFO.CA",
+   "symbol": "JUFO.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 20.8,
+   "entry_max": 21.112,
+   "risk_pct": 4.44,
+   "gain_pct": 7.39,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:CCAP.CA",
+   "symbol": "CCAP.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 5.88,
+   "entry_max": 5.968,
+   "risk_pct": 4.88,
+   "gain_pct": 8.13,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:TAQA.CA",
+   "symbol": "TAQA.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 13.11,
+   "entry_max": 13.307,
+   "risk_pct": 4.71,
+   "gain_pct": 7.84,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:CLHO.CA",
+   "symbol": "CLHO.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 13.02,
+   "entry_max": 13.215,
+   "risk_pct": 5.27,
+   "gain_pct": 8.78,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:OFH.CA",
+   "symbol": "OFH.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 0.71,
+   "entry_max": 0.721,
+   "risk_pct": 6.06,
+   "gain_pct": 10.0,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
+  },
+  {
+   "id": "2026-12-27:ADPC.CA",
+   "symbol": "ADPC.CA",
+   "signal_date": "2026-12-27",
+   "entry_ref": 2.94,
+   "entry_max": 2.984,
+   "risk_pct": 4.76,
+   "gain_pct": 7.96,
+   "status": "pending",
+   "why_not": "السوق هابط واتساعه ضعيف، مفيش دخول جديد"
   }
  ],
  "drafts": [
@@ -3128,9 +3149,22 @@
    "why": "من 6 فرصة اتسابت، 5 كانت هتكسب و1 كانت هتخسر",
    "test": "نراجع أسباب الرفض الأكتر تكرارًا",
    "status": "noted"
+  },
+  {
+   "id": "2026-12-27-1",
+   "date": "2026-12-27",
+   "idea": "نستخدم \"السهم بعد ما ينزل 5% في يوم: بيرجع؟\" كفلتر إضافي للدخول",
+   "why": "التجربة طلعت لأ، العكس وبفرق ثابت (-1.12% فرق على 4111 حالة)",
+   "test": "نجرّبها كقواعد منافسة في الظل بدل ما نطبقها على طول",
+   "status": "pending"
   }
  ],
  "diary": [
+  {
+   "date": "2026-12-27",
+   "text": "أنا شادي. النهاردة اشتغلت بجهد كبير في برنامج إشارات للبورصة المصرية، ودرست مواضيع كتيرة زي تأثير السيولة على السبريد وتكلفة تنفيذ الصفقات ودخلت في تفاصيل تدفق الأوامر والانزلاق السعري وراجعنا الملخصات مع جيما وجيميني. اللي فاجئني بجد وبالأرقام الواضحة إننا لحد دلوقتي فحصنا 60 فكرة فحص كامل فضل صفر، ولما اتحكم من جديد على 58 فكرة بسعر حقيقي فضل صفر، والـ 23 صفقة ورقية متوسطها سالب واحد وخمسين من مية في المية، وده بيأكد لينا إن الشغل الصح مبني بس على الأرقام الحقيقية والصارمة من غير أي تهور أو افتراضات مش مضبوطة. بكرة هركز أكتر على نفس الانضباط الرقمي والبحث الدقيق عشان نفضل ماشيين على أرض صلبة ومفيش أي حاجة تتثبت غير بالأرقام وبس.",
+   "model": "gemini-3.5-flash-lite"
+  },
   {
    "date": "2026-12-24",
    "text": "النهارده في صالة برنامج إشارات للبورصة المصرية، وصلت لمستوى أسطورة الصالة بعد ما أثبتت الأرقام دقة تقديراتي بنسبة مية في المية، وفحوصاتنا على أفكار حجم التداول المرتفع وقوة القمة السنوية وارتداد مؤشر القوة النسبية عدت كلها بنجاح. اللي فاجئني وخلاني أتعلم أكتر هو اكتشاف إن فكرة ارتداد مؤشر القوة النسبية تحت 30 بتجيب نتائج قوية وثابتة إحصائياً خصوصاً في السوق النازل ولما نسبة الأسهم فوق متوسط خمسين يوم بتكون أقل من تسعة وتلاتين. بكرة هركز أكتر على دراسة الأسس النظرية للأفكار دي، وهكمل اختباراتنا بدقة وبأرقام واضحة من غير أي تسرع.",
@@ -3190,195 +3224,6 @@
  "today": {
   "date": "2026-12-27",
   "log": [
-   {
-    "t": "2026-12-27T08:24+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: إزاي نقدر نقيس تأثير تغير السيولة لحظياً على السبريد في أوردر بوك البورصة المصرية؟",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T08:26+00:00",
-    "kind": "self_check",
-    "place": "desk",
-    "text": "Gemma راجع ملخصه ولقى حاجة مش مضبوطة فصحّحها",
-    "xp": 3
-   },
-   {
-    "t": "2026-12-27T08:26+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"إزاي نقدر نقيس تأثير تغير السيولة لحظياً على السبريد في أورد\" من 2 مصدر",
-    "xp": 18
-   },
-   {
-    "t": "2026-12-27T08:26+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: هل بيانات دفاتر الأوامر اللحظية متاحة للأسهم المصرية ذات السيولة الضعيفة عشان نطبق عليها ن",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T08:40+00:00",
-    "kind": "self_check",
-    "place": "desk",
-    "text": "Gemini راجع ملخصه على المصادر وطلع مظبوط",
-    "xp": 1,
-    "x": 3
-   },
-   {
-    "t": "2026-12-27T08:28+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"هل بيانات دفاتر الأوامر اللحظية متاحة للأسهم المصرية ذات الس\" من 2 مصدر",
-    "xp": 18
-   },
-   {
-    "t": "2026-12-27T08:40+00:00",
-    "kind": "curious",
-    "place": "desk",
-    "text": "كتب 2 سؤال جديد عايز يعرفهم",
-    "xp": 4,
-    "x": 3
-   },
-   {
-    "t": "2026-12-27T08:39+00:00",
-    "kind": "today_stocks",
-    "place": "board",
-    "text": "رشيد: بص على أسهم آخر يوم تداول (2026-12-24)، 11 عوامل ثابتة و0 أفكار بيشاوروا على 55 سهم (معلومة مش ترشيح)",
-    "xp": 2,
-    "x": 3
-   },
-   {
-    "t": "2026-12-27T08:39+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: هل حجم الأوامر الكبيرة لوحده يقدر يتوقع الانزلاق السعري بعد خصم عمولات التداول في البورصة ",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T08:40+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"هل حجم الأوامر الكبيرة لوحده يقدر يتوقع الانزلاق السعري بعد \" من 1 مصدر",
-    "xp": 15
-   },
-   {
-    "t": "2026-12-27T08:40+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: هل فيه علاقة بين أحجام دفاتر الأوامر في البورصة المصرية وتكلفة تنفيذ الصفقات الكبيرة؟",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T08:40+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"هل فيه علاقة بين أحجام دفاتر الأوامر في البورصة المصرية وتكل\" من 2 مصدر",
-    "xp": 18
-   },
-   {
-    "t": "2026-12-27T08:55+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: ازاي نقدر نقيس تأثير تدفق الأوامر اليومية على تقلبات الأسعار في السوق المصري؟",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T08:57+00:00",
-    "kind": "self_check",
-    "place": "desk",
-    "text": "Gemini راجع ملخصه ولقى حاجة مش مضبوطة فصحّحها",
-    "xp": 3
-   },
-   {
-    "t": "2026-12-27T08:57+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"ازاي نقدر نقيس تأثير تدفق الأوامر اليومية على تقلبات الأسعار\" من 3 مصدر",
-    "xp": 21
-   },
-   {
-    "t": "2026-12-27T09:12+00:00",
-    "kind": "curious",
-    "place": "desk",
-    "text": "كتب 2 سؤال جديد عايز يعرفهم",
-    "xp": 4,
-    "x": 3
-   },
-   {
-    "t": "2026-12-27T08:57+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: هل تأخير تنفيذ الصفقات في البورصة المصرية بناءً على تغيرات حجم التداول بيقلل من تكلفة التن",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T09:13+00:00",
-    "kind": "self_check",
-    "place": "desk",
-    "text": "Gemini راجع ملخصه على المصادر وطلع مظبوط",
-    "xp": 1,
-    "x": 3
-   },
-   {
-    "t": "2026-12-27T08:57+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"هل تأخير تنفيذ الصفقات في البورصة المصرية بناءً على تغيرات ح\" من 1 مصدر",
-    "xp": 15
-   },
-   {
-    "t": "2026-12-27T09:13+00:00",
-    "kind": "today_stocks",
-    "place": "board",
-    "text": "رشيد: بص على أسهم آخر يوم تداول (2026-12-24)، 11 عوامل ثابتة و0 أفكار بيشاوروا على 55 سهم (معلومة مش ترشيح)",
-    "xp": 2,
-    "x": 2
-   },
-   {
-    "t": "2026-12-27T09:10+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: ازاي نقدر ندمج قياس عدم اليقين في حجم التداول مع بيانات السعر في البورصة المصرية عشان نحسب",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T09:12+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"ازاي نقدر ندمج قياس عدم اليقين في حجم التداول مع بيانات السع\" من 5 مصدر",
-    "xp": 24
-   },
-   {
-    "t": "2026-12-27T09:12+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: هل فيه بيانات تداول لحظية في البورصة المصرية نقدر نحسب منها تباين تدفق الأوامر عشان نقلل ت",
-    "xp": 0
-   },
-   {
-    "t": "2026-12-27T09:13+00:00",
-    "kind": "study",
-    "place": "shelf",
-    "text": "ذاكر \"هل فيه بيانات تداول لحظية في البورصة المصرية نقدر نحسب منها \" من 4 مصدر",
-    "xp": 24
-   },
-   {
-    "t": "2026-12-27T09:27+00:00",
-    "kind": "curious",
-    "place": "desk",
-    "text": "كتب 2 سؤال جديد عايز يعرفهم",
-    "xp": 4,
-    "x": 3
-   },
-   {
-    "t": "2026-12-27T09:25+00:00",
-    "kind": "search",
-    "place": "screen",
-    "text": "بيدوّر على النت: إزاي ممكن نربط مفاهيم إنتاج الإنتروبيا بتكلفة التنفيذ الفعلية بعد العمولة وسبريد الأسعار ف",
-    "xp": 0
-   },
    {
     "t": "2026-12-27T09:26+00:00",
     "kind": "self_check",
@@ -3914,13 +3759,197 @@
     "place": "board",
     "text": "رشيد: بص على أسهم آخر يوم تداول (2026-12-24)، 11 عوامل ثابتة و0 أفكار بيشاوروا على 55 سهم (معلومة مش ترشيح)",
     "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "wake",
+    "place": "door",
+    "text": "صحي وفتح ملف السوق بتاع النهارده",
+    "xp": 0
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: بعد الاستحواذ على 100% من شركة سعودية.. سيرا للتعليم تستهدف تحقيق 10 ملايين دولا",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: الدولية للمحاصيل الزراعية تستحق توزيعات أرباح بقيمة 231.75 مليون جنيه من بولي سي",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: «مدينة مصر» تضاعف قوتها السوقية.. المبيعات التعاقدية تقفز 378% والأرباح 4.8 مرة",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: «طاقة عربية» توقع اتفاقيات نهائية مع «الخدمة الوطنية» للاستحواذ على 10% من «كويك",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: عمومية «ممفيس للأدوية» توافق على زيادة رأس المال إلى 700 مليون جنيه | أموال الغد",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: «الدولية للمحاصيل الزراعية» تستقبل 151.69 مليون جنيه غدًا من توزيعات أرباح «بولي",
+    "xp": 2,
+    "x": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: مدينة مصر للإسكان تشتري مليون سهم خزينة",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: «إي فاينانس» في 2026.. قوة رقمية تدير معاملات تقترب من تريليوني جنيه وتفتح آفاقً",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: اعتبارًا من جلسة اليوم.. البورصة تقرر إيقاف التداول على سهم «سيرا للتعليم»",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: إي فاينانس تدعو لجمعية عمومية 20 يناير لبحث زيادة رأس المال وتوزيع أسهم مجانية",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "headline",
+    "place": "shelf",
+    "text": "قرا: عمومية «ممفيس للأدوية» توافق على زيادة رأس المال إلى 700 مليون جنيه",
+    "xp": 2
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "lesson",
+    "place": "desk",
+    "text": "كتب في الكشكول: استغلال فرص الاستحواذ والتوسع الخارجي بيعزز العوائد المستهدفة، زي ما بنشوف في خطط سيرا للت",
+    "xp": 6
+   },
+   {
+    "t": "2026-12-27T13:17+00:00",
+    "kind": "lesson",
+    "place": "desk",
+    "text": "كتب في الكشكول: النمو القوي في المبيعات والربحية يعكس صلابة المركز المالي للشركات، وده واضح في القفزة الكب",
+    "xp": 6
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "tour_start",
+    "place": "screen",
+    "text": "بيلف على كل الأسهم (168 سهم) من أرقام النهارده",
+    "xp": 0,
+    "x": 2
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "tour",
+    "place": "desk",
+    "text": "لف على 168 سهم وكتب ملاحظاته، وعايز يتابع ICID, SNFC",
+    "xp": 10
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "search",
+    "place": "screen",
+    "text": "بيدوّر على النت: هل تغيرات أحجام التداول في البورصة المصرية بترتبط بشكل مباشر بمعنويات المستثمرين ولا دي حا",
+    "xp": 0
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "self_check",
+    "place": "desk",
+    "text": "Gemini راجع ملخصه على المصادر وطلع مظبوط",
+    "xp": 1
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "study",
+    "place": "shelf",
+    "text": "ذاكر \"هل تغيرات أحجام التداول في البورصة المصرية بترتبط بشكل مباشر\" من 5 مصدر",
+    "xp": 24
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "curious",
+    "place": "desk",
+    "text": "كتب 1 سؤال جديد عايز يعرفهم",
+    "xp": 4
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "tour",
+    "place": "desk",
+    "text": "لف على 168 سهم وكتب ملاحظاته، وعايز يتابع ICID, SNFC, COSG",
+    "xp": 10
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "experiment_start",
+    "place": "board",
+    "text": "بدأ تجربة: السهم بعد ما ينزل 5% في يوم: بيرجع؟",
+    "xp": 0
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "experiment",
+    "place": "board",
+    "text": "نتيجة التجربة: لأ، العكس وبفرق ثابت (-1.12% عن السوق في نفس الأيام، على 4111 حالة)",
+    "xp": 25
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "draft",
+    "place": "desk",
+    "text": "كتب فكرة في المسودة: نستخدم \"السهم بعد ما ينزل 5% في يوم: بيرجع؟\" كفلتر إضافي للدخول",
+    "xp": 6
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "message",
+    "place": "desk",
+    "text": "بعتلك رسالة",
+    "xp": 0
+   },
+   {
+    "t": "2026-12-27T13:18+00:00",
+    "kind": "diary",
+    "place": "bed",
+    "text": "كتب يومياته",
+    "xp": 0
    }
   ]
  },
  "level": {
   "n": 8,
   "title": "أسطورة الصالة",
-  "xp": 60721,
+  "xp": 60837,
   "from": 10000,
   "to": null,
   "next_title": null
@@ -3929,22 +3958,22 @@
   {
    "name": "فضولي",
    "v": 100,
-   "why": "40 تجربة و35 درس"
+   "why": "40 تجربة و37 درس"
   },
   {
    "name": "قارئ",
-   "v": 69,
-   "why": "قرا 207 خبر"
+   "v": 73,
+   "why": "قرا 219 خبر"
   },
   {
    "name": "باحث",
    "v": 100,
-   "why": "ذاكر 120 موضوع من 243 مصدر"
+   "why": "ذاكر 120 موضوع من 245 مصدر"
   },
   {
    "name": "منضبط",
-   "v": 17,
-   "why": "17% من 6 فرصة اتسابت كانت هتخسر فعلاً"
+   "v": 0,
+   "why": "0% من 3 فرصة اتسابت كانت هتخسر فعلاً"
   },
   {
    "name": "شكّاك",
@@ -3957,23 +3986,8 @@
    "why": "المستوى 8"
   }
  ],
- "last_run": "2026-12-24T19:32:03+00:00",
+ "last_run": "2026-12-27T13:17:58+00:00",
  "curiosity": [
-  {
-   "q": "هل بيانات التداول اللحظى المجانية دي هتغطي كل أسهم السوق ولا أسهم معينة بس؟",
-   "why": "طلع من مذاكرة: هل فيه بيانات متاحة للفواصل الزمنية اللحظية (Intra",
-   "from": "فضوله"
-  },
-  {
-   "q": "هل تغيرات أحجام التداول في البورصة المصرية بترتبط بشكل مباشر بمعنويات المستثمرين ولا دي حاجة مش ظاهرة في الأرقام؟",
-   "why": "طلع من مذاكرة: هل ارتفاع معنويات المستثمرين المرتبط بمخاطر انهيار",
-   "from": "فضوله"
-  },
-  {
-   "q": "هل بيانات مباشر بتوفر تاريخ حجوم التداول لكل الأسهم المدرجة بشكل يغطي سنين فاتت للاختبار؟",
-   "why": "طلع من مذاكرة: هل البيانات السعرية المتاحة لسهم MOIN.CA على مباشر",
-   "from": "فضوله"
-  },
   {
    "q": "إزاي نقدر نعتمد على بيانات مباشر في حساب تكلفة التنفيذ الحقيقية مع أحجام التداول؟",
    "why": "طلع من مذاكرة: هل البيانات السعرية المتاحة لسهم MOIN.CA على مباشر",
@@ -4258,72 +4272,24 @@
    "q": "إزاي نقدر نختبر تأثير السيولة اللحظية على أسعار الأسهم لو مفيش بيانات تاريخية متاحة أصلاً؟",
    "why": "طلع من مذاكرة: هل تطبيق التداول اللحظى الجديد للبورصة هيوفر بيانا",
    "from": "فضوله"
+  },
+  {
+   "q": "إزاي النظام بيدي قرار 'راقب' لأسهم زي ICID وSNFC واتجاه السوق العام هابط؟",
+   "why": "طلع من جولته على السوق",
+   "from": "فضوله"
+  },
+  {
+   "q": "هل بيانات حجم التداول اليومي في البورصة المصرية بتعكس فعلاً نفسية الأفراد ولا المؤسسات بس هي اللي بتحرك السوق بالأرقام؟",
+   "why": "طلع من مذاكرة: هل تغيرات أحجام التداول في البورصة المصرية بترتبط ",
+   "from": "فضوله"
+  },
+  {
+   "q": "ليه السوق بيكون هابط واتساعه ضعيف ومع ذلك فيه أسهم زي ICID وSNFC محققة نسب صعود قوية فوق الـ 10%؟",
+   "why": "طلع من جولته على السوق",
+   "from": "فضوله"
   }
  ],
  "library": [
-  {
-   "date": "2026-12-26",
-   "topic": "شكل التداول خلال اليوم (Intraday volume and volatility pattern): أول الجلسة ولا آخرها أرخص؟",
-   "from": "منهج متقدم",
-   "summary": "توضح الأبحاث أن تذبذب الأسعار خلال الجلسة يتبع نمطاً دورياً (Periodic) يتأثر بالتقلبات غير المتوقعة، مما يعني أن مستويات التذبذب والسيولة تختلف بين بداية ونهاية الجلسة بناءً على المكونات الدورية والعشوائية للنماذج.",
-   "points": [
-    "التذبذب جوه الجلسة مرتبط بالتقلبات غير المتوقعة اللي مش ممكن توقعها مسبقاً.",
-    "نماذج التذبذب خلال اليوم بتاخد في اعتبارها الفترات الزمنية بين الصفقات المتتالية سواء كانت منتظمة أو غير منتظمة.",
-    "أحجام التداول وتغيرات الجلسات زي EGX30 بتبين حالة السوق والتقلبات الحادة."
-   ],
-   "sources": [
-    {
-     "title": "بحث (arXiv): Multiplicative Component GARCH Model of Intraday Volatility",
-     "uri": "http://arxiv.org/abs/2111.02376v1"
-    },
-    {
-     "title": "بحث (arXiv): Unexpected volatility and intraday serial correlation",
-     "uri": "http://arxiv.org/abs/physics/0610023v1"
-    },
-    {
-     "title": "أخبار جوجل: شكل التداول خلال اليوم (Intraday volume ",
-     "uri": "https://news.google.com/rss/search?q=%D8%AD%D8%AC%D9%85+%D8%A7%D9%84%D8%AA%D8%AF%D8%A7%D9%88%D9%84+%D9%88%D8%AA%D9%82%D9%84%D8%A8%D8%A7%D8%AA+%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A9&hl=ar&gl=EG&ceid=EG%3Aar"
-    }
-   ],
-   "model": "gemini-3.5-flash-lite (مصادر مفتوحة)",
-   "checked": "Gemma صحّحه: الملخص لم يجب على السؤال المطروح (أيهما أرخص)، وتضمن معلومات لم ترد في المصادر (عمانتل وEGX30)، واكتفى بوصف محتوى الأورا"
-  },
-  {
-   "date": "2026-12-26",
-   "topic": "ليه سهم زي MOIN طالع بـ 7.42% وعنده أنماط قوية بس قوته النسبية سالبة (-19.8%)؟",
-   "from": "فضوله",
-   "summary": "سهم MOIN طالع بـ 7.42% وعنده أنماط قوية، بس قوته النسبية سالبة (-19.8%). المصادر المتاحة (أخبار جوجل) عنوانها فقط يشير للسؤال، بينما المحتوى الفعلي يتحدث عن أسعار الذهب والبيتكوين والنفط واليورو من المتداول العربي وFxNewsToday، ومفيش أي تفاصيل أو بيانات داخلية تخص سهم MOIN أو أسبابه في المصادر.",
-   "points": [
-    "البيانات المتاحة اتكلمت عن الذهب والبيتكوين والنفط واليورو بس ومجابتش سيرة MOIN.",
-    "الأرقام والمصادر هي المعيار الوحيد ومفيش تفاصيل كافية عن السهم في النصوص."
-   ],
-   "sources": [
-    {
-     "title": "أخبار جوجل: ليه سهم زي MOIN طالع بـ 7.42% وعنده أنما",
-     "uri": "https://news.google.com/rss/search?q=%D8%AA%D8%B9%D8%A7%D8%B1%D8%B6+%D8%A7%D9%84%D9%82%D9%88%D8%A9+%D8%A7%D9%84%D9%86%D8%B3%D8%A8%D9%8A%D8%A9+%D9%88%D8%A7%D9%84%D8%B3%D8%B9%D8%B1&hl=ar&gl=EG&ceid=EG%3Aar"
-    }
-   ],
-   "model": "gemini-3.5-flash-lite (مصادر مفتوحة)",
-   "checked": "Gemini صحّحه: الزميل ذكر في الملخص نسبة القوة النسبية (-19.8%) رغم أنها غير موجودة في نص المصادر المتاحة."
-  },
-  {
-   "date": "2026-12-26",
-   "topic": "هل ظهور فجوة افتتاح صعودية كبيرة مع سيولة عالية في البورصة المصرية بيزود احتمال استمرار الاتجاه ولا بيبقى فخ تصريف؟",
-   "from": "فضوله",
-   "summary": "التقارير المتاحة بتناقش فجوة افتتاح صعودية كبيرة مع سيولة عالية، والنصوص اللي قدامي مبتديش تفاصيل حسابية كفاية عن الفجوات والسيولة عشان أطلع بقاعدة صارمة.",
-   "points": [
-    "ظهور فجوة افتتاح صعودية كبيرة مرتبط باحتمال اختراق EGX30 لمقاومة 54.1 ألف نقطة بدعم المشتريات المؤسسية.",
-    "أسعار الذهب في مصر شهدت ارتفاعات واضحة سواء للعيار أو للأوقية عالمياً."
-   ],
-   "sources": [
-    {
-     "title": "أخبار جوجل: هل ظهور فجوة افتتاح صعودية كبيرة مع سيول",
-     "uri": "https://news.google.com/rss/search?q=%D9%81%D8%AC%D9%88%D8%A9+%D8%B5%D8%B9%D9%88%D8%AF%D9%8A%D8%A9+%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%B5%D8%A9+%D8%A7%D9%84%D9%85%D8%B5%D8%B1%D9%8A%D8%A9&hl=ar&gl=EG&ceid=EG%3Aar"
-    }
-   ],
-   "model": "gemini-3.5-flash-lite (مصادر مفتوحة)",
-   "checked": "Gemini صحّحه: تم حذف ذكر اختراق مؤشر EGX30 لمقاومة 54.1 ألف نقطة وارتفاع أسعار الذهب لعدم وجودها في المصادر المتاحة."
-  },
   {
    "date": "2026-12-26",
    "topic": "إزاي نقدر نحسب تكلفة التنفيذ الفعلية مع السبريد والعمولة لما ندخل صفقة بناءً على فجوة الافتتاح في الأسهم المصرية?",
@@ -6963,6 +6929,79 @@
    ],
    "model": "gemini-3.5-flash-lite (مصادر مفتوحة)",
    "checked": "Gemini راجعه على المصادر وطلع مظبوط"
+  },
+  {
+   "date": "2026-12-27",
+   "topic": "هل بيانات التداول اللحظى المجانية دي هتغطي كل أسهم السوق ولا أسهم معينة بس؟",
+   "from": "فضوله",
+   "summary": "جلسة 2026-12-27 واضحة والأرقام بتقول إن السوق هابط واتساعه ضعيف لأن الهابطين 96 سهم قصاد 63 صاعد من إجمالي 168 سهم. نسبة الأسهم اللي فوق متوسط 50 يوم ضعيفة عند 33.9%، وعلشان كده قرار النهاردة كان انتظار ومفيش صفقات جديدة. الحلو إن فيه 5 أسهم طلعوا أكتر من 5% زي ICID وSNFC، ومفيش ولا سهم نزل أكتر من 5%.",
+   "points": [
+    "السوق اتجاهه هابط بنسبة صاعدين 63 وهابطين 96 من أصل 168 سهم.",
+    "نسبة الأسهم فوق متوسط 50 يوم هي 33.9% ودي نسبة قليلة بتدعم قرار الانتظار.",
+    "فيه 5 أسهم طلعوا 5%+ ومفيش أي سهم نزل 5%-.",
+    "سهم ICID كان الأعلى صعوداً بـ 17.33% وسعر 22.07 ودعم 17.8.",
+    "سهم RUBX كان الأكثر هبوطاً بنزول 3.07% وسعر 6.95."
+   ],
+   "sources": [
+    {
+     "title": "بيانات التطبيق: أسعار وإشارات كل الأسهم النهارده",
+     "uri": "https://ziadjksi-creator.github.io/egx-signals/signals.json"
+    }
+   ],
+   "model": "gemini-3.5-flash-lite",
+   "checked": "Gemini راجعه على الأرقام وطلع مظبوط"
+  },
+  {
+   "date": "2026-12-27",
+   "topic": "هل تغيرات أحجام التداول في البورصة المصرية بترتبط بشكل مباشر بمعنويات المستثمرين ولا دي حاجة مش ظاهرة في الأرقام؟",
+   "from": "فضوله",
+   "summary": "بص يا سيدي، النصوص اللي قدامي بتتكلم عن سوق العراق، وتعريف المالية بشكل عام، وعن العلاقة بين معنويات المستثمرين وربحية الأسهم في المغرب وتونس، وعن تأثير نوع المستثمر وحجم التداول في كوريا، وبتاع أخبار جوجل بيحكي عن البيتكوين ووال ستريت وأوروبا. الأرقام والمصادر دي مفاتيتش بكلمة واحدة عن البورصة المصرية ولا جابت سيرة ارتباط أحجام التداول بمعنويات المستثمرين هناك.",
+   "points": [
+    "النصوص الحالية مبتوفرش أي بيانات رقمية أو أدلة تخص البورصة المصرية في النقطة دي."
+   ],
+   "sources": [
+    {
+     "title": "ويكيبيديا: سوق العراق للأوراق المالية",
+     "uri": "https://ar.wikipedia.org/wiki/%D8%B3%D9%88%D9%82_%D8%A7%D9%84%D8%B9%D8%B1%D8%A7%D9%82_%D9%84%D9%84%D8%A3%D9%88%D8%B1%D8%A7%D9%82_%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9"
+    },
+    {
+     "title": "ويكيبيديا: مالية",
+     "uri": "https://ar.wikipedia.org/wiki/%D9%85%D8%A7%D9%84%D9%8A%D8%A9"
+    },
+    {
+     "title": "بحث (arXiv): Causality between investor sentiment and the shares return on the Moroccan an",
+     "uri": "http://arxiv.org/abs/2305.16632v1"
+    },
+    {
+     "title": "بحث (arXiv): Sources and Nonlinearity of High Volume Return Premium: An Empirical Study on",
+     "uri": "http://arxiv.org/abs/2512.14134v2"
+    },
+    {
+     "title": "أخبار جوجل: هل تغيرات أحجام التداول في البورصة المصر",
+     "uri": "https://news.google.com/rss/search?q=%D8%AD%D8%AC%D9%85+%D8%A7%D9%84%D8%AA%D8%AF%D8%A7%D9%88%D9%84+%D9%85%D8%B9%D9%86%D9%88%D9%8A%D8%A7%D8%AA+%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%AB%D9%85%D8%B1%D9%8A%D9%86&hl=ar&gl=EG&ceid=EG%3Aar"
+    }
+   ],
+   "model": "gemini-3.5-flash-lite (مصادر مفتوحة)",
+   "checked": "Gemini راجعه على المصادر وطلع مظبوط"
+  },
+  {
+   "date": "2026-12-27",
+   "topic": "هل بيانات مباشر بتوفر تاريخ حجوم التداول لكل الأسهم المدرجة بشكل يغطي سنين فاتت للاختبار؟",
+   "from": "فضوله",
+   "summary": "جلسة يوم 2026-12-27 كانت هابطة والاتجاه العام للسوق Bear، وإجمالي الأسهم كان 168 سهم منهم 96 هابط و63 صاعد و9 ثابت. اتساع السوق ضعيف جداً، وفيه 33.9% بس من الأسهم فوق متوسط 50، و5 أسهم بس اللي طلعوا 5% أو أكتر ومفيش ولا سهم نزل 5% أو أكتر. قرار النهاردة كان انتظار ومفيش صفقات جديدة لأن النظام لسه في وضع تجريبي وما أثبتش تفوقه على الاختيار العشوائي.",
+   "points": [
+    "سهم ICID كان الأعلى صعوداً بنسبة 17.33% وسعره 22.07 ودعمه 17.8 ومقاومته غير متوفرة ونزل عليه أنماط ماروبوزو صاعد واختراق قمة 52 أسبوع و20 يوم وقوته النسبية 19.9%.",
+    "سهم SNFC طلع بنسبة 10.06% وسعره 13.57 ودعمه 11.72 ومقاومته مش موجودة وأنماطه ماروبوزو صاعد واختراق قمة 52 أسبوع و20 يوم وقوته النسبية 21.7%.",
+    "سهم RUBX كان الأكثر هبوطاً بنسبة -3.07% وسعره 6.95 ومش موجود في القايمة."
+   ],
+   "sources": [
+    {
+     "title": "بيانات التطبيق: أسعار وإشارات كل الأسهم النهارده",
+     "uri": "https://ziadjksi-creator.github.io/egx-signals/signals.json"
+    }
+   ],
+   "model": "gemini-3.5-flash-lite",
+   "checked": "Gemini راجعه على الأرقام وطلع مظبوط"
   }
  ],
  "taught_ids": [
@@ -7026,16 +7065,21 @@
    "date": "2026-12-24",
    "at": "2026-12-24T13:21+00:00",
    "text": "مساء الخير يا فندم. خلصت شغل النهاردة في تحليل السوق، ولاحظت إن فيه أفكار حققت فروق ثابتة إحصائيًا وبأرقام واضحة زي الفكرة اللي جابت 6.47% مقابل 1.73% في 976 حالة، وفكرة تانية جابت 2.52% مقابل 0.85% في 2341 حالة، في مقابل أفكار تانية مفيش فيها فرق واضح. الأرقام دي بتوضح بدقة الأنماط اللي ممكن تفرق معانا في إدارة المخاطر وتوجيه السيولة بناءً على حسابات علمية بحتة من غير أي تسرع."
+  },
+  {
+   "date": "2026-12-27",
+   "at": "2026-12-27T13:18+00:00",
+   "text": "أنا شادي. النهاردة ركزت على دراسة ارتباط السيولة بتكلفة التنفيذ والانزلاق السعري في البورصة المصرية من كذا مصدر، وبدأت أجمع طرق قياس تأثير التدفقات على تقلبات الأسعار بدقة. الشغل ده هيساعدنا نفهم المخاطر اللحظية بشكل رقمي بحت عشان نتحكم في التكاليف والسيولة واحنا بندير فلوسنا في السوق."
   }
  ],
  "brain_checks": {
   "gemma": 478,
-  "gemini": 412,
+  "gemini": 415,
   "fixed": 421,
   "script": 1
  },
  "brains": {
-  "gemini": 2492,
+  "gemini": 2504,
   "gemma": 605,
   "gemma_fallback": 6
  },
@@ -7043,31 +7087,26 @@
   {
    "date": "2026-12-27",
    "stocks": 168,
-   "up": 72,
-   "down": 88,
-   "summary": "السوق النهارده 2026-12-24 ماشي في اتجاه هابط واتساعه ضعيف بنسبة 31% فوق متوسط 50، وده خلّى القرار الصح هو الانتظار ومفيش صفقات جديدة. إجمالي الأسهم 168 سهم، منهم 72 صاعد و88 هابط و8 ثابت، واللي طلعوا 5% أو أكتر هما 3 أسهم بس ومفيش ولا سهم نزل 5% أو أكتر. النظام حاططنا في وضع تجريبي ولسه ما أثبتش تفوقه على الاختيار العشوائي.",
+   "up": 63,
+   "down": 96,
+   "summary": "جلسة يوم 2026-12-27 كانت هابطة والاتجاه العام للسوق Bear، وإجمالي الأسهم كان 168 سهم منهم 96 هابط و63 صاعد و9 ثابت. اتساع السوق ضعيف جداً، وفيه 33.9% بس من الأسهم فوق متوسط 50، و5 أسهم بس اللي طلعوا 5% أو أكتر ومفيش ولا سهم نزل 5% أو أكتر. قرار النهاردة كان انتظار ومفيش صفقات جديدة لأن النظام لسه في وضع تجريبي وما أثبتش تفوقه على الاختيار العشوائي.",
    "points": [
-    "سهم ICID كان الأعلى في السوق بنسبة تغير 15.36% وسعره 21.7، بس قرار النظام ليه كان 'مش في القايمة'.",
-    "سهم RUBX جه في أقل الأسهم بتغير -2.93% وسعره 6.96 ومن غير أنماط واضحة في البيانات.",
-    "سهم ELEC من الأسهم اللي ظهرت في أعلى 10 بنسبة 3.87% وسعره 1.61 وعليه أنماط NR7 وشمعة داخلية وقراره 'راقب'.",
-    "سهم SUGR سعره 57.19 ونزل بنسبة -2.24% بس عنده أنماط زي اختراق OBV لقمة 60 يوم وقوة نسبية 13.3."
+    "سهم ICID كان الأعلى صعوداً بنسبة 17.33% وسعره 22.07 ودعمه 17.8 ومقاومته غير متوفرة ونزل عليه أنماط ماروبوزو صاعد واختراق قمة 52 أسبوع و20 يوم وقوته النسبية 19.9%.",
+    "سهم SNFC طلع بنسبة 10.06% وسعره 13.57 ودعمه 11.72 ومقاومته مش موجودة وأنماطه ماروبوزو صاعد واختراق قمة 52 أسبوع و20 يوم وقوته النسبية 21.7%.",
+    "سهم RUBX كان الأكثر هبوطاً بنسبة -3.07% وسعره 6.95 ومش موجود في القايمة."
    ],
    "watch": [
     {
-     "sym": "EFID",
-     "why": "موجود في قايمة المراقبة وبيتغير بنسبة -1.04%."
+     "sym": "ICID",
+     "why": "عشان محقق أعلى نسبة تغير النهاردة بـ 17.33% وعنده أنماط ماروبوزو واختراق قمة 52 أسبوع و20 يوم."
     },
     {
-     "sym": "ELEC",
-     "why": "حقق ارتفاع 3.87% وعليه أنماط اختراق NR7 وشمعة داخلية ودعم عند 1.51 ومقاومة عند 1.6."
+     "sym": "SNFC",
+     "why": "عشان تاني أعلى صعود بـ 10.06% وقوته النسبية عالية بـ 21.7%."
     },
     {
-     "sym": "MOIN",
-     "why": "رغم نزوله -2.08% إلا إن عنده أنماط قوية زي اختراق NR7 والبارابوليك سار قلب صاعد ومقاومة رئيسية."
-    },
-    {
-     "sym": "SUGR",
-     "why": "عليه نمط اختراق OBV لقمة 60 يوم وقوة نسبية موجبة 13.3 رغم التغير الهابط -2.24%."
+     "sym": "COSG",
+     "why": "عشان طالع بنسبة 8.64% وعنده اختراق بحجم تداول عالي."
     }
    ],
    "model": "gemini-3.5-flash-lite",
@@ -33835,7 +33874,19 @@
   "d3cf20c39282",
   "40dd398d02fd",
   "814d25fa5ced",
-  "eb4628a00bc0"
+  "eb4628a00bc0",
+  "0ba3eee4e229",
+  "4faf7adf1b31",
+  "49d280d44096",
+  "6cd9006f87f3",
+  "f5aeede41bf7",
+  "6cf1f163dc92",
+  "960a520dc9b3",
+  "e0c7435fa22f",
+  "bd13fb509077",
+  "e08896bfab43",
+  "d9137f31ba49",
+  "5522581ab184"
  ],
  "minds": {
   "شادي": {
