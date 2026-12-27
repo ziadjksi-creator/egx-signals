@@ -62,7 +62,11 @@
    "asked": true,
    "picks": [],
    "view": "معظم الأسهم في القائمة تعاني من ضغوط سلبية وزخم فني ضعيف (RSI منخفض في أغلبها)، ولا توجد فرصة واضحة بمخاطر مقبولة لتفوق السوق في الجلسات العشر القادمة.",
-   "model": "gemini-3.5-flash-lite"
+   "model": "gemini-3.5-flash-lite",
+   "pool_ret": -1.726,
+   "system_ret": -2.606,
+   "system_excess": -0.88,
+   "done": true
   },
   {
    "date": "2026-12-14",
@@ -773,6 +777,93 @@
    "picks": [],
    "view": "يرى مكتب التحليل أن السوق يعاني من ضعف عام في الزخم الإيجابي والتدفقات الاستثمارية مع غياب المحفزات الإخبارية الواضحة، لذا يفضل عدم المخاطرة وتفضيل الحياد حتى تظهر فرص ذات جودة أعلى.",
    "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "date": "2026-12-27",
+   "pool": [
+    "ETEL.CA",
+    "EAST.CA",
+    "CCAP.CA",
+    "SWDY.CA",
+    "COMI.CA",
+    "CRST.CA",
+    "TMGH.CA",
+    "MFPC.CA",
+    "ABUK.CA",
+    "ARAB.CA",
+    "MPCO.CA",
+    "HRHO.CA",
+    "AMER.CA",
+    "ACAMD.CA",
+    "FWRY.CA",
+    "AMES.CA",
+    "PHDC.CA",
+    "GTWL.CA",
+    "ZMID.CA",
+    "ORHD.CA",
+    "MPCI.CA",
+    "NIPH.CA",
+    "GBCO.CA",
+    "SAUD.CA"
+   ],
+   "system": [
+    {
+     "s": "SNFC.CA"
+    },
+    {
+     "s": "ICID.CA"
+    },
+    {
+     "s": "COSG.CA"
+    },
+    {
+     "s": "KABO.CA"
+    },
+    {
+     "s": "SVCE.CA"
+    },
+    {
+     "s": "CIRA.CA"
+    },
+    {
+     "s": "BONY.CA"
+    },
+    {
+     "s": "AIFI.CA"
+    },
+    {
+     "s": "ELEC.CA"
+    },
+    {
+     "s": "JUFO.CA"
+    },
+    {
+     "s": "CCAP.CA"
+    },
+    {
+     "s": "TAQA.CA"
+    },
+    {
+     "s": "CLHO.CA"
+    },
+    {
+     "s": "OFH.CA"
+    },
+    {
+     "s": "ADPC.CA"
+    }
+   ],
+   "asked": true,
+   "picks": [
+    {
+     "s": "CCAP.CA",
+     "w": 1.0,
+     "p": 0.7,
+     "why": "خبر إيجابي قوي بتوقيع اتفاق لبيع حصة الرشيدي الميزان يدعم السهم مع زخم فني إيجابي بنمو 5 جلسات."
+    }
+   ],
+   "view": "السوق يعاني من ضعف عام وتصحيح في معظم الأسهم القيادية، والتركيز حالياً على الأسهم التي تدعمها أخبار جوهرية إيجابية واضحة.",
+   "model": "gemini-3.5-flash-lite"
   }
  ],
  "summary": {
@@ -783,9 +874,9 @@
    "t": null
   },
   "system": {
-   "days": 0,
-   "avg_excess_pct": null,
-   "beat_pool_pct": null,
+   "days": 1,
+   "avg_excess_pct": -0.88,
+   "beat_pool_pct": 0,
    "t": null
   },
   "empty_days": 8,
