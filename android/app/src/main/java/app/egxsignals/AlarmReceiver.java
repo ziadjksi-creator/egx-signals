@@ -8,6 +8,21 @@ import android.content.Intent;
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
+        if ("app.egxsignals.DAY".equals(intent.getAction())) {   // 2.2.0: the session closed a moment ago: fetch the final prices
+            final Context app = context.getApplicationContext();
+            final PendingResult pr = goAsync();
+            new Thread(() -> {
+                try {
+                    Notifier.checkAndNotify(app);
+                    Notifier.recordCheck(app, true, null);
+                } catch (Exception e) {
+                    Notifier.recordCheck(app, false, String.valueOf(e));
+                } finally {
+                    pr.finish();
+                }
+            }).start();
+            return;
+        }
         String id = intent.getStringExtra("id");
         if (id == null) return;
         Notifier.ringOnce(context.getApplicationContext(), id, intent.getStringExtra("title"), intent.getStringExtra("body"));

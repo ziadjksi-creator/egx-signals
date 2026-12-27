@@ -466,6 +466,14 @@ public class MainActivity extends Activity {
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("my_trades", json).apply();
         }
 
+        /** 2.2.0: every trade you hold (with or without a stop) and the ones you closed lately, for نتيجة اليوم. */
+        @JavascriptInterface
+        public void setDay(String json) {
+            if (!onSite) return;
+            ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("my_day", json).apply();
+            Notifier.armDay(ctx);
+        }
+
         @JavascriptInterface
         public void setPriceAlerts(String json) {
             if (!onSite) return;

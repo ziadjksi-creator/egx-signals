@@ -1,0 +1,45 @@
+// a small stand-in for Android's org.json, only what the app's pure classes use (split into two files by the test)
+//FILE JSONObject
+package org.json;
+import java.util.*;
+public class JSONObject {
+  public final LinkedHashMap<String,Object> m=new LinkedHashMap<>();
+  public JSONObject(){}
+  public JSONObject(String s){ JSONObject o=(JSONObject)new P(s).val(); m.putAll(o.m); }
+  public JSONObject put(String k,Object v){ m.put(k,v); return this; }
+  public boolean has(String k){ return m.containsKey(k); }
+  static double d(Object v,double z){ if(v instanceof Number)return ((Number)v).doubleValue(); if(v instanceof String)try{return Double.parseDouble((String)v);}catch(Exception e){} return z; }
+  static String s(Object v,String z){ return v==null?z:v instanceof Double&&((Double)v)==Math.rint((Double)v)?String.valueOf(((Double)v).longValue()):String.valueOf(v); }
+  public double optDouble(String k,double z){ return d(m.get(k),z); }
+  public int optInt(String k){ return (int)d(m.get(k),0); }
+  public int optInt(String k,int z){ return (int)d(m.get(k),z); }
+  public boolean optBoolean(String k,boolean z){ Object v=m.get(k); return v instanceof Boolean?(Boolean)v:z; }
+  public String optString(String k){ return s(m.get(k),""); }
+  public String optString(String k,String z){ return s(m.get(k),z); }
+  public JSONObject optJSONObject(String k){ Object v=m.get(k); return v instanceof JSONObject?(JSONObject)v:null; }
+  public JSONArray optJSONArray(String k){ Object v=m.get(k); return v instanceof JSONArray?(JSONArray)v:null; }
+  public JSONArray names(){ if(m.isEmpty())return null; JSONArray a=new JSONArray(); for(String k:m.keySet())a.put(k); return a; }
+  static class P { final String s; int i=0; P(String s){this.s=s;}
+    char c(){ while(Character.isWhitespace(s.charAt(i)))i++; return s.charAt(i); }
+    Object val(){ char c=c();
+      if(c=='{'){ JSONObject o=new JSONObject(); i++; while(c()!='}'){ String k=str(); c(); i++; o.put(k,val()); if(c()==',')i++; } i++; return o; }
+      if(c=='['){ JSONArray a=new JSONArray(); i++; while(c()!=']'){ a.put(val()); if(c()==',')i++; } i++; return a; }
+      if(c=='"')return str();
+      int j=i; while(i<s.length()&&",]} \n".indexOf(s.charAt(i))<0)i++; String t=s.substring(j,i);
+      return t.equals("true")?Boolean.TRUE:t.equals("false")?Boolean.FALSE:t.equals("null")?null:(Object)Double.valueOf(t); }
+    String str(){ c(); i++; StringBuilder b=new StringBuilder(); while(s.charAt(i)!='"')b.append(s.charAt(i++)); i++; return b.toString(); } }
+}
+//FILE JSONArray
+package org.json;
+import java.util.*;
+public class JSONArray {
+  public final ArrayList<Object> a=new ArrayList<>();
+  public JSONArray put(Object v){ a.add(v); return this; }
+  public int length(){ return a.size(); }
+  Object g(int i){ return i<a.size()?a.get(i):null; }
+  public String optString(int i){ return JSONObject.s(g(i),""); }
+  public String optString(int i,String z){ return JSONObject.s(g(i),z); }
+  public double optDouble(int i,double z){ return JSONObject.d(g(i),z); }
+  public JSONObject optJSONObject(int i){ Object v=g(i); return v instanceof JSONObject?(JSONObject)v:null; }
+  public JSONArray optJSONArray(int i){ Object v=g(i); return v instanceof JSONArray?(JSONArray)v:null; }
+}

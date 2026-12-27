@@ -43,7 +43,9 @@ public class H {
    route("off",p,kind("test:1"),600), route("sound",q,kind("brief:2026"),600), route("sound",q,kind("px:COMI:1:u"),600),
    route("alarm",q,kind("exit:x"),23*60), route("alarm",q,kind("mine:tgt:1"),23*60), route("alarm",q2,kind("mine:tgt:1"),3*60),
    route("alarm",q,kind("exit:x"),7*60), kind("shady:2026"), kind("strong:d:COMI"), kind("app:24"), String.valueOf(inQuiet(600,600,600)),
-   String.valueOf(inQuiet(60,120,90)), String.valueOf(inQuiet(60,120,120)) };
+   String.valueOf(inQuiet(60,120,90)), String.valueOf(inQuiet(60,120,120)),
+   route("alarm",p,kind("day:2026-12-27"),950), route("vibe",p,kind("day:2026-12-27"),950), route("sound",new JSONObject().put("k_day",false),kind("day:2026-12-27"),950),
+   route("alarm",q,kind("day:2026-12-27"),23*60) };
   System.out.println(String.join(",", r)); } }""")
     files = [str(tmp_path / "H.java"), str(stub / "JSONObject.java")]
     c = subprocess.run(["javac", "-d", str(tmp_path / "out"), *files], capture_output=True, text=True, timeout=120)
@@ -58,7 +60,8 @@ public class H {
     assert r[8] == "quiet"                           # unless you said your trades also stay quiet
     assert r[9] == "alarm"                           # 07:00 is outside the window
     assert r[10] == "msg" and r[11] == "sys" and r[12] == "always"   # a new app version is told even with messages off
-    assert r[13:] == ["false", "true", "false"]
+    assert r[13:16] == ["false", "true", "false"]
+    assert r[16:] == ["sound", "vibe", "skip", "quiet"]   # 2.72.0 the day's result: never an alarm that rings on, its own switch, silent in quiet hours
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="node not installed")

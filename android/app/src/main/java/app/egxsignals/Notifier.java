@@ -86,6 +86,7 @@ final class Notifier {
     static String kind(String id) {
         if (id == null) return "msg";
         if (id.startsWith("mine:")) return "mine";
+        if (id.startsWith("day:")) return "day";
         if (id.startsWith("px:")) return "px";
         if (id.startsWith("exit:") || id.startsWith("strong:") || id.startsWith("decision:") || id.startsWith("pause:")) return "sys";
         if (id.startsWith("test:") || id.startsWith("selftest:") || id.startsWith("stale:") || id.startsWith("app:")) return "always";  // a new app version is always told
@@ -120,6 +121,7 @@ final class Notifier {
         if (!p.optBoolean("k_" + kind, true)) return "skip";
         boolean quiet = inQuiet(p.optInt("q_from", -1), p.optInt("q_to", -1), nowCairo);
         if (quiet && !("mine".equals(kind) && p.optBoolean("q_mine", true))) return "quiet";
+        if ("day".equals(kind) && "alarm".equals(mode)) return "sound";   // news, not an emergency: it never rings on and on
         return mode;
     }
 
@@ -189,7 +191,7 @@ final class Notifier {
                 .setContentTitle(title)
                 .setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body))
-                .setCategory(Notification.CATEGORY_ALARM)
+                .setCategory(id.startsWith("day:") ? Notification.CATEGORY_STATUS : Notification.CATEGORY_ALARM)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build();
@@ -227,6 +229,45 @@ final class Notifier {
         }
         sp.edit().putStringSet("scheduled", future).apply();
         return rung;
+    }
+
+    /** 2.2.0 نتيجة اليوم: once the session is closed, one message with what your trades made or lost in it. */
+    static void day(Context c, JSONObject d) throws Exception {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        JSONObject cal = d.optJSONObject("calendar"), quotes = d.optJSONObject("quotes");
+        if (cal != null) sp.edit().putString("cal", cal.toString()).apply();
+        String day = DayResult.lastDay(quotes);
+        long now = System.currentTimeMillis();
+        if (day.equals(sp.getString("day_told", "")) || !DayResult.due(d.optString("session"), day, now, cal)) return;
+        JSONObject r = DayResult.of(new JSONObject(sp.getString("my_day", "{}")), quotes, d.optJSONObject("corp_actions"), d.optJSONObject("dividends"), day);
+        if (r == null || r.optInt("priced") == 0) return;   // nothing held, or no price yet: look again at the next check
+        String[] t = DayResult.text(r, day, java.time.LocalDate.now(DayResult.CAIRO).toString());
+        ringOnce(c, "day:" + day, t[0], t[1]);
+        sp.edit().putString("day_told", day).apply();
+    }
+
+    static PendingIntent dayIntent(Context c, int flag) {
+        return PendingIntent.getBroadcast(c, 7272, new Intent(c, AlarmReceiver.class).setAction("app.egxsignals.DAY"), PendingIntent.FLAG_IMMUTABLE | flag);
+    }
+
+    /** Wake shortly after the close instead of waiting for the 15-minute job, which Android delays while the phone sleeps. */
+    static void armDay(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            AlarmManager am = c.getSystemService(AlarmManager.class);
+            if (am == null) return;
+            JSONArray t = new JSONObject(sp.getString("my_day", "{}")).optJSONArray("t");
+            boolean on = t != null && t.length() > 0 && !"off".equals(mode(c)) && prefs(c).optBoolean("k_day", true);
+            long at = on ? DayResult.next(System.currentTimeMillis(), new JSONObject(sp.getString("cal", "{}")), sp.getString("day_told", "")) : 0;
+            if (at > 0) {
+                schedule(am, at, dayIntent(c, PendingIntent.FLAG_UPDATE_CURRENT));
+                return;
+            }
+            PendingIntent old = dayIntent(c, PendingIntent.FLAG_NO_CREATE);
+            if (old != null) { am.cancel(old); old.cancel(); }
+        } catch (Exception e) {
+            Log.w(TAG, "day alarm: " + e);
+        }
     }
 
     /** Trades the user started from the page ("نبدأ"): stop / target hit (from the server's 15-min-delayed quotes)
@@ -344,7 +385,14 @@ final class Notifier {
                 && corpFactor(corp, "ETEL", "2026-12-07", new JSONArray().put("2026-12-09")) == 1.0
                 && corpFactor(corp, "ETEL", "2026-12-10", new JSONArray()) == 1.0;
         st = st + " corp=" + (cfOk ? "ok" : "FAIL");
-        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.endsWith("corp=ok");
+        // 100 shares held since the 20th, 50 -> 51 today: +100, told in one message through the same channel your own alerts use
+        JSONObject dr = DayResult.of(new JSONObject("{\"fee\":{},\"t\":[{\"sym\":\"COMI\",\"q\":100,\"buy\":49,\"start\":\"2026-12-20\"}]}"),
+                new JSONObject("{\"COMI.CA\":{\"price\":51,\"prev_close\":50,\"day\":\"2026-12-27\"}}"), null, null, "2026-12-27");
+        String[] dt = DayResult.text(dr, "2026-12-27", "2026-12-27");
+        boolean dOk = "📈 النهارده كسبت 100 ج (2.0%)".equals(dt[0]) && dt[1].contains("من ساعة ما اشتريت: كسبان 200 ج");
+        ringOnce(c, "selftest:day:" + now, dt[0], dt[1]);
+        st = st + " day=" + (dOk ? "ok" : "FAIL");
+        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.contains("corp=ok") && st.endsWith("day=ok");
         return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }
 
@@ -485,6 +533,14 @@ final class Notifier {
 
     /** synchronized: the 15-minute job and the page's check-now button can't run two checks at once. */
     static synchronized void checkAndNotify(Context c) throws Exception {
+        try {
+            check(c);
+        } finally {
+            armDay(c);   // also after a failed check: the next look is set from the saved calendar
+        }
+    }
+
+    private static void check(Context c) throws Exception {
         JSONObject d = new JSONObject(fetch(MainActivity.SITE + "signals.json?t=" + System.currentTimeMillis()));
         if (!d.has("generated_at") || !d.has("version")) throw new Exception("signals.json: missing generated_at/version");
         SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -495,6 +551,11 @@ final class Notifier {
             capital = 100;
         }
         JSONArray alerts = d.optJSONArray("alerts");
+        try {
+            day(c, d);
+        } catch (Exception e) {
+            Log.w(TAG, "day result: " + e);
+        }
         if (alerts != null) {
             try {
                 mine(c, alerts, d.optJSONObject("quotes"), d.optJSONObject("corp_actions"));
