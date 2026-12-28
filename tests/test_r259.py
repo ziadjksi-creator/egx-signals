@@ -17,7 +17,7 @@ def test_hold_study_is_in_the_engine_and_the_file():
 
 
 def test_page_shows_the_hold_box_as_information():
-    assert "function mfHold(S,T)" in H and "${mfHold(S,T)}" in H
+    assert "function mfHold(S,T)" in H and "+mfHold(S,T))" in H
     assert "الاختيار نفسه ما اتغيرش" in H
     assert "function nthSess(ds,n)" in H
 

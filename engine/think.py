@@ -25,6 +25,7 @@ from . import referee
 N = 1000                  # the cases looked at
 H = (5, 10, 15)           # sessions held
 HMIN, HMAX, OUT = 5, 15, 0.5
+CALLS = ("go", "care", "wait")
 MIN_PCT = 0.7             # a case is one of the forecast's better names of its night
 LIB = 60000
 EMBARGO = 2
@@ -180,6 +181,15 @@ def level(bad, cuts):
     return "low" if bad <= cuts[0] else "high" if bad > cuts[1] else "mid"
 
 
+def call(on, risk, avg):
+    """2.75.0: the one word on top of the card. on: the market is over its 50-session average. risk: `level` of the thousand cases.
+    avg: their average after 10 sessions, costs paid. The rule was written down before the look at 2024-2026 (tools/lab_think.py): there
+    `go` made more a trade than the other two and lost 5% or more least often, `wait` most often; `care` and `wait` made about the same."""
+    if not on:
+        return "wait"
+    return "go" if risk in ("low", "mid") and avg is not None and avg >= 0 else "care"
+
+
 def leave(pcts):
     """When a pick is let go. pcts: the forecast's percentile of it on the nights after the pick (index 0 = the night after), None when
     not ranked. Returns (night, why) with night counted from 1, or None while it is kept. The sale is in the session after that night."""
@@ -279,8 +289,8 @@ def study(frames, score, start="2019-01-01"):
     out["hold"].append(row)
     # are the thousand honest? each past pick against the cases known on its own night
     T, Y, i, X, L = _cases(P, pct)
-    rows = []
-    for J in (main, back):
+    rows, asked = [], []
+    for role, J in enumerate((main, back)):
         for t in np.where(late)[0]:
             s = J[t]
             e = np.searchsorted(i, t - max(H) - EMBARGO)
@@ -288,6 +298,7 @@ def study(frames, score, start="2019-01-01"):
                 continue
             v = L[near(X[:e], T[t, s])]
             rows.append((t, *[z for k in range(len(H)) for z in ((v[:, k] > 0).mean() * 100, (v[:, k] <= -5).mean() * 100, Y[t, s, k])]))
+            asked.append((role, t, round(float(v[:, 1].mean()), 1)))
     if len(rows) >= 300:
         o = np.array(rows)
         cuts = np.percentile(o[:, 2], [33.3, 66.7])
@@ -299,4 +310,16 @@ def study(frames, score, start="2019-01-01"):
             out["honest"][p] = {"n": len(g), "said": [round(float(g[z == k, 2].mean())) if (z == k).any() else None for k in range(3)],
                                 "was": [round(100 * float((g[z == k, 3] <= -5).mean())) if (z == k).any() else None for k in range(3)],
                                 "up_said": round(float(g[:, 4].mean())), "up_was": round(100 * float((g[:, 6] > 0).mean()))}
+        # the word on the card: did go / care / wait earn their order? the same trades as `hold` review, main and backup together
+        on = market(P)[1].to_numpy(bool)
+        did = [{int(w[0]): w for w in _walk(P, J, pct, "review", np.where(late)[0], mkt)} for J in (main, back)]
+        g = [(call(on[t], level(o[n, 2], out["cuts"]), avg), t, *did[role][t][1:3]) for n, (role, t, avg) in enumerate(asked) if t in did[role]]
+        out["calls"] = []
+        for k in CALLS:
+            row = {"k": k}
+            for p, m in parts.items():
+                z = np.array([x[2:] for x in g if x[0] == k and m[x[1]]]).reshape(-1, 2)
+                row[p] = {"n": len(z), "net": round(float(z[:, 0].mean()), 1), "x": round(float(z[:, 1].mean()), 1), "up": round(100 * float((z[:, 0] > 0).mean())),
+                          "bad": round(100 * float((z[:, 0] <= -5).mean()))} if len(z) >= 30 else None
+            out["calls"].append(row)
     return out

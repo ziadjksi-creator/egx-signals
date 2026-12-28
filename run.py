@@ -403,19 +403,20 @@ def myfield_alert(mf, bar_date, session, hour=18, on=None):
     t = (mf or {}).get("today") or {}
     if session == "open" or not (15 <= hour < 23) or not bar_date or t.get("date") != bar_date or not t.get("main") or not t.get("backup"):
         return []
+    # 2.75.0 (زياد: «عايزه يديني الخلاصة»): the word first, then the two names, the risk and what to sell. The numbers are in the app.
     m, b, sm = t["main"], t["backup"], ((mf.get("study") or {}).get("main") or {})
     th = ((m.get("think") or {}).get("h") or {}).get("10")
     tk_ = lambda s: str(s).replace(".CA", "")
-    up = (m.get("h5") or {}).get("up")
-    body = (f"الأساسي {tk_(m['s'])} بسعر {m['px']:g}" + (f"، يطلع في 5 جلسات {up:.0f}%" if up is not None else "") +
-            (f" ويسبق السوق بكرة {m['beat']:.0f}%" if m.get("beat") is not None else "") +
-            f". الاحتياطي {tk_(b['s'])}. " +
-            (f"مش مضمون: من {m['think']['n']:,} حالة شبهه، {th['up']} من كل 100 كسبوا بعد 10 جلسات و{th['bad']} خسروا 5% أو أكتر." if th else
+    k = "wait" if on is False else m.get("call")
+    word = {"go": "🟢 الظروف معاه", "care": "🟡 بحذر", "wait": "🔴 استنى، السوق واقع"}.get(k)
+    risk = {"low": "خطره قليل", "mid": "خطره متوسط", "high": "خطره عالي"}.get((m.get("think") or {}).get("risk"))
+    body = (f"{'للمتابعة بس' if k == 'wait' else 'الأساسي'}: {tk_(m['s'])} بسعر {m['px']:g}" + (f"، {risk}" if risk else "") + f". الاحتياطي {tk_(b['s'])}. " +
+            (f"مش مضمون: من {m['think']['n']:,} حالة شبهه، {th['bad']} من كل 100 خسروا 5% أو أكتر." if th else
              f"مش مضمون: في الاختبار نزل أكتر من 5% في {sm.get('bad5', 12):.0f} من 100 أسبوع، فحط وقف خسارة."))
     out_ = sorted({tk_(d[r]["s"]) for d in mf.get("days") or [] for r in ("main", "backup") if ((d.get(r) or {}).get("f") or {}).get("act") == "sell"})
     if out_:   # 2.74.0: every past pick is looked at again each night
         body = f"🔔 وقت بيع اختيار قديم: {'، '.join(out_[:4])}. " + body
-    return [{"id": f"myfield:{bar_date}", "type": "decision", "symbol": m["s"], "at": 0, "title": "⭐ فيلدي الليلة" if on is not False else "⭐ فيلدي الليلة: للمتابعة بس، السوق واقع", "body": body[:300]}]
+    return [{"id": f"myfield:{bar_date}", "type": "decision", "symbol": m["s"], "at": 0, "title": "⭐ فيلدي" + (f": {word}" if word else " الليلة"), "body": body[:300]}]
 
 
 def book_alert(st, state, bar_date, session, now):

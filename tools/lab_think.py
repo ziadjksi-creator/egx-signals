@@ -13,6 +13,11 @@ Round 3, when to leave: kept in engine/think.py (`leave`, `study`), run again ev
 Round 4, the lowest risk of the first 2, 3 or 5, or skipping a pick whose risk is high: 0.81-0.95 and 0.56-0.65 against 1.00. Rejected.
 Not buying above +3%: 0.26 against 0.85 before 2024, 0.80 against 1.10 after. Rejected.
 
+Round 5 (2.75.0), one word on the card (`think.call`): go = market over its 50-session average, risk not high, the like cases made money on average;
+care = market up but one of the two missing; wait = market down. Written down, then 2024-2026 opened once. Net a trade / lost 5%+ of 100, main and
+backup together: before 2024 go 2.8 / 16, care 2.1 / 22, wait 1.1 / 24; after go 3.6 / 16, care 1.8 / 20 (122 trades only), wait 1.8 / 25.
+So `go` earned its place; care and wait differ only in the big losses. It chooses nothing. think.study repeats the table every night.
+
 The numbers above are from the first run, on stocks that traded every day of the month; this script counts the thin ones too, so its own
 differ a little and say the same.
 Run: python tools/lab_think.py frames.pkl scores.pkl   (frames: {sym: ohlcv}; scores: a column a model, index date, sym; h5 needed)
