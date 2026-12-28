@@ -332,62 +332,69 @@ def _places(fdays):
     return out
 
 
-def follow(st, fdays, frames):
-    """Every past pick, looked at again tonight. Bought at the average of the session after its night, after the real cost; kept while
-    the forecast has it in its better half, 15 sessions at most (think.leave). `f` on each pick:
+def trace(rows, fdays, frames):
+    """Looks at past picks again tonight. rows: (night, pick, most sessions). Bought at the average of the session after its night, after the
+    real cost; kept while the forecast has it in its better half (think.leave). `f` on each pick:
     act wait (not bought yet) / hold / sell (in the next session) / done, net % so far or at the end, the market over the same sessions."""
-    if not frames or not st.get("days"):
-        return st
+    if not frames or not rows:
+        return
     P = think.panels({s: f.iloc[-110:] for s, f in frames.items() if len(f)})
     C = P["close"]
     if not len(C):
-        return st
+        return
     A = (P["high"] + P["low"] + C) / 3
     sess = [str(d.date()) for d in C.index]
     val = think.value(P)
     r = (A / A.ffill().shift(1) - 1).where((P["volume"] > 0) & (val.shift(1) >= referee.MIN_VALUE))
     mk = (1 + r.where(r.abs() < 0.3).mean(axis=1).fillna(0)).cumprod().to_numpy(float)
     places, last = _places(fdays), len(sess) - 1
-    for d in st["days"]:
-        for role in ("main", "backup"):
-            p = d.get(role) or {}
-            s = p.get("s")
-            if not s or (p.get("f") or {}).get("act") in ("done", "none") or s not in C.columns:
-                continue
-            pc = p.setdefault("pc", {})
-            for night, x in places.items():
-                if night > d["date"] and s in x and len(pc) < think.HMAX + 2:
-                    pc[night] = x[s]
-            if d["date"] not in sess:
-                continue
-            t, a = sess.index(d["date"]), A[s].to_numpy(float)
-            if t >= last:
-                p["f"] = {"act": "wait"}
-                continue
-            if not a[t + 1] > 0:
-                p["f"] = {"act": "none", "why": "nobuy"}      # it did not trade that session: nobody could buy it
-                continue
-            cost = round(float(referee.cost_pct(float(val[s].iloc[t]))), 2)
-            nights = sess[t + 1:t + 1 + think.HMAX]
-            x = think.leave([pc.get(n) for n in nights])
-            f = {"act": "hold", "din": sess[t + 1], "cost": cost}
-            e = None
-            if x:
-                e = next((i for i in range(t + x[0] + 1, last + 1) if a[i] > 0), None)
-                f["why"] = x[1]
-                f["act"] = "done" if e is not None else "sell"
-            if e is None:
-                e = last
-                out = float(C[s].ffill().iloc[-1])
-            else:
-                out = a[e]
-                f["dout"] = sess[e]
-            f["in"] = round(float(a[t + 1]), 3)
-            f.update(out=round(float(out), 3), held=e - t - 1, net=round(float((out / a[t + 1] - 1) * 100 - cost), 2),
-                     mk=round(float((mk[e] / mk[t + 1] - 1) * 100), 2))
-            if pc and max(pc) >= sess[t + 1]:
-                f["pct"] = pc[max(pc)]
-            p["f"] = f
+    for night0, p, most in rows:
+        s = p.get("s")
+        if not s or (p.get("f") or {}).get("act") in ("done", "none") or s not in C.columns:
+            continue
+        pc = p.setdefault("pc", {})
+        for night, x in places.items():
+            if night > night0 and s in x and len(pc) < most + 2:
+                pc[night] = x[s]
+        if night0 not in sess:
+            continue
+        t, a = sess.index(night0), A[s].to_numpy(float)
+        if t >= last:
+            p["f"] = {"act": "wait"}
+            continue
+        if not a[t + 1] > 0:
+            p["f"] = {"act": "none", "why": "nobuy"}      # it did not trade that session: nobody could buy it
+            continue
+        cost = round(float(referee.cost_pct(float(val[s].iloc[t]))), 2)
+        nights = sess[t + 1:t + 1 + most]
+        x = think.leave([pc.get(n) for n in nights], most)
+        f = {"act": "hold", "din": sess[t + 1], "cost": cost}
+        e = None
+        if x:
+            e = next((i for i in range(t + x[0] + 1, last + 1) if a[i] > 0), None)
+            f["why"] = x[1]
+            f["act"] = "done" if e is not None else "sell"
+        if e is None:
+            e = last
+            out = float(C[s].ffill().iloc[-1])
+        else:
+            out = a[e]
+            f["dout"] = sess[e]
+        f["in"] = round(float(a[t + 1]), 3)
+        f.update(out=round(float(out), 3), held=e - t - 1, net=round(float((out / a[t + 1] - 1) * 100 - cost), 2),
+                 mk=round(float((mk[e] / mk[t + 1] - 1) * 100), 2))
+        if pc and max(pc) >= sess[t + 1]:
+            f["pct"] = pc[max(pc)]
+        p["f"] = f
+
+
+def most(night):
+    """How long a pick of this night may be kept: as it was told on that night."""
+    return think.LONG if str(night) >= think.LONG_FROM else think.HMAX
+
+
+def follow(st, fdays, frames):
+    trace([(d["date"], d.get(role) or {}, most(d["date"])) for d in st.get("days") or [] for role in ("main", "backup")], fdays, frames)
     return st
 
 
@@ -422,7 +429,7 @@ def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None, market=None
     st["record"] = dict(record(st), fair=fair_record(st))
     st["study"] = STUDY
     if lab:
-        st["lab"] = lab
+        st["lab"] = {k: v for k, v in lab.items() if k != "duo"}      # that one is told by docs/duo.json
     return st
 
 

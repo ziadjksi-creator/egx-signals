@@ -41,6 +41,6 @@ MF={lab:{}};o.push(T({act:'hold',held:0,net:-1,mk:0}),mfAgeNote());console.log(J
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout)
-    assert "الجلسة 2" in o[0] and "العادي -0.9%" in o[0] and "الجلسة 20" in o[1] and "+3.2%" in o[1]
+    assert "الجلسة 2" in o[0] and "العادي -0.9%" in o[0] and "الجلسة 20" in o[1] and "العادي" not in o[1]      # 2.83.0: kept up to 40 sessions, and the usual is only known to 15
     assert "mfge" not in o[2] and "mfge" not in o[3] and "72 من 100" in o[4] and "مش ضمان" in o[4]
     assert "الجلسة 1" in o[5] and "العادي" not in o[5] and o[6] == "" and not re.search(r"undefined|NaN", r.stdout)

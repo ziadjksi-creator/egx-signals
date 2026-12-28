@@ -69,7 +69,7 @@ def test_the_study_knows_a_forecast_from_luck():
     F = _market(n=40, t=1900, seed=5)
     good, luck = think.study(F, _score(F, peek=1.0)), think.study(F, _score(F))
     g = {r["k"]: r for r in good["hold"]}
-    assert set(g) == {"review", "fix5", "fix10", "fix15", "half"} and g["fix10"]["sealed"]["x"] > 1 and g["fix10"]["seen"]["t"] > 3
+    assert set(g) == {"long", "review", "fix5", "fix10", "fix15", "half"} and g["fix10"]["sealed"]["x"] > 1 and g["fix10"]["seen"]["t"] > 3
     z = {r["k"]: r for r in luck["hold"]}
     assert z["fix10"]["sealed"]["x"] < 1 and abs(z["review"]["seen"]["held"] - 6) < 3        # a random ranking is left early
     h = luck["honest"]["sealed"]

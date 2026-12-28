@@ -5,9 +5,9 @@ from pathlib import Path
 HTML = (Path(__file__).resolve().parent.parent / "docs" / "index.html").read_text(encoding="utf-8")
 
 
-def test_five_tabs_with_the_market_page():
+def test_the_tabs_with_the_market_page():
     nav = re.search(r"<nav[^>]*>(.*?)</nav>", HTML, re.S).group(1)
-    assert re.findall(r'data-v="(\w+)"', nav) == ["dash", "fc", "mkt", "mine", "more"]
+    assert re.findall(r'data-v="(\w+)"', nav) == ["dash", "duo", "fc", "mkt", "mine", "more"]      # 2.83.0: مقارناتي
     assert "mkt:['mkt']" in HTML and "'more','ops','plan','next'" in HTML
 
 

@@ -1116,14 +1116,14 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         except Exception as e:  # noqa: BLE001
             errors.append(f"teamlab: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.74.0 فيلدي بيفكر ألف مرة: the study of how long to keep a pick, and the past cases tonight's pick is compared with
-            from engine import think
+            from engine import duo, think
             sc5 = fkeep[(5, ((fm.get("horizons") or {}).get("5") or {}).get("kind"))]["score"]
-            lab_ = dict(think.study(frn, sc5), ask=think.study_ask(frn, sc5))
+            lab_ = dict(think.study(frn, sc5), ask=think.study_ask(frn, sc5), duo=duo.study(frn, sc5))
             with open(os.path.join(out_dir, "myfield_lab.json"), "w", encoding="utf-8") as f:
                 safejson.dump(dict(lab_, generated=pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")), f, ensure_ascii=False, indent=1)
             cp_ = os.path.join(ROOT, "data", "myfield_cases.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs") else os.path.join(out_dir, "myfield_cases.json.gz")
-            if think.stale(cp_, lab_["to"]):   # 0.6 MB: written once a week, not every night
-                lib_ = think.pack(frn, sc5)
+            if think.stale(cp_, lab_["to"], rule=True):   # 0.7 MB: written once a week, not every night
+                lib_ = think.pack(frn, sc5, rule=True)
                 if lib_:
                     think.save(lib_, cp_)
             cq_ = cp_.replace("myfield_cases", "myfield_ask_cases")

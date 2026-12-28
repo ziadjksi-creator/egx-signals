@@ -229,7 +229,7 @@ PAGE_DOES = [
     (r"content-visibility", lambda h: "content-visibility" in h),
     (r"text-wrap", lambda h: re.search(r"text-wrap:\s*(balance|pretty)", h) is not None),
     (r"(any-)?pointer:\s*coarse", lambda h: re.search(r"pointer:\s*coarse", h) is not None),
-    (r"تبويب.*(4|٤|أربع)|(4|٤|أربع).*تبويب", lambda h: 2 <= _nav_tabs(h) <= 5),
+    (r"تبويب.*(4|٤|أربع)|(4|٤|أربع).*تبويب", lambda h: 2 <= _nav_tabs(h) <= 6),
 ]
 
 

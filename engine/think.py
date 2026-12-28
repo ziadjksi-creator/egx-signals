@@ -25,6 +25,8 @@ from . import referee
 N = 1000                  # the cases looked at
 H = (5, 10, 15)           # sessions held
 HMIN, HMAX, OUT = 5, 15, 0.5
+LONG = 40                 # 2.83.0: the limit since 28 Dec 2026, in place of HMAX. See `leave`
+LONG_FROM = "2026-12-28"  # the first night whose picks are kept by it; older picks end as they were told, at HMAX
 MIN_PCT = 0.7             # a case is one of the forecast's better names of its night
 LIB = 60000
 EMBARGO = 2
@@ -85,6 +87,26 @@ def outcomes(P, h):
     return r.where(r.abs() < 0.8) * 100 - pd.DataFrame(referee.cost_pct(v.to_numpy(float)), v.index, v.columns).where(v > 0)
 
 
+def kept(P, pct, most=LONG):
+    """What `leave` made of every ranked stock of every night: (net %, sessions held, index of the sale). NaN and -1 while it is not over."""
+    A = ((P["high"] + P["low"] + P["close"]) / 3).to_numpy(float)
+    v = value(P).to_numpy(float)
+    cost, pc = np.where(v > 0, referee.cost_pct(v), np.nan), pct.to_numpy(float)
+    T, n = A.shape
+    net, held, sale = np.full((T, n), np.nan), np.full((T, n), np.nan), np.full((T, n), -1)
+    for s in range(n):
+        q, a = pc[:, s], A[:, s]
+        for t in np.where(np.isfinite(q[:T - HMIN - 1]))[0]:
+            if not a[t + 1] > 0 or not cost[t, s] > 0:
+                continue
+            k = next((k for k in range(HMIN, min(most, T - 1 - t) + 1) if k == most or q[t + k] < OUT), None)
+            e = None if k is None else next((e for e in range(t + k + 1, T) if a[e] > 0), None)
+            if e is None or abs(a[e] / a[t + 1] - 1) > 0.8:
+                continue
+            net[t, s], held[t, s], sale[t, s] = (a[e] / a[t + 1] - 1) * 100 - cost[t, s], e - t - 1, e
+    return net, held, sale
+
+
 def _pct(score, P):
     S = score.unstack().reindex(index=P["close"].index, columns=P["close"].columns)
     return S.where(P["volume"] > 0).rank(axis=1, pct=True)
@@ -97,20 +119,31 @@ def _cases(P, pct, floor=MIN_PCT):
     return T, Y, i, T[i, j].astype(np.float32), Y[i, j].astype(np.float32)
 
 
-def pack(frames, score, seed=7, floor=MIN_PCT):
-    """The library file: up to LIB cases, a byte a number. floor 0: every stock of every night, for `myfield.ask`."""
+def pack(frames, score, seed=7, floor=MIN_PCT, rule=False):
+    """The library file: up to LIB cases, a byte a number. floor 0: every stock of every night, for `myfield.ask`.
+    rule (2.83.0): also what `leave` made of each case, k sessions held and m net; k 0 = its night is too young to know."""
     P = panels(frames, score.unstack().index)
-    _, _, i, X, Y = _cases(P, _pct(score, P), floor)
+    pct = _pct(score, P)
+    T_, Y_, i, X, Y = _cases(P, pct, floor)
+    more = {}
+    if rule:
+        ok = (pct.to_numpy(float) >= floor) & np.isfinite(T_).all(2) & np.isfinite(Y_).all(2)
+        net, held, _ = kept(P, pct)
+        young = len(net) - LONG - EMBARGO - 1
+        more = {"k": np.where(i < young, np.nan_to_num(held[ok]), 0).clip(0, 250).astype(np.uint8),
+                "m": np.clip(np.round(np.nan_to_num(net[ok]) / Q_OUT), -127, 127).astype(np.int8)}
     if len(X) < 5 * N:
         return None
     if len(X) > LIB:
         k = np.sort(np.random.default_rng(seed).choice(len(X), LIB, replace=False))
         i, X, Y = i[k], X[k], Y[k]
+        more = {n: v[k] for n, v in more.items()}
     d = P["close"].index
     x = np.clip(np.round(X / F_MAX * 255), 0, 255).astype(np.uint8)
     y = np.clip(np.round(Y / Q_OUT), -127, 127).astype(np.int8)
     return {"v": 1, "n": len(x), "from": str(d[i[0]].date()), "to": str(d[i[-1]].date()), "made": str(d[-1].date()), "h": list(H),
-            "x": base64.b64encode(x.tobytes()).decode(), "y": base64.b64encode(y.tobytes()).decode()}
+            "x": base64.b64encode(x.tobytes()).decode(), "y": base64.b64encode(y.tobytes()).decode(),
+            **{n: base64.b64encode(v.tobytes()).decode() for n, v in more.items()}}
 
 
 def save(lib, path):
@@ -126,15 +159,18 @@ def load(path):
             return None
         d["X"] = np.frombuffer(base64.b64decode(d.pop("x")), np.uint8).reshape(d["n"], len(F_MAX)).astype(np.float32) / 255 * F_MAX.astype(np.float32)
         d["Y"] = np.frombuffer(base64.b64decode(d.pop("y")), np.int8).reshape(d["n"], len(H)).astype(np.float32) * Q_OUT
+        if "k" in d:
+            d["K"] = np.frombuffer(base64.b64decode(d.pop("k")), np.uint8).astype(np.float32)
+            d["M"] = np.frombuffer(base64.b64decode(d.pop("m")), np.int8).astype(np.float32) * Q_OUT
         return d
     except (OSError, ValueError, KeyError):
         return None
 
 
-def stale(path, day, keep=7):
-    """Is the library missing, unreadable, or more than a week behind `day`?"""
+def stale(path, day, keep=7, rule=False):
+    """Is the library missing, unreadable, without what `rule` needs, or more than a week behind `day`?"""
     d = load(path)
-    return not d or not d.get("made") or (pd.Timestamp(day) - pd.Timestamp(d["made"])).days >= keep
+    return not d or not d.get("made") or (rule and "K" not in d) or (pd.Timestamp(day) - pd.Timestamp(d["made"])).days >= keep
 
 
 def near(X, x, n=N):
@@ -152,6 +188,16 @@ def tell(y):
     # (a, b] so that a loss of exactly 5% is on the red side and exactly nothing is not a gain, as in `bad` and `up`
     out["10"]["d"] = np.bincount(np.digitize(y[:, H.index(10)], EDGES, right=True), minlength=len(EDGES) + 1).tolist()
     return out
+
+
+def tell_rule(k, m):
+    """The same thousand kept by `leave`: how many made money, the average, and how long they were held."""
+    ok = k > 0
+    if ok.sum() < N * 0.7:
+        return None
+    k, m = k[ok], m[ok]
+    return {"up": round(100 * float((m > 0).mean())), "bad": round(100 * float((m <= -5).mean())), "avg": round(float(m.mean()), 1),
+            "held": round(float(k.mean()), 1), "h25": int(np.percentile(k, 25)), "h75": int(np.percentile(k, 75))}
 
 
 def tonight(lib, frames, ranks, syms, cuts=None):
@@ -172,8 +218,11 @@ def tonight(lib, frames, ranks, syms, cuts=None):
     for s in syms:
         if s not in C.columns or not np.isfinite(T[C.columns.get_loc(s)]).all():
             continue
-        t = tell(lib["Y"][near(lib["X"], T[C.columns.get_loc(s)])])
+        i = near(lib["X"], T[C.columns.get_loc(s)])
+        t = tell(lib["Y"][i])
         out[s] = {"n": N, "of": lib["n"], "h": t, "risk": level(t["5"]["bad"], cuts)}
+        if "K" in lib:
+            out[s]["rule"] = tell_rule(lib["K"][i], lib["M"][i])
     return out
 
 
@@ -183,13 +232,15 @@ def level(bad, cuts):
     return "low" if bad <= cuts[0] else "high" if bad > cuts[1] else "mid"
 
 
-def leave(pcts):
-    """When a pick is let go. pcts: the forecast's percentile of it on the nights after the pick (index 0 = the night after), None when
+def leave(pcts, most=HMAX):
+    """When a pick is let go, `most` sessions at the latest. 2.83.0: 7 limits were compared for the owner's picks (booked the way a person
+    would, tools/lab_duo.py): 40 in place of 15 was better before 2024 and after it (+1.0 -> +2.0% and +2.9 -> +4.1% a trade after costs), in
+    every one of the 8 years, for 14 sessions a trade instead of 10 and a few more falls of 10%. The paper book keeps its own 15. pcts: the forecast's percentile of it on the nights after the pick (index 0 = the night after), None when
     not ranked. Returns (night, why) with night counted from 1, or None while it is kept. The sale is in the session after that night."""
-    for k in range(HMIN, HMAX + 1):
+    for k in range(HMIN, most + 1):
         if k > len(pcts):
             return None
-        if k == HMAX:
+        if k == most:
             return k, "max"
         p = pcts[k - 1]
         if p is not None and p < OUT:
@@ -228,8 +279,9 @@ def _walk(P, J, pct, mode, nights, mkt):
         s = J[t]
         if s < 0 or t + 1 >= n or not A[t + 1, s] > 0 or not cost[t, s] > 0:
             continue
-        if mode == "review":
-            x = leave([None if np.isnan(p) else p for p in pc[t + 1:t + 1 + HMAX, s]])
+        if mode in ("review", "long"):
+            most = HMAX if mode == "review" else LONG
+            x = leave([None if np.isnan(p) else p for p in pc[t + 1:t + 1 + most, s]], most)
             if not x:
                 continue
             e = t + x[0] + 1
@@ -289,14 +341,15 @@ def study(frames, score, start="2019-01-01"):
     r = (a / a.ffill().shift(1) - 1).where((P["volume"] > 0) & (value(P).shift(1) >= referee.MIN_VALUE))
     mkt = (1 + r.where(r.abs() < 0.3).mean(axis=1).fillna(0)).cumprod().to_numpy(float)
     out = {"sealed_from": str(np.datetime64(referee.cut(days), "D")), "from": str(idx[late][0].date()), "to": str(idx[-1].date()), "hold": []}
-    for k in ("review", *H):
-        row = {"k": k if k == "review" else f"fix{k}"}
+    ended = np.arange(len(idx)) < len(idx) - LONG - EMBARGO     # only nights whose longest hold is over, the same nights in every row
+    for k in ("long", "review", *H):
+        row = {"k": k if isinstance(k, str) else f"fix{k}"}
         for p, m in parts.items():
-            row[p] = _say(_walk(P, main, pct, k, np.where(m)[0], mkt), days, years)
+            row[p] = _say(_walk(P, main, pct, k, np.where(m & ended)[0], mkt), days, years)
         out["hold"].append(row)
     row = {"k": "half"}
     for p, m in parts.items():
-        x, y = (_walk(P, j, pct, "review", np.where(m)[0], mkt) for j in (main, back))
+        x, y = (_walk(P, j, pct, "long", np.where(m & ended)[0], mkt) for j in (main, back))
         both, i, j = np.intersect1d(x[:, 0], y[:, 0], return_indices=True)
         row[p] = _say(np.c_[both, (x[i, 1:] + y[j, 1:]) / 2], days, years)
     out["hold"].append(row)

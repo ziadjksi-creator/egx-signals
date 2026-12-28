@@ -1057,6 +1057,19 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 safejson.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"myfield: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.83.0 «مقارناتي»: the night's first two side by side, each followed to its end, and the next stock when one fails
+            from engine import duo
+            dup = os.path.join(out_dir, "duo.json")
+            ml_ = _load_json(os.path.join(out_dir, "myfield_lab.json")) or {}
+            dst = duo.update(_load_json(dup), bar_date, everyone, (locals().get("fst") or {}).get("days"),
+                             think.load(os.path.join(ROOT, "data", "myfield_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_cases.json.gz")),
+                             dict(ml_.get("duo") or {}, cuts=ml_.get("cuts")), locals().get("fp_") or [], locals().get("preds_") or [],
+                             ready=bool(locals().get("fp_")), old=(_load_json(os.path.join(out_dir, "myfield.json")) or {}).get("days"))
+            if dst.get("today"):
+                with open(dup, "w", encoding="utf-8") as f:
+                    safejson.dump(dst, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"duo: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.77.0 «اسأل فيلدي عن أي سهم»
             aq_ = myfield.ask(bar_date, locals().get("fp_") or [], locals().get("preds_") or [], everyone,
                               think.load(os.path.join(ROOT, "data", "myfield_ask_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_ask_cases.json.gz")),
@@ -1178,6 +1191,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                                       now.astimezone(ZoneInfo("Africa/Cairo")).hour, (bk_.get("tonight") or {}).get("on"))
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"myfield alert: {type(e).__name__}: {str(e)[:60]}")
+    try:   # 2.83.0: the gift of «مقارناتي», in the evening and again before the session it is for
+        from engine import duo
+        out["alerts"] += duo.alerts(_load(os.path.join(out_dir, "duo.json")), bar_date, session, now.astimezone(ZoneInfo("Africa/Cairo")).hour)
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"duo alert: {type(e).__name__}: {str(e)[:60]}")
     try:   # Shady's latest message rings once on the phone
         emp = _load(os.path.join(out_dir, "employee.json")) or {}
         msgs = emp.get("messages") or []
