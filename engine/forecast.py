@@ -18,7 +18,9 @@ Why this shape (and not a single "target price"):
 
 Nothing here places a trade, and no range is a promise: an 80% range misses about 1 day in 5 by design.
 """
+import json
 import math
+import os
 
 import numpy as np
 import pandas as pd
@@ -482,6 +484,76 @@ def apply_res(rm, pct, centre_z):
     return np.sort(qs, axis=1) + np.asarray(centre_z, float)[:, None]
 
 
+# ---------- 2.87.0: the range and the chances for the move a person can really trade
+# tools/lab_calib.py (28 Dec 2026, chosen on 2019-2023, 2024 onward apart): the range and «يطلع X من 10» above are honest for
+# the close-to-close move, but nobody buys at the pick night's close. Judged on the referee's trade (bought at the next
+# session's average, sold at the average h sessions later, after Thndr's fee and the price gap), the night's first 10 for 5
+# sessions said «يطلع» 52 in 100 where 42 made money before 2024 (55 vs 43 after), and their 8-in-10 range held 76% (75%),
+# missing mostly below. The same bands fitted on that tradeable move: 37 vs 42 (42 vs 43), the range 79% (80%), and a better
+# Brier score on both parts; the same for tomorrow (said 50, made money 28; now 25 vs 28). For 20 sessions the new numbers were
+# no better before 2024, so the month keeps its own. `trade` is per place in the night's ranking (the PCT_EDGES bands) over the
+# last 3 judged years: the 10/50/90% of (tradeable move after cost) / the stock's own swing, the share that made money and the
+# share that made 5% or more.
+TRADE_H = (1, 5)
+_TRADE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "forecast_trade.json")
+_TRADE_SEED = None
+
+
+def tradeable(frames, h):
+    """The referee's trade for every stock and night, after its cost (a fraction, not %), stacked by (date, stock)."""
+    from . import referee
+    T = pd.DataFrame({s: pd.Series(referee.raw(f, h), index=f.index) - pd.Series(referee.cost(f), index=f.index) / 100
+                      for s, f in frames.items()}).sort_index()
+    return T.stack(future_stack=True)
+
+
+def fit_trade(rows, t, h):
+    if rows is None or t is None or len(rows) < 2000:
+        return None
+    k = rows["sig"].to_numpy(float) * math.sqrt(h)
+    tr = t.reindex(rows.index).to_numpy(float)
+    pc = rows["pct"].to_numpy(float)
+    ok = np.isfinite(tr) & np.isfinite(k) & (k > 0) & np.isfinite(pc)
+    z, tr, pc = tr[ok] / k[ok], tr[ok], pc[ok]
+    out = {"a": [], "b": [], "z": [], "win": [], "big": []}
+    for a, b in zip(PCT_EDGES[:-1], PCT_EDGES[1:]):
+        m = (pc > a) & (pc <= b)
+        if m.sum() < 300:
+            continue
+        out["a"].append(a)
+        out["b"].append(b)
+        out["z"].append([round(float(v), 4) for v in np.quantile(z[m], [0.1, 0.5, 0.9])])
+        out["win"].append(round(float((tr[m] > 0).mean()), 4))
+        out["big"].append(round(float((tr[m] >= BIG / 100).mean()), 4))
+    return out if len(out["a"]) >= 4 else None
+
+
+def trade_seed(hk):
+    """The bands the study saved last (data/forecast_trade.json), for a model trained before 2.87.0."""
+    global _TRADE_SEED
+    if _TRADE_SEED is None:
+        try:
+            _TRADE_SEED = json.load(open(_TRADE_FILE, encoding="utf-8")).get("h") or {}
+        except (OSError, ValueError):
+            _TRADE_SEED = {}
+    return _TRADE_SEED.get(str(hk))
+
+
+def apply_trade(tb, pct, k):
+    """Per stock: (lo, mid, hi) in %, the chance to make money and to make 5% or more, after cost. None outside the bands."""
+    a, b, Z = np.asarray(tb["a"]), np.asarray(tb["b"]), np.asarray(tb["z"])
+    out = []
+    for p, kk in zip(np.asarray(pct, float), np.asarray(k, float)):
+        j = np.nonzero((p > a) & (p <= b))[0]
+        if not len(j) or not np.isfinite(kk):
+            out.append(None)
+            continue
+        j = int(j[0])
+        out.append((round(float(Z[j][0] * kk * 100), 2), round(float(Z[j][1] * kk * 100), 2), round(float(Z[j][2] * kk * 100), 2),
+                    round(tb["win"][j] * 100, 1), round(tb["big"][j] * 100, 1)))
+    return out
+
+
 def blend_scores(s5, s1, dates, w):
     """2.33.0: the night's place in the 5-session ranking plus w times its place in the next-day ranking (a stock
     the next-day model has no score for sits in the middle of that ranking)."""
@@ -650,6 +722,7 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
     base = _CFG
     ud_ = np.sort(dates.unique())
     day_oos = {}
+    trade_t = {}   # 2.86.0: the tradeable move after cost, by horizon
     s1_all = {}   # 2.33.0: the next-day model's out-of-sample score of every judged and warm-up year, by learner
     for h in HORIZONS:
         _CFG = {**base, **(base.get("by_h") or {}).get(h, {})}   # 2.6.0: a horizon can keep its own training setup
@@ -711,6 +784,13 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
             last = [_until(p_, ends) for p_ in parts if p_.index.get_level_values("date").year.min() > years[-1] - EDGE_YEARS]
             hrep[kind]["_edge"] = fit_edge(pd.concat(last)[["pct", rc]] if last else None, rc)
             hrep[kind]["_res"] = fit_res(pd.concat(last)[["pct", rc, "avg_r", "sig"]] if last else None, rc, h)
+            if h in TRADE_H and last:
+                try:
+                    if h not in trade_t:
+                        trade_t[h] = tradeable(frames, h)
+                    hrep[kind]["_trade"] = fit_trade(pd.concat(last)[["pct", "sig"]], trade_t[h], h)
+                except Exception:  # noqa: BLE001
+                    hrep[kind]["_trade"] = None
         if best is None:
             continue
         # tonight's model: the champion, trained on everything; its map = the last judged year's
@@ -718,12 +798,14 @@ def study(frames, fee_rt_pct=0.67, X=None, kinds=None, first_year=FIRST_YEAR, fl
         mp = hrep[best].pop("_map")
         ed = hrep[best].pop("_edge", None)
         res = hrep[best].pop("_res", None)
+        trade = hrep[best].pop("_trade", None)
         for k in hrep:
             hrep[k].pop("_map", None)
             hrep[k].pop("_edge", None)
             hrep[k].pop("_res", None)
+            hrep[k].pop("_trade", None)
         model["horizons"][str(h)] = {"model": mt, "map": mp, "drift": drift(X, h, dates.max() + pd.Timedelta(days=1)), "edge": ed,
-                                     "res": res if ed else None, "kind": best,
+                                     "res": res if ed else None, "kind": best, "trade": trade,
                                      "blend1": (_CFG.get("blend1") or 0) if (h == 5 and s1_all.get(best if best in s1_all else ch1)) else 0,
                                      "blend_kind": best if best in s1_all else ch1}
         hrep["chosen"] = best
@@ -819,11 +901,18 @@ def today(model, frames, rep=None, day=None, X=None, prices=None, only=None):
         pdrop = 1 - p_above(qs, -(BIG / 100) / k)
         pct = {q: np.round(v * k * 100, 2) for q, v in sel.items()}
         avg = np.round((mr if mr is not None else mean_z(hm["map"], sc) * k) * 100, 2)
+        tb = (hm.get("trade") or trade_seed(h)) if h in TRADE_H else None
+        try:
+            tv = apply_trade(tb, pr, k) if tb else [None] * len(sc)
+        except Exception:  # noqa: BLE001  (a broken band file must not stop tonight's forecast)
+            tv = [None] * len(sc)
         for i, s in enumerate(T.index):
             out[s][f"h{h}"] = {"avg": float(avg[i]), "mid": float(pct["q50"][i]), "lo": float(pct["q10"][i]), "hi": float(pct["q90"][i]),
                                "lo50": float(pct["q25"][i]), "hi50": float(pct["q75"][i]),
                                "up": round(float(up[i]) * 100, 1), "big": round(float(pbig[i]) * 100, 1),
                                "drop": round(float(pdrop[i]) * 100, 1), "score": round(float(sc[i]), 4)}
+            if tv[i]:
+                out[s][f"h{h}"].update(dict(zip(("tlo", "tmid", "thi", "win", "tbig"), tv[i])))
     close = nextday._panel(frames, "close")
     for s, x in out.items():
         px = (prices or {}).get(s) or (float(close[s].dropna().iloc[-1]) if s in close and close[s].notna().any() else None)
