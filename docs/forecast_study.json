@@ -639,9 +639,9 @@
      }
     ],
     "big_base_pct": 20.2,
-    "big_brier": 0.15956,
+    "big_brier": 0.15952,
     "big_brier_ref": 0.16122,
-    "big_top_decile_real_pct": 30.9,
+    "big_top_decile_real_pct": 31.2,
     "big_rel": [
      {
       "said_pct": 9.0,
@@ -650,12 +650,12 @@
      },
      {
       "said_pct": 13.4,
-      "real_pct": 16.4,
+      "real_pct": 16.5,
       "n": 20325
      },
      {
       "said_pct": 15.7,
-      "real_pct": 16.4,
+      "real_pct": 16.2,
       "n": 20325
      },
      {
@@ -664,33 +664,33 @@
       "n": 20325
      },
      {
-      "said_pct": 19.0,
+      "said_pct": 19.1,
       "real_pct": 19.0,
       "n": 20325
      },
      {
       "said_pct": 20.4,
-      "real_pct": 19.7,
+      "real_pct": 19.6,
       "n": 20325
      },
      {
-      "said_pct": 21.9,
-      "real_pct": 20.2,
+      "said_pct": 22.0,
+      "real_pct": 20.5,
       "n": 20325
      },
      {
-      "said_pct": 23.5,
-      "real_pct": 22.3,
+      "said_pct": 23.6,
+      "real_pct": 22.2,
       "n": 20325
      },
      {
       "said_pct": 25.6,
-      "real_pct": 23.9,
+      "real_pct": 23.8,
       "n": 20325
      },
      {
-      "said_pct": 29.9,
-      "real_pct": 30.9,
+      "said_pct": 30.0,
+      "real_pct": 31.2,
       "n": 20326
      }
     ],
@@ -745,8 +745,8 @@
     "ic_pos_days_pct": 84.9,
     "cover80_pct": 79.2,
     "cover50_pct": 48.3,
-    "width80_pct": 14.84,
-    "mae_model_pct": 5.216,
+    "width80_pct": 14.86,
+    "mae_model_pct": 5.217,
     "mae_zero_pct": 5.208,
     "dir_hit_pct": 51.0,
     "up_brier": 0.2477,
@@ -805,7 +805,7 @@
      },
      "2026": {
       "ic": 0.131,
-      "cover80_pct": 77.0,
+      "cover80_pct": 77.3,
       "top_pct": 1.24,
       "mkt_pct": 0.46
      }
@@ -2127,5 +2127,5 @@
  "n_feats": 55,
  "embargo": 5,
  "method": "volatility-scaled return forecast (ridge vs gradient-boosted trees, the better out-of-sample IC serves), walk-forward by year with a horizon+embargo purge; ranges and chances from the previous unseen year's real outcomes; from 2.0 the expected move is what that place in the night's ranking really made over the last 3 judged years, and the ranges are that place's real spread around it",
- "generated": "2026-12-28T16:29Z"
+ "generated": "2026-12-28T16:59Z"
 }
