@@ -876,26 +876,12 @@
   "date": "2026-12-28",
   "picks": [
    {
-    "s": "RUBX.CA",
-    "score": 0.134,
-    "chance_pct": 12.1,
-    "base_pct": 5.33,
-    "avg_next_pct": 0.26,
-    "avg_open_close_pct": -0.38,
-    "why": {
-     "r1": 4.5,
-     "vol_x": 1.8,
-     "rsi": 42.0,
-     "d_hi20": -26.6
-    }
-   },
-   {
     "s": "COSG.CA",
-    "score": 0.1279,
-    "chance_pct": 10.9,
+    "score": 0.1271,
+    "chance_pct": 11.0,
     "base_pct": 5.33,
-    "avg_next_pct": 0.24,
-    "avg_open_close_pct": -0.35,
+    "avg_next_pct": 0.3,
+    "avg_open_close_pct": -0.33,
     "why": {
      "r1": 2.3,
      "vol_x": 3.6,
@@ -905,11 +891,11 @@
    },
    {
     "s": "MHOT.CA",
-    "score": 0.1266,
-    "chance_pct": 10.9,
+    "score": 0.1259,
+    "chance_pct": 11.0,
     "base_pct": 5.33,
-    "avg_next_pct": 0.24,
-    "avg_open_close_pct": -0.35,
+    "avg_next_pct": 0.3,
+    "avg_open_close_pct": -0.33,
     "why": {
      "r1": 6.2,
      "vol_x": 5.1,
@@ -918,12 +904,26 @@
     }
    },
    {
-    "s": "ICID.CA",
-    "score": 0.107,
-    "chance_pct": 10.9,
+    "s": "RUBX.CA",
+    "score": 0.1145,
+    "chance_pct": 11.0,
     "base_pct": 5.33,
-    "avg_next_pct": 0.24,
-    "avg_open_close_pct": -0.35,
+    "avg_next_pct": 0.3,
+    "avg_open_close_pct": -0.33,
+    "why": {
+     "r1": 4.5,
+     "vol_x": 1.8,
+     "rsi": 42.0,
+     "d_hi20": -26.6
+    }
+   },
+   {
+    "s": "ICID.CA",
+    "score": 0.1053,
+    "chance_pct": 9.3,
+    "base_pct": 5.33,
+    "avg_next_pct": 0.21,
+    "avg_open_close_pct": -0.3,
     "why": {
      "r1": -3.5,
      "vol_x": 4.8,
@@ -932,26 +932,12 @@
     }
    },
    {
-    "s": "KABO.CA",
-    "score": 0.0817,
-    "chance_pct": 7.9,
-    "base_pct": 5.33,
-    "avg_next_pct": 0.19,
-    "avg_open_close_pct": -0.29,
-    "why": {
-     "r1": -3.5,
-     "vol_x": 0.6,
-     "rsi": 67.0,
-     "d_hi20": -3.7
-    }
-   },
-   {
     "s": "TWSA.CA",
-    "score": 0.0776,
-    "chance_pct": 7.9,
+    "score": 0.0815,
+    "chance_pct": 8.2,
     "base_pct": 5.33,
-    "avg_next_pct": 0.19,
-    "avg_open_close_pct": -0.29,
+    "avg_next_pct": 0.26,
+    "avg_open_close_pct": -0.26,
     "why": {
      "r1": 3.0,
      "vol_x": 0.8,
@@ -960,12 +946,26 @@
     }
    },
    {
-    "s": "GIHD.CA",
-    "score": 0.0764,
-    "chance_pct": 7.9,
+    "s": "KABO.CA",
+    "score": 0.081,
+    "chance_pct": 8.2,
     "base_pct": 5.33,
-    "avg_next_pct": 0.19,
-    "avg_open_close_pct": -0.29,
+    "avg_next_pct": 0.26,
+    "avg_open_close_pct": -0.26,
+    "why": {
+     "r1": -3.5,
+     "vol_x": 0.6,
+     "rsi": 67.0,
+     "d_hi20": -3.7
+    }
+   },
+   {
+    "s": "GIHD.CA",
+    "score": 0.0747,
+    "chance_pct": 8.2,
+    "base_pct": 5.33,
+    "avg_next_pct": 0.26,
+    "avg_open_close_pct": -0.26,
     "why": {
      "r1": 4.5,
      "vol_x": 1.8,
@@ -974,17 +974,17 @@
     }
    },
    {
-    "s": "SNFC.CA",
-    "score": 0.07,
-    "chance_pct": 6.5,
+    "s": "EASB.CA",
+    "score": 0.0735,
+    "chance_pct": 8.2,
     "base_pct": 5.33,
-    "avg_next_pct": 0.18,
-    "avg_open_close_pct": -0.25,
+    "avg_next_pct": 0.26,
+    "avg_open_close_pct": -0.26,
     "why": {
-     "r1": -3.5,
-     "vol_x": 1.5,
-     "rsi": 70.0,
-     "d_hi20": -3.7
+     "r1": -1.5,
+     "vol_x": 0.3,
+     "rsi": 39.0,
+     "d_hi20": -23.3
     }
    }
   ],
@@ -1009,16 +1009,16 @@
   "refit": "yearly",
   "oos_days": 987,
   "base_rate_pct": 5.33,
-  "auc": 0.695,
+  "auc": 0.694,
   "top": {
    "n": 7874,
-   "hit_pct": 14.8,
-   "lift": 2.79,
-   "avg_next_pct": 0.46,
+   "hit_pct": 14.7,
+   "lift": 2.76,
+   "avg_next_pct": 0.44,
    "avg_open_close_pct": -0.44,
    "net_open_close_pct": -1.64,
-   "t_net": -53.84,
-   "gap_share_pct": 196.0
+   "t_net": -53.5,
+   "gap_share_pct": 201.0
   },
   "jump_pct": 5.0,
   "per_day": 8,
