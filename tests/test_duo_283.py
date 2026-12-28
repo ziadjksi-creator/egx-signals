@@ -225,6 +225,16 @@ def test_a_trade_from_the_page_never_gets_the_ten_day_plan():
     assert "x.plan!=='duo'" in PAGE[PAGE.index("function tradeState("):PAGE.index("function gSide(")]
 
 
+def test_the_page_tells_how_much_the_test_moves():
+    new = {"pair": {"sealed": {"net": 3.0, "x": 1.4, "up": 54}}}
+    a = duo.runs(None, new, "a")
+    assert duo.runs({"runs": a}, new, "b") == a and len(duo.runs({"runs": [{"net": k, "x": 0, "up": 0} for k in range(20)]}, new, "c")) == 12
+    assert duo.runs({"runs": a}, {}, "d") == a and len(LAB["duo"]["runs"]) >= 2
+    r = (ROOT / "research_run.py").read_text(encoding="utf-8")
+    assert r.index("duo.runs(was_") < r.index('json.dump(dict(lab_') if 'json.dump(dict(lab_' in r else "duo.runs(was_" in r
+    assert "مش ثابت" in PAGE and "duRuns(D)" in PAGE
+
+
 def test_it_is_a_tab_of_its_own():
     nav = PAGE[PAGE.index('<nav aria-label="التبويبات">'):PAGE.index("</nav>", PAGE.index('<nav aria-label="التبويبات">'))]
     assert re.findall(r'data-v="(\w+)"', nav) == ["dash", "duo", "fc", "mkt", "mine", "more"] and "*16.667%" in PAGE

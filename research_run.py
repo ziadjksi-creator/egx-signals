@@ -1119,6 +1119,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             from engine import duo, think
             sc5 = fkeep[(5, ((fm.get("horizons") or {}).get("5") or {}).get("kind"))]["score"]
             lab_ = dict(think.study(frn, sc5), ask=think.study_ask(frn, sc5), duo=duo.study(frn, sc5))
+            try:
+                with open(os.path.join(out_dir, "myfield_lab.json"), encoding="utf-8") as f:
+                    was_ = json.load(f).get("duo")
+            except (OSError, ValueError, AttributeError):
+                was_ = None
+            lab_["duo"]["runs"] = duo.runs(was_, lab_["duo"], pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ"))
             with open(os.path.join(out_dir, "myfield_lab.json"), "w", encoding="utf-8") as f:
                 safejson.dump(dict(lab_, generated=pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")), f, ensure_ascii=False, indent=1)
             cp_ = os.path.join(ROOT, "data", "myfield_cases.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs") else os.path.join(out_dir, "myfield_cases.json.gz")

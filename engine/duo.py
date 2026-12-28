@@ -174,6 +174,18 @@ def study(frames, score, start="2019-01-01", top=10):
     return out
 
 
+def runs(old, new, at, keep=12):
+    """2.86.0: the study is done again every night and its answer moves with the data (three runs of 28 Dec said +4.2, +3.4 and +3.0% a trade).
+    The last different answers are kept beside the newest, so the page tells a range and not one number as if it were fixed."""
+    p = ((new or {}).get("pair") or {}).get("sealed")
+    out = list((old or {}).get("runs") or [])
+    if p:
+        r = {"at": at, "net": p["net"], "x": p["x"], "up": p["up"]}
+        if not out or any(out[-1][k] != r[k] for k in ("net", "x", "up")):
+            out.append(r)
+    return out[-keep:]
+
+
 # ---------- every evening ----------
 def ranks_of(d):
     return {s: v[5] for s, v in (d.get("p") or {}).items() if isinstance(v, list) and len(v) > 5 and v[5]}
