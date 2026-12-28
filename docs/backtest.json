@@ -1,6 +1,6 @@
 {
- "version": "2.88.0",
- "generated_at": "2026-12-28T18:05:02Z",
+ "version": "2.89.0",
+ "generated_at": "2026-12-28T19:27:27Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4456,13 +4456,13 @@
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 132,
-  "versions": 130,
+  "runs": 133,
+  "versions": 131,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-28",
-   "version": "2.88.0",
+   "version": "2.89.0",
    "variants": 38,
    "trials": 167,
    "pbo": 0.343,
@@ -7743,7 +7743,7 @@
    "split": "2022-11-29"
   },
   "changed": [],
-  "max_cagr_move": 0.9,
+  "max_cagr_move": 0.0,
   "alarm": false
  },
  "guardian": {
@@ -8023,16 +8023,16 @@
   "rows": [
    {
     "label": "بيع قوي",
-    "n": 52739,
+    "n": 52743,
     "days": 2760,
     "avg_excess_pct": -0.233,
     "avg_ret_pct": 0.838,
     "beat_pct": 42.7,
-    "t": -8.55
+    "t": -8.56
    },
    {
     "label": "بيع",
-    "n": 154356,
+    "n": 154340,
     "days": 2958,
     "avg_excess_pct": -0.062,
     "avg_ret_pct": 1.02,
@@ -8041,16 +8041,16 @@
    },
    {
     "label": "محايد",
-    "n": 56181,
+    "n": 56169,
     "days": 2730,
-    "avg_excess_pct": -0.147,
+    "avg_excess_pct": -0.146,
     "avg_ret_pct": 1.118,
     "beat_pct": 41.2,
-    "t": -1.9
+    "t": -1.88
    },
    {
     "label": "شراء",
-    "n": 154427,
+    "n": 154451,
     "days": 2891,
     "avg_excess_pct": -0.023,
     "avg_ret_pct": 1.403,
@@ -17786,12 +17786,6 @@
     "gross": 10.0
    },
    {
-    "date": "2026-07-19",
-    "symbol": "MILS.CA",
-    "ret": 9.8,
-    "gross": 10.0
-   },
-   {
     "date": "2023-05-22",
     "symbol": "RREI.CA",
     "ret": 9.8,
@@ -17800,6 +17794,12 @@
    {
     "date": "2025-06-22",
     "symbol": "DSCW.CA",
+    "ret": 9.8,
+    "gross": 10.0
+   },
+   {
+    "date": "2026-07-19",
+    "symbol": "MILS.CA",
     "ret": 9.8,
     "gross": 10.0
    }
@@ -18025,5 +18025,5 @@
   "ALEX.CA: from TradingView (511 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 1622
+ "runtime_s": 1185
 }
