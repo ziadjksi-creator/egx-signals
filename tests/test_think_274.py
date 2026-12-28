@@ -139,7 +139,7 @@ def test_the_evening_message_tells_what_to_sell_and_the_thousand():
     mf = {"today": {"date": "2026-12-27", "main": {"s": "A.CA", "px": 10.0, "h5": {"up": 58}, "think": th}, "backup": {"s": "B.CA", "px": 5.0}},
           "days": [{"date": "2026-12-20", "main": {"s": "C.CA", "f": {"act": "sell"}}, "backup": {"s": "D.CA", "f": {"act": "hold"}}}]}
     b = run.myfield_alert(mf, "2026-12-27", "closed")[0]["body"]
-    assert b.startswith("🔔 وقت بيع اختيار قديم: C.") and "33 من كل 100 خسروا 5% أو أكتر" in b and "مش مضمون" in b and "D" not in b
+    assert b.startswith("🔔 وقت بيع اختيار قديم: C.") and "33 خسروا 5% أو أكتر" in b and "مش مضمون" in b and "D" not in b
 
 
 def test_the_files_are_there_and_kept_by_the_nightly_run():

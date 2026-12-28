@@ -292,10 +292,6 @@ def ponder(st, fp, frames, lib, lab, fall):
             x["cost"] = round(float(referee.cost_pct(float((f["close"] * f["volume"]).fillna(0).iloc[-20:].median()))), 2)
         x["think"] = seen.get(x["s"])
         x.update(weigh(x, x["kinds"], x["think"], x["cost"], fall))
-        x["call"] = think.call(not fall, (x["think"] or {}).get("risk"), (((x["think"] or {}).get("h") or {}).get("10") or {}).get("avg"))
-        for d in st.get("days") or []:      # the word is booked with the pick, so it can be judged later
-            if d["date"] == t.get("date") and (d.get(x["role"]) or {}).get("s") == x["s"]:
-                d[x["role"]]["call"] = x["call"]
     return st
 
 
