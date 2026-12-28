@@ -123,7 +123,7 @@ public class T { public static void main(String[] z) throws Exception { JSONArra
     c = subprocess.run(["javac", "-encoding", "UTF-8", "-d", str(d / "out"), *map(str, d.rglob("*.java"))], capture_output=True, text=True, timeout=180)
     assert c.returncode == 0, c.stderr
     o = subprocess.run(["java", "-Dfile.encoding=UTF-8", "-cp", str(d / "out"), "app.egxsignals.T", str(d / "in.json")], capture_output=True, timeout=60)
-    r = [x.split("|") for x in o.stdout.decode("utf-8").splitlines()]
+    r = [re.sub("[\u2066\u2069]", "", x).split("|") for x in o.stdout.decode("utf-8").splitlines()]
     assert len(r) == 8, o.stderr.decode()
     assert r[0] == ["📈 COMI", "126.50", "−0.87% عن إقفال امبارح", "28/12 14:45", "-1"]
     assert r[1] == ["⭐ فيلدي الليلة", "ENGC", "33.97 • خطر عالي • للمتابعة بس", "2026-12-28", "0"]

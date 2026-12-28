@@ -670,7 +670,7 @@ final class Notifier {
                     p.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f);
                 }
                 String b = ((android.widget.TextView) v.findViewById(R.id.w_b)).getText().toString(), s = ((android.widget.TextView) v.findViewById(R.id.w_s)).getText().toString();
-                out[0] = "127.50".equals(b) && s.startsWith("+2.00%") ? "ok" : "FAIL " + b + "/" + s;
+                out[0] = "127.50".equals(b) && s.contains("+2.00%") ? "ok" : "FAIL " + b + "/" + s;
             } catch (Throwable e) {
                 out[0] = "FAIL " + e;
             }

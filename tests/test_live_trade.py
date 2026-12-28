@@ -30,7 +30,7 @@ MAIN = """import org.json.*;
 public class M { public static void main(String[] z) throws Exception {
   JSONArray c=new JSONObject(new String(java.nio.file.Files.readAllBytes(java.nio.file.Paths.get(z[0])),"UTF-8")).optJSONArray("cases");
   java.io.PrintStream o=new java.io.PrintStream(System.out,true,"UTF-8");
-  for(int i=0;i<c.length();i++) o.println(app.egxsignals.T.run(c.optJSONObject(i)).replace("\\n","~")); } }
+  for(int i=0;i<c.length();i++) o.println(app.egxsignals.T.run(c.optJSONObject(i)).replace("\\n","~").replaceAll("[\\u2066\\u2069\\u200F]","")); } }
 """
 GLUE = """package app.egxsignals; import org.json.*;
 public class T {

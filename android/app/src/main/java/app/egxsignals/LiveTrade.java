@@ -44,14 +44,14 @@ final class LiveTrade {
             JSONObject q = quotes.optJSONObject(sym + ".CA");
             double px = q == null ? 0 : q.optDouble("price", 0);
             if ("sold".equals(st) || "none".equals(st) || !(px > 0)) continue;
-            String line = sym + " " + Notifier.fmt(px) + String.format(Locale.US, " (%+.1f%%)", x.optDouble("pct", 0));
+            String line = "\u200F" + iso(sym + " " + Notifier.fmt(px)) + " (" + iso(String.format(Locale.US, "%+.1f%%", x.optDouble("pct", 0))) + ")";
             JSONObject p = plan(plans, sym);
             if (p != null) {
                 double cf = Notifier.corpFactor(d.optJSONObject("corp_actions"), sym, p.optString("date", ""), p.optJSONArray("adj"));
                 double stop = p.optDouble("stop", 0) * cf, tgt = p.optDouble("target", 0) * cf;
                 if (stop > 0 && tgt > stop) {
                     line += px >= tgt ? " • 🎯 وصل الهدف" : px <= stop ? " • 🛑 ضرب الوقف"
-                            : String.format(Locale.US, " • للهدف %.1f%% • للوقف %.1f%%", (tgt / px - 1) * 100, (1 - stop / px) * 100);
+                            : " • للهدف " + iso(String.format(Locale.US, "%.1f%%", (tgt / px - 1) * 100)) + " • للوقف " + iso(String.format(Locale.US, "%.1f%%", (1 - stop / px) * 100));
                     double gap = Math.min(Math.abs(tgt / px - 1), Math.abs(1 - stop / px));
                     if (gap < near) {
                         near = gap;
@@ -69,6 +69,10 @@ final class LiveTrade {
         if (bar >= 0) b.append("الشريط: ").append(who).append(" من الوقف للهدف\n");
         b.append("الأسعار متأخرة ربع ساعة. آخر تحديث ").append(String.format(Locale.US, "%02d:%02d", z.getHour(), z.getMinute())).append(" بتوقيت مصر");
         return new JSONObject().put("title", title).put("body", b.toString()).put("tip", String.format(Locale.US, "%+.1f%%", pct)).put("bar", bar).put("v", v).put("m", three);
+    }
+
+    static String iso(String s) {      // a number keeps its own direction inside an Arabic line
+        return "\u2066" + s + "\u2069";
     }
 
     private static JSONObject plan(JSONArray plans, String sym) {

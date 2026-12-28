@@ -55,8 +55,13 @@ final class WidgetText {
         return o.put("b", pct(ch, 2)).put("c", Math.abs(ch) < 0.005 ? 0 : ch > 0 ? 1 : -1).put("s", m.optInt("advancers") + " طالع و" + m.optInt("decliners") + " نازل");
     }
 
+    /** A number keeps its own direction inside an Arabic line, so its sign and its % stay on their sides. */
+    static String iso(String s) {
+        return "\u2066" + s + "\u2069";
+    }
+
     static String pct(double v, int k) {
-        return String.format(Locale.US, "%s%." + k + "f%%", v < 0 ? "−" : "+", Math.abs(v));
+        return iso(String.format(Locale.US, "%s%." + k + "f%%", v < 0 ? "−" : "+", Math.abs(v)));
     }
 
     private static String when(JSONObject d) {
