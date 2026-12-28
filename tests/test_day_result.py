@@ -231,7 +231,7 @@ def test_the_app_is_wired_to_it():
     assert "app.egxsignals.DAY" in a and "app.egxsignals.DAY" in NOTIFIER and "Notifier.checkAndNotify(app)" in a
     assert "public void setDay(String json)" in m and "APP.setDay(" in PAGE and "['day','💰','نتيجة اليوم'" in PAGE
     g = (ROOT / "android/app/build.gradle").read_text(encoding="utf-8")
-    assert int(re.search(r"versionCode (\d+)", g).group(1)) >= 26 and "نسخة التطبيق 2.2.0" in PAGE
+    assert int(re.search(r"versionCode (\d+)", g).group(1)) >= 26 and "نسخة التطبيق 2.2.0" in PAGE + (ROOT / "docs/changes.json").read_text(encoding="utf-8")   # older notes move there
     # your trades stay on the phone: nothing in the new code sends them anywhere
     d = (SRC / "DayResult.java").read_text(encoding="utf-8")
     assert "http" not in d.lower() and "URL" not in d

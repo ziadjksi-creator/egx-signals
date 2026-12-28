@@ -47,8 +47,23 @@ STUDY = {
         {"k": "hold3", "t": "تمسكه 3 جلسات بس", "x": -0.32, "bad": 11.1, "yrs": 2},
         {"k": "hold10", "t": "تمسكه 10 جلسات", "x": 0.90, "bad": 21.5, "yrs": 6, "per": 10},
         {"k": "hold1", "t": "تبيعه تاني يوم", "x": -1.06, "bad": 1.6, "yrs": 0}]},
+    # 2.84.0 (tools/lab_myfield7.py, lab_myfield8.py, lab_myfield9.py, 28 Dec): eight ways to forecast the 5 sessions better,
+    # each judged on the move the user can really trade (bought and sold at the session average, after the referee's cost)
+    # against the average stock, chosen on 2019-2023 and 2024 onward reported apart. A model trained on that tradeable move
+    # ranks all stocks better (rank correlation 0.078 -> 0.088 before 2024, 0.096 -> 0.105 after) and its first place falls
+    # 5% or more less often, but no way beat today's first place before 2024, so the pick is unchanged. x = over the average
+    # stock in 5 sessions, %, bad = how many in 100 fell 5% or more, from 2024.
+    "forecast": {"ic": [0.078, 0.096], "ic_new": [0.088, 0.105], "rows": [
+        {"t": "الحالي (اللي شغال دلوقتي)", "x": [1.30, 1.17], "bad": 17.3, "now": 1},
+        {"t": "موديل بيتعلم على سعر الشرا الحقيقي", "x": [0.70, 0.89], "bad": 13.7},
+        {"t": "نفس الموديل على 10 جلسات", "x": [0.72, 0.85], "bad": 14.3},
+        {"t": "دمج الاتنين نص ونص", "x": [0.42, 1.09], "bad": 12.3},
+        {"t": "دمج 70% الحالي و30% الجديد", "x": [0.59, 1.24], "bad": 12.9},
+        {"t": "الجديد يعترض لو السهم مش في نصه الأحسن", "x": [0.89, 1.14], "bad": 17.0},
+        {"t": "الجديد يعترض لو السهم في أضعف 30% عنده", "x": [1.29, 1.17], "bad": 17.3},
+        {"t": "أكتر سهم الاتنين متفقين عليه من أول 10", "x": [0.59, 1.29], "bad": 11.8}]},
     "source": "tools/lab_myfield.py, tools/lab_myfield2.py, tools/lab_myfield3.py, tools/lab_myfield4.py, "
-              "tools/lab_myfield5.py, tools/lab_myfield6.py",
+              "tools/lab_myfield5.py, tools/lab_myfield6.py, tools/lab_myfield7.py, tools/lab_myfield8.py, tools/lab_myfield9.py",
 }
 STEADY_TOP = 0.10   # "already in the top 10% the night before"
 KEEP_DAYS = 160
