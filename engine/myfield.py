@@ -315,7 +315,7 @@ def ask(day, fp, nd_preds, frames, lib, lab, fall):
         place, w = 1 - (r - 1) / n, t["h"]["10"]
         cost = float(referee.cost_pct(float((f["close"] * f["volume"]).fillna(0).iloc[-20:].median())))
         out[s] = {"r": r, "px": _num(px.get(s), 4), "z": think.third(place), "k": think.ask_level(t["h"]["5"]["bad"], tst["cuts"], place),
-                  "h": [w["up"], w["bad"], w["avg"], w["lo"], w["hi"]], "w": t["h"]["5"]["bad"], "c": _num(cost, 1),
+                  "h": [w["up"], w["bad"], w["avg"], w["lo"], w["hi"]], "d": w["d"], "w": t["h"]["5"]["bad"], "c": _num(cost, 1),
                   "kinds": [k for k in kinds.get(s, []) if k in AGAINST or k in FOR]}
         if beat.get(s) is not None:
             out[s]["b"] = round(beat[s])

@@ -30,6 +30,7 @@ LIB = 60000
 EMBARGO = 2
 STEADY = 0.10
 Q_OUT = 0.5               # outcomes are kept in steps of half a percent
+EDGES = np.arange(-20, 20.1, 2.5)      # the page draws every case as a dot over its own result: up to -20%, then steps of 2.5%, then over +20%
 F_MAX = np.array([1.5, 1.5, 1.0, 1.0, 0.7, 2.5, 1.0, 0.5])
 FULL = 0.5                # a session with under half the usual number of stocks is a hole in the feed, not a day
 
@@ -148,6 +149,8 @@ def tell(y):
         v = y[:, k]
         out[str(h)] = {"up": round(100 * float((v > 0).mean())), "bad": round(100 * float((v <= -5).mean())), "good": round(100 * float((v >= 5).mean())),
                        "avg": round(float(v.mean()), 1), "lo": round(float(np.percentile(v, 10)), 1), "hi": round(float(np.percentile(v, 90)), 1)}
+    # (a, b] so that a loss of exactly 5% is on the red side and exactly nothing is not a gain, as in `bad` and `up`
+    out["10"]["d"] = np.bincount(np.digitize(y[:, H.index(10)], EDGES, right=True), minlength=len(EDGES) + 1).tolist()
     return out
 
 
