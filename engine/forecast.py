@@ -878,8 +878,13 @@ def market_on(frames, ma=None):
     """Per session: is the equal-weight market above its own `ma`-session average (True = new buys allowed)."""
     ma = ma or DAY["ma"]
     C = nextday._panel(frames, "close")
-    mk = (1 + C.pct_change(fill_method=None).mean(axis=1).fillna(0)).cumprod()
+    mk = (1 + nextday.moves(C).mean(axis=1).fillna(0)).cumprod()
     return (mk > mk.rolling(ma, min_periods=ma).mean()), mk
+
+
+def bad_prices(frames):
+    """The moves `market_on` left out in the sessions its average looks at: [(sym, day, move %)]."""
+    return nextday.bad_prices(nextday._panel(frames, "close"), DAY["ma"]) if frames else []
 
 
 def market_now(frames):
@@ -1067,7 +1072,7 @@ def log(st, day, preds, stamp=None, on=None, on_b=None):
             for s, v in row["p"].items():
                 if s in d0.get("p", {}) and len(d0["p"][s]) < len(v) and d0["p"][s][:6] == v[:6]:
                     d0["p"][s] = v
-            if on is not None and "on" not in d0:
+            if on is not None:                       # 2.79.1: the rule's answer may still be put right the same night, before the session
                 d0["on"] = bool(on)
             if on_b is not None and "ob" not in d0:
                 d0["ob"] = bool(on_b)

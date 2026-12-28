@@ -44,6 +44,22 @@ FIRST_YEAR = 2019    # first year judged out of sample (2017-2018 only train)
 PROB_BINS = 10
 
 
+MAX_MOVE = 0.30           # the exchange stops a stock at 20% a day: a bigger "move" is a bad price or an unadjusted split, never a day
+
+
+def moves(C):
+    """Daily changes for a market average. 2.79.1: a move over 30% is left out: on 27 Dec 2026 one bad price in a small stock lifted the
+    average of 228 stocks to 3.5% above its 50 sessions while the market was 2% below it. 2019-2026 the rule says the same on 99.5% of days."""
+    r = C.pct_change(fill_method=None)
+    return r.where(r.abs() <= MAX_MOVE)
+
+
+def bad_prices(C, last=50):
+    """[(sym, day, move %)] of the last sessions that `moves` leaves out, so the data report names them."""
+    r = C.pct_change(fill_method=None).iloc[-last:].stack()
+    return [(s, str(pd.Timestamp(d).date()), round(float(x) * 100)) for (d, s), x in r[r.abs() > MAX_MOVE].items()]
+
+
 def _panel(frames, col):
     return pd.DataFrame({s: f[col] for s, f in frames.items()}).sort_index()
 

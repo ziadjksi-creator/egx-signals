@@ -978,6 +978,10 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 mk_now = forecast.market_now(fresh_all) if fresh_all else None
             except Exception:  # noqa: BLE001
                 mk_now = None
+            try:   # 2.79.1: a price no session can make is left out of the market's average, and named here
+                errors += [f"{s_}: moved {x_:+d}% on {d_}, left out of the market's average" for s_, d_, x_ in forecast.bad_prices(fresh_all)[:8]]
+            except Exception as e:  # noqa: BLE001
+                errors.append(f"bad prices: {type(e).__name__}: {str(e)[:60]}")
             try:   # 2.65.0 الرئيسية: the ten best to enter, their confidence and prices, booked and judged (engine/top10.py). It also
                 # gives every stock's 5-session range its learned spread, so every page shows one and the same range
                 from engine import book as _bk, top10

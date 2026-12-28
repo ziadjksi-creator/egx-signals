@@ -9,7 +9,7 @@ next-day confirmation, a calm-stocks cut all made it worse) and was ahead of the
 import numpy as np
 import pandas as pd
 
-from . import referee, think
+from . import nextday, referee, think
 
 STUDY = {
     "rule": "الأول في توقع الخمس جلسات، وفي السوق الهابط الأول من اللي كانوا في أعلى 10% الليلة اللي قبلها كمان",
@@ -81,7 +81,7 @@ def falling(frames, n=50):
     """The market as the lab judged it: all stocks, equal weight, under its own 50-session average on the last bar."""
     try:
         C = pd.DataFrame({s: f["close"] for s, f in (frames or {}).items()}).sort_index()
-        mk = (1 + C.pct_change(fill_method=None).mean(axis=1).fillna(0)).cumprod()
+        mk = (1 + nextday.moves(C).mean(axis=1).fillna(0)).cumprod()
         ma = mk.rolling(n).mean()
         return bool(len(mk) > n and mk.iloc[-1] < ma.iloc[-1])
     except Exception:  # noqa: BLE001
