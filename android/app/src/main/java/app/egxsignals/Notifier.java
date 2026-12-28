@@ -289,7 +289,30 @@ final class Notifier {
                 .setTimeoutAfter(40 * 60_000L)
                 .addExtras(ex);
         if (x.optInt("bar", -1) >= 0) b.setProgress(100, x.optInt("bar"), false);
+        metrics(b, x.optJSONArray("m"));
         nm.notify(LIVE_ID, b.build());
+    }
+
+    /** Android 17's own look for a live number (Notification.MetricStyle, API 37), asked for by name because this app is built against an
+     *  older kit. Any surprise and the notification keeps the look it already has. */
+    static boolean metrics(Notification.Builder b, JSONArray m) {
+        if (Build.VERSION.SDK_INT < 37 || m == null || m.length() == 0) return false;
+        try {
+            Class<?> style = Class.forName("android.app.Notification$MetricStyle"), metric = Class.forName("android.app.Notification$Metric"),
+                    value = Class.forName("android.app.Notification$Metric$MetricValue"), text = Class.forName("android.app.Notification$Metric$FixedText");
+            Object s = style.getConstructor().newInstance();
+            for (int i = 0; i < m.length() && i < 3; i++) {
+                JSONArray a = m.getJSONArray(i);
+                Object v = text.getConstructor(CharSequence.class).newInstance(a.getString(1));
+                style.getMethod("addMetric", metric).invoke(s, metric.getConstructor(value, CharSequence.class).newInstance(v, a.getString(0)));
+            }
+            b.setStyle((Notification.Style) s);
+            Log.i(TAG, "metric style on");
+            return true;
+        } catch (Throwable e) {
+            Log.w(TAG, "metric style: " + e);
+            return false;
+        }
     }
 
     static PendingIntent liveIntent(Context c, int flag) {
@@ -487,7 +510,8 @@ final class Notifier {
         }
         boolean lOk = lv != null && lv.optInt("bar") == 50 && lv.optString("title").contains("كسبان 100 ج") && seen;
         st = st + " live=" + (lOk ? "ok" : "FAIL shown=" + seen);
-        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.contains("corp=ok") && st.contains("day=ok") && st.endsWith("live=ok");
+        st = st + " widget=" + widgetTest(c);
+        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.contains("corp=ok") && st.contains("day=ok") && st.contains("live=ok") && st.endsWith("widget=ok");
         return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }
 
@@ -627,6 +651,35 @@ final class Notifier {
     }
 
     /** synchronized: the 15-minute job and the page's check-now button can't run two checks at once. */
+    /** Draws a widget off screen, reads its words back and keeps its picture for the smoke test. */
+    private static String widgetTest(Context c) throws Exception {
+        JSONObject x = WidgetText.of(new JSONObject("{\"k\":\"stk\",\"s\":\"COMI\"}"),
+                new JSONObject("{\"generated_at\":\"2026-12-28T12:45:00Z\",\"quotes\":{\"COMI.CA\":{\"price\":127.5,\"prev_close\":125,\"day\":\"2026-12-28\"}}}"), null, new JSONObject());
+        final String[] out = {"FAIL not drawn"};
+        final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            try {
+                android.view.View v = Widget.view(c, x).apply(c, new android.widget.FrameLayout(c));
+                float k = c.getResources().getDisplayMetrics().density;
+                int w = Math.round(260 * k), h = Math.round(120 * k);
+                v.measure(android.view.View.MeasureSpec.makeMeasureSpec(w, android.view.View.MeasureSpec.EXACTLY), android.view.View.MeasureSpec.makeMeasureSpec(h, android.view.View.MeasureSpec.EXACTLY));
+                v.layout(0, 0, w, h);
+                android.graphics.Bitmap p = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888);
+                v.draw(new android.graphics.Canvas(p));
+                try (java.io.FileOutputStream f = new java.io.FileOutputStream(new java.io.File(c.getExternalFilesDir(null), "widget.png"))) {
+                    p.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, f);
+                }
+                String b = ((android.widget.TextView) v.findViewById(R.id.w_b)).getText().toString(), s = ((android.widget.TextView) v.findViewById(R.id.w_s)).getText().toString();
+                out[0] = "127.50".equals(b) && s.startsWith("+2.00%") ? "ok" : "FAIL " + b + "/" + s;
+            } catch (Throwable e) {
+                out[0] = "FAIL " + e;
+            }
+            done.countDown();
+        });
+        done.await(10, java.util.concurrent.TimeUnit.SECONDS);
+        return out[0];
+    }
+
     static synchronized void checkAndNotify(Context c) throws Exception {
         try {
             check(c);
@@ -652,6 +705,7 @@ final class Notifier {
         } catch (Exception e) {
             Log.w(TAG, "day result: " + e);
         }
+        Widget.push(c, d);
         try {
             live(c, d);
         } catch (Exception e) {

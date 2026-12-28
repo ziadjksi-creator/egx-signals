@@ -38,7 +38,7 @@ def test_the_bento_tells_the_hour_and_never_greener():
     src = PAGE[i:PAGE.index("document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-bnt]')", i)]
     i = PAGE.index("const MFRISK=")
     src += PAGE[i:PAGE.index("\n", i)]
-    js = ("const L=x=>String(x),f=x=>String(x),num=x=>String(Math.round(x)),esc=x=>String(x),tk=x=>String(x).replace('.CA',''),sgp=(v,d=2)=>(v>0?'+':'')+v.toFixed(d)+'%',livePrice=(s,p)=>p;"
+    js = ("const L=x=>String(x),f=x=>String(x),num=x=>String(Math.round(x)),esc=x=>String(x),tk=x=>String(x).replace('.CA',''),sgp=(v,d=2)=>(v>0?'+':'')+v.toFixed(d)+'%',livePrice=(s,p)=>p,vwOf=c=>c,useOrder=k=>k;"
           "let ON=false;const sessionInfo=()=>({on:ON});let MF={lab:{},today:{main:{s:'ENGC.CA',px:33.97,think:{risk:'high'},con:['السوق كله تحت متوسط 50 يوم']}}},BOOK={summary:{ret_pct:0,fund_pct:.18}};"
           "let T={on:false,ten:[{s:'ACTF.CA',conf:59.6}]};const t10Now=()=>T;" + src + """
 const M={index_change_pct:-0.08,advancers:68,decliners:92},h=x=>(x.match(/class="hero" data-bnt="([^"]+)"/)||[])[1],n=x=>(x.match(/data-bnt=/g)||[]).length,o={};

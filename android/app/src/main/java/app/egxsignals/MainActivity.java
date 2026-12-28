@@ -118,6 +118,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        self = new java.lang.ref.WeakReference<>(this);
         edgeToEdge();
         // always load the page fresh: restoreState() after Android freed the app in the background brings back
         // the history but not the page, which showed a blank white screen
@@ -262,9 +263,87 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onBackPressed() {
-        if (web != null && web.canGoBack()) web.goBack();
-        else super.onBackPressed();
+    public void onBackPressed() {      // Android 12 and older
+        back();
+    }
+
+    // ---- APK 2.4.0: predictive back. The page says whether it has somewhere to go back to (a sheet, an earlier tab); only then does the app
+    // take the gesture, so with nothing left Android shows its own preview of the home screen. While the finger moves, the page follows it.
+    static java.lang.ref.WeakReference<MainActivity> self = new java.lang.ref.WeakReference<>(null);
+    private Object backCb;
+
+    private void page(String js) {
+        if (web != null) web.evaluateJavascript(js, null);
+    }
+
+    /** A sheet closes first (the page answers 1), then the earlier tab, then the app. */
+    private void back() {
+        if (web == null) {
+            finish();
+            return;
+        }
+        web.evaluateJavascript("window.egxBack?egxBack('done',1):0", v -> {
+            if ("1".equals(v)) return;
+            if (web != null && web.canGoBack()) web.goBack();
+            else moveTaskToBack(true);
+        });
+    }
+
+    void setBack(boolean on) {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            android.window.OnBackInvokedDispatcher d = getOnBackInvokedDispatcher();
+            if (on && backCb == null) {
+                android.window.OnBackInvokedCallback cb = Build.VERSION.SDK_INT >= 34 ? new android.window.OnBackAnimationCallback() {
+                    @Override
+                    public void onBackProgressed(android.window.BackEvent e) {
+                        page("window.egxBack&&egxBack('go'," + e.getProgress() + ")");
+                    }
+
+                    @Override
+                    public void onBackCancelled() {
+                        page("window.egxBack&&egxBack('no',0)");
+                    }
+
+                    @Override
+                    public void onBackInvoked() {
+                        back();
+                    }
+                } : this::back;
+                d.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, cb);
+                backCb = cb;
+            } else if (!on && backCb != null) {
+                d.unregisterOnBackInvokedCallback((android.window.OnBackInvokedCallback) backCb);
+                backCb = null;
+            }
+        } catch (Exception e) {
+            Log.w(Notifier.TAG, "back", e);
+        }
+    }
+
+    // ---- APK 2.4.0: say it instead of typing it. Google's own voice screen turns speech into text (offline when the phone has the language);
+    // this app never records and needs no microphone permission. The words go to the page, which works out what was meant.
+    static final int HEAR = 71;
+
+    void listen() {
+        try {
+            Intent i = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "ar-EG")
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+                    .putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "قول مثلًا: اشتريت 20 سهم كومي بـ 125");
+            startActivityForResult(i, HEAR);
+        } catch (Exception e) {
+            page("window.egxHeard&&egxHeard('','none')");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int code, int result, Intent data) {
+        super.onActivityResult(code, result, data);
+        if (code != HEAR) return;
+        java.util.ArrayList<String> r = data == null ? null : data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+        page("window.egxHeard&&egxHeard(" + org.json.JSONObject.quote(r == null || r.isEmpty() ? "" : r.get(0)) + ",'')");
     }
 
     static void scheduleJob(Context c) {
@@ -334,6 +413,31 @@ public class MainActivity extends Activity {
                         .putExtra(Settings.EXTRA_APP_PACKAGE, ctx.getPackageName()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception e) {
                 Log.w("EGX", "notification settings", e);
+            }
+        }
+
+        /** Has the page somewhere to go back to? */
+        @JavascriptInterface
+        public void setBack(boolean on) {
+            MainActivity a = self.get();
+            if (onSite && a != null) a.runOnUiThread(() -> a.setBack(on));
+        }
+
+        @JavascriptInterface
+        public void listen() {
+            MainActivity a = self.get();
+            if (onSite && a != null) a.runOnUiThread(a::listen);
+        }
+
+        /** cfg = {"k":"me|mf|mkt|stk","s":"COMI"}: the phone asks before it puts the widget on the screen. */
+        @JavascriptInterface
+        public boolean pinWidget(String cfg) {
+            if (!onSite || cfg == null || cfg.length() > 80) return false;
+            try {
+                String k = new org.json.JSONObject(cfg).optString("k");
+                return java.util.Arrays.asList("me", "mf", "mkt", "stk").contains(k) && Widget.pin(ctx, cfg);
+            } catch (Exception e) {
+                return false;
             }
         }
 
@@ -542,6 +646,7 @@ public class MainActivity extends Activity {
             if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("my_day", json).apply();
             Notifier.armLive(ctx);
+            Widget.draw(ctx, android.appwidget.AppWidgetManager.getInstance(ctx), Widget.ids(ctx));
             Notifier.armDay(ctx);
         }
 

@@ -53,6 +53,7 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.early == true }}
     timeout-minutes: 45   # 2.40.8: room for both emulator tries (14 min each) plus setup and the commit step
     strategy:
       fail-fast: false
@@ -62,6 +63,8 @@ jobs:
           - { api: 34, apk: new }
           - { api: 35, apk: new }
           - { api: 34, apk: published }
+          - { api: 36, apk: new, early: true }        # 2.82.0: looked at, but not a condition for publishing: these emulators are new
+          - { api: 37, apk: new, early: true }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -87,7 +90,7 @@ jobs:
           disable-animations: true
           script: bash android/smoke.sh under-test.apk
       - name: Retry once (SDK downloads sometimes drop)
-        if: steps.emu.outcome == 'failure'
+        if: steps.emu.outcome == 'failure' && matrix.early != true
         timeout-minutes: 14
         uses: reactivecircus/android-emulator-runner@v2
         with:

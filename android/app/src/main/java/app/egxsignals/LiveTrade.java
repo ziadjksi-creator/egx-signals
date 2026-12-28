@@ -34,6 +34,8 @@ final class LiveTrade {
         StringBuilder b = new StringBuilder();
         JSONArray rows = r.optJSONArray("rows");
         double near = Double.MAX_VALUE;
+        JSONArray three = new JSONArray().put(new JSONArray().put("النهارده").put((v < 0 ? "−" : "+") + DayResult.egp(v)));   // Android 17: up to three numbers, labels of 10 letters at most
+        String toT = null, toS = null;
         int bar = -1, lines = 0;
         String who = "";
         for (int i = 0; rows != null && i < rows.length(); i++) {
@@ -54,6 +56,8 @@ final class LiveTrade {
                     if (gap < near) {
                         near = gap;
                         who = sym;
+                        toT = String.format(Locale.US, "%.1f%%", (tgt / px - 1) * 100);
+                        toS = String.format(Locale.US, "%.1f%%", (1 - stop / px) * 100);
                         bar = (int) Math.max(0, Math.min(100, Math.round((px - stop) / (tgt - stop) * 100)));
                     }
                 }
@@ -61,9 +65,10 @@ final class LiveTrade {
             if (lines++ < 5) b.append(line).append('\n');
         }
         if (lines > 5) b.append("و").append(lines - 5).append(" كمان جوه التطبيق\n");
+        if (toT != null) three.put(new JSONArray().put("للهدف").put(toT)).put(new JSONArray().put("للوقف").put(toS));
         if (bar >= 0) b.append("الشريط: ").append(who).append(" من الوقف للهدف\n");
         b.append("الأسعار متأخرة ربع ساعة. آخر تحديث ").append(String.format(Locale.US, "%02d:%02d", z.getHour(), z.getMinute())).append(" بتوقيت مصر");
-        return new JSONObject().put("title", title).put("body", b.toString()).put("tip", String.format(Locale.US, "%+.1f%%", pct)).put("bar", bar).put("v", v);
+        return new JSONObject().put("title", title).put("body", b.toString()).put("tip", String.format(Locale.US, "%+.1f%%", pct)).put("bar", bar).put("v", v).put("m", three);
     }
 
     private static JSONObject plan(JSONArray plans, String sym) {

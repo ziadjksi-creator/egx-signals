@@ -34,6 +34,7 @@ A shell cmd statusbar expand-notifications
 sleep 3
 SHOT "$OUT/screen_notifications.png"
 A shell cmd statusbar collapse
+A pull "/sdcard/Android/data/$PKG/files/widget.png" "$OUT/widget.png" > /dev/null 2>&1 || echo "no widget picture" >> "$OUT/start.txt"
 # 2.81.0: the page itself inside the app (the first picture is often taken before the emulator has a network), at the top and scrolled
 A shell am start -S -n "$PKG/.MainActivity" >> "$OUT/start.txt" 2>&1
 sleep 40
