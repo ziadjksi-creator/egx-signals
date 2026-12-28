@@ -1070,6 +1070,17 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                     safejson.dump(dst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"duo: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.88.0 المستقبل: where each stock stands for the next three months, and a list a week that is judged when they are over
+            from engine import longview
+            lvp = os.path.join(out_dir, "longview.json")
+            lm_, lr_ = longview.load(os.path.join(ROOT, "data", "longview.json.gz") if out_dir == DOCS else os.path.join(out_dir, "longview.json.gz"))
+            if lm_:
+                lst_ = longview.update(_load_json(lvp), bar_date, fresh_all, lm_, lr_, only=set(fresh))
+                if lst_.get("tonight"):
+                    with open(lvp, "w", encoding="utf-8") as f:
+                        safejson.dump(lst_, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"longview: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.77.0 «اسأل فيلدي عن أي سهم»
             aq_ = myfield.ask(bar_date, locals().get("fp_") or [], locals().get("preds_") or [], everyone,
                               think.load(os.path.join(ROOT, "data", "myfield_ask_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_ask_cases.json.gz")),

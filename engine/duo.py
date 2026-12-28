@@ -22,6 +22,12 @@ What the page may say, and where it comes from (tools/lab_duo.py, 28 Dec 2026; c
 * `health`: the last 30 finished trades under the market by more than luck explains stop the gift and say so on the page;
 * `flags`: a headline that a person must read before buying (a meeting on whether the company goes on, delisting, a halt). It changes no pick.
 
+2.88.0 the two the forecast is surest of (زياد asked for «the two the forecast is right about»; tools/lab_longview.py):
+* a stock the forecast was right about before is not one it will be right about: the fifteen best records of the first half went from 68 to 51 of
+  100 in the second, and the two halves have nothing to do with each other (0.02 and 0.07). So a past record chooses nobody;
+* the highest confidence among the first ten can be named. It is no better than the first two (57 against 59 of 100 since 2024), so it stands
+  beside them as a second opinion with a book of its own (`sure`), and brings no gift.
+
 Nothing here buys, sells or changes another rule. docs/duo.json is written before the session and judged after it."""
 import numpy as np
 import pandas as pd
@@ -158,17 +164,22 @@ def study(frames, score, start="2019-01-01", top=10):
         for k, s in enumerate(order[t][:top]):
             if np.isfinite(net[t, s]):
                 y = L[think.near(X[:e], F[t, s])]
-                rows.append((t, k, *row(pc[t, s], (y[:, 1] > 0).mean(), y[:, 1].mean(), (y[:, 0] <= -5).mean(), on[t], cost[t, s]), y[:, 2].mean(),
+                rows.append((t, k, s, *row(pc[t, s], (y[:, 1] > 0).mean(), y[:, 1].mean(), (y[:, 0] <= -5).mean(), on[t], cost[t, s]), y[:, 2].mean(),
                              net[t, s] > 0, held[t, s]))
     if len(rows) < 600:
         return out
     o = np.array(rows, float)
+    who, o = o[:, 2].astype(int), np.delete(o, 2, 1)
     Z, win, t_, two = o[:, 2:2 + XN], o[:, 3 + XN], o[:, 0].astype(int), o[:, 1] < 2
     a = parts["seen"][t_]
     if a.sum() < 300 or not (~a).any():
         return out
     p = 100 * chance(fit(Z[a], win[a]), Z)          # judged with what the first years alone teach ...
     out["w"] = [round(float(x), 5) for x in fit(Z, win)]     # ... and shown with every year there is
+    best = [[] for _ in range(T)]
+    for n in np.lexsort((o[:, 1], -p)):                       # the surest of each night's first ten, the better place first when equal
+        best[t_[n]].append(int(who[n]))
+    out["sure"] = {k: say(walk(best, C, A, cost, net, sale, np.where(m)[0], False)[0]) for k, m in parts.items()}
     out["conf"] = {k: _said(p[m & two], 100 * win[m & two]) for k, m in (("seen", a), ("sealed", ~a)) if (m & two).sum() >= 60}
     out["days"] = {k: _said(o[m & two, 2 + XN], o[m & two, 4 + XN]) for k, m in (("seen", a), ("sealed", ~a)) if (m & two).sum() >= 60}
     return out
@@ -225,8 +236,8 @@ def cards(names, ranks, frames, lib, cuts, w, on, fp=None, beat=None):
     return out
 
 
-def _open(st):
-    return {b["s"]: b for b in st["book"] if (b.get("f") or {}).get("act") not in ("done", "none")}
+def _open(st, book="book"):
+    return {b["s"]: b for b in st.get(book) or [] if (b.get("f") or {}).get("act") not in ("done", "none")}
 
 
 def _failed(b, frames, day):
@@ -297,10 +308,29 @@ def health(st):
     return {"k": "brake" if np.mean(x) < 0 and z < BRAKE["z"] else "ok", "n": len(F), "last": len(x), "x": round(float(np.mean(x)), 1)}
 
 
+def sure(st, day, ranks, frames, lib, lab, on, fp=None, beat=None, late=False):
+    """The two of the first ten with the highest confidence, in a book of their own that touches nothing else."""
+    book = st["sure"] = [b for b in st.get("sure") or [] if b["d"] != day]
+    names = [s for s in sorted(ranks, key=ranks.get) if s in frames]
+    lock = _locked(frames, names[:30]) | {x["s"] for x in fp or [] if x.get("lock") == "up"}
+    C = [c for c in cards([s for s in names if s not in lock][:10], ranks, frames, lib, (lab or {}).get("cuts"), (lab or {}).get("w"), on, fp, beat) if c.get("conf") is not None]
+    C = sorted(C, key=lambda c: (-c["conf"], c["rank"]))[:2]
+    held = _open(st, "sure")
+    for c in C:
+        if c["s"] in held:
+            c["since"] = held[c["s"]]["d"]
+        else:
+            book.append({"d": day, "s": c["s"], "role": "sure", "px": c["px"], "conf": c["conf"], "days": c.get("days"), "pc": {}, "f": {"act": "wait"}, **({"late": True} if late else {})})
+    st["sure"] = book[-KEEP:]
+    if not late:
+        st["today"]["sure"] = C
+    return st
+
+
 def record(st):
     out = {}
-    for role in ("two", "gift"):
-        F = [b["f"] for b in st["book"] if b["role"] == role and b.get("f")]
+    for role in ("two", "gift", "sure"):
+        F = [b["f"] for b in (st.get("sure") or [] if role == "sure" else st["book"]) if b["role"] == role and b.get("f")]
         z = {}
         for k, acts in (("done", ("done",)), ("open", ("hold", "sell"))):
             G = [f for f in F if f["act"] in acts]
@@ -332,18 +362,22 @@ def update(st, day, frames, fdays, lib, lab, fp=None, preds=None, ready=True, ol
     nights = [d for d in fdays or [] if len(ranks_of(d)) >= 20 and str(d["date"]) <= str(day)]
     if not st["book"] and nights:
         seed(st, old, str(nights[0]["date"]))
-    last = (st.get("today") or {}).get("date") or ""
+    last, new = (st.get("today") or {}).get("date") or "", "sure" not in st
     for d in nights:
         n = str(d["date"])
-        if n < last or (n == day and not ready):
-            continue
-        if n == last and n != day:
+        known = n < last or (n == last and n != day)
+        if (known and not new) or (n == day and not ready):
             continue
         F = frames if n == day else {s: f.loc[:n] for s, f in frames.items()}
         F = {s: f for s, f in F.items() if len(f) >= 30}
         beat = {x["s"]: x.get("beat") for x in preds or []} if n == day else None
-        night(st, n, ranks_of(d), F, nights, lib, lab, not myfield.falling(F), fp if n == day else None, beat, late=n != day)
-    myfield.trace([(b["d"], b, think.LONG) for b in st["book"]], nights, frames)
+        on, q = not myfield.falling(F), fp if n == day else None
+        if not known:
+            night(st, n, ranks_of(d), F, nights, lib, lab, on, q, beat, late=n != day)
+        if st.get("today") and (lab or {}).get("w"):
+            myfield.trace([(b["d"], b, think.LONG) for b in st.get("sure") or [] if b["d"] < n], [x for x in nights if x["date"] <= n], F)
+            sure(st, n, ranks_of(d), F, lib, lab, on, q, beat, late=n != day)
+    myfield.trace([(b["d"], b, think.LONG) for b in st["book"] + (st.get("sure") or [])], nights, frames)
     for k in ((st.get("today") or {}).get("two") or []) + [((st.get("today") or {}).get("gift") or {})]:
         if k.get("since"):
             k["f"] = next((b["f"] for b in st["book"] if b["d"] == k["since"] and b["s"] == k["s"]), k.get("f"))
@@ -373,7 +407,7 @@ def red(title):
 def flag(st, items, now):
     """Keeps the newest such headline of tonight's names and of every name still held. items: the news desk's own list, each {t, s, at, src, u, k}."""
     t = st.get("today") or {}
-    want = {c["s"] for c in [*(t.get("two") or []), t.get("gift")] if c} | set(_open(st))
+    want = {c["s"] for c in [*(t.get("two") or []), *(t.get("sure") or []), t.get("gift")] if c} | set(_open(st)) | set(_open(st, "sure"))
     cut = (pd.Timestamp(now) - pd.Timedelta(days=FLAG_DAYS)).strftime("%Y-%m-%d")
     old = {s: f for s, f in (st.get("flags") or {}).items() if s in want and f["at"][:10] >= cut}
     for x in sorted((x for x in items or [] if x.get("s") in want and x.get("t")), key=lambda x: x.get("at") or ""):
@@ -398,7 +432,7 @@ def alerts(st, bar_date, session, hour, live=True, told=()):
                 for s, f in (st.get("flags") or {}).items() if f["at"][:10] >= str(bar_date)]
     if session == "open" or (not am and not 15 <= hour < 23):
         return out
-    sell = [b for b in st.get("book") or [] if (b.get("f") or {}).get("act") == "sell" and (am or b["s"] not in told)]
+    sell = list({b["s"]: b for b in (st.get("sure") or []) + (st.get("book") or []) if (b.get("f") or {}).get("act") == "sell" and (am or b["s"] not in told)}.values())
     if sell:
         n = "، ".join(f"{tk(b['s'])} ({b['f']['net']:+.1f}%)" for b in sell[:4])
         out.append({"id": f"duo-sell:{bar_date}{':am' if am else ''}", "type": "decision", "symbol": sell[0]["s"], "at": 0,
