@@ -256,6 +256,26 @@ def _say(o, days, years):
             "yrs": int((y > 0).sum()), "of": len(y)}
 
 
+def ages(P, picked, nights):
+    """2.79.0: what a pick usually shows while it is young. For every session held (0 the day it is bought): the average net % so far at the
+    close and how many of 100 are still under water, the costs taken off from the first day, exactly as the tracker shows it."""
+    A, C = ((P["high"] + P["low"] + P["close"]) / 3).to_numpy(float), P["close"].ffill().to_numpy(float)
+    v = value(P)
+    cost, out = np.where(v > 0, referee.cost_pct(v.to_numpy(float)), np.nan), []
+    for J in picked:
+        for t in nights:
+            s = J[t]
+            if s < 0 or t + 1 + HMAX >= len(A) or not A[t + 1, s] > 0 or not cost[t, s] > 0:
+                continue
+            x = (C[t + 1:t + 2 + HMAX, s] / A[t + 1, s] - 1) * 100 - cost[t, s]
+            if np.isfinite(x).all() and np.abs(x).max() < 80:
+                out.append(x)
+    if len(out) < 200:
+        return None
+    x = np.array(out)
+    return {"n": len(x), "net": [round(float(z), 1) for z in x.mean(0)], "red": [round(100 * float(z)) for z in (x < 0).mean(0)]}
+
+
 def study(frames, score, start="2019-01-01"):
     P = panels(frames, score.unstack().index)
     idx = P["close"].index
@@ -280,6 +300,7 @@ def study(frames, score, start="2019-01-01"):
         both, i, j = np.intersect1d(x[:, 0], y[:, 0], return_indices=True)
         row[p] = _say(np.c_[both, (x[i, 1:] + y[j, 1:]) / 2], days, years)
     out["hold"].append(row)
+    out["age"] = {p: ages(P, (main, back), np.where(m)[0]) for p, m in parts.items()}
     # are the thousand honest? each past pick against the cases known on its own night
     T, Y, i, X, L = _cases(P, pct)
     rows = []
