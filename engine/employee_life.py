@@ -144,6 +144,7 @@ def track_whatif(st, sig, dfs, today):
         book.append({"id": pid, "symbol": d["symbol"], "signal_date": day, "entry_ref": d.get("entry"), "entry_max": d["entry_max"],
                      "risk_pct": d.get("risk_pct") or 5, "gain_pct": d.get("gain_pct") or 8, "status": "pending",
                      "why_not": d.get("reason") or d.get("action")})
+    restore_whatif(st, book)
     done = []
     for p in book:
         if p["status"] in jr.CLOSED or p["symbol"] not in dfs:
@@ -152,8 +153,57 @@ def track_whatif(st, sig, dfs, today):
             jr.reprice(p, dfs[p["symbol"]])
         if jr.evaluate(p, dfs[p["symbol"]]) and p["status"] in ("win", "loss", "skipped"):
             done.append(p)
-    st["whatif"] = book[-80:]
+    st["whatif"] = trim_whatif(book, st)
     return done
+
+
+# 2.73.0: the book used to be cut to its newest 80 rows (book[-80:]). With ~15 refused setups a day that dropped
+# rows while they were still open, so the «ما تدخلش» record kept only the quick target hits (3 wins, 0 losses
+# shown, while 86 rows had been dropped, 18 of them closed losses). Now an open or pending row is never dropped:
+# only the oldest CLOSED rows leave the book, and they are counted in st["whatif_archive"] so every judged row
+# stays in the record.
+WHATIF_KEEP = 400
+RESTORE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "whatif_restore.json")
+
+
+def trim_whatif(book, st, keep=WHATIF_KEEP):
+    """Keep the book under `keep` rows by moving the oldest closed rows into a running tally. Open and pending rows
+    always stay, so the book can be longer than `keep` only while that many are still unresolved."""
+    if len(book) <= keep:
+        return book
+    closed = [i for i, w in enumerate(book) if w.get("status") in jr.CLOSED]
+    drop = set(closed[:len(book) - keep])
+    arc = st.setdefault("whatif_archive", {"n": 0, "win": 0, "loss": 0, "skipped": 0, "pos": 0, "sum_ret": 0.0,
+                                           "first": None, "last": None})
+    for i in sorted(drop):
+        w = book[i]
+        arc["n"] += 1
+        arc[w["status"]] = arc.get(w["status"], 0) + 1
+        if w["status"] in ("win", "loss") and isinstance(w.get("ret"), (int, float)):
+            arc["sum_ret"] = round(arc["sum_ret"] + float(w["ret"]), 4)
+            arc["pos"] += int(w["ret"] > 0)
+        d = w.get("signal_date")
+        if d:
+            arc["first"] = min(arc["first"] or d, d)
+            arc["last"] = max(arc["last"] or d, d)
+    return [w for i, w in enumerate(book) if i not in drop]
+
+
+def restore_whatif(st, book, path=RESTORE_FILE):
+    """One time: put back the rows the old 80-row cut dropped (read from the git history into data/whatif_restore.json),
+    in date order, so they are judged with the same rules as every other row. Rows already in the book are skipped."""
+    if "whatif_restored" in st or not os.path.exists(path):
+        return 0
+    try:
+        with open(path, encoding="utf-8") as f:
+            rows = json.load(f).get("rows") or []
+    except (OSError, ValueError):
+        return 0
+    have = {w.get("id") for w in book}
+    add = [dict(r) for r in rows if isinstance(r, dict) and r.get("id") and r["id"] not in have]
+    book[:] = sorted(book + add, key=lambda w: (w.get("signal_date") or "", w.get("id") or ""))
+    st["whatif_restored"] = len(add)
+    return len(add)
 
 
 def independent_note(rows):

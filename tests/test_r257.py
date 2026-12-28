@@ -22,7 +22,7 @@ def _grab(start, end):
 
 
 def _tally(rows):
-    src = "const esc=s=>String(s);\n" + _grab("function wiTally(", "function xTally(")
+    src = "const esc=s=>String(s),dayAr=d=>d;\n" + _grab("function wiTally(", "function xTally(")
     js = src + f"const r=wiTally({json.dumps(rows, ensure_ascii=False)});console.log(JSON.stringify(r));"
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr

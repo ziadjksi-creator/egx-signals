@@ -16,6 +16,9 @@ It only reads files. It checks:
   * no API key or token pasted into docs/ or data/
   * 2.57.0: every data/*.json parses as strict JSON, and a warning when one passes DATA_WARN (each rewrite of a big
     file adds its whole size to the git history the workflows clone)
+  * 2.73.0: the team's own paper books. Shady's «لو كنت دخلت» rows (employee.json whatif): stop < entry < target once
+    entered, signal / entry / exit on trading days and in that order. The analyst desk (desk.json): days booked only on
+    trading days, judged only after its HOLD sessions, and a warning when a day waits unjudged two sessions past that.
 """
 import datetime as dt
 import json
@@ -299,6 +302,58 @@ def check_daily(files, rep, now, is_td):
                 rep.err("daily", f"{name}: {day} is booked {k} times")
 
 
+def _sessions_after(day, until, is_td):
+    """Trading days d with day < d <= until (ISO dates)."""
+    a, b = dt.date.fromisoformat(day), dt.date.fromisoformat(until)
+    n, d = 0, a + dt.timedelta(days=1)
+    while d <= b:
+        n += bool(is_td(d.isoformat()))
+        d += dt.timedelta(days=1)
+    return n
+
+
+def check_whatif(emp, rep, is_trading_day=None):
+    for w in (emp or {}).get("whatif") or []:
+        if not isinstance(w, dict):
+            continue
+        st, wid = w.get("status"), w.get("id")
+        sd, ed, xd = w.get("signal_date"), w.get("entry_date"), w.get("exit_date")
+        if is_trading_day and sd and not is_trading_day(sd):
+            rep.err("whatif", f"{wid}: signal on {sd}, not a trading day")
+        if st in ("open", "win", "loss"):
+            s, e, t = w.get("stop_price"), w.get("entry_price"), w.get("target_price")
+            if None not in (s, e, t) and not s < e < t:
+                rep.err("whatif", f"{wid}: stop {s} < entry {e} < target {t} broken")
+            if ed and sd and ed <= sd:
+                rep.err("whatif", f"{wid}: entered {ed}, not after its signal {sd}")
+            if ed and is_trading_day and not is_trading_day(ed):
+                rep.err("whatif", f"{wid}: entered on {ed}, not a trading day")
+        if st in ("win", "loss") and xd:
+            if ed and xd < ed:
+                rep.err("whatif", f"{wid}: exit {xd} before entry {ed}")
+            if is_trading_day and not is_trading_day(xd):
+                rep.err("whatif", f"{wid}: exited on {xd}, not a trading day")
+
+
+def check_desk(desk, rep, now, is_trading_day=None):
+    if not desk or not is_trading_day:
+        return
+    hold = int(desk.get("hold") or 10)
+    today = (now + dt.timedelta(hours=2)).date().isoformat()   # Cairo
+    for d in desk.get("days") or []:
+        day = d.get("date")
+        if not day:
+            continue
+        if not is_trading_day(day):
+            rep.err("desk", f"{day}: booked on a day the market was closed")
+            continue
+        n = _sessions_after(day, today, is_trading_day)
+        if d.get("done") and n < hold:
+            rep.err("desk", f"{day}: judged after {n} session(s), before its {hold}")
+        elif not d.get("done") and n >= hold + 2:
+            rep.warn("desk", f"{day}: {n} sessions passed and still not judged (hold {hold})")
+
+
 def check_secrets(root, rep):
     for top in ("docs", "data"):
         for d, _, fs in os.walk(os.path.join(root, top)):
@@ -339,6 +394,11 @@ def run(root=ROOT, now=None):
         check_daily({n: _load(root, f"docs/{n}.json") for n in DAILY}, rep, now or dt.datetime.now(dt.timezone.utc), is_td)
     except (ValueError, OSError) as e:
         rep.err("load", f"daily lists: {e}")
+    try:
+        check_whatif(_load(root, "docs/employee.json"), rep, is_td)
+        check_desk(_load(root, "docs/desk.json"), rep, now or dt.datetime.now(dt.timezone.utc), is_td)
+    except (ValueError, OSError) as e:
+        rep.err("load", f"team books: {e}")
     check_secrets(root, rep)
     return rep
 

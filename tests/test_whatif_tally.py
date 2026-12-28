@@ -17,7 +17,7 @@ def _grab(start, end):
 
 
 def _run(rows):
-    src = "const esc=s=>String(s);\n" + _grab("function wiTally(", "function xTally(")
+    src = "const esc=s=>String(s),dayAr=d=>d;\n" + _grab("function wiTally(", "function xTally(")
     js = src + f"const r=wiTally({json.dumps(rows, ensure_ascii=False)});console.log(JSON.stringify(r));"
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=30)
     assert out.returncode == 0, out.stderr
@@ -55,6 +55,6 @@ def test_tally_empty_and_real_file():
 
 
 def test_tally_is_shown_and_sectors_are_arabic():
-    assert "${wiTally(EMP.whatif).html}" in PAGE
+    assert "${wiTally(EMP.whatif,EMP.whatif_archive).html}" in PAGE
     assert "esc(SEC_AR[sec]||sec)" in _grab("function heatBox(", "</div></div>`}")
     assert "esc(SEC_AR[x]||x)" in PAGE and 'value="${esc(x)}"' in PAGE

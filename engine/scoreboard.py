@@ -106,18 +106,22 @@ def build(sig, emp, jc, desk, now=None):
     wi = [w for w in emp.get("whatif") or [] if isinstance(w, dict)]
     shut = [w for w in wi if w.get("status") in ("win", "loss") and isinstance(w.get("ret"), (int, float))]
     live = [w["unrealized_pct"] for w in wi if w.get("status") == "open" and isinstance(w.get("unrealized_pct"), (int, float))]
+    # 2.73.0: rows that left the book (oldest closed ones) still count, from the running tally employee_life keeps
+    arc = emp.get("whatif_archive") if isinstance(emp.get("whatif_archive"), dict) else {}
+    an = int(arc.get("win") or 0) + int(arc.get("loss") or 0)
+    n_all = len(shut) + an
     g = _row("gate", "صوت «ما تدخلش»", "الفرص اللي اتمنعت (السوق هابط أو اللجنة قالت راقب/رفض) متابعة على الورق: "
-             "متوسط الصفقة، ولو بالسالب يبقى المنع كان صح", len(shut), NEED,
-             sum(w["ret"] for w in shut) / len(shut) if shut else None, 0.0, "%", better="lower",
+             "متوسط الصفقة، ولو بالسالب يبقى المنع كان صح", n_all, NEED,
+             (sum(w["ret"] for w in shut) + float(arc.get("sum_ret") or 0)) / n_all if n_all else None, 0.0, "%", better="lower",
              pending=sum(1 for w in wi if w.get("status") in ("open", "pending")))
     if live:
         g["now_ar"] = (f"دلوقتي {len(live)} صفقة ممنوعة مفتوحة على الورق متوسطها \u2066{sum(live) / len(live):+.2f}%\u2069 "
                        "(مش محسوبة لسه، بتتحسب لما تقفل)")
     rows.append(g)
-    if shut and isinstance(bw, (int, float)):
-        k = sum(1 for w in shut if w["ret"] > 0)
-        _warn(g, _tail(k, len(shut), bw / 100, low=False),
-              f"{k} من {len(shut)} فرصة اتمنعت كانت هتكسب، أكتر من المعتاد ({bw:g}%)، يعني المنع ممكن بيضيّع فرص")
+    if n_all and isinstance(bw, (int, float)):
+        k = sum(1 for w in shut if w["ret"] > 0) + int(arc.get("pos") or 0)
+        _warn(g, _tail(k, n_all, bw / 100, low=False),
+              f"{k} من {n_all} فرصة اتمنعت كانت هتكسب، أكتر من المعتاد ({bw:g}%)، يعني المنع ممكن بيضيّع فرص")
 
     # the whole system's live test (the account's rules, on paper)
     lt = J.get("live_test") or {}
