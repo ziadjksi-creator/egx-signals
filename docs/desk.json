@@ -131,7 +131,11 @@
    "asked": true,
    "picks": [],
    "view": "معظم الأسهم الأعلى سيولة تسجل ضغوطاً بيعية ومؤشرات قوية لدخول مناطق تشبع بيعي أو اتجاهات هابطة قصيرة الأجل مع ضعف في المقومات الأساسية والفنية، وعليه يفضل عدم اقتناص أي فرص حالياً.",
-   "model": "gemini-3.5-flash-lite"
+   "model": "gemini-3.5-flash-lite",
+   "pool_ret": 0.241,
+   "system_ret": -0.8,
+   "system_excess": -1.041,
+   "done": true
   },
   {
    "date": "2026-12-15",
@@ -864,6 +868,86 @@
    ],
    "view": "السوق يعاني من ضعف عام وتصحيح في معظم الأسهم القيادية، والتركيز حالياً على الأسهم التي تدعمها أخبار جوهرية إيجابية واضحة.",
    "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "date": "2026-12-28",
+   "pool": [
+    "CCAP.CA",
+    "SWDY.CA",
+    "CRST.CA",
+    "COMI.CA",
+    "EAST.CA",
+    "ETEL.CA",
+    "TMGH.CA",
+    "MFPC.CA",
+    "ABUK.CA",
+    "ARAB.CA",
+    "MPCO.CA",
+    "ACAMD.CA",
+    "AMER.CA",
+    "HRHO.CA",
+    "GTWL.CA",
+    "MPCI.CA",
+    "ZMID.CA",
+    "PHDC.CA",
+    "FWRY.CA",
+    "ORHD.CA",
+    "NIPH.CA",
+    "GBCO.CA",
+    "AMES.CA",
+    "SAUD.CA"
+   ],
+   "system": [
+    {
+     "s": "EFID.CA"
+    },
+    {
+     "s": "EFIH.CA"
+    },
+    {
+     "s": "OFH.CA"
+    },
+    {
+     "s": "MHOT.CA"
+    },
+    {
+     "s": "RAYA.CA"
+    },
+    {
+     "s": "ACAMD.CA"
+    },
+    {
+     "s": "CLHO.CA"
+    },
+    {
+     "s": "SUGR.CA"
+    },
+    {
+     "s": "TANM.CA"
+    },
+    {
+     "s": "UNIP.CA"
+    },
+    {
+     "s": "HELI.CA"
+    },
+    {
+     "s": "OIH.CA"
+    },
+    {
+     "s": "PHGC.CA"
+    },
+    {
+     "s": "ELEC.CA"
+    },
+    {
+     "s": "CANA.CA"
+    }
+   ],
+   "asked": true,
+   "picks": [],
+   "view": "يري فريق العمل عدم وجود فرص ذات جودة أساسية وفنية كافية في قائمة السيولة الحالية لتفوق متوسط السوق خلال الجلسات القادمة، مع ميل المؤشرات للاستقرار والترقب.",
+   "model": "gemini-3.5-flash-lite"
   }
  ],
  "summary": {
@@ -874,12 +958,12 @@
    "t": null
   },
   "system": {
-   "days": 1,
-   "avg_excess_pct": -0.88,
+   "days": 2,
+   "avg_excess_pct": -0.96,
    "beat_pool_pct": 0,
    "t": null
   },
-  "empty_days": 8,
+  "empty_days": 9,
   "pending": 10
  }
 }

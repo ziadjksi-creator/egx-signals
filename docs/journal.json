@@ -973,7 +973,7 @@
     "gain_pct": 7.88,
     "shares": 7299,
     "capital": 10000.0,
-    "status": "open",
+    "status": "loss",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.02,
@@ -987,10 +987,13 @@
     "fp": 1,
     "stop_price": 1.3082,
     "target_price": 1.4815,
-    "last_price": 1.37,
-    "unrealized_pct": -0.85,
-    "days": 9,
-    "due_today": false
+    "days": 10,
+    "due_today": false,
+    "cost_pct": 0.611,
+    "exit_date": "2026-12-28",
+    "exit_price": 1.38,
+    "exit_reason": "timeout",
+    "ret": -0.12
    },
    {
     "id": "2026-12-14:ARCC.CA",
@@ -1038,9 +1041,9 @@
     "fp": 1,
     "stop_price": 13.8634,
     "target_price": 15.5174,
-    "last_price": 14.7,
-    "unrealized_pct": 0.88,
-    "days": 8,
+    "last_price": 14.59,
+    "unrealized_pct": 0.13,
+    "days": 9,
     "due_today": false
    },
    {
@@ -1145,9 +1148,9 @@
     "fp": 1,
     "stop_price": 64.8725,
     "target_price": 75.6214,
-    "last_price": 70.15,
-    "unrealized_pct": 1.2,
-    "days": 7,
+    "last_price": 69.81,
+    "unrealized_pct": 0.7,
+    "days": 8,
     "due_today": false
    },
    {
@@ -1174,9 +1177,9 @@
     "fp": 1,
     "stop_price": 104.0689,
     "target_price": 119.5495,
-    "last_price": 111.0,
-    "unrealized_pct": 0.42,
-    "days": 7,
+    "last_price": 110.37,
+    "unrealized_pct": -0.16,
+    "days": 8,
     "due_today": false
    },
    {
@@ -1203,9 +1206,9 @@
     "fp": 1,
     "stop_price": 1.9287,
     "target_price": 2.2348,
-    "last_price": 2.05,
-    "unrealized_pct": -0.28,
-    "days": 7,
+    "last_price": 2.04,
+    "unrealized_pct": -0.77,
+    "days": 8,
     "due_today": false
    },
    {
@@ -1285,9 +1288,9 @@
     "fp": 1,
     "stop_price": 80.9232,
     "target_price": 91.9466,
-    "last_price": 85.8,
-    "unrealized_pct": 0.26,
-    "days": 6,
+    "last_price": 85.62,
+    "unrealized_pct": 0.05,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1314,9 +1317,9 @@
     "fp": 1,
     "stop_price": 44.0982,
     "target_price": 49.244,
-    "last_price": 45.68,
-    "unrealized_pct": -1.36,
-    "days": 6,
+    "last_price": 45.56,
+    "unrealized_pct": -1.62,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1343,9 +1346,9 @@
     "fp": 1,
     "stop_price": 122.2509,
     "target_price": 131.0261,
-    "last_price": 127.61,
-    "unrealized_pct": 1.04,
-    "days": 6,
+    "last_price": 126.5,
+    "unrealized_pct": 0.15,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1372,9 +1375,9 @@
     "fp": 1,
     "stop_price": 16.9838,
     "target_price": 19.5673,
-    "last_price": 17.74,
-    "unrealized_pct": -1.8,
-    "days": 6,
+    "last_price": 17.8,
+    "unrealized_pct": -1.46,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1433,9 +1436,9 @@
     "fp": 1,
     "stop_price": 33.3715,
     "target_price": 39.1894,
-    "last_price": 35.93,
-    "unrealized_pct": 0.24,
-    "days": 6,
+    "last_price": 35.78,
+    "unrealized_pct": -0.18,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1462,9 +1465,9 @@
     "fp": 1,
     "stop_price": 80.4213,
     "target_price": 94.3107,
-    "last_price": 85.61,
-    "unrealized_pct": -0.76,
-    "days": 6,
+    "last_price": 86.18,
+    "unrealized_pct": -0.09,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1491,9 +1494,9 @@
     "fp": 1,
     "stop_price": 1.4567,
     "target_price": 1.6871,
-    "last_price": 1.62,
-    "unrealized_pct": 4.37,
-    "days": 6,
+    "last_price": 1.58,
+    "unrealized_pct": 1.78,
+    "days": 7,
     "due_today": false
    },
    {
@@ -1520,9 +1523,9 @@
     "fp": 1,
     "stop_price": 300.0354,
     "target_price": 348.837,
-    "last_price": 314.95,
-    "unrealized_pct": -1.68,
-    "days": 5,
+    "last_price": 315.54,
+    "unrealized_pct": -1.49,
+    "days": 6,
     "due_today": false
    },
    {
@@ -1549,9 +1552,9 @@
     "fp": 1,
     "stop_price": 10.5398,
     "target_price": 12.1301,
-    "last_price": 11.15,
-    "unrealized_pct": -0.49,
-    "days": 5,
+    "last_price": 11.02,
+    "unrealized_pct": -1.66,
+    "days": 6,
     "due_today": false
    },
    {
@@ -1578,9 +1581,9 @@
     "fp": 1,
     "stop_price": 267.4325,
     "target_price": 298.1732,
-    "last_price": 279.07,
-    "unrealized_pct": -0.57,
-    "days": 5,
+    "last_price": 279.52,
+    "unrealized_pct": -0.41,
+    "days": 6,
     "due_today": false
    },
    {
@@ -1607,9 +1610,9 @@
     "fp": 1,
     "stop_price": 23.2845,
     "target_price": 25.6887,
-    "last_price": 24.45,
-    "unrealized_pct": 0.48,
-    "days": 5,
+    "last_price": 24.3,
+    "unrealized_pct": -0.14,
+    "days": 6,
     "due_today": false
    },
    {
@@ -1636,9 +1639,9 @@
     "fp": 1,
     "stop_price": 0.2798,
     "target_price": 0.3274,
-    "last_price": 0.283,
-    "unrealized_pct": -5.63,
-    "days": 4,
+    "last_price": 0.284,
+    "unrealized_pct": -5.3,
+    "days": 5,
     "due_today": false
    },
    {
@@ -1665,9 +1668,9 @@
     "fp": 1,
     "stop_price": 1.4145,
     "target_price": 1.6506,
-    "last_price": 1.52,
-    "unrealized_pct": 0.5,
-    "days": 4,
+    "last_price": 1.56,
+    "unrealized_pct": 3.16,
+    "days": 5,
     "due_today": false
    },
    {
@@ -1694,9 +1697,9 @@
     "fp": 1,
     "stop_price": 5.728,
     "target_price": 6.5788,
-    "last_price": 6.1,
-    "unrealized_pct": 0.27,
-    "days": 4,
+    "last_price": 6.12,
+    "unrealized_pct": 0.6,
+    "days": 5,
     "due_today": false
    },
    {
@@ -1723,9 +1726,9 @@
     "fp": 1,
     "stop_price": 53.2009,
     "target_price": 62.5826,
-    "last_price": 57.07,
-    "unrealized_pct": -0.3,
-    "days": 3,
+    "last_price": 58.5,
+    "unrealized_pct": 2.21,
+    "days": 4,
     "due_today": false
    },
    {
@@ -1752,9 +1755,9 @@
     "fp": 1,
     "stop_price": 5.1087,
     "target_price": 5.53,
-    "last_price": 5.24,
-    "unrealized_pct": -1.12,
-    "days": 3,
+    "last_price": 5.28,
+    "unrealized_pct": -0.36,
+    "days": 4,
     "due_today": false
    },
    {
@@ -1781,9 +1784,9 @@
     "fp": 1,
     "stop_price": 1.321,
     "target_price": 1.551,
-    "last_price": 1.4,
-    "unrealized_pct": -1.32,
-    "days": 3,
+    "last_price": 1.39,
+    "unrealized_pct": -2.03,
+    "days": 4,
     "due_today": false
    },
    {
@@ -1810,9 +1813,9 @@
     "fp": 1,
     "stop_price": 0.2898,
     "target_price": 0.3396,
-    "last_price": 0.308,
-    "unrealized_pct": -0.84,
-    "days": 3,
+    "last_price": 0.309,
+    "unrealized_pct": -0.51,
+    "days": 4,
     "due_today": false
    },
    {
@@ -1839,9 +1842,9 @@
     "fp": 1,
     "stop_price": 12.0574,
     "target_price": 13.9764,
-    "last_price": 13.02,
-    "unrealized_pct": 1.29,
-    "days": 3,
+    "last_price": 13.38,
+    "unrealized_pct": 4.1,
+    "days": 4,
     "due_today": false
    },
    {
@@ -1868,9 +1871,9 @@
     "fp": 1,
     "stop_price": 0.8474,
     "target_price": 0.9773,
-    "last_price": 0.898,
-    "unrealized_pct": -0.39,
-    "days": 3,
+    "last_price": 0.894,
+    "unrealized_pct": -0.83,
+    "days": 4,
     "due_today": false
    },
    {
@@ -1897,9 +1900,9 @@
     "fp": 1,
     "stop_price": 5.9373,
     "target_price": 6.806,
-    "last_price": 6.27,
-    "unrealized_pct": -0.5,
-    "days": 2,
+    "last_price": 6.44,
+    "unrealized_pct": 2.21,
+    "days": 3,
     "due_today": false
    },
    {
@@ -1926,9 +1929,9 @@
     "fp": 1,
     "stop_price": 5.9522,
     "target_price": 6.8796,
-    "last_price": 6.32,
-    "unrealized_pct": -0.29,
-    "days": 2,
+    "last_price": 6.28,
+    "unrealized_pct": -0.93,
+    "days": 3,
     "due_today": false
    },
    {
@@ -1955,9 +1958,9 @@
     "fp": 1,
     "stop_price": 9.0211,
     "target_price": 10.5291,
-    "last_price": 9.34,
-    "unrealized_pct": -3.18,
-    "days": 2,
+    "last_price": 9.21,
+    "unrealized_pct": -4.53,
+    "days": 3,
     "due_today": false
    },
    {
@@ -1984,9 +1987,9 @@
     "fp": 1,
     "stop_price": 3.7276,
     "target_price": 4.2676,
-    "last_price": 4.15,
-    "unrealized_pct": 4.98,
-    "days": 2,
+    "last_price": 4.09,
+    "unrealized_pct": 3.45,
+    "days": 3,
     "due_today": false
    },
    {
@@ -2013,9 +2016,9 @@
     "fp": 1,
     "stop_price": 4.7141,
     "target_price": 5.2894,
-    "last_price": 4.95,
-    "unrealized_pct": -0.21,
-    "days": 2,
+    "last_price": 4.96,
+    "unrealized_pct": -0.0,
+    "days": 3,
     "due_today": false
    },
    {
@@ -2042,9 +2045,9 @@
     "fp": 1,
     "stop_price": 6.2527,
     "target_price": 7.1877,
-    "last_price": 6.58,
-    "unrealized_pct": -0.96,
-    "days": 2,
+    "last_price": 6.59,
+    "unrealized_pct": -0.81,
+    "days": 3,
     "due_today": false
    },
    {
@@ -2073,7 +2076,7 @@
     "target_price": 1.4448,
     "last_price": 1.32,
     "unrealized_pct": -0.53,
-    "days": 2,
+    "days": 3,
     "due_today": false
    },
    {
@@ -2100,9 +2103,9 @@
     "fp": 1,
     "stop_price": 21.2295,
     "target_price": 23.693,
-    "last_price": 22.11,
-    "unrealized_pct": -0.81,
-    "days": 1,
+    "last_price": 22.75,
+    "unrealized_pct": 2.08,
+    "days": 2,
     "due_today": false
    },
    {
@@ -2129,9 +2132,9 @@
     "fp": 1,
     "stop_price": 0.297,
     "target_price": 0.343,
-    "last_price": 0.314,
-    "unrealized_pct": -0.61,
-    "days": 1,
+    "last_price": 0.312,
+    "unrealized_pct": -1.25,
+    "days": 2,
     "due_today": false
    },
    {
@@ -2158,9 +2161,9 @@
     "fp": 1,
     "stop_price": 12.9128,
     "target_price": 14.6304,
-    "last_price": 13.52,
-    "unrealized_pct": -0.88,
-    "days": 1,
+    "last_price": 13.4,
+    "unrealized_pct": -1.76,
+    "days": 2,
     "due_today": false
    },
    {
@@ -2218,9 +2221,9 @@
     "fp": 1,
     "stop_price": 44.6076,
     "target_price": 52.547,
-    "last_price": 47.26,
-    "unrealized_pct": -1.68,
-    "days": 1,
+    "last_price": 46.88,
+    "unrealized_pct": -2.47,
+    "days": 2,
     "due_today": false
    },
    {
@@ -2247,9 +2250,9 @@
     "fp": 1,
     "stop_price": 12.0789,
     "target_price": 14.1424,
-    "last_price": 12.78,
-    "unrealized_pct": -1.21,
-    "days": 1,
+    "last_price": 12.51,
+    "unrealized_pct": -3.3,
+    "days": 2,
     "due_today": false
    },
    {
@@ -2262,7 +2265,7 @@
     "gain_pct": 5.98,
     "shares": 736,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 44,
      "exp_ret": 0.1,
@@ -2270,7 +2273,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 13.17,
+    "fp": 1,
+    "stop_price": 12.6972,
+    "target_price": 13.9576,
+    "last_price": 13.09,
+    "unrealized_pct": -1.22,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:ICID.CA",
@@ -2282,7 +2294,7 @@
     "gain_pct": 10.0,
     "shares": 453,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 49,
      "exp_ret": 0.64,
@@ -2290,7 +2302,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 21.7633,
+    "fp": 1,
+    "stop_price": 20.4162,
+    "target_price": 23.9396,
+    "last_price": 21.3,
+    "unrealized_pct": -2.74,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:KABO.CA",
@@ -2302,7 +2323,7 @@
     "gain_pct": 10.0,
     "shares": 1097,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2310,7 +2331,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 8.88,
+    "fp": 1,
+    "stop_price": 8.2984,
+    "target_price": 9.768,
+    "last_price": 8.79,
+    "unrealized_pct": -1.62,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:SVCE.CA",
@@ -2322,7 +2352,7 @@
     "gain_pct": 8.92,
     "shares": 1140,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2330,7 +2360,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 8.6833,
+    "fp": 1,
+    "stop_price": 8.2187,
+    "target_price": 9.4579,
+    "last_price": 8.6,
+    "unrealized_pct": -1.57,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:CIRA.CA",
@@ -2342,7 +2381,7 @@
     "gain_pct": 8.6,
     "shares": 269,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2350,7 +2389,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 37.728,
+    "fp": 1,
+    "stop_price": 35.7812,
+    "target_price": 40.9726,
+    "last_price": 38.04,
+    "unrealized_pct": 0.22,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:JUFO.CA",
@@ -2362,7 +2410,7 @@
     "gain_pct": 7.39,
     "shares": 480,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2370,7 +2418,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 20.6,
+    "fp": 1,
+    "stop_price": 19.6854,
+    "target_price": 22.1223,
+    "last_price": 20.45,
+    "unrealized_pct": -1.34,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:CCAP.CA",
@@ -2382,7 +2439,7 @@
     "gain_pct": 8.13,
     "shares": 1700,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 49,
      "exp_ret": 0.01,
@@ -2390,7 +2447,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 5.85,
+    "fp": 1,
+    "stop_price": 5.5645,
+    "target_price": 6.3256,
+    "last_price": 5.82,
+    "unrealized_pct": -1.12,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:TAQA.CA",
@@ -2402,7 +2468,7 @@
     "gain_pct": 7.84,
     "shares": 762,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2410,7 +2476,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 13.22,
+    "fp": 1,
+    "stop_price": 12.5973,
+    "target_price": 14.2564,
+    "last_price": 13.25,
+    "unrealized_pct": -0.38,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:OFH.CA",
@@ -2422,7 +2497,7 @@
     "gain_pct": 10.0,
     "shares": 14084,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2430,7 +2505,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 0.721,
+    "fp": 1,
+    "stop_price": 0.6773,
+    "target_price": 0.7931,
+    "last_price": 0.731,
+    "unrealized_pct": 0.78,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:ADPC.CA",
@@ -2442,7 +2526,7 @@
     "gain_pct": 7.96,
     "shares": 3401,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 43,
      "exp_ret": 0.01,
@@ -2450,7 +2534,16 @@
      "committee": "ابعد",
      "earnings_soon": false
     },
-    "gated": true
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 2.9433,
+    "fp": 1,
+    "stop_price": 2.8032,
+    "target_price": 3.1776,
+    "last_price": 2.95,
+    "unrealized_pct": -0.38,
+    "days": 1,
+    "due_today": false
    },
    {
     "id": "2026-12-27:EFIH.CA",
@@ -2462,11 +2555,120 @@
     "gain_pct": 6.77,
     "shares": 408,
     "capital": 10000.0,
-    "status": "pending",
+    "status": "open",
     "at_entry": {
      "conf": 51,
      "exp_ret": 0.05,
      "beats_pct": 2,
+     "committee": "ابعد",
+     "earnings_soon": false
+    },
+    "gated": true,
+    "entry_date": "2026-12-28",
+    "entry_price": 24.6933,
+    "fp": 1,
+    "stop_price": 23.6908,
+    "target_price": 26.365,
+    "last_price": 24.94,
+    "unrealized_pct": 0.39,
+    "days": 1,
+    "due_today": false
+   },
+   {
+    "id": "2026-12-28:MHOT.CA",
+    "symbol": "MHOT.CA",
+    "signal_date": "2026-12-28",
+    "entry_ref": 16.03,
+    "entry_max": 16.27,
+    "risk_pct": 5.75,
+    "gain_pct": 9.58,
+    "shares": 623,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": 44,
+     "exp_ret": 0.13,
+     "beats_pct": 2,
+     "committee": "ابعد",
+     "earnings_soon": false
+    },
+    "gated": true
+   },
+   {
+    "id": "2026-12-28:RAYA.CA",
+    "symbol": "RAYA.CA",
+    "signal_date": "2026-12-28",
+    "entry_ref": 6.14,
+    "entry_max": 6.232,
+    "risk_pct": 6.6,
+    "gain_pct": 10.0,
+    "shares": 1628,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": 44,
+     "exp_ret": 0.13,
+     "beats_pct": 1,
+     "committee": "ابعد",
+     "earnings_soon": false
+    },
+    "gated": true
+   },
+   {
+    "id": "2026-12-28:ACAMD.CA",
+    "symbol": "ACAMD.CA",
+    "signal_date": "2026-12-28",
+    "entry_ref": 1.66,
+    "entry_max": 1.685,
+    "risk_pct": 6.08,
+    "gain_pct": 10.0,
+    "shares": 6024,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": 44,
+     "exp_ret": 0.13,
+     "beats_pct": 2,
+     "committee": "ابعد",
+     "earnings_soon": false
+    },
+    "gated": true
+   },
+   {
+    "id": "2026-12-28:PHGC.CA",
+    "symbol": "PHGC.CA",
+    "signal_date": "2026-12-28",
+    "entry_ref": 0.08,
+    "entry_max": 0.081,
+    "risk_pct": 5.0,
+    "gain_pct": 7.5,
+    "shares": 124999,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": 44,
+     "exp_ret": 0.13,
+     "beats_pct": 1,
+     "committee": "ابعد",
+     "earnings_soon": false
+    },
+    "gated": true
+   },
+   {
+    "id": "2026-12-28:CANA.CA",
+    "symbol": "CANA.CA",
+    "signal_date": "2026-12-28",
+    "entry_ref": 30.59,
+    "entry_max": 31.049,
+    "risk_pct": 4.54,
+    "gain_pct": 7.57,
+    "shares": 326,
+    "capital": 10000.0,
+    "status": "pending",
+    "at_entry": {
+     "conf": 44,
+     "exp_ret": 0.13,
+     "beats_pct": 3,
      "committee": "ابعد",
      "earnings_soon": false
     },
@@ -3364,7 +3566,7 @@
     "gain_pct": 10.0,
     "shares": 34013,
     "capital": 10000.0,
-    "status": "open",
+    "status": "loss",
     "at_entry": {
      "conf": null,
      "exp_ret": null,
@@ -3381,10 +3583,13 @@
     "fp": 1,
     "stop_price": 0.2798,
     "target_price": 0.3282,
-    "last_price": 0.283,
-    "unrealized_pct": -5.76,
-    "days": 4,
-    "due_today": false
+    "days": 5,
+    "due_today": false,
+    "cost_pct": 0.601,
+    "exit_date": "2026-12-28",
+    "exit_price": 0.284,
+    "exit_reason": "timeout",
+    "ret": -5.43
    },
    {
     "id": "2026-12-21:MPCI.CA",
@@ -3396,7 +3601,7 @@
     "gain_pct": 10.0,
     "shares": 32,
     "capital": 10000.0,
-    "status": "open",
+    "status": "loss",
     "at_entry": {
      "conf": null,
      "exp_ret": null,
@@ -3413,10 +3618,13 @@
     "fp": 1,
     "stop_price": 286.7464,
     "target_price": 339.053,
-    "last_price": 297.0,
-    "unrealized_pct": -4.25,
-    "days": 4,
-    "due_today": false
+    "days": 5,
+    "due_today": false,
+    "cost_pct": 0.603,
+    "exit_date": "2026-12-28",
+    "exit_price": 294.8,
+    "exit_reason": "timeout",
+    "ret": -4.96
    },
    {
     "id": "2026-12-21:OIH.CA",
@@ -3428,7 +3636,7 @@
     "gain_pct": 9.8,
     "shares": 6711,
     "capital": 10000.0,
-    "status": "open",
+    "status": "win",
     "at_entry": {
      "conf": null,
      "exp_ret": null,
@@ -3445,10 +3653,13 @@
     "fp": 1,
     "stop_price": 1.4149,
     "target_price": 1.6506,
-    "last_price": 1.52,
-    "unrealized_pct": 0.5,
-    "days": 4,
-    "due_today": false
+    "days": 5,
+    "due_today": false,
+    "cost_pct": 0.616,
+    "exit_date": "2026-12-28",
+    "exit_price": 1.56,
+    "exit_reason": "timeout",
+    "ret": 3.16
    },
    {
     "id": "2026-12-21:CCAP.CA",
@@ -3477,9 +3688,9 @@
     "fp": 1,
     "stop_price": 5.4883,
     "target_price": 6.3551,
-    "last_price": 5.88,
-    "unrealized_pct": 0.54,
-    "days": 4,
+    "last_price": 5.82,
+    "unrealized_pct": -0.49,
+    "days": 5,
     "due_today": false
    },
    {
@@ -3492,7 +3703,7 @@
     "gain_pct": 4.34,
     "shares": 79,
     "capital": 10000.0,
-    "status": "open",
+    "status": "loss",
     "at_entry": {
      "conf": null,
      "exp_ret": null,
@@ -3509,10 +3720,13 @@
     "fp": 1,
     "stop_price": 124.0713,
     "target_price": 132.9117,
-    "last_price": 127.61,
-    "unrealized_pct": -0.43,
-    "days": 4,
-    "due_today": false
+    "days": 5,
+    "due_today": false,
+    "cost_pct": 0.608,
+    "exit_date": "2026-12-28",
+    "exit_price": 126.5,
+    "exit_reason": "timeout",
+    "ret": -1.3
    },
    {
     "id": "2026-12-22:MPCO.CA",
@@ -3541,9 +3755,9 @@
     "fp": 1,
     "stop_price": 2.0312,
     "target_price": 2.409,
-    "last_price": 2.17,
-    "unrealized_pct": -1.52,
-    "days": 3,
+    "last_price": 2.14,
+    "unrealized_pct": -2.89,
+    "days": 4,
     "due_today": false
    },
    {
@@ -3573,9 +3787,9 @@
     "fp": 1,
     "stop_price": 10.5095,
     "target_price": 12.0846,
-    "last_price": 11.27,
-    "unrealized_pct": 0.92,
-    "days": 3,
+    "last_price": 11.21,
+    "unrealized_pct": 0.38,
+    "days": 4,
     "due_today": false
    },
    {
@@ -3605,9 +3819,9 @@
     "fp": 1,
     "stop_price": 5.1087,
     "target_price": 5.5306,
-    "last_price": 5.24,
-    "unrealized_pct": -1.12,
-    "days": 3,
+    "last_price": 5.28,
+    "unrealized_pct": -0.36,
+    "days": 4,
     "due_today": false
    },
    {
@@ -3637,9 +3851,9 @@
     "fp": 1,
     "stop_price": 92.5545,
     "target_price": 105.2649,
-    "last_price": 97.13,
-    "unrealized_pct": -0.81,
-    "days": 2,
+    "last_price": 97.54,
+    "unrealized_pct": -0.39,
+    "days": 3,
     "due_today": false
    },
    {
@@ -3669,9 +3883,9 @@
     "fp": 1,
     "stop_price": 34.3008,
     "target_price": 39.4074,
-    "last_price": 35.93,
-    "unrealized_pct": -1.4,
-    "days": 1,
+    "last_price": 35.78,
+    "unrealized_pct": -1.81,
+    "days": 2,
     "due_today": false
    },
    {
@@ -3701,9 +3915,9 @@
     "fp": 1,
     "stop_price": 67.3506,
     "target_price": 75.9688,
-    "last_price": 70.15,
-    "unrealized_pct": -1.22,
-    "days": 1,
+    "last_price": 69.81,
+    "unrealized_pct": -1.7,
+    "days": 2,
     "due_today": false
    },
    {
@@ -3733,9 +3947,9 @@
     "fp": 1,
     "stop_price": 9.7453,
     "target_price": 11.0556,
-    "last_price": 10.2,
-    "unrealized_pct": -0.97,
-    "days": 1,
+    "last_price": 10.15,
+    "unrealized_pct": -1.46,
+    "days": 2,
     "due_today": false
    },
    {
@@ -3765,9 +3979,9 @@
     "fp": 1,
     "stop_price": 5.9559,
     "target_price": 6.9354,
-    "last_price": 6.27,
-    "unrealized_pct": -1.45,
-    "days": 1,
+    "last_price": 6.3,
+    "unrealized_pct": -0.98,
+    "days": 2,
     "due_today": false
    }
   ]
