@@ -924,6 +924,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 bars_ = session_before(dfs, bar_date)
                 rest, notes_ = data.rest_of_market([s_ for s_ in universe.ALL if s_ not in skip], bar_date, bars_, cache_dir)
                 everyone.update(rest)
+                errors += [n_ for n_ in notes_ if "does not fit" in n_][:8]
                 fresh_all.update({k: v for k, v in rest.items() if str(v.index[-1].date()) == bar_date})
                 health["models_pool"] = [len(fresh_all), len(everyone)]
             except Exception as e:  # noqa: BLE001

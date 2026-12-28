@@ -44,3 +44,16 @@ def test_the_same_night_may_be_put_right_before_its_session():
     st = forecast.log({}, "2026-12-28", preds, stamp="m1", on=True)
     st = forecast.log(st, "2026-12-28", preds, stamp="m1", on=False)
     assert [d["on"] for d in st["days"]] == [False]
+
+
+def test_a_price_on_another_scale_stays_out_of_tonight(monkeypatch, tmp_path):
+    """2.79.2: ORAS +943%, SEIGA -98%: the live quote is on another scale than the history, so the stock is not in tonight's pool."""
+    from engine import data
+    idx = pd.date_range(end="2026-12-27", periods=80)
+    hist = {s: pd.DataFrame({"open": 10.0, "high": 10.0, "low": 10.0, "close": 10.0, "volume": 1000.0}, index=idx) for s in ("OK.CA", "UP.CA", "DN.CA")}
+    monkeypatch.setattr(data, "_cache_load", lambda d, s: hist[s])
+    monkeypatch.setattr(data, "tradingview_live", lambda syms, d: {s: {"open": p, "high": p, "low": p, "close": p, "volume": 5000.0} for s, p in (("OK.CA", 11.9), ("UP.CA", 104.3), ("DN.CA", 0.2))})
+    out, notes = data.rest_of_market(list(hist), "2026-12-28", "2026-12-24", str(tmp_path))
+    last = {s: str(f.index[-1].date()) for s, f in out.items()}
+    assert last == {"OK.CA": "2026-12-28", "UP.CA": "2026-12-27", "DN.CA": "2026-12-27"}
+    assert sorted(n.split(":")[0] for n in notes) == ["DN.CA", "UP.CA"]

@@ -252,6 +252,9 @@ def _cache_src(cache_dir, s):
         return None
 
 
+MAX_STEP = 0.30           # the exchange stops a stock at 20% a day
+
+
 def rest_of_market(symbols, day, before, cache_dir, period="2y"):
     """2.69.0: the stocks the page does not follow (the least traded 30%), only so the evening's models rank tonight inside the same
     market they were trained and tested on. day: tonight's session; before: the session before it. A copy that already reaches
@@ -270,7 +273,13 @@ def rest_of_market(symbols, day, before, cache_dir, period="2y"):
     if late:
         d = pd.Timestamp(day).date()
         for s, b in tradingview_live(late, d).items():
-            out[s] = with_live_bar(out[s], d, b)
+            f = with_live_bar(out[s], d, b)
+            # 2.79.2: some names are quoted on another scale there (ORAS +943%, SEIGA -98% in a day). Without tonight's bar the stock is
+            # simply not in tonight's pool, which is right: its price is not known.
+            if len(f) > len(out[s]) and abs(float(f["close"].iloc[-1]) / float(out[s]["close"].iloc[-1]) - 1) > MAX_STEP:
+                notes = [*notes, f"{s}: tonight's price does not fit its history, left out"]
+                continue
+            out[s] = f
     return out, notes
 
 
