@@ -34,7 +34,7 @@ final class LiveTrade {
         StringBuilder b = new StringBuilder();
         JSONArray rows = r.optJSONArray("rows");
         double near = Double.MAX_VALUE;
-        JSONArray three = new JSONArray().put(new JSONArray().put("النهارده").put((v < 0 ? "−" : "+") + DayResult.egp(v)));   // Android 17: up to three numbers, labels of 10 letters at most
+        JSONArray three = new JSONArray().put(new JSONArray().put("النهارده").put(String.format(Locale.US, "%+.1f%%", pct)));   // Android 17: up to three numbers, labels of 10 letters at most, and little room for each: the money is in the title
         String toT = null, toS = null;
         int bar = -1, lines = 0;
         String who = "";
