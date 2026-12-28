@@ -45,14 +45,14 @@ def test_the_evening_models_rank_inside_the_whole_market(monkeypatch, tmp_path):
     full = _frames(12, 80)
     day, before = (str(full["S0.CA"].index[i].date()) for i in (-1, -2))
     cached = {"S0.CA": full["S0.CA"].iloc[:-1], "S1.CA": full["S1.CA"].iloc[:-5]}   # one only lacks tonight, one is old
-    asked = {}
+    asked, near = {}, float(cached["S0.CA"]["close"].iloc[-1]) * 1.05     # 2.79.2: a price that fits its history
     monkeypatch.setattr(data, "_cache_load", lambda d, s, **k: cached.get(s))
     monkeypatch.setattr(data, "fetch_universe", lambda p, per, syms, **k: (asked.update(net=list(syms)) or {s: full[s].iloc[:-1] for s in syms}, None, "", ["n"]))
     monkeypatch.setattr(data, "tradingview_live", lambda syms, d: asked.update(tv=sorted(syms)) or {
-        "S0.CA": {"open": 1.0, "high": 2.0, "low": 1.0, "close": 1.5, "volume": 5.0}})
+        "S0.CA": {"open": near, "high": near, "low": near, "close": near, "volume": 5.0}})
     out, notes = data.rest_of_market(["S0.CA", "S1.CA", "S2.CA"], day, before, str(tmp_path))
     assert asked["net"] == ["S1.CA", "S2.CA"] and asked["tv"] == ["S0.CA", "S1.CA", "S2.CA"] and notes == ["n"]
-    assert str(out["S0.CA"].index[-1].date()) == day and out["S0.CA"]["close"].iloc[-1] == 1.5
+    assert str(out["S0.CA"].index[-1].date()) == day and out["S0.CA"]["close"].iloc[-1] == near
     assert run.session_before(full, day) == before and run.session_before({}, day) == "9999"
     # the list shows only the followed stocks, but each one's place comes from everybody
     seen = {}
