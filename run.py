@@ -1081,6 +1081,18 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                         safejson.dump(lst_, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"longview: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.89.0 المنافس في الظل: a second order of the same names, written down and judged beside the running one. It chooses nothing
+            from engine import world
+            wop = os.path.join(out_dir, "world.json")
+            wm_ = world.load(os.path.join(ROOT, "data", "world_model.json.gz") if out_dir == DOCS else os.path.join(out_dir, "world_model.json.gz"))
+            if wm_:
+                wst_ = world.update(_load_json(wop), bar_date, fresh_all, everyone, (locals().get("fst") or {}).get("days"), wm_,
+                                    ((locals().get("dst") or {}).get("book")), locals().get("fp_") or [])
+                if wst_.get("today"):
+                    with open(wop, "w", encoding="utf-8") as f:
+                        safejson.dump(wst_, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"world: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.77.0 «اسأل فيلدي عن أي سهم»
             aq_ = myfield.ask(bar_date, locals().get("fp_") or [], locals().get("preds_") or [], everyone,
                               think.load(os.path.join(ROOT, "data", "myfield_ask_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_ask_cases.json.gz")),

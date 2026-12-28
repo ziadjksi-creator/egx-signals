@@ -1149,6 +1149,15 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                     longview.save(lp_, lm_, lr_)
         except Exception as e:  # noqa: BLE001
             errors.append(f"longview: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.89.0 المنافس في الظل: the 5-session model taught by Saudi stocks too, once a week. No Saudi price is kept, only the trees
+            from engine import world
+            wp_ = os.path.join(ROOT, "data", "world_model.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs") else os.path.join(out_dir, "world_model.json.gz")
+            if provider == "yahoo" and world.stale(wp_, str(max(f_.index[-1] for f_ in frn.values()).date())):
+                wm_ = world.train(frn, Xn if "Xn" in locals() else None)
+                if wm_:
+                    world.save(wp_, wm_)
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"world: {type(e).__name__}: {str(e)[:80]}")
         fkeep = None
         try:   # 2.62.0 دفتر التوقع: tonight's model for the paper account (engine/book.py), aimed at a price a person can get
             from engine import book
