@@ -34,6 +34,13 @@ A shell cmd statusbar expand-notifications
 sleep 3
 SHOT "$OUT/screen_notifications.png"
 A shell cmd statusbar collapse
+# 2.81.0: the page itself inside the app (the first picture is often taken before the emulator has a network), at the top and scrolled
+A shell am start -S -n "$PKG/.MainActivity" >> "$OUT/start.txt" 2>&1
+sleep 40
+SHOT "$OUT/screen_page.png"
+A shell input swipe 500 1500 500 500 400
+sleep 3
+SHOT "$OUT/screen_scrolled.png"
 A logcat -d > "$OUT/logcat_all.txt"
 grep -E " EGX|AndroidRuntime|FATAL EXCEPTION|Process: $PKG" "$OUT/logcat_all.txt" | tail -160 > "$OUT/logcat.txt" || true
 grep -A3 "FATAL EXCEPTION" "$OUT/logcat_all.txt" | grep -q "Process: $PKG" && CRASH=yes || CRASH=no
