@@ -18,6 +18,12 @@ care = market up but one of the two missing; wait = market down. Written down, t
 backup together: before 2024 go 2.8 / 16, care 2.1 / 22, wait 1.1 / 24; after go 3.6 / 16, care 1.8 / 20 (122 trades only), wait 1.8 / 25.
 So `go` earned its place; care and wait differ only in the big losses. It chose nothing.
 
+Rounds 9 and 10 (2.77.0), any stock instead of the two picks; rules written down on the seen part, 2024-2026 opened once. 15,000 random (night, stock) a
+part: words low / mid / high said 17 / 24 / 30 lost 5%+ in a week; was 16 / 23 / 27 before 2024 and 15 / 20 / 31 after. A stock in the last 30% of the
+forecast is never called low (said 19, was 25). Ranking stocks within a night, strong third minus weak third, net over 10 sessions: the forecast's place
+1.22 (t 3.6) before and 1.46 (t 4.9) after, the thousand's average 0.61 (t 2.4) and 1.59 (t 6.7). So the place names the third and the thousand the risk.
+The strong third itself made only about +0.5% after costs. think.study_ask repeats it every night.
+
 The numbers above are from the first run, on stocks that traded every day of the month; this script counts the thin ones too, so its own
 differ a little and say the same.
 Run: python tools/lab_think.py frames.pkl scores.pkl   (frames: {sym: ohlcv}; scores: a column a model, index date, sym; h5 needed)

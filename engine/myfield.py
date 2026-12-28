@@ -295,6 +295,33 @@ def ponder(st, fp, frames, lib, lab, fall):
     return st
 
 
+def ask(day, fp, nd_preds, frames, lib, lab, fall):
+    """2.77.0 «اسأل فيلدي عن أي سهم»: every ranked stock tonight against its own thousand past cases. For the page, small numbers only.
+    Two things may be said about a stock, both tested on all stocks (think.study_ask): its risk, and the third of the ranking it is in."""
+    from . import faults
+    tst = (lab or {}).get("ask") or {}
+    ranks = {x["s"]: x["rank"] for x in fp or [] if x.get("rank")}
+    if not lib or not tst.get("cuts") or len(ranks) < 20:
+        return None
+    seen = think.tonight(lib, frames, ranks, list(ranks), tst["cuts"])
+    kinds = faults.tag(frames, list(ranks))
+    beat = {p["s"]: p.get("beat") for p in nd_preds or []}
+    px = {x["s"]: x.get("px") for x in fp}
+    out, n = {}, len(ranks)
+    for s, r in ranks.items():
+        t, f = seen.get(s), frames.get(s)
+        if not t or f is None or len(f) < 10:
+            continue
+        place, w = 1 - (r - 1) / n, t["h"]["10"]
+        cost = float(referee.cost_pct(float((f["close"] * f["volume"]).fillna(0).iloc[-20:].median())))
+        out[s] = {"r": r, "px": _num(px.get(s), 4), "z": think.third(place), "k": think.ask_level(t["h"]["5"]["bad"], tst["cuts"], place),
+                  "h": [w["up"], w["bad"], w["avg"], w["lo"], w["hi"]], "w": t["h"]["5"]["bad"], "c": _num(cost, 1),
+                  "kinds": [k for k in kinds.get(s, []) if k in AGAINST or k in FOR]}
+        if beat.get(s) is not None:
+            out[s]["b"] = round(beat[s])
+    return {"date": day, "n": think.N, "of": n, "down": bool(fall), "words": {"con": AGAINST, "pro": FOR}, "test": tst, "s": out} if out else None
+
+
 def _places(fdays):
     """{night: {sym: percentile in the 5-session ranking}} for every night whose whole ranking is still on file."""
     out = {}

@@ -1118,7 +1118,7 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         try:   # 2.74.0 فيلدي بيفكر ألف مرة: the study of how long to keep a pick, and the past cases tonight's pick is compared with
             from engine import think
             sc5 = fkeep[(5, ((fm.get("horizons") or {}).get("5") or {}).get("kind"))]["score"]
-            lab_ = think.study(frn, sc5)
+            lab_ = dict(think.study(frn, sc5), ask=think.study_ask(frn, sc5))
             with open(os.path.join(out_dir, "myfield_lab.json"), "w", encoding="utf-8") as f:
                 safejson.dump(dict(lab_, generated=pd.Timestamp.now("UTC").strftime("%Y-%m-%dT%H:%MZ")), f, ensure_ascii=False, indent=1)
             cp_ = os.path.join(ROOT, "data", "myfield_cases.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs") else os.path.join(out_dir, "myfield_cases.json.gz")
@@ -1126,6 +1126,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 lib_ = think.pack(frn, sc5)
                 if lib_:
                     think.save(lib_, cp_)
+            cq_ = cp_.replace("myfield_cases", "myfield_ask_cases")
+            if think.stale(cq_, lab_["to"], keep=28):   # 2.77.0: the same for every stock, once a month
+                lib_ = think.pack(frn, sc5, floor=0)
+                if lib_:
+                    think.save(lib_, cq_)
         except Exception as e:  # noqa: BLE001
             errors.append(f"think: {type(e).__name__}: {str(e)[:80]}")
         fkeep = None

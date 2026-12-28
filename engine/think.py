@@ -89,17 +89,17 @@ def _pct(score, P):
     return S.where(P["volume"] > 0).rank(axis=1, pct=True)
 
 
-def _cases(P, pct):
+def _cases(P, pct, floor=MIN_PCT):
     T, Y = feats(P, pct), np.stack([outcomes(P, h).to_numpy(float) for h in H], 2)
-    good = (pct.to_numpy(float) >= MIN_PCT) & np.isfinite(T).all(2) & np.isfinite(Y).all(2)
+    good = (pct.to_numpy(float) >= floor) & np.isfinite(T).all(2) & np.isfinite(Y).all(2)
     i, j = np.where(good)
     return T, Y, i, T[i, j].astype(np.float32), Y[i, j].astype(np.float32)
 
 
-def pack(frames, score, seed=7):
-    """The library file: up to LIB cases, a byte a number."""
+def pack(frames, score, seed=7, floor=MIN_PCT):
+    """The library file: up to LIB cases, a byte a number. floor 0: every stock of every night, for `myfield.ask`."""
     P = panels(frames, score.unstack().index)
-    _, _, i, X, Y = _cases(P, _pct(score, P))
+    _, _, i, X, Y = _cases(P, _pct(score, P), floor)
     if len(X) < 5 * N:
         return None
     if len(X) > LIB:
@@ -299,4 +299,62 @@ def study(frames, score, start="2019-01-01"):
             out["honest"][p] = {"n": len(g), "said": [round(float(g[z == k, 2].mean())) if (z == k).any() else None for k in range(3)],
                                 "was": [round(100 * float((g[z == k, 3] <= -5).mean())) if (z == k).any() else None for k in range(3)],
                                 "up_said": round(float(g[:, 4].mean())), "up_was": round(100 * float((g[:, 6] > 0).mean()))}
+    return out
+
+
+# ---------- 2.77.0: any stock, not only the picks ----------
+ASK_WEAK = 0.3            # the last 30% of the forecast is never called low risk (seen part: said 19 of 100, was 25)
+
+
+def ask_level(bad, cuts, place):
+    """The risk word for any stock. place: 1 the forecast's first, 0 its last."""
+    k = level(bad, cuts)
+    return "mid" if k == "low" and place < ASK_WEAK else k
+
+
+def third(place):
+    """0 the weak third of tonight's ranking, 1 the middle, 2 the strong one."""
+    return 2 if place > 2 / 3 else 1 if place > 1 / 3 else 0
+
+
+def study_ask(frames, score, start="2019-01-01", step=12, seed=5):
+    """Are the two things said about any stock true? All ranked stocks of every `step`th night, each against the past known that night.
+    risk: said and real share that lost 5% or more in 5 sessions, per word. third: net % after 10 sessions per third of the ranking."""
+    P = panels(frames, score.unstack().index)
+    idx, pct = P["close"].index, _pct(score, P)
+    days = idx.values.astype("datetime64[D]").astype(np.int64)
+    seen, sealed = referee.parts(days)
+    late = np.asarray(idx >= pd.Timestamp(start))
+    _, _, i, X, L = _cases(P, pct, 0)
+    pc, rng, rows = pct.to_numpy(float), np.random.default_rng(seed), []
+    Tn, Yn = feats(P, pct), np.stack([outcomes(P, h).to_numpy(float) for h in H], 2)
+    for t in np.where(late)[0][::step]:
+        e = np.searchsorted(i, t - max(H) - EMBARGO)
+        k = np.where(np.isfinite(Tn[t]).all(1) & np.isfinite(Yn[t]).all(1) & np.isfinite(pc[t]))[0]
+        if e < 5 * N or len(k) < 30:
+            continue
+        b = np.sort(rng.choice(e, min(e, LIB), replace=False))
+        XX, LL = X[b], L[b]
+        rk = pd.Series(pc[t, k]).rank(pct=True).to_numpy()
+        rows += [(t, rk[n], 100 * float((LL[near(XX, Tn[t, s])][:, 0] <= -5).mean()), Yn[t, s, 0] <= -5, Yn[t, s, 1]) for n, s in enumerate(k)]
+    if len(rows) < 1000:
+        return None
+    o = np.array(rows, float)
+    parts = {"seen": seen[o[:, 0].astype(int)], "sealed": sealed[o[:, 0].astype(int)]}
+    if not parts["seen"].any():
+        return None
+    cuts = [round(float(c), 1) for c in np.percentile(o[parts["seen"], 2], [33.3, 66.7])]
+    word = np.array([("low", "mid", "high").index(ask_level(b, cuts, p)) for p, b in o[:, 1:3]])
+    tri = np.array([third(p) for p in o[:, 1]])
+    out = {"cuts": cuts, "n": len(o)}
+    for p, m in parts.items():
+        if m.sum() < 500:
+            out[p] = None
+            continue
+        d = pd.DataFrame({"b": (o[m, 0] // HMAX).astype(int), "z": tri[m], "y": o[m, 4]}).groupby(["b", "z"]).y.mean().unstack()
+        w = (d[2] - d[0]).dropna()
+        out[p] = {"n": int(m.sum()), "said": [round(float(o[m & (word == k), 2].mean())) if (m & (word == k)).any() else None for k in range(3)],
+                  "was": [round(100 * float(o[m & (word == k), 3].mean())) if (m & (word == k)).any() else None for k in range(3)],
+                  "net": [round(float(o[m & (tri == k), 4].mean()), 1) for k in range(3)],
+                  "diff": round(float(w.mean()), 1), "t": round(float(w.mean() / w.std() * len(w) ** 0.5), 1) if len(w) > 2 and w.std() > 0 else None}
     return out

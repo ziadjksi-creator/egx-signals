@@ -1052,6 +1052,15 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 safejson.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"myfield: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.77.0 «اسأل فيلدي عن أي سهم»
+            aq_ = myfield.ask(bar_date, locals().get("fp_") or [], locals().get("preds_") or [], everyone,
+                              think.load(os.path.join(ROOT, "data", "myfield_ask_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_ask_cases.json.gz")),
+                              _load_json(os.path.join(out_dir, "myfield_lab.json")), myfield.falling(everyone))
+            if aq_:
+                with open(os.path.join(out_dir, "myfield_ask.json"), "w", encoding="utf-8") as f:
+                    safejson.dump(aq_, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"myfield ask: {type(e).__name__}: {str(e)[:80]}")
         try:   # ideas Shady found and Shadia cleared (level 3+): followed forward on paper in their own book
             pipe = (_load_json(os.path.join(out_dir, "employee.json")) or {}).get("pipeline") or []
             mk = scout["market"]
