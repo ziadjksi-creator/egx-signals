@@ -1057,6 +1057,11 @@ header{transition:border-color .2s,background .3s}html:not(.scrolled) .skyon hea
 .duy h5{margin:16px 0 2px;font-size:14px;color:var(--m2);font-weight:600}.dul{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);position:relative}.dulh{display:flex;align-items:center;gap:8px;min-width:0}.dul>small{font-size:12px;grid-column:1}.duln{grid-column:2;grid-row:1/3;display:grid;justify-items:end}.duln b{font-size:17px}.duln small{font-size:11px}
 .dulp{grid-column:1/-1;height:3px;border-radius:3px;background:var(--line);margin-top:7px;overflow:hidden}.dulp i{display:block;height:100%;border-radius:3px;background:var(--au)}
 .duf>summary{cursor:pointer;font-size:14px;font-weight:700;min-height:28px}.duf div{font-size:13px;line-height:1.9}.duf p{margin:8px 0 0}
+.dugo{margin:8px 0 0;padding:12px 14px;border-radius:16px;border:1px solid var(--line2);background:var(--s2);font-size:14px;line-height:1.8}.dugo.no{border-color:rgba(255,107,97,.5);background:rgba(255,107,97,.1);font-weight:600}.durd{display:grid;gap:2px;margin:10px 0 0;padding:11px 13px;border-radius:14px;border:1px solid rgba(230,182,92,.5);background:rgba(230,182,92,.1);color:var(--tx);text-decoration:none;text-align:start}.durd b{font-size:14px;color:#e6b65c}.durd small{font-size:12px;color:var(--m2);line-height:1.7}.dudv{font-size:12px;line-height:1.8;margin:10px 0 0}
+.duq,.dum{padding:16px;margin-bottom:12px;border-radius:26px}.duq{border-color:rgba(230,182,92,.55)}.duq h4,.dum h4{margin:0 0 4px;font-size:17px}.duq p{margin:4px 0;font-size:14px;line-height:1.8}.dum>p{font-size:13px;line-height:1.8;margin:0}.dum>.dun{font-size:12px;margin-top:12px}
+.duam{display:grid;grid-template-columns:1fr 120px;gap:10px;align-items:center;margin:12px 0;font-size:14px}.duam input{width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--s2);color:var(--tx);font:inherit;direction:ltr;text-align:center}
+.dums{display:grid;gap:8px}.dums>span{display:flex;justify-content:flex-start;align-items:baseline;gap:5px;font-size:14px;border-top:1px solid var(--line);padding-top:8px}.dums small{font-size:13px;color:var(--m2);margin-inline-end:auto}.dums b{font-size:16px}
+.dupl{display:flex;gap:10px;align-items:flex-start;margin:12px 0 0;padding:11px 13px;border-radius:14px;border:1px solid var(--line2);background:var(--s2);cursor:pointer}.dupl input{width:20px!important;height:20px;min-height:0;margin-top:3px;flex:none;accent-color:var(--au)}.dupl>span{display:grid;gap:2px}.dupl b{font-size:14px}.dupl small{font-size:12px;color:var(--m2);line-height:1.7}
 nav button.gft::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#e6b65c}
 @media(min-width:720px){.duy{max-width:none}.dud{max-width:160px}}
 @media(prefers-reduced-motion:reduce){.dud .v{animation:none}}
@@ -1174,8 +1179,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.84.0", "فيلدي: جربت 8 طرق جديدة للتوقع على السعر اللي تقدر تشتري بيه فعلًا. الترتيب العام بقى أدق بحوالي 10%، بس ولا طريقة غلبت اختيار فيلدي الحالي على سنين 2019-2023، فالاختيار زي ما هو، والتجربة كلها في صندوق «🔬 جربنا نحسّن التوقع»"], ["2.83.0", "🆚 تاب جديد «مقارناتي»: أهم سهمين الليلة جنب بعض، وكل واحد نسبة الثقة فيه كام ومتوقع يقعد كام جلسة، وتحتهم كل اللي فات كسب ولا خسر. ولو واحد فيهم خسر 5% أو أكتر أو اتباع على خسارة، يظهرلك «🎁 تعويض»: السهم اللي بعده في الترتيب، بإشعار بالليل وإشعار قبل ما الجلسة تفتح. وفيلدي اتطور: من ليلة 28 ديسمبر بيمسك السهم طول ما هو في النص الأحسن من التوقع لحد 40 جلسة بدل 15، لأن ده كان أكسب في كل سنة من الـ8. واتصلح: أسماء الأسهم كانت بتركب على الكلام اللي جنبها في التراكر."], ["2.82.0", "🎤 قول أو اكتب: دوس على 🔍 واكتب «اشتريت 20 سهم COMI بـ 125» أو «نبهني لما COMI يوصل 130» أو «رأيك في ENGC»، وهو يجهّزها وانت تراجع وتحفظ. بيسجّل عندك بس، ومش بيبعت أوامر لثاندر. والمربعات بتترتب حسب اللي بتفتحه أكتر، ورقم الثقة بيتقل كل ما كانت أعلى. ومع تطبيق 2.4.0: ويدجت تعمله بنفسك لشاشة موبايلك (من الإعدادات)، وتقولها بصوتك، والصفحة بتمشي مع صباعك وانت راجع."], ["2.81.0", "📲 نسخة تطبيق جديدة 2.3.0 (تتثبّت مرة فوق القديمة): الشاشة بقت كاملة والسما واصلة لآخر الموبايل، و«متابعة لايف»: والجلسة شغالة، إشعار ثابت من غير صوت بيقولك صفقاتك كسبانة أو خسرانة كام وفاضل كام على الهدف والوقف، كل ربع ساعة. تقدر تقفله من طريقة الإشعارات."], ["2.80.0", "✨ شكل جديد: خلاصة الصفحة كلها فوق في مربعات، والمربع الكبير بيتغيّر حسب وقتك (صفقاتك والجلسة شغالة، واختيار فيلدي بالليل). الشريط اللي تحت بقى زجاج بضوء بيمشي مع الصفحة اللي انت فيها، ولونه من لون سما السوق. الأزرار بترد زي الزنبرك وبتغيّر شكلها، ولما تدوس على سهم اسمه بيطير لفوق في صفحته."], ["2.79.2", "🔧 تكملة التصليح: 3 أسهم سعرهم الليلي كان بييجي بمقياس مختلف عن تاريخهم (ORAS وDCCC وSEIGA). السهم اللي سعره مش راكب على تاريخه بقى يتشال من ترتيب الليلة ويتكتب في تقرير البيانات."]];
-const UI_VERSION='2.84.0';
+const CHANGES=[["2.85.0", "🆚 مقارناتي بقت كاملة من الدخول للخروج: لما تسجّل شرا سهم منها، البرنامج بيمشي معاك بنفس خطتها ويرن عليك لما وقت البيع ييجي (قبل كده كان بيقولك تبيع بعد 10 أيام، وده كان غلط). وتحذير لو على السهم خبر لازم تقراه الأول، زي عمومية بتناقش استمرار الشركة. و«كام أحط في الواحد؟» بالجنيه: المتوسط، وأوحش حالة، وتكفي كام صفقة مع بعض. وفرملة بتوقف الترشيح لو نتايجها الحقيقية بقت أوحش من التجربة."],["2.84.0", "فيلدي: جربت 8 طرق جديدة للتوقع على السعر اللي تقدر تشتري بيه فعلًا. الترتيب العام بقى أدق بحوالي 10%، بس ولا طريقة غلبت اختيار فيلدي الحالي على سنين 2019-2023، فالاختيار زي ما هو، والتجربة كلها في صندوق «🔬 جربنا نحسّن التوقع»"], ["2.83.0", "🆚 تاب جديد «مقارناتي»: أهم سهمين الليلة جنب بعض، وكل واحد نسبة الثقة فيه كام ومتوقع يقعد كام جلسة، وتحتهم كل اللي فات كسب ولا خسر. ولو واحد فيهم خسر 5% أو أكتر أو اتباع على خسارة، يظهرلك «🎁 تعويض»: السهم اللي بعده في الترتيب، بإشعار بالليل وإشعار قبل ما الجلسة تفتح. وفيلدي اتطور: من ليلة 28 ديسمبر بيمسك السهم طول ما هو في النص الأحسن من التوقع لحد 40 جلسة بدل 15، لأن ده كان أكسب في كل سنة من الـ8. واتصلح: أسماء الأسهم كانت بتركب على الكلام اللي جنبها في التراكر."], ["2.82.0", "🎤 قول أو اكتب: دوس على 🔍 واكتب «اشتريت 20 سهم COMI بـ 125» أو «نبهني لما COMI يوصل 130» أو «رأيك في ENGC»، وهو يجهّزها وانت تراجع وتحفظ. بيسجّل عندك بس، ومش بيبعت أوامر لثاندر. والمربعات بتترتب حسب اللي بتفتحه أكتر، ورقم الثقة بيتقل كل ما كانت أعلى. ومع تطبيق 2.4.0: ويدجت تعمله بنفسك لشاشة موبايلك (من الإعدادات)، وتقولها بصوتك، والصفحة بتمشي مع صباعك وانت راجع."], ["2.81.0", "📲 نسخة تطبيق جديدة 2.3.0 (تتثبّت مرة فوق القديمة): الشاشة بقت كاملة والسما واصلة لآخر الموبايل، و«متابعة لايف»: والجلسة شغالة، إشعار ثابت من غير صوت بيقولك صفقاتك كسبانة أو خسرانة كام وفاضل كام على الهدف والوقف، كل ربع ساعة. تقدر تقفله من طريقة الإشعارات."], ["2.80.0", "✨ شكل جديد: خلاصة الصفحة كلها فوق في مربعات، والمربع الكبير بيتغيّر حسب وقتك (صفقاتك والجلسة شغالة، واختيار فيلدي بالليل). الشريط اللي تحت بقى زجاج بضوء بيمشي مع الصفحة اللي انت فيها، ولونه من لون سما السوق. الأزرار بترد زي الزنبرك وبتغيّر شكلها، ولما تدوس على سهم اسمه بيطير لفوق في صفحته."], ["2.79.2", "🔧 تكملة التصليح: 3 أسهم سعرهم الليلي كان بييجي بمقياس مختلف عن تاريخهم (ORAS وDCCC وSEIGA). السهم اللي سعره مش راكب على تاريخه بقى يتشال من ترتيب الليلة ويتكتب في تقرير البيانات."]];
+const UI_VERSION='2.85.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1610,7 +1615,7 @@ function mfCard(x,main){if(!x)return '';const nm=arName(x.s)||name(x.s),now=live
    ${(()=>{/* 2.44.3: the same forecast card as التوقعات (زياد asked for it in فيلدي) */const fx=typeof fcOf==='function'&&fcOf(x.s);if(!fx||!fx.h5||typeof fcRow!=='function')return '';
      return `<div class="fcl mffc">${fcRow(fx,'5',Math.max(4,Math.abs(fx.h5.lo),Math.abs(fx.h5.hi)))}</div>`})()}
    <div class="mfk">${typeof fcOf==='function'&&(fcOf(x.s)||{}).h5?'':`<span><b class="ltr">${L(Math.round(h.up))}%</b>يطلع في 5 جلسات</span>`}${x.beat!=null?`<span><b class="ltr">${L(Math.round(x.beat))}%</b>يسبق السوق بكرة</span>`:''}<span><b class="ltr ${h.drop>20?'dn':''}">${L(Math.round(h.drop))}%</b>نزول كبير</span></div>
-   ${mfDo(x)}
+   ${mfDo(x)}${typeof duRed==='function'?duRed(x.s):''}
    ${mfCases(x)}
    ${mfDay(x.s,MF&&MF.today&&MF.today.date)}
    ${main?mfPlan(h,x.px,K):''}
@@ -1921,14 +1926,14 @@ function rmState(){const B=BOOK;if(!B){bookLoad();return null}const R=B.real,T=B
   if(r&&!hit&&a0>0&&fills().length&&val<=floor){hit=r.hit=cairoParts(new Date()).date;r.sig=sig;rmSet(r)}
   const nx=nextTD(T.date),U=B.rules||{},maxIn=val*R.share/100,slot=maxIn/K,old=DATA&&DATA.bar_date&&T.date<DATA.bar_date;
   const sells=open.map(x=>{const held=Math.max(0,tdBetween(x.start||x.date||nx,nx)-1),p=T.rk[x.sym+'.CA'];
-    const why=hit?'وصلت لخط الخروج':held>=(U.hmax||15)?`عدّى ${U.hmax||15} جلسة`:!T.on&&held>=1?'السوق تحت متوسطه':held>=(U.hmin||5)&&p!=null&&p<(U.out||0.5)?'ترتيبه نزل تحت النص':'';return {x,why,held}}).filter(z=>z.why);
+    const dp=x.plan==='duo'?duPlan(x):null,why=hit?'وصلت لخط الخروج':dp?(dp.sell?dp.why:''):held>=(U.hmax||15)?`عدّى ${U.hmax||15} جلسة`:!T.on&&held>=1?'السوق تحت متوسطه':held>=(U.hmin||5)&&p!=null&&p<(U.out||0.5)?'ترتيبه نزل تحت النص':'';return {x,why,held}}).filter(z=>z.why);
   const kept=open.length-sells.length,inS=sells.reduce((a,z)=>a+z.x.q*pxo(z.x),0);let room=Math.max(0,maxIn-(inv-inS)),free=Math.max(0,K-kept);const buys=[];
   const small=r&&a0>0&&R.small&&a0<R.small.min;
   if(r&&!hit&&!small&&T.on&&!old)for(const l of T.lead||[]){if(!free)break;if(open.some(x=>x.sym+'.CA'===l.s))continue;const q=Math.floor(Math.min(slot,room)/l.max);if(q<1||q*l.px<300)continue;buys.push({...l,q});free--;room-=q*l.max}
   return {r,R,T,B,K,c0,res,loan,a0,open,val,inv,floor,hit,maxIn,slot,sells,buys,old,nx,small,lead:new Set((T.lead||[]).map(l=>l.s))}}
 /* what the limits say about one purchase. Nothing here can stop an order on Thndr, so a trade that breaks them is still recorded. */
 function rmCheck(s,v){const S=rmState();if(!S||!S.r)return null;const m=[];if(S.loan>0&&S.a0<=0)m.push('الفلوس كلها سلفة، وحد السلفة في الأسهم صفر.');if(S.hit)m.push('إنت وصلت لخط الخروج النهائي، فمفيش شرا جديد.');
-  if(S.small)m.push(`فلوسك أقل من ${L(num(S.R.small.min))} ج، والعمولة بتاكل الفرق.`);if(!S.T.on)m.push('السوق تحت متوسطه، والقاعدة إن مفيش شرا.');if(!S.lead.has(s))m.push('السهم مش من أوائل الدفتر الليلة.');
+  if(S.small)m.push(`فلوسك أقل من ${L(num(S.R.small.min))} ج، والعمولة بتاكل الفرق.`);if(!S.T.on)m.push('السوق تحت متوسطه، والقاعدة إن مفيش شرا.');if(!S.lead.has(s)&&!(typeof duHas==='function'&&duHas(s)))m.push('السهم مش من أوائل الدفتر الليلة ولا من مقارناتي.');
   if(v>S.slot*1.02)m.push(`أكبر من حد السهم الواحد: ${L(num(S.slot))} ج.`);if(v>0&&S.inv+v>S.maxIn*1.02)m.push(`هتعدّي حد الأسهم كلها: ${L(num(S.maxIn))} ج، ومعاك فيها ${L(num(S.inv))}.`);return m}
 function rmGuard(s,v){const m=rmCheck(s,v);return !m?'':m.length?`<div class="rmg no"><b>⛔ برا قواعد فلوسك</b>${m.map(x=>`<span>${x}</span>`).join('')}</div>`:'<div class="rmg ok"><b>✅ جوه الحدود</b><span>الحدود بتقلل الخسارة، مش بتضمن مكسب.</span></div>'}
 function rmOdds(S){const C=S.R.caps||{},k=S.a0>=20000?'50000':S.a0<3000&&C[2000]?'2000':'5000',D=C[k];if(!D)return '';const e=p=>{const v=S.a0*p/100;return `<b class="ltr ${v>0?'up':v<0?'dn':''}">${(v>0?'+':v<0?'−':'')+num(Math.abs(v))}</b>`};
@@ -2108,7 +2113,7 @@ async function renderDash(){
   el.querySelectorAll('[data-mfasks]').forEach(b=>b.onchange=()=>{store.set('mf_ask',b.value);renderDash()});
   el.querySelectorAll('.mfprev').forEach(d=>d.ontoggle=()=>store.set('mf_prev',d.open?'1':''));
   el.querySelectorAll('.mfhold').forEach(d=>d.ontoggle=()=>store.set(d.classList.contains('mftried')?'mf_tried':'mf_hold',d.open?'1':''));
-  el.querySelectorAll('[data-mfs]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-trk]')||e.target.closest('[data-mfbar]')||e.target.closest('.fcr'))return;buzz();openStock(b.dataset.mfs)});
+  el.querySelectorAll('[data-mfs]').forEach(b=>b.onclick=e=>{if(e.target.closest('[data-trk]')||e.target.closest('[data-mfbar]')||e.target.closest('.durd')||e.target.closest('.fcr'))return;buzz();openStock(b.dataset.mfs)});
   el.querySelectorAll('[data-mfall]').forEach(b=>b.onclick=()=>{buzz();store.set('mf_all',store.get('mf_all','')==='1'?'':'1');renderDash()});
   bindStkTabs(el);
   el.querySelectorAll('[data-go]').forEach(c=>c.onclick=()=>{buzz();goTab(c.dataset.go)})}
@@ -3419,6 +3424,7 @@ function tgtBox(x,px){const h=x.tgh||[],n=tgtNow(x.sym),my=+x.target||0,t0=+x.tg
 function renderReal(){
   const A=fills();try{if(tgtLog(A))store.set('fills',JSON.stringify(A))}catch(e){}
   const open=A.filter(x=>!(x.sell>0)),done=A.filter(x=>x.sell>0),nets=done.map(fillNet);
+  if(open.some(x=>x.plan==='duo')){duLoad();if(!FC&&!renderReal._fc){renderReal._fc=1;loadFC().then(()=>renderReal()).catch(()=>{})}}
   const avg=nets.length?nets.reduce((a,b)=>a+b,0)/nets.length:null,wins=nets.filter(v=>v>0).length;
   const bt=fairNo()?null:BT&&useRec()?BT.at_recommended_capital.system.avg_ret_pct:(BT&&BT.system&&BT.system.avg_ret_pct);   /* 2.69.1: no comparison with a test that lost at a real price */
   const S=sessionInfo(),today=cairoParts(new Date()).date,R=realised();
@@ -3429,18 +3435,18 @@ function renderReal(){
       :`<div class="glass note ok">✅ نتايجك ماشية زي الاختبار أو أحسن (${pc(avg,2)} مقابل ${pc(bt,2)}).</div>`}
   const tracker=open.map(x=>{
     const px=livePrice(x.sym+'.CA',null),dv=fillDiv(x),pnl=px?(px*x.q-x.buy*x.q-orderCost(x.buy*x.q)-orderCost(px*x.q)+dv):null,pp=pnl!=null?pnl/(x.buy*x.q)*100:null;
-    const day=x.start?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
+    const dp=duPlan(x),day=x.start&&!dp?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
     return `<div class="glass pos"><div style="display:flex;justify-content:space-between;align-items:center">
-      <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
+      <div><div class="sym">${esc(x.sym)}</div><div class="m">${x.q} سهم • اشتريت بـ ${L(f(x.buy))}${dp?` • ${dp.k?`الجلسة ${dp.k}`:'بخطة مقارناتي'}`:day?` • يوم ${day} من 10`:day===0?' • العدّ يبدأ من الجلسة الجاية':''}</div></div>
       <div style="text-align:left"><div class="px" data-px="${x.sym}.CA">${px?f(px):'—'}</div><div class="ch ${pnl>0?'up':pnl<0?'dn':''}">${pnl!=null?L(`${pnl>0?'+':''}${num(pnl)} EGP (${(pp>0?'+':'')+pp.toFixed(2)}%)`):''}</div></div></div>
      ${tradeChart(x,px)}${progBar(x,px,day)}
-     ${tgtBox(x,px)}
+     ${dp?'':tgtBox(x,px)}
      ${dv>0?`<div class="m" style="margin-top:4px">💵 قبضت توزيعات حوالي ${L(num(dv))} ج (بعد الضريبة) ومحسوبة في المكسب</div>`:''}
      ${(x.adjnote||[]).map(n=>`<div class="m" style="margin-top:4px">🔁 اتعدّلت: ${esc(n)}. لو مش مطابق لثاندر عدّلها بإيدك.</div>`).join('')}
      ${x.stop&&x.target&&!tradeChart(x,px)?ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1}):''}
      ${x.due?`<div class="m" style="margin-top:-4px">آخر يوم في الخطة: ${esc(x.due)}</div>`:''}
      ${guardBox(x)}
-     ${x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🛡️ اتأكد إنك حاطط أمر بيع عند الوقف ${L(f(x.stop))} في ثاندر.</div>`:''}
+     ${dp&&x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🆘 خط الطوارئ ${L(f(x.stop))}: هنرن عليك عنده. لو عايز حماية وانت بعيد، حط أمر بيع عنده في ثاندر.</div>`:''}${!dp&&x.stop&&!(px&&px<=x.stop)?`<div class="m" style="margin-top:8px">🛡️ اتأكد إنك حاطط أمر بيع عند الوقف ${L(f(x.stop))} في ثاندر.</div>`:''}
      <div class="btns"><button class="btn" data-sell="${x.id}">✅ قفلت الصفقة</button><button class="btn ghost" data-edit="${x.id}">✏️ تعديل</button><button class="btn ghost" data-cancel="${x.id}" style="color:#fda4af">🗑️ مسح</button></div></div>`}).join('');
   $('real').innerHTML=`<div class="glass note">${S.t}</div>${typeof rmCard==='function'?rmCard('mine'):''}${moneyCard('mine')}
    <div class="kpis" style="margin-bottom:10px"><div class="glass kpi"><b>${num(cap())}</b><span>رأس مالك دلوقتي</span></div>
@@ -3467,19 +3473,21 @@ function fillForm(sellId,pre){
     <div class="btns"><button class="btn" id="fok" aria-label="حفظ الصفقة">حفظ</button></div>`
    :`<h3>صفقة يدوي</h3><div class="m" style="margin-bottom:6px">السهم (الكود أو الاسم بالعربي أو الإنجليزي)</div><input id="fy" placeholder="COMI أو التجاري الدولي" autocomplete="off" value="${pre&&pre.sym?esc(pre.sym):''}" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font:inherit;direction:auto"><div id="fyL" class="spl"></div>
     <div class="m" style="margin:12px 0 6px">سعر الشراء</div><input type="number" inputmode="decimal" step="0.001" id="fb" aria-label="سعر الشراء" value="${pre&&pre.buy?f(pre.buy):''}">
-    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" inputmode="numeric" step="1" id="fq" aria-label="الكمية" value="${pre&&pre.q?pre.q:''}">
+    <div class="m" style="margin:12px 0 6px">الكمية</div><input type="number" inputmode="numeric" step="1" id="fq" aria-label="الكمية" value="${pre&&pre.q?pre.q:pre&&pre.amt>0&&pre.buy>0?Math.floor(pre.amt/pre.buy)||'':''}"><div class="m" id="fsum" style="font-size:12px;margin-top:4px"></div><div id="fduo"></div>
     <div class="m" style="margin:12px 0 6px">سعر البيع (سيبه فاضي لو لسه شغالة)</div><input type="number" inputmode="decimal" step="0.001" id="fs2" aria-label="سعر البيع"><div id="rmg"></div>
     <div class="btns"><button class="btn" id="fok" aria-label="حفظ الصفقة">حفظ</button></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   if(!x)symPicker($('fy'),$('fyL'),s=>{const q=Q(s),S=SK(s),px=q&&q.price?q.price:S&&S.c;if(px)$('fb').value=f(px);gd()});
-  const gd=()=>{const el=$('rmg');if(!el||typeof rmGuard!=='function')return;const rs=resolveSym(($('fy').value||'').trim()),q=parseInt($('fq').value),b=parseFloat($('fb').value),sv=parseFloat($('fs2').value);el.innerHTML=rs&&!(sv>0)?rmGuard(tk(rs)+'.CA',b>0&&q>0?b*q:0):''};
+  const gd=()=>{const el=$('rmg');if(!el||typeof rmGuard!=='function')return;const rs=resolveSym(($('fy').value||'').trim()),q=parseInt($('fq').value),b=parseFloat($('fb').value),sv=parseFloat($('fs2').value);el.innerHTML=rs&&!(sv>0)?rmGuard(tk(rs)+'.CA',b>0&&q>0?b*q:0):'';
+    const v=b>0&&q>0?b*q:0,sm=$('fsum'),fd=$('fduo');if(sm)sm.innerHTML=v?`المبلغ ${L(num(v))} ج، والعمولة رايح جاي ${L(num(2*orderCost(v)))} ج`:'';
+    if(fd){const du=!!rs&&!(sv>0)&&duHas(rs),on=$('fpl')?$('fpl').checked:true;fd.innerHTML=du?`${duRed(tk(rs)+'.CA')}<label class="dupl"><input type="checkbox" id="fpl" ${on?'checked':''}><span><b>امشي فيها بخطة مقارناتي</b><small>هنبهك تبيع لما يخرج من النص الأحسن في التوقع (بعد 5 جلسات على الأقل و40 بالكتير). وخط طوارئ عند ${b>0?L(f(b*.85)):'−15%'}: بيرن ومش بيبيع لوحده.</small></span></label>`:''}};
   if(!x)['fy','fb','fq','fs2'].forEach(i=>$(i).addEventListener('input',gd));
   $('fok').onclick=()=>{const A=fills(),today=cairoParts(new Date()).date;
     if(x){const v=parseFloat($('fs').value);if(!(v>0))return toast('اكتب سعر البيع');const y=A.find(z=>z.id===x.id);y.sell=v;y.sold=today}
     else{const raw=($('fy').value||'').trim(),rs=resolveSym(raw),sym=rs?tk(rs):'',b=parseFloat($('fb').value),q=parseInt($('fq').value),sv=parseFloat($('fs2').value);
       if(!raw)return toast('اكتب اسم السهم');if(!sym){$('fy').dispatchEvent(new Event('input'));return toast('اختار السهم من القايمة تحت الخانة')}
       if(!(b>0)||!(q>0))return toast('كمّل السعر والكمية');
-      A.push(Object.assign({id:String(Date.now()),sym,buy:b,q,date:today,start:today,due:addTD(today,9)},sv>0?{sell:sv,sold:today}:{}))}
+      A.push(Object.assign({id:String(Date.now()),sym,buy:b,q,date:today,start:today},$('fpl')&&$('fpl').checked&&!(sv>0)?{plan:'duo',stop:+(b*.85).toFixed(3)}:{due:addTD(today,9)},sv>0?{sell:sv,sold:today}:{}))}
     saveFills(A);closeSheet();renderReal();renderOps();toast('اتحفظت ✓')};
 }
 
@@ -4687,14 +4695,15 @@ function editTrade(id){const x=fills().find(y=>y.id===id);if(!x)return;
     <div class="full"><label for="et_sym">السهم</label><input class="inp" id="et_sym" value="${esc(x.sym)}" style="direction:ltr;text-transform:uppercase"></div>
     ${I('buy','سعر الشراء',x.buy,'0.001')}${I('q','الكمية',x.q,'1')}${I('stop','الوقف',x.stop,'0.001')}${I('target','الهدف',x.target,'0.001')}
     ${I('start','تاريخ الشراء',x.start||x.date,'','date')}${I('due','آخر يوم في الخطة',x.due,'','date')}
-    ${I('sell','سعر البيع (فاضي لو لسه شغالة)',x.sell,'0.001')}${I('sold','تاريخ البيع',x.sold,'','date')}</div>
+    ${I('sell','سعر البيع (فاضي لو لسه شغالة)',x.sell,'0.001')}${I('sold','تاريخ البيع',x.sold,'','date')}
+    <label class="dupl full"><input type="checkbox" id="et_plan" ${x.plan==='duo'?'checked':''}><span><b>الخروج بخطة مقارناتي</b><small>من غير آخر يوم: بنبهك لما يخرج من النص الأحسن في التوقع.</small></span></label></div>
    <div class="btns"><button class="btn" id="etOk">حفظ التعديل</button><button class="btn ghost" id="etDel" style="color:#f0a3a5">🗑️ امسح الصفقة</button></div>`;
   $('sbg').classList.add('on');$('sheet').classList.add('on');
   $('etOk').onclick=()=>{const A=fills(),y=A.find(z=>z.id===id),g=k=>$('et_'+k).value;
     const buy=parseFloat(g('buy')),q=parseInt(g('q'));if(!(buy>0)||!(q>0))return toast('السعر والكمية لازم يكونوا أكبر من صفر');
     y.sym=(g('sym')||y.sym).trim().toUpperCase().replace('.CA','');y.buy=buy;y.q=q;
     const st=parseFloat(g('stop')),tg=parseFloat(g('target'));y.stop=st>0?st:undefined;y.target=tg>0?tg:undefined;
-    if(g('start'))y.start=g('start');if(g('due')){y.due=g('due');y.due_ms=dueMs(y.due)}
+    if(g('start'))y.start=g('start');const pd=$('et_plan')&&$('et_plan').checked;if(pd){y.plan='duo';delete y.due;delete y.due_ms}else{delete y.plan}if(!pd&&g('due')){y.due=g('due');y.due_ms=dueMs(y.due)}
     const sv=parseFloat(g('sell'));if(sv>0){y.sell=sv;y.sold=g('sold')||y.sold||cairoParts(new Date()).date}else{delete y.sell;delete y.sold}
     if(!(y.plan_entry>0)){y.plan_entry=buy;y.plan_stop=y.stop;y.plan_target=y.target;y.plan_max=buy;y.plan_manual=1}
     saveFills(A);closeSheet();renderReal();renderOps();buzz();toast('اتعدّلت ✓')};
@@ -4828,7 +4837,7 @@ function gRow(day,ret){const G=BT&&BT.guardian;if(!G||!G.rows||Math.abs(ret)>10)
   return G.rows.find(r=>day>=r.d0&&day<=r.d1&&ret>=r.r0&&ret<r.r1)||null}
 function tradeState(x){/* live state of one of my trades */
   const px=livePrice(x.sym+'.CA',null),today=cairoParts(new Date()).date;
-  const day=x.start?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
+  const day=x.start&&x.plan!=='duo'?Math.max(0,Math.min(10,tdBetween(x.start,today))):null;
   const gross=px?(px/x.buy-1)*100:null,net=px?openEGP(x,px):null,netPct=px?net/(x.buy*x.q)*100:null;
   if(px&&(!x.peak||px>x.peak)){x.peak=px;const A=fills(),y=A.find(z=>z.id===x.id);if(y){y.peak=px;store.set('fills',JSON.stringify(A))}}
   const peakPct=x.peak?(x.peak/x.buy-1)*100:null;
@@ -4844,7 +4853,7 @@ function tradeState(x){/* live state of one of my trades */
   if(x.due&&today>x.due)W.push(['bad',`⌛ آخر يوم في الخطة عدّى (${esc(fcDate(x.due))}): الخطة بتقول بيعها في أول جلسة.`]);
   else if(x.due&&today===x.due)W.push(['warn',`⏰ النهارده آخر يوم في الخطة: بيع قبل ${closeTxt(x.due)} بتوقيت مصر (${localT(cairoMs(x.due,...closeHM(x.due)))} عندك).`]);
   const S=SK(x.sym);if(S&&(S.tr??0)<-0.5)W.push(['info',`📉 التقييم الفني للسهم بقى "${RLAB(S.tr)[0]}".`]);
-  if(DATA&&DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed)W.push(['info','🌧️ '+GR()+' دلوقتي. الوقف هو حمايتك.']);
+  if(x.plan!=='duo'&&DATA&&DATA.agents&&DATA.agents.executive&&DATA.agents.executive.gate_closed)W.push(['info','🌧️ '+GR()+' دلوقتي. الوقف هو حمايتك.']);
   return {px,day,gross,net,netPct,peakPct,W,H:(day&&gross!=null)?gRow(Math.min(Math.max(day,1),10),gross):null}}
 /* 2.69.1: +1 = from this state the test's trades went on to gain, -1 = to lose, 0 = nothing steady (few trades, or small) */
 function gSide(H){return !H||H.more_t==null||Math.abs(H.more_t)<2||Math.abs(H.more_pct)<0.3?0:H.more_pct>0?1:-1}
@@ -4852,18 +4861,19 @@ function histLine(H){if(!H)return '';const g=gSide(H);
   return `<div class="note" style="margin:8px 0 0;font-size:13px;line-height:1.8">📚 في الاختبار، <b>${num(H.n)}</b> مرة صفقات النظام كانت في نفس حالتك (${esc(H.day)}، ${esc(H.state)}): خلصت في المتوسط عند ${pc(H.final_avg_pct,2)}، و${L(H.final_win_pct+'%')} منها كسبت، و${L(H.stop_pct+'%')} ضربت الوقف.
    ${g>0?`<b>الصفقات دي كملت من النقطة دي ${pc(H.more_pct,2)} في المتوسط لحد ما قفلت.</b>`:g<0?`<b>الصفقات دي كملت من النقطة دي ${pc(H.more_pct,2)} في المتوسط لحد ما قفلت.</b>`:'مفيش فرق ثابت بين اللي باع من النقطة دي واللي كمل الخطة.'}</div>`}
 function guardBox(x){const T=tradeState(x);
-  return `${T.W.map(([k,t])=>`<div class="glass note ${k==='info'?'':k}" style="margin:8px 0 0">${t}</div>`).join('')}${histLine(T.H)}
+  return `${duGuard(x)}${T.W.map(([k,t])=>`<div class="glass note ${k==='info'?'':k}" style="margin:8px 0 0">${t}</div>`).join('')}${histLine(T.H)}
    ${T.px?`<button class="btn ghost" data-sellchk="${x.id}" style="width:100%;margin-top:8px">🤔 عايز أبيع دلوقتي؟</button>`:''}`}
 function sellCheck(id){const x=fills().find(y=>y.id===id);if(!x)return;const T=tradeState(x),S=SK(x.sym),H=T.H;
-  let v,cls;
-  if(x.stop&&T.px<=x.stop){v='اخرج: السعر عند الوقف أو تحته. الخطة اتعملت للحظة دي بالظبط.';cls='bad'}
+  let v,cls;const dp=duPlan(x);
+  if(dp&&!(x.stop&&T.px<=x.stop)){v=dp.sell?`أيوه، الجلسة الجاية: ${dp.why}.`:'الخطة بتقول امسكه: لسه في النص الأحسن من التوقع. البيع بدري عشان نزل كام يوم قلل المكسب في التجربة.';cls=dp.sell?'bad':'ok'}
+  else if(x.stop&&T.px<=x.stop){v='اخرج: السعر عند الوقف أو تحته. الخطة اتعملت للحظة دي بالظبط.';cls='bad'}
   else if(x.target&&T.px>=x.target){v='خد مكسبك: السعر وصل الهدف.';cls='ok'}
   else if(x.due&&cairoParts(new Date()).date>x.due){v='الخطة خلصت: آخر يوم فيها عدّى، وقاعدتها البيع في أول جلسة.';cls='bad'}
   else if(gSide(H)>0){v=`صفقات الاختبار اللي كانت في نفس حالتك كملت ${pc(H.more_pct,2)} في المتوسط لحد ما قفلت، فالخطة تستاهل تكمل: الوقف والهدف وآخر يوم.`;cls='ok'}
   else if(gSide(H)<0){v=`صفقات الاختبار اللي كانت في نفس حالتك نزلت ${pc(H.more_pct,2)} في المتوسط لحد ما قفلت، فالبيع بدري مش غلط.`;cls='warn'}
   else{v='الاختبار مش بيفرّق بين البيع دلوقتي وإنك تكمل. اللي يفرق إنك تلتزم بالخطة اللي حطيتها: الوقف والهدف وآخر يوم.';cls=''}
   $('sheet-c').innerHTML=`<h3>🤔 أبيع ${esc(x.sym)} دلوقتي؟</h3>
-   <div class="big3"><div><b class="${T.net>0?'up':T.net<0?'dn':''}">${T.net!=null?(T.net>0?'+':'')+num(T.net):'—'}</b><span>لو بعت دلوقتي (ج، صافي)</span></div><div><b>${T.day??'—'}</b><span>يوم من 10</span></div><div><b>${T.peakPct!=null?pc(T.peakPct,1):'—'}</b><span>أحسن نقطة وصلها</span></div></div>
+   <div class="big3"><div><b class="${T.net>0?'up':T.net<0?'dn':''}">${T.net!=null?(T.net>0?'+':'')+num(T.net):'—'}</b><span>لو بعت دلوقتي (ج، صافي)</span></div><div><b>${dp?dp.k||'—':T.day??'—'}</b><span>${dp?'جلسة':'يوم من 10'}</span></div><div><b>${T.peakPct!=null?pc(T.peakPct,1):'—'}</b><span>أحسن نقطة وصلها</span></div></div>
    <div class="glass note ${cls}" style="margin:0">${v}</div>${histLine(H)}
    <h3>الخطة</h3>${ladder({symbol:x.sym+'.CA',entry:x.buy,entry_max:x.buy,stop:x.stop,target:x.target,bought:1})}
    ${S?`<h3>السهم دلوقتي</h3><div class="row"><span>التقييم الفني</span><b>${(RLAB(S.tr)||['—'])[0]}</b></div>${S.rsi!=null?`<div class="row"><span>مؤشر القوة النسبية</span><b class="ltr">${S.rsi}</b></div>`:''}${S.sup?`<div class="row"><span>أقرب دعم</span><b class="ltr">${f(S.sup)}</b></div>`:''}${S.res?`<div class="row"><span>أقرب مقاومة</span><b class="ltr">${f(S.res)}</b></div>`:''}`:''}
@@ -5307,7 +5317,7 @@ async function bootCache(offline){if(DATA)return false;
 /* 2.20.0: the daily lists (تنبؤ، التوقعات، توقع بكرة، المكتب) were read once per page life: the Android app keeps the
    page open for days, so the تنبؤ list stayed on an old night even after a refresh. Now every new signals file or
    refresh asks for them again (an unchanged file is a few hundred bytes) and redraws only what changed. */
-const dayKey=x=>x?[x.tonight&&x.tonight.date,x.book&&x.today?JSON.stringify([x.today,x.record]):'',x.tonight&&x.tonight.model_gen,(x.days||[]).length,JSON.stringify(x.live||null),JSON.stringify(x.summary||null),JSON.stringify((x.days||[]).slice(-1))].join('|'):'';
+const dayKey=x=>x?[x.tonight&&x.tonight.date,x.book&&x.today?JSON.stringify([x.today,x.record,x.flags]):'',x.tonight&&x.tonight.model_gen,(x.days||[]).length,JSON.stringify(x.live||null),JSON.stringify(x.summary||null),JSON.stringify((x.days||[]).slice(-1))].join('|'):'';
 async function refreshDaily(){
   const want=[['forecast.json',FC&&!FC.study_only?FC:null],['jumpcast.json',JC],['nextday.json',ND],['desk.json',DESK],['top10.json',typeof T10!=='undefined'?T10:null],['book.json',BOOK],['duo.json',typeof DUO!=='undefined'?DUO:null]].filter(x=>x[1]);
   if(!want.length)return [];
@@ -5665,7 +5675,7 @@ function renderMore(){const el=$('more');if(!el)return;
 let DUO=null,DUL=0;
 const duJ=n=>`${L(n)} ${n>2&&n<11?'جلسات':'جلسة'}`,du3=a=>a.map(x=>L(Math.round(x))).join(' و');
 const DUR={low:['قليل','ok'],mid:['متوسط','mid'],high:['عالي','no']},duBase=()=>{const a=((DUO||{}).lab||{}).any;return a&&a.sealed?a.sealed.up:null};
-function duLoad(){if(Date.now()-DUL<(DUO?300000:20000))return;DUL=Date.now();getJSON('duo.json').then(d=>{if(d&&d.today&&d.book){const was=dayKey(DUO);DUO=d;duDot();if(dayKey(d)!==was&&CURV==='duo')renderDuo()}}).catch(()=>{})}
+function duLoad(){if(Date.now()-DUL<(DUO?300000:20000))return;DUL=Date.now();getJSON('duo.json').then(d=>{if(d&&d.today&&d.book){const was=dayKey(DUO);DUO=d;duDot();if(dayKey(d)!==was){if(CURV==='duo')renderDuo();else if(CURV==='mine'&&fills().some(x=>x.plan==='duo'))renderReal()}}}).catch(()=>{})}
 /* the dial: how many of 100 like it ended in profit after costs; the notch is any ordinary stock */
 function duDial(c,b){const P=(v,r)=>{const a=Math.PI*(1-v/100);return (50+r*Math.cos(a)).toFixed(1)+' '+(50-r*Math.sin(a)).toFixed(1)},v=Math.max(0,Math.min(100,c||0));
   return `<svg class="dud" viewBox="0 0 100 60" role="img" aria-label="ثقة ${c}%${b!=null?`، والسهم العادي ${b}%`:''}"><path d="M${P(0,40)}A40 40 0 0 1 ${P(100,40)}" class="t"/><path d="M${P(0,40)}A40 40 0 0 1 ${P(v,40)}" class="v" pathLength="1"/>${b!=null?`<path d="M${P(b,33)}L${P(b,47)}" class="n"/>`:''}<text x="50" y="50" text-anchor="middle">${c}%</text></svg>`}
@@ -5677,7 +5687,7 @@ function duHead(c,k){const nm=arName(c.s)||name(c.s),b=duBase(),now=livePrice(c.
 function duBoard(T){const [a,b]=T.two,better=(x,y,lo)=>x==null||y==null||x===y?0:(lo?x<y:x>y)?1:2,
    ln=(t,x,y,w)=>`<div class="dur"><span class="${w===1?'w':''}">${x}</span><small>${t}</small><span class="${w===2?'w':''}">${y}</span></div>`,
    g=(c,h)=>c==null?'—':h(c),h5=c=>c.h5||{},R=c=>{const r=DUR[c.risk];return r?`<i class="mfst ${r[1]}">${r[0]}</i>`:'—'},ri={low:0,mid:1,high:2};
-  const st=c=>c.since?`معانا من ${esc(fcShort(c.since))}`:'جديد الليلة',gap=a.conf!=null&&b.conf!=null?Math.abs(a.conf-b.conf):null;
+  const st=c=>c.since?`من ${esc(fcShort(c.since))}`:'جديد الليلة',gap=a.conf!=null&&b.conf!=null?Math.abs(a.conf-b.conf):null;
   return `<section class="glass dub" aria-label="مقارنة ${esc(tk(a.s))} و${esc(tk(b.s))}"><div class="duv">${duHead(a,1)}${duHead(b,2)}</div>
    ${ln('متوقع يقعد',g(a.days,v=>`<b>${L(v)}</b> ${v>2&&v<11?'جلسات':'جلسة'}`),g(b.days,v=>`<b>${L(v)}</b> ${v>2&&v<11?'جلسات':'جلسة'}`),0)}
    ${ln('نص المرات بين',a.d25!=null?L(a.d25+'–'+a.d75):'—',b.d25!=null?L(b.d25+'–'+b.d75):'—',0)}
@@ -5688,9 +5698,38 @@ function duBoard(T){const [a,b]=T.two,better=(x,y,lo)=>x==null||y==null||x===y?0
    ${ln('يسبق السوق بكرة',g(a.beat,v=>L(v+'%')),g(b.beat,v=>L(v+'%')),better(a.beat,b.beat))}
    ${ln('العمولة وفرق السعر',g(a.cost,v=>L(v.toFixed(1)+'%')),g(b.cost,v=>L(v.toFixed(1)+'%')),better(a.cost,b.cost,1))}
    ${ln('الحالة',st(a),st(b),0)}
+   ${[a,b].map(c=>duRed(c.s)).join('')}${[a,b].map(c=>{const d=typeof divNote==='function'?divNote(c.s,c.px):'';return d?`<p class="m dudv"><b>${esc(tk(c.s))}</b> ${d}</p>`:''}).join('')}
    <div class="dubt">${[a,b].map(c=>duBuy(c)).join('')}</div>
-   <p class="m dun">${T.on?'':'<b class="dn">السوق تحت متوسطه، فالاتنين للمتابعة بس.</b> '}الثقة = كام من 100 صفقة شبهها قفلت كسبانة بعد المصاريف${duBase()!=null?`، والعلامة على القوس هي أي سهم عادي (${L(duBase()+'%')})`:''}.${gap!=null&&gap<10?` الفرق بينهم ${L(gap)} بس، وده مش كفاية تختار بيه واحد على التاني.`:''}</p></section>`}
+   <p class="m dun">${T.on?'':`<b class="dn">السوق تحت متوسطه، فالاتنين للمتابعة بس.</b> ${(m=>m&&m.seen&&m.sealed&&m.seen.off&&m.sealed.off?`نفس الاختيار والسوق كده كسب ${L(sgp(m.seen.off.net,1))} للصفقة قبل ${L(2024)} و${L(sgp(m.sealed.off.net,1))} بعدها، ولما السوق فوق متوسطه ${L(sgp(m.seen.on.net,1))} و${L(sgp(m.sealed.on.net,1))}. `:'')((DUO.lab||{}).market)}`}الثقة = كام من 100 صفقة شبهها قفلت كسبانة بعد المصاريف${duBase()!=null?`، والعلامة على القوس هي أي سهم عادي: ${L(duBase()+'%')}`:''}.${gap!=null&&gap<10?` الفرق بينهم ${L(gap)} بس، وده مش كفاية تختار بيه واحد على التاني.`:''}${(x=>x&&x===duSec(b.s)?` خد بالك: الاتنين من قطاع واحد (${esc((typeof SEC_AR!=='undefined'&&SEC_AR[x])||x)}).`:'')(duSec(a.s))}</p></section>`}
+const duSec=s=>(((UNI&&UNI.profiles)||{})[s]||{}).sector||'';
 function duBuy(c){const h=heldOf(c.s).length>0;return `<button class="btn ghost" data-dubuy="${esc(c.s)}" ${h?'disabled':''}>${h?'✓ عندك '+esc(tk(c.s)):'سجّل شرا '+esc(tk(c.s))}</button>`}
+/* 2.85.0 what a person needs before and after buying one of them: a headline to read first, the day to sell, how much, and whether the
+   method still works. Every number is from docs/duo.json `lab` (engine/duo.py study) or from his own trades on this phone. */
+function duRed(s){const x=((DUO||{}).flags||{})[s];return x?`<a class="durd" href="${esc(x.u||'#')}" target="_blank" rel="noopener"><b>⚠️ ${esc(tk(s))}: ${esc(x.w)}</b><small>${esc(x.t)}</small><small>${esc(x.src||'')} • ${typeof agoAr==='function'?agoAr(x.at):''} • اقرا الخبر الأول</small></a>`:''}
+const duHas=s=>{const k=tk(s)+'.CA';return !!(DUO&&DUO.today)&&(allDu().some(c=>c.s===k)||DUO.book.some(b=>b.s===k&&['hold','sell','wait'].includes((b.f||{}).act)))};
+/* a trade he recorded with this exit: the same rule as think.leave, counted from the session he bought in */
+function duPlan(x){if(!x||x.plan!=='duo')return null;const s=tk(x.sym)+'.CA',st=x.start||x.date,D=DUO&&DUO.today&&DUO.today.date,k=D&&st&&D>=st?tdBetween(st,D):0,lim=((DUO||{}).lab||{}).limit||40;
+  const c=D&&FC&&FC.tonight&&FC.tonight.date===D?fcOf(s):null,of=c?fcList().length:0,pl=c&&c.rank&&of?1-(c.rank-1)/of:null,b=DUO?DUO.book.filter(z=>z.s===s&&z.d<st).pop():null,a=b&&(b.f||{}).act;
+  const over=k>=lim,sell=over||a==='sell'||(a==='done'&&b.f.dout>st)||(k>=5&&pl!=null&&pl<.5);return {k,lim,sell,rank:c?c.rank:null,of,days:b&&b.days||null,why:!sell?'':over?`عدّى ${lim} جلسة`:'خرج من النص الأحسن في التوقع'}}
+function duGuard(x){const P=duPlan(x);if(!P)return '';const px=livePrice(tk(x.sym)+'.CA',null),d=((DUO||{}).lab||{}).deep,z=d&&d.sealed;
+  return `${P.sell?`<div class="dugo no">🔔 بيعه الجلسة الجاية: ${P.why}.</div>`:`<div class="dugo">🆚 بخطة مقارناتي: امسكه. ${P.k<5?'أول 5 جلسات مفيش خروج بالترتيب.':P.rank?`ترتيبه ${L(P.rank)} من ${L(P.of)}، لسه في النص الأحسن.`:'ترتيبه الليلة مش متاح.'} هنبهك لما وقته ييجي.</div>`}
+   ${x.stop&&px&&px<=x.stop?`<div class="dugo no">🆘 وصل خط الطوارئ اللي حطيته.${z?` في التجربة ${L(z.back)} من 100 بس من اللي وصلوا هنا رجعوا كسبوا.`:''}</div>`:''}${duRed(tk(x.sym)+'.CA')}`}
+/* one line on top, only when something of his or of the page's is to be sold in the next session */
+function duSell(){const mine=fills().filter(x=>!(x.sell>0)).map(x=>[x,duPlan(x)]).filter(z=>z[1]&&z[1].sell),own=new Set(mine.map(z=>tk(z[0].sym)+'.CA')),B=DUO.book.filter(b=>(b.f||{}).act==='sell'&&!own.has(b.s));if(!mine.length&&!B.length)return '';
+  return `<section class="glass duq"><h4>🔔 بيع الجلسة الجاية</h4>${mine.map(([x,p])=>`<p><b>معاك</b> ${symB(x.sym,1)}: ${p.why}.</p>`).join('')}${B.map(b=>`<p>${symB(b.s,1)} ${L(sgp(b.f.net,1))}: ${b.f.why==='max'?'خلّص أقصى مدة':'خرج من النص الأحسن في التوقع'}. لو كنت شاريه، وقته خلص.</p>`).join('')}</section>`}
+/* how much in each: about a dozen are open together, so one gets the money divided by that, and below ~1,000 a trade the fees win */
+function duMoney(){const l=DUO.lab||{},p=l.pair||{},a=p.seen,b=p.sealed,o=(l.open||{}).sealed;if(!a||!b||a.p5==null||!o)return '';const S=typeof rmState==='function'?rmState():null,set=!!(S&&S.r),loan=typeof recovStop==='function'&&recovStop()==='loan';
+  if(loan)return `<section class="glass dum"><h4>💰 كام أحط في الواحد؟</h4><p class="m">صفر. الفلوس اللي مسجلها فيها سلف، وأسوأ صفقة في التجربة خسرت ${L(Math.round(Math.abs(Math.min(a.worst,b.worst)))+'%')}.</p></section>`;
+  const base=Math.round(set?S.maxIn:cap()),k=base/o.two[1]>=1000?2:base/o.one[1]>=1000?1:0,n=k===1?o.one[1]:o.two[1],sg=Math.floor(base/(k?n:Math.max(1,Math.floor(base/1000)))/50)*50,A=Math.max(100,+store.get('du_amt','')||sg||1000),fee=rtPct(A),adj=rtPct(5000)-fee,e=v=>A*(v+adj)/100,eg=v=>`<b class="ltr ${v>0?'up':'dn'}">${(v>0?'+':'−')+num(Math.abs(v))}</b>`;
+  const N=DUO.book.map(duNet).filter(Boolean),sum=N.reduce((s,x)=>s+e(x.v),0),op=DUO.book.filter(x=>['hold','sell'].includes((x.f||{}).act)).length;
+  return `<section class="glass dum"><h4>💰 كام أحط في الواحد؟</h4><p class="m">${k===2?`بيبقى مفتوح حوالي ${L(o.two[0])} صفقة مع بعض، ولحد ${L(n)}. فـ ${L(num(base))} ج ${set?'(حدك في الأسهم)':''} يعني حوالي ${L(num(sg))} ج للواحد.`
+     :k===1?`${L(num(base))} ج ما تكفيش الاتنين: بيبقى مفتوح لحد ${L(o.two[1])} صفقة مع بعض. خد الأول بس كل ليلة، بحوالي ${L(num(sg))} ج للواحد.`
+     :`${L(num(base))} ج ما تكفيش تمشي وراهم كلهم: بيبقى مفتوح لحد ${L(o.one[1])} صفقة حتى لو خدت الأول بس، وأقل من ${L('1,000')} ج للصفقة العمولة بتاكلها. خد ${L(Math.max(1,Math.floor(base/1000)))} في المرة، ولما واحد يخلص خد اللي بعده.`}</p>
+   <label class="duam"><span>المبلغ في كل صفقة (ج)</span><input id="duamt" type="number" inputmode="numeric" step="100" min="100" value="${A}" aria-label="المبلغ في كل صفقة"></label>
+   <div class="dums"><span><small>متوسط الصفقة</small>${eg(e(Math.min(a.net,b.net)))} لـ ${eg(e(Math.max(a.net,b.net)))}</span><span><small>أوحش مرة من كل ${L(20)}</small>${eg(e(Math.min(a.p5,b.p5)))}</span><span><small>أسوأ صفقة في التجربة</small>${eg(e(Math.min(a.worst,b.worst)))}</span></div>
+   <p class="m dun">بالجنيه بعد المصاريف (${L(fee.toFixed(1)+'%')} عمولة رايح جاي على المبلغ ده). ولو كنت مشيت ورا كل اللي تحت بيه: ${eg(sum)} ج لحد دلوقتي، وكنت هتبقى حاطط ${L(num(op*A))} ج في ${L(op)} صفقة مفتوحة.</p></section>`}
+function duHealth(){const h=(DUO||{}).health;if(!h)return '';if(h.k==='brake')return `<div class="dugo no" style="margin:0 0 12px">🛑 وقف: آخر ${L(h.last)} صفقة خلصت ورا السوق بـ ${L(Math.abs(h.x)+'%')} في المتوسط، وده أوحش من التجربة بأكتر من الحظ. ما تدخلش جديد لحد ما ترجع، والتعويض واقف.</div>`;
+  return h.k==='young'?`لسه بدري نحكم عليها: خلص ${L(h.n)} من ${L(h.need)} صفقة محتاجينها. `:`آخر ${L(h.last)} صفقة خلصت: ${L(sgp(h.x,1))} قدام السوق، والطريقة ماشية زي التجربة. `}
 /* تعويض. With borrowed money it names no stock: a loss is not made up with somebody else's money (2.69.1, the same rule as صفقاتي) */
 function duGift(T){const G=T.gift,g=((DUO.lab||{}).gift||{}).sealed,loan=typeof recovStop==='function'&&recovStop()==='loan';
   const say=g&&g.covers!=null?`في التجربة غطّى الخسارة اللي قبله في ${L(g.covers)} من 100 مرة، وخسر هو كمان في ${L(g.both)}. `:'';
@@ -5700,7 +5739,7 @@ function duGift(T){const G=T.gift,g=((DUO.lab||{}).gift||{}).sealed,loan=typeof 
   if(loan)return `<section class="glass dug"><h4>🎁 تعويض</h4><p class="m">${why}. الفلوس اللي مسجلها فيها سلف، فمش هنرشّح سهم تعوّض بيه: لو خسر هو كمان هتبقى الخسارة من فلوس مش بتاعتك.</p></section>`;
   return `<section class="glass dug on"><h4>🎁 تعويض للجلسة الجاية</h4><p class="m">${why}، فده السهم اللي بعده في الترتيب ومش معانا.</p>
    <div class="dugc">${duHead(G,3)}<div class="dugs"><span><small>متوقع يقعد</small><b>${G.days!=null?duJ(G.days):'—'}</b></span><span><small>متوسط اللي شبهه</small><b>${G.exp!=null?L(sgp(G.exp,1)):'—'}</b></span><span><small>الخطر</small><b>${DUR[G.risk]?DUR[G.risk][0]:'—'}</b></span></div></div>
-   ${duBuy(G)}<p class="m dun">${T.on?'':'<b class="dn">السوق تحت متوسطه، فده للمتابعة بس.</b> '}${say}فهو سهم جديد مش ضمان إن الفلوس ترجع. لو دخلت، بنفس المبلغ مش أكبر.</p></section>`}
+   ${duRed(G.s)}${duBuy(G)}<p class="m dun">${T.on?'':'<b class="dn">السوق تحت متوسطه، فده للمتابعة بس.</b> '}${say}فهو سهم جديد مش ضمان إن الفلوس ترجع. لو دخلت، بنفس المبلغ مش أكبر.</p></section>`}
 function duRow(b){const x=b.f||{},n=duNet(b),done=x.act==='done',a=done?(x.net>0?['كسب','ok']:['خسر','no']):x.act==='sell'?['🔔 بيعه الجلسة الجاية','mid']:x.act==='wait'?['يتشري الجلسة الجاية','']:x.act==='none'?['ما اتداولش','']:null;
   const pr=x.act==='hold'&&b.days?Math.min(100,(x.held+1)/b.days*100):null;
   return `<div class="dul"><div class="dulh">${symB(b.s,1)}${b.role==='gift'?'<span title="تعويض">🎁</span>':''}${a?`<span class="mfst ${a[1]}">${a[0]}</span>`:''}</div>
@@ -5715,19 +5754,22 @@ function duHist(){const B=DUO.book,done=B.filter(b=>(b.f||{}).act==='done').sort
   return `<section class="glass duy"><h4>📒 كل اللي فات</h4><div class="dus"><span><b class="up">${L(up)}</b><small>كسب</small></span><span><b class="dn">${L(done.length-up)}</b><small>خسر</small></span><span><b class="ltr ${av(done)>0?'up':av(done)<0?'dn':''}">${sgp(av(done),1)}</b><small>متوسط اللي خلص</small></span><span><b class="ltr ${av(op)>0?'up':av(op)<0?'dn':''}">${sgp(av(op),1)}</b><small>متوسط المفتوح</small></span></div>
    ${duBars(B)}${list(open,'لسه ماسكينه')}${list(done,'خلص')}
    ${open.length>6||done.length>6?`<button class="lnk" data-duall="1">${all?'أقل':'الكل ('+L(B.length)+')'}</button>`:''}
-   <p class="m dun">بسعر الجلسة اللي بعد الاختيار وبعد العمولة وفرق السعر.${done.length<30?' العدد لسه صغير، والكسبان غالبًا بيخلص أسرع من الخسران، فما تحكمش من أول كام صفقة.':''}${late?' الليالي قبل '+L(28)+' ديسمبر اتحسبت بعدين من ترتيب التوقع اللي كان متسجل في ليلتها قبل الجلسة.':''}${g.done?` التعويضات اللي خلصت: كسب ${L(g.done_up)} من ${L(g.done)}.`:''}</p></section>`}
+   <p class="m dun">${(DUO.health||{}).k==='brake'?'':duHealth()}بسعر الجلسة اللي بعد الاختيار وبعد العمولة وفرق السعر.${done.length<30?' والكسبان غالبًا بيخلص أسرع من الخسران، فما تحكمش من أول كام صفقة.':''}${late?' الليالي قبل '+L(28)+' ديسمبر اتحسبت بعدين من ترتيب التوقع اللي كان متسجل في ليلتها قبل الجلسة.':''}${g.done?` التعويضات اللي خلصت: كسب ${L(g.done_up)} من ${L(g.done)}.`:''}</p></section>`}
 function duProof(){const D=DUO.lab||{},p=D.pair||{},a=p.seen,b=p.sealed,c=(D.conf||{}).sealed,y=(D.sealed_from||'2024').slice(0,4);if(!a||!b)return '';
   return `<details class="glass duf"><summary>🔬 اتجرب إزاي، ونسبة الثقة دي بتصيب قد إيه</summary><div class="m">
    <p><b>السهمين:</b> أول اتنين في ترتيب توقع الخمس جلسات، زي فيلدي. التيم جرّب ${L(13)} طريقة تانية تختار بيهم (الألف حالة، لجنة من ${L(4)} مقاييس، نموذج تاني، قطاع مختلف، الأرخص، الأهدى، والثابت في القمة): ${L(12)} منهم ما كانوش أحسن قبل ${L(y)}، وأحسنهم اتأخر عن دي بعدها.</p>
    <p><b>النتيجة:</b> ${L(num(a.n+b.n))} صفقة. كسبت فلوس ${L(a.up)} من 100 قبل ${L(y)} و${L(b.up)} بعدها، ومتوسط الصفقة بعد المصاريف ${L(sgp(a.net,1))} و${L(sgp(b.net,1))}، يعني فوق السوق ${L(sgp(a.x,1))} و${L(sgp(b.x,1))}. وخسرت 5% أو أكتر في ${L(b.bad)} من 100.</p>
    ${c?`<p><b>الثقة:</b> في السنين اللي ما شافهاش، لما قال ${du3(c.said)} طلع ${du3(c.was)}. يعني الرقم مظبوط في المتوسط، بس ما بيعرفش يقول مين في الاتنين أحسن من التاني.</p>`:''}
-   <p><b>الخروج:</b> بيتراجع كل ليلة. بعد 5 جلسات، أول ما يخرج من النص الأحسن في التوقع يتباع في الجلسة اللي بعدها، وأقصى مدة ${L(D.limit||40)} جلسة.</p><p>تجربة على اللي فات، مش ضمان، ومش نصيحة استثمار. القرار ليك.</p></div></details>`}
+   <p><b>الخروج:</b> بيتراجع كل ليلة. بعد 5 جلسات، أول ما يخرج من النص الأحسن في التوقع يتباع في الجلسة اللي بعدها، وأقصى مدة ${L(D.limit||40)} جلسة.</p>
+   <p><b>وقف الخسارة:</b> جرّبنا ${L(4)} خطوط ثابتة و${L(2)} متحركين، وكلهم زوّدوا النزول الكبير وقللوا المكسب، لأن الأسهم دي بتتختار عشان ترجع. فالحماية هي حجم الصفقة. خط الطوارئ (−${L(15)}%) كلّف ${L('0.1')} لـ ${L('0.25%')} من متوسط الصفقة وقصّر أسوأ خسارة، فهو اختيارك.</p><p>تجربة على اللي فات، مش ضمان، ومش نصيحة استثمار. القرار ليك.</p></div></details>`}
 function duDot(){const b=document.querySelector('nav button[data-v=duo]'),g=DUO&&DUO.today&&DUO.today.gift;if(b)b.classList.toggle('gft',!!g&&store.get('du_seen','')!==DUO.today.date)}
 const fcShort=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString('ar-EG-u-nu-latn',{day:'numeric',month:'long'})}catch(e){return d}};
 function renderDuo(){const el=$('duo');if(!el)return;duLoad();if(!DUO){el.innerHTML='<div class="skel" style="height:420px;border-radius:26px"></div><div class="skel" style="height:120px;border-radius:26px;margin-top:12px"></div>';return}
+  if(!renderDuo._n&&typeof loadNames==='function'){renderDuo._n=1;Promise.resolve(loadNames()).then(()=>{if(CURV==='duo')renderDuo()}).catch(()=>{})}
   const T=DUO.today,nx=nthSess(T.date,1);
-  el.innerHTML=`<p class="m duw">من قفلة ${L(esc(fcDate(T.date)))}، للجلسة الجاية ${L(esc(fcDate(nx)))}</p>${duBoard(T)}${duGift(T)}${duHist()}${duProof()}`;
-  el.querySelectorAll('[data-dubuy]').forEach(b=>b.onclick=()=>{buzz();const s=b.dataset.dubuy;fillForm(null,{sym:tk(s),buy:livePrice(s,(allDu().find(c=>c.s===s)||{}).px)})});
+  el.innerHTML=`<p class="m duw">من قفلة ${L(esc(fcDate(T.date)))}، للجلسة الجاية ${L(esc(fcDate(nx)))}</p>${(DUO.health||{}).k==='brake'?duHealth():''}${duSell()}${duBoard(T)}${duGift(T)}${duMoney()}${duHist()}${duProof()}`;
+  const am=$('duamt');if(am)am.onchange=()=>{const v=Math.round(+am.value);store.set('du_amt',v>=100?String(v):'');renderDuo()};
+  el.querySelectorAll('[data-dubuy]').forEach(b=>b.onclick=()=>{buzz();const s=b.dataset.dubuy;fillForm(null,{sym:tk(s),buy:livePrice(s,(allDu().find(c=>c.s===s)||{}).px),amt:+store.get('du_amt','')||null})});
   const m=el.querySelector('[data-duall]');if(m)m.onclick=()=>{buzz();store.set('du_all',store.get('du_all','')==='1'?'':'1');renderDuo()};
   if(CURV==='duo'){store.set('du_seen',T.date);duDot()}}
 const allDu=()=>{const t=(DUO||{}).today||{};return [...(t.two||[]),t.gift].filter(Boolean)};

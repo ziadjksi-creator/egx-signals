@@ -16,7 +16,12 @@ How sure: a logistic on six numbers. Right on average on the sealed part, no use
 thousand said 7 too few. How long: the thousand's average, thirds in the right order in both parts.
 «تعويض»: an ordinary pick. It covered the loss before it in 28 of 100 and lost as well in 49, so the page says that and never "win it back".
 
-duo.study repeats the numbers of the page every night; this script repeats the two choices.
+Round S (2.85.0), the way out, 40 sessions, seen part: no stop +2.0% a trade, 9.9 of 100 lost 10%+, worst -39%. A stop seen at a close and sold in the
+next session, 7 / 10 / 15 / 20% under the cost: +1.3 / +1.4 / +1.8 / +1.9%, 11.5 / 14.3 / 12.0 / 10.6 of 100, worst -30 to -34%. 10 / 15% under the best
+close: +1.6 / +1.8%, 12.7 / 11.5. Sold when the market falls under its average: +0.9%, nothing over the market. None ships. After 2024 none +4.1%,
+10%: +3.6%, 15%: +4.0%. Bought only while the market is over its average: +2.9 against +2.0 before, +4.4 against +4.1 after. Kept, as it was.
+
+duo.study repeats the numbers of the page every night; this script repeats the choices.
 Run: python tools/lab_duo.py frames.pkl scores.pkl
 """
 import pickle
@@ -53,8 +58,15 @@ def main(frames_path, scores_path):
         z = np.where(free & np.isfinite(z), z, -9)
         return [[int(s) for s in np.argsort(-z[t], kind="stable")[:20] if z[t, s] > -9] for t in range(T)]
 
-    def show(name, names, most):
+    def show(name, names, most, stop=None):
         net, held, sale = think.kept(P, pct, most)
+        for t in range(T if stop else 0):      # a stop: the first close that far under the cost, sold at the next session's average
+            for s in names[t][:2]:
+                e = sale[t, s]
+                d = next((d for d in range(t + 2, e - 1) if (C[d, s] / A[t + 1, s] - 1) * 100 - cost[t, s] <= -stop), None) if e > 0 else None
+                x = next((x for x in range(d + 1, e) if A[x, s] > 0), None) if d else None
+                if x:
+                    net[t, s], held[t, s], sale[t, s] = (A[x, s] / A[t + 1, s] - 1) * 100 - cost[t, s], x - t - 1, x
         for p, m in (("2019-2023", seen & use), ("2024-2026", sealed & use)):
             rows, _ = duo.walk(names, C, A, cost, net, sale, np.where(m)[0], gifts=False)
             o = np.array([(t, net[t, s], net[t, s] - (mkt[sale[t, s]] / mkt[t + 1] - 1) * 100, held[t, s]) for t, s in rows if np.isfinite(net[t, s])])
@@ -66,6 +78,8 @@ def main(frames_path, scores_path):
         show(f"mean place of {k} nights, 15 at most", order(pct.rolling(k, min_periods=k).mean().to_numpy(float)) if k > 1 else plain, 15)
     for most in (10, 12, 15, 20, 25, 30, 40):
         show(f"first two, {most} at most", plain, most)
+    for stop in (7, 10, 15, 20):
+        show(f"first two, 40 at most, stop {stop}%", plain, 40, stop)
 
 
 if __name__ == "__main__":

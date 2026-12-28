@@ -13,6 +13,15 @@ What the page may say, and where it comes from (tools/lab_duo.py, 28 Dec 2026; c
   It is an ordinary pick. It covered the loss it followed in 28 of 100 cases, and after a losing trade it lost too in 49, so the page never
   calls it a way to win the money back. One a night, for the worst of that night's losers; a gift that fails brings no other gift.
 
+2.85.0, the way out and the size (tools/lab_duo.py, round S):
+* no stop helped. 7, 10, 15 and 20% under the cost and 10 and 15% under the best close all added falls of 10% and cut the average, because these
+  names are picked to come back. So the exit is the ranking, and the protection is the size. A line 15% under the cost cost 0.1-0.25% a trade
+  and shortened the very worst one: it is offered as an emergency line, and called that;
+* bought while the market is under its average the same picks made 0.0 / +1.8% a trade, over it +2.7 / +4.7%. "For watching only" stays;
+* about a dozen are open at once (`open` in the study), so the money for one is the whole divided by that, or the fees eat it;
+* `health`: the last 30 finished trades under the market by more than luck explains stop the gift and say so on the page;
+* `flags`: a headline that a person must read before buying (a meeting on whether the company goes on, delisting, a halt). It changes no pick.
+
 Nothing here buys, sells or changes another rule. docs/duo.json is written before the session and judged after it."""
 import numpy as np
 import pandas as pd
@@ -23,6 +32,8 @@ LOCK = 0.09          # closed this far up: no seller at that price
 FAIL = -5.0          # % after costs, at a close
 KEEP = 400
 XN = 6
+BRAKE = {"last": 30, "least": 20, "expect": 0.8, "sd": 10.0, "overlap": 1.5, "z": -2.0}
+DEEP = -15.0         # the emergency line, % under the cost at a close
 
 
 # ---------- the confidence number ----------
@@ -56,14 +67,14 @@ def _said(p, y):
     return {"n": len(p), "said": [round(float(p[q == k].mean()), 1) for k in range(3)], "was": [round(float(y[q == k].mean()), 1) for k in range(3)]}
 
 
-def walk(order, C, A, cost, net, sale, nights, gifts=True):
+def walk(order, C, A, cost, net, sale, nights, gifts=True, k=2):
     """The page's own bookkeeping over past nights. order[t]: that night's stocks from the first place down, without the locked ones.
     Returns (pairs, gifts): [(night, stock)], [(night, stock, what the failed trade ended with)]."""
     held, due, pair, gift = {}, {}, [], []
     for t in nights:
         held = {s: e for s, e in held.items() if e > t}
         names = order[t]
-        for s in names[:2]:
+        for s in names[:k]:
             if s in held:
                 continue
             pair.append((t, s))
@@ -108,10 +119,26 @@ def study(frames, score, start="2019-01-01", top=10):
     def say(rows):
         o = np.array([(t, net[t, s], net[t, s] - (mkt[sale[t, s]] / mkt[t + 1] - 1) * 100, held[t, s]) for t, s, *_ in rows if np.isfinite(net[t, s])])
         return think._say(o.reshape(-1, 4), days, years)
-    out["pair"], out["gift"], out["any"] = {}, {}, {}
+
+    def busy(rows, nights):
+        """How many are open on a night: the usual and the crowded one (95 of 100 nights are under it)."""
+        z = np.zeros(T)
+        for t, s, *_ in rows:
+            z[t + 1:sale[t, s] if sale[t, s] > 0 else t + think.LONG] += 1
+        z = z[nights[min(30, len(nights) - 1):]]
+        return [round(float(z.mean())), int(np.percentile(z, 95))]
+    out["pair"], out["gift"], out["any"], out["market"], out["deep"], out["open"] = {}, {}, {}, {}, {}, {}
     for p, m in parts.items():
         a, b = walk(order, C, A, cost, net, sale, np.where(m)[0])
         out["pair"][p], g = say(a), say(b)
+        v = np.array([(net[t, s], on[t], (C[t + 1:sale[t, s], s].min() / A[t + 1, s] - 1) * 100 - cost[t, s]) for t, s in a if np.isfinite(net[t, s])])
+        if out["pair"][p]:
+            out["pair"][p].update(p5=round(float(np.percentile(v[:, 0], 5)), 1), worst=round(float(v[:, 0].min()), 1))
+            out["market"][p] = {k: {"n": len(z), "net": round(float(z.mean()), 1), "up": round(100 * float((z > 0).mean()))}
+                                for k, z in (("on", v[v[:, 1] > 0, 0]), ("off", v[v[:, 1] == 0, 0])) if len(z) >= 30}
+            z = v[v[:, 2] <= DEEP, 0]
+            out["deep"][p] = {"share": round(100 * len(z) / len(v)), "back": round(100 * float((z > 0).mean())), "end": round(float(z.mean()), 1)} if len(z) >= 10 else None
+            out["open"][p] = {"two": busy(a, np.where(m)[0]), "one": busy(walk(order, C, A, cost, net, sale, np.where(m)[0], False, 1)[0], np.where(m)[0])}
         x = np.array([(net[t, s], lost) for t, s, lost in b if np.isfinite(net[t, s]) and lost < 0])
         if g and len(x):
             g.update(covers=round(100 * float((x[:, 0] >= -x[:, 1]).mean())), both=round(100 * float((x[:, 0] < 0).mean())))
@@ -226,6 +253,8 @@ def night(st, day, ranks, frames, fdays, lib, lab, on, fp=None, beat=None, late=
         return st
     held, two = _open(st), names[:2]
     lost = [b for b in lost if b["fail"]["d"] == day]                           # an old failure found late brings no gift
+    if health(st)["k"] == "brake":
+        lost = []
     gift = next((s for s in names[2:] if s not in held), None) if lost else None
     C = cards(two + ([gift] if gift else []), ranks, frames, lib, (lab or {}).get("cuts"), (lab or {}).get("w"), on, fp, beat)
     worst = min(lost, key=lambda b: b["fail"]["net"]) if lost else None
@@ -244,6 +273,16 @@ def night(st, day, ranks, frames, fdays, lib, lab, on, fp=None, beat=None, late=
     st["today"] = {"date": day, "on": bool(on), "two": C[:2], "gift": C[2] if gift else None}
     st["book"] = st["book"][-KEEP:]
     return st
+
+
+def health(st):
+    """Is the method still what the test said it is? Only finished trades count, against the market of the same sessions."""
+    F = sorted((b["f"] for b in st["book"] if b["role"] == "two" and (b.get("f") or {}).get("act") == "done"), key=lambda f: f["dout"])
+    x = [f["net"] - f["mk"] for f in F[-BRAKE["last"]:]]
+    if len(x) < BRAKE["least"]:
+        return {"k": "young", "n": len(F), "need": BRAKE["least"]}
+    z = (np.mean(x) - BRAKE["expect"]) / (BRAKE["sd"] * (BRAKE["overlap"] / len(x)) ** 0.5)
+    return {"k": "brake" if np.mean(x) < 0 and z < BRAKE["z"] else "ok", "n": len(F), "last": len(x), "x": round(float(np.mean(x)), 1)}
 
 
 def record(st):
@@ -296,24 +335,67 @@ def update(st, day, frames, fdays, lib, lab, fp=None, preds=None, ready=True, ol
     for k in ((st.get("today") or {}).get("two") or []) + [((st.get("today") or {}).get("gift") or {})]:
         if k.get("since"):
             k["f"] = next((b["f"] for b in st["book"] if b["d"] == k["since"] and b["s"] == k["s"]), k.get("f"))
-    st["record"] = record(st)
+    st["record"], st["health"] = record(st), health(st)
     if lab:
         st["lab"] = {k: v for k, v in lab.items() if k not in ("w", "cuts")}
     return st
 
 
-def alerts(st, bar_date, session, hour, live=True):
-    """The gift rings twice: in the evening it is chosen, and in the last hour before the session it is for."""
+# a headline to read before buying. (words, what the page calls it); a halt of a few minutes for a price limit is not one
+RED = (("استمرار الشركة", "العمومية هتناقش استمرار الشركة"), ("الاستمرارية", "العمومية هتناقش استمرار الشركة"), ("تناقش استمرارها", "العمومية هتناقش استمرار الشركة"),
+       ("تصفية الشركة", "كلام عن تصفية الشركة"), ("شطب", "كلام عن شطب من البورصة"), ("إيقاف التعامل", "إيقاف التعامل على السهم"),
+       ("وقف التعامل", "إيقاف التعامل على السهم"), ("إيقاف التداول", "إيقاف التداول على السهم"), ("تخفيض رأس المال", "تخفيض رأس المال"), ("إفلاس", "كلام عن إفلاس"),
+       ("خسائر مرحلة", "خسائر مرحلة"), ("الخسائر المرحلة", "خسائر مرحلة"), ("صافي خسائر", "نتايج بخسارة"), ("صافي خسارة", "نتايج بخسارة"), ("يتحول للخسارة", "نتايج بخسارة"),
+       ("تتحول للخسارة", "نتايج بخسارة"), ("مخالفات", "كلام عن مخالفات"))
+FLAG_DAYS = 45
+
+
+def red(title):
+    from .agency import _norm
+    t = _norm(title)
+    if any(_norm(w) in t for w in ("دقائق", "دقيقة")):
+        return None
+    return next((say for w, say in RED if _norm(w) in t), None)
+
+
+def flag(st, items, now):
+    """Keeps the newest such headline of tonight's names and of every name still held. items: the news desk's own list, each {t, s, at, src, u, k}."""
+    t = st.get("today") or {}
+    want = {c["s"] for c in [*(t.get("two") or []), t.get("gift")] if c} | set(_open(st))
+    cut = (pd.Timestamp(now) - pd.Timedelta(days=FLAG_DAYS)).strftime("%Y-%m-%d")
+    old = {s: f for s, f in (st.get("flags") or {}).items() if s in want and f["at"][:10] >= cut}
+    for x in sorted((x for x in items or [] if x.get("s") in want and x.get("t")), key=lambda x: x.get("at") or ""):
+        w = red(x["t"])
+        if w and (x["s"] not in old or old[x["s"]]["w"] != w and (x.get("at") or "") > old[x["s"]]["at"]) and (x.get("at") or "") >= cut:
+            old[x["s"]] = {"w": w, "t": x["t"][:160], "src": x.get("src"), "u": x.get("u"), "at": x["at"], "k": x.get("k")}
+    st["flags"] = old
+    return st
+
+
+def alerts(st, bar_date, session, hour, live=True, told=()):
+    """In the evening and again in the last hour before the session: what of ours is to be sold, and the gift. A headline to read rings once.
+    told: names فيلدي's own ring of this evening already says to sell."""
     t = (st or {}).get("today") or {}
-    g = t.get("gift")
-    if not g or session == "open" or t.get("date") != bar_date or not live:
+    g, tk = t.get("gift"), lambda s: str(s).replace(".CA", "")
+    if t.get("date") != bar_date or not live:
         return []
-    tk = lambda s: str(s).replace(".CA", "")
-    am = 8 <= hour < 10
-    if not am and not 15 <= hour < 23:
-        return []
+    out, am = [], 8 <= hour < 10
+    if 8 <= hour < 23:
+        out += [{"id": f"duo-news:{s}:{f.get('k') or f['at']}", "type": "decision", "symbol": s, "at": 0, "title": f"⚠️ اقرا ده قبل {tk(s)}",
+                 "body": f"{f['w']}: {f['t'][:120]} ({f.get('src') or ''}). معلومة مش أمر بيع."[:300]}
+                for s, f in (st.get("flags") or {}).items() if f["at"][:10] >= str(bar_date)]
+    if session == "open" or (not am and not 15 <= hour < 23):
+        return out
+    sell = [b for b in st.get("book") or [] if (b.get("f") or {}).get("act") == "sell" and (am or b["s"] not in told)]
+    if sell:
+        n = "، ".join(f"{tk(b['s'])} ({b['f']['net']:+.1f}%)" for b in sell[:4])
+        out.append({"id": f"duo-sell:{bar_date}{':am' if am else ''}", "type": "decision", "symbol": sell[0]["s"], "at": 0,
+                    "title": "🔔 مقارناتي: بيع الجلسة دي" if am else "🔔 مقارناتي: بيع الجلسة الجاية",
+                    "body": f"{n}. خرج من النص الأحسن في التوقع، فوقته خلص لو كنت شاريه. لو مش معاك، تجاهل."[:300]})
+    if not g:
+        return out
     c = f"، ثقة {g['conf']}%" if g.get("conf") is not None else ""
     body = (f"{tk(g['for'])} {'اتباع على' if g.get('why') == 'sold' else 'نزل'} {g['lost']:+.1f}%. السهم اللي بعده في الترتيب: {tk(g['s'])} بسعر {g['px']:g}{c}. "
             + ("" if t.get("on") else "السوق تحت متوسطه، فده للمتابعة بس. ") + "بنفس المبلغ مش أكتر، ومش مضمون يغطي الخسارة.")
-    return [{"id": f"duo:{bar_date}{':am' if am else ''}", "type": "decision", "symbol": g["s"], "at": 0,
+    return out + [{"id": f"duo:{bar_date}{':am' if am else ''}", "type": "decision", "symbol": g["s"], "at": 0,
              "title": "🎁 تعويض: قبل ما الجلسة تفتح" if am else "🎁 تعويض للجلسة الجاية", "body": body[:300]}]

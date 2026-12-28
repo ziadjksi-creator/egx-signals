@@ -1191,11 +1191,6 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                                       now.astimezone(ZoneInfo("Africa/Cairo")).hour, (bk_.get("tonight") or {}).get("on"))
     except Exception as e:  # noqa: BLE001
         out["errors"].append(f"myfield alert: {type(e).__name__}: {str(e)[:60]}")
-    try:   # 2.83.0: the gift of «مقارناتي», in the evening and again before the session it is for
-        from engine import duo
-        out["alerts"] += duo.alerts(_load(os.path.join(out_dir, "duo.json")), bar_date, session, now.astimezone(ZoneInfo("Africa/Cairo")).hour)
-    except Exception as e:  # noqa: BLE001
-        out["errors"].append(f"duo alert: {type(e).__name__}: {str(e)[:60]}")
     try:   # Shady's latest message rings once on the phone
         emp = _load(os.path.join(out_dir, "employee.json")) or {}
         msgs = emp.get("messages") or []
@@ -1213,6 +1208,22 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             out["alerts"] += [{k: v for k, v in a.items() if k != "made"} for a in news_alerts]
         except Exception as e:  # noqa: BLE001
             out["errors"].append(f"news desk: {type(e).__name__}: {str(e)[:80]}")
+    try:   # 2.83.0 «مقارناتي»: what to sell, the gift, and (2.85.0) a headline to read about one of its names, from the news just read
+        from engine import duo
+        dup_ = os.path.join(out_dir, "duo.json")
+        dst_ = _load(dup_)
+        if dst_ and dst_.get("today"):
+            nf_ = _load(os.path.join(out_dir, "news_feed.json")) or {}
+            was_ = json.dumps(dst_.get("flags"), sort_keys=True)
+            if json.dumps(duo.flag(dst_, (nf_.get("stock_items") or []) + (nf_.get("items") or []), now.strftime("%Y-%m-%d")).get("flags"), sort_keys=True) != was_:
+                with open(dup_, "w", encoding="utf-8") as f:
+                    safejson.dump(dst_, f, ensure_ascii=False, separators=(",", ":"))
+            told_ = [d[r]["s"] for d in (_load(os.path.join(out_dir, "myfield.json")) or {}).get("days") or [] for r in ("main", "backup")
+                     if ((d.get(r) or {}).get("f") or {}).get("act") == "sell"]
+            out["alerts"] += duo.alerts(dst_, bar_date, session, now.astimezone(ZoneInfo("Africa/Cairo")).hour, told=told_)
+    except Exception as e:  # noqa: BLE001
+        out["errors"].append(f"duo alert: {type(e).__name__}: {str(e)[:60]}")
+    if provider == "yahoo":
         try:   # who bought and who sold: market flows by investor group + per-company events (information only)
             whobuys.run(out_dir, os.path.join(ROOT, "data", "whobuys"), set(dfs), now, out["errors"])
         except Exception as e:  # noqa: BLE001

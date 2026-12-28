@@ -132,6 +132,7 @@ def test_the_nights_before_the_log_come_from_filedi_once():
 
 def test_the_gift_rings_in_the_evening_and_before_the_session_and_promises_nothing():
     st = {"today": {"date": "2026-12-28", "on": False, "gift": {"s": "S3.CA", "for": "S5.CA", "px": 12.5, "conf": 55, "lost": -6.2, "why": "down"}}}
+    st["book"] = []
     e, m = duo.alerts(st, "2026-12-28", "closed", 18), duo.alerts(st, "2026-12-28", "closed", 9)
     assert e[0]["id"] != m[0]["id"] and "قبل ما الجلسة تفتح" in m[0]["title"] and "S5 نزل -6.2%" in e[0]["body"]
     assert "مش مضمون" in e[0]["body"] and "للمتابعة بس" in e[0]["body"] and "بنفس المبلغ" in e[0]["body"]
@@ -160,14 +161,21 @@ def test_the_page_draws_it():
     lost = {"d": "2026-12-15", "s": "NINH.CA", "role": "two", "f": {"act": "done", "net": -6.0, "mk": 0.1, "held": 9, "dout": "2026-12-28", "in": 14, "cost": 1}}
     hold = {"d": "2026-12-27", "s": "ENGC.CA", "role": "two", "days": 12, "f": {"act": "hold", "net": -1.8, "mk": 0, "held": 0, "in": 34, "cost": 1.5}}
     d = {"today": {"date": "2026-12-28", "on": False, "two": [c, k], "gift": dict(k, s="KWIN.CA", **{"for": "NINH.CA"}, lost=-6.0, why="sold")},
-         "book": [done, lost, hold], "record": {"two": {}, "gift": {}}, "lab": LAB["duo"]}
+         "book": [done, lost, hold], "record": {"two": {}, "gift": {}}, "lab": LAB["duo"], "health": {"k": "young", "n": 2, "need": 20},
+         "flags": {"AALR.CA": {"w": "العمومية هتناقش استمرار الشركة", "t": "عمومية تبحث استمرار الشركة", "src": "البورصة", "u": "https://x", "at": "2026-12-28T08:00+00:00"}}}
     js = ("const L=x=>String(x),f=x=>String(x),num=x=>String(x),esc=x=>String(x),tk=x=>String(x).replace('.CA',''),sgp=(v,d)=>v==null?'—':(v>0?'+':'')+v.toFixed(d)+'%',"
           "livePrice=(s,p)=>p,arName=s=>'اسم '+s,name=()=>'',symB=s=>s,heldOf=s=>s==='AALR.CA'?[1]:[],nthSess=()=>'2026-12-29',fcDate=x=>x,buzz=()=>{},dayKey=()=>'',fillForm=()=>{},"
-          "getJSON=()=>new Promise(()=>{}),store={get:(k,d)=>d,set:()=>{}};let q=null,stop='mkt',CURV='dash';const Q=s=>q,recovStop=()=>stop;"
+          "getJSON=()=>new Promise(()=>{}),store={get:(k,d)=>d,set:()=>{}};let q=null,stop='mkt',CURV='dash',C0=5000,UNI={profiles:{}};const Q=s=>q,recovStop=()=>stop;"
+          "let FILLS=[];const fills=()=>FILLS,cap=()=>C0,orderCost=v=>v>0?2+v*.0018+1:0,rtPct=v=>2*orderCost(v)/v*100,tdBetween=(a,b)=>(new Date(b)-new Date(a))/864e5+1,renderReal=()=>{};"
+          "let FC={tonight:{date:'2026-12-28'}},RANKS={};const fcList=()=>Array(100).fill(0),fcOf=s=>RANKS[s]?{rank:RANKS[s]}:null;"
           "const E={innerHTML:'',querySelectorAll:()=>[],querySelector:()=>null},$=()=>E,document={querySelector:()=>null};"
           + src + "const D=" + json.dumps(d, ensure_ascii=False) + """;
 renderDuo();const wait=E.innerHTML;DUO=D;renderDuo();const a=E.innerHTML;stop='loan';const loan=duGift(D.today);D.today.gift=null;const none=duGift(D.today);
-q={price:35.02,day:'2026-12-29'};const live=duNet(D.book[2]),done=duNet(D.book[0]);console.log(JSON.stringify({wait,a,loan,none,live,done}))""")
+q={price:35.02,day:'2026-12-29'};const live=duNet(D.book[2]),done=duNet(D.book[0]);stop='mkt';
+const T=(p,b)=>duPlan(Object.assign({sym:'ZZ',buy:10,start:'2026-12-20',plan:'duo'},p||{}));RANKS['ZZ.CA']=20;const keep=T();RANKS['ZZ.CA']=70;const out=T(),young=T({start:'2026-12-26'}),other=T({plan:undefined}),late=T({start:'2026-11-01'});
+D.book.push({d:'2026-12-18',s:'YY.CA',role:'two',f:{act:'sell',net:4,why:'rank'}});FILLS=[{sym:'YY',buy:10,q:5,start:'2026-12-27',plan:'duo'}];const ring=duPlan(FILLS[0]),strip=duSell();
+stop='loan';const m0=duMoney();stop='mkt';const m1=duMoney();C0=60000;const m2=duMoney();D.health={k:'brake',last:30,x:-3.2};renderDuo();
+console.log(JSON.stringify({wait,a,loan,none,live,done,keep,out,young,other,late,ring,strip,m0,m1,m2,brake:E.innerHTML.slice(0,900),has:[duHas('ENGC'),duHas('ORWE'),duHas('COMI')]}))""")
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, r.stderr
     o = json.loads(r.stdout)
@@ -176,7 +184,45 @@ q={price:35.02,day:'2026-12-29'};const live=duNet(D.book[2]),done=duNet(D.book[0
     assert "مش كفاية تختار" in a and "✓ عندك AALR" in a and "كسب" in a and "خسر" in a and "اتباع على -6.0%" in a and "KWIN" in a
     assert "وخسر هو كمان" in a and "مش ضمان" in a and "بنفس المبلغ" in a and "ما بيعرفش يقول مين" in a
     assert "KWIN" not in o["loan"] and "سلف" in o["loan"] and "مفيش تعويض" in o["none"] and "ENGC.CA" in o["none"]
+    assert "AALR: العمومية هتناقش استمرار الشركة" in a and "ENGC: " not in a and "خلص 2 من 20" in a
+    # his own trade follows the page's exit: five sessions first, then the ranking, forty at most, or the page's own sale
+    assert o["keep"]["sell"] is False and o["out"]["sell"] is True and o["young"]["sell"] is False and o["other"] is None and "40" in o["late"]["why"]
+    assert o["ring"]["sell"] is True and "معاك" in o["strip"] and o["has"] == [True, False, False]
+    assert "صفر" in o["m0"] and "سلف" in o["m0"] and "ما تكفيش" in o["m1"] and "5,000" in o["m1"] or "5000" in o["m1"]
+    assert "للواحد" in o["m2"] and "ما تكفيش" not in o["m2"] and "ما تدخلش جديد" in o["brake"]
     assert abs(o["live"]["v"] - 1.5) < 0.01 and o["live"]["live"] == 1 and o["done"]["v"] == 2.9 and not re.search(r"undefined|NaN", r.stdout)
+
+
+def test_a_headline_to_read_first_is_kept_and_a_ten_minute_halt_is_not_one():
+    assert duo.red('20 يناير.. عمومية "العامة لاستصلاح الأراضي" تبحث استمرار الشركة') == "العمومية هتناقش استمرار الشركة"
+    assert duo.red("تم ايقاف الورقة المالية لمدة 10 دقائق لتجاوزها نسبة 10 %") is None and duo.red("تستهدف تحقيق 7.82 مليار جنيه صافي ربح") is None
+    st = {"today": {"date": "2026-12-28", "two": [{"s": "A.CA"}, {"s": "B.CA"}], "gift": None}, "book": [{"d": "2026-12-20", "s": "H.CA", "role": "two", "f": {"act": "hold"}}],
+          "flags": {"Z.CA": {"w": "x", "t": "x", "at": "2026-12-20"}}}
+    news = [{"s": "A.CA", "t": "الشركة تدعو العمومية للنظر في الاستمرارية", "at": "2026-12-28T08:00+00:00", "src": "س", "k": "1"}, {"s": "H.CA", "t": "شطب أسهم الشركة", "at": "2026-12-27T08:00+00:00", "k": "2"},
+            {"s": "Q.CA", "t": "شطب أسهم الشركة", "at": "2026-12-28T08:00+00:00", "k": "3"}, {"s": "B.CA", "t": "أرباح الشركة ترتفع", "at": "2026-12-28T08:00+00:00", "k": "4"}]
+    duo.flag(st, news, "2026-12-28")
+    assert set(st["flags"]) == {"A.CA", "H.CA"} and duo.flag(copy.deepcopy(st), [], "2026-12-29")["flags"] == st["flags"] and duo.flag(copy.deepcopy(st), [], "2027-03-01")["flags"] == {}
+    a = duo.alerts(st, "2026-12-28", "open", 12)
+    assert [x["symbol"] for x in a] == ["A.CA"] and "معلومة مش أمر بيع" in a[0]["body"]          # today's only, and it may ring during the session
+
+
+def test_the_sale_rings_in_the_evening_and_before_the_session():
+    st = {"today": {"date": "2026-12-28", "gift": None}, "book": [{"s": s, "role": "two", "f": {"act": x, "net": 3.0}} for s, x in (("A.CA", "sell"), ("B.CA", "sell"), ("C.CA", "hold"))]}
+    e, m = duo.alerts(st, "2026-12-28", "closed", 18, told=["A.CA"]), duo.alerts(st, "2026-12-28", "closed", 9, told=["A.CA"])
+    assert "B (+3.0%)" in e[0]["body"] and "A (" not in e[0]["body"] and "A (+3.0%)" in m[0]["body"] and e[0]["id"] != m[0]["id"] and "لو مش معاك" in m[0]["body"]
+    assert not duo.alerts(st, "2026-12-28", "open", 11)
+
+
+def test_the_brake():
+    f = lambda x, n: {"book": [{"role": "two", "f": {"act": "done", "net": x, "mk": 0, "dout": f"2026-{1 + k // 28:02d}-{1 + k % 28:02d}"}} for k in range(n)]}
+    assert duo.health(f(-9, 19))["k"] == "young" and duo.health(f(-9, 30))["k"] == "brake" and duo.health(f(2, 30))["k"] == "ok" and duo.health(f(-1, 30))["k"] == "ok"
+
+
+def test_a_trade_from_the_page_never_gets_the_ten_day_plan():
+    i = PAGE.index("function fillForm(")
+    src = PAGE[i:PAGE.index("/* ---------- capital plan", i)]
+    assert "{plan:'duo',stop:+(b*.85).toFixed(3)}:{due:addTD(today,9)}" in src and "duHas(rs)" in src
+    assert "x.plan!=='duo'" in PAGE[PAGE.index("function tradeState("):PAGE.index("function gSide(")]
 
 
 def test_it_is_a_tab_of_its_own():
