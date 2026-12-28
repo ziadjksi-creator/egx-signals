@@ -109,7 +109,7 @@ def test_the_night_publishes_what_a_person_needs(monkeypatch):
 
 
 def test_the_card_leads_the_page_and_stays_honest():
-    assert "el.innerHTML=`${rmC}${tenC}${mktRing(" in PAGE
+    assert "el.innerHTML=`${rmC}${bento(M,open,unreal)}${tenC}${mktRing(" in PAGE      # 2.80.0: the bento comes under it, never over
     c = PAGE[PAGE.index("function rmOdds(S)"):PAGE.index("/* 2.65.0 (زياد): الرئيسية opens on")]
     for w in ("الدفتر لسه ما عدّاش اختباره الحي", "تخسر كام من 100", "مش مضمون بالظبط", "ما بيبعتش أوامر لثاندر", "نسخة مضعّفة عمدًا"):
         assert w in c, w
