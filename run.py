@@ -404,11 +404,17 @@ def myfield_alert(mf, bar_date, session, hour=18, on=None):
     if session == "open" or not (15 <= hour < 23) or not bar_date or t.get("date") != bar_date or not t.get("main") or not t.get("backup"):
         return []
     m, b, sm = t["main"], t["backup"], ((mf.get("study") or {}).get("main") or {})
+    th = ((m.get("think") or {}).get("h") or {}).get("10")
     tk_ = lambda s: str(s).replace(".CA", "")
     up = (m.get("h5") or {}).get("up")
     body = (f"الأساسي {tk_(m['s'])} بسعر {m['px']:g}" + (f"، يطلع في 5 جلسات {up:.0f}%" if up is not None else "") +
             (f" ويسبق السوق بكرة {m['beat']:.0f}%" if m.get("beat") is not None else "") +
-            f". الاحتياطي {tk_(b['s'])}. مش مضمون: في الاختبار نزل أكتر من 5% في {sm.get('bad5', 12):.0f} من 100 أسبوع، فحط وقف خسارة.")
+            f". الاحتياطي {tk_(b['s'])}. " +
+            (f"مش مضمون: من {m['think']['n']:,} حالة شبهه، {th['up']} من كل 100 كسبوا بعد 10 جلسات و{th['bad']} خسروا 5% أو أكتر." if th else
+             f"مش مضمون: في الاختبار نزل أكتر من 5% في {sm.get('bad5', 12):.0f} من 100 أسبوع، فحط وقف خسارة."))
+    out_ = sorted({tk_(d[r]["s"]) for d in mf.get("days") or [] for r in ("main", "backup") if ((d.get(r) or {}).get("f") or {}).get("act") == "sell"})
+    if out_:   # 2.74.0: every past pick is looked at again each night
+        body = f"🔔 وقت بيع اختيار قديم: {'، '.join(out_[:4])}. " + body
     return [{"id": f"myfield:{bar_date}", "type": "decision", "symbol": m["s"], "at": 0, "title": "⭐ فيلدي الليلة" if on is not False else "⭐ فيلدي الليلة: للمتابعة بس، السوق واقع", "body": body[:300]}]
 
 
@@ -1037,8 +1043,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         try:   # 2.40.0: فيلدي: tonight's main stock and backup, booked and judged after 1 and 5 sessions
             from engine import myfield
             mfp = os.path.join(out_dir, "myfield.json")
+            from engine import think
             mst = myfield.update(_load_json(mfp) or {}, bar_date, locals().get("fp_") or [],
-                                 locals().get("preds_") or [], dfs, fdays=(locals().get("fst") or {}).get("days"), market=everyone)
+                                 locals().get("preds_") or [], dfs, fdays=(locals().get("fst") or {}).get("days"), market=everyone,
+                                 lib=think.load(os.path.join(ROOT, "data", "myfield_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_cases.json.gz")),
+                                 lab=_load_json(os.path.join(out_dir, "myfield_lab.json")))
             with open(mfp, "w", encoding="utf-8") as f:
                 safejson.dump(mst, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001

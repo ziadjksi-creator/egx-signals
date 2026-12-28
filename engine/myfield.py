@@ -7,6 +7,9 @@ next-day confirmation, a calm-stocks cut all made it worse) and was ahead of the
 +2.28% over the market in 5 sessions on average, ahead in 56.8% of weeks, before commission. The second place
 (the backup) +1.55%, ahead in 54.9%. It is still one stock: in 12.4% of weeks the main pick fell more than 5%."""
 import numpy as np
+import pandas as pd
+
+from . import referee, think
 
 STUDY = {
     "rule": "الأول في توقع الخمس جلسات، وفي السوق الهابط الأول من اللي كانوا في أعلى 10% الليلة اللي قبلها كمان",
@@ -76,7 +79,6 @@ def _reasons(x, of, beat=None):
 
 def falling(frames, n=50):
     """The market as the lab judged it: all stocks, equal weight, under its own 50-session average on the last bar."""
-    import pandas as pd
     try:
         C = pd.DataFrame({s: f["close"] for s, f in (frames or {}).items()}).sort_index()
         mk = (1 + C.pct_change(fill_method=None).mean(axis=1).fillna(0)).cumprod()
@@ -121,7 +123,7 @@ def pick(fp, nd_preds=None, steady=None, fall=False):
         if len(ok) >= 2:
             main = ok[0]
             back = rows[1] if rows[1]["s"] != main["s"] else rows[0]
-            why = "السوق هابط، فده الأول من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان (ده قلّل النزول الكبير في السوق الهابط من 16 لـ 14 من 100 أسبوع)"
+            why = "السوق هابط، فده الأول في ترتيب توقع الخمس جلسات من الأسهم اللي كانت في أعلى 10% الليلة اللي قبلها كمان"
     m = one(main, "main")
     if why:
         m["why"] = [why] + m["why"]
@@ -140,7 +142,11 @@ def book(st, day, picks):
     if not same:
         days.append(rec)
     elif not any(k in same[0].get(r, {}) for r in ("main", "backup") for k in ("r1", "r5")):
-        same[0].update(rec)
+        for r in ("main", "backup"):
+            if (same[0].get(r) or {}).get("s") != rec[r]["s"]:
+                same[0][r] = rec[r]
+            else:
+                same[0][r]["px"] = rec[r]["px"]
     st["days"] = days[-KEEP_DAYS:]
     return st
 
@@ -233,7 +239,149 @@ def backfill(st, fdays):
     return st
 
 
-def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None, market=None):
+# ---------- 2.74.0: فيلدي بيفكر ألف مرة (engine/think.py) ----------
+AGAINST = {   # the kinds that weigh against a pick, in words; the ones the forecast's map calls rough, and what costs more
+    "thin": "تداوله قليل، فالدخول والخروج فيه أغلى",
+    "ran": "طلع أكتر من 10% في أسبوع، والنوع ده بينزل 5% أو أكتر أكتر من غيره",
+    "wild": "حركته عنيفة: من أعنف تلت في السوق",
+}
+FOR = {"calm": "حركته هادية: من أهدى تلت في السوق", "busy": "عليه تداول كبير، سهل تدخل وتخرج"}
+
+
+def weigh(x, kinds, t, cost, fall):
+    """What speaks for a pick and against it, each from a number. It explains the pick; it does not choose it."""
+    pro, con = [w for w in x.get("why") or [] if "ترتيب توقع" in w][:1], []
+    if fall or "mkt_down" in (kinds or []):
+        con.append("السوق كله تحت متوسط 50 يوم")
+    dear = bool(cost and cost >= 1.2)
+    con += [v for k, v in AGAINST.items() if k in (kinds or []) and not (k == "thin" and dear)]
+    pro += [v for k, v in FOR.items() if k in (kinds or [])]
+    if dear:
+        con.append(f"تداوله قليل: العمولة وفرق السعر حوالي {cost:.1f}%، فلازم يطلع أكتر من كده الأول")
+    if (x.get("beat") or 0) >= 55:
+        pro.append(f"توقع بكرة معاه: فرصة يسبق السوق {x['beat']:.0f}%")
+    elif x.get("beat") is not None and x["beat"] < 50:
+        con.append(f"توقع بكرة مش معاه: فرصة يسبق السوق {x['beat']:.0f}% بس")
+    if t:
+        w, m = t["h"]["5"], t["h"]["10"]
+        line = f"من {t['n']:,} حالة شبهه، {w['bad']} من كل 100 خسروا 5% أو أكتر في أسبوع"
+        if t.get("risk") == "high":
+            con.append(line)
+        elif t.get("risk") == "low":
+            pro.append(line)
+        if m["avg"] > 0.5:
+            pro.append(f"متوسط الحالات دي بعد 10 جلسات {m['avg']:+.1f}% بعد العمولة")
+        elif m["avg"] < 0:
+            con.append(f"متوسط الحالات دي بعد 10 جلسات {m['avg']:+.1f}% بعد العمولة")
+    return {"pro": pro, "con": con}
+
+
+def ponder(st, fp, frames, lib, lab, fall):
+    """Beside tonight's two: the thousand past cases like each, its kinds, its real cost, and the two lists."""
+    from . import faults
+    t = st.get("today") or {}
+    two = [t[r] for r in ("main", "backup") if t.get(r)]
+    syms = [x["s"] for x in two]
+    ranks = {x["s"]: x["rank"] for x in fp if x.get("rank")}
+    seen = think.tonight(lib, frames, ranks, syms, (lab or {}).get("cuts"))
+    kinds = faults.tag(frames, syms)
+    for x in two:
+        f = frames.get(x["s"])
+        x["kinds"], x["cost"] = kinds.get(x["s"], []), None
+        if f is not None and len(f) >= 10:
+            x["cost"] = round(float(referee.cost_pct(float((f["close"] * f["volume"]).fillna(0).iloc[-20:].median()))), 2)
+        x["think"] = seen.get(x["s"])
+        x.update(weigh(x, x["kinds"], x["think"], x["cost"], fall))
+    return st
+
+
+def _places(fdays):
+    """{night: {sym: percentile in the 5-session ranking}} for every night whose whole ranking is still on file."""
+    out = {}
+    for d in fdays or []:
+        rk = {s: v[5] for s, v in (d.get("p") or {}).items() if isinstance(v, list) and len(v) > 5 and v[5]}
+        if len(rk) >= 20:
+            out[d["date"]] = {s: round(1 - (r - 1) / len(rk), 3) for s, r in rk.items()}
+    return out
+
+
+def follow(st, fdays, frames):
+    """Every past pick, looked at again tonight. Bought at the average of the session after its night, after the real cost; kept while
+    the forecast has it in its better half, 15 sessions at most (think.leave). `f` on each pick:
+    act wait (not bought yet) / hold / sell (in the next session) / done, net % so far or at the end, the market over the same sessions."""
+    if not frames or not st.get("days"):
+        return st
+    P = think.panels({s: f.iloc[-110:] for s, f in frames.items() if len(f)})
+    C = P["close"]
+    if not len(C):
+        return st
+    A = (P["high"] + P["low"] + C) / 3
+    sess = [str(d.date()) for d in C.index]
+    val = think.value(P)
+    r = (A / A.ffill().shift(1) - 1).where((P["volume"] > 0) & (val.shift(1) >= referee.MIN_VALUE))
+    mk = (1 + r.where(r.abs() < 0.3).mean(axis=1).fillna(0)).cumprod().to_numpy(float)
+    places, last = _places(fdays), len(sess) - 1
+    for d in st["days"]:
+        for role in ("main", "backup"):
+            p = d.get(role) or {}
+            s = p.get("s")
+            if not s or (p.get("f") or {}).get("act") in ("done", "none") or s not in C.columns:
+                continue
+            pc = p.setdefault("pc", {})
+            for night, x in places.items():
+                if night > d["date"] and s in x and len(pc) < think.HMAX + 2:
+                    pc[night] = x[s]
+            if d["date"] not in sess:
+                continue
+            t, a = sess.index(d["date"]), A[s].to_numpy(float)
+            if t >= last:
+                p["f"] = {"act": "wait"}
+                continue
+            if not a[t + 1] > 0:
+                p["f"] = {"act": "none", "why": "nobuy"}      # it did not trade that session: nobody could buy it
+                continue
+            cost = round(float(referee.cost_pct(float(val[s].iloc[t]))), 2)
+            nights = sess[t + 1:t + 1 + think.HMAX]
+            x = think.leave([pc.get(n) for n in nights])
+            f = {"act": "hold", "din": sess[t + 1], "cost": cost}
+            e = None
+            if x:
+                e = next((i for i in range(t + x[0] + 1, last + 1) if a[i] > 0), None)
+                f["why"] = x[1]
+                f["act"] = "done" if e is not None else "sell"
+            if e is None:
+                e = last
+                out = float(C[s].ffill().iloc[-1])
+            else:
+                out = a[e]
+                f["dout"] = sess[e]
+            f["in"] = round(float(a[t + 1]), 3)
+            f.update(out=round(float(out), 3), held=e - t - 1, net=round(float((out / a[t + 1] - 1) * 100 - cost), 2),
+                     mk=round(float((mk[e] / mk[t + 1] - 1) * 100), 2))
+            if pc and max(pc) >= sess[t + 1]:
+                f["pct"] = pc[max(pc)]
+            p["f"] = f
+    return st
+
+
+def fair_record(st):
+    """The live record at prices a person can get: only picks already sold count, the open ones are told apart."""
+    out = {}
+    for role in ("main", "backup"):
+        F = [d[role]["f"] for d in st.get("days", []) if (d.get(role) or {}).get("f")]
+        done, held = [f for f in F if f["act"] == "done"], [f for f in F if f["act"] in ("hold", "sell")]
+        row = {"done": len(done), "open": len(held)}
+        for k, G in (("done", done), ("open", held)):
+            if G:
+                row[f"{k}_net"] = round(float(np.mean([f["net"] for f in G])), 2)
+                row[f"{k}_mk"] = round(float(np.mean([f["mk"] for f in G])), 2)
+                row[f"{k}_up"] = int(sum(f["net"] > 0 for f in G))
+                row[f"{k}_beat"] = int(sum(f["net"] > f["mk"] for f in G))
+        out[role] = row
+    return out
+
+
+def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None, market=None, lib=None, lab=None):
     backfill(st, fdays)
     if fresh_ok and fp:
         fall = falling(market or frames)      # the lab judged the rule on every stock, not only the followed ones
@@ -241,9 +389,13 @@ def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None, market=None
         if pk:
             st["today"] = dict(pk, date=day)
             book(st, day, pk)
+            ponder(st, fp, market or frames, lib, lab or st.get("lab"), falling(market or frames))
     judge(st, frames)
-    st["record"] = record(st)
+    follow(st, fdays, market or frames)
+    st["record"] = dict(record(st), fair=fair_record(st))
     st["study"] = STUDY
+    if lab:
+        st["lab"] = lab
     return st
 
 
