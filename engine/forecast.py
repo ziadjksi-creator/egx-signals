@@ -1037,6 +1037,9 @@ def coverage_line(rep, h):
     return hr.get(hr.get("chosen") or "", {})
 
 
+RULE_FIX = {"2026-12-27": False}   # 2.81.0: booked while bad prices turned the market rule (see nextday.moves); right before it is judged
+
+
 def log(st, day, preds, stamp=None, on=None, on_b=None):
     """Book tonight's numbers (5 sessions ahead and tomorrow) and judge them once their sessions have closed:
     did the real move land inside the 80% range, and did the top of the list beat the rest?
@@ -1044,6 +1047,9 @@ def log(st, day, preds, stamp=None, on=None, on_b=None):
     (stamp = the study's time). The new numbers use the same closes and a model that saw nothing after them, so
     the night is re-booked with them and marked "re", and the old ones are dropped before anything was judged."""
     days = st.setdefault("days", [])
+    for d in days:
+        if d.get("date") in RULE_FIX and not d.get("x1_done") and d.get("on") != RULE_FIX[d["date"]]:
+            d["on"], d["onfix"] = RULE_FIX[d["date"]], 1
     if day and preds:
         # 2.10: each stock also carries tomorrow's ranking score and both chances to rise, so the real record can
         # follow the daily list, the top of tomorrow's list and the chances, not only the ranges

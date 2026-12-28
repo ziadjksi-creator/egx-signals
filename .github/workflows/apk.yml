@@ -49,14 +49,6 @@ jobs:
         with:
           name: apk
           path: android/app/build/outputs/apk/release/app-release.apk
-      - name: Publish to Pages
-        run: |
-          cp android/app/build/outputs/apk/release/app-release.apk docs/egx-signals.apk
-          name=$(grep -o "versionName '[^']*'" android/app/build.gradle | cut -d"'" -f2)
-          code=$(grep -o 'versionCode [0-9]*' android/app/build.gradle | awk '{print $2}')
-          printf '{"name":"%s","code":%s,"sha":"%s","at":"%s"}\n' \
-            "$name" "$code" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > docs/apk.json
-          scripts/commit_outputs.sh "apk build ${GITHUB_SHA::7}" docs/egx-signals.apk docs/apk-cert.txt docs/apk.json
 
   smoke:
     needs: build
@@ -117,3 +109,19 @@ jobs:
           s=smoke/summary.txt; cat "$s" || exit 1
           grep -q "install=ok" "$s" || { echo "install failed"; exit 1; }
           grep -Eq "selftest.* ok( |$)" "$s" || { echo "self-test did not pass"; exit 1; }
+
+  publish:   # 2.81.0: a new APK reaches the phone only after it passed on every emulator (until then it was offered before the test)
+    needs: [build, smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with: { name: apk, path: apk-out }
+      - name: Publish to Pages
+        run: |
+          cp $(find apk-out -name '*.apk' | head -1) docs/egx-signals.apk
+          name=$(grep -o "versionName '[^']*'" android/app/build.gradle | cut -d"'" -f2)
+          code=$(grep -o 'versionCode [0-9]*' android/app/build.gradle | awk '{print $2}')
+          printf '{"name":"%s","code":%s,"sha":"%s","at":"%s"}\n' \
+            "$name" "$code" "${GITHUB_SHA::7}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > docs/apk.json
+          scripts/commit_outputs.sh "apk build ${GITHUB_SHA::7}" docs/egx-signals.apk docs/apk-cert.txt docs/apk.json

@@ -77,6 +77,11 @@ public class MainActivity extends Activity {
             }
 
             @Override
+            public void onPageFinished(WebView view, String url) {
+                tellInsets();
+            }
+
+            @Override
             public boolean onRenderProcessGone(WebView view, android.webkit.RenderProcessGoneDetail d) {
                 // the page's renderer died (low memory): rebuild instead of leaving a white screen
                 Log.w(Notifier.TAG, "renderer gone");
@@ -113,12 +118,70 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(web);
+        edgeToEdge();
         // always load the page fresh: restoreState() after Android freed the app in the background brings back
         // the history but not the page, which showed a blank white screen
         web.loadUrl(SITE);
         maybeSelfTest(getIntent());
         showLastCrash();
+    }
+
+    /** APK 2.3.0: the page draws under the status bar and the gesture bar. How much they cover is told to the page (CSS --sat / --sab), so
+     *  nothing that can be tapped sits under them; the keyboard still pushes the page up. A page that does not know this is never shown by
+     *  this version: it always loads the latest one. */
+    static volatile String insets = "{\"t\":0,\"b\":0}";
+
+    private void edgeToEdge() {
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setBackgroundColor(0xFF061819);
+        box.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        setContentView(box);
+        try {
+            android.view.Window w = getWindow();
+            w.setStatusBarColor(0);
+            w.setNavigationBarColor(0);
+            if (Build.VERSION.SDK_INT >= 28) {
+                android.view.WindowManager.LayoutParams lp = w.getAttributes();
+                lp.layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+                w.setAttributes(lp);
+            }
+            if (Build.VERSION.SDK_INT >= 29) {
+                w.setStatusBarContrastEnforced(false);
+                w.setNavigationBarContrastEnforced(false);
+            }
+            if (Build.VERSION.SDK_INT >= 30) w.setDecorFitsSystemWindows(false);
+            else w.getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    | android.view.View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | android.view.View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+            box.setOnApplyWindowInsetsListener((v, in) -> {
+                int t, b, l, r, kb;
+                if (Build.VERSION.SDK_INT >= 30) {
+                    android.graphics.Insets s = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                    t = s.top;
+                    b = s.bottom;
+                    l = s.left;
+                    r = s.right;
+                    kb = in.isVisible(android.view.WindowInsets.Type.ime()) ? in.getInsets(android.view.WindowInsets.Type.ime()).bottom : 0;
+                } else {
+                    t = in.getSystemWindowInsetTop();
+                    b = in.getStableInsetBottom();
+                    l = in.getSystemWindowInsetLeft();
+                    r = in.getSystemWindowInsetRight();
+                    kb = in.getSystemWindowInsetBottom() > b ? in.getSystemWindowInsetBottom() : 0;
+                }
+                v.setPadding(l, 0, r, kb);
+                float k = getResources().getDisplayMetrics().density;
+                insets = "{\"t\":" + Math.round(t / k) + ",\"b\":" + (kb > 0 ? 0 : Math.round(b / k)) + "}";
+                tellInsets();
+                return Build.VERSION.SDK_INT >= 30 ? android.view.WindowInsets.CONSUMED : in.consumeSystemWindowInsets();
+            });
+            box.requestApplyInsets();
+        } catch (Exception e) {
+            Log.w(Notifier.TAG, "edge to edge", e);
+        }
+    }
+
+    private void tellInsets() {
+        if (web != null) web.evaluateJavascript("window.egxInsets&&egxInsets(" + insets + ")", null);
     }
 
     /** Keeps the stack trace of any crash so the next start can show it (and the user can send it). */
@@ -274,6 +337,12 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** {"t":..,"b":..} CSS pixels under the status bar and the gesture bar. */
+        @JavascriptInterface
+        public String insets() {
+            return MainActivity.insets;
+        }
+
         @JavascriptInterface
         public int versionCode() {
             try {
@@ -313,6 +382,7 @@ public class MainActivity extends Activity {
             }
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("nmode", mode)
                     .putBoolean("loud", "alarm".equals(mode)).putString("nprefs", p).apply();
+            Notifier.armLive(ctx);
         }
 
         @JavascriptInterface
@@ -471,6 +541,7 @@ public class MainActivity extends Activity {
         public void setDay(String json) {
             if (!onSite) return;
             ctx.getSharedPreferences(Notifier.PREFS, Context.MODE_PRIVATE).edit().putString("my_day", json).apply();
+            Notifier.armLive(ctx);
             Notifier.armDay(ctx);
         }
 

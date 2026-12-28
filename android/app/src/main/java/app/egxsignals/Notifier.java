@@ -242,6 +242,82 @@ final class Notifier {
         sp.edit().putString("day_told", m[0]).apply();
     }
 
+    // ---- 2.81.0 / APK 2.3.0 متابعة لايف ----
+    static final String LIVE_CHANNEL = "live_v1";
+    static final int LIVE_ID = 7373;
+
+    static void live(Context c, JSONObject d) throws Exception {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        JSONObject x = liveOn(c) ? LiveTrade.of(d, new JSONObject(sp.getString("my_day", "{}")), new JSONArray(sp.getString("my_trades", "[]")),
+                System.currentTimeMillis()) : null;
+        showLive(c, x);
+    }
+
+    static boolean liveOn(Context c) {
+        return !"off".equals(mode(c)) && prefs(c).optBoolean("k_live", true);
+    }
+
+    /** Silent, always the same one, gone by itself if the phone stops hearing prices for 40 minutes: an old price must not stand there. */
+    static void showLive(Context c, JSONObject x) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        if (x == null) {
+            nm.cancel(LIVE_ID);
+            return;
+        }
+        NotificationChannel ch = new NotificationChannel(LIVE_CHANNEL, "متابعة لايف", NotificationManager.IMPORTANCE_LOW);
+        ch.setDescription("والجلسة شغالة: إشعار ثابت من غير صوت بحالة صفقاتك");
+        ch.setSound(null, null);
+        ch.enableVibration(false);
+        ch.setShowBadge(false);
+        nm.createNotificationChannel(ch);
+        String body = x.optString("body");
+        android.os.Bundle ex = new android.os.Bundle();      // Android 16 shows it beside the clock; older ones ignore both
+        ex.putBoolean("android.requestPromotedOngoing", true);
+        ex.putString("android.shortCriticalText", x.optString("tip"));
+        Notification.Builder b = new Notification.Builder(c, LIVE_CHANNEL)
+                .setSmallIcon(R.drawable.ic_stat)
+                .setContentTitle(x.optString("title"))
+                .setContentText(body.contains("\n") ? body.substring(0, body.indexOf('\n')) : body)
+                .setStyle(new Notification.BigTextStyle().bigText(body))
+                .setContentIntent(PendingIntent.getActivity(c, 3, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
+                .setCategory(Notification.CATEGORY_STATUS)
+                .setVisibility(Notification.VISIBILITY_PRIVATE)
+                .setColor(x.optDouble("v", 0) < 0 ? 0xFFFF6B61 : 0xFF35D07F)
+                .setOngoing(true)
+                .setOnlyAlertOnce(true)
+                .setTimeoutAfter(40 * 60_000L)
+                .addExtras(ex);
+        if (x.optInt("bar", -1) >= 0) b.setProgress(100, x.optInt("bar"), false);
+        nm.notify(LIVE_ID, b.build());
+    }
+
+    static PendingIntent liveIntent(Context c, int flag) {
+        return PendingIntent.getBroadcast(c, 7373, new Intent(c, AlarmReceiver.class).setAction("app.egxsignals.LIVE"), PendingIntent.FLAG_IMMUTABLE | flag);
+    }
+
+    /** A look every 15 minutes while the session runs, only while something is held and the setting is on. */
+    static void armLive(Context c) {
+        try {
+            SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            AlarmManager am = c.getSystemService(AlarmManager.class);
+            if (am == null) return;
+            JSONArray t = new JSONObject(sp.getString("my_day", "{}")).optJSONArray("t");
+            boolean held = false;
+            for (int i = 0; t != null && i < t.length(); i++) held |= !(t.getJSONObject(i).optDouble("sell", 0) > 0);
+            long at = held && liveOn(c) ? LiveTrade.next(System.currentTimeMillis(), new JSONObject(sp.getString("cal", "{}"))) : 0;
+            if (at > 0) {
+                schedule(am, at, liveIntent(c, PendingIntent.FLAG_UPDATE_CURRENT));
+                return;
+            }
+            PendingIntent old = liveIntent(c, PendingIntent.FLAG_NO_CREATE);
+            if (old != null) { am.cancel(old); old.cancel(); }
+            showLive(c, null);
+        } catch (Exception e) {
+            Log.w(TAG, "live alarm: " + e);
+        }
+    }
+
     static PendingIntent dayIntent(Context c, int flag) {
         return PendingIntent.getBroadcast(c, 7272, new Intent(c, AlarmReceiver.class).setAction("app.egxsignals.DAY"), PendingIntent.FLAG_IMMUTABLE | flag);
     }
@@ -398,7 +474,20 @@ final class Notifier {
         sp.edit().putString("my_day", mine).apply();
         armDay(c);
         st = st + " day=" + (dOk && armed && off ? "ok" : "FAIL text=" + dOk + " armed=" + armed + " off=" + off);
-        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.contains("corp=ok") && st.endsWith("day=ok");
+        // the live one: 100 COMI, 50 -> 51, stop 48, target 54: half way. It stays on the screen, for the smoke test's picture
+        JSONObject lv = LiveTrade.of(new JSONObject("{\"session\":\"open\",\"quotes\":{\"COMI.CA\":{\"price\":51,\"prev_close\":50,\"day\":\"2026-12-27\"}}}"),
+                new JSONObject("{\"fee\":{},\"t\":[{\"sym\":\"COMI\",\"q\":100,\"buy\":49,\"start\":\"2026-12-20\"}]}"),
+                new JSONArray("[{\"sym\":\"COMI\",\"stop\":48,\"target\":54}]"), DayResult.at(java.time.LocalDate.parse("2026-12-27"), 12 * 60));
+        showLive(c, lv);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        boolean seen = false;
+        for (int i = 0; nm != null && i < 10 && !seen; i++) {
+            Thread.sleep(200);
+            for (android.service.notification.StatusBarNotification n : nm.getActiveNotifications()) seen |= n.getId() == LIVE_ID && n.isOngoing();
+        }
+        boolean lOk = lv != null && lv.optInt("bar") == 50 && lv.optString("title").contains("كسبان 100 ج") && seen;
+        st = st + " live=" + (lOk ? "ok" : "FAIL shown=" + seen);
+        boolean ok = rung == 1 && scheduled && cancelled && st.contains("stale=ok") && st.contains("guard=ok") && st.contains("corp=ok") && st.contains("day=ok") && st.endsWith("live=ok");
         return "selftest rung=" + rung + " scheduled=" + scheduled + " cancelled=" + cancelled + " exact=" + exact + " " + st + (ok ? " ok" : " FAIL");
     }
 
@@ -543,6 +632,7 @@ final class Notifier {
             check(c);
         } finally {
             armDay(c);   // also after a failed check: the next look is set from the saved calendar
+            armLive(c);
         }
     }
 
@@ -561,6 +651,11 @@ final class Notifier {
             day(c, d);
         } catch (Exception e) {
             Log.w(TAG, "day result: " + e);
+        }
+        try {
+            live(c, d);
+        } catch (Exception e) {
+            Log.w(TAG, "live: " + e);
         }
         if (alerts != null) {
             try {

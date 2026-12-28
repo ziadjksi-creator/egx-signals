@@ -8,7 +8,7 @@ import android.content.Intent;
 public class AlarmReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context context, Intent intent) {
-        if ("app.egxsignals.DAY".equals(intent.getAction())) {   // 2.2.0: the session closed a moment ago: fetch the final prices
+        if ("app.egxsignals.DAY".equals(intent.getAction()) || "app.egxsignals.LIVE".equals(intent.getAction())) {   // 2.2.0 the day's result, 2.3.0 the live look: fetch the prices
             final Context app = context.getApplicationContext();
             final PendingResult pr = goAsync();
             new Thread(() -> {
