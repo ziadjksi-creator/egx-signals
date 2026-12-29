@@ -200,7 +200,11 @@
    "asked": true,
    "picks": [],
    "view": "معظم الأسهم في القائمة تظهر ضغوطاً بيعية واسعة النطاق ومؤشرات قوة نسبية (RSI) منخفضة تعكس ضعف الزخم، ولا توجد فرص واضحة ذات مقومات أساسية وفنية قوية تتجاوز متوسط السوق في المدى القصير.",
-   "model": "gemini-flash-lite-latest"
+   "model": "gemini-flash-lite-latest",
+   "pool_ret": 0.048,
+   "system_ret": 3.567,
+   "system_excess": 3.519,
+   "done": true
   },
   {
    "date": "2026-12-16",
@@ -948,6 +952,86 @@
    "picks": [],
    "view": "يري فريق العمل عدم وجود فرص ذات جودة أساسية وفنية كافية في قائمة السيولة الحالية لتفوق متوسط السوق خلال الجلسات القادمة، مع ميل المؤشرات للاستقرار والترقب.",
    "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "date": "2026-12-29",
+   "pool": [
+    "CCAP.CA",
+    "SWDY.CA",
+    "CRST.CA",
+    "COMI.CA",
+    "ETEL.CA",
+    "EAST.CA",
+    "TMGH.CA",
+    "MFPC.CA",
+    "ARAB.CA",
+    "ABUK.CA",
+    "ACAMD.CA",
+    "MPCO.CA",
+    "HRHO.CA",
+    "AMER.CA",
+    "GTWL.CA",
+    "MPCI.CA",
+    "ZMID.CA",
+    "NIPH.CA",
+    "PHDC.CA",
+    "SAUD.CA",
+    "FWRY.CA",
+    "AMES.CA",
+    "ORHD.CA",
+    "GBCO.CA"
+   ],
+   "system": [
+    {
+     "s": "KABO.CA"
+    },
+    {
+     "s": "AREH.CA"
+    },
+    {
+     "s": "NCCW.CA"
+    },
+    {
+     "s": "KORA.CA"
+    },
+    {
+     "s": "TAQA.CA"
+    },
+    {
+     "s": "MCRO.CA"
+    },
+    {
+     "s": "GGRN.CA"
+    },
+    {
+     "s": "ICFC.CA"
+    },
+    {
+     "s": "IFAP.CA"
+    },
+    {
+     "s": "LUTS.CA"
+    },
+    {
+     "s": "MPCO.CA"
+    },
+    {
+     "s": "AMER.CA"
+    },
+    {
+     "s": "COPR.CA"
+    },
+    {
+     "s": "IEEC.CA"
+    },
+    {
+     "s": "JUFO.CA"
+    }
+   ],
+   "asked": true,
+   "picks": [],
+   "view": "يري المكتب عدم توفر فرص ذات جودة عالية أو إشارات فنية وأساسية واضحة في الأسهم المتاحة حالياً لتحقيق أداء يتجاوز متوسط السوق خلال الـ 10 جلسات القادمة.",
+   "model": "gemini-flash-lite-latest"
   }
  ],
  "summary": {
@@ -958,12 +1042,21 @@
    "t": null
   },
   "system": {
-   "days": 2,
-   "avg_excess_pct": -0.96,
-   "beat_pool_pct": 0,
-   "t": null
+   "days": 3,
+   "avg_excess_pct": 0.53,
+   "beat_pool_pct": 33,
+   "t": 0.21
   },
-  "empty_days": 9,
-  "pending": 10
+  "empty_days": 10,
+  "pending": 10,
+  "next": {
+   "date": "2026-12-21",
+   "due": "2027-01-04",
+   "picks": [
+    "CCAP.CA"
+   ],
+   "waiting_days": 3,
+   "waiting_picks": 4
+  }
  }
 }
