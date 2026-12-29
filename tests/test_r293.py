@@ -30,3 +30,10 @@ def test_components_exist():
         assert k in S, k
     # the old look keeps the old swipe to close
     assert re.search(r"if\(!dsOn\(\)\)\{if\(dy>80\)\{closeSheet\(\)", S)
+
+
+def test_closed_fab_menu_takes_no_taps_and_old_look_hides_new_parts():
+    """2.93.2: the closed menu was invisible but still sat over the list; with the old look the new parts stay hidden."""
+    assert ".ds3 .fabm{visibility:hidden;" in S and ".ds3 .fabm.on{visibility:visible;" in S
+    assert "html:not(.ds3) .fabm,html:not(.ds3) .fabbg" in S
+    assert "html:not(.ds3) .bgrp{" in S
