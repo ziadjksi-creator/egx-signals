@@ -1139,6 +1139,13 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                     think.save(lib_, cq_)
         except Exception as e:  # noqa: BLE001
             errors.append(f"think: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.92.0: every past pick of فيلدي and مقارناتي with what was known on its night, for the team's second track. Once a week
+            from engine import pickstudy
+            ph_ = os.path.join(ROOT, "data", "pick_history.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs") else os.path.join(out_dir, "pick_history.json.gz")
+            if pickstudy.stale(ph_, str(max(f_.index[-1] for f_ in frn.values()).date())):
+                pickstudy.save(ph_, pickstudy.pack(frn, sc5, Xn if "Xn" in locals() else nextday.features(frn)))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"pick history: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.88.0 المستقبل: the three-month ranking, trained and judged once a week (about two minutes)
             from engine import longview
             lp_ = os.path.join(ROOT, "data", "longview.json.gz") if os.path.abspath(out_dir) == os.path.join(ROOT, "docs") else os.path.join(out_dir, "longview.json.gz")

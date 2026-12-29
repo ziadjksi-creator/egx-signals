@@ -670,6 +670,10 @@ def task_set(st, text, status, today, **kw):
     return t
 
 
+TRACK_RE = re.compile(r"^\s*\[(?:الفريق|رشيد)\]\s*مسار\s*([12])\s*$")
+TRACKS = {1: "المسار العادي", 2: "دراسة اختيارات فيلدي ومقارناتي"}
+
+
 def take_inbox(st, today, act, teach_topic=None):
     """Read the owner's new messages once. A message that names another member ("[نادر @idea] ...") is that
     member's task (engine/council.py); anything else is a lesson for Shady. Either way it is a topic, never an
@@ -682,6 +686,13 @@ def take_inbox(st, today, act, teach_topic=None):
             continue
         st["taught_ids"] = (st["taught_ids"] + [m["id"]])[-200:]
         n += 1
+        tr = TRACK_RE.match(m["text"])
+        if tr:   # 2.92.0: the owner's switch between the team's two tracks. The last one sent wins
+            k = int(tr.group(1))
+            if (st.get("track") or {}).get("k") != k:
+                act("team", f"رشيد: صاحب البرنامج اختار {TRACKS[k]}، والفريق حوّل عليه", 0, "board")
+            st["track"] = {"k": k, "at": today, "by": "app"}
+            continue
         who, ref, text = council.parse_task(m["text"])
         if who and who != "شادي":
             council.add_task(st, who, ref, m["text"], today, act)

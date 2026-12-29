@@ -971,10 +971,11 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             fpath = os.path.join(out_dir, "forecast.json")
             fst = _load_json(fpath) or {}
             full_f = jumpcast.pool_ok(len(fresh), len(dfs))
-            fp_ = forecast.today(fmodel, fresh_all, frep, bar_date, only=set(fresh)) if fmodel and full_f else []
-            if fp_:
+            told_ = forecast.settled(fst.get("tonight"), bar_date, cairo_now)   # 2.92.0: the night's answer does not change after it was told
+            fp_ = [] if not (fmodel and full_f) else fst["tonight"]["preds"] if told_ else forecast.today(fmodel, fresh_all, frep, bar_date, only=set(fresh))
+            if fp_ and not told_:
                 fst["tonight"] = {"date": bar_date, "preds": fp_, "pool": {"n": len(fresh), "of": len(dfs)},
-                                  "model_gen": frep.get("generated")}
+                                  "model_gen": frep.get("generated"), "at": cairo_now.isoformat(timespec="minutes")}
             try:   # 2.10: tonight's market rule is booked with the night, so the real daily record follows it
                 mk_now = forecast.market_now(fresh_all) if fresh_all else None
             except Exception:  # noqa: BLE001
@@ -1001,7 +1002,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                         safejson.dump(tst, f, ensure_ascii=False, separators=(",", ":"))
             except Exception as e:  # noqa: BLE001
                 errors.append(f"top10: {type(e).__name__}: {str(e)[:80]}")
-            fst = forecast.judge(forecast.log(fst, bar_date, fp_, frep.get("generated"),
+            fst = forecast.judge(forecast.log(fst, bar_date, fp_, fst["tonight"].get("model_gen") if fp_ else frep.get("generated"),
                                               on=(mk_now or {}).get("on") if fp_ else None,
                                               on_b=(mk_now or {}).get("b_on") if fp_ else None), dfs)
             fst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_f}
@@ -1035,11 +1036,12 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
             full_n = jumpcast.pool_ok(len(fresh), len(dfs))   # same night data-gap guard as تنبؤ
             # 2.38.0: the next-day trees' scores tonight (from the forecast just above) rank "beat the market"
             tree_ = {x["s"]: (x.get("h1") or {}).get("score") for x in (locals().get("fp_") or [])}
-            preds_ = nextday.today(nmodel, fresh_all, nrep, bar_date, tree=tree_, only=set(fresh)) if nmodel and full_n else []
+            told_ = forecast.settled(nst.get("tonight"), bar_date, cairo_now)
+            preds_ = [] if not (nmodel and full_n) else nst["tonight"]["preds"] if told_ else nextday.today(nmodel, fresh_all, nrep, bar_date, tree=tree_, only=set(fresh))
             nst = nextday.log(nst, bar_date, preds_, dfs)
             nst["pool_check"] = {"date": bar_date, "n": len(fresh), "of": len(dfs), "ok": full_n}
-            if preds_:
-                nst["tonight"] = {"date": bar_date, "preds": preds_, "pool": {"n": len(fresh), "of": len(dfs)}}
+            if preds_ and not told_:
+                nst["tonight"] = {"date": bar_date, "preds": preds_, "pool": {"n": len(fresh), "of": len(dfs)}, "at": cairo_now.isoformat(timespec="minutes")}
             nst["study"] = nrep
             with open(npath, "w", encoding="utf-8") as f:
                 safejson.dump(nst, f, ensure_ascii=False, separators=(",", ":"))
@@ -1093,6 +1095,16 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                         safejson.dump(wst_, f, ensure_ascii=False, separators=(",", ":"))
         except Exception as e:  # noqa: BLE001
             errors.append(f"world: {type(e).__name__}: {str(e)[:80]}")
+        try:   # 2.92.0 مراجعة نادر: the picks of فيلدي and مقارناتي against what happened, and ten things that must be true. It changes nothing
+            from engine import pickcheck
+            pcp = os.path.join(out_dir, "pickcheck.json")
+            if locals().get("mst") and locals().get("dst"):
+                pst_ = pickcheck.update(_load_json(pcp), bar_date, mst, dst, locals().get("fst"), everyone, _load_json(os.path.join(out_dir, "myfield_lab.json")),
+                                        at=now.isoformat(timespec="minutes"))
+                with open(pcp, "w", encoding="utf-8") as f:
+                    safejson.dump(pst_, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"pickcheck: {type(e).__name__}: {str(e)[:80]}")
         try:   # 2.77.0 «اسأل فيلدي عن أي سهم»
             aq_ = myfield.ask(bar_date, locals().get("fp_") or [], locals().get("preds_") or [], everyone,
                               think.load(os.path.join(ROOT, "data", "myfield_ask_cases.json.gz") if out_dir == DOCS else os.path.join(out_dir, "myfield_ask_cases.json.gz")),

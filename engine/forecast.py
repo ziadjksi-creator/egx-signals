@@ -18,6 +18,7 @@ Why this shape (and not a single "target price"):
 
 Nothing here places a trade, and no range is a promise: an 80% range misses about 1 day in 5 by design.
 """
+import datetime as dt
 import json
 import math
 import os
@@ -1127,6 +1128,17 @@ def coverage_line(rep, h):
 
 
 RULE_FIX = {"2026-12-27": False}   # 2.81.0: booked while bad prices turned the market rule (see nextday.moves); right before it is judged
+
+
+def settled(t, day, now):
+    """2.92.0 one night, one answer. t: a file's `tonight`; now: Cairo time. The night's numbers are final from 3 PM, when the first complete run
+    also rings them. Until 28 Dec 2026 every retrain of the same evening worked the night out again: the pair changed four times on the evening
+    of 24 Dec and of 27 Dec, and OCDI was "sell" in the evening's ring and "keep" by the morning. A retrain now counts from the next night,
+    as in the study, where a model never saw the night it ranks. To redo a night by hand, take `at` and `preds` out of the file."""
+    if not t or t.get("date") != day or not t.get("preds"):
+        return False
+    at = dt.datetime.fromisoformat(t["at"]) if t.get("at") else None
+    return (at or now).date().isoformat() > day or bool(at and at.hour >= 15)
 
 
 def log(st, day, preds, stamp=None, on=None, on_b=None):

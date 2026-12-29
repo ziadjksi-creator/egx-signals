@@ -615,6 +615,59 @@ NIGHT_GAP_MIN = 25     # 2.29.0: was 45
 DAY_GAP_MIN = 60       # 2.32.0: Shady works 10:00-22:00 without breaks, so Shadia checks his ideas once an hour beside him
 
 
+def track_round(out_dir, now=None, force=False):
+    """2.92.0: the owner's second track. The choice he sent from the app is read first; on the second track a round is the next few questions on
+    the picks of فيلدي and مقارناتي (engine/pickstudy.py) in place of the usual study. Returns the state when it did such a round, else None and
+    the usual round follows: he is on the first track, there is no table yet, or every question was asked."""
+    from . import pickstudy
+    now = now or dt.datetime.now(dt.timezone.utc)
+    path, root = os.path.join(out_dir, "employee.json"), os.path.dirname(os.path.abspath(out_dir))
+    try:
+        with open(path, encoding="utf-8") as f:
+            st = json.load(f)
+    except Exception:  # noqa: BLE001
+        return None
+    today, sh = now.date().isoformat(), shifts.state(now)
+    log = list((st.get("today") or {}).get("log", [])) if (st.get("today") or {}).get("date") == today else []
+
+    def act(kind, text, xp=0, place="board"):
+        log_push(log, {"t": now.isoformat(timespec="minutes"), "kind": kind, "place": place, "text": text, "xp": xp})
+        st["xp"] = st.get("xp", 0) + xp
+    was, seen = dict(st.get("track") or {}), len(st.get("taught_ids") or [])
+    if os.environ.get("GEMINI_API_KEY", "").strip():   # live runs only
+        try:
+            shady_mind.take_inbox(st, today, act)
+        except Exception:  # noqa: BLE001 - the inbox is a bonus
+            pass
+    st.setdefault("track", {"k": 2, "at": today, "by": "chat"})   # he asked for it in the chat on 29 Dec 2026
+    new = []
+    if st["track"]["k"] == 2:
+        sp = os.path.join(out_dir, "pickstudy.json")
+        try:
+            with open(sp, encoding="utf-8") as f:
+                ps = json.load(f)
+        except Exception:  # noqa: BLE001
+            ps = None
+        tab = pickstudy.load(os.path.join(root, "data", "pick_history.json.gz")) if pickstudy.left(ps) else None
+        if tab:
+            ps, new = pickstudy.step(ps, tab, now.isoformat(timespec="minutes"))
+            for r in new:
+                act("team", pickstudy.say(r), 5)
+            if not pickstudy.left(ps):
+                act("team", f"رشيد: خلصنا الـ{len(pickstudy.ASK)} سؤال على اختيارات فيلدي ومقارناتي، وراجعين للشغل العادي لحد ما ييجي جديد", 5)
+            with open(sp, "w", encoding="utf-8") as f:
+                safejson.dump(ps, f, ensure_ascii=False, separators=(",", ":"))
+    if not new and st["track"] == was and len(st.get("taught_ids") or []) == seen:
+        return None
+    if new:
+        meta = st.setdefault("shift" if sh["state"] == "work" else "shadia", {})
+        meta["last_round"] = now.isoformat(timespec="seconds")
+    st["today"] = {"date": today, "log": log[-100:]}
+    with open(path, "w", encoding="utf-8") as f:
+        safejson.dump(st, f, ensure_ascii=False, indent=1)
+    return st if new else None
+
+
 def shadia_due(out_dir, now=None):
     """2.32.0: is Shadia's hourly daytime round due (Shady works 10:00-22:00 without breaks now)?"""
     now = now or dt.datetime.now(dt.timezone.utc)

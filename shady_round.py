@@ -27,6 +27,13 @@ def main(force=False):
         # his daily routine (autopilot, Sun-Thu) writes the same file; on Fri/Sat there is no routine (1.1.0)
         print("shady: daily routine time (14:35-15:40) - no extra round")
         return None
+    try:   # 2.92.0: the owner's switch. On the second track the round is spent on the picks of فيلدي and مقارناتي
+        st = employee_life.track_round(ap.DOCS, now=now)
+        if st:
+            print(f"team: second track; last: {st['today']['log'][-1]['text'][:80]}")
+            return st
+    except Exception as e:  # noqa: BLE001 - the usual round goes on
+        print(f"track: {type(e).__name__}: {e}")
     sig = ap._load(os.path.join(ap.DOCS, "signals.json"))
     syms = sorted((sig or {}).get("quotes", {}) or {}) or None
     # 2.70.0: ten years for everyone. An idea is looked for on the history before the seal (engine/referee.py) and judged

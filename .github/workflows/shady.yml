@@ -35,7 +35,7 @@ jobs:
           SHADY_TEACH_TOPIC: ${{ secrets.SHADY_TEACH_TOPIC }}   # private name for teaching Shady from the app
           GITHUB_TOKEN: ${{ github.token }}   # 2.24.0: the owner's "[للفريق]" issues (shady_mind.issue_inbox)
       - name: Commit
-        run: scripts/commit_outputs.sh "shady round" docs/employee.json docs/design.json docs/scoreboard.json
+        run: scripts/commit_outputs.sh "shady round" docs/employee.json docs/design.json docs/scoreboard.json docs/pickstudy.json
       - name: Wake the watchdog (restarts the heartbeat if the chain broke)
         if: always()
         env:
