@@ -163,7 +163,36 @@ def summary(st):
                   "beat_pool_pct": round(sum(1 for x in xs if x > 0) / len(xs) * 100) if xs else None, "t": _t(xs)}
     out["empty_days"] = sum(1 for e in st.get("days", []) if e.get("asked") and not e.get("picks"))
     out["pending"] = sum(1 for e in st.get("days", []) if not e.get("done"))
+    nx = next_due(st)
+    if nx:
+        out["next"] = nx
     return out
+
+
+def due_date(day, hold=HOLD, cal=None):
+    """The trading session whose close judges a day booked at `day`'s close: `hold` sessions later (EGX calendar)."""
+    from .calendar_egx import Calendar
+    cal = cal or Calendar()
+    d = day
+    for _ in range(hold):
+        d = cal.next_trading_day(d)
+    return d.isoformat()
+
+
+def next_due(st, cal=None):
+    """2.90.0: when the desk's own picks get their first (or next) verdict. The oldest day that is still waiting and
+    has picks, the session that will judge it, and how many picks are waiting in all. Information only: it changes
+    no pick and no rule. None when no pick is waiting."""
+    waiting = [e for e in st.get("days", []) if not e.get("done") and e.get("picks")]
+    if not waiting:
+        return None
+    e = min(waiting, key=lambda x: x["date"])
+    try:
+        due = due_date(e["date"], int(st.get("hold") or HOLD), cal)
+    except (ValueError, TypeError):
+        return None
+    return {"date": e["date"], "due": due, "picks": [x.get("s") for x in e["picks"]],
+            "waiting_days": len(waiting), "waiting_picks": sum(len(x["picks"]) for x in waiting)}
 
 
 def run(path, key, day, snaps, profiles, news_map, closes, system_syms, errors=None, ask=None):

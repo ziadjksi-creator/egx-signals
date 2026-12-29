@@ -287,6 +287,11 @@ def log(st, day, picks, frames):
         if len(res) == len(d["picks"]) and res:
             d["done"] = True
             d["hits"] = sum(1 for x in res if x["hit"])
+    for d in days:   # 2.90.0: the same-day yardstick, added once per judged day (never re-judges the picks)
+        if d.get("done") and not d.get("void") and "pool_n" not in d:
+            pn = pool_day(frames, d["date"])
+            if pn:
+                d["pool_n"], d["pool_hits"] = pn
     st["days"] = days[-250:]
     done = [d for d in days if d.get("done") and not d.get("void")]
     n = sum(len(d["picks"]) for d in done)
@@ -294,10 +299,50 @@ def log(st, day, picks, frames):
     st["live"] = {"days": len(done), "picks": n, "hits": h, "hit_pct": round(h / n * 100, 1) if n else None,
                   "expected_pct": round(np.mean([x["chance_pct"] for d in done for x in d["picks"] if x.get("chance_pct") is not None]), 1) if n else None}
     st["live"].update(luck(done))
+    st["live"].update(same_days(done))
     b = bands(done)
     if b:
         st["live"]["bands"] = b
     return st
+
+
+def pool_day(frames, day):
+    """How many stocks of the pool jumped 5%+ in the session after `day`, out of how many could be judged.
+    Same price floor as the list (MIN_PRICE); a move past the daily limit is left out as a likely unadjusted price.
+    Returns (n, hits) or None when the next session isn't in the data yet."""
+    n = h = 0
+    for f in (frames or {}).values():
+        try:
+            idx = [str(t.date()) for t in f.index]
+            if day not in idx:
+                continue
+            i = idx.index(day)
+            if i + 1 >= len(idx):
+                continue
+            c0, c1 = float(f["close"].iloc[i]), float(f["close"].iloc[i + 1])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            continue
+        if not (c0 >= MIN_PRICE and c1 > 0) or odd_move((c1 / c0 - 1) * 100):
+            continue
+        n += 1
+        h += c1 / c0 - 1 >= JUMP
+    return (n, int(h)) if n else None
+
+
+def same_days(done):
+    """2.90.0 team capability: تنبؤ is graded against a fair yardstick, the same sessions. The study's base rate is
+    an average over years; on a calm day almost nothing jumps and on a wild day many stocks do. So for the judged days
+    the page also shows how often ANY stock of the pool jumped 5%+ in those very sessions. The list is only useful if
+    its own hit rate is above that line. Information only: it changes no list, no chance and no rule, it is one more
+    unproven idea for the multiple-testing bar, and under 20 judged days it says nothing yet."""
+    xs = [d for d in done if d.get("pool_n")]
+    if not xs:
+        return {}
+    n, h = sum(d["pool_n"] for d in xs), sum(d["pool_hits"] for d in xs)
+    pk = sum(len(d.get("picks") or []) for d in xs)
+    ph = sum(d.get("hits") or 0 for d in xs)
+    return {"pool_days": len(xs), "pool_pct": round(h / n * 100, 1),
+            "pool_picks_pct": round(ph / pk * 100, 1) if pk else None}
 
 
 LIVE_BANDS = ((None, 8.0, "أقل من 8%"), (8.0, 12.0, "من 8% لـ 12%"), (12.0, None, "12% وأكتر"))
