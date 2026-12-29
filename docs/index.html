@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="ds3">
 <head>
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta charset="utf-8">
@@ -1067,10 +1067,107 @@ header{transition:border-color .2s,background .3s}html:not(.scrolled) .skyon hea
 nav button.gft::after{content:"";position:absolute;top:6px;inset-inline-end:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:#e6b65c}
 @media(min-width:720px){.duy{max-width:none}.dud{max-width:160px}}
 @media(prefers-reduced-motion:reduce){.dud .v{animation:none}}
+/* ===================== 2.93.0 الشكل الجديد (زياد, 29 Dec 2026: «Redesign this mobile app UI»). One layer over everything
+   before it, switched on by class="ds3" on <html> and off from الإعدادات (الشكل القديم), so nothing older is deleted.
+   Tokens: OKLCH palette (hex fallbacks), checked for contrast on the darkest and lightest surfaces it sits on: text 12:1+,
+   muted 7:1+, red 5:1+. Radii are concentric: an inner corner is the outer corner minus the padding between them.
+   Motion: transform and opacity only, one aurora layer, a static grain tile, no blur on anything that scrolls; all of it
+   stops for prefers-reduced-motion and on weak phones (.lowfx). ===================== */
+.ds3{--bg:#001213;--s1:#041e1f;--s2:#0b2828;--s3:#153433;--s4:#1d3f3e;--tx:#ebf6f5;--m:#a5c1bf;--m2:#bfd7d5;--sl:#a5c1bf;
+ --au:#2ed1aa;--a:#2ed1aa;--au2:#8be9cf;--atx:#001c15;--g:#5ad87e;--r:#fd736d;--y:#ffb846;--a2:#71c1f7;
+ --line:rgba(190,250,240,.09);--line2:rgba(190,250,240,.17);
+ --gt:rgba(90,216,126,.14);--rt:rgba(253,115,109,.14);--yt:rgba(255,184,70,.13);--at:rgba(46,209,170,.16);--bt:rgba(113,193,247,.13);
+ --r-xl:28px;--r-lg:22px;--r-md:16px;--r-sm:10px;--pad:14px;--rad:var(--r-xl);--r-hero:var(--r-xl);--r-in:calc(var(--r-xl) - var(--pad));
+ --t-display:clamp(31px,8.4vw,40px);--t-title:20px;--t-sub:13px;
+ --e2:0 18px 40px -18px rgba(0,0,0,.75);--e1:0 1px 0 rgba(255,255,255,.05) inset}
+@supports (color:oklch(0 0 0)){.ds3{--bg:oklch(.165 .028 200);--s1:oklch(.215 .032 198);--s2:oklch(.255 .034 196);--s3:oklch(.30 .036 194);
+ --s4:oklch(.345 .038 192);--tx:oklch(.965 .012 190);--m:oklch(.79 .03 192);--m2:oklch(.86 .025 192);--sl:oklch(.79 .03 192);
+ --au:oklch(.77 .14 172);--a:oklch(.77 .14 172);--au2:oklch(.88 .09 172);--atx:oklch(.2 .04 175);--g:oklch(.79 .17 150);
+ --r:oklch(.72 .17 25);--y:oklch(.83 .15 75);--a2:oklch(.78 .11 240);
+ --line:oklch(.9 .05 180/.09);--line2:oklch(.9 .05 180/.17);--at:oklch(.77 .14 172/.16)}}
+@media(prefers-contrast:more){.ds3{--m:var(--tx);--m2:var(--tx);--sl:var(--tx);--line:rgba(255,255,255,.32);--line2:rgba(255,255,255,.42)}}
+/* background: slow aurora + grain behind the main screens, plain surfaces behind lists */
+.ds3,.ds3 body{background:var(--bg)}
+.ds3 body{background:transparent}
+.ds3::before{content:"";position:fixed;inset:-25vh -30vw auto -30vw;height:95vh;z-index:-2;pointer-events:none;contain:strict;
+ background:radial-gradient(38% 42% at 22% 38%,rgba(46,209,170,.30),transparent 70%),radial-gradient(34% 40% at 78% 26%,rgba(95,140,250,.24),transparent 70%),
+  radial-gradient(42% 36% at 55% 66%,rgba(140,220,120,.13),transparent 72%);
+ transform:translate3d(0,0,0);will-change:transform;animation:dsAur 34s ease-in-out infinite alternate}
+@supports (color:oklch(0 0 0)){.ds3::before{background:radial-gradient(38% 42% at 22% 38%,oklch(.6 .13 172/.34),transparent 70%),
+ radial-gradient(34% 40% at 78% 26%,oklch(.55 .14 262/.28),transparent 70%),radial-gradient(42% 36% at 55% 66%,oklch(.65 .13 140/.15),transparent 72%)}}
+@keyframes dsAur{0%{transform:translate3d(0,0,0) rotate(0) scale(1)}50%{transform:translate3d(6vw,3vh,0) rotate(8deg) scale(1.08)}100%{transform:translate3d(-5vw,-2vh,0) rotate(-6deg) scale(1.04)}}
+.ds3::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.055;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.ds3.lowfx::before{animation:none}.ds3.lowfx::after{display:none}
+@media(prefers-reduced-motion:reduce){.ds3::before{animation:none}}
+/* tonal surfaces and concentric corners */
+.ds3 .glass{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--e1),var(--e2)}
+.ds3 .glass .glass,.ds3 .glass details,.ds3 .glass .fcr,.ds3 .glass .mfc,.ds3 .sheet .glass{border-radius:calc(var(--r-xl) - var(--pad));background:var(--s3);box-shadow:none}
+.ds3 .glass details details,.ds3 .glass .fcr .chp{border-radius:calc(var(--r-xl) - var(--pad) * 2)}
+.ds3 .row{border-color:var(--line)}
+.ds3 .fcl{display:grid;gap:8px}.ds3 .fcl .fcr{background:var(--s2);border:1px solid var(--line);border-radius:var(--r-lg)}
+.ds3 .btn{border-radius:var(--r-md);min-height:46px;font-weight:700}
+.ds3 .btn.ghost{background:var(--s3);border:1px solid var(--line2);color:var(--tx)}
+.ds3 .ib{border-radius:var(--r-md);background:var(--s2);border:1px solid var(--line)}
+.ds3 .chip{border-radius:999px}
+/* emphasized typography: big quiet titles, heavy numbers, calm labels */
+.ds3 main h1,.ds3 .pghd h1{font-size:var(--t-display);font-weight:700;line-height:1.08;letter-spacing:0}
+.ds3 h2{font-size:22px;font-weight:700;line-height:1.25}
+.ds3 h3,.ds3 h4{font-weight:700;line-height:1.3}
+.ds3 h3{font-size:var(--t-title)}
+.ds3 .m,.ds3 small{color:var(--m)}
+.ds3 b.ltr,.ds3 .ltr>b,.ds3 .sym{font-weight:700}
+/* button groups: one connected pill for every set of tabs or choices */
+.ds3 [role=tablist]:not(nav):not(.segc),.ds3 .stt{display:flex;gap:3px;padding:4px;background:var(--s2);border:1px solid var(--line);border-radius:var(--r-md);overflow-x:auto;scrollbar-width:none}
+.ds3 [role=tablist]:not(nav):not(.segc)>button,.ds3 [role=tablist]:not(nav):not(.segc)>[role=tab],.ds3 .stt>button{flex:1 0 auto;min-height:40px;border:0;margin:0;border-radius:calc(var(--r-md) - 4px);background:transparent;color:var(--m);font-weight:600;transition:background .25s var(--ease),color .25s}
+.ds3 [role=tablist]:not(nav):not(.segc)>[aria-selected=true],.ds3 [role=tablist]:not(nav):not(.segc)>.on,.ds3 .stt>.on{background:var(--au);color:var(--atx)}
+.ds3 .bgrp{display:flex;gap:3px;padding:4px;background:var(--s2);border:1px solid var(--line);border-radius:var(--r-md)}
+.ds3 .bgrp>button{flex:1;min-height:42px;border:0;border-radius:calc(var(--r-md) - 4px);background:transparent;color:var(--m);font:inherit;font-weight:600}
+.ds3 .bgrp>button.on{background:var(--au);color:var(--atx)}
+/* split button */
+.ds3 .split{display:flex;gap:3px;position:relative;margin:10px 0}
+.ds3 .split>.flw{flex:1;margin:0;border-start-end-radius:6px;border-end-end-radius:6px}
+.ds3 .split>.spm{width:52px;min-height:46px;border:1px solid var(--line2);background:var(--s3);color:var(--tx);border-start-start-radius:6px;border-end-start-radius:6px;border-start-end-radius:var(--r-md);border-end-end-radius:var(--r-md);font-size:16px}
+.ds3 .split>.spm[aria-expanded=true]{background:var(--s4)}
+.ds3 .spl{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:5;min-width:220px;padding:6px;background:var(--s3);border:1px solid var(--line2);border-radius:var(--r-md);box-shadow:var(--e2);display:grid;gap:2px;transform-origin:top left;animation:dsPop .22s var(--ease)}
+.ds3 .spl[hidden]{display:none}
+.ds3 .spl button{min-height:44px;border:0;background:transparent;color:var(--tx);font:inherit;text-align:start;padding:0 12px;border-radius:calc(var(--r-md) - 6px)}
+.ds3 .spl button:hover,.ds3 .spl button:focus-visible{background:var(--s4)}
+@keyframes dsPop{from{opacity:0;transform:scale(.94) translateY(-4px)}to{opacity:1;transform:none}}
+/* FAB menu */
+.ds3 .fabm{position:fixed;z-index:12;inset-inline-end:16px;bottom:calc(var(--nav) + 86px + var(--sb));display:grid;gap:8px;justify-items:end;pointer-events:none}
+.ds3 .fabm button{pointer-events:auto;display:flex;align-items:center;gap:10px;min-height:48px;padding:0 16px;border:1px solid var(--line2);background:var(--s3);color:var(--tx);font:inherit;font-weight:600;border-radius:var(--r-md);box-shadow:var(--e2);opacity:0;transform:translateY(10px) scale(.96);transition:opacity .2s,transform .3s var(--ease)}
+.ds3 .fabm.on button{opacity:1;transform:none}
+.ds3 .fabm.on button:nth-child(2){transition-delay:.03s}.ds3 .fabm.on button:nth-child(3){transition-delay:.06s}.ds3 .fabm.on button:nth-child(4){transition-delay:.09s}
+.ds3 .fab[aria-expanded=true] svg{transform:rotate(-12deg) scale(.92)}
+.ds3 .fabbg{position:fixed;inset:0;z-index:11;background:rgba(0,10,10,.45);opacity:0;pointer-events:none;transition:opacity .2s}.ds3 .fabbg.on{opacity:1;pointer-events:auto}
+/* button-to-loader morph: the refresh button turns into a ring while it works */
+.ds3 #rf{transition:border-radius .35s var(--ease),background .25s}
+.ds3 #rf.spin{border-radius:50%;animation:none;clip-path:none;background:transparent;border-color:transparent;position:relative}
+.ds3 #rf.spin svg{animation:none;opacity:0;transform:scale(.6);transition:opacity .2s,transform .3s}
+.ds3 #rf.spin::after{content:"";position:absolute;inset:6px;border-radius:50%;border:3px solid var(--line2);border-top-color:var(--au);animation:spin .8s linear infinite}
+.ds3 .btn.busy{color:transparent!important;position:relative;pointer-events:none}
+.ds3 .btn.busy::after{content:"";position:absolute;inset:50% auto auto 50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid rgba(0,0,0,.18);border-top-color:currentColor;color:var(--atx);animation:spin .8s linear infinite}
+/* slide to confirm */
+.ds3 .s2c{position:relative;height:56px;border-radius:999px;background:var(--rt);border:1px solid rgba(253,115,109,.35);overflow:hidden;touch-action:none;user-select:none;margin:12px 0}
+.ds3 .s2c span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;color:var(--r);pointer-events:none}
+.ds3 .s2c button{position:absolute;inset-block:4px;inset-inline-start:4px;width:48px;border:0;border-radius:50%;background:var(--r);color:#2a0705;font-size:20px;cursor:grab;transition:transform .25s var(--ease)}
+.ds3 .s2c.drag button{transition:none}.ds3 .s2c.done{background:var(--r)}.ds3 .s2c.done span{color:#2a0705}
+/* floating tab bar and bottom sheets with detents */
+@media(max-width:1023px){.ds3 nav{inset-inline:12px;bottom:calc(10px + var(--sb));border-radius:26px;padding:6px;background:var(--s2);border:1px solid var(--line2);box-shadow:0 20px 44px -14px rgba(0,0,0,.8),var(--e1)}
+ .ds3 nav button.on{color:var(--tx)}}
+.ds3 .sheet{background:var(--s1);border-radius:var(--r-xl) var(--r-xl) 0 0;border-top:1px solid var(--line2)}
+.ds3 .sheet.on{transform:translateY(var(--sy,0px))}
+.ds3 .sheet.drag{transition:none}
+.ds3 .grab{width:44px;height:5px;padding:12px 70px;box-sizing:content-box;background:var(--line2);background-clip:content-box;margin:-4px auto 4px;cursor:grab;touch-action:none;border-radius:999px}
+.ds3 .sheet .dtn{display:flex;justify-content:center;gap:6px;margin:-2px 0 8px}
+.ds3 .sheet .dtn i{width:6px;height:6px;border-radius:50%;background:var(--line2)}.ds3 .sheet .dtn i.on{background:var(--au)}
+@media(prefers-reduced-motion:reduce){.ds3 .fabm button,.ds3 .s2c button,.ds3 #rf,.ds3 .spl{transition:none;animation:none}}
 </style>
 </head>
 <body>
 <script>
+try{if(localStorage.getItem('ds_old')==='1')document.documentElement.classList.remove('ds3')}catch(e){}
 /* boot guard: if the app hasn't drawn itself in 12 s, or a script error stops it, show what happened and a way out */
 (function(){var shown=false;window.__errs=[];
 function box(){if(shown||window.__ok)return;shown=true;var d=document.createElement('div');
@@ -1181,8 +1278,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.92.0", "🧭 زرار جديد في صفحة الفريق: إنت اللي بتختار مسارهم. يكمّلوا شغلهم العادي، أو يدرسوا اختيارات فيلدي ومقارناتي (مين صح ومين غلط وليه)، ومعاها مراجعة من Claude كل يوم 6 الصبح. واتصلّح عيب: قرار الليلة بقى ثابت بعد ما يتقال، بعد ما كان بيتغير مع كل تدريب جديد للنموذج بالليل."], ["2.91.0", "🟢 تراكر فيلدي و«كل اللي فات» في مقارناتي بقوا على السعر الحالي: وقت الجلسة كل سهم بيقولك كسبان أو خسران كام دلوقتي بعد العمولة، وطلع أو نزل كام النهارده. ومكتوب فوق القايمة الأرقام محسوبة على سعر الساعة كام أو على إقفال أنهي يوم."], ["2.90.0", "📏 تنبؤ بقى بيتقارن بمقياس عادل: في نفس الأيام اللي اتحكم عليها، أي سهم من القايمة كلها قفز 5%+ كام مرة، والقايمة كام. لو القايمة مش فوق الخط ده يبقى مش أحسن من الاختيار العشوائي (لسه بدري على حكم). و⏳ مكتب المحللين بيقولك أول حكم جاي على اختياراته إمتى وعلى أنهي أسهم. واسم الشركة بالإنجليزي في صفحة السهم بقى في سطر لوحده بدل ما يلزق في القطاع."], ["2.89.0", "🧪 منافس في الظل في مقارناتي: نموذج تاني اتعلم من أسهم السعودية كمان. ترتيبه طلع أقرب في 7 سنين من 8، بس ما كسبش فلوس أكتر بعد 2024، فبيتجرب كل ليلة من غير ما يغيّر أي اختيار."], ["2.88.0", "🔭 المستقبل: توقع جديد لـ3 شهور قدام في مقارناتي، أول 5 أسهم ومتوسط اللي في مكانهم والسوق جنبه، وقايمة كل أسبوع بتتحاسب. و🎯 أكتر سهمين التوقع واثق فيهم، وليهم سجل لوحدهم."], ["2.87.0", "التوقعات: «يطلع» بقى «تكسب»، و«8 من 10» بقى نتيجتك الحقيقية: لبكرة و5 جلسات الرقم دلوقتي محسوب على السعر اللي تقدر تشتري بيه فعلًا (متوسط الجلسة الجاية) وبعد العمولة. أول 10 كانوا بيقولوا يطلع 55 من 100 والكسب الحقيقي 43، دلوقتي بيقولوا 42"], ["2.86.0", "🔬 مقارناتي: التجربة بتتعاد كل ليلة ورقمها بيتحرك، فالصفحة بقت تقول المدى (أقل وأعلى نتيجة) بدل رقم واحد كأنه ثابت."], ["2.85.0", "🆚 مقارناتي بقت كاملة من الدخول للخروج: لما تسجّل شرا سهم منها، البرنامج بيمشي معاك بنفس خطتها ويرن عليك لما وقت البيع ييجي (قبل كده كان بيقولك تبيع بعد 10 أيام، وده كان غلط). وتحذير لو على السهم خبر لازم تقراه الأول، زي عمومية بتناقش استمرار الشركة. و«كام أحط في الواحد؟» بالجنيه: المتوسط، وأوحش حالة، وتكفي كام صفقة مع بعض. وفرملة بتوقف الترشيح لو نتايجها الحقيقية بقت أوحش من التجربة."], ["2.84.0", "فيلدي: جربت 8 طرق جديدة للتوقع على السعر اللي تقدر تشتري بيه فعلًا. الترتيب العام بقى أدق بحوالي 10%، بس ولا طريقة غلبت اختيار فيلدي الحالي على سنين 2019-2023، فالاختيار زي ما هو، والتجربة كلها في صندوق «🔬 جربنا نحسّن التوقع»"], ["2.83.0", "🆚 تاب جديد «مقارناتي»: أهم سهمين الليلة جنب بعض، وكل واحد نسبة الثقة فيه كام ومتوقع يقعد كام جلسة، وتحتهم كل اللي فات كسب ولا خسر. ولو واحد فيهم خسر 5% أو أكتر أو اتباع على خسارة، يظهرلك «🎁 تعويض»: السهم اللي بعده في الترتيب، بإشعار بالليل وإشعار قبل ما الجلسة تفتح. وفيلدي اتطور: من ليلة 28 ديسمبر بيمسك السهم طول ما هو في النص الأحسن من التوقع لحد 40 جلسة بدل 15، لأن ده كان أكسب في كل سنة من الـ8. واتصلح: أسماء الأسهم كانت بتركب على الكلام اللي جنبها في التراكر."], ["2.82.0", "🎤 قول أو اكتب: دوس على 🔍 واكتب «اشتريت 20 سهم COMI بـ 125» أو «نبهني لما COMI يوصل 130» أو «رأيك في ENGC»، وهو يجهّزها وانت تراجع وتحفظ. بيسجّل عندك بس، ومش بيبعت أوامر لثاندر. والمربعات بتترتب حسب اللي بتفتحه أكتر، ورقم الثقة بيتقل كل ما كانت أعلى. ومع تطبيق 2.4.0: ويدجت تعمله بنفسك لشاشة موبايلك (من الإعدادات)، وتقولها بصوتك، والصفحة بتمشي مع صباعك وانت راجع."]];
-const UI_VERSION='2.92.0';
+const CHANGES=[["2.93.0", "شكل جديد للتطبيق كله: ألوان OKLCH بتباين مقروء، خلفية شفق بطيئة بحبيبات خفيفة، كروت بطبقات وزوايا متداخلة، عناوين أوضح، أزرار مجموعة، زر مقسوم في صفحة السهم، زر عائم بقايمة، زرار التحديث بيتحول لدايرة تحميل، سحب للتأكيد قبل مسح صفقة، وشيت السهم بيقف عند النص أو الشاشة كلها. تقدر ترجع للشكل القديم من الإعدادات"], ["2.92.0", "🧭 زرار جديد في صفحة الفريق: إنت اللي بتختار مسارهم. يكمّلوا شغلهم العادي، أو يدرسوا اختيارات فيلدي ومقارناتي (مين صح ومين غلط وليه)، ومعاها مراجعة من Claude كل يوم 6 الصبح. واتصلّح عيب: قرار الليلة بقى ثابت بعد ما يتقال، بعد ما كان بيتغير مع كل تدريب جديد للنموذج بالليل."], ["2.91.0", "🟢 تراكر فيلدي و«كل اللي فات» في مقارناتي بقوا على السعر الحالي: وقت الجلسة كل سهم بيقولك كسبان أو خسران كام دلوقتي بعد العمولة، وطلع أو نزل كام النهارده. ومكتوب فوق القايمة الأرقام محسوبة على سعر الساعة كام أو على إقفال أنهي يوم."], ["2.90.0", "📏 تنبؤ بقى بيتقارن بمقياس عادل: في نفس الأيام اللي اتحكم عليها، أي سهم من القايمة كلها قفز 5%+ كام مرة، والقايمة كام. لو القايمة مش فوق الخط ده يبقى مش أحسن من الاختيار العشوائي (لسه بدري على حكم). و⏳ مكتب المحللين بيقولك أول حكم جاي على اختياراته إمتى وعلى أنهي أسهم. واسم الشركة بالإنجليزي في صفحة السهم بقى في سطر لوحده بدل ما يلزق في القطاع."], ["2.89.0", "🧪 منافس في الظل في مقارناتي: نموذج تاني اتعلم من أسهم السعودية كمان. ترتيبه طلع أقرب في 7 سنين من 8، بس ما كسبش فلوس أكتر بعد 2024، فبيتجرب كل ليلة من غير ما يغيّر أي اختيار."], ["2.88.0", "🔭 المستقبل: توقع جديد لـ3 شهور قدام في مقارناتي، أول 5 أسهم ومتوسط اللي في مكانهم والسوق جنبه، وقايمة كل أسبوع بتتحاسب. و🎯 أكتر سهمين التوقع واثق فيهم، وليهم سجل لوحدهم."]];
+const UI_VERSION='2.93.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3180,8 +3277,19 @@ function closeSheet(){$('sbg').classList.remove('on');$('sheet').classList.remov
 {const sh=$('sheet');if(sh&&'MutationObserver' in window)new MutationObserver(()=>{document.documentElement.classList.toggle('sheet-open',sh.classList.contains('on'));backTell()}).observe(sh,{attributes:true,attributeFilter:['class']});
  document.addEventListener('visibilitychange',()=>document.documentElement.classList.toggle('bg',document.hidden))}
 $('sbg').onclick=closeSheet;$('sx').onclick=closeSheet;
-(function(){let y0=null;const s=$('sheet');s.addEventListener('touchstart',e=>{y0=s.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
-  s.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>80){closeSheet();y0=null}},{passive:true})})();
+/* 2.93.0: bottom sheets with detents. A tall sheet rests full or at half the screen and follows the finger between them;
+   pulled below half it closes. The old look keeps the old swipe (80px down closes). */
+(function(){let y0=null,dy=0,mode=0,h=0;const s=$('sheet'),set=v=>s.style.setProperty('--sy',Math.round(v)+'px');
+  const mid=()=>{h=s.offsetHeight;return h>innerHeight*0.62?h-innerHeight*0.5:0};
+  if(typeof MutationObserver==='function')new MutationObserver(()=>{const on=s.classList.contains('on');if(on&&!s._was){mode=0;set(0)}s._was=on}).observe(s,{attributes:true,attributeFilter:['class']});
+  s.addEventListener('touchstart',e=>{y0=(e.target.closest('.grab')||s.scrollTop<=0)?e.touches[0].clientY:null;dy=0},{passive:true});
+  s.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
+    if(!dsOn()){if(dy>80){closeSheet();y0=null}return}
+    if(dy>0||mode){s.classList.add('drag');set(Math.max(0,(mode?mid():0)+dy))}},{passive:true});
+  s.addEventListener('touchend',()=>{if(y0==null)return;y0=null;s.classList.remove('drag');if(!dsOn())return;
+    const m=mid(),v=(mode?m:0)+dy;
+    if(v>(m||0)+Math.max(110,h*0.16)){mode=0;closeSheet();setTimeout(()=>set(0),450);return}
+    if(m&&v>m*0.5){mode=1;set(m)}else{mode=0;set(0)}},{passive:true})})();
 async function copy(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(_){}a.remove()}toast('اتنسخ ✓')}
 
 /* ---------- my trades ---------- */
@@ -4143,8 +4251,8 @@ function doBox(s,S,card){const K=sigKind(s,S,card),k=K.kind[0],x=K.x,v5=x&&x.h5,
     :cell('ادخل بكام','مش دلوقتي',S.res?`يبقى أقوى لو قفل فوق ${L(f(S.res))}`:'');
   const hold=c?cell('كام جلسة',`حوالي ${L((c.hold&&c.hold.median)||7)} جلسات`,'ولحد 10 جلسات بالكتير، أو لحد ما يضرب الوقف أو الهدف')
     :cell('كام جلسة','التوقع عن 5 جلسات','مفيش صفقة مفتوحة من النظام');
-  const mv=v5?cell(fcNet(v5)==null?'المتوقع في 5 جلسات':'الغالب في 5 جلسات بعد العمولة',L(sgp(fcNet(v5)??v5.avg,1)),`8 من 10 بين ${L(sgp(v5.lo))} و${L(sgp(v5.hi))} قبل العمولة`):cell('المتوقع','مفيش رقم','السهم مش في توقع الليلة');
-  const ch=v5?cell('يطلع؟',nf(v5.up),`يقع 5% أو أكتر: ${nf(v5.drop)}`):'';
+  const mv=v5?cell(fcNet(v5)==null?'المتوقع في 5 جلسات':'الغالب في 5 جلسات بعد العمولة',L(sgp(fcNet(v5)??v5.avg,1)),v5.tlo!=null?`8 من 10 بين ${L(sgp(v5.tlo))} و${L(sgp(v5.thi))} بعد العمولة`:`8 من 10 بين ${L(sgp(v5.lo))} و${L(sgp(v5.hi))} قبل العمولة`):cell('المتوقع','مفيش رقم','السهم مش في توقع الليلة');
+  const ch=v5?(v5.win!=null?cell('تكسب؟',nf(v5.win),`بعد العمولة • يقع 5% أو أكتر: ${nf(v5.drop)}`):cell('يطلع؟',nf(v5.up),`يقع 5% أو أكتر: ${nf(v5.drop)}`)):'';
   const sl=stop?cell('وقف الخسارة',L(f(stop)),px?L(sgp((stop/px-1)*100,1))+' من السعر':''):'',tg=tgt?cell('الهدف',L(f(tgt)),px?L(sgp((tgt/px-1)*100,1))+' من السعر':''):'';
   const lv=(FC&&FC.live)||{},rec=lv.up5_n?`في الواقع لحد دلوقتي: قال يطلع ${L(Math.round(lv.up5_said))} من 100 وطلع فعلًا ${L(Math.round(lv.up5_real))} من 100 (${L(lv.up5_n)} مرة)، والسجل لسه قصير.`:'';
   return `<div class="glass dobx do-${k}" id="dobx"><div class="dobh"><span class="dobi">${ic}</span><div><b>${vt}</b><div class="m">${esc(K.kind[2])}.</div></div></div>
@@ -6212,6 +6320,59 @@ bootCache();load();setInterval(()=>{if(!document.hidden)load()},60000);
   document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;const t=e.target;if(!(t&&t.matches&&t.matches('input[type=number]')))return;
     const f=[...document.querySelectorAll('input[type=number]:not([disabled])')].filter(x=>x.offsetParent),i=f.indexOf(t);if(i>=0&&i<f.length-1){e.preventDefault();f[i+1].focus()}else t.blur()});
 })();
+/* ===================== 2.93.0 الشكل الجديد: the parts of the new look that need a little script. Every one of them steps
+   aside when the old look is chosen in الإعدادات (store ds_old), so the app works the same either way. */
+const dsOn=()=>document.documentElement.classList.contains('ds3');
+(function dsBoot(){const H=document.documentElement;if(store.get('ds_old','')==='1')H.classList.remove('ds3');
+  try{const n=navigator;if((n.deviceMemory&&n.deviceMemory<=3)||(n.hardwareConcurrency&&n.hardwareConcurrency<=4)||(n.connection&&n.connection.saveData))H.classList.add('lowfx')}catch(e){}
+  /* 60fps guard: if the first 90 frames after start come slower than ~40 a second, the aurora stops moving and the grain goes */
+  if(typeof requestAnimationFrame==='function'){let n=0,t0=0;const D=[];const f=t=>{if(t0)D.push(t-t0);t0=t;if(++n<90)requestAnimationFrame(f);
+    else{D.sort((a,b)=>a-b);if(D[Math.floor(D.length/2)]>25)H.classList.add('lowfx')}};setTimeout(()=>requestAnimationFrame(f),2500)}})();
+/* split button: «تابع السهم ده» keeps its press, and the arrow next to it opens what else you can do with the stock */
+function dsFind(root,txt){return [...root.querySelectorAll('button,a')].find(b=>!b.closest('.spl,.split')&&(b.textContent||'').includes(txt))}
+function dsHead(root,txt){return [...root.querySelectorAll('h3')].find(h=>(h.textContent||'').includes(txt))}
+function dsSplit(root){if(!dsOn()||!root)return;root.querySelectorAll('.flw').forEach(b=>{if(b.parentElement&&b.parentElement.classList.contains('split'))return;
+  const acts=[['🔔 تنبيه سعر',()=>{const h=dsHead(root,'تنبيه سعر');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})},()=>dsHead(root,'تنبيه سعر')],
+    ['＋ اشتريته من ثاندر',()=>{const x=dsFind(root,'اشتريته من ثاندر');if(x)x.click()},()=>dsFind(root,'اشتريته من ثاندر')],
+    ['📐 احسب خطة',()=>{const x=dsFind(root,'احسب خطة');if(x)x.click()},()=>dsFind(root,'احسب خطة')],
+    ['🔗 لينك السهم',()=>{const x=dsFind(root,'لينك السهم');if(x)x.click()},()=>dsFind(root,'لينك السهم')]].filter(a=>a[2]());
+  if(!acts.length)return;
+  const w=document.createElement('div');w.className='split';b.before(w);w.appendChild(b);
+  const t=document.createElement('button');t.type='button';t.className='spm';t.setAttribute('aria-haspopup','menu');t.setAttribute('aria-expanded','false');t.setAttribute('aria-label','حاجات تانية تعملها في السهم');t.textContent='⌄';
+  const l=document.createElement('div');l.className='spl';l.setAttribute('role','menu');l.hidden=true;
+  const shut=()=>{l.hidden=true;t.setAttribute('aria-expanded','false')};
+  acts.forEach(([n,fn])=>{const x=document.createElement('button');x.type='button';x.setAttribute('role','menuitem');x.textContent=n;x.onclick=()=>{buzz();shut();fn()};l.appendChild(x)});
+  t.onclick=e=>{e.stopPropagation();buzz();const o=l.hidden;l.hidden=!o;t.setAttribute('aria-expanded',String(o));if(o&&l.firstChild)l.firstChild.focus()};
+  l.onkeydown=e=>{if(e.key==='Escape'){shut();t.focus()}};document.addEventListener('click',e=>{if(!w.contains(e.target))shut()});
+  w.append(t,l)})}
+(function(){const sc=$('sheet-c');if(sc&&typeof MutationObserver==='function')new MutationObserver(()=>dsSplit(sc)).observe(sc,{childList:true})})();
+/* FAB menu: the round button opens four quick ways out instead of one (chat stays the first) */
+(function(){const fb=$('fab');if(!fb)return;const bg=document.createElement('div');bg.className='fabbg';const m=document.createElement('div');m.className='fabm';m.id='fabm';m.setAttribute('role','menu');
+  const items=[['💬','كلّم شادي',()=>openChat()],['🔎','دوّر على سهم',()=>$('srch').click()],['⭐','فيلدي الليلة',()=>{go('dash');setTimeout(()=>{const x=document.querySelector('[data-k="mf"]');if(x)x.click()},120)}],['🔄','حدّث الأرقام',()=>$('rf').click()]];
+  items.forEach(([i,n,fn])=>{const b=document.createElement('button');b.type='button';b.setAttribute('role','menuitem');b.tabIndex=-1;b.innerHTML=`<span aria-hidden="true">${i}</span>${n}`;b.onclick=()=>{close();buzz();fn()};m.appendChild(b)});
+  document.body.append(bg,m);
+  function close(){m.classList.remove('on');bg.classList.remove('on');fb.setAttribute('aria-expanded','false');m.querySelectorAll('button').forEach(b=>b.tabIndex=-1)}
+  fb.setAttribute('aria-haspopup','menu');fb.setAttribute('aria-expanded','false');
+  fb.onclick=()=>{if(!dsOn()){openChat();return}buzz();const o=!m.classList.contains('on');if(!o){close();return}
+    m.classList.add('on');bg.classList.add('on');fb.setAttribute('aria-expanded','true');m.querySelectorAll('button').forEach(b=>b.tabIndex=0);m.firstChild.focus()};
+  bg.onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('on')){close();fb.focus()}})})();
+/* slide to confirm: removing a trade from your record takes a slide, not a tap that can happen by mistake */
+function dsSlide(btn,label){if(!dsOn()||!btn||btn.dataset.s2c)return;btn.dataset.s2c='1';
+  const w=document.createElement('div');w.className='s2c';w.innerHTML=`<span>${label}</span><button type="button" aria-label="${label}: اسحب للآخر أو دوس Enter">‹</button>`;
+  btn.hidden=true;btn.before(w);const k=w.querySelector('button');let x0=null,dx=0;
+  const max=()=>w.clientWidth-k.offsetWidth-8,rtl=getComputedStyle(w).direction==='rtl';
+  const put=v=>{k.style.transform=`translateX(${rtl?-v:v}px)`};
+  const done=()=>{w.classList.add('done');put(max());buzz();setTimeout(()=>btn.click(),180)};
+  k.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;w.classList.add('drag');k.setPointerCapture(e.pointerId)});
+  k.addEventListener('pointermove',e=>{if(x0==null)return;dx=Math.max(0,Math.min(max(),(rtl?x0-e.clientX:e.clientX-x0)));put(dx)});
+  const up=()=>{if(x0==null)return;x0=null;w.classList.remove('drag');if(dx>max()*0.88)done();else put(0)};
+  k.addEventListener('pointerup',up);k.addEventListener('pointercancel',up);
+  k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();done()}})}
+(function(){if(typeof cancelAsk!=='function')return;const ca=cancelAsk;window.cancelAsk=cancelAsk=function(id){ca(id);dsSlide($('cy'),'اسحب عشان تلغي الصفقة')}})();
+/* الإعدادات: the new look can be switched off */
+(function(){if(typeof openSettings!=='function')return;const os=openSettings;window.openSettings=openSettings=function(){os();const c=$('sheet-c');if(!c)return;
+  const on=dsOn();c.insertAdjacentHTML('afterbegin',`<div class="m" style="margin:6px 0">الشكل</div><div class="bgrp" role="group" aria-label="الشكل"><button type="button" data-ds="new" class="${on?'on':''}" aria-pressed="${on}">الجديد</button><button type="button" data-ds="old" class="${on?'':'on'}" aria-pressed="${!on}">القديم</button></div>`);
+  c.querySelectorAll('[data-ds]').forEach(b=>b.onclick=()=>{buzz();const nw=b.dataset.ds==='new';store.set('ds_old',nw?'':'1');document.documentElement.classList.toggle('ds3',nw);openSettings()})}})();
 </script>
 </body>
 </html>

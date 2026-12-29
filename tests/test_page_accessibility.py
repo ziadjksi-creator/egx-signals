@@ -25,7 +25,7 @@ def test_every_form_control_has_an_accessible_name():
 
 
 def test_page_declares_language_direction_and_viewport():
-    assert '<html lang="ar" dir="rtl">' in HTML and 'name="viewport"' in HTML and "<h1" in HTML
+    assert re.search(r'<html lang="ar" dir="rtl"[ >]', HTML) and 'name="viewport"' in HTML and "<h1" in HTML
 
 
 def test_vibrate_waits_for_a_user_gesture():
