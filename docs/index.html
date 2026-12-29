@@ -1332,8 +1332,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.96.2", "«رتّب» بيحط ترتيبك قبل ما الصفحة تترسم، فمش هتشوف الأقسام بتنط من مكانها. وجربت المدى اللي بيظبط نفسه كل ليلة (Adaptive Conformal) على 8 سنين: المدى الحالي طلع مظبوط شهر بشهر زيه أو أحسن، فالتوقع زي ما هو"], ["2.96.1", "«رتّب» بقى أسهل: وانت بترتب كل قسم بيتقفل لسطر واحد باسمه، فتشوف القايمة كلها مرة واحدة وتحركها بسرعة"], ["2.96.0", "↕️ رتّب بإيدك: في الرئيسية وجوه فيلدي وفي مقارناتي فيه زرار «رتّب»، تسحب أي قسم لمكانه أو تحركه بالأسهم أو تخبيه، والترتيب بيتحفظ على موبايلك. «رجّع الأصلي» بيرجع كل حاجة زي ما كانت، ومفيش حاجة بتتمسح"], ["2.95.0", "🎬 تلوين سينمائي (Color Grading) للتطبيق كله: سينما، ذهبي، ليلي، أو طبيعي. تختاره من الإعدادات. الأخضر والأحمر بتوع المكسب والخسارة ما بيتغيروش في أي لون."], ["2.94.1", "تصليحات صغيرة للشكل الجديد: قايمة الزرار العايم وهي مقفولة ما بقتش تمسك اللمس فوق القايمة اللي تحتها، وقايمة «تابع السهم ده» بتنزل الشاشة لحد ما تبان كلها، واختيار الشكل بقى تحت عنوان الإعدادات، والشكل القديم ما بيظهرش فيه حاجة من الجديد"], ["2.94.0", "📅 مقارناتي بينبّهك لو نتايج الشركة متوقعة خلال 3 أسابيع (الموعد معروف لحوالي شركة من كل 5 بس). ومن ورا الستار: نماذج التوقع اتنقلت لمكان لوحدها عشان المشروع ما يكبرش كل يوم، وتغيير شكل الصفحة ما بقاش يعيد التدريب."]];
-const UI_VERSION='2.96.2';
+const CHANGES=[["2.97.0", "🛡️ حارس للسجلات: أي تحديث يحاول يمسح صفقة أو ليلة من السجل، أو يحط ملف تالف، بيترفض والقديم يفضل. وصفقاتك على الموبايل بقى ليها نسخة سليمة احتياطي، ولو الموبايل رفض يحفظ هيقولك."], ["2.96.2", "«رتّب» بيحط ترتيبك قبل ما الصفحة تترسم، فمش هتشوف الأقسام بتنط من مكانها. وجربت المدى اللي بيظبط نفسه كل ليلة (Adaptive Conformal) على 8 سنين: المدى الحالي طلع مظبوط شهر بشهر زيه أو أحسن، فالتوقع زي ما هو"], ["2.96.1", "«رتّب» بقى أسهل: وانت بترتب كل قسم بيتقفل لسطر واحد باسمه، فتشوف القايمة كلها مرة واحدة وتحركها بسرعة"], ["2.96.0", "↕️ رتّب بإيدك: في الرئيسية وجوه فيلدي وفي مقارناتي فيه زرار «رتّب»، تسحب أي قسم لمكانه أو تحركه بالأسهم أو تخبيه، والترتيب بيتحفظ على موبايلك. «رجّع الأصلي» بيرجع كل حاجة زي ما كانت، ومفيش حاجة بتتمسح"], ["2.95.0", "🎬 تلوين سينمائي (Color Grading) للتطبيق كله: سينما، ذهبي، ليلي، أو طبيعي. تختاره من الإعدادات. الأخضر والأحمر بتوع المكسب والخسارة ما بيتغيروش في أي لون."], ["2.94.1", "تصليحات صغيرة للشكل الجديد: قايمة الزرار العايم وهي مقفولة ما بقتش تمسك اللمس فوق القايمة اللي تحتها، وقايمة «تابع السهم ده» بتنزل الشاشة لحد ما تبان كلها، واختيار الشكل بقى تحت عنوان الإعدادات، والشكل القديم ما بيظهرش فيه حاجة من الجديد"], ["2.94.0", "📅 مقارناتي بينبّهك لو نتايج الشركة متوقعة خلال 3 أسابيع (الموعد معروف لحوالي شركة من كل 5 بس). ومن ورا الستار: نماذج التوقع اتنقلت لمكان لوحدها عشان المشروع ما يكبرش كل يوم، وتغيير شكل الصفحة ما بقاش يعيد التدريب."]];
+const UI_VERSION='2.97.0';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3408,8 +3408,10 @@ function renderMine(){
 }
 
 /* ---------- your trades: start from a card, follow it, close it, capital grows ---------- */
-function fills(){try{return JSON.parse(store.get('fills','[]'))}catch(e){return[]}}
-function saveFills(a){store.set('fills',JSON.stringify(a));syncApp(a);try{renderTodo()}catch(e){}try{autoBackup()}catch(e){}}
+/* 2.97.0: his trades are never read as "none" because their text was cut: the last whole copy answers. And a save that the phone refused is said */
+function fillsOf(k){try{const a=JSON.parse(store.get(k,k==='fills'?'[]':'null'));return Array.isArray(a)?a:null}catch(e){return null}}
+function fills(){return fillsOf('fills')||fillsOf('fills_prev')||[]}
+function saveFills(a){const t=JSON.stringify(a);if(fillsOf('fills'))store.set('fills_prev',store.get('fills','[]'));store.set('fills',t);if(store.get('fills','')!==t)setTimeout(()=>toast('⚠️ الموبايل رفض يحفظ الصفقة، غالبًا المساحة مليانة. خد نسخة احتياطية دلوقتي.'),50);syncApp(a);try{renderTodo()}catch(e){}try{autoBackup()}catch(e){}}
 /* cash dividends paid while you held the shares: bought before the ex-date and not sold before it.
    Counted after the 5% withheld on dividends of companies listed on EGX (10% is for unlisted ones). */
 const DIV_TAX=0.05;

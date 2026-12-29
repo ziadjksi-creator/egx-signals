@@ -354,6 +354,17 @@ def check_desk(desk, rep, now, is_trading_day=None):
             rep.warn("desk", f"{day}: {n} sessions passed and still not judged (hold {hold})")
 
 
+def check_guard(root, rep, now):
+    """2.97.0: what tools/ledger_guard.py refused in the last two days. The record is whole, but the run that tried to cut it is broken."""
+    try:
+        log = _load(root, "docs/guard.json")
+    except (ValueError, OSError):
+        return
+    for x in (log or [])[-10:]:
+        if (now - dt.datetime.fromisoformat(x["at"])).total_seconds() < 2 * 86400:
+            rep.err("ledger", f"{x['file']} was refused at {x['at']}: {x['why']}")
+
+
 def check_secrets(root, rep):
     for top in ("docs", "data"):
         for d, _, fs in os.walk(os.path.join(root, top)):
@@ -399,6 +410,7 @@ def run(root=ROOT, now=None):
         check_desk(_load(root, "docs/desk.json"), rep, now or dt.datetime.now(dt.timezone.utc), is_td)
     except (ValueError, OSError) as e:
         rep.err("load", f"team books: {e}")
+    check_guard(root, rep, now or dt.datetime.now(dt.timezone.utc))
     check_secrets(root, rep)
     return rep
 
