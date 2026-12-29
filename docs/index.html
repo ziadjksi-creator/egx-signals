@@ -1147,13 +1147,14 @@ html:not(.ds3) .bgrp{display:flex;gap:6px;margin-bottom:10px}html:not(.ds3) .bgr
 .ordtl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:13px;color:var(--m)}
 .ordtl>button,.ordtb button{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ordtb{display:flex;gap:6px}.ordtb .pri{background:var(--au);border-color:var(--au);color:#03201a}
-.ordgo{position:relative;outline:2px dashed var(--line2);outline-offset:2px}.ordgo>*:not(.ordbar){pointer-events:none;user-select:none}
+.ordgo{position:relative;outline:2px dashed var(--line2);outline-offset:2px;padding-block:6px!important;min-height:0!important}.ordgo>*:not(.ordbar):not(summary){display:none!important}
+details.ordgo>summary{font-size:0;min-height:0;padding:0;background:none;border:0}details.ordgo>summary::after{display:none}details.ordgo>summary>*:not(.ordbar){display:none}
 .ordgo.ordhd{opacity:.45}.orddr{opacity:.85;outline-color:var(--au);z-index:3}
-.ordbar{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 8px;margin:-2px 0 8px;background:var(--s3);border:1px solid var(--line2);border-radius:12px;font-size:13px}
+.ordbar{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 8px;margin:0;background:var(--s3);border:1px solid var(--line2);border-radius:12px;font-size:13px}
 .ordbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ordbar button{min-width:44px;min-height:40px;border:1px solid var(--line2);border-radius:10px;background:var(--s2);color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
 .ordh{display:grid;place-items:center;width:40px;min-height:40px;font-size:20px;color:var(--m);cursor:grab;touch-action:none}
-details.ordgo>summary{pointer-events:none;flex-direction:column}details.ordgo>summary>.ordbar{margin:0 0 6px}details.ordgo:not([open])>.ordbar{margin-bottom:0}
+
 
 .ds3 .fabm.on button:nth-child(2){transition-delay:.03s}.ds3 .fabm.on button:nth-child(3){transition-delay:.06s}.ds3 .fabm.on button:nth-child(4){transition-delay:.09s}
 .ds3 .fab[aria-expanded=true] svg{transform:rotate(-12deg) scale(.92)}
@@ -1331,8 +1332,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.96.0", "↕️ رتّب بإيدك: في الرئيسية وجوه فيلدي وفي مقارناتي فيه زرار «رتّب»، تسحب أي قسم لمكانه أو تحركه بالأسهم أو تخبيه، والترتيب بيتحفظ على موبايلك. «رجّع الأصلي» بيرجع كل حاجة زي ما كانت، ومفيش حاجة بتتمسح"], ["2.95.0", "🎬 تلوين سينمائي (Color Grading) للتطبيق كله: سينما، ذهبي، ليلي، أو طبيعي. تختاره من الإعدادات. الأخضر والأحمر بتوع المكسب والخسارة ما بيتغيروش في أي لون."], ["2.94.1", "تصليحات صغيرة للشكل الجديد: قايمة الزرار العايم وهي مقفولة ما بقتش تمسك اللمس فوق القايمة اللي تحتها، وقايمة «تابع السهم ده» بتنزل الشاشة لحد ما تبان كلها، واختيار الشكل بقى تحت عنوان الإعدادات، والشكل القديم ما بيظهرش فيه حاجة من الجديد"], ["2.94.0", "📅 مقارناتي بينبّهك لو نتايج الشركة متوقعة خلال 3 أسابيع (الموعد معروف لحوالي شركة من كل 5 بس). ومن ورا الستار: نماذج التوقع اتنقلت لمكان لوحدها عشان المشروع ما يكبرش كل يوم، وتغيير شكل الصفحة ما بقاش يعيد التدريب."], ["2.93.1", "الشكل الجديد أوضح: شفق أقوى تحت العنوان، كروت الرئيسية بطبقات وأرقام أكبر، وكل الزوايا من عيلة واحدة. وجربت أحدث طرق التنبؤ من أبحاث 2026 (التعلم على الترتيب، ومجموعة موديلات مختلفة)، ولا واحدة غلبت التوقع الحالي، فالتوقع زي ما هو"], ["2.93.0", "شكل جديد للتطبيق كله: ألوان OKLCH بتباين مقروء، خلفية شفق بطيئة بحبيبات خفيفة، كروت بطبقات وزوايا متداخلة، عناوين أوضح، أزرار مجموعة، زر مقسوم في صفحة السهم، زر عائم بقايمة، زرار التحديث بيتحول لدايرة تحميل، سحب للتأكيد قبل مسح صفقة، وشيت السهم بيقف عند النص أو الشاشة كلها. تقدر ترجع للشكل القديم من الإعدادات"]];
-const UI_VERSION='2.96.0';
+const CHANGES=[["2.96.1", "«رتّب» بقى أسهل: وانت بترتب كل قسم بيتقفل لسطر واحد باسمه، فتشوف القايمة كلها مرة واحدة وتحركها بسرعة"], ["2.96.0", "↕️ رتّب بإيدك: في الرئيسية وجوه فيلدي وفي مقارناتي فيه زرار «رتّب»، تسحب أي قسم لمكانه أو تحركه بالأسهم أو تخبيه، والترتيب بيتحفظ على موبايلك. «رجّع الأصلي» بيرجع كل حاجة زي ما كانت، ومفيش حاجة بتتمسح"], ["2.95.0", "🎬 تلوين سينمائي (Color Grading) للتطبيق كله: سينما، ذهبي، ليلي، أو طبيعي. تختاره من الإعدادات. الأخضر والأحمر بتوع المكسب والخسارة ما بيتغيروش في أي لون."], ["2.94.1", "تصليحات صغيرة للشكل الجديد: قايمة الزرار العايم وهي مقفولة ما بقتش تمسك اللمس فوق القايمة اللي تحتها، وقايمة «تابع السهم ده» بتنزل الشاشة لحد ما تبان كلها، واختيار الشكل بقى تحت عنوان الإعدادات، والشكل القديم ما بيظهرش فيه حاجة من الجديد"], ["2.94.0", "📅 مقارناتي بينبّهك لو نتايج الشركة متوقعة خلال 3 أسابيع (الموعد معروف لحوالي شركة من كل 5 بس). ومن ورا الستار: نماذج التوقع اتنقلت لمكان لوحدها عشان المشروع ما يكبرش كل يوم، وتغيير شكل الصفحة ما بقاش يعيد التدريب."], ["2.93.1", "الشكل الجديد أوضح: شفق أقوى تحت العنوان، كروت الرئيسية بطبقات وأرقام أكبر، وكل الزوايا من عيلة واحدة. وجربت أحدث طرق التنبؤ من أبحاث 2026 (التعلم على الترتيب، ومجموعة موديلات مختلفة)، ولا واحدة غلبت التوقع الحالي، فالتوقع زي ما هو"]];
+const UI_VERSION='2.96.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -6451,7 +6452,7 @@ function ordSig(el){const cl=[...el.classList].filter(x=>!/^(on|open|mfon|ordon|
   return el.tagName.toLowerCase()+(cl?'.'+cl:'')+(at?'['+at+']':'')+(lb?'|'+lb:'')}
 function ordKeys(c,box){const seen={};return [...box.children].map(el=>{if(ordKeep(c,el))return null;let s=ordSig(el);seen[s]=(seen[s]||0)+1;if(seen[s]>1)s+='#'+seen[s];return [s,el]}).filter(Boolean)}
 function ordName(el){const q=s=>{const x=el.querySelector(s);return x&&x.textContent.trim()};
-  let t=(el.tagName==='DETAILS'&&q(':scope>summary b'))||q(':scope>summary')||q('h2')||q('h3')||q('h4')||q('.mt b')||q('b')||el.getAttribute('aria-label')||el.textContent.trim();
+  let t=el.getAttribute('aria-label')||(el.tagName==='DETAILS'&&q(':scope>summary b'))||q(':scope>summary')||q('h2')||q('h3')||q('h4')||q('.mt b')||q('b')||el.getAttribute('aria-label')||el.textContent.trim();
   t=(t||'قسم').replace(/\s+/g,' ').trim();return t.length>42?t.slice(0,40)+'…':t}
 function ordGet(k,p){try{const v=JSON.parse(store.get(p+k,'[]'));return Array.isArray(v)?v:[]}catch(e){return []}}
 function ordApply(c){const box=document.querySelector(c.sel);if(!box)return;const ks=ordKeys(c,box);if(!ks.length)return;
@@ -6462,8 +6463,8 @@ function ordApply(c){const box=document.querySelector(c.sel);if(!box)return;cons
     const bh=el.tagName==='DETAILS'?(el.querySelector(':scope>summary')||el):el;let bar=bh.querySelector(':scope>.ordbar');if(on&&!bar){bar=document.createElement('div');bar.className='ordbar';bar.innerHTML=`<span class="ordh" aria-hidden="true">⠿</span><b>${esc(ordName(el))}</b><button type="button" data-om="-1" aria-label="طلّعه فوق">▲</button><button type="button" data-om="1" aria-label="نزّله تحت">▼</button><button type="button" data-oh="1" aria-label="${h?'ورّيه':'خبّيه'}">${h?'👁 ورّيه':'🙈 خبّيه'}</button>`;bh.prepend(bar)}
     else if(!on&&bar)bar.remove()});
   let tl=box.querySelector(':scope>.ordtl');if(!tl){tl=document.createElement('div');tl.className='ordtl';const hd=c.k==='mf'?box.querySelector(':scope>.mfhd'):c.k==='duo'?box.querySelector(':scope>.duw'):null;if(hd)hd.after(tl);else box.prepend(tl)}if(c.k==='dash'){if(on&&box.firstElementChild!==tl)box.prepend(tl);else if(!on&&box.lastElementChild!==tl)box.append(tl)}
-  tl.innerHTML=on?`<span>اسحب أي قسم من ⠿ أو حرّكه بالأسهم. الترتيب بيتحفظ على الموبايل ده.</span><span class="ordtb"><button type="button" data-ordx="reset">رجّع الأصلي</button><button type="button" class="pri" data-ordx="done">✓ خلصت</button></span>`
-    :`<button type="button" data-ordx="on" aria-label="رتّب أقسام ${c.n}">↕️ رتّب${nh?` <small>(${L(nh)} مخفي)</small>`:''}</button>`}
+  const th=on?`<span>اسحب أي قسم من ⠿ أو حرّكه بالأسهم. الترتيب بيتحفظ على الموبايل ده.</span><span class="ordtb"><button type="button" data-ordx="reset">رجّع الأصلي</button><button type="button" class="pri" data-ordx="done">✓ خلصت</button></span>`
+    :`<button type="button" data-ordx="on" aria-label="رتّب أقسام ${c.n}">↕️ رتّب${nh?` <small>(${L(nh)} مخفي)</small>`:''}</button>`;if(tl.innerHTML!==th)tl.innerHTML=th}
 function ordSave(c){const box=document.querySelector(c.sel);if(!box)return;store.set('ord_'+c.k,JSON.stringify(ordKeys(c,box).map(x=>x[0])))}
 function ordRun(){ORDC.forEach(c=>{try{ordApply(c)}catch(e){}})}
 (function ordBoot(){const go=()=>{ORDOB.forEach(o=>o.disconnect());ordRun();ordWatch()};const ORDOB=[];let t=0;
