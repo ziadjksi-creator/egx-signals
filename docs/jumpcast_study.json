@@ -3,131 +3,131 @@
  "judged_from": "2022-11-29",
  "refit": "yearly",
  "oos_days": 988,
- "oos_rows": 130782,
+ "oos_rows": 130914,
  "base_rate_pct": 5.32,
  "auc": 0.695,
  "top": {
   "n": 7882,
-  "hit_pct": 14.9,
-  "lift": 2.8,
-  "avg_next_pct": 0.53,
-  "avg_open_close_pct": -0.41,
-  "net_open_close_pct": -1.61,
-  "t_net": -52.58,
-  "gap_share_pct": 179.0
+  "hit_pct": 14.8,
+  "lift": 2.78,
+  "avg_next_pct": 0.48,
+  "avg_open_close_pct": -0.43,
+  "net_open_close_pct": -1.63,
+  "t_net": -53.34,
+  "gap_share_pct": 189.0
  },
  "calibration": [
   {
-   "lo": 0.00146,
-   "hi": 0.03522,
-   "n": 65391,
+   "lo": 0.00211,
+   "hi": 0.03541,
+   "n": 65457,
    "hit_pct": 2.7,
    "raw_hit_pct": 2.7,
    "avg_next_pct": 0.06,
    "avg_open_close_pct": -0.1
   },
   {
-   "lo": 0.03522,
-   "hi": 0.05576,
-   "n": 26156,
-   "hit_pct": 4.9,
-   "raw_hit_pct": 4.9,
+   "lo": 0.03541,
+   "hi": 0.05597,
+   "n": 26183,
+   "hit_pct": 5.0,
+   "raw_hit_pct": 5.0,
    "avg_next_pct": 0.18,
    "avg_open_close_pct": -0.19
   },
   {
-   "lo": 0.05576,
-   "hi": 0.07265,
-   "n": 13078,
-   "hit_pct": 6.7,
-   "raw_hit_pct": 6.7,
-   "avg_next_pct": 0.19,
+   "lo": 0.05597,
+   "hi": 0.0727,
+   "n": 13091,
+   "hit_pct": 6.6,
+   "raw_hit_pct": 6.6,
+   "avg_next_pct": 0.18,
    "avg_open_close_pct": -0.25
   },
   {
-   "lo": 0.07265,
-   "hi": 0.08581,
-   "n": 6539,
+   "lo": 0.0727,
+   "hi": 0.08552,
+   "n": 6546,
    "hit_pct": 7.9,
    "raw_hit_pct": 7.9,
-   "avg_next_pct": 0.18,
-   "avg_open_close_pct": -0.28
+   "avg_next_pct": 0.25,
+   "avg_open_close_pct": -0.25
   },
   {
-   "lo": 0.08581,
-   "hi": 0.10779,
-   "n": 6539,
-   "hit_pct": 9.3,
-   "raw_hit_pct": 9.3,
-   "avg_next_pct": 0.28,
-   "avg_open_close_pct": -0.27
+   "lo": 0.08552,
+   "hi": 0.10687,
+   "n": 6545,
+   "hit_pct": 9.0,
+   "raw_hit_pct": 9.0,
+   "avg_next_pct": 0.23,
+   "avg_open_close_pct": -0.3
   },
   {
-   "lo": 0.10779,
-   "hi": 0.131,
-   "n": 3924,
-   "hit_pct": 11.0,
-   "raw_hit_pct": 11.0,
-   "avg_next_pct": 0.2,
-   "avg_open_close_pct": -0.36
+   "lo": 0.10687,
+   "hi": 0.12947,
+   "n": 3928,
+   "hit_pct": 11.1,
+   "raw_hit_pct": 11.1,
+   "avg_next_pct": 0.23,
+   "avg_open_close_pct": -0.34
   },
   {
-   "lo": 0.131,
-   "hi": 0.15578,
-   "n": 2615,
+   "lo": 0.12947,
+   "hi": 0.1547,
+   "n": 2618,
    "hit_pct": 12.5,
    "raw_hit_pct": 12.5,
-   "avg_next_pct": 0.26,
+   "avg_next_pct": 0.27,
+   "avg_open_close_pct": -0.34
+  },
+  {
+   "lo": 0.1547,
+   "hi": 0.20319,
+   "n": 2618,
+   "hit_pct": 13.9,
+   "raw_hit_pct": 13.9,
+   "avg_next_pct": 0.29,
    "avg_open_close_pct": -0.37
   },
   {
-   "lo": 0.15578,
-   "hi": 0.20174,
-   "n": 2616,
-   "hit_pct": 13.2,
-   "raw_hit_pct": 13.2,
-   "avg_next_pct": 0.26,
-   "avg_open_close_pct": -0.38
+   "lo": 0.20319,
+   "hi": 0.23997,
+   "n": 1309,
+   "hit_pct": 16.3,
+   "raw_hit_pct": 16.3,
+   "avg_next_pct": 0.43,
+   "avg_open_close_pct": -0.43
   },
   {
-   "lo": 0.20174,
-   "hi": 0.23923,
-   "n": 1308,
-   "hit_pct": 17.0,
-   "raw_hit_pct": 17.0,
-   "avg_next_pct": 0.66,
-   "avg_open_close_pct": -0.37
-  },
-  {
-   "lo": 0.23923,
-   "hi": 0.30054,
-   "n": 1308,
+   "lo": 0.23997,
+   "hi": 0.29743,
+   "n": 1309,
    "hit_pct": 17.7,
    "raw_hit_pct": 17.7,
-   "avg_next_pct": 0.6,
-   "avg_open_close_pct": -0.45
+   "avg_next_pct": 0.68,
+   "avg_open_close_pct": -0.46
   },
   {
-   "lo": 0.30054,
-   "hi": 0.35184,
-   "n": 654,
-   "hit_pct": 21.9,
-   "raw_hit_pct": 21.9,
-   "avg_next_pct": 0.87,
-   "avg_open_close_pct": -0.51
+   "lo": 0.29743,
+   "hi": 0.34913,
+   "n": 655,
+   "hit_pct": 22.3,
+   "raw_hit_pct": 22.3,
+   "avg_next_pct": 1.18,
+   "avg_open_close_pct": -0.33
   },
   {
-   "lo": 0.35184,
-   "hi": 0.64713,
-   "n": 654,
-   "hit_pct": 33.2,
-   "raw_hit_pct": 33.2,
-   "avg_next_pct": 2.78,
-   "avg_open_close_pct": -0.4
+   "lo": 0.34913,
+   "hi": 0.68446,
+   "n": 655,
+   "hit_pct": 32.4,
+   "raw_hit_pct": 32.4,
+   "avg_next_pct": 2.54,
+   "avg_open_close_pct": -0.62
   }
  ],
  "jump_pct": 5.0,
  "per_day": 8,
  "fee_pct": 1.2,
- "generated": "2026-12-29T03:32Z"
+ "generated": "2026-12-29T09:04Z"
 }
