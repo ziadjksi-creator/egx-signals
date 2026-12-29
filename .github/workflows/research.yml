@@ -4,7 +4,8 @@ on:
     - cron: '45 13 * * 0-4'   # daily after the EGX close
   push:
     branches: [main]
-    paths: ['engine/**', 'research_run.py', 'tests/**', 'VERSION', '.github/workflows/research.yml']
+    # 2.94.0: only what changes a model or this run. A new look of the page no longer trains everything again (22 minutes each time)
+    paths: ['engine/forecast.py', 'engine/nextday.py', 'engine/book.py', 'engine/top10.py', 'engine/jumpcast.py', 'research_run.py', '.github/workflows/research.yml']
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -35,4 +36,6 @@ jobs:
           CAPITAL: ${{ vars.CAPITAL || '5000' }}   # same capital as the live alarms: the backtest uses its real costs
       - name: Commit
         run: |
-          scripts/commit_outputs.sh "research: pattern knowledge base + system backtest" docs/teamlab.json docs/myfield_lab.json data/myfield_cases.json.gz data/longview.json.gz data/world_model.json.gz data/pick_history.json.gz data/myfield_ask_cases.json.gz docs/patterns.json docs/backtest.json docs/universe.json docs/movers.json docs/jumpcast_study.json data/jumpcast_model.pkl docs/nextday_study.json data/nextday_model.json docs/forecast_study.json data/forecast_model.json data/book_model.json.gz data/top10_model.json.gz data/research_ledger.jsonl
+          # the daily models go to their own one-commit branch, before the reports, so a run that sees the reports finds the models too
+          weekly="$(scripts/models.sh save data/forecast_model.json data/book_model.json.gz data/top10_model.json.gz data/jumpcast_model.pkl data/nextday_model.json)"
+          scripts/commit_outputs.sh "research: pattern knowledge base + system backtest" docs/teamlab.json docs/myfield_lab.json data/myfield_cases.json.gz data/longview.json.gz data/world_model.json.gz data/pick_history.json.gz data/myfield_ask_cases.json.gz docs/patterns.json docs/backtest.json docs/universe.json docs/movers.json docs/jumpcast_study.json docs/nextday_study.json docs/forecast_study.json data/research_ledger.jsonl $weekly

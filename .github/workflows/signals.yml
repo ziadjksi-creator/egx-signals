@@ -34,6 +34,8 @@ jobs:
           key: live-prices-${{ github.run_id }}
           restore-keys: live-prices-
       - run: pip install -q -r requirements.txt
+      - name: The newest models (branch `models`)
+        run: scripts/models.sh load
       - run: python run.py yahoo
         env:
           CAPITAL: ${{ vars.CAPITAL || '5000' }}   # your trading capital (EGP): the alarms pick trades you can afford
