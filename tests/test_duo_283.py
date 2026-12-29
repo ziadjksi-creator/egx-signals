@@ -163,8 +163,10 @@ def test_the_page_draws_it():
     d = {"today": {"date": "2026-12-28", "on": False, "two": [c, k], "gift": dict(k, s="KWIN.CA", **{"for": "NINH.CA"}, lost=-6.0, why="sold")},
          "book": [done, lost, hold], "record": {"two": {}, "gift": {}}, "lab": LAB["duo"], "health": {"k": "young", "n": 2, "need": 20},
          "flags": {"AALR.CA": {"w": "العمومية هتناقش استمرار الشركة", "t": "عمومية تبحث استمرار الشركة", "src": "البورصة", "u": "https://x", "at": "2026-12-28T08:00+00:00"}}}
+    k0 = PAGE.index("function liveF(")
+    src += PAGE[k0:PAGE.index("/* 2.43.0", k0)]
     js = ("const L=x=>String(x),f=x=>String(x),num=x=>String(x),esc=x=>String(x),tk=x=>String(x).replace('.CA',''),sgp=(v,d)=>v==null?'—':(v>0?'+':'')+v.toFixed(d)+'%',"
-          "livePrice=(s,p)=>p,arName=s=>'اسم '+s,name=()=>'',symB=s=>s,heldOf=s=>s==='AALR.CA'?[1]:[],nthSess=()=>'2026-12-29',fcDate=x=>x,buzz=()=>{},dayKey=()=>'',fillForm=()=>{},"
+          "livePrice=(s,p)=>p,arName=s=>'اسم '+s,name=()=>'',symB=s=>s,heldOf=s=>s==='AALR.CA'?[1]:[],nthSess=()=>'2026-12-29',fcDate=x=>x,cairoDay=()=>'2026-12-29',hm2m=t=>+t.slice(0,2)*60+ +t.slice(3),localT=x=>new Date(x).toISOString().slice(11,16),buzz=()=>{},dayKey=()=>'',fillForm=()=>{},"
           "getJSON=()=>new Promise(()=>{}),store={get:(k,d)=>d,set:()=>{}};let q=null,stop='mkt',CURV='dash',C0=5000,UNI={profiles:{}};const Q=s=>q,recovStop=()=>stop;"
           "let FILLS=[];const fills=()=>FILLS,cap=()=>C0,orderCost=v=>v>0?2+v*.0018+1:0,rtPct=v=>2*orderCost(v)/v*100,tdBetween=(a,b)=>(new Date(b)-new Date(a))/864e5+1,renderReal=()=>{};"
           "let FC={tonight:{date:'2026-12-28'}},RANKS={};const fcList=()=>Array(100).fill(0),fcOf=s=>RANKS[s]?{rank:RANKS[s]}:null;"

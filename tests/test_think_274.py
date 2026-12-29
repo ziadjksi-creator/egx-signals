@@ -160,7 +160,7 @@ def test_the_page_draws_it():
     j = PAGE.index("const MFKEEP=")
     src += PAGE[j:PAGE.index("function mfHold(S,T){", j)]
     lab = json.loads((ROOT / "docs/myfield_lab.json").read_text(encoding="utf-8"))
-    js = ("const L=x=>String(x),num=x=>String(x),esc=x=>String(x),sgp=(v,d)=>(v>0?'+':'')+v.toFixed(d)+'%',symB=s=>s,store={get:()=>''},nthSess=()=>'2026-12-28',fcDate=x=>x,mfStatus=()=>'';"
+    js = ("const L=x=>String(x),num=x=>String(x),esc=x=>String(x),sgp=(v,d)=>(v>0?'+':'')+v.toFixed(d)+'%',symB=s=>s,store={get:()=>''},nthSess=()=>'2026-12-28',fcDate=x=>x,mfStatus=()=>'',liveF=()=>null,liveDay=()=>'',liveAct=()=>'';let MF=null;"
           + src + "const LAB=" + json.dumps(lab, ensure_ascii=False) + """;
 const out=[mfCases({think:{n:1000,risk:'high',h:{'10':{up:41,bad:33,avg:-1.4,lo:-13.5,hi:9.5}}}}),mfCases({}),mfWeigh({pro:['أ'],con:['ب','ج']},1),mfWeigh({why:['س']},1),mfWeigh({},0),
  mfTrack({s:'A',f:{act:'sell',net:5.4,mk:1.4}},1),mfTrack({s:'A',f:{act:'wait'}},1),mfTrack({s:'A'},0),mfSum({main:{done:1,open:2,done_up:1,done_net:2.8,done_mk:1.9,open_up:1,open_net:-1,open_mk:0.5}}),mfSum(null),mfKeep(LAB,{date:'2026-12-27'}),mfProof(LAB),mfProof(null)];

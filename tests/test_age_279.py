@@ -35,7 +35,7 @@ def test_the_shipped_curve():
 def test_the_page_says_the_age():
     i = PAGE.index("const MFACT=")
     src = PAGE[i:PAGE.index("function mfSum(", i)]
-    js = ("const L=x=>String(x),sgp=(v,d)=>(v>0?'+':'')+v.toFixed(d)+'%',symB=s=>s,mfStatus=()=>'';let MF={lab:{age:{sealed:{net:[-1.4,-0.9,...Array(13).fill(0.5),3.2],red:[92,72,...Array(14).fill(50)]}}}};"
+    js = ("const L=x=>String(x),sgp=(v,d)=>(v>0?'+':'')+v.toFixed(d)+'%',symB=s=>s,mfStatus=()=>'',liveF=()=>null,liveDay=()=>'',liveAct=()=>'';let MF={lab:{age:{sealed:{net:[-1.4,-0.9,...Array(13).fill(0.5),3.2],red:[92,72,...Array(14).fill(50)]}}}};"
           + src + """;const T=f=>mfTrack({s:'A',f},1);const o=[T({act:'hold',held:1,net:-1.5,mk:.6}),T({act:'sell',held:19,net:5,mk:1}),T({act:'done',held:7,net:2.9,mk:1.9}),T({act:'wait'}),mfAgeNote()];
 MF={lab:{}};o.push(T({act:'hold',held:0,net:-1,mk:0}),mfAgeNote());console.log(JSON.stringify(o))""")
     r = subprocess.run(["node", "-e", js], capture_output=True, text=True, timeout=60)
