@@ -32,3 +32,8 @@ def test_thursday_note_2985():
     assert "function mfDow(d)" in h and "getUTCDay()!==4" in h
     assert "${mfDow(T.date)}" in h and "mfdow:" in h
     assert "الاختيار نفسه ما اتغيرش" in h[h.index("function mfDow"):h.index("function mfDow") + 900]
+
+
+def test_sector_shown_29811():
+    h = open("docs/index.html", encoding="utf-8").read()
+    assert "function secOf(s)" in h and "ln('القطاع'" in h and "secOf(x.s)" in h
