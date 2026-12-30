@@ -27,6 +27,7 @@ def test_myfield_blocks_have_stable_names_2981():
 
 
 def test_thursday_note_2985():
+    assert open("docs/index.html", encoding="utf-8").read().count("mfDow(T.date)") == 2
     h = open("docs/index.html", encoding="utf-8").read()
     assert "function mfDow(d)" in h and "getUTCDay()!==4" in h
     assert "${mfDow(T.date)}" in h and "mfdow:" in h
