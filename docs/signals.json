@@ -1,6 +1,6 @@
 {
- "version": "2.98.21",
- "generated_at": "2026-12-30T20:54:15Z",
+ "version": "2.99.0",
+ "generated_at": "2026-12-30T23:09:22Z",
  "provider": "yahoo",
  "validated": false,
  "mode": "trial",
@@ -11,7 +11,7 @@
  "health": {
   "asked": 168,
   "got": 168,
-  "from_tv": 24,
+  "from_tv": 23,
   "from_cache": 0,
   "failed": 0,
   "adjusted": [
@@ -25,6 +25,7 @@
    "EHDR.CA 2025-10-21 x5/1",
    "ELKA.CA 2026-01-26 x4/7",
    "GDWA.CA 2025-10-05 x1/5",
+   "GTWL.CA 2026-11-29 x1/3",
    "HDBK.CA 2026-06-29 x1/2",
    "HELI.CA 2025-09-16 x1/3",
    "ICFC.CA 2025-09-23 x4/7",
@@ -37,11 +38,22 @@
    "RUBX.CA 2026-12-10 x5/8",
    "UNIP.CA 2025-09-16 x1/3"
   ],
-  "stale_days": 0,
+  "stale_days": 1,
   "stale_sessions": 0,
   "source_check": {
-   "compared": 0,
-   "mismatch": [],
+   "compared": 145,
+   "of": 145,
+   "low": false,
+   "on": "2026-12-29",
+   "last_ok": "2026-12-29",
+   "mismatch": [
+    {
+     "symbol": "ELEC.CA",
+     "yahoo": 0.887,
+     "tradingview": 1.56,
+     "diff_pct": -43.1
+    }
+   ],
    "tol_pct": 2.0,
    "blocked": 0
   },
@@ -142,6 +154,12 @@
     "ratio": 0.2
    }
   ],
+  "GTWL.CA": [
+   {
+    "date": "2026-11-29",
+    "ratio": 0.333333
+   }
+  ],
   "HDBK.CA": [
    {
     "date": "2026-06-29",
@@ -211,58 +229,54 @@
  },
  "splits": {},
  "dividends": {
-  "RMDA.CA": [
+  "MHOT.CA": [
    [
-    "2026-06-02",
-    0.03
+    "2026-10-13",
+    1.2
    ]
   ],
-  "ODIN.CA": [
+  "MOSC.CA": [
    [
-    "2026-04-20",
-    0.075
+    "2026-01-27",
+    0.5
    ]
   ],
-  "EFID.CA": [
+  "NHPS.CA": [
    [
-    "2026-05-12",
-    0.5759
+    "2025-12-25",
+    7.5
+   ],
+   [
+    "2026-06-25",
+    3.5
    ]
   ],
-  "MBSC.CA": [
+  "ZMID.CA": [
    [
-    "2026-06-16",
-    20.0
+    "2026-04-28",
+    0.25
    ]
   ],
-  "MFPC.CA": [
+  "CPCI.CA": [
    [
-    "2026-05-04",
-    3.9386
+    "2026-11-18",
+    22.0
    ]
   ],
-  "SWDY.CA": [
+  "EAST.CA": [
    [
-    "2026-06-02",
-    1.85
+    "2025-12-07",
+    2.85
+   ],
+   [
+    "2026-05-21",
+    1.45
    ]
   ],
-  "MCQE.CA": [
+  "ZEOT.CA": [
    [
-    "2026-04-23",
-    10.0
-   ]
-  ],
-  "ISMQ.CA": [
-   [
-    "2026-11-17",
-    0.35
-   ]
-  ],
-  "AMIA.CA": [
-   [
-    "2026-04-08",
-    0.1
+    "2026-11-04",
+    0.13
    ]
   ],
   "CIRA.CA": [
@@ -275,46 +289,56 @@
     0.5354
    ]
   ],
-  "ABUK.CA": [
+  "POUL.CA": [
    [
-    "2026-04-20",
-    2.3
+    "2026-04-27",
+    0.33
+   ],
+   [
+    "2026-11-16",
+    1.9
    ]
   ],
-  "INFI.CA": [
+  "HRHO.CA": [
    [
-    "2026-12-13",
-    1.0
+    "2026-06-25",
+    0.278
    ]
   ],
-  "PRDC.CA": [
+  "ACAMD.CA": [
    [
-    "2026-11-26",
+    "2026-08-10",
     0.1
    ]
   ],
-  "EHDR.CA": [
-   [
-    "2026-04-14",
-    0.1
-   ]
-  ],
-  "ZMID.CA": [
+  "SMFR.CA": [
    [
     "2026-04-28",
-    0.25
+    3.8345
    ]
   ],
-  "UNIT.CA": [
+  "SWDY.CA": [
+   [
+    "2026-06-02",
+    1.85
+   ]
+  ],
+  "AMIA.CA": [
+   [
+    "2026-04-08",
+    0.1
+   ]
+  ],
+  "ORWE.CA": [
+   [
+    "2026-05-18",
+    1.5
+   ]
+  ],
+  "EFID.CA": [
    [
     "2026-05-12",
-    0.125
-   ]
-  ],
-  "FERC.CA": [
-   [
-    "2026-11-10",
-    1.25
+    0.5759
    ]
   ],
   "MASR.CA": [
@@ -323,16 +347,34 @@
     0.15
    ]
   ],
-  "AFMC.CA": [
+  "MFPC.CA": [
    [
-    "2026-11-22",
-    0.6
+    "2026-05-04",
+    3.9386
    ]
   ],
-  "MPCI.CA": [
+  "EHDR.CA": [
    [
-    "2026-11-26",
-    17.5
+    "2026-04-14",
+    0.1
+   ]
+  ],
+  "GBCO.CA": [
+   [
+    "2026-04-27",
+    0.35
+   ]
+  ],
+  "SUGR.CA": [
+   [
+    "2026-10-27",
+    3.5
+   ]
+  ],
+  "INFI.CA": [
+   [
+    "2026-12-13",
+    1.0
    ]
   ],
   "EFIH.CA": [
@@ -349,14 +391,34 @@
     0.1137
    ]
   ],
-  "POUL.CA": [
+  "TMGH.CA": [
    [
-    "2026-04-27",
-    0.33
-   ],
+    "2026-05-19",
+    0.3
+   ]
+  ],
+  "EGAL.CA": [
    [
-    "2026-11-16",
-    1.9
+    "2026-11-17",
+    16.0
+   ]
+  ],
+  "MICH.CA": [
+   [
+    "2026-10-14",
+    3.25
+   ]
+  ],
+  "NIPH.CA": [
+   [
+    "2026-11-25",
+    0.5
+   ]
+  ],
+  "MBSC.CA": [
+   [
+    "2026-06-16",
+    20.0
    ]
   ],
   "CAED.CA": [
@@ -365,40 +427,10 @@
     1.4
    ]
   ],
-  "DTPP.CA": [
+  "AFMC.CA": [
    [
-    "2026-05-05",
-    2.5
-   ]
-  ],
-  "ATLC.CA": [
-   [
-    "2026-04-09",
-    0.3465
-   ]
-  ],
-  "SUGR.CA": [
-   [
-    "2026-10-27",
-    3.5
-   ]
-  ],
-  "ZEOT.CA": [
-   [
-    "2026-11-04",
-    0.13
-   ]
-  ],
-  "COMI.CA": [
-   [
-    "2026-04-07",
-    6.0
-   ]
-  ],
-  "CIEB.CA": [
-   [
-    "2026-04-20",
-    3.3233
+    "2026-11-22",
+    0.6
    ]
   ],
   "GDWA.CA": [
@@ -407,37 +439,79 @@
     0.02
    ]
   ],
-  "ISPH.CA": [
+  "PRDC.CA": [
    [
-    "2026-04-27",
-    0.13
+    "2026-11-26",
+    0.1
+   ]
+  ],
+  "ISMQ.CA": [
+   [
+    "2026-11-17",
+    0.35
+   ]
+  ],
+  "CIEB.CA": [
+   [
+    "2026-04-20",
+    3.3233
+   ]
+  ],
+  "OLFI.CA": [
+   [
+    "2026-03-24",
+    1.75
+   ]
+  ],
+  "ABUK.CA": [
+   [
+    "2026-04-20",
+    2.3
+   ]
+  ],
+  "HDBK.CA": [
+   [
+    "2026-04-07",
+    4.0
+   ]
+  ],
+  "SAUD.CA": [
+   [
+    "2026-04-14",
+    1.1
+   ]
+  ],
+  "DTPP.CA": [
+   [
+    "2026-05-05",
+    2.5
+   ]
+  ],
+  "AMOC.CA": [
+   [
+    "2026-04-20",
+    0.4
+   ]
+  ],
+  "CSAG.CA": [
+   [
+    "2025-12-18",
+    2.8995
    ],
    [
-    "2026-10-12",
-    0.13
+    "2026-12-02",
+    3.1644
    ]
   ],
-  "EFIC.CA": [
+  "ATLC.CA": [
    [
-    "2026-04-28",
-    2.0
+    "2026-04-09",
+    0.3465
    ]
   ],
-  "HELI.CA": [
+  "SKPC.CA": [
    [
-    "2026-05-18",
-    0.446
-   ]
-  ],
-  "ETEL.CA": [
-   [
-    "2026-04-28",
-    1.5
-   ]
-  ],
-  "MOSC.CA": [
-   [
-    "2026-01-27",
+    "2026-12-29",
     0.5
    ]
   ],
@@ -451,140 +525,10 @@
     0.75
    ]
   ],
-  "PHAR.CA": [
-   [
-    "2026-04-28",
-    3.5
-   ]
-  ],
-  "ORWE.CA": [
-   [
-    "2026-05-18",
-    1.5
-   ]
-  ],
-  "HDBK.CA": [
-   [
-    "2026-04-07",
-    4.0
-   ]
-  ],
-  "ELSH.CA": [
-   [
-    "2025-12-24",
-    0.05
-   ],
-   [
-    "2026-06-25",
-    0.05
-   ]
-  ],
-  "GBCO.CA": [
-   [
-    "2026-04-27",
-    0.35
-   ]
-  ],
-  "MHOT.CA": [
-   [
-    "2026-10-13",
-    1.2
-   ]
-  ],
-  "HRHO.CA": [
-   [
-    "2026-06-25",
-    0.278
-   ]
-  ],
-  "NIPH.CA": [
-   [
-    "2026-11-25",
-    0.5
-   ]
-  ],
-  "SKPC.CA": [
-   [
-    "2026-12-29",
-    0.5
-   ]
-  ],
-  "NHPS.CA": [
-   [
-    "2025-12-25",
-    7.5
-   ],
-   [
-    "2026-06-25",
-    3.5
-   ]
-  ],
-  "CPCI.CA": [
-   [
-    "2026-11-18",
-    22.0
-   ]
-  ],
-  "TMGH.CA": [
-   [
-    "2026-05-19",
-    0.3
-   ]
-  ],
-  "JUFO.CA": [
-   [
-    "2026-05-12",
-    0.32
-   ]
-  ],
-  "CSAG.CA": [
-   [
-    "2025-12-18",
-    2.8995
-   ],
-   [
-    "2026-12-02",
-    3.1644
-   ]
-  ],
-  "SMFR.CA": [
-   [
-    "2026-04-28",
-    3.8345
-   ]
-  ],
   "ALCN.CA": [
    [
     "2026-05-12",
     0.9911
-   ]
-  ],
-  "SAUD.CA": [
-   [
-    "2026-04-14",
-    1.1
-   ]
-  ],
-  "OLFI.CA": [
-   [
-    "2026-03-24",
-    1.75
-   ]
-  ],
-  "ACAMD.CA": [
-   [
-    "2026-08-10",
-    0.1
-   ]
-  ],
-  "EAST.CA": [
-   [
-    "2025-12-07",
-    2.85
-   ],
-   [
-    "2026-05-21",
-    1.45
    ]
   ],
   "SCTS.CA": [
@@ -601,22 +545,14 @@
     6.3
    ]
   ],
-  "MICH.CA": [
+  "ELSH.CA": [
    [
-    "2026-10-14",
-    3.25
-   ]
-  ],
-  "AMOC.CA": [
+    "2025-12-24",
+    0.05
+   ],
    [
-    "2026-04-20",
-    0.4
-   ]
-  ],
-  "EGAL.CA": [
-   [
-    "2026-11-17",
-    16.0
+    "2026-06-25",
+    0.05
    ]
   ],
   "ARCC.CA": [
@@ -633,10 +569,92 @@
     4.25
    ]
   ],
+  "ODIN.CA": [
+   [
+    "2026-04-20",
+    0.075
+   ]
+  ],
+  "PHAR.CA": [
+   [
+    "2026-04-28",
+    3.5
+   ]
+  ],
+  "RMDA.CA": [
+   [
+    "2026-06-02",
+    0.03
+   ]
+  ],
+  "MCQE.CA": [
+   [
+    "2026-04-23",
+    10.0
+   ]
+  ],
+  "FERC.CA": [
+   [
+    "2026-11-10",
+    1.25
+   ]
+  ],
+  "COMI.CA": [
+   [
+    "2026-04-07",
+    6.0
+   ]
+  ],
+  "UNIT.CA": [
+   [
+    "2026-05-12",
+    0.125
+   ]
+  ],
+  "ETEL.CA": [
+   [
+    "2026-04-28",
+    1.5
+   ]
+  ],
   "ETRS.CA": [
    [
     "2026-07-29",
     0.35
+   ]
+  ],
+  "EFIC.CA": [
+   [
+    "2026-04-28",
+    2.0
+   ]
+  ],
+  "JUFO.CA": [
+   [
+    "2026-05-12",
+    0.32
+   ]
+  ],
+  "ISPH.CA": [
+   [
+    "2026-04-27",
+    0.13
+   ],
+   [
+    "2026-10-12",
+    0.13
+   ]
+  ],
+  "MPCI.CA": [
+   [
+    "2026-11-26",
+    17.5
+   ]
+  ],
+  "HELI.CA": [
+   [
+    "2026-05-18",
+    0.446
    ]
   ]
  },
@@ -9204,66 +9222,6 @@
   ]
  },
  "levels": {
-  "EHDR.CA": {
-   "support": 2.07,
-   "resistance": 2.14,
-   "pivot": {
-    "p": 1.947,
-    "r1": 2.013,
-    "s1": 1.903
-   },
-   "poc": 2.237,
-   "beta": 1.87,
-   "rs_pct": -12.7
-  },
-  "UEGC.CA": {
-   "support": 1.38,
-   "resistance": 1.44,
-   "pivot": {
-    "p": 1.393,
-    "r1": 1.457,
-    "s1": 1.347
-   },
-   "poc": 1.533,
-   "beta": 2.0,
-   "rs_pct": -5.9
-  },
-  "ODIN.CA": {
-   "support": 2.01,
-   "resistance": 2.25,
-   "pivot": {
-    "p": 1.987,
-    "r1": 2.033,
-    "s1": 1.933
-   },
-   "poc": 2.079,
-   "beta": 1.72,
-   "rs_pct": -9.0
-  },
-  "ISPH.CA": {
-   "support": 9.14,
-   "resistance": 10.19,
-   "pivot": {
-    "p": 9.427,
-    "r1": 9.623,
-    "s1": 9.293
-   },
-   "poc": 10.143,
-   "beta": 1.42,
-   "rs_pct": -14.2
-  },
-  "JUFO.CA": {
-   "support": 21.01,
-   "resistance": 22.7,
-   "pivot": {
-    "p": 20.037,
-    "r1": 20.473,
-    "s1": 19.773
-   },
-   "poc": 21.725,
-   "beta": 1.27,
-   "rs_pct": -13.5
-  },
   "MHOT.CA": {
    "support": 16.2,
    "resistance": 16.99,
@@ -9275,66 +9233,6 @@
    "poc": 15.644,
    "beta": 1.25,
    "rs_pct": -1.2
-  },
-  "CIRA.CA": {
-   "support": 37.0,
-   "resistance": 38.7,
-   "pivot": {
-    "p": 36.72,
-    "r1": 37.79,
-    "s1": 35.69
-   },
-   "poc": 39.663,
-   "beta": 1.06,
-   "rs_pct": 0.5
-  },
-  "OFH.CA": {
-   "support": 0.69,
-   "resistance": 0.744,
-   "pivot": {
-    "p": 0.676,
-    "r1": 0.712,
-    "s1": 0.654
-   },
-   "poc": 0.728,
-   "beta": 1.75,
-   "rs_pct": -14.9
-  },
-  "IFAP.CA": {
-   "support": 17.17,
-   "resistance": 18.51,
-   "pivot": {
-    "p": 16.063,
-    "r1": 16.627,
-    "s1": 15.727
-   },
-   "poc": 16.18,
-   "beta": 0.97,
-   "rs_pct": -7.6
-  },
-  "MOED.CA": {
-   "support": 0.46,
-   "resistance": 0.485,
-   "pivot": {
-    "p": 0.455,
-    "r1": 0.471,
-    "s1": 0.438
-   },
-   "poc": 0.517,
-   "beta": 2.19,
-   "rs_pct": -27.3
-  },
-  "MASR.CA": {
-   "support": 6.0,
-   "resistance": 6.8,
-   "pivot": {
-    "p": 6.07,
-    "r1": 6.19,
-    "s1": 5.99
-   },
-   "poc": 6.71,
-   "beta": 1.6,
-   "rs_pct": -15.3
   },
   "ETEL.CA": {
    "support": 142.51,
@@ -9348,17 +9246,17 @@
    "beta": 1.28,
    "rs_pct": 2.7
   },
-  "FWRY.CA": {
-   "support": 17.7,
-   "resistance": 18.25,
+  "UEGC.CA": {
+   "support": 1.38,
+   "resistance": 1.44,
    "pivot": {
-    "p": 17.967,
-    "r1": 18.263,
-    "s1": 17.683
+    "p": 1.393,
+    "r1": 1.457,
+    "s1": 1.347
    },
-   "poc": 18.646,
-   "beta": 1.17,
-   "rs_pct": 0.7
+   "poc": 1.533,
+   "beta": 2.0,
+   "rs_pct": -5.9
   },
   "ISMA.CA": {
    "support": 19.22,
@@ -9372,6 +9270,114 @@
    "beta": 2.48,
    "rs_pct": -19.3
   },
+  "JUFO.CA": {
+   "support": 21.01,
+   "resistance": 22.7,
+   "pivot": {
+    "p": 20.037,
+    "r1": 20.473,
+    "s1": 19.773
+   },
+   "poc": 21.725,
+   "beta": 1.27,
+   "rs_pct": -13.5
+  },
+  "CIRA.CA": {
+   "support": 37.0,
+   "resistance": 38.7,
+   "pivot": {
+    "p": 36.72,
+    "r1": 37.79,
+    "s1": 35.69
+   },
+   "poc": 39.663,
+   "beta": 1.06,
+   "rs_pct": 0.5
+  },
+  "MASR.CA": {
+   "support": 6.0,
+   "resistance": 6.8,
+   "pivot": {
+    "p": 6.07,
+    "r1": 6.19,
+    "s1": 5.99
+   },
+   "poc": 6.71,
+   "beta": 1.6,
+   "rs_pct": -15.3
+  },
+  "IFAP.CA": {
+   "support": 17.17,
+   "resistance": 18.51,
+   "pivot": {
+    "p": 16.063,
+    "r1": 16.627,
+    "s1": 15.727
+   },
+   "poc": 16.18,
+   "beta": 0.97,
+   "rs_pct": -7.6
+  },
+  "EHDR.CA": {
+   "support": 2.07,
+   "resistance": 2.14,
+   "pivot": {
+    "p": 1.947,
+    "r1": 2.013,
+    "s1": 1.903
+   },
+   "poc": 2.237,
+   "beta": 1.87,
+   "rs_pct": -12.7
+  },
+  "ISPH.CA": {
+   "support": 9.14,
+   "resistance": 10.19,
+   "pivot": {
+    "p": 9.427,
+    "r1": 9.623,
+    "s1": 9.293
+   },
+   "poc": 10.143,
+   "beta": 1.42,
+   "rs_pct": -14.2
+  },
+  "FWRY.CA": {
+   "support": 17.7,
+   "resistance": 18.25,
+   "pivot": {
+    "p": 17.967,
+    "r1": 18.263,
+    "s1": 17.683
+   },
+   "poc": 18.646,
+   "beta": 1.17,
+   "rs_pct": 0.7
+  },
+  "ODIN.CA": {
+   "support": 2.01,
+   "resistance": 2.25,
+   "pivot": {
+    "p": 1.987,
+    "r1": 2.033,
+    "s1": 1.933
+   },
+   "poc": 2.079,
+   "beta": 1.72,
+   "rs_pct": -9.0
+  },
+  "MOED.CA": {
+   "support": 0.46,
+   "resistance": 0.485,
+   "pivot": {
+    "p": 0.455,
+    "r1": 0.471,
+    "s1": 0.438
+   },
+   "poc": 0.517,
+   "beta": 2.19,
+   "rs_pct": -27.3
+  },
   "EFIH.CA": {
    "support": 23.81,
    "resistance": 25.2,
@@ -9383,6 +9389,18 @@
    "poc": 24.908,
    "beta": 1.24,
    "rs_pct": 8.4
+  },
+  "OFH.CA": {
+   "support": 0.69,
+   "resistance": 0.744,
+   "pivot": {
+    "p": 0.676,
+    "r1": 0.712,
+    "s1": 0.654
+   },
+   "poc": 0.728,
+   "beta": 1.75,
+   "rs_pct": -14.9
   }
  },
  "market_extra": {
@@ -9828,17 +9846,17 @@
    {
     "key": "GC=F",
     "ar": "الدهب (أوقية بالدولار)",
-    "last": 3532.4,
-    "d1": -0.89,
-    "d20": -2.6,
+    "last": 3537.0,
+    "d1": -0.76,
+    "d20": -2.5,
     "date": "2026-12-30"
    },
    {
     "key": "BZ=F",
     "ar": "بترول برنت",
-    "last": 84.39,
-    "d1": -5.57,
-    "d20": -11.0,
+    "last": 85.44,
+    "d1": -4.4,
+    "d20": -9.9,
     "date": "2026-12-30"
    }
   ]
@@ -10239,7 +10257,7 @@
    ]
   },
   "analyst": {
-   "summary_ar": "لقيت 52 فرصة اكتملت اليوم و73 نقطة دخول قريبة (من 150 نموذج لسه بيتكوّن). الاعتماد على: أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة (22 نمط).",
+   "summary_ar": "لقيت 52 فرصة اكتملت اليوم و72 نقطة دخول قريبة (من 149 نموذج لسه بيتكوّن). الاعتماد على: أنماط اتختارت على كل التاريخ لحد النهارده بنفس قاعدة الاختبار سنة بسنة (22 نمط).",
    "basis": "walk_forward",
    "good_patterns": 22,
    "setups": [
@@ -10279,7 +10297,7 @@
      "best_pattern": "اختراق بحجم تداول عالي",
      "hist_win_rate": 50.7,
      "hist_trades": 6375,
-     "score": 53.2,
+     "score": 53.1,
      "bear_recent_ar": [],
      "adv": 4671088
     },
@@ -10307,7 +10325,7 @@
      "best_pattern": "اختراق بعد انضغاط بولينجر",
      "hist_win_rate": 50.3,
      "hist_trades": 1519,
-     "score": 68.5,
+     "score": 68.4,
      "bear_recent_ar": [],
      "adv": 20866429
     },
@@ -10397,7 +10415,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.6,
      "hist_trades": 5472,
-     "score": 72.3,
+     "score": 72.2,
      "bear_recent_ar": [],
      "adv": 6834918
     },
@@ -10425,7 +10443,7 @@
      "best_pattern": "دفعة زخم 10% بحجم عالي",
      "hist_win_rate": 51.1,
      "hist_trades": 5708,
-     "score": 57.0,
+     "score": 56.9,
      "bear_recent_ar": [],
      "adv": 8034284
     },
@@ -10455,7 +10473,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12956,
-     "score": 49.6,
+     "score": 49.5,
      "bear_recent_ar": [],
      "adv": 3529201
     },
@@ -10483,7 +10501,7 @@
      "best_pattern": "دفعة زخم 10% بحجم عالي",
      "hist_win_rate": 51.1,
      "hist_trades": 5708,
-     "score": 56.2,
+     "score": 56.1,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -10513,7 +10531,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 48.9,
      "hist_trades": 13292,
-     "score": 67.8,
+     "score": 67.7,
      "bear_recent_ar": [],
      "adv": 63401194
     },
@@ -10541,7 +10559,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 48.9,
      "hist_trades": 13292,
-     "score": 48.9,
+     "score": 48.8,
      "bear_recent_ar": [],
      "adv": 8223466
     },
@@ -10569,7 +10587,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5843,
-     "score": 54.7,
+     "score": 54.6,
      "bear_recent_ar": [
       "الشهاب",
       "الرجل المشنوق"
@@ -10600,7 +10618,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12956,
-     "score": 39.0,
+     "score": 38.9,
      "bear_recent_ar": [
       "الشهاب",
       "قمة الملقاط"
@@ -10629,7 +10647,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.6,
      "hist_trades": 5472,
-     "score": 44.9,
+     "score": 44.8,
      "bear_recent_ar": [
       "الابتلاع البيعي"
      ],
@@ -10657,7 +10675,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.6,
      "hist_trades": 5472,
-     "score": 51.9,
+     "score": 51.8,
      "bear_recent_ar": [],
      "adv": 16243650
     },
@@ -10683,7 +10701,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 48.9,
      "hist_trades": 13292,
-     "score": 69.7,
+     "score": 69.6,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -10930,7 +10948,7 @@
      "best_pattern": "اختراق بحجم تداول عالي",
      "hist_win_rate": 50.7,
      "hist_trades": 6375,
-     "score": 53.2,
+     "score": 53.1,
      "bear_recent_ar": [],
      "adv": 4671088,
      "action": "راقب",
@@ -11038,7 +11056,7 @@
      "best_pattern": "اختراق بعد انضغاط بولينجر",
      "hist_win_rate": 50.3,
      "hist_trades": 1519,
-     "score": 68.5,
+     "score": 68.4,
      "bear_recent_ar": [],
      "adv": 20866429,
      "action": "راقب",
@@ -11096,8 +11114,8 @@
       "p75": 10
      },
      "why_up": [
-      "قطاعه من أقوى القطاعات دلوقتي",
-      "الأنماط دي تاريخيًا كسبانة"
+      "الأنماط دي تاريخيًا كسبانة",
+      "قطاعه من أقوى القطاعات دلوقتي"
      ],
      "why_down": [
       "أغلب السوق هابط",
@@ -11385,7 +11403,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.6,
      "hist_trades": 5472,
-     "score": 72.3,
+     "score": 72.2,
      "bear_recent_ar": [],
      "adv": 6834918,
      "action": "راقب",
@@ -11502,7 +11520,7 @@
      "best_pattern": "دفعة زخم 10% بحجم عالي",
      "hist_win_rate": 51.1,
      "hist_trades": 5708,
-     "score": 57.0,
+     "score": 56.9,
      "bear_recent_ar": [],
      "adv": 8034284,
      "action": "راقب",
@@ -11616,7 +11634,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12956,
-     "score": 49.6,
+     "score": 49.5,
      "bear_recent_ar": [],
      "adv": 3529201,
      "action": "راقب",
@@ -11721,7 +11739,7 @@
      "best_pattern": "دفعة زخم 10% بحجم عالي",
      "hist_win_rate": 51.1,
      "hist_trades": 5708,
-     "score": 56.2,
+     "score": 56.1,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -11833,7 +11851,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 48.9,
      "hist_trades": 13292,
-     "score": 67.8,
+     "score": 67.7,
      "bear_recent_ar": [],
      "adv": 63401194,
      "action": "راقب",
@@ -11946,7 +11964,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 48.9,
      "hist_trades": 13292,
-     "score": 48.9,
+     "score": 48.8,
      "bear_recent_ar": [],
      "adv": 8223466,
      "action": "راقب",
@@ -12051,7 +12069,7 @@
      "best_pattern": "اختراق مقاومة رئيسية",
      "hist_win_rate": 49.9,
      "hist_trades": 5843,
-     "score": 54.7,
+     "score": 54.6,
      "bear_recent_ar": [
       "الشهاب",
       "الرجل المشنوق"
@@ -12158,7 +12176,7 @@
      "best_pattern": "البارابوليك سار قلب صاعد",
      "hist_win_rate": 49.0,
      "hist_trades": 12956,
-     "score": 39.0,
+     "score": 38.9,
      "bear_recent_ar": [
       "الشهاب",
       "قمة الملقاط"
@@ -12264,7 +12282,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.6,
      "hist_trades": 5472,
-     "score": 44.9,
+     "score": 44.8,
      "bear_recent_ar": [
       "الابتلاع البيعي"
      ],
@@ -12369,7 +12387,7 @@
      "best_pattern": "ماروبوزو صاعد",
      "hist_win_rate": 50.6,
      "hist_trades": 5472,
-     "score": 51.9,
+     "score": 51.8,
      "bear_recent_ar": [],
      "adv": 16243650,
      "action": "راقب",
@@ -12474,7 +12492,7 @@
      "best_pattern": "اختراق OBV لقمة 60 يوم",
      "hist_win_rate": 48.9,
      "hist_trades": 13292,
-     "score": 69.7,
+     "score": 69.6,
      "bear_recent_ar": [
       "الشهاب"
      ],
@@ -12601,14 +12619,6 @@
    "at": 0,
    "title": "📝 تقرير الموظف لآخر النهارده",
    "body": "الخلاصة: اتجاه السوق العام هابط، والدخول في صفقات جديدة متوقف بسبب ضعف السوق، ومفيش أي مشاكل في الفحص اليومي. • افتح التطبيق وشوف التقرير كامل."
-  },
-  {
-   "id": "myfield:2026-12-30",
-   "type": "decision",
-   "symbol": "ENGC.CA",
-   "at": 0,
-   "title": "⭐ فيلدي الليلة: للمتابعة بس، السوق واقع",
-   "body": "🔔 وقت بيع اختيار قديم: BONY، ELKA. الأساسي ENGC بسعر 33.93، يطلع في 5 جلسات 58% ويسبق السوق بكرة 66%. الاحتياطي OCDI. مش مضمون: من 1,000 حالة شبهه، 50 من كل 100 كسبوا بعد 10 جلسات و26 خسروا 5% أو أكتر."
   },
   {
    "id": "shady:2026-12-30",
@@ -12866,31 +12876,30 @@
  },
  "picks": [],
  "errors": [
-  "ACAP.CA: from TradingView (519 bars)",
-  "ACTF.CA: from TradingView (519 bars)",
-  "AIDC.CA: from TradingView (342 bars)",
-  "AIHC.CA: from TradingView (519 bars)",
-  "AMII.CA: from TradingView (519 bars)",
-  "BONY.CA: from TradingView (355 bars)",
-  "BQDC.CA: from TradingView (519 bars)",
-  "CPME.CA: from TradingView (204 bars)",
-  "CRST.CA: from TradingView (519 bars)",
-  "GGRN.CA: from TradingView (450 bars)",
-  "GOUR.CA: from TradingView (216 bars)",
-  "GPIM.CA: from TradingView (519 bars)",
-  "GTWL.CA: from TradingView (519 bars)",
-  "KORA.CA: from TradingView (139 bars)",
-  "KRDI.CA: from TradingView (519 bars)",
-  "NARE.CA: from TradingView (519 bars)",
-  "PHGC.CA: from TradingView (519 bars)",
-  "QNBE.CA: from TradingView (519 bars)",
-  "TANM.CA: from TradingView (519 bars)",
-  "TAQA.CA: from TradingView (519 bars)",
-  "TWSA.CA: from TradingView (276 bars)",
-  "TYCN.CA: from TradingView (519 bars)",
-  "VALU.CA: from TradingView (373 bars)",
-  "VLMRA.CA: from TradingView (519 bars)",
-  "today's bar from TradingView for 168 stocks (Yahoo not out yet)",
+  "ACAP.CA: from TradingView (520 bars)",
+  "ACTF.CA: from TradingView (520 bars)",
+  "AIDC.CA: from TradingView (343 bars)",
+  "AIHC.CA: from TradingView (520 bars)",
+  "AMII.CA: from TradingView (520 bars)",
+  "BONY.CA: from TradingView (356 bars)",
+  "BQDC.CA: from TradingView (520 bars)",
+  "CPME.CA: from TradingView (205 bars)",
+  "CRST.CA: from TradingView (520 bars)",
+  "GGRN.CA: from TradingView (451 bars)",
+  "GOUR.CA: from TradingView (217 bars)",
+  "GPIM.CA: from TradingView (520 bars)",
+  "KORA.CA: from TradingView (140 bars)",
+  "KRDI.CA: from TradingView (520 bars)",
+  "NARE.CA: from TradingView (520 bars)",
+  "PHGC.CA: from TradingView (520 bars)",
+  "QNBE.CA: from TradingView (520 bars)",
+  "TANM.CA: from TradingView (520 bars)",
+  "TAQA.CA: from TradingView (520 bars)",
+  "TWSA.CA: from TradingView (277 bars)",
+  "TYCN.CA: from TradingView (520 bars)",
+  "VALU.CA: from TradingView (374 bars)",
+  "VLMRA.CA: from TradingView (520 bars)",
+  "today's bar from TradingView for 145 stocks (Yahoo not out yet)",
   "ORAS.CA: tonight's price does not fit its history, left out",
   "SEIGA.CA: tonight's price does not fit its history, left out",
   "DCCC.CA: tonight's price does not fit its history, left out",
@@ -12900,31 +12909,6 @@
  ],
  "kb_date": "2026-12-30T20:37:52Z",
  "disclaimer": "اشارات تحليلية وليست نصيحة مالية",
- "desk": {
-  "picks": {
-   "days": 0,
-   "avg_excess_pct": null,
-   "beat_pool_pct": null,
-   "t": null
-  },
-  "system": {
-   "days": 4,
-   "avg_excess_pct": 1.5,
-   "beat_pool_pct": 50,
-   "t": 0.52
-  },
-  "empty_days": 11,
-  "pending": 10,
-  "next": {
-   "date": "2026-12-21",
-   "due": "2027-01-04",
-   "picks": [
-    "CCAP.CA"
-   ],
-   "waiting_days": 3,
-   "waiting_picks": 4
-  }
- },
  "pushed": 0,
  "teach_private": false
 }
