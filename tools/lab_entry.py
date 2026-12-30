@@ -71,13 +71,13 @@ for nm, buy in ways.items():
                                         "filled": round(float(filled[sel].mean() * 100), 1), "nights": int(m[sel].notna().sum())}
 out["5"] = res
 # is the open a real price? (Yahoo can repeat the last close as the open on thin names)
-same = (O.shift(-1) == Cl).where(P.notna())
-outside = ((O.shift(-1) > Hh.shift(-1) * 1.0001) | (O.shift(-1) < Lw.shift(-1) * 0.9999)).where(P.notna())
-gap = ((O.shift(-1) / Cl - 1) * 100).where(rk <= 2)
+same = (O.shift(-1) == Cl).reindex_like(P).where(P.notna())
+outside = ((O.shift(-1) > Hh.shift(-1) * 1.0001) | (O.shift(-1) < Lw.shift(-1) * 0.9999)).reindex_like(P).where(P.notna())
+gap = ((O.shift(-1) / Cl - 1) * 100).reindex_like(P).where(rk <= 2)
 q = {}
 for part, sel in (("seen", P.index.year < 2024), ("sealed", P.index.year >= 2024)):
     m2 = ((ex_px / O.shift(-1) - 1) * 100 - Kp).reindex_like(P).clip(-50, 100).where(P.notna()).where(rk <= 2)
-    real = m2.where(O.shift(-1) != Cl)
+    real = m2.where((O.shift(-1) != Cl).reindex_like(P))
     base = ((ex_px / TP.shift(-1) - 1) * 100 - Kp).reindex_like(P).clip(-50, 100).where(P.notna())
     q[part] = {"open_is_last_close_pct": round(float(same[sel].stack().mean() * 100), 1),
                "open_outside_range_pct": round(float(outside[sel].stack().mean() * 100), 2),
