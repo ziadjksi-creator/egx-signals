@@ -1033,26 +1033,12 @@
   "date": "2026-12-30",
   "picks": [
    {
-    "s": "ELEC.CA",
-    "score": 0.3176,
-    "chance_pct": 20.5,
-    "base_pct": 5.31,
-    "avg_next_pct": 0.59,
-    "avg_open_close_pct": -0.53,
-    "why": {
-     "r1": 17.3,
-     "vol_x": 10.3,
-     "rsi": 30.0,
-     "d_hi20": -36.6
-    }
-   },
-   {
     "s": "ODIN.CA",
-    "score": 0.2473,
-    "chance_pct": 18.1,
+    "score": 0.2299,
+    "chance_pct": 15.6,
     "base_pct": 5.31,
-    "avg_next_pct": 0.76,
-    "avg_open_close_pct": -0.46,
+    "avg_next_pct": 0.47,
+    "avg_open_close_pct": -0.4,
     "why": {
      "r1": 10.0,
      "vol_x": 8.9,
@@ -1061,8 +1047,22 @@
     }
    },
    {
+    "s": "ELEC.CA",
+    "score": 0.124,
+    "chance_pct": 12.0,
+    "base_pct": 5.31,
+    "avg_next_pct": 0.4,
+    "avg_open_close_pct": -0.32,
+    "why": {
+     "r1": 17.3,
+     "vol_x": 6.5,
+     "rsi": 70.0,
+     "d_hi20": -1.0
+    }
+   },
+   {
     "s": "ICID.CA",
-    "score": 0.1287,
+    "score": 0.1213,
     "chance_pct": 12.0,
     "base_pct": 5.31,
     "avg_next_pct": 0.4,
@@ -1075,8 +1075,22 @@
     }
    },
    {
+    "s": "DOMT.CA",
+    "score": 0.1088,
+    "chance_pct": 12.0,
+    "base_pct": 5.31,
+    "avg_next_pct": 0.4,
+    "avg_open_close_pct": -0.32,
+    "why": {
+     "r1": 3.5,
+     "vol_x": 8.3,
+     "rsi": 56.0,
+     "d_hi20": -4.2
+    }
+   },
+   {
     "s": "MHOT.CA",
-    "score": 0.0948,
+    "score": 0.093,
     "chance_pct": 9.1,
     "base_pct": 5.31,
     "avg_next_pct": 0.19,
@@ -1090,7 +1104,7 @@
    },
    {
     "s": "COSG.CA",
-    "score": 0.0891,
+    "score": 0.088,
     "chance_pct": 9.1,
     "base_pct": 5.31,
     "avg_next_pct": 0.19,
@@ -1103,40 +1117,26 @@
     }
    },
    {
-    "s": "DOMT.CA",
-    "score": 0.0852,
+    "s": "EHDR.CA",
+    "score": 0.0803,
     "chance_pct": 7.8,
     "base_pct": 5.31,
-    "avg_next_pct": 0.22,
+    "avg_next_pct": 0.23,
     "avg_open_close_pct": -0.26,
     "why": {
-     "r1": 3.5,
-     "vol_x": 8.3,
-     "rsi": 56.0,
-     "d_hi20": -4.2
-    }
-   },
-   {
-    "s": "ISMA.CA",
-    "score": 0.0822,
-    "chance_pct": 7.8,
-    "base_pct": 5.31,
-    "avg_next_pct": 0.22,
-    "avg_open_close_pct": -0.26,
-    "why": {
-     "r1": 3.7,
-     "vol_x": 1.7,
-     "rsi": 52.0,
-     "d_hi20": -6.7
+     "r1": 5.6,
+     "vol_x": 2.2,
+     "rsi": 58.0,
+     "d_hi20": -2.8
     }
    },
    {
     "s": "MBEG.CA",
-    "score": 0.0722,
-    "chance_pct": 6.5,
+    "score": 0.0769,
+    "chance_pct": 7.8,
     "base_pct": 5.31,
-    "avg_next_pct": 0.19,
-    "avg_open_close_pct": -0.25,
+    "avg_next_pct": 0.23,
+    "avg_open_close_pct": -0.26,
     "why": {
      "r1": -0.5,
      "vol_x": 0.2,
@@ -1161,20 +1161,20 @@
   ]
  },
  "study": {
-  "trained_until": "2026-12-28",
+  "trained_until": "2026-12-29",
   "judged_from": "2022-12-01",
   "refit": "yearly",
-  "oos_days": 987,
+  "oos_days": 988,
   "base_rate_pct": 5.31,
   "auc": 0.694,
   "top": {
-   "n": 7874,
+   "n": 7882,
    "hit_pct": 14.7,
-   "lift": 2.77,
+   "lift": 2.76,
    "avg_next_pct": 0.46,
    "avg_open_close_pct": -0.43,
    "net_open_close_pct": -1.63,
-   "t_net": -52.78,
+   "t_net": -52.82,
    "gap_share_pct": 193.0
   },
   "jump_pct": 5.0,
