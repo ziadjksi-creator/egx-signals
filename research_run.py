@@ -505,6 +505,11 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
             profiles = data.tradingview_profiles()
         except Exception as e:  # noqa: BLE001
             errors.append(f"profiles: {type(e).__name__}: {str(e)[:80]}")
+        try:  # 2.97.0: keep the sector history (data/sectors.json), so a stock can be judged against its sector later
+            from engine import sectors as _sectors
+            _sectors.record(profiles, str(pd.Timestamp.now(tz="Africa/Cairo").date()))
+        except Exception as e:  # noqa: BLE001
+            errors.append(f"sectors: {type(e).__name__}: {str(e)[:80]}")
     if provider == "yahoo":
         try:  # ex-dividend dates (own request so a rejected column can't break the profiles)
             for s_, dv in data.tradingview_dividends().items():
