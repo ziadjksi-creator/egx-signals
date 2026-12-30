@@ -284,7 +284,11 @@
    "asked": true,
    "picks": [],
    "view": "معظم الأسهم الأعلى سيولة تسجل اتجاهات هابطة ومؤشرات قوة نسبية ضعيفة (RSI قرب أو تحت 40) مع تقييمات أساسية سلبية، مما يعكس حالة ضغط بيعي وعزوف عن المخاطرة في السوق، ولا توجد فرص واضحة بمخاطر مقبولة للتفوق على متوسط السوق خلال الـ 10 جلسات ال",
-   "model": "gemini-3.5-flash-lite"
+   "model": "gemini-3.5-flash-lite",
+   "pool_ret": 1.781,
+   "system_ret": 6.197,
+   "system_excess": 4.416,
+   "done": true
   },
   {
    "date": "2026-12-17",
@@ -1032,6 +1036,86 @@
    "picks": [],
    "view": "يري المكتب عدم توفر فرص ذات جودة عالية أو إشارات فنية وأساسية واضحة في الأسهم المتاحة حالياً لتحقيق أداء يتجاوز متوسط السوق خلال الـ 10 جلسات القادمة.",
    "model": "gemini-flash-lite-latest"
+  },
+  {
+   "date": "2026-12-30",
+   "pool": [
+    "CCAP.CA",
+    "SWDY.CA",
+    "COMI.CA",
+    "CRST.CA",
+    "ETEL.CA",
+    "TMGH.CA",
+    "EAST.CA",
+    "ARAB.CA",
+    "MPCO.CA",
+    "ACAMD.CA",
+    "HRHO.CA",
+    "AMER.CA",
+    "ABUK.CA",
+    "MPCI.CA",
+    "MFPC.CA",
+    "GTWL.CA",
+    "ZMID.CA",
+    "NIPH.CA",
+    "SAUD.CA",
+    "FWRY.CA",
+    "ORHD.CA",
+    "BTFH.CA",
+    "KORA.CA",
+    "AMES.CA"
+   ],
+   "system": [
+    {
+     "s": "ODIN.CA"
+    },
+    {
+     "s": "EFIH.CA"
+    },
+    {
+     "s": "EHDR.CA"
+    },
+    {
+     "s": "ETEL.CA"
+    },
+    {
+     "s": "CIRA.CA"
+    },
+    {
+     "s": "IFAP.CA"
+    },
+    {
+     "s": "ISMA.CA"
+    },
+    {
+     "s": "OFH.CA"
+    },
+    {
+     "s": "FWRY.CA"
+    },
+    {
+     "s": "MOED.CA"
+    },
+    {
+     "s": "UEGC.CA"
+    },
+    {
+     "s": "ISPH.CA"
+    },
+    {
+     "s": "MASR.CA"
+    },
+    {
+     "s": "JUFO.CA"
+    },
+    {
+     "s": "MHOT.CA"
+    }
+   ],
+   "asked": true,
+   "picks": [],
+   "view": "يري فريق العمل عدم وجود فرص استثمارية ذات جودة عالية ومخاطر محسوبة في قائمة الأسهم الحالية بناءً على مؤشرات الزخم والتقييمات الأساسية في جلسة 2026-12-30.",
+   "model": "gemini-3.5-flash-lite"
   }
  ],
  "summary": {
@@ -1042,12 +1126,12 @@
    "t": null
   },
   "system": {
-   "days": 3,
-   "avg_excess_pct": 0.53,
-   "beat_pool_pct": 33,
-   "t": 0.21
+   "days": 4,
+   "avg_excess_pct": 1.5,
+   "beat_pool_pct": 50,
+   "t": 0.52
   },
-  "empty_days": 10,
+  "empty_days": 11,
   "pending": 10,
   "next": {
    "date": "2026-12-21",
