@@ -147,6 +147,8 @@ def track_whatif(st, sig, dfs, today):
     restore_whatif(st, book)
     done = []
     for p in book:
+        if p["symbol"] in dfs:
+            jr.uncorp(p, dfs[p["symbol"]])
         if p["status"] in jr.CLOSED or p["symbol"] not in dfs:
             continue
         if p["status"] == "open":

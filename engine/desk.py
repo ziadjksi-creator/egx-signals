@@ -19,7 +19,7 @@ import math
 import os
 import re
 
-from . import news, safejson
+from . import journal, news, safejson
 
 HOLD = 10          # sessions each day's picks are held in the test
 POOL = 24          # how many of the most liquid stocks the desk chooses from
@@ -120,6 +120,9 @@ def _ret(closes, s, day, hold=HOLD):
     i = idx.index(day)
     if i + hold >= len(idx):
         return None
+    step = c.iloc[i:i + hold + 1].astype(float).pct_change(fill_method=None).abs()
+    if float(step.max()) > journal.DAY_MOST:
+        return None      # 2.99.1: no session can move that far: a capital increase the feed has not adjusted, not a result
     a, b = float(c.iloc[i]), float(c.iloc[i + hold])
     return (b / a - 1) if a > 0 else None
 

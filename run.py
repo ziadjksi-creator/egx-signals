@@ -759,6 +759,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
                 partial = session == "open" and df.index[-1].date() == today_cairo
                 if not any(pos is p for p in journal["positions"]):      # the paper books only: what the phone was told stays as it was
                     jr.reprice(pos, df)
+                    jr.uncorp(pos, df)
                 jr.evaluate(pos, df, final_bar=not partial)
         for b in ("shadow", "challenger", "burst", "ideas", "signals"):
             jr.one_at_a_time((journal.get(b) or {}).get("positions", []))

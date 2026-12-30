@@ -9,7 +9,7 @@ next-day confirmation, a calm-stocks cut all made it worse) and was ahead of the
 import numpy as np
 import pandas as pd
 
-from . import nextday, referee, think
+from . import journal, nextday, referee, think
 
 STUDY = {
     "rule": "الأول في توقع الخمس جلسات، وفي السوق الهابط الأول من اللي كانوا في أعلى 10% الليلة اللي قبلها كمان",
@@ -402,6 +402,12 @@ def trace(rows, fdays, frames):
             continue
         if not a[t + 1] > 0:
             p["f"] = {"act": "none", "why": "nobuy"}      # it did not trade that session: nobody could buy it
+            continue
+        # 2.99.1: a session no trading can make (a capital increase the feed has not adjusted yet): the last word stays while the feed may
+        # still adjust it, and after that the pick has no result
+        jump = journal.broken_day(frames[s].iloc[-110:], night0)
+        if jump:
+            p["f"] = {"act": "none", "why": "corp"} if last - sess.index(jump) > 5 else dict(p.get("f") or {"act": "hold"}, corp=jump)
             continue
         cost = round(float(referee.cost_pct(float(val[s].iloc[t]))), 2)
         nights = sess[t + 1:t + 1 + most]

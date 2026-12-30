@@ -27,7 +27,8 @@ MAX_HOLD = 10
 MAX_POS = 2
 REASON_AR = {"target": "وصل الهدف", "stop": "ضرب وقف الخسارة", "timeout": "عدّى 10 جلسات من غير هدف أو وقف",
              "skipped": "السعر فضل فوق حد الدخول طول الجلسة، الصفقة اتلغت",
-             "held": "السهم كان لسه ماسكينه من صفقة قبلها، فالتانية اتشالت"}
+             "held": "السهم كان لسه ماسكينه من صفقة قبلها، فالتانية اتشالت",
+             "corp": "الشركة عملت زيادة رأس مال أو توزيع أسهم، فالسعر اتعدّل. دي مش خسارة ولا مكسب، والصفقة اتشالت من الحساب"}
 CLOSED = ("win", "loss", "skipped")
 
 
@@ -88,6 +89,41 @@ def _close(pos, date, px, reason, k, fee):
     return reason
 
 
+def broken_day(df, since, until=None):
+    """2.99.1: the first session after `since` (up to `until`) whose whole range lies further from the close before it than a session on EGX
+    can go (20%): a capital increase or bonus shares the feed has not adjusted yet, not trading. ELEC went 1.56 -> 0.89 on 29 Dec 2026 that
+    way and three paper trades were booked as -42%. None when there is none."""
+    h, lo, c = (df[k].to_numpy(float) for k in ("high", "low", "close"))
+    for i in range(1, len(df)):
+        d = df.index[i]
+        if d <= pd.Timestamp(since) or (until and d > pd.Timestamp(until)):
+            continue
+        if c[i - 1] > 0 and (0 < h[i] < c[i - 1] * (1 - DAY_MOST) or lo[i] > c[i - 1] * (1 + DAY_MOST)):
+            return str(d.date())
+    return None
+
+
+DAY_MOST = 0.22       # the exchange stops a stock at 20% a day; a little room for rounding
+OUTCOME = ("entry_date", "entry_price", "exit_date", "exit_price", "ret", "days", "cost_pct", "last_price", "unrealized_pct", "due_today",
+           "stop_price", "target_price")
+
+
+def set_aside(pos, day):
+    for k in OUTCOME:
+        pos.pop(k, None)
+    pos.update(status="skipped", exit_reason="corp", corp_day=day, fp=1)
+
+
+def uncorp(pos, df):
+    """A paper trade already closed over such a session gives no result: it is set aside, the row stays."""
+    if pos.get("status") not in ("win", "loss") or df is None or df.empty or not pos.get("exit_date"):
+        return False
+    day = broken_day(df, pos["signal_date"], pos["exit_date"])
+    if day:
+        set_aside(pos, day)
+    return bool(day)
+
+
 def reprice(pos, df):
     """A paper trade booked before 2.69.0 at the feed's open is followed again from its signal, once, at a price a person could get."""
     if pos.get("fp") or pos["status"] == "pending" or df is None or df.empty or df.index[0] > pd.Timestamp(pos["signal_date"]):
@@ -128,6 +164,13 @@ def evaluate(pos, df, fee=FEE_PCT_PER_SIDE, final_bar=True):
     after = after[after[["open", "high", "low", "close"]].notna().all(axis=1) & (after["open"] > 0)]   # no bad bars
     if after.empty:
         return None
+    day = broken_day(df, pos["signal_date"])
+    if day:      # what was over before that session stands; what was still running has no result
+        done = evaluate(pos, df[df.index < pd.Timestamp(day)], fee)
+        if done:
+            return done
+        set_aside(pos, day)
+        return "corp"
     o, h, l, c = (after[k].to_numpy(dtype=float, copy=True) for k in ("open", "high", "low", "close"))
     # pending AND open: the entry bar is re-read every run, so an entry first seen on the delayed live bar
     # is corrected once the official daily bar arrives
@@ -202,7 +245,7 @@ def recent_exits(journal, today, days=5):
     cut = str((pd.Timestamp(today) - pd.Timedelta(days=days)).date())
     out = []
     for p in journal["positions"]:
-        d = p.get("exit_date") or (p.get("entry_date") if p["status"] == "skipped" else None)
+        d = p.get("exit_date") or ((p.get("entry_date") or p.get("corp_day")) if p["status"] == "skipped" else None)
         if p["status"] in CLOSED and d and d >= cut:
             out.append({"id": p["id"], "symbol": p["symbol"], "reason_ar": REASON_AR.get(p.get("exit_reason"), ""),
                         "price": p.get("exit_price"), "ret": p.get("ret"), "date": d, "status": p["status"]})
