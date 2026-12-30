@@ -24,3 +24,10 @@ def test_myfield_blocks_have_stable_names_2981():
     for k in ("mfg:", "mfprev:", "mfx:", "mfak:", "mftr:"):
         assert k in h[h.index("const ORDN="):h.index("const ORDN=") + 600]
     assert ".ordgo:not(details){font-size:0!important}" in h
+
+
+def test_thursday_note_2985():
+    h = open("docs/index.html", encoding="utf-8").read()
+    assert "function mfDow(d)" in h and "getUTCDay()!==4" in h
+    assert "${mfDow(T.date)}" in h and "mfdow:" in h
+    assert "الاختيار نفسه ما اتغيرش" in h[h.index("function mfDow"):h.index("function mfDow") + 900]

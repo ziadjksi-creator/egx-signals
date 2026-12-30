@@ -864,7 +864,7 @@ header{-webkit-backdrop-filter:blur(18px) saturate(160%);backdrop-filter:blur(18
 .mfd{margin:8px 0 6px;padding:10px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid var(--line)}.mfdh{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:13px}
 .mfdk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0 4px}.mfdk>span{display:grid;gap:2px;font-size:12px;color:var(--m);text-align:center;min-width:0}.mfdk>span>b{font-size:16px;color:var(--tx);white-space:nowrap}.mfdk>span>b.up{color:#4fd18b}.mfdk>span>b.dn{color:#ff8a8a}
 .mfdn{font-size:12px;margin-top:4px}
-.mfprev{margin:10px 0 2px;font-size:13px}.mfprev summary{cursor:pointer;line-height:1.7}.mfprr{margin-top:6px}.mfprr>b{font-size:13px}
+.mfdow{margin:8px 2px;font-size:12px;line-height:1.7}.mfprev{margin:10px 0 2px;font-size:13px}.mfprev summary{cursor:pointer;line-height:1.7}.mfprr{margin-top:6px}.mfprr>b{font-size:13px}
 .mfd.up{border-color:rgba(52,199,123,.35)}.mfd.dn{border-color:rgba(255,99,99,.35)}
 .mfpill{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--m);white-space:nowrap}.mfpill.live{background:rgba(52,199,123,.14);color:#4fd18b}
 .mfbar{direction:ltr;margin:14px 0 4px;cursor:pointer;-webkit-tap-highlight-color:transparent}.mfbt{position:relative;height:16px;border-radius:99px;background:linear-gradient(90deg,rgba(255,99,99,.22),rgba(255,255,255,.05) 50%,rgba(52,199,123,.22))}
@@ -1332,8 +1332,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.98.4", "🔬 جربنا نشيل الأسهم اللي عمولتها عالية من أول الترتيب: حد 1% خلّى أول سهمين أوحش بعد 2024، والحدود الأعلى ما غيرتش حاجة. الترتيب زي ما هو"], ["2.98.3", "🔬 جربنا نرتّب بالمكسب بعد عمولة السهم نفسه: الترتيب كله أدق، بس أول سهمين بعد 2024 كسبوا أقل بكتير، فالترتيب زي ما هو. والترتيب بالنسبة لتذبذب السهم أوحش"], ["2.98.2", "🔬 جربنا نرتّب كل سهم قدام قطاعه (19 قطاع): أول سهمين وقعوا بعد 2024 أو الترتيب كله ضعف، فالترتيب زي ما هو. ودلوقتي بنجرب نرتّب بالمكسب بعد عمولة السهم نفسه وبالنسبة لتذبذبه"], ["2.98.1", "↕️ «رتّب» جوه فيلدي: كل قسم بقى له اسم ثابت (⭐ الأساسي والاحتياطي، 📊 جلسة الاختيار، 🧪 اتجرب إزاي…) بدل اسم السهم أو رقم، والقسم بيتقفل صف واحد من غير ما يبان كلامه وانت بترتب"], ["2.98.0", "📚 التطبيق بقى بيحفظ قطاع كل سهم كل ليلة (من النهارده)، عشان نقدر نقارن السهم بقطاعه ونعرف لو قطاع اتغير. ده مش بيغير أي توقع ولا اختيار. (رقم النسخة بقى 2.98 لأن 2.97 اتاخد قبل كده)"], ["2.96.4", "جربت أخلط توقع الخمس جلسات مع توقع الشهر في ترتيب الأوائل: بعد 2024 أول سهمين كسبوا أقل (+0.66% و+0.58% بدل +0.95% فوق السوق)، فالترتيب زي ما هو"]];
-const UI_VERSION='2.98.4';
+const CHANGES=[["2.98.5", "📅 فيلدي: ليلة الخميس بتظهر ملاحظة إن اختيار الليلة دي كان تاريخيًا أضعف من باقي الليالي، قبل 2024 وبعدها. للعلم بس، والاختيار ما اتغيرش"], ["2.98.4", "🔬 جربنا نشيل الأسهم اللي عمولتها عالية من أول الترتيب: حد 1% خلّى أول سهمين أوحش بعد 2024، والحدود الأعلى ما غيرتش حاجة. الترتيب زي ما هو"], ["2.98.3", "🔬 جربنا نرتّب بالمكسب بعد عمولة السهم نفسه: الترتيب كله أدق، بس أول سهمين بعد 2024 كسبوا أقل بكتير، فالترتيب زي ما هو. والترتيب بالنسبة لتذبذب السهم أوحش"], ["2.98.2", "🔬 جربنا نرتّب كل سهم قدام قطاعه (19 قطاع): أول سهمين وقعوا بعد 2024 أو الترتيب كله ضعف، فالترتيب زي ما هو. ودلوقتي بنجرب نرتّب بالمكسب بعد عمولة السهم نفسه وبالنسبة لتذبذبه"], ["2.98.1", "↕️ «رتّب» جوه فيلدي: كل قسم بقى له اسم ثابت (⭐ الأساسي والاحتياطي، 📊 جلسة الاختيار، 🧪 اتجرب إزاي…) بدل اسم السهم أو رقم، والقسم بيتقفل صف واحد من غير ما يبان كلامه وانت بترتب"], ["2.98.0", "📚 التطبيق بقى بيحفظ قطاع كل سهم كل ليلة (من النهارده)، عشان نقدر نقارن السهم بقطاعه ونعرف لو قطاع اتغير. ده مش بيغير أي توقع ولا اختيار. (رقم النسخة بقى 2.98 لأن 2.97 اتاخد قبل كده)"]];
+const UI_VERSION='2.98.5';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -1885,11 +1885,15 @@ function mfAsk(){mfAskLoad();const D=MFA;if(!D)return '';const mine=mfMine(),sel
    ${mine.length?`<div class="mfam">${mine.map(s=>`<button type="button" class="mfab${s===sel?' on':''}" data-mfask="${esc(s)}">${esc(tk(s))}</button>`).join('')}</div>`:''}
    <select class="sel" data-mfasks="1" aria-label="اختار السهم"><option value="">اختار سهم…</option>${A.map(([s,n])=>`<option value="${esc(s)}"${s===sel?' selected':''}>${esc(n)} (${esc(tk(s))})</option>`).join('')}</select>
    ${sel?mfAskCard(sel,D):''}</div>`}
+// 2.98.5 lab_dow (30 Dec 2026): the first-2 margin after cost by the night of the pick; Thursday was the weakest in both periods
+const MF_DOW={thu:{seen:0.289,sealed:0.432},rest:{seen:0.647,sealed:1.069}};
+function mfDow(d){if(!d||new Date(d+'T12:00:00Z').getUTCDay()!==4)return '';const D=MF_DOW;
+  return `<div class="mfdow m">📅 اختيار ليلة الخميس كان تاريخيًا أضعف من باقي الليالي: أول سهمين سبقوا متوسط السوق بعد العمولة بـ${L('+'+D.thu.seen+'%')} قبل 2024 و${L('+'+D.thu.sealed+'%')} بعدها، قصاد حوالي ${L('+'+D.rest.seen+'%')} و${L('+'+D.rest.sealed+'%')} في باقي الليالي، وكسبوا في أقل من نص المرات. ده للعلم بس، والاختيار نفسه ما اتغيرش.</div>`}
 function myField(){if(!MF){if(!MFL||Date.now()-MFL>60000){MFL=Date.now();getJSON('myfield.json').then(d=>{if(d&&d.today){MF=d;renderDash()}})}return ''}
   if(Date.now()-MFL>300000){MFL=Date.now();getJSON('myfield.json').then(d=>{if(d&&d.today){MF=d}})}
   const T=MF.today,S=MF.study||{},R=MF.record||{},sm=S.main||{},days=(MF.days||[]).slice().reverse(),all=store.get('mf_all','')==='1',rows=all?days:days.slice(0,5);
   return `<section class="glass mf ${store.get('mf_more','')==='1'?'mfon':''}" aria-label="فيلدي"><div class="mfhd"><h4>⭐ فيلدي</h4><small class="m">اختيار الليلة من قفلة ${L(esc(fcDate(T.date)))}</small></div>
-   <div class="mfg">${mfCard(T.main,1)}${mfCard(T.backup,0)}</div>
+   <div class="mfg">${mfCard(T.main,1)}${mfCard(T.backup,0)}</div>${mfDow(T.date)}
    ${(()=>{const I=MF.intraday;if(!I||!I.for||I.for===T.date)return '';const P=(MF.days||[]).find(d=>d.date===I.for);if(!P)return '';
      return `<details class="mfprev" ${store.get('mf_prev','')==='1'?'open':''}><summary>📊 جلسة ${L(esc(fcDate(I.date)))} لاختيار ليلة ${L(esc(fcDate(I.for)))}: ${[P.main,P.backup].map(p=>{const r=mfSess(p.s,I.for).r;return r&&r.o?`${esc(tk(p.s))} <b class="ltr ${r.c>r.o?'up':r.c<r.o?'dn':''}">${sgp((r.c/r.o-1)*100,1)}</b>`:''}).filter(Boolean).join(' • ')}</summary>${[P.main,P.backup].map(p=>`<div class="mfprr"><b>${esc(tk(p.s))}</b>${mfDay(p.s,I.for)}</div>`).join('')}</details>`})()}
    ${mfProof(MF.lab)||`<div class="mfx"><b>ليه نثق فيه، وقد إيه:</b> الطريقة دي اتجربت على ${L(S.days)} يوم في ${L(S.of_years)} سنين مااتدربش عليهم، وكسبت في ${L(S.pos_years)} من ${L(S.of_years)}. السهم الأساسي سبق السوق في ${L(Math.round(sm.beat5))} من 100 أسبوع، بمتوسط ${L(sgp(sm.x5,1))} فوق السوق قبل العمولة، من إقفال الليلة. <b>بس لو اشتريت بمتوسط سعر الجلسة الجاية، بيفضل ليك بعد العمولة حوالي ${L(sgp(sm.x5_fair??0.1,1))} بس فوق السوق</b>، لأن أغلب الحركة بتحصل قبل ما تلحق.
@@ -6453,7 +6457,7 @@ function ordSig(el){const cl=[...el.classList].filter(x=>!/^(on|open|mfon|ordon|
   let lb=el.getAttribute('aria-label')||'';if(/[0-9٠-٩A-Za-z]/.test(lb))lb='';
   return el.tagName.toLowerCase()+(cl?'.'+cl:'')+(at?'['+at+']':'')+(lb?'|'+lb:'')}
 function ordKeys(c,box){const seen={};return [...box.children].map(el=>{if(ordKeep(c,el))return null;let s=ordSig(el);seen[s]=(seen[s]||0)+1;if(seen[s]>1)s+='#'+seen[s];return [s,el]}).filter(Boolean)}
-const ORDN={qa:'🔗 روابط سريعة',dhl:'🟢 آخر تحديث',mkr:'📊 السوق النهارده',bnt:'🧩 الخلاصة',mfg:'⭐ الأساسي والاحتياطي',mfprev:'📊 جلسة الاختيار',mfx:'🧪 اتجرب إزاي',mfak:'🔎 اسأل فيلدي عن أي سهم',mftr:'📈 تراكر فيلدي'};
+const ORDN={qa:'🔗 روابط سريعة',dhl:'🟢 آخر تحديث',mkr:'📊 السوق النهارده',bnt:'🧩 الخلاصة',mfg:'⭐ الأساسي والاحتياطي',mfprev:'📊 جلسة الاختيار',mfx:'🧪 اتجرب إزاي',mfak:'🔎 اسأل فيلدي عن أي سهم',mftr:'📈 تراكر فيلدي',mfdow:'📅 ملاحظة ليلة الخميس'};
 function ordName(el){const nk=Object.keys(ORDN).find(k=>el.classList.contains(k));if(nk)return ORDN[nk];const q=s=>{const x=el.querySelector(s);return x&&x.textContent.trim()};
   let t=el.getAttribute('aria-label')||(el.tagName==='DETAILS'&&q(':scope>summary b'))||q(':scope>summary')||q('h2')||q('h3')||q('h4')||q('.mt b')||q('b')||el.getAttribute('aria-label')||el.textContent.trim();
   t=(t||'قسم').replace(/\s+/g,' ').trim();return t.length>42?t.slice(0,40)+'…':t}
