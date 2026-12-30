@@ -1,6 +1,6 @@
 {
- "version": "2.98.20",
- "generated_at": "2026-12-30T14:05:10Z",
+ "version": "2.98.21",
+ "generated_at": "2026-12-30T20:37:52Z",
  "provider": "yahoo",
  "period_requested": "10y",
  "universe_size": 242,
@@ -4635,21 +4635,21 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.52,
-   "egp_per_usd_end": 53.43,
-   "system_total_usd_pct": 156.9,
-   "system_cagr_usd_pct": 26.0,
-   "index_total_usd_pct": 133.7
+   "egp_per_usd_end": 53.33,
+   "system_total_usd_pct": 157.4,
+   "system_cagr_usd_pct": 26.1,
+   "index_total_usd_pct": 134.1
   },
   "beats_bank": true
  },
  "research_ledger": {
-  "runs": 142,
-  "versions": 139,
+  "runs": 143,
+  "versions": 140,
   "first": "2026-12-11",
   "holdout_start": "2026-12-09",
   "last": {
    "date": "2026-12-30",
-   "version": "2.98.20",
+   "version": "2.98.21",
    "variants": 38,
    "trials": 167,
    "pbo": 0.129,
@@ -7912,11 +7912,8 @@
    "industry_guard": false,
    "split": "2022-12-01"
   },
-  "changed": [
-   "حد القطاع",
-   "تاريخ التقسيم"
-  ],
-  "max_cagr_move": 24.7,
+  "changed": [],
+  "max_cagr_move": 0.0,
   "alarm": false
  },
  "guardian": {
@@ -8223,7 +8220,7 @@
    },
    {
     "label": "شراء",
-    "n": 154460,
+    "n": 154459,
     "days": 2891,
     "avg_excess_pct": -0.021,
     "avg_ret_pct": 1.406,
@@ -8232,7 +8229,7 @@
    },
    {
     "label": "شراء قوي",
-    "n": 70193,
+    "n": 70194,
     "days": 2663,
     "avg_excess_pct": 0.479,
     "avg_ret_pct": 2.239,
@@ -17448,10 +17445,10 @@
   ],
   "usd": {
    "egp_per_usd_start": 24.52,
-   "egp_per_usd_end": 53.43,
-   "system_total_usd_pct": 156.9,
-   "system_cagr_usd_pct": 26.0,
-   "index_total_usd_pct": 133.7
+   "egp_per_usd_end": 53.33,
+   "system_total_usd_pct": 157.4,
+   "system_cagr_usd_pct": 26.1,
+   "index_total_usd_pct": 134.1
   },
   "beats_bank": true
  },
@@ -18166,5 +18163,5 @@
   "ALEX.CA: from TradingView (512 bars)",
   "ALEX.CA: adjusted 2022-11-16 x5/3"
  ],
- "runtime_s": 1187
+ "runtime_s": 1454
 }

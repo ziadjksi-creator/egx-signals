@@ -639,48 +639,48 @@
      }
     ],
     "big_base_pct": 20.2,
-    "big_brier": 0.1594,
+    "big_brier": 0.15939,
     "big_brier_ref": 0.16116,
     "big_top_decile_real_pct": 30.9,
     "big_rel": [
      {
       "said_pct": 9.1,
-      "real_pct": 14.6,
+      "real_pct": 14.7,
       "n": 20356
      },
      {
       "said_pct": 13.5,
-      "real_pct": 16.8,
+      "real_pct": 16.7,
       "n": 20355
      },
      {
       "said_pct": 15.7,
-      "real_pct": 16.4,
+      "real_pct": 16.3,
       "n": 20355
      },
      {
       "said_pct": 17.6,
-      "real_pct": 17.7,
+      "real_pct": 17.6,
       "n": 20355
      },
      {
       "said_pct": 19.1,
-      "real_pct": 19.0,
+      "real_pct": 18.9,
       "n": 20355
      },
      {
-      "said_pct": 20.5,
-      "real_pct": 19.7,
+      "said_pct": 20.4,
+      "real_pct": 19.9,
       "n": 20355
      },
      {
       "said_pct": 22.0,
-      "real_pct": 20.8,
+      "real_pct": 20.7,
       "n": 20355
      },
      {
       "said_pct": 23.6,
-      "real_pct": 22.3,
+      "real_pct": 22.2,
       "n": 20355
      },
      {
@@ -744,7 +744,7 @@
     "ic_t": 17.83,
     "ic_pos_days_pct": 84.8,
     "cover80_pct": 79.3,
-    "cover50_pct": 48.5,
+    "cover50_pct": 48.4,
     "width80_pct": 14.89,
     "mae_model_pct": 5.214,
     "mae_zero_pct": 5.205,
@@ -799,7 +799,7 @@
      },
      "2025": {
       "ic": 0.122,
-      "cover80_pct": 83.4,
+      "cover80_pct": 83.2,
       "top_pct": 1.8,
       "mkt_pct": 0.79
      },
@@ -2127,5 +2127,5 @@
  "n_feats": 55,
  "embargo": 5,
  "method": "volatility-scaled return forecast (ridge vs gradient-boosted trees, the better out-of-sample IC serves), walk-forward by year with a horizon+embargo purge; ranges and chances from the previous unseen year's real outcomes; from 2.0 the expected move is what that place in the night's ranking really made over the last 3 judged years, and the ranges are that place's real spread around it",
- "generated": "2026-12-30T14:17Z"
+ "generated": "2026-12-30T20:53Z"
 }
