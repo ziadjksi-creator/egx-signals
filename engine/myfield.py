@@ -263,9 +263,24 @@ AGAINST = {   # the kinds that weigh against a pick, in words; the ones the fore
 FOR = {"calm": "حركته هادية: من أهدى تلت في السوق", "busy": "عليه تداول كبير، سهل تدخل وتخرج"}
 
 
+APART = 8      # points between what the model says and what the like cases did, before the card says they do not agree
+
+
+def together(frames, a, b, n=60):
+    """2.99.0: how much the two picks move together, the correlation of their daily moves over the last n sessions, or None."""
+    fa, fb = (frames or {}).get(a), (frames or {}).get(b)
+    if fa is None or fb is None:
+        return None
+    r = pd.concat([fa["close"].pct_change(), fb["close"].pct_change()], axis=1).iloc[-n:].dropna().clip(-0.25, 0.25)
+    if len(r) < n // 2 or not (r.std() > 0).all():
+        return None
+    return round(float(r.iloc[:, 0].corr(r.iloc[:, 1])), 2)
+
+
 def weigh(x, kinds, t, cost, fall):
     """What speaks for a pick and against it, each from a number. It explains the pick; it does not choose it."""
     pro, con = [w for w in x.get("why") or [] if "ترتيب توقع" in w][:1], []
+    split = False
     if fall or "mkt_down" in (kinds or []):
         con.append("السوق كله تحت متوسط 50 يوم")
     dear = bool(cost and cost >= 1.2)
@@ -277,8 +292,15 @@ def weigh(x, kinds, t, cost, fall):
         pro.append(f"توقع بكرة معاه: فرصة يسبق السوق {x['beat']:.0f}%")
     elif x.get("beat") is not None and x["beat"] < 50:
         con.append(f"توقع بكرة مش معاه: فرصة يسبق السوق {x['beat']:.0f}% بس")
+    mid = (x.get("h5") or {}).get("mid")
+    if cost and mid is not None and mid < cost:
+        con.append(f"التوقع الوسط {mid:+.1f}% في 5 جلسات، أقل من تكلفة الدخول والخروج ({cost:.1f}%)")
     if t:
         w, m = t["h"]["5"], t["h"]["10"]
+        up = (x.get("h5") or {}).get("up")
+        if up is not None and w.get("up") is not None and up >= 50 > w["up"] and up - w["up"] >= APART:
+            split = True
+            con.append(f"الرقمين مش متفقين: النموذج بيقول {up:.0f}% يطلع من سعر الإقفال، والحالات اللي شبهه كسبت {w['up']} من 100 بس بعد العمولة، فالثقة قليلة")
         line = f"من {t['n']:,} حالة شبهه، {w['bad']} من كل 100 خسروا 5% أو أكتر في أسبوع"
         if t.get("risk") == "high":
             con.append(line)
@@ -288,7 +310,7 @@ def weigh(x, kinds, t, cost, fall):
             pro.append(f"متوسط الحالات دي بعد 10 جلسات {m['avg']:+.1f}% بعد العمولة")
         elif m["avg"] < 0:
             con.append(f"متوسط الحالات دي بعد 10 جلسات {m['avg']:+.1f}% بعد العمولة")
-    return {"pro": pro, "con": con}
+    return {"pro": pro, "con": con, "split": split}
 
 
 def ponder(st, fp, frames, lib, lab, fall):
@@ -307,6 +329,7 @@ def ponder(st, fp, frames, lib, lab, fall):
             x["cost"] = round(float(referee.cost_pct(float((f["close"] * f["volume"]).fillna(0).iloc[-20:].median()))), 2)
         x["think"] = seen.get(x["s"])
         x.update(weigh(x, x["kinds"], x["think"], x["cost"], fall))
+    t["pair"] = together(frames, *syms) if len(syms) == 2 else None
     return st
 
 
@@ -426,6 +449,16 @@ def fair_record(st):
                 row[f"{k}_mk"] = round(float(np.mean([f["mk"] for f in G])), 2)
                 row[f"{k}_up"] = int(sum(f["net"] > 0 for f in G))
                 row[f"{k}_beat"] = int(sum(f["net"] > f["mk"] for f in G))
+        # 2.99.0: is it many stocks or one? the sold picks without the stock that gave the most
+        by = {}
+        for d in st.get("days", []):
+            p = d.get(role) or {}
+            if (p.get("f") or {}).get("act") == "done":
+                by.setdefault(p["s"], []).append(p["f"]["net"])
+        if len(by) >= 3:
+            top = max(by, key=lambda s: sum(by[s]))
+            rest = [v for s, g in by.items() if s != top for v in g]
+            row.update(names=len(by), top=top, less_top=round(float(np.mean(rest)), 2))
         out[role] = row
     return out
 
@@ -441,7 +474,8 @@ def update(st, day, fp, nd_preds, frames, fresh_ok=True, fdays=None, market=None
             ponder(st, fp, market or frames, lib, lab or st.get("lab"), falling(market or frames))
     judge(st, frames)
     follow(st, fdays, market or frames)
-    st["record"] = dict(record(st), fair=fair_record(st))
+    # main1/main5/backup1/backup5 are from the pick's own close, before any cost: how good the ranking is, not what a person made. `fair` is.
+    st["record"] = dict(record(st), basis="close_before_costs", fair=fair_record(st))
     st["study"] = STUDY
     if lab:
         st["lab"] = {k: v for k, v in lab.items() if k != "duo"}      # that one is told by docs/duo.json

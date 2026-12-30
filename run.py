@@ -568,25 +568,50 @@ def block_mismatched(exe, symbols):
     return n
 
 
-def source_check(dfs, quotes, tol=2.0):
-    """Stocks whose Yahoo close and TradingView price for the same day differ by more than tol %."""
-    out, compared = [], 0
+SOURCE_MIN = 0.5   # the check says it worked only when at least half of the stocks it could compare were compared
+
+
+def source_check(dfs, quotes, tol=2.0, tv_bar=(), tv_hist=(), is_td=None, exdays=None, before=None):
+    """Yahoo's close against TradingView's price for the same session, stock by stock: which differ by more than tol %.
+
+    2.99.0: it compared only when Yahoo already had tonight's bar, so on most evenings it compared nothing and still looked clean, and at
+    night it compared TradingView's own histories with TradingView. Now: a stock whose whole history came from TradingView (tv_hist) is
+    never counted, and when Yahoo's last own bar is the session before the quote (tv_bar, or an open session) it is compared with the
+    quote's previous close. `of` is how many could have been compared, `low` that fewer than half were, `last_ok` the last day it worked."""
+    out, compared, prev_n, of, days = [], 0, 0, 0, set()
     for s_, q in (quotes or {}).items():
         df = dfs.get(s_)
-        if df is None or not isinstance(q, dict) or not q.get("price") or not q.get("day") or str(df.index[-1].date()) != q["day"]:
+        if df is None or s_ in tv_hist or not isinstance(q, dict) or not q.get("day"):
             continue
+        of += 1
+        own = df.iloc[:-1] if s_ in tv_bar else df
+        if not len(own):
+            continue
+        day, want = str(own.index[-1].date()), q.get("price")
+        if day != q["day"]:
+            if is_td is None or day > q["day"] or (exdays or {}).get(s_) == q["day"]:
+                continue        # nothing to hold it against, or its previous close is counted with the dividend on one side only
+            d = dt.date.fromisoformat(q["day"]) - dt.timedelta(days=1)
+            while not is_td(d) and str(d) > day:
+                d -= dt.timedelta(days=1)
+            if str(d) != day:
+                continue
+            want, prev_n = q.get("prev_close"), prev_n + 1
         try:
-            y, t = float(df["close"].iloc[-1]), float(q["price"])
+            y, t = float(own["close"].iloc[-1]), float(want)
         except (TypeError, ValueError):
             continue
         if not (y > 0 and t > 0):
             continue
         compared += 1
+        days.add(day)
         d = (y / t - 1) * 100
         if abs(d) > tol:
             out.append({"symbol": s_, "yahoo": round(y, 3), "tradingview": round(t, 3), "diff_pct": round(d, 1)})
     out.sort(key=lambda x: -abs(x["diff_pct"]))
-    return {"compared": compared, "mismatch": out[:20], "tol_pct": tol}
+    low = compared < SOURCE_MIN * of or not of
+    return {"compared": compared, "of": of, "low": bool(low), "on": max(days) if days else None,
+            "last_ok": (before or {}).get("last_ok") if low else max(days), "mismatch": out[:20], "tol_pct": tol}
 
 
 def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
@@ -797,7 +822,13 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         scout["market"]["advancers"] = sum(1 for x in qd if x > 0)
         scout["market"]["decliners"] = sum(1 for x in qd if x < 0)
         scout["market"]["breadth_source"] = "quotes"
-    health["source_check"] = source_check({k: v for k, v in dfs.items() if k not in tv_bar}, quotes)
+    if provider == "yahoo":
+        exd = {s_: str(today_cairo) for s_, v in divs_.items() if any(str(x[0]) == str(today_cairo) for x in v)}
+        exd.update({s_: q_["day"] for s_, q_ in (quotes or {}).items() if isinstance(q_, dict) and any(str(x[0]) == q_.get("day") for x in divs_.get(s_) or [])})
+        health["source_check"] = source_check(dfs, quotes, tv_bar=tv_bar, tv_hist={e.split(":")[0] for e in errors if ": from TradingView (" in e or ": from cache" in e},
+                                              is_td=cal.is_trading_day, exdays=exd, before=((prev or {}).get("health") or {}).get("source_check"))
+    else:
+        health["source_check"] = {"compared": 0, "of": 0, "low": False, "mismatch": [], "tol_pct": 2.0}
     health["source_check"]["blocked"] = block_mismatched(exe, [m["symbol"] for m in health["source_check"]["mismatch"]])
     names = {s: (p.get("description") or "") for s, p in ((uni or {}).get("profiles") or {}).items()}
     # cards first, then open trades, then the stocks being watched (at most 8 per request, cached 3 h)

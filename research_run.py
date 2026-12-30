@@ -609,6 +609,8 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
                 wf_c.append({"year": int(yr), "n": int(te.sum()), "top20_ret_pct": round(float(rr[top].mean()), 2),
                              "all_ret_pct": round(float(rr.mean()), 2), "lift_pct": round(float(rr[top].mean() - rr.mean()), 2)})
             conf_model["test"]["by_year"] = wf_c
+            # the years add up to more than test_rows: they use the patterns picked on all years, the test only those picked before the split
+            conf_model["test"]["by_year_basis"] = "all_years_patterns"
         except Exception as e:  # noqa: BLE001
             errors.append(f"conf_wf: {type(e).__name__}: {str(e)[:80]}")
         if better:
@@ -1123,7 +1125,12 @@ def main(provider="yahoo", period="10y", out_dir=None, symbols=None):
         try:   # 2.74.0 فيلدي بيفكر ألف مرة: the study of how long to keep a pick, and the past cases tonight's pick is compared with
             from engine import duo, think
             sc5 = fkeep[(5, ((fm.get("horizons") or {}).get("5") or {}).get("kind"))]["score"]
-            lab_ = dict(think.study(frn, sc5), ask=think.study_ask(frn, sc5), duo=duo.study(frn, sc5))
+            try:
+                stress_ = think.stress(frn, sc5)
+            except Exception as e:  # noqa: BLE001
+                stress_ = None
+                errors.append(f"stress: {type(e).__name__}: {str(e)[:80]}")
+            lab_ = dict(think.study(frn, sc5), stress=stress_, ask=think.study_ask(frn, sc5), duo=duo.study(frn, sc5))
             try:
                 with open(os.path.join(out_dir, "myfield_lab.json"), encoding="utf-8") as f:
                     was_ = json.load(f).get("duo")

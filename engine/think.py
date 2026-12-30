@@ -379,6 +379,73 @@ def study(frames, score, start="2019-01-01"):
     return out
 
 
+# ---------- 2.99.0: how hard is it to break the record? ----------
+def _line(x):
+    x = np.asarray(x, float)
+    x = x[np.isfinite(x)]
+    return {"n": len(x), "x": round(float(x.mean()), 2), "up": round(100 * float((x > 0).mean()))} if len(x) else None
+
+
+def _single(net, t, sale):
+    """The account that takes a pick only when it holds nothing: its deepest fall trade to trade, profit factor and Sortino a trade."""
+    out, free = [], -1
+    for v, a, b in zip(net, t, sale):
+        if a >= free:
+            out.append(v / 100)
+            free = b
+    q = np.array(out)
+    if len(q) < 10 or not (q < 0).any():
+        return None
+    eq = np.concatenate([[1.0], np.cumprod(1 + q)])
+    return {"n": len(q), "pf": round(float(q[q > 0].sum() / -q[q < 0].sum()), 2), "sortino": round(float(q.mean() / np.sqrt((np.minimum(q, 0) ** 2).mean())), 2),
+            "worst5": round(float(np.sort(q)[:max(1, len(q) // 20)].mean()) * 100, 1), "dd": round(float((eq / np.maximum.accumulate(eq) - 1).min()) * 100, 1)}
+
+
+def stress(frames, score, start="2019-01-01", seed=1):
+    """The main pick of every past night by the page's rule, over the market after costs, with its luck taken away one piece at a time: without
+    the names and the trades that gave the most, at double cost, bought one session late, and against stocks picked by chance on the same night
+    among the 20 with the nearest traded value. It measures the rule and changes nothing. None when there is too little history."""
+    P = panels(frames, score.unstack().index)
+    pct, idx = _pct(score, P), P["close"].index
+    A, val = ((P["high"] + P["low"] + P["close"]) / 3), value(P)
+    v = val.to_numpy(float)
+    cost = np.where(v > 0, referee.cost_pct(v), np.nan)
+    r = (A / A.ffill().shift(1) - 1).where((P["volume"] > 0) & (val.shift(1) >= referee.MIN_VALUE))
+    mk = (1 + r.where(r.abs() < 0.3).mean(axis=1).fillna(0)).cumprod().to_numpy(float)
+    A = A.to_numpy(float)
+    net, _, sale = kept(P, pct)
+    X = net - (mk[np.clip(sale, 0, None)] / np.append(mk[1:], np.nan)[:, None] - 1) * 100
+    main = np.asarray(picks(P, score)[0])
+    days = idx.values.astype("datetime64[D]").astype(np.int64)
+    seen, sealed = referee.parts(days)
+    late = np.asarray(idx >= pd.Timestamp(start))
+    ended = np.arange(len(idx)) < len(idx) - LONG - EMBARGO
+    rng, out = np.random.default_rng(seed), {}
+    for part, m in (("seen", seen), ("sealed", sealed)):
+        t = np.where(m & late & ended & (main >= 0))[0]
+        s = main[t]
+        ok = np.isfinite(X[t, s])
+        t, s = t[ok], s[ok]
+        if len(t) < 50:
+            return None
+        x = X[t, s]
+        by = pd.Series(x).groupby(s).sum().sort_values(ascending=False).index
+        luck, slow = [], []
+        for i, j in zip(t, s):
+            c = np.where(np.isfinite(X[i]))[0]
+            c = c[c != j]
+            if len(c):
+                c = c[np.argsort(np.abs(np.log(v[i, c] + 1) - np.log(v[i, j] + 1)))[:20]]
+                luck.append(X[i, rng.choice(c, 20)].mean())
+            e = sale[i, j]
+            if i + 2 < e and A[i + 2, j] > 0:
+                slow.append((A[e, j] / A[i + 2, j] - mk[e] / mk[i + 2]) * 100 - cost[i, j])
+        out[part] = {"base": _line(x), "names": int(len(by)), "less3": _line(x[~np.isin(s, by[:3])]), "less10": _line(x[~np.isin(s, by[:10])]),
+                     "less5pct": _line(np.sort(x)[:int(len(x) * 0.95)]), "cost2": _line(x - cost[t, s]), "late": _line(slow), "luck": _line(luck),
+                     "single": _single(net[t, s], t, sale[t, s])}
+    return out
+
+
 # ---------- 2.77.0: any stock, not only the picks ----------
 ASK_WEAK = 0.3            # the last 30% of the forecast is never called low risk (seen part: said 19 of 100, was 25)
 

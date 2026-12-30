@@ -508,7 +508,9 @@ def train(stocks, mkt, kb_is, kb_full, split):
                       "top20_win_pct": S["top20_win_pct"], "top20_ret_pct": S["top20_ret_pct"],
                       "bottom20_ret_pct": S["bottom20_ret_pct"], "all_ret_pct": round(float(r_oos.mean()), 2),
                       "lift_pct": S["lift_pct"], "skill": bool(S["lift_pct"] > 0.15),
-                      "trials": {k: v["stats"] for k, v in trials.items()}, "calibration_is_model": cal},
+                      "trials": {k: v["stats"] for k, v in trials.items()}, "calibration_is_model": cal,
+                      # 2.99.0: pred_pct is a rank score (x100), it can be under 0 or over 100; the chance is win_pct
+                      "pred_scale": "score"},
                 _is_model=m_is)
 
 

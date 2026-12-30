@@ -19,6 +19,7 @@ It only reads files. It checks:
   * 2.73.0: the team's own paper books. Shady's «لو كنت دخلت» rows (employee.json whatif): stop < entry < target once
     entered, signal / entry / exit on trading days and in that order. The analyst desk (desk.json): days booked only on
     trading days, judged only after its HOLD sessions, and a warning when a day waits unjudged two sessions past that.
+  * 2.99.0: nothing passes because it looked at nothing: core files, calendar, price date, the two-source comparison
 """
 import datetime as dt
 import json
@@ -365,6 +366,39 @@ def check_guard(root, rep, now):
             rep.err("ledger", f"{x['file']} was refused at {x['at']}: {x['why']}")
 
 
+CORE = ("signals", "journal", "forecast", "nextday", "jumpcast", "myfield", "duo", "book", "stocks", "backtest", "patterns", "learned")
+
+
+def check_alive(root, rep, now, is_td):
+    """2.99.0: a check that looks at nothing must not pass. The core files exist and hold something, the trading calendar loads (without it
+    half of the checks here are skipped), the prices are from the last session, and the two price sources were really compared lately."""
+    for n in CORE:
+        try:
+            if not _load(root, f"docs/{n}.json"):
+                rep.err("alive", f"docs/{n}.json is missing or empty")
+        except (ValueError, OSError):
+            continue            # check_json names it
+    if is_td is None:
+        rep.err("alive", "the trading calendar did not load, so the date checks were skipped")
+        return
+    try:
+        sig = _load(root, "docs/signals.json") or {}
+    except (ValueError, OSError):
+        return
+    last = last_session(now, is_td)
+    if sig.get("bar_date"):
+        lag = sessions_after(sig["bar_date"], last, is_td)
+        if lag >= 2 or (lag == 1 and _hours_since_close(now, last) > GRACE_H):
+            rep.err("alive", f"the prices are of {sig['bar_date']}, {lag} session(s) behind {last}")
+    sc = (sig.get("health") or {}).get("source_check") or {}
+    if "of" in sc:
+        ok = sc.get("last_ok")
+        if sc.get("low") and (not ok or sessions_after(ok, last, is_td) > 2):
+            rep.err("alive", f"the two price sources were compared on {sc.get('compared')} of {sc['of']} stocks, last good check {ok}")
+        elif sc.get("low"):
+            rep.warn("alive", f"the two price sources were compared on {sc.get('compared')} of {sc['of']} stocks this run")
+
+
 def check_secrets(root, rep):
     for top in ("docs", "data"):
         for d, _, fs in os.walk(os.path.join(root, top)):
@@ -411,6 +445,7 @@ def run(root=ROOT, now=None):
     except (ValueError, OSError) as e:
         rep.err("load", f"team books: {e}")
     check_guard(root, rep, now or dt.datetime.now(dt.timezone.utc))
+    check_alive(root, rep, now or dt.datetime.now(dt.timezone.utc), is_td)
     check_secrets(root, rep)
     return rep
 
