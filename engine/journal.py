@@ -115,10 +115,18 @@ def set_aside(pos, day):
 
 
 def uncorp(pos, df):
-    """A paper trade already closed over such a session gives no result: it is set aside, the row stays."""
+    """A paper trade already closed over such a session gives no result: it is set aside, the row stays. The feed may have rescaled its history
+    since, and then the jump is gone from the bars but still in the trade: bought on the old scale and sold on the new one (2.99.2)."""
     if pos.get("status") not in ("win", "loss") or df is None or df.empty or not pos.get("exit_date"):
         return False
     day = broken_day(df, pos["signal_date"], pos["exit_date"])
+    if not day and pos.get("entry_date") and pos.get("entry_price") and pos.get("exit_price"):
+        try:
+            a, b = (float(df.loc[pd.Timestamp(pos[f"{k}_date"]), ["high", "low", "close"]].mean()) for k in ("entry", "exit"))
+        except (KeyError, TypeError, ValueError):
+            a = b = 0
+        if a > 0 and b > 0 and abs((pos["exit_price"] / b) / (pos["entry_price"] / a) - 1) > DAY_MOST:
+            day = pos["exit_date"]
     if day:
         set_aside(pos, day)
     return bool(day)

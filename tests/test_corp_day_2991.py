@@ -39,6 +39,14 @@ def test_one_already_booked_is_set_aside_and_only_that_one():
     assert jr.recent_exits({"positions": [p]}, str(D[6].date()))[0]["reason_ar"]
 
 
+def test_it_is_still_seen_after_the_feed_rescaled_its_history():
+    new = bars([0.86, 0.86, 0.86, 0.86, 0.87, 0.88, 0.9])            # ELEC as Yahoo served it an hour later
+    p = pos(status="loss", ret=-42.3, entry_price=1.5, exit_price=0.88, exit_date=str(D[5].date()), entry_date=str(D[3].date()))
+    assert jr.uncorp(p, new) and p["status"] == "skipped" and "ret" not in p
+    q = pos(status="loss", ret=-5.6, entry_price=1.5, exit_price=1.425, exit_date=str(D[4].date()), entry_date=str(D[3].date()))
+    assert not jr.uncorp(q, new) and q["ret"] == -5.6                 # bought and sold on the old scale: a real result
+
+
 def test_the_desk_and_feeldy_do_not_judge_over_it():
     c = {"E.CA": bars(RIGHTS)["close"]}
     assert desk._ret(c, "E.CA", str(D[2].date()), 4) is None and desk._ret(c, "E.CA", str(D[0].date()), 4) is not None
