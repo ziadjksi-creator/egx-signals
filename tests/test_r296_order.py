@@ -17,3 +17,10 @@ def test_hiding_only_hides_and_rows_work_without_drag():
     assert "el.hidden=h&&!on" in js          # hidden blocks stay in the page, shown again in edit mode
     assert 'data-om="-1"' in js and 'data-om="1"' in js   # up and down buttons for anyone who can't drag
     assert ".ordbar button{min-width:44px;min-height:40px" in S
+
+
+def test_myfield_blocks_have_stable_names_2981():
+    h = open("docs/index.html", encoding="utf-8").read()
+    for k in ("mfg:", "mfprev:", "mfx:", "mfak:", "mftr:"):
+        assert k in h[h.index("const ORDN="):h.index("const ORDN=") + 600]
+    assert ".ordgo:not(details){font-size:0!important}" in h

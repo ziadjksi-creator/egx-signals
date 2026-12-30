@@ -1147,7 +1147,7 @@ html:not(.ds3) .bgrp{display:flex;gap:6px;margin-bottom:10px}html:not(.ds3) .bgr
 .ordtl{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-size:13px;color:var(--m)}
 .ordtl>button,.ordtb button{min-height:40px;padding:0 14px;border:1px solid var(--line2);border-radius:12px;background:var(--s2);color:var(--tx);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
 .ordtb{display:flex;gap:6px}.ordtb .pri{background:var(--au);border-color:var(--au);color:#03201a}
-.ordgo{position:relative;outline:2px dashed var(--line2);outline-offset:2px;padding-block:6px!important;min-height:0!important}.ordgo>*:not(.ordbar):not(summary){display:none!important}
+.ordgo{position:relative;outline:2px dashed var(--line2);outline-offset:2px;padding-block:6px!important;min-height:0!important}.ordgo>*:not(.ordbar):not(summary){display:none!important}.ordgo:not(details){font-size:0!important}.ordgo>.ordbar{font-size:13px}
 details.ordgo>summary{font-size:0;min-height:0;padding:0;background:none;border:0}details.ordgo>summary::after{display:none}details.ordgo>summary>*:not(.ordbar){display:none}
 .ordgo.ordhd{opacity:.45}.orddr{opacity:.85;outline-color:var(--au);z-index:3}
 .ordbar{pointer-events:auto;display:flex;align-items:center;gap:6px;padding:6px 8px;margin:0;background:var(--s3);border:1px solid var(--line2);border-radius:12px;font-size:13px}
@@ -1332,8 +1332,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.98.0", "📚 التطبيق بقى بيحفظ قطاع كل سهم كل ليلة (من النهارده)، عشان نقدر نقارن السهم بقطاعه ونعرف لو قطاع اتغير. ده مش بيغير أي توقع ولا اختيار. (رقم النسخة بقى 2.98 لأن 2.97 اتاخد قبل كده)"], ["2.96.4", "جربت أخلط توقع الخمس جلسات مع توقع الشهر في ترتيب الأوائل: بعد 2024 أول سهمين كسبوا أقل (+0.66% و+0.58% بدل +0.95% فوق السوق)، فالترتيب زي ما هو"], ["2.96.3", "أسماء أوضح وانت بترتب الرئيسية (روابط سريعة، آخر تحديث، الخلاصة). وجربت تنعيم ترتيب التوقع على آخر 2-3 ليالي: أول سهمين كسبوا أكتر شوية والتغيير قل، بس دقة الترتيب كله وقعت بعد 2024، فالترتيب زي ما هو"], ["2.97.0", "🛡️ حارس للسجلات: أي تحديث يحاول يمسح صفقة أو ليلة من السجل، أو يحط ملف تالف، بيترفض والقديم يفضل. وصفقاتك على الموبايل بقى ليها نسخة سليمة احتياطي، ولو الموبايل رفض يحفظ هيقولك."], ["2.96.2", "«رتّب» بيحط ترتيبك قبل ما الصفحة تترسم، فمش هتشوف الأقسام بتنط من مكانها. وجربت المدى اللي بيظبط نفسه كل ليلة (Adaptive Conformal) على 8 سنين: المدى الحالي طلع مظبوط شهر بشهر زيه أو أحسن، فالتوقع زي ما هو"], ["2.96.1", "«رتّب» بقى أسهل: وانت بترتب كل قسم بيتقفل لسطر واحد باسمه، فتشوف القايمة كلها مرة واحدة وتحركها بسرعة"]];
-const UI_VERSION='2.98.0';
+const CHANGES=[["2.98.1", "↕️ «رتّب» جوه فيلدي: كل قسم بقى له اسم ثابت (⭐ الأساسي والاحتياطي، 📊 جلسة الاختيار، 🧪 اتجرب إزاي…) بدل اسم السهم أو رقم، والقسم بيتقفل صف واحد من غير ما يبان كلامه وانت بترتب"], ["2.98.0", "📚 التطبيق بقى بيحفظ قطاع كل سهم كل ليلة (من النهارده)، عشان نقدر نقارن السهم بقطاعه ونعرف لو قطاع اتغير. ده مش بيغير أي توقع ولا اختيار. (رقم النسخة بقى 2.98 لأن 2.97 اتاخد قبل كده)"], ["2.96.4", "جربت أخلط توقع الخمس جلسات مع توقع الشهر في ترتيب الأوائل: بعد 2024 أول سهمين كسبوا أقل (+0.66% و+0.58% بدل +0.95% فوق السوق)، فالترتيب زي ما هو"], ["2.96.3", "أسماء أوضح وانت بترتب الرئيسية (روابط سريعة، آخر تحديث، الخلاصة). وجربت تنعيم ترتيب التوقع على آخر 2-3 ليالي: أول سهمين كسبوا أكتر شوية والتغيير قل، بس دقة الترتيب كله وقعت بعد 2024، فالترتيب زي ما هو"], ["2.97.0", "🛡️ حارس للسجلات: أي تحديث يحاول يمسح صفقة أو ليلة من السجل، أو يحط ملف تالف، بيترفض والقديم يفضل. وصفقاتك على الموبايل بقى ليها نسخة سليمة احتياطي، ولو الموبايل رفض يحفظ هيقولك."], ["2.96.2", "«رتّب» بيحط ترتيبك قبل ما الصفحة تترسم، فمش هتشوف الأقسام بتنط من مكانها. وجربت المدى اللي بيظبط نفسه كل ليلة (Adaptive Conformal) على 8 سنين: المدى الحالي طلع مظبوط شهر بشهر زيه أو أحسن، فالتوقع زي ما هو"]];
+const UI_VERSION='2.98.1';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -6453,7 +6453,7 @@ function ordSig(el){const cl=[...el.classList].filter(x=>!/^(on|open|mfon|ordon|
   let lb=el.getAttribute('aria-label')||'';if(/[0-9٠-٩A-Za-z]/.test(lb))lb='';
   return el.tagName.toLowerCase()+(cl?'.'+cl:'')+(at?'['+at+']':'')+(lb?'|'+lb:'')}
 function ordKeys(c,box){const seen={};return [...box.children].map(el=>{if(ordKeep(c,el))return null;let s=ordSig(el);seen[s]=(seen[s]||0)+1;if(seen[s]>1)s+='#'+seen[s];return [s,el]}).filter(Boolean)}
-const ORDN={qa:'🔗 روابط سريعة',dhl:'🟢 آخر تحديث',mkr:'📊 السوق النهارده',bnt:'🧩 الخلاصة'};
+const ORDN={qa:'🔗 روابط سريعة',dhl:'🟢 آخر تحديث',mkr:'📊 السوق النهارده',bnt:'🧩 الخلاصة',mfg:'⭐ الأساسي والاحتياطي',mfprev:'📊 جلسة الاختيار',mfx:'🧪 اتجرب إزاي',mfak:'🔎 اسأل فيلدي عن أي سهم',mftr:'📈 تراكر فيلدي'};
 function ordName(el){const nk=Object.keys(ORDN).find(k=>el.classList.contains(k));if(nk)return ORDN[nk];const q=s=>{const x=el.querySelector(s);return x&&x.textContent.trim()};
   let t=el.getAttribute('aria-label')||(el.tagName==='DETAILS'&&q(':scope>summary b'))||q(':scope>summary')||q('h2')||q('h3')||q('h4')||q('.mt b')||q('b')||el.getAttribute('aria-label')||el.textContent.trim();
   t=(t||'قسم').replace(/\s+/g,' ').trim();return t.length>42?t.slice(0,40)+'…':t}
