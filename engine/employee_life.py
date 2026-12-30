@@ -250,7 +250,51 @@ def traits(st):
     ]
 
 
-def draft_ideas(st, log, key, today, max_new=2):
+ECHO_BAR = 0.25   # 2.98.19: word overlap (Jaccard) from which a new draft counts as a repeat of an older one
+_ECHO_STOP = {"في", "من", "علي", "على", "اللي", "عن", "او", "مع", "لو", "بس", "ده", "دي", "التي", "الذي", "لما", "كان", "عشان"}
+
+
+ECHO_AR = {"accepted": "اتقبلت", "testing": "بتتجرب في الظل", "rejected": "اترفضت", "noted": "اتسجلت للعلم"}
+
+
+def _echo_words(s):
+    """The content words of an idea: no diacritics, one spelling of alef/teh marbuta/yeh, no leading «ال»/«بال»/«لل».
+    The page's draftEcho() in docs/index.html does exactly the same (tests/test_draft_echo_2919.py checks both)."""
+    s = re.sub("[\u064B-\u065F\u0670]", "", str(s or ""))
+    s = re.sub("[أإآ]", "ا", s).replace("ة", "ه").replace("ى", "ي")
+    out = set()
+    for w in re.findall("[\u0621-\u064A]+", s):
+        if len(w) > 4:
+            w = re.sub("^(وال|بال|لل|فال|كال|ال)", "", w)
+        if len(w) >= 3 and w not in _ECHO_STOP:
+            out.add(w)
+    return out
+
+
+def draft_echo(idea, earlier, reviews=None, bar=ECHO_BAR):
+    """2.98.19: is this idea a repeat of an earlier draft? Returns {id, date, status, sim} of the closest earlier draft
+    when the word overlap is at least `bar`, else None. Information only: it tells Shady (and the owner) that the
+    reviewer already answered this, so a repeat needs new evidence; it never blocks or changes a rule."""
+    a = _echo_words(idea)
+    if not a:
+        return None
+    R = (reviews or {}).get("reviews", reviews or {}) if isinstance(reviews, dict) else {}
+    best = None
+    for p in earlier or []:
+        b = _echo_words(p.get("idea"))
+        if not b:
+            continue
+        j = len(a & b) / len(a | b)
+        if j >= bar and (best is None or j > best[0]):
+            best = (j, p)
+    if not best:
+        return None
+    p = best[1]
+    st = ((R.get(p.get("id")) or {}).get("status") if isinstance(R, dict) else None) or p.get("status") or "pending"
+    return {"id": p.get("id"), "date": p.get("date"), "status": st, "sim": round(best[0], 2)}
+
+
+def draft_ideas(st, log, key, today, max_new=2, reviews=None):
     """Ideas and observations from today's real work, written to st['drafts'] with status 'pending'.
     He proposes; he never applies. The reviewer (a Claude session every two days) judges each one."""
     drafts = st.setdefault("drafts", [])
@@ -287,6 +331,9 @@ def draft_ideas(st, log, key, today, max_new=2):
     for k, x in enumerate(new[:max_new]):
         d = {"id": f"{today}-{k + 1}", "date": today, "idea": str(x.get("idea", ""))[:240], "why": str(x.get("why", ""))[:300],
              "test": str(x.get("test", ""))[:240], "status": "pending"}
+        e = draft_echo(d["idea"], drafts, reviews)
+        if e:
+            d["echo"] = e
         drafts.append(d)
         out.append(d)
     st["drafts"] = drafts[-60:]
@@ -476,9 +523,17 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
             st["notebook"].append({"date": today, "from": "تجربة", "lesson": f"{r['title']} → {r['verdict']}"
                                    + (f" ({r['verdict_strict']})" if r.get("verdict_strict") else "")})
     # 5) ideas go to the draft, never into the rules: Claude reviews the draft every two days
-    ideas = draft_ideas(st, log, key, today)
+    try:   # 2.98.19: Claude's reviews, so a draft that repeats an answered one says so (information only)
+        with open(os.path.join(out_dir, "employee_reviews.json"), encoding="utf-8") as f:
+            revs = json.load(f)
+    except (OSError, ValueError):
+        revs = None
+    ideas = draft_ideas(st, log, key, today, reviews=revs)
     for i in ideas:
         act("draft", f"كتب فكرة في المسودة: {i['idea'][:90]}", XP["lesson"], "desk")
+        if i.get("echo"):
+            act("echo", f"لاحظ إنها شبه مسودة {i['echo']['date']} ({ECHO_AR.get(i['echo']['status'], 'لسه بتتراجع')})، "
+                         "فمحتاجة دليل جديد قبل ما تتراجع تاني", 0, "desk")
     send_message(st, log, key, today, clock, act)
     # 5) diary
     lv = level(st["xp"])

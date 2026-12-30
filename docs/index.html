@@ -979,6 +979,9 @@ body{background:radial-gradient(130% 42% at 100% 0%,#0b2c2d 0%,var(--bg) 60%) no
 .pxc{margin:12px 0 4px}.pxsk{height:236px;border-radius:16px}
 .pxtf{display:flex;gap:6px;margin-bottom:8px}.pxtf button{flex:1;min-width:0;min-height:34px;border:0;border-radius:10px;background:var(--s2);color:var(--m);font:inherit;font-size:12px;cursor:pointer;white-space:nowrap}
 .pxtf button.on{background:var(--au);color:var(--atx);font-weight:700}.pxtf button:disabled{opacity:.35;cursor:default}
+/* 2.98.19: a repeat draft says so; and on touch screens the sheet close, the chart period buttons, the quick-move chips and the stock-name links get an invisible finger-size hit area (the look does not change) */
+.decho{font-size:12px;margin:4px 0;padding:4px 8px;border-radius:8px;background:rgba(224,182,74,.10);color:var(--y,#e0b64a);line-height:1.7}
+@media (pointer:coarse){.pxtf button,.dmb,.symlink:not(.q){position:relative}#sx::after,.pxtf button::after,.dmb::after,.symlink:not(.q)::after{content:"";position:absolute;border-radius:12px}#sx::after{inset:-6px}.pxtf button::after,.dmb::after{inset:-3px 0}.symlink:not(.q)::after{inset:-7px -1px}}
 .pxw{position:relative;direction:ltr;touch-action:pan-y}.pxw svg{display:block;width:100%;height:auto;overflow:visible}
 .pxl{stroke-dasharray:1;stroke-dashoffset:1;animation:pxdraw .9s var(--ease) forwards}@keyframes pxdraw{to{stroke-dashoffset:0}}
 .pxa{animation:pxfade .9s var(--ease) both}@keyframes pxfade{from{opacity:0}}
@@ -1332,8 +1335,8 @@ setTimeout(function(){var dc=document.getElementById('decisions');if(!window.__e
 
 <script>
 function GR(){const E=DATA&&DATA.agents&&DATA.agents.executive;return(E&&E.gate_reason_ar)||'السوق هابط واتساعه ضعيف'}
-const CHANGES=[["2.98.18", "🔬 جربنا الإجازات قبل الجلسة الجاية: اللي بيضعف هو ليلة الخميس قبل الويك إند العادي، والإجازات الطويلة مش ثابتة (ليالي قليلة). ده بيأكد ملاحظة ليلة الخميس، ومفيش حاجة اتغيرت"], ["2.98.17", "🔬 اتأكدنا من رمضان على 20 جلسة: اختيارات رمضان كانت أحسن برضه قبل 2024 وبعدها. بس دول 8 رمضانات بس، فاتسجل ومفيش حاجة اتغيرت في الاختيار"], ["2.98.16", "🔬 جربنا لو السهم اللي تداوله نط فجأة أو هدي بيفرق في أول الترتيب: شيل الهادي كان أحسن قبل 2024 ووقع بعدها، وشيل اللي نط أوحش. الترتيب زي ما هو"], ["2.98.15", "📅 ملاحظة ليلة الخميس بقت تقول إن الضعف ده في أول أسبوع بس، لأن على 20 جلسة ليلة الخميس ما كانتش أضعف"], ["2.98.14", "📅 ملاحظة ليلة الخميس بقت تقول صراحة إن الأرقام عن 5 جلسات"], ["2.98.13", "🔬 جربنا لو السهمين من نفس القطاع بيقعوا مع بعض أكتر: لأ. قبل 2024 كانوا أحسن، وبعدها أضعف، ونسبة إن الاتنين يخسروا 5% مع بعض زي ما هي. فمفيش تحذير، وسطر القطاع للعلم بس"]];
-const UI_VERSION='2.98.18';
+const CHANGES=[["2.98.19", "🔁 مسودة شادي بقت تقول لو الفكرة شبه فكرة قديمة اتراجعت قبل كده (واترفضت ولا اتسجلت)، وفوقها حصيلة المراجعة كلها. ✋ وعلى الموبايل: زرار قفل اللوحة وزراير مدة الرسم وأسماء الأسهم في القوايم بقى أسهل تدوس عليها من غير ما شكلها يتغير"], ["2.98.18", "🔬 جربنا الإجازات قبل الجلسة الجاية: اللي بيضعف هو ليلة الخميس قبل الويك إند العادي، والإجازات الطويلة مش ثابتة (ليالي قليلة). ده بيأكد ملاحظة ليلة الخميس، ومفيش حاجة اتغيرت"], ["2.98.17", "🔬 اتأكدنا من رمضان على 20 جلسة: اختيارات رمضان كانت أحسن برضه قبل 2024 وبعدها. بس دول 8 رمضانات بس، فاتسجل ومفيش حاجة اتغيرت في الاختيار"], ["2.98.16", "🔬 جربنا لو السهم اللي تداوله نط فجأة أو هدي بيفرق في أول الترتيب: شيل الهادي كان أحسن قبل 2024 ووقع بعدها، وشيل اللي نط أوحش. الترتيب زي ما هو"], ["2.98.15", "📅 ملاحظة ليلة الخميس بقت تقول إن الضعف ده في أول أسبوع بس، لأن على 20 جلسة ليلة الخميس ما كانتش أضعف"], ["2.98.14", "📅 ملاحظة ليلة الخميس بقت تقول صراحة إن الأرقام عن 5 جلسات"]];
+const UI_VERSION='2.98.19';
 document.getElementById('vchip').textContent='v'+UI_VERSION;
 const $=id=>document.getElementById(id);
 const APP=window.AndroidApp||null;
@@ -3083,9 +3086,9 @@ async function renderHouse(){
     ${(T.points||[]).length?`<ul style="margin:6px 0">${T.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:''}
     ${(T.watch||[]).length?`<b style="font-size:13px">عايز يتابعهم بكرة:</b>${T.watch.map(w=>`<div class="row tw" data-s="${esc(w.sym)}" style="display:block;cursor:pointer"><b>${esc(w.sym)}</b> <small class="m">${esc(w.why)}</small></div>`).join('')}<div class="m" style="font-size:12px;margin-top:4px">ملاحظة من شادي، مش إشارة دخول: الدخول بيقرره النظام المختبر بس.</div>`:''}</div>`})()}
    </div><div class="hs" data-k="e"><h2>📝 المسودة: أفكاره وملاحظاته</h2>
-   <div class="glass note">${(EMP.drafts||[]).length?(EMP.drafts||[]).slice().reverse().slice(0,12).map(d=>{const v=R[d.id]||{},s=st[v.status||'pending']||st.pending;
-     return `<div class="dr"><div><b>${esc(d.idea)}</b></div><div class="m" style="font-size:13px">الدليل: ${esc(d.why)}</div><div class="m" style="font-size:13px">يتأكد منها إزاي: ${esc(d.test)}</div>
-      <div class="rv ${v.status||'pending'}">${s[0]} ${s[1]}${v.note?` • <span>رأي Claude: ${esc(v.note)}</span>`:''}${v.date?` <small class="m">(${esc(v.date)})</small>`:''}</div></div>`}).join(''):'<div class="m">مفيش أفكار لسه. شادي مش بيكتب فكرة غير لما يبقى عنده دليل من الأرقام.</div>'}
+   <div class="glass note">${(()=>{const E=draftEcho(EMP.drafts,R);return draftTally(EMP.drafts,R,E)+((EMP.drafts||[]).length?(EMP.drafts||[]).slice().reverse().slice(0,12).map(d=>{const v=R[d.id]||{},s=st[v.status||'pending']||st.pending,e=E[d.id];
+     return `<div class="dr"><div><b>${esc(d.idea)}</b></div>${e?`<div class="decho">🔁 شبه مسودة ${esc(e.date||'')} (${esc((st[e.status]||st.pending)[1])}) بنسبة كلمات ${L(Math.round(e.sim*100)+'%')}، فمحتاجة دليل جديد مش نفس الكلام</div>`:''}<div class="m" style="font-size:13px">الدليل: ${esc(d.why)}</div><div class="m" style="font-size:13px">يتأكد منها إزاي: ${esc(d.test)}</div>
+      <div class="rv ${v.status||'pending'}">${s[0]} ${s[1]}${v.note?` • <span>رأي Claude: ${esc(v.note)}</span>`:''}${v.date?` <small class="m">(${esc(v.date)})</small>`:''}</div></div>`}).join(''):'<div class="m">مفيش أفكار لسه. شادي مش بيكتب فكرة غير لما يبقى عنده دليل من الأرقام.</div>')})()}
     <div class="m" style="font-size:12px;margin-top:8px">شادي بيقترح بس. كل يومين Claude بيراجع المسودة، يختبر كل فكرة ويقول صح ولا غلط، واللي تستاهل بتتجرب في الظل قبل أي تطبيق.</div></div>
    </div><div class="hs" data-k="c"><h2>📓 يومياته</h2><div class="glass note">${(EMP.diary||[]).slice(0,3).map(d=>{const c=diaryCheck(d.text,EMP);return `<p style="margin:6px 0"><small class="m">${esc(d.date)}</small><br>${esc(d.text)}</p>${c?`<div class="dchk">🧾 <b>شاديه راجعت الكلام ده:</b> قال ${c.flags.map(f=>'«'+esc(f)+'»').join(' و')}، ${esc(c.fact)}</div>`:''}`}).join('')||'<div class="m">—</div>'}<div class="m" style="font-size:12px;margin-top:6px">اليوميات بيكتبها الذكاء الاصطناعي بلسان شادي، فممكن تبالغ. المراجعة اللي تحتها بتقارن كلامه بالأرقام المسجلة.</div></div>
    </div><div class="hs" data-k="e"><h2>🧪 تجاربه الجانبية</h2><div class="glass note">${xTally(EMP.experiments)}${(EMP.experiments||[]).slice().reverse().slice(0,8).map(x=>{const q=xStrict(x);return `<div class="row" style="display:block"><div>${esc(x.title)}</div><div class="m" style="font-size:13px">${esc(x.verdict)}${x.ref===2&&x.diff_pct!=null?` • ${pc(x.diff_pct,2)} عن السوق في نفس الأيام${x.net_pct!=null?`، وبعد التكلفة ${pc(x.net_pct,2)}`:''} • ${L(x.horizon)} جلسات • ${L(x.n)} حالة`:x.avg_pct!=null?` • ${pc(x.avg_pct,2)} مقابل ${pc(x.base_pct,2)} في ${L(x.horizon)} أيام • ${L(x.n)} حالة`:''}</div>${q&&x.ref!==2?`<div class="m" style="font-size:12px">🔎 ${q.ok?'<b class="up">ثابت حتى بعد التصحيح</b>':'مش ثابت بعد التصحيح'} (t ${L(q.t)}${q.est?' تقريبًا':''} بدل ${L(x.t)})</div>`:''}${x.second_opinion?`<div class="m" style="font-size:12px">💬 رأي ${esc(x.second_opinion.by)} قبل التجربة: ${esc(x.second_opinion.note)}</div>`:''}</div>`}).join('')||'<div class="m">—</div>'}
@@ -5443,6 +5446,19 @@ function diaryCheck(text,E){const t=String(text||''),flags=DIARY_CLAIMS.filter((
   if(F.closed)bits.push(`وصفقاته الورقية ${F.closed} صفقة متوسطها ${F.avg_ret_pct>0?'+':''}${F.avg_ret_pct}%`);
   const fact=bits.length?`بس المسجّل: ${bits.join('، ')}. ده إحساس شادي، مش نتيجة اتثبتت.`:'ومفيش أرقام مسجلة تثبت ده لسه.';
   return {flags,fact}}
+/* 2.98.19: is a draft a repeat of an earlier one? The same word overlap as engine/employee_life.draft_echo (no
+   diacritics, one alef/teh marbuta/yeh, no leading «ال»): from 25% shared words it names the older draft and what the
+   review said, so a repeat needs new evidence. Information only: it never blocks an idea or changes a rule. */
+const ECHO_BAR=0.25,ECHO_STOP=new Set(['في','من','علي','على','اللي','عن','او','مع','لو','بس','ده','دي','التي','الذي','لما','كان','عشان']);
+function echoWords(s){const t=String(s||'').replace(/[\u064B-\u065F\u0670]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي'),o=new Set();
+  (t.match(/[\u0621-\u064A]+/g)||[]).forEach(w=>{if(w.length>4)w=w.replace(/^(وال|بال|لل|فال|كال|ال)/,'');if(w.length>=3&&!ECHO_STOP.has(w))o.add(w)});return o}
+function draftEcho(D,R){const out={},seen=[];R=R||{};(D||[]).forEach(d=>{if(!d||!d.id)return;let e=d.echo&&d.echo.id?d.echo:null;
+  if(!e){const a=echoWords(d.idea);let best=null;if(a.size)seen.forEach(p=>{const b=echoWords(p.idea);if(!b.size)return;let n=0;a.forEach(w=>{if(b.has(w))n++});const j=n/(a.size+b.size-n);if(j>=ECHO_BAR&&(!best||j>best[0]))best=[j,p]});
+   if(best)e={id:best[1].id,date:best[1].date,sim:Math.round(best[0]*100)/100}}
+  if(e)out[d.id]=Object.assign({},e,{status:((R[e.id]||{}).status)||e.status||'pending'});seen.push(d)});return out}
+function draftTally(D,R,E){R=R||{};const c={accepted:0,testing:0,rejected:0,noted:0},rv=(D||[]).filter(d=>d&&R[d.id]&&c[R[d.id].status]!=null);
+  rv.forEach(d=>c[R[d.id].status]++);const rep=Object.keys(E||{}).length;if(!rv.length)return '';
+  return `<div class="m dtl" style="font-size:12px;margin-bottom:8px;line-height:1.8">🧾 <b>حصيلة المراجعة:</b> من ${L(rv.length)} مسودة اتراجعت: ${L(c.accepted)} اتقبلت، ${L(c.testing)} بتتجرب في الظل، ${L(c.noted)} اتسجلت للعلم، ${L(c.rejected)} اترفضت.${rep?` و${L(rep)} منهم شبه مسودة قبلها (🔁 تحت).`:''}${rv.length<20?' العدد لسه صغير على حكم على شادي نفسه.':''}</div>`}
 function xTally(xs){const seen=new Set(),a=(xs||[]).filter(x=>{const k=(x.rule||x.title)+'|'+x.n+'|'+x.horizon;if(!xStrict(x)||x.diff_pct==null||seen.has(k))return false;seen.add(k);return true});if(!a.length)return '';
   const raw=a.filter(x=>x.t>=3).length,ok=a.filter(x=>xStrict(x).ok).length;
   return `<div class="m" style="font-size:13px;margin-bottom:6px">🔎 <b>الحكم الصارم:</b> من آخر ${L(a.length)} تجربة مختلفة، ${L(raw)} اتقال عليها «ثابت إحصائيًا»، وبعد ما نحسب إن أيام الـ${L(5)} و${L(10)} جلسات متداخلة ${ok?`<b>${L(ok)} بس</b> فضلوا ثابتين`:'<b>ولا واحدة</b> فضلت ثابتة'}. كل تجربة محاولة زيادة، فالنتيجة دي للعلم ومش بتغير أي قاعدة.</div>`}
