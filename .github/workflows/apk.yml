@@ -32,7 +32,7 @@ jobs:
             echo "reusing the cached release key"
           fi
         env: { EGX_KS_PASS: egx-signals-key }
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with: { gradle-version: '8.9' }
       - name: Build APK
         run: EGX_KEYSTORE="$HOME/egx-keys/egx-release.p12" gradle -p android assembleRelease --no-daemon --stacktrace
