@@ -1,0 +1,3 @@
+/home/runner/work/egx-signals/egx-signals/tools/lab_thuwait.py:54: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+  thu = pd.Series(P.index.dayofweek == 3, index=P.index)
+{"seen": {"sunday": {"x2": 0.295, "pos": 46.9, "nights": 226}, "monday": {"x2": 0.161, "pos": 49.1, "nights": 226}}, "sealed": {"sunday": {"x2": 0.47, "pos": 48.1, "nights": 129}, "monday": {"x2": 0.326, "pos": 45.0, "nights": 131}}}
