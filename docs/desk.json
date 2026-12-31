@@ -368,7 +368,11 @@
    "asked": true,
    "picks": [],
    "view": "يري فريق العمل بحذر أن معظم الأسهم ذات السيولة العالية تشهد ضغوطا بيعية واتجاهات عرضية أو هابطة على المدى القصير، مع ضعف في المؤشرات الأساسية والفنية لمعظم الشركات، لذا يفضل التوقف عن التداول والاحتفاظ بالكاش حتى تظهر إشارات ارتداد واضحة مد",
-   "model": "gemini-3.5-flash-lite"
+   "model": "gemini-3.5-flash-lite",
+   "pool_ret": 1.706,
+   "system_ret": 3.361,
+   "system_excess": 1.655,
+   "done": true
   },
   {
    "date": "2026-12-20",
@@ -1116,6 +1120,86 @@
    "picks": [],
    "view": "يري فريق العمل عدم وجود فرص استثمارية ذات جودة عالية ومخاطر محسوبة في قائمة الأسهم الحالية بناءً على مؤشرات الزخم والتقييمات الأساسية في جلسة 2026-12-30.",
    "model": "gemini-3.5-flash-lite"
+  },
+  {
+   "date": "2026-12-31",
+   "pool": [
+    "CCAP.CA",
+    "SWDY.CA",
+    "COMI.CA",
+    "CRST.CA",
+    "ETEL.CA",
+    "TMGH.CA",
+    "ARAB.CA",
+    "EAST.CA",
+    "MPCO.CA",
+    "ACAMD.CA",
+    "HRHO.CA",
+    "AMER.CA",
+    "MPCI.CA",
+    "NIPH.CA",
+    "ZMID.CA",
+    "SAUD.CA",
+    "FWRY.CA",
+    "BTFH.CA",
+    "KORA.CA",
+    "ABUK.CA",
+    "ORHD.CA",
+    "GBCO.CA",
+    "GTWL.CA",
+    "PHDC.CA"
+   ],
+   "system": [
+    {
+     "s": "AIFI.CA"
+    },
+    {
+     "s": "MPCO.CA"
+    },
+    {
+     "s": "EFID.CA"
+    },
+    {
+     "s": "TAQA.CA"
+    },
+    {
+     "s": "OLFI.CA"
+    },
+    {
+     "s": "VALU.CA"
+    },
+    {
+     "s": "INFI.CA"
+    },
+    {
+     "s": "ORWE.CA"
+    },
+    {
+     "s": "EFIH.CA"
+    },
+    {
+     "s": "ACGC.CA"
+    },
+    {
+     "s": "COMI.CA"
+    },
+    {
+     "s": "GOUR.CA"
+    },
+    {
+     "s": "HDBK.CA"
+    },
+    {
+     "s": "GRCA.CA"
+    },
+    {
+     "s": "AMIA.CA"
+    }
+   ],
+   "asked": true,
+   "picks": [],
+   "view": "رأي المكتب أن السيولة الحالية والسياق الفني للأسهم المتاحة لا يظهران فرصاً واضحة ذات تفوق احصائي يبرر المخاطرة، لذا نفضل البقاء في حياد تام.",
+   "model": "gemini-3.5-flash-lite"
   }
  ],
  "summary": {
@@ -1126,12 +1210,12 @@
    "t": null
   },
   "system": {
-   "days": 4,
-   "avg_excess_pct": 1.5,
-   "beat_pool_pct": 50,
-   "t": 0.52
+   "days": 5,
+   "avg_excess_pct": 1.53,
+   "beat_pool_pct": 60,
+   "t": 0.62
   },
-  "empty_days": 11,
+  "empty_days": 12,
   "pending": 10,
   "next": {
    "date": "2026-12-21",
