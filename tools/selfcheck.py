@@ -20,6 +20,8 @@ It only reads files. It checks:
     entered, signal / entry / exit on trading days and in that order. The analyst desk (desk.json): days booked only on
     trading days, judged only after its HOLD sessions, and a warning when a day waits unjudged two sessions past that.
   * 2.99.0: nothing passes because it looked at nothing: core files, calendar, price date, the two-source comparison
+  * 2.99.3: every library in requirements.txt is installed here and inside its pin (a warning that names the fix), so
+    a missing one (lightgbm on 31 Dec) shows up as one clear line instead of a test failing deep in a model fit
 """
 import datetime as dt
 import json
@@ -413,8 +415,56 @@ def check_secrets(root, rep):
                     continue
 
 
+MODULE = {"scikit-learn": "sklearn", "websocket-client": "websocket"}   # pip name -> import name, where they differ
+
+
+def _ver(s):
+    return tuple(int(x) for x in re.findall(r"\d+", str(s))[:3])
+
+
+def check_deps(root, rep, find=None, version=None):
+    """2.99.3: the libraries the pipelines are pinned to (requirements.txt) are installed in this Python and inside
+    their pin. Only warnings: the workflows install them themselves; this is for a local or review run whose tests
+    would otherwise fail with a bare ModuleNotFoundError far from the cause."""
+    import importlib.metadata as md
+    import importlib.util as iu
+    find = find or iu.find_spec
+    version = version or md.version
+    try:
+        with open(os.path.join(root, "requirements.txt"), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+    except OSError:
+        rep.warn("deps", "requirements.txt is missing, so the libraries were not checked")
+        return
+    for ln in lines:
+        ln = ln.split("#")[0].strip()
+        m = re.match(r"([A-Za-z0-9_.\-]+)\s*(.*)", ln)
+        if not m:
+            continue
+        name, pin = m.group(1), m.group(2).replace(" ", "")
+        mod = MODULE.get(name.lower(), name.lower().replace("-", "_"))
+        try:
+            found = find(mod) is not None
+        except (ImportError, ValueError):
+            found = False
+        if not found:
+            rep.warn("deps", f"{name} is not installed here: pip install -r requirements.txt (tests that need it will fail)")
+            continue
+        try:
+            v = _ver(version(name))
+        except Exception:  # noqa: BLE001
+            continue
+        for op, want in re.findall(r"(>=|<=|<|>|==)([0-9][0-9.]*)", pin):
+            w = _ver(want)
+            ok = {">=": v >= w, "<": v < w, "<=": v <= w, ">": v > w, "==": v == w}[op]
+            if not ok:
+                rep.warn("deps", f"{name} {'.'.join(map(str, v))} is outside its pin {pin}: results may differ from the workflows")
+                break
+
+
 def run(root=ROOT, now=None):
     rep = Report()
+    check_deps(root, rep)
     check_markers(root, rep)
     check_versions(root, rep)
     check_json(root, rep)

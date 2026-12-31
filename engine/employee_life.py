@@ -296,6 +296,32 @@ def draft_echo(idea, earlier, reviews=None, bar=ECHO_BAR):
     return {"id": p.get("id"), "date": p.get("date"), "status": st, "sim": round(best[0], 2)}
 
 
+WEAK = "مش ثابت بعد التصحيح"
+
+
+def draft_recheck(drafts, experiments):
+    """2.99.3: does the evidence a draft rests on still hold? A draft built on one of Shady's experiments names it in
+    quotes (or in exp_title); the experiments are re-run, and a later run can fall under the bar the multiple-testing
+    correction sets (drop5: t -3.08 on 27 Dec, -2.99 on 30 Dec). For each such draft: that experiment's latest run and
+    whether its strict verdict still stands. Information only (an extra trial for nothing): it changes no rule, no
+    review and no list, it only tells Shady and the owner which drafts now rest on evidence that fell."""
+    latest = {}
+    for e in experiments or []:
+        if isinstance(e, dict) and e.get("title") and e.get("verdict_strict"):
+            latest[e["title"]] = e          # the list is in time order, so the last run wins
+    out = {}
+    for d in drafts or []:
+        if not isinstance(d, dict) or not d.get("id"):
+            continue
+        m = re.search(r'"([^"]+)"', str(d.get("idea") or ""))
+        e = latest.get(d.get("exp_title") or (m.group(1) if m else None))
+        if not e:
+            continue
+        out[d["id"]] = {"date": e.get("date"), "n": e.get("n"), "t": e.get("t_eff", e.get("t")),
+                        "strict": e["verdict_strict"], "holds": e["verdict_strict"] != WEAK}
+    return out
+
+
 def draft_ideas(st, log, key, today, max_new=2, reviews=None):
     """Ideas and observations from today's real work, written to st['drafts'] with status 'pending'.
     He proposes; he never applies. The reviewer (a Claude session every two days) judges each one."""
@@ -309,7 +335,7 @@ def draft_ideas(st, log, key, today, max_new=2, reviews=None):
         if abs(e.get("t") or 0) >= 3:
             fallback.append({"idea": f"نستخدم \"{e['title']}\" كفلتر إضافي للدخول",
                              "why": f"التجربة طلعت {e['verdict']} ({e.get('diff_pct')}% فرق على {e['n']} حالة)",
-                             "test": "نجرّبها كقواعد منافسة في الظل بدل ما نطبقها على طول"})
+                             "test": "نجرّبها كقواعد منافسة في الظل بدل ما نطبقها على طول", "exp_title": e["title"]})
     wi = [w for w in st.get("whatif", []) if w.get("status") in ("win", "loss")]
     if len(wi) >= 5:
         w = sum(1 for x in wi if x["status"] == "win")
@@ -333,6 +359,8 @@ def draft_ideas(st, log, key, today, max_new=2, reviews=None):
     for k, x in enumerate(new[:max_new]):
         d = {"id": f"{today}-{k + 1}", "date": today, "idea": str(x.get("idea", ""))[:240], "why": str(x.get("why", ""))[:300],
              "test": str(x.get("test", ""))[:240], "status": "pending"}
+        if x.get("exp_title"):
+            d["exp_title"] = str(x["exp_title"])[:120]
         e = draft_echo(d["idea"], drafts, reviews)
         if e:
             d["echo"] = e
@@ -531,6 +559,10 @@ def live(out_dir, sig, journal, dfs, feed, now=None, key=None):
     except (OSError, ValueError):
         revs = None
     ideas = draft_ideas(st, log, key, today, reviews=revs)
+    st["draft_checks"] = draft_recheck(st.get("drafts"), st.get("experiments"))
+    fell = [k for k, v in st["draft_checks"].items() if not v["holds"]]
+    if fell:
+        act("recheck", f"راجع دليل مسوداته: {len(fell)} من {len(st['draft_checks'])} مسودة مبنية على تجربة ما بقتش ثابتة بعد التصحيح", 0, "desk")
     for i in ideas:
         act("draft", f"كتب فكرة في المسودة: {i['idea'][:90]}", XP["lesson"], "desk")
         if i.get("echo"):

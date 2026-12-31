@@ -9,7 +9,7 @@ from zoneinfo import ZoneInfo
 from engine.features import NAMES
 from engine import agency, archive, burst, livetest, registry, shadia, calendar_egx, champion, confidence, data, employee, events, knowledge, market_view, momentum, news, stock_view, universe, whobuys, journal as jr
 from engine import safejson
-from engine.agents import Scout, Analyst, Executive
+from engine.agents import Scout, Analyst, Executive, restate_breadth
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DOCS = os.path.join(ROOT, "docs")
@@ -823,6 +823,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         scout["market"]["advancers"] = sum(1 for x in qd if x > 0)
         scout["market"]["decliners"] = sum(1 for x in qd if x < 0)
         scout["market"]["breadth_source"] = "quotes"
+        scout["summary_ar"] = restate_breadth(scout.get("summary_ar"), scout["market"]["advancers"], scout["market"]["decliners"])
     if provider == "yahoo":
         exd = {s_: str(today_cairo) for s_, v in divs_.items() if any(str(x[0]) == str(today_cairo) for x in v)}
         exd.update({s_: q_["day"] for s_, q_ in (quotes or {}).items() if isinstance(q_, dict) and any(str(x[0]) == q_.get("day") for x in divs_.get(s_) or [])})

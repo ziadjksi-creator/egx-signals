@@ -4,6 +4,7 @@
     Level 2  Analyst   (المحلل)           evidence + pattern knowledge base -> ranked setups and entry points
     Level 1  Scout     (الكشاف)           every stock, every indicator and pattern, the market as a whole
 """
+import re
 import math
 from collections import Counter
 import numpy as np
@@ -18,6 +19,13 @@ GATE_AR_WEAK = "السوق هابط واتساعه ضعيف"
 GATE_AR_200 = "مؤشر السوق تحت متوسط 200 يوم"
 MAX_RISK_PCT = 8.0
 MIN_RR = 1.5
+
+
+def restate_breadth(summary, adv, dec):
+    """2.99.3: run.py recounts up/down on the raw quotes (the numbers the page and Thndr show) after the scout wrote its
+    sentence on the adjusted bars, so the sentence said «صاعد 113 / هابط 55» while the page said 108 up. Rewrite the
+    counts in the sentence; a sentence without them is left as it is."""
+    return re.sub(r"صاعد \d+ / هابط \d+", f"صاعد {adv} / هابط {dec}", str(summary or ""), count=1)
 
 
 def _r(x, k=3):
