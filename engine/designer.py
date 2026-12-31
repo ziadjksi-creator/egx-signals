@@ -316,6 +316,7 @@ def D(st):
     d.setdefault("tokens", dict(TOK_DEFAULT))
     for k in ("changes", "proposals", "library", "log_r", "held", "ideas"):
         d.setdefault(k, [])
+    d.setdefault("refused", [])   # 2.99.4: checks the owner said no to; kept apart, since proposals keep only the last 30
     d.setdefault("v", 0)
     return d
 
@@ -456,6 +457,8 @@ def propose(st, a, today, now_iso, act=None):
             continue          # one new proposal a round, so the room isn't flooded
         fixable = c.get("fix") and tok[c["fix"]] < TOK_BOUNDS[c["fix"]][1]
         later = any(p["check"] == c["key"] and p["status"] == "مأجّل" and str(p.get("until") or "") > today for p in d["proposals"])
+        if c["key"] in d["refused"]:
+            continue
         if fixable or later or c.get("fix") in d["held"] or open_ or any(p["check"] == c["key"] and p["status"] == "اترفض" for p in d["proposals"]):
             continue
         r = _research_for(st, c["key"])
@@ -590,6 +593,8 @@ def answer(st, ref, text, today, now_iso, act=None):
         return f"اتأجّل لحد {until}، وهيجيب فكرة تانية"
     if no:
         p["status"], p["decided"] = "اترفض", today
+        if p.get("check") and p["check"] not in d["refused"]:
+            d["refused"].append(p["check"])
         _say(st, "design_answer", f"تمام، شلت اقتراح «{p['title'][:90]}» ومش هرجعله.", now_iso, to="عربي", ref=ref)
         _act(act, "design", "شال اقتراح رفضته", 0, "board")
         return "اترفض، ومش هيتعرض تاني"
