@@ -1,6 +1,7 @@
 """The team's scoreboard: every member's forward record side by side, with its honest sample size.
 
-Information only. It reads records the team already keeps (signals.json, employee.json, jumpcast.json, desk.json)
+Information only. It reads records the team already keeps (signals.json, employee.json, jumpcast.json, desk.json,
+nextday.json)
 and never changes a rule, a book or a trade. A member whose record is still small is shown as "too early", never
 as good or bad: with fewer than NEED judged items a hit rate or an average says almost nothing.
 """
@@ -54,8 +55,8 @@ def _row(key, who, what, n, need, value, base, unit, better="higher", pending=No
             "unit": unit, "better": better, "status": status, "verdict_ar": verdict, "pending": pending or 0}
 
 
-def build(sig, emp, jc, desk, now=None):
-    sig, emp, jc, desk = sig or {}, emp or {}, jc or {}, desk or {}
+def build(sig, emp, jc, desk, now=None, nd=None):
+    sig, emp, jc, desk, nd = sig or {}, emp or {}, jc or {}, desk or {}, nd or {}
     J = sig.get("journal") or {}
     rows = []
 
@@ -99,6 +100,19 @@ def build(sig, emp, jc, desk, now=None):
     if isinstance(lv.get("p_low_pct"), (int, float)) and lv.get("luck_n"):
         _warn(rows[-1], float(lv["p_low_pct"]), f"{lv.get('hits', 0)} بس قفزوا من {lv['luck_n']} سهم، والنموذج كان متوقع حوالي "
               f"{lv.get('exp_hits')} بفرصه هو نفسه")
+
+    # 2.99.7 team capability: توقع بكرة on the board. Every evening its ten most likely to beat the market next session
+    # are booked and judged once (nextday.json); the row compares how many really beat the market with what the
+    # model itself said for them. Counted in DAYS (the ten of one evening move together), the same bar as تنبؤ.
+    # Information only: it changes no list, rule or trade, and a lead before the bar may be luck.
+    nl = nd.get("live") or {}
+    rows.append(_row("nextday", "توقع بكرة", "أعلى 10 كل ليلة: نسبة اللي غلبوا السوق فعلًا في الجلسة اللي بعدها مقابل اللي النموذج قاله",
+                     nl.get("days"), NEED_DAYS, nl.get("top_hit_pct"), nl.get("said_pct"), "%",
+                     pending=sum(1 for d in nd.get("days") or [] if isinstance(d, dict) and not d.get("done"))))
+    n_t, h_t, said = nl.get("top_picks") or 0, nl.get("top_hits"), nl.get("said_pct")
+    if n_t and isinstance(h_t, int) and isinstance(said, (int, float)):
+        rows[-1]["picks_ar"] = f"{h_t} من {n_t} سهم غلبوا السوق في {nl.get('days')} ليلة"
+        _warn(rows[-1], _tail(h_t, n_t, said / 100), f"{h_t} بس غلبوا السوق من {n_t} سهم، والنموذج كان قايل {said:g}%")
 
     # 2.0.3: the «don't enter» voice (market gate / committee «راقب» and «رفض»): the setups it kept us out of,
     # followed on paper by Shady with the journal's own rules (employee.json whatif). If they lose on average the
@@ -151,7 +165,12 @@ def _load(path):
 def write(docs_dir, now=None):
     """Rebuild docs/scoreboard.json from the records in docs_dir. Returns the board."""
     L = lambda n: _load(os.path.join(docs_dir, n))  # noqa: E731
-    board = build(L("signals.json"), L("employee.json"), L("jumpcast.json"), L("desk.json"), now=now)
+    board = build(L("signals.json"), L("employee.json"), L("jumpcast.json"), L("desk.json"), now=now, nd=L("nextday.json"))
+    # 2.99.7 fix: Shady's half-hourly round rebuilt the board without the «what changed since the last session» note
+    # that the evening run adds (run.py), so that card vanished from the page within half an hour. It is kept now.
+    old = L("scoreboard.json")
+    if isinstance(old, dict) and isinstance(old.get("daychange"), dict):
+        board["daychange"] = old["daychange"]
     with open(os.path.join(docs_dir, "scoreboard.json"), "w", encoding="utf-8") as f:
         json.dump(board, f, ensure_ascii=False, indent=1)
     return board

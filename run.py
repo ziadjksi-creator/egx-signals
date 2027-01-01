@@ -1314,7 +1314,7 @@ def main(provider="yahoo", capital=None, out_dir=None, period="2y", now=None):
         from engine import daychange, scoreboard
         sb_p, jc_ = os.path.join(out_dir, "scoreboard.json"), _load(os.path.join(out_dir, "jumpcast.json"))
         sb_ = scoreboard.build(out, _load(os.path.join(out_dir, "employee.json")), jc_,
-                               _load(os.path.join(out_dir, "desk.json")), now=now)
+                               _load(os.path.join(out_dir, "desk.json")), now=now, nd=_load(os.path.join(out_dir, "nextday.json")))
         try:   # the team's "what changed since the last session" note (engine/daychange.py), information only
             sb_["daychange"] = daychange.update((_load(sb_p) or {}).get("daychange"), out, jc_)
         except Exception as e:  # noqa: BLE001

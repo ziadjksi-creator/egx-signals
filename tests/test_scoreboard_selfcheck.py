@@ -41,7 +41,7 @@ def test_scoreboard_on_the_real_records_is_strict_json():
     b = scoreboard.build(*(json.load(open(os.path.join(ROOT, "docs", n))) if os.path.exists(os.path.join(ROOT, "docs", n)) else None
                            for n in ("signals.json", "employee.json", "jumpcast.json", "desk.json")))
     json.loads(json.dumps(b), parse_constant=lambda x: (_ for _ in ()).throw(ValueError(x)))
-    assert {r["key"] for r in b["rows"]} == {"shady", "committee", "ideas", "desk", "jumpcast", "gate", "system"}
+    assert {r["key"] for r in b["rows"]} == {"shady", "committee", "ideas", "desk", "jumpcast", "nextday", "gate", "system"}
 
 
 def test_page_shows_the_scoreboard_and_the_booked_list():
