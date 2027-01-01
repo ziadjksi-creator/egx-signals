@@ -94,6 +94,18 @@ def test_the_check_names_what_is_not_so():
     assert "fresh" in bad(pickcheck.update({}, d[-1], y, dst, fst, F, LAB))
 
 
+def test_the_check_sees_the_picks_only_the_field_has():
+    F, d, mf, dst, fst = _world()
+    own = {"s": "BB.CA", "f": {"act": "sell", "why": "rank", "din": d[47], "cost": 1.0, "in": 20.0, "out": 20.0, "held": 12, "mk": 0.5, "net": -1.0}, "pc": {x: .9 for x in d[47:59]} | {d[59]: .2}}
+    mf["days"].append({"date": d[46], "main": own})
+    ok = pickcheck.update({}, d[-1], mf, dst, fst, F, LAB)
+    rule = lambda r: next(c for c in r["checks"] if c["k"] == "rule")
+    assert ok["told"][d[-1]]["البيع"] == ["BB.CA"] and ok["bad"] == 0 and rule(ok)["n"] == 4
+    own["f"]["act"] = "hold"                                                     # the sale was told, and then taken back
+    r = pickcheck.update(json.loads(json.dumps(ok)), d[-1], mf, dst, fst, F, LAB)
+    assert {c["k"] for c in r["checks"] if c["bad"]} == {"told", "rule"}
+
+
 def _tab(effect=0.0, last=True, n=1600):
     r = np.random.default_rng(3)
     day = pd.bdate_range("2019-01-01", periods=n)

@@ -43,6 +43,18 @@ def trades(mf, dst):
     return [out[k] for k in sorted(out)]
 
 
+def _every(mf, dst):
+    """The page's own book, and the picks only فيلدي has (a stock the page already holds is not bought there again)."""
+    B = list((dst or {}).get("book") or [])
+    have = {(b["d"], b["s"]) for b in B}
+    for d in (mf or {}).get("days") or []:
+        for role in ("main", "backup"):
+            p = d.get(role) or {}
+            if p.get("s") and (d["date"], p["s"]) not in have:
+                B.append({"d": d["date"], "s": p["s"], "pc": p.get("pc"), "f": p.get("f")})
+    return B
+
+
 def picks(T, age):
     """What the picks did, and against what past picks of the same age did."""
     R = [dict({k: t[k] for k in ("d", "s", "in")}, g=grade(t["f"]), act=t["f"].get("act"), net=t["f"].get("net"), mk=t["f"].get("mk"), held=t["f"].get("held"),
@@ -86,7 +98,7 @@ def checks(mf, dst, fst, frames, day, told):
     add("same", "نفس الصفقة مكتوبة زي بعض في فيلدي ومقارناتي", len(both),
         [f"{tk(t['s'])} {t['d']}" for t in both if t["d"] >= think.LONG_FROM and (t["f"].get("act") != t["f2"].get("act") or abs((t["f"].get("net") or 0) - (t["f2"].get("net") or 0)) > 0.05)])
     # 4 a sale is by the rule: after 5 sessions, out of the better half
-    B = [b for b in (dst or {}).get("book") or [] if (b.get("f") or {}).get("act") in ("hold", "sell", "done")]
+    B = [b for b in _every(mf, dst) if (b.get("f") or {}).get("act") in ("hold", "sell", "done")]
     bad = []
     for b in B:
         f = b["f"]
@@ -128,7 +140,7 @@ def tell(mf, dst, day):
     t, m = (dst or {}).get("today") or {}, (mf or {}).get("today") or {}
     return {"فيلدي": [(m.get(r) or {}).get("s") for r in ("main", "backup") if m.get(r)] if m.get("date") == day else [],
             "مقارناتي": [c["s"] for c in t.get("two") or []] if t.get("date") == day else [],
-            "البيع": sorted({b["s"] for b in (dst or {}).get("book") or [] if (b.get("f") or {}).get("act") == "sell"})}
+            "البيع": sorted({b["s"] for b in _every(mf, dst) if (b.get("f") or {}).get("act") == "sell"})}
 
 
 def notes(P, rows, on):
