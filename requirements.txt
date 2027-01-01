@@ -1,7 +1,7 @@
 # The versions the pipelines are tested with. Minor/patch updates only within the pin; a major update comes as a
 # Dependabot pull request and must pass the tests in CI first (checks.yml), so a library change can't silently
 # break the signals or move the research results.
-pandas>=3.1,<3.2
+pandas>=3.1.2,<3.2
 numpy>=2.5,<2.6
 yfinance>=1.8,<1.9
 websocket-client>=1.9,<2
