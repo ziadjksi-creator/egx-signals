@@ -287,7 +287,8 @@ def check_daily(files, rep, now, is_td):
                 rep.err("daily", f"{name}: tonight is {t}, {lag} session(s) behind the last finished session {last}")
             elif lag == 1:
                 rep.warn("daily", f"{name}: tonight is {t}; the {last} night is not booked yet")
-        if name == "forecast":   # forecast judges 1 and 5 sessions on its own fields; its freshness is enough here
+        if name == "forecast":   # 2.99.8: forecast judges 1, 5 and 20 sessions on its own fields (h1_done, h5_done, h20_done)
+            check_horizons(j, rep, last, is_td)
             continue
         seen = {}
         for d in j.get("days") or []:
@@ -303,6 +304,30 @@ def check_daily(files, rep, now, is_td):
         for day, k in seen.items():
             if k > 1:
                 rep.err("daily", f"{name}: {day} is booked {k} times")
+
+
+HORIZONS = ((1, "h1_done"), (5, "h5_done"), (20, "h20_done"))
+
+
+def check_horizons(fc, rep, last, is_td):
+    """2.99.8: each forecast night is judged once per horizon, and only after that many sessions have finished.
+    Error when a horizon is marked judged too early, when the 1- or 5-session horizon is still open more than one
+    session after it fell due (the 20-session one may be skipped for a thin night), or when a night is booked twice."""
+    seen = {}
+    for d in (fc or {}).get("days") or []:
+        day = d.get("date") if isinstance(d, dict) else None
+        if not day or d.get("void"):
+            continue
+        seen[day] = seen.get(day, 0) + 1
+        gone = sessions_after(day, last, is_td)
+        for h, key in HORIZONS:
+            if d.get(key) and gone < h:
+                rep.err("daily", f"forecast: {day} {h}-session forecast judged after {gone} session(s)")
+            elif h < 20 and not d.get(key) and gone > h + 1:
+                rep.err("daily", f"forecast: {day} {h}-session forecast still not judged {gone} sessions later")
+    for day, k in seen.items():
+        if k > 1:
+            rep.err("daily", f"forecast: {day} is booked {k} times")
 
 
 def _sessions_after(day, until, is_td):

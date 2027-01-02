@@ -13,6 +13,54 @@ NEED = 30            # judged items before any verdict (the same bar the live te
 NEED_DAYS = 20       # تنبؤ is judged per day, 8 stocks a day
 
 
+AR_MONTHS = ("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+AR_DAYS = ("الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت", "الأحد")
+
+
+def _is_td():
+    try:
+        from engine.calendar_egx import Calendar
+        return Calendar().is_trading_day
+    except Exception:  # noqa: BLE001 - no calendar: Sun-Thu is close enough for an estimate
+        return lambda d: d.weekday() in (6, 0, 1, 2, 3)
+
+
+def verdict_day(days, need, is_td=None):
+    """2.99.8 team capability: when a member judged once per session reaches its bar. `days` are its booked days
+    (dicts with "date", "done", "void"). Each day is judged after the session that follows it, and one new day is
+    booked per session. Returns (the session after which the need-th day is judged, nights still missing), or None
+    when the bar is already reached or nothing is booked. An estimate on today's calendar: a holiday announced later
+    moves it. Information only."""
+    is_td = is_td or _is_td()
+    live = [d for d in days or [] if isinstance(d, dict) and d.get("date") and not d.get("void")]
+    done = sum(1 for d in live if d.get("done"))
+    left = need - done
+    if left <= 0 or not live:
+        return None
+    pend = sorted(d["date"] for d in live if not d.get("done"))
+    nxt = lambda x: next(x + dt.timedelta(days=k) for k in range(1, 40) if is_td(x + dt.timedelta(days=k)))  # noqa: E731
+    if left <= len(pend):
+        return nxt(dt.date.fromisoformat(pend[left - 1][:10])), left
+    d = dt.date.fromisoformat((pend[-1] if pend else max(x["date"] for x in live))[:10])
+    for _ in range(left - len(pend) + 1):   # the missing days are booked one per session, the last is judged one later
+        d = nxt(d)
+    return d, left
+
+
+def _nights(n):
+    return "ليلة واحدة" if n == 1 else "ليلتين" if n == 2 else f"{n} ليالي" if n <= 10 else f"{n} ليلة"
+
+
+def _eta(row, days, need, is_td=None):
+    v = verdict_day(days, need, is_td)
+    if v and row["status"] in ("none", "early"):
+        d, left = v
+        row["eta"] = d.isoformat()
+        row["eta_ar"] = (f"📅 أول حكم: بعد جلسة {AR_DAYS[d.weekday()]} {d.day} {AR_MONTHS[d.month - 1]} لو مفيش إجازة جديدة "
+                         f"(لسه {_nights(left)}). لحد كده أي رقم ممكن يكون صدفة.")
+    return row
+
+
 WARN_PCT = 5.0       # 2.40.8: an «early warning» shows only when the record so far would happen by luck less than this often
 
 
@@ -55,7 +103,7 @@ def _row(key, who, what, n, need, value, base, unit, better="higher", pending=No
             "unit": unit, "better": better, "status": status, "verdict_ar": verdict, "pending": pending or 0}
 
 
-def build(sig, emp, jc, desk, now=None, nd=None):
+def build(sig, emp, jc, desk, now=None, nd=None, is_td=None):
     sig, emp, jc, desk, nd = sig or {}, emp or {}, jc or {}, desk or {}, nd or {}
     J = sig.get("journal") or {}
     rows = []
@@ -97,6 +145,7 @@ def build(sig, emp, jc, desk, now=None, nd=None):
     rows.append(_row("jumpcast", "تنبؤ", "نسبة الأسهم اللي قفزت 5%+ فعلًا مقابل اللي النموذج وعد بيه",
                      lv.get("days"), NEED_DAYS, lv.get("hit_pct"), lv.get("expected_pct"), "%",
                      pending=sum(1 for d in jc.get("days") or [] if not d.get("done") and not d.get("void"))))
+    _eta(rows[-1], jc.get("days"), NEED_DAYS, is_td)
     if isinstance(lv.get("p_low_pct"), (int, float)) and lv.get("luck_n"):
         _warn(rows[-1], float(lv["p_low_pct"]), f"{lv.get('hits', 0)} بس قفزوا من {lv['luck_n']} سهم، والنموذج كان متوقع حوالي "
               f"{lv.get('exp_hits')} بفرصه هو نفسه")
@@ -109,6 +158,7 @@ def build(sig, emp, jc, desk, now=None, nd=None):
     rows.append(_row("nextday", "توقع بكرة", "أعلى 10 كل ليلة: نسبة اللي غلبوا السوق فعلًا في الجلسة اللي بعدها مقابل اللي النموذج قاله",
                      nl.get("days"), NEED_DAYS, nl.get("top_hit_pct"), nl.get("said_pct"), "%",
                      pending=sum(1 for d in nd.get("days") or [] if isinstance(d, dict) and not d.get("done"))))
+    _eta(rows[-1], nd.get("days"), NEED_DAYS, is_td)
     n_t, h_t, said = nl.get("top_picks") or 0, nl.get("top_hits"), nl.get("said_pct")
     if n_t and isinstance(h_t, int) and isinstance(said, (int, float)):
         rows[-1]["picks_ar"] = f"{h_t} من {n_t} سهم غلبوا السوق في {nl.get('days')} ليلة"
